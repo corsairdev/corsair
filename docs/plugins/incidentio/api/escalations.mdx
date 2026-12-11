@@ -1,0 +1,597 @@
+---
+title: "incident.io API: Escalations"
+sidebarTitle: "Escalations"
+description: "incident.io API reference for Escalations: 7 `incidentio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`escalations.cancel`
+
+CancelEscalation Escalations V3.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.incidentio.api.escalations.cancel({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique ID of the escalation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | incident.io accepted the call; it answered with no body. |
+
+
+
+---
+
+## checkPermissions
+
+`escalations.checkPermissions`
+
+CheckEscalationPermissions Escalations V3.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.escalations.checkPermissions({
+	escalation_id: '01G0J1EXE7AXZ2C93K61WBPYEH',
+	user_ids: ['01G0J1EXE7AXZ2C93K61WBPYEH'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `escalation_id` | `string` | Yes | The ID of the escalation |
+| `user_ids` | `string[]` | Yes | The IDs of the users to check response options for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response_options` | `object[] \| null` | No | The response options available to each requested user, in the same order as the request. |
+
+<AccordionGroup>
+<Accordion title="response_options full type">
+
+```text
+{
+  available_actions?: string[] | null,
+  user_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`escalations.create`
+
+Create Escalations V3.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.incidentio.api.escalations.create({ idempotency_key: '2024-01-15-abc123', title: 'Checkout requests failing', escalation_path_id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | Additional details about the escalation |
+| `escalation_path_id` | `string` | No | ID of the escalation path to follow |
+| `idempotency_key` | `string` | Yes | Unique key to prevent duplicate escalations. If this key has already been used, the existing escalation will be returned. |
+| `incident_id` | `string` | No | ID of an incident to associate with this escalation. The linked incident will appear in the escalation's related_incidents field. |
+| `title` | `string` | Yes | The title of the escalation. This message will be included in all notifications about this escalation. |
+| `urgency_id` | `string` | No | ID of the escalation urgency to page at. Without it, the escalation pages at your most urgent escalation urgency. |
+| `user_ids` | `string[]` | No | IDs of users to escalate directly to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `escalation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="escalation full type">
+
+```text
+{
+  created_at?: string | null,
+  creator?: {
+    alert?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    workflow?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  description?: string | null,
+  escalation_path_id?: string | null,
+  events?: {
+    channels?: {
+      microsoft_teams_channel_id?: string | null,
+      microsoft_teams_team_id?: string | null,
+      slack_channel_id?: string | null,
+      slack_team_id?: string | null
+    }[] | null,
+    event?: string | null,
+    id?: string | null,
+    interruption_level?: string | null,
+    occurred_at?: string | null,
+    users?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    }[] | null
+  }[] | null,
+  id?: string | null,
+  related_alerts?: {
+    alert_group_ids?: string[] | null,
+    alert_source_id?: string | null,
+    created_at?: string | null,
+    deduplication_key?: string | null,
+    description?: string | null,
+    id?: string | null,
+    resolved_at?: string | null,
+    source_url?: string | null,
+    status?: string | null,
+    title?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  related_incidents?: {
+    external_id?: number | null,
+    id?: string | null,
+    name?: string | null,
+    reference?: string | null,
+    status_category?: string | null,
+    summary?: string | null,
+    visibility?: string | null
+  }[] | null,
+  status?: string | null,
+  title?: string | null,
+  updated_at?: string | null,
+  urgency?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`escalations.get`
+
+Show Escalations V3 (GET /v3/escalations/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.escalations.get({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique ID of the escalation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `escalation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="escalation full type">
+
+```text
+{
+  created_at?: string | null,
+  creator?: {
+    alert?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    workflow?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  description?: string | null,
+  escalation_path_id?: string | null,
+  events?: {
+    channels?: {
+      microsoft_teams_channel_id?: string | null,
+      microsoft_teams_team_id?: string | null,
+      slack_channel_id?: string | null,
+      slack_team_id?: string | null
+    }[] | null,
+    event?: string | null,
+    id?: string | null,
+    interruption_level?: string | null,
+    occurred_at?: string | null,
+    users?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    }[] | null
+  }[] | null,
+  id?: string | null,
+  related_alerts?: {
+    alert_group_ids?: string[] | null,
+    alert_source_id?: string | null,
+    created_at?: string | null,
+    deduplication_key?: string | null,
+    description?: string | null,
+    id?: string | null,
+    resolved_at?: string | null,
+    source_url?: string | null,
+    status?: string | null,
+    title?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  related_incidents?: {
+    external_id?: number | null,
+    id?: string | null,
+    name?: string | null,
+    reference?: string | null,
+    status_category?: string | null,
+    summary?: string | null,
+    visibility?: string | null
+  }[] | null,
+  status?: string | null,
+  title?: string | null,
+  updated_at?: string | null,
+  urgency?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`escalations.list`
+
+List Escalations V3 (GET /v3/escalations).
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.escalations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Number of escalations to return per page |
+| `after` | `string` | No | An escalation's ID. This endpoint will return a list of escalations after this ID in relation to the API response order. |
+| `escalation_path` | `Record<string, string[]>` | No | Filter on the escalation path for which the escalation was triggered. Accepted operators are 'one_of' and 'not_in'. |
+| `status` | `Record<string, string[]>` | No | Filter on the status of the escalation. Accepted operators are 'one_of' and 'not_in'. |
+| `urgency` | `Record<string, string[]>` | No | Filter on the escalation's urgency, by escalation urgency ID. Accepted operators are 'one_of' and 'not_in'. |
+| `alert` | `Record<string, string[]>` | No | Filter on the alert that created an escalation. Accepted operators are 'one_of' and 'not_in'. |
+| `incident` | `Record<string, string[]>` | No | Filter on the incident that the escalation is connected to. Accepted operators are 'one_of' and 'not_in'. |
+| `created_at` | `Record<string, string[]>` | No | Filter on the created_at timestamp of the escalation. Accepted operators are 'gte', 'lte' and 'date_range'. |
+| `updated_at` | `Record<string, string[]>` | No | Filter on the updated_at timestamp of the escalation. Accepted operators are 'gte', 'lte' and 'date_range'. |
+| `idempotency_key` | `Record<string, string[]>` | No | Filter on the idempotency key of the escalation. This is the key set when creating escalations via the API, and is distinct from alert deduplication keys. Accepted operators are 'is' for exact matches and 'starts_with' for prefix matching. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `escalations` | `object[] \| null` | No | — |
+| `pagination_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="escalations full type">
+
+```text
+{
+  created_at?: string | null,
+  creator?: {
+    alert?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    workflow?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  description?: string | null,
+  escalation_path_id?: string | null,
+  events?: {
+    channels?: {
+      microsoft_teams_channel_id?: string | null,
+      microsoft_teams_team_id?: string | null,
+      slack_channel_id?: string | null,
+      slack_team_id?: string | null
+    }[] | null,
+    event?: string | null,
+    id?: string | null,
+    interruption_level?: string | null,
+    occurred_at?: string | null,
+    users?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    }[] | null
+  }[] | null,
+  id?: string | null,
+  related_alerts?: {
+    alert_group_ids?: string[] | null,
+    alert_source_id?: string | null,
+    created_at?: string | null,
+    deduplication_key?: string | null,
+    description?: string | null,
+    id?: string | null,
+    resolved_at?: string | null,
+    source_url?: string | null,
+    status?: string | null,
+    title?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  related_incidents?: {
+    external_id?: number | null,
+    id?: string | null,
+    name?: string | null,
+    reference?: string | null,
+    status_category?: string | null,
+    summary?: string | null,
+    visibility?: string | null
+  }[] | null,
+  status?: string | null,
+  title?: string | null,
+  updated_at?: string | null,
+  urgency?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination_meta full type">
+
+```text
+{
+  after?: string | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reassign
+
+`escalations.reassign`
+
+ReassignEscalation Escalations V3.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.incidentio.api.escalations.reassign({ escalation_id: '01G0J1EXE7AXZ2C93K61WBPYEH', escalation_path_id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `escalation_id` | `string` | Yes | The ID of the escalation to reassign |
+| `description` | `string` | No | Additional details about the new escalation. Defaults to the original's description. |
+| `escalation_path_id` | `string` | No | ID of the escalation path to reassign to |
+| `resolve_original` | `boolean` | No | Whether to resolve the original escalation, stopping it paging its targets. Defaults to true. |
+| `title` | `string` | No | The title of the new escalation. Defaults to the original's title. |
+| `user_ids` | `string[]` | No | IDs of users to reassign directly to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `escalation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="escalation full type">
+
+```text
+{
+  created_at?: string | null,
+  creator?: {
+    alert?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    workflow?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  description?: string | null,
+  escalation_path_id?: string | null,
+  events?: {
+    channels?: {
+      microsoft_teams_channel_id?: string | null,
+      microsoft_teams_team_id?: string | null,
+      slack_channel_id?: string | null,
+      slack_team_id?: string | null
+    }[] | null,
+    event?: string | null,
+    id?: string | null,
+    interruption_level?: string | null,
+    occurred_at?: string | null,
+    users?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    }[] | null
+  }[] | null,
+  id?: string | null,
+  related_alerts?: {
+    alert_group_ids?: string[] | null,
+    alert_source_id?: string | null,
+    created_at?: string | null,
+    deduplication_key?: string | null,
+    description?: string | null,
+    id?: string | null,
+    resolved_at?: string | null,
+    source_url?: string | null,
+    status?: string | null,
+    title?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  related_incidents?: {
+    external_id?: number | null,
+    id?: string | null,
+    name?: string | null,
+    reference?: string | null,
+    status_category?: string | null,
+    summary?: string | null,
+    visibility?: string | null
+  }[] | null,
+  status?: string | null,
+  title?: string | null,
+  updated_at?: string | null,
+  urgency?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## respond
+
+`escalations.respond`
+
+RespondEscalation Escalations V3.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.incidentio.api.escalations.respond({ escalation_id: '01G0J1EXE7AXZ2C93K61WBPYEH', response: 'ack' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `escalation_id` | `string` | Yes | The ID of the escalation |
+| `response` | `ack \| nack \| snooze` | Yes | Whether to acknowledge, decline or snooze the escalation |
+| `snooze_details` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="snooze_details full type">
+
+```text
+{
+  reason?: string,
+  snooze_until: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | incident.io accepted the call; it answered with no body. |
+
+
+
+---
+

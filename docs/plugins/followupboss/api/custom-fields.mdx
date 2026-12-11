@@ -1,0 +1,230 @@
+---
+title: "Follow Up Boss API: Custom Fields"
+sidebarTitle: "Custom Fields"
+description: "Follow Up Boss API reference for Custom Fields: 5 `followupboss.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Follow Up Boss API reference](/plugins/followupboss/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customFields.create`
+
+Create a custom field definition for people, with choices for dropdown types
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.customFields.create({ label: 'Preferred contact', type: 'text' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `string` | Yes | The user-friendly name of the custom field (e.g. `Anniversary`). |
+| `type` | `text \| date \| number \| dropdown` | Yes | The type of custom field. |
+| `choices` | `string[]` | No | Options for a custom field of type `dropdown`. |
+| `isRecurring` | `boolean` | No | Whether a `date` field occurs every year, e.g. birthdays or anniversaries; only set and returned for `date` fields. |
+| `hideIfEmpty` | `boolean` | No | Hide the field on a person while it is empty. |
+| `orderWeight` | `number` | No | Weight used for custom sorting of the fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `isRecurring` | `boolean \| number \| null` | No | — |
+| `hideIfEmpty` | `boolean \| number \| null` | No | — |
+| `orderWeight` | `number \| null` | No | — |
+| `choices` | `string[] \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`customFields.delete`
+
+Permanently delete a person custom field definition
+
+**Risk:** `destructive`
+
+```ts
+await corsair.followupboss.api.customFields.delete({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The custom field ID to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## get
+
+`customFields.get`
+
+Get one person custom field definition by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.customFields.get({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The custom field ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `isRecurring` | `boolean \| number \| null` | No | — |
+| `hideIfEmpty` | `boolean \| number \| null` | No | — |
+| `orderWeight` | `number \| null` | No | — |
+| `choices` | `string[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`customFields.list`
+
+List the custom fields available on people
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.customFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string` | No | Keyset cursor from the _metadata.next field; FUB enforces it for deep pagination. |
+| `limit` | `number` | No | Number of results to return, 1-100; FUB defaults to 10. |
+| `offset` | `number` | No | Number of rows to skip before returning results. |
+| `label` | `string` | No | Find custom fields by their label. |
+| `sort` | `string` | No | Sort by `id`, `name` or `orderWeight`, optionally prefixed with `-` for descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customfields` | `object[]` | Yes | — |
+| `_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customfields full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  name?: string | null,
+  type?: string | null,
+  isRecurring?: boolean | number | null,
+  hideIfEmpty?: boolean | number | null,
+  orderWeight?: number | null,
+  choices?: string[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_metadata full type">
+
+```text
+{
+  collection?: string | null,
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null,
+  next?: string | null,
+  nextLink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customFields.update`
+
+Update a person custom field's label, choices or visibility
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.customFields.update({ id: 12, label: 'Preferred contact method' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The custom field ID. |
+| `label` | `string` | No | — |
+| `choices` | `string[]` | No | — |
+| `isRecurring` | `boolean` | No | — |
+| `hideIfEmpty` | `boolean` | No | — |
+| `orderWeight` | `number` | No | — |
+| `dropdownChoiceMap` | `number[]` | No | Maps previous dropdown choice positions to their new positions; choices missing from the keys are removed. When omitted, FUB tries to detect moves and renames on its own. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `isRecurring` | `boolean \| number \| null` | No | — |
+| `hideIfEmpty` | `boolean \| number \| null` | No | — |
+| `orderWeight` | `number \| null` | No | — |
+| `choices` | `string[] \| null` | No | — |
+
+
+
+---
+

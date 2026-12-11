@@ -1,0 +1,396 @@
+---
+title: "Cal.com API: Discover"
+sidebarTitle: "Discover"
+description: "Cal.com API reference for Discover: 6 `cal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cal.com API reference](/plugins/cal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bookBusiness
+
+`discover.bookBusiness`
+
+Ask Cal to book on a business’s website using a result from Discover.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.discover.bookBusiness({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessUrl` | `string` | Yes | The business's URL, exactly as a `search_listings` web business gave it in `webBusinesses[].url`. Only a business found by your own search in the last 24 hours can be booked. |
+| `service` | `string` | Yes | What to book, in plain words, such as `haircut`. |
+| `area` | `string` | Yes | The user's area as they gave it: a ZIP code, neighborhood or city. |
+| `daysFromToday` | `number` | Yes | The day the user asked for, in days from today in their saved time zone: `0` today, `1` tomorrow. |
+| `partOfDay` | `morning \| afternoon \| evening \| any` | Yes | The part of that day the user asked for, on the business's local clock; `any` when they did not say. |
+| `budgetDollars` | `number` | No | The most the user wants to pay for the service, in US dollars, when they said so. |
+| `idempotencyKey` | `string` | Yes | A key you generate once per booking, such as a UUID. Send the same key to retry the same request: you get its job back, and no second job starts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created?: boolean | null,
+  jobId?: string | null,
+  jobUrl?: string | null,
+  reason?: string | null,
+  signInRequired?: true | null,
+  paymentRequired?: true | null,
+  planUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## callBusiness
+
+`discover.callBusiness`
+
+Ask Cal to call a business returned by Discover and book on the user’s behalf.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.discover.callBusiness({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessUrl` | `string` | Yes | The business's URL, exactly as a `search_listings` web business gave it in `webBusinesses[].url`. Only a business found by your own search in the last 24 hours can be called. |
+| `service` | `string` | Yes | What to book, in plain words, such as `upright piano full tuning and pitch raise`. Put when the user can come in `timing`, the staff member they asked for in `staff` and their booking details in `notes`. Never put contact details (phone, email, address) in it. |
+| `timing` | `string` | No | When the user can come, in their words, such as `Thursday after 5 or Friday morning`. Leave it out when they named no window. Never put contact details in it. |
+| `staff` | `string` | No | The staff member the user asked for, in their words, such as `Sam`. Leave it out when they named none; never take one from the business's page. |
+| `notes` | `string` | No | Booking details the user gave for this booking, such as `allergic to lavender`. Only what they said, never contact details. Leave it out when they gave none. |
+| `daysFromToday` | `number` | No | The day the user asked for, in days from today in their saved time zone: 0 today, 1 tomorrow. Cal asks the business for that date. Leave it out when the user named no day. |
+| `callerName` | `string` | No | The name the user gave for themselves, which Cal gives on the call. Leave it out to use the account name; never a name from a search result. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  placed?: boolean | null,
+  callId?: string | null,
+  callUrl?: string | null,
+  reason?: string | null,
+  signInRequired?: true | null,
+  paymentRequired?: true | null,
+  planUrl?: string | null,
+  businessClosed?: {
+    nextCallAt?: string | null | null,
+    timeZone?: string | null,
+    hoursAssumed?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getListings
+
+`discover.getListings`
+
+Get Discover listings by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.discover.getListings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | Yes | Discover listing ids, such as the `listingId` values a Discover search returned. Repeat the parameter (`ids=12&ids=34`) or separate the ids with commas (`ids=12,34`). Duplicates are read once. |
+| `includeNextAvailable` | `boolean` | No | Also look up each listing's earliest open slot in the next 7 days. Only the first 10 listings are checked, so list the ones you care about first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  listings?: (
+    {
+      listingId?: number | null,
+      service?: string | null,
+      provider?: string | null | null,
+      priceInCents?: number | null | null,
+      currency?: string | null,
+      price?: string | null,
+      newClientDiscountPercent?: number | null | null,
+      rating?: number | null | null,
+      reviewCount?: number | null | null,
+      verified?: boolean | null,
+      durationMinutes?: number | null,
+      online?: boolean | null,
+      city?: string | null | null,
+      neighborhood?: string | null | null,
+      timeZone?: string | null | null,
+      nextAvailableChecked?: boolean | null,
+      nextAvailableSlot?: string | null | null
+    } | null
+  )[] | null,
+  notFoundListingIds?: (number | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFavorites
+
+`discover.listFavorites`
+
+List your Discover favorites.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.discover.listFavorites({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  favorites?: (
+    {
+      listingId?: number | null,
+      service?: string | null,
+      provider?: string | null | null,
+      priceInCents?: number | null | null,
+      currency?: string | null,
+      price?: string | null,
+      newClientDiscountPercent?: number | null | null,
+      rating?: number | null | null,
+      reviewCount?: number | null | null,
+      verified?: boolean | null,
+      durationMinutes?: number | null,
+      online?: boolean | null,
+      city?: string | null | null,
+      neighborhood?: string | null | null,
+      timeZone?: string | null | null,
+      category?: string | null,
+      subcategory?: string | null | null,
+      headline?: string | null | null,
+      bookingUrl?: string | null | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestService
+
+`discover.requestService`
+
+Request an email when a matching service provider joins Discover.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.discover.requestService({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `service` | `string` | Yes | The service in two or three words, as a provider would list it, such as dentist or piano lessons. Never the user's own words or personal details. |
+| `category` | `medical \| barbers \| coaching \| consulting \| lessons \| pets \| sports \| dance \| social \| online-services \| saas \| home-services \| other` | Yes | The Discover category it belongs to. |
+| `subcategory` | `string` | No | The subcategory slug within that category, when one fits. A subcategory outside the category is ignored. |
+| `searchedArea` | `string` | No | The `searchedArea` a `search_listings` (`GET /v2/discover/listings/search`) result returned when it found nothing, copied as given; it decides the region the request is matched in, and a repeat returns the open request only from the same region. Leave it out when there was none. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  recorded?: boolean | null,
+  service?: string | null,
+  notify?: account_email | string | null,
+  matchedProviders?: nearby_and_online | nearby | online_only | none | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`discover.search`
+
+Search Discover listings. Searches the published Discover listings the way Cal.ai does. In-person results stay within the area you name, else around your saved ZIP code; with neither, nothing is searched and `areaNeeded` is returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.discover.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `medical \| barbers \| coaching \| consulting \| lessons \| pets \| sports \| dance \| social \| online-services \| saas \| home-services \| other` | No | The Discover category the need maps to, such as `medical` for tooth pain. |
+| `subcategory` | `dentistry \| therapy \| physiotherapy \| nutrition \| somatic-and-breathwork \| doula \| general-care \| haircuts \| beard-and-shave \| coloring \| kids-cuts \| nails \| waxing \| lashes \| skin-and-spa \| massage \| tattoo \| life \| career \| executive \| mindset \| spiritual \| business \| tech-and-ai \| finance-and-tax \| legal \| real-estate \| marketing \| hr \| academic \| language \| music-and-voice \| arts \| chess \| veterinary \| grooming \| training \| sitting \| fitness \| yoga \| tennis \| swimming \| skiing \| salsa \| ballet \| hip-hop \| ballroom \| clubs \| workshops \| networking \| tours \| photoshoots-and-studios \| pop-ups-and-showrooms \| design \| development \| writing \| virtual-assistance \| legal-advice \| product-demos \| onboarding \| customer-support \| sales \| cleaning \| repairs \| heating-and-cooling \| inspections \| auto` | No | A subcategory of `category`, such as `dentistry` under `medical`. Ignored without its category, and named in `ignoredFilters` when it is not one of the category's. |
+| `query` | `string` | No | Free text matched against the title, description, provider and subcategory. Never a place. |
+| `neighborhood` | `string` | No | A neighborhood of a launch region, such as `Capitol Hill`, for in-person listings there only. An unknown name comes back in `ignoredFilters`. |
+| `onlineOnly` | `boolean` | No | Keep only online listings and search them everywhere, whatever `area` says. Online searches never fall back to the web. |
+| `localQuery` | `string` | No | For the web fallback, the need in the area's local language when it is not English, such as `Zahnarzt` for a dentist in Hamburg. |
+| `area` | `string` | No | The place to search around: a ZIP code, neighborhood or city. Without it, the search uses your saved ZIP code, and answers `areaNeeded` when there is none. Pass `anywhere` for results from anywhere. |
+| `maximumPrice` | `number` | No | The highest price, in whole currency units: 50 means $50, 0 means free only. |
+| `maximumDurationMinutes` | `number` | No | The longest session, in minutes. |
+| `availableWithin` | `today \| tomorrow \| this_week` | No | Only listings with a real open slot in this window, in your saved time zone. `this_week` means the next 7 days. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  areaNeeded?: boolean | null,
+  areaNotFound?: boolean | null,
+  totalMatches?: number | null,
+  results?: (
+    {
+      listingId?: number | null,
+      title?: string | null,
+      description?: string | null | null,
+      provider?: string | null | null,
+      avatarUrl?: string | null | null,
+      category?: MEDICAL | BARBERS | COACHING | CONSULTING | LESSONS | PETS | SPORTS | DANCE | SOCIAL | ONLINE_SERVICES | SAAS | HOME_SERVICES | OTHER | string | null,
+      subcategory?: string | null | null,
+      city?: string | null | null,
+      neighborhood?: string | null | null,
+      timeZone?: string | null | null,
+      latitude?: number | null | null,
+      longitude?: number | null | null,
+      distanceMiles?: number | null | null,
+      durationMinutes?: number | null,
+      priceInCents?: number | null | null,
+      currency?: string | null,
+      price?: string | null,
+      rating?: number | null | null,
+      reviewCount?: number | null | null,
+      openNow?: boolean | null,
+      verified?: boolean | null,
+      newClientDiscountPercent?: number | null | null,
+      path?: string | null | null,
+      pageUrl?: string | null | null,
+      bookingUrl?: string | null | null,
+      nextAvailableSlot?: string | null | null,
+      nextAvailableSlotLocal?: string | null | null,
+      nextAvailableSlotTimeZone?: string | null | null
+    } | null
+  )[] | null,
+  searchedArea?: string | null,
+  areaSource?: named | saved | string | null,
+  ignoredFilters?: (string | null)[] | null,
+  widenedFrom?: string | null,
+  broadenedFrom?: {
+    subcategory?: string | null,
+    query?: string | null
+  } | null,
+  webBusinesses?: (
+    {
+      name?: string | null,
+      url?: string | null,
+      description?: string | null | null,
+      appointmentEmails?: (string | null)[] | null,
+      appointmentPhones?: (string | null)[] | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

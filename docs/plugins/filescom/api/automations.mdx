@@ -1,0 +1,1018 @@
+---
+title: "Files.com API: Automations"
+sidebarTitle: "Automations"
+description: "Files.com API reference for Automations: 10 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## applicationActions.list
+
+`automations.applicationActions.list`
+
+List actions available for an Automation application.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.automations.applicationActions.list({ application_key: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `application_key` | `string` | Yes | Application key returned by the Automation applications list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  application?: {
+    key?: string | null,
+    name?: string | null,
+    brand?: string | null,
+    logo_url?: string | null
+  } | null,
+  key?: string | null,
+  name?: string | null,
+  description?: string | null,
+  fingerprint?: string | null,
+  fields?: {
+  }[] | null,
+  output?: {
+  } | null,
+  origins?: string[] | null,
+  authentication?: {
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## applications.list
+
+`automations.applications.list`
+
+List applications available in the Automation builder.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.automations.applications.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  brand?: string | null,
+  logo_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## authoringSchema.get
+
+`automations.authoringSchema.get`
+
+Show the Automation v2 authoring schema and active node catalog.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.automations.authoringSchema.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `definition_schema` | `object \| null` | No | JSON Schema for active Automation v2 graph definitions. |
+| `error_families` | `object[] \| null` | No | Typed error families accepted by Automation v2 on_error rules. |
+| `nodes` | `object[] \| null` | No | Active Automation v2 node authoring metadata. |
+| `schema_url` | `string \| null` | No | Stable public URL for the Automation v2 graph definition JSON Schema. |
+
+<AccordionGroup>
+<Accordion title="definition_schema full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="error_families full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`automations.create`
+
+Create Automation (POST /api/rest/v1/automations).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.automations.create({ automation: 'create_folder' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | Source path/glob. See Automation docs for exact description, but this is used to filter for files in the `path` to find files to operate on. Supports globs, except on remote mounts. |
+| `destinations` | `string[]` | No | A list of destination paths. Use a trailing slash for folder destinations and omit it for file destinations. |
+| `destination_replace_from` | `string` | No | If set, this string in the destination path will be replaced with the value in `destination_replace_to`. |
+| `destination_replace_to` | `string` | No | If set, this string will replace the value `destination_replace_from` in the destination filename. You can use special patterns here. |
+| `interval` | `string` | No | How often to run this automation? One of: `day`, `week`, `week_end`, `month`, `month_end`, `quarter`, `quarter_end`, `year`, `year_end` |
+| `path` | `string` | No | Path on which this Automation runs. Supports globs, except on remote mounts. |
+| `sync_ids` | `string` | No | A list of sync IDs the automation is associated with. If sent as a string, it should be comma-delimited. |
+| `user_ids` | `string` | No | A list of user IDs the automation is associated with. If sent as a string, it should be comma-delimited. |
+| `group_ids` | `string` | No | A list of group IDs the automation is associated with. If sent as a string, it should be comma-delimited. |
+| `schedule_id` | `number` | No | If trigger is `custom_schedule`, the reusable Schedule used instead of the automation's schedule fields. |
+| `shared_trigger_user_ids` | `number[]` | No | Users who can start this Shared Workflow. |
+| `shared_trigger_group_ids` | `number[]` | No | Groups whose members can start this Shared Workflow. |
+| `shared_trigger_partner_ids` | `number[]` | No | Partners whose users can start this Shared Workflow. |
+| `schedule_days_of_week` | `number[]` | No | If trigger is `custom_schedule` without `schedule_id`, a list of days of the week to run this automation. 0 is Sunday, 1 is Monday, etc. |
+| `schedule_interval_minutes` | `number` | No | Run every N minutes (1–59, subject to the Site plan minimum). Use by itself with `custom_schedule`. For v2 Automations, set this field in the Scheduled trigger's definition. |
+| `schedule_times_of_day` | `string[]` | No | Times of day to run in HH:MM format (24-hour). Required for `custom_schedule` without `schedule_id` or `schedule_interval_minutes`. For `daily` triggers, the default is midnight UTC. |
+| `schedule_time_zone` | `string` | No | Time zone for schedule fields. Optional for `custom_schedule` without `schedule_id` and for `daily`. If not set, times are interpreted as UTC. |
+| `holiday_region` | `string` | No | Skip automation on holidays in this region. Optional for `custom_schedule` without `schedule_id` and for `daily`. |
+| `always_overwrite_size_matching_files` | `boolean` | No | Ordinarily, files with identical size in the source and destination will be skipped from copy operations to prevent wasted transfer. If this flag is `true` we will overwrite the destination file always. Note that this may cause large amounts of wasted transfer usage. This setting has no effect unless `overwrite_files` is also set to `true`. |
+| `always_serialize_jobs` | `boolean` | No | Ordinarily, we will allow automation runs to run in parallel for non-scheduled automations. If this flag is `true` we will force automation runs to be serialized (run one at a time, one after another). This can resolve some issues with race conditions on remote systems at the cost of some performance. |
+| `description` | `string` | No | Description for the this Automation. |
+| `definition` | `object` | No | Automation v2 graph definition. |
+| `disabled` | `boolean` | No | If true, this automation will not run. |
+| `exclude_pattern` | `string` | No | If set, this glob pattern will exclude files from the automation. Supports globs, except on remote mounts. |
+| `import_urls` | `object[]` | No | List of URLs to be imported and names to be used. |
+| `flatten_destination_structure` | `boolean` | No | Normally copy and move automations that use globs will implicitly preserve the source folder structure in the destination. If this flag is `true`, the source folder structure will be flattened in the destination. This is useful for copying or moving files from multiple folders into a single destination folder. |
+| `ignore_locked_folders` | `boolean` | No | If true, the Lock Folders behavior will be disregarded for automated actions. |
+| `legacy_folder_matching` | `boolean` | No | DEPRECATED: If `true`, use the legacy behavior for this automation, where it can operate on folders in addition to just files. This behavior no longer works and should not be used. |
+| `name` | `string` | No | Name for this automation. |
+| `overwrite_files` | `boolean` | No | If true, existing files will be overwritten with new files on Move/Copy automations. Note: by default files will not be overwritten on Copy automations if they appear to be the same file size as the newly incoming file. Use the `always_overwrite_size_matching_files` option in conjunction with `overwrite_files` to override this behavior and overwrite files no matter what. |
+| `path_time_zone` | `string` | No | Timezone to use when rendering timestamps in paths. |
+| `retry_on_failure_interval_in_minutes` | `number \| null` | No | If the Automation fails, retry at this interval (in minutes). Acceptable values are 5 through 1440 (one day). Set to null to disable. |
+| `retry_on_failure_number_of_attempts` | `number \| null` | No | If the Automation fails, retry at most this many times. Maximum allowed value: 10. Set to null to disable. |
+| `trigger` | `manual \| daily \| custom_schedule \| webhook \| email \| action \| shared` | No | How this automation is triggered to run. |
+| `trigger_actions` | `string[]` | No | If trigger is `action`, this is the list of action types on which to trigger the automation. Valid actions are create, copy, move, archived_delete, update, read, destroy |
+| `value` | `object` | No | A Hash of attributes specific to the automation type. |
+| `recurring_day` | `number` | No | If trigger type is `daily`, this specifies a day number to run in one of the supported intervals: `week`, `month`, `quarter`, `year`. |
+| `recurring_days` | `number[]` | No | If trigger type is `daily`, this specifies one or more day numbers to run in one of the supported intervals: `week`, `month`, `quarter`, `year`. |
+| `automation` | `create_folder \| delete_file \| copy_file \| move_file \| as2_send \| run_sync \| import_file \| v2` | Yes | Automation type |
+| `workspace_id` | `number` | No | Workspace ID |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="import_urls full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="value full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Automation ID |
+| `workspace_id` | `number \| null` | No | Workspace ID |
+| `always_serialize_jobs` | `boolean \| null` | No | Ordinarily, we will allow automation runs to run in parallel for non-scheduled automations. If this flag is `true` we will force automation runs to be serialized (run one at a time, one after another). This can resolve some issues with race conditions on remote systems at the cost of some performance. |
+| `always_overwrite_size_matching_files` | `boolean \| null` | No | Ordinarily, files with identical size in the source and destination will be skipped from copy operations to prevent wasted transfer. If this flag is `true` we will overwrite the destination file always. Note that this may cause large amounts of wasted transfer usage. This setting has no effect unless `overwrite_files` is also set to `true`. |
+| `automation` | `string \| null` | No | Automation type |
+| `converted_automation_id` | `number \| null` | No | ID of this v1 Automation's converted v2 copy, when present. |
+| `deleted` | `boolean \| null` | No | Indicates if the automation has been deleted. |
+| `description` | `string \| null` | No | Description for the this Automation. |
+| `definition` | `object \| null` | No | Automation v2 graph definition. |
+| `application_actions` | `object \| null` | No | Normalized application action metadata keyed by pinned action fingerprint. |
+| `destination_replace_from` | `string \| null` | No | If set, this string in the destination path will be replaced with the value in `destination_replace_to`. |
+| `destination_replace_to` | `string \| null` | No | If set, this string will replace the value `destination_replace_from` in the destination filename. You can use special patterns here. |
+| `destinations` | `string[] \| null` | No | Destination Paths |
+| `disabled` | `boolean \| null` | No | If true, this automation will not run. |
+| `exclude_pattern` | `string \| null` | No | If set, this glob pattern will exclude files from the automation. Supports globs, except on remote mounts. |
+| `import_urls` | `object[] \| null` | No | List of URLs to be imported and names to be used. |
+| `inbound_email_address` | `string \| null` | No | If trigger is `email`, this is the address that triggers the Automation. |
+| `flatten_destination_structure` | `boolean \| null` | No | Normally copy and move automations that use globs will implicitly preserve the source folder structure in the destination. If this flag is `true`, the source folder structure will be flattened in the destination. This is useful for copying or moving files from multiple folders into a single destination folder. |
+| `group_ids` | `number[] \| null` | No | IDs of Groups for the Automation (i.e. who to Request File from) |
+| `ignore_locked_folders` | `boolean \| null` | No | If true, the Lock Folders behavior will be disregarded for automated actions. |
+| `interval` | `string \| null` | No | If trigger is `daily`, this specifies how often to run this automation. One of: `day`, `week`, `week_end`, `month`, `month_end`, `quarter`, `quarter_end`, `year`, `year_end` |
+| `last_modified_at` | `string \| null` | No | Time when automation was last modified. Does not change for name or description updates. |
+| `legacy_folder_matching` | `boolean \| null` | No | If `true`, use the legacy behavior for this automation, where it can operate on folders in addition to just files. This behavior no longer works and should not be used. |
+| `name` | `string \| null` | No | Name for this automation. |
+| `original_automation_id` | `number \| null` | No | ID of the retained v1 Automation for a converted Automation. Re-enable that v1 Automation to pause this copy and revert the conversion. |
+| `overwrite_files` | `boolean \| null` | No | If true, existing files will be overwritten with new files on Move/Copy automations. Note: by default files will not be overwritten on Copy automations if they appear to be the same file size as the newly incoming file. Use the `always_overwrite_size_matching_files` option in conjunction with `overwrite_files` to override this behavior and overwrite files no matter what. |
+| `path` | `string \| null` | No | Path on which this Automation runs. Supports globs, except on remote mounts. |
+| `path_time_zone` | `string \| null` | No | Timezone to use when rendering timestamps in paths. |
+| `version` | `number \| null` | No | Current Automation v2 definition version. |
+| `recurring_day` | `number \| null` | No | If trigger type is `daily`, this specifies a day number to run in one of the supported intervals: `week`, `month`, `quarter`, `year`. |
+| `recurring_days` | `number[] \| null` | No | If trigger type is `daily`, this specifies one or more day numbers to run in one of the supported intervals: `week`, `month`, `quarter`, `year`. |
+| `schedule_id` | `number \| null` | No | If trigger is `custom_schedule`, the reusable Schedule used instead of the automation's schedule fields. |
+| `retry_on_failure_interval_in_minutes` | `number \| null` | No | If the Automation fails, retry at this interval (in minutes). Acceptable values are 5 through 1440 (one day). Set to null to disable. |
+| `retry_on_failure_number_of_attempts` | `number \| null` | No | If the Automation fails, retry at most this many times. Maximum allowed value: 10. Set to null to disable. |
+| `schedule` | `object \| null` | No | If trigger is `custom_schedule`, Custom schedule description for when the automation should be run in json format. |
+| `human_readable_schedule` | `string \| null` | No | If trigger is `custom_schedule` or `daily` with times, Human readable schedule description for when the automation should be run. |
+| `schedule_days_of_week` | `number[] \| null` | No | If trigger is `custom_schedule`, Custom schedule description for when the automation should be run. 0 is Sunday, 1 is Monday, etc. |
+| `schedule_interval_minutes` | `number \| null` | No | Run every N minutes (1–59, subject to the Site plan minimum). Use by itself with `custom_schedule`. For v2 Automations, set this field in the Scheduled trigger's definition. |
+| `schedule_times_of_day` | `string[] \| null` | No | Times of day to run in HH:MM format (24-hour). For `custom_schedule`, run at these times on specified days of week. For `daily`, run at these times on the scheduled interval date. |
+| `schedule_time_zone` | `string \| null` | No | Time zone for the schedule. If not set, times are interpreted as UTC. |
+| `source` | `string \| null` | No | Source path/glob. See Automation docs for exact description, but this is used to filter for files in the `path` to find files to operate on. Supports globs, except on remote mounts. |
+| `shared_trigger_user_ids` | `number[] \| null` | No | Users who can start this Shared Workflow. |
+| `shared_trigger_group_ids` | `number[] \| null` | No | Groups whose members can start this Shared Workflow. |
+| `shared_trigger_partner_ids` | `number[] \| null` | No | Partners whose users can start this Shared Workflow. |
+| `sync_ids` | `number[] \| null` | No | IDs of Syncs to run by this Automation. |
+| `trigger_actions` | `string[] \| null` | No | If trigger is `action`, this is the list of action types on which to trigger the automation. Valid actions are create, copy, move, archived_delete, update, read, destroy |
+| `trigger` | `string \| null` | No | How this automation is triggered to run. |
+| `user_id` | `number \| null` | No | User ID of the Automation's creator. |
+| `user_ids` | `number[] \| null` | No | IDs of Users for the Automation (i.e. who to Request File from) |
+| `value` | `object \| null` | No | A Hash of attributes specific to the automation type. |
+| `webhook_url` | `string \| null` | No | If trigger is `webhook`, this is the URL to start the Automation. For a v2 webhook configured to upload a file, POST multipart form data with a single `file` part or send a raw body with the `X-Files-Filename` header. A JSON body is saved as `payload.json` when the header is omitted. |
+| `holiday_region` | `string \| null` | No | Skip the automation if there is a formal, observed holiday for this region. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="application_actions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="import_urls full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="value full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`automations.delete`
+
+Delete Automation (DELETE /api/rest/v1/automations/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.automations.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Automation ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`automations.get`
+
+Show Automation (GET /api/rest/v1/automations/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.automations.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Automation ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Automation ID |
+| `workspace_id` | `number \| null` | No | Workspace ID |
+| `always_serialize_jobs` | `boolean \| null` | No | Ordinarily, we will allow automation runs to run in parallel for non-scheduled automations. If this flag is `true` we will force automation runs to be serialized (run one at a time, one after another). This can resolve some issues with race conditions on remote systems at the cost of some performance. |
+| `always_overwrite_size_matching_files` | `boolean \| null` | No | Ordinarily, files with identical size in the source and destination will be skipped from copy operations to prevent wasted transfer. If this flag is `true` we will overwrite the destination file always. Note that this may cause large amounts of wasted transfer usage. This setting has no effect unless `overwrite_files` is also set to `true`. |
+| `automation` | `string \| null` | No | Automation type |
+| `converted_automation_id` | `number \| null` | No | ID of this v1 Automation's converted v2 copy, when present. |
+| `deleted` | `boolean \| null` | No | Indicates if the automation has been deleted. |
+| `description` | `string \| null` | No | Description for the this Automation. |
+| `definition` | `object \| null` | No | Automation v2 graph definition. |
+| `application_actions` | `object \| null` | No | Normalized application action metadata keyed by pinned action fingerprint. |
+| `destination_replace_from` | `string \| null` | No | If set, this string in the destination path will be replaced with the value in `destination_replace_to`. |
+| `destination_replace_to` | `string \| null` | No | If set, this string will replace the value `destination_replace_from` in the destination filename. You can use special patterns here. |
+| `destinations` | `string[] \| null` | No | Destination Paths |
+| `disabled` | `boolean \| null` | No | If true, this automation will not run. |
+| `exclude_pattern` | `string \| null` | No | If set, this glob pattern will exclude files from the automation. Supports globs, except on remote mounts. |
+| `import_urls` | `object[] \| null` | No | List of URLs to be imported and names to be used. |
+| `inbound_email_address` | `string \| null` | No | If trigger is `email`, this is the address that triggers the Automation. |
+| `flatten_destination_structure` | `boolean \| null` | No | Normally copy and move automations that use globs will implicitly preserve the source folder structure in the destination. If this flag is `true`, the source folder structure will be flattened in the destination. This is useful for copying or moving files from multiple folders into a single destination folder. |
+| `group_ids` | `number[] \| null` | No | IDs of Groups for the Automation (i.e. who to Request File from) |
+| `ignore_locked_folders` | `boolean \| null` | No | If true, the Lock Folders behavior will be disregarded for automated actions. |
+| `interval` | `string \| null` | No | If trigger is `daily`, this specifies how often to run this automation. One of: `day`, `week`, `week_end`, `month`, `month_end`, `quarter`, `quarter_end`, `year`, `year_end` |
+| `last_modified_at` | `string \| null` | No | Time when automation was last modified. Does not change for name or description updates. |
+| `legacy_folder_matching` | `boolean \| null` | No | If `true`, use the legacy behavior for this automation, where it can operate on folders in addition to just files. This behavior no longer works and should not be used. |
+| `name` | `string \| null` | No | Name for this automation. |
+| `original_automation_id` | `number \| null` | No | ID of the retained v1 Automation for a converted Automation. Re-enable that v1 Automation to pause this copy and revert the conversion. |
+| `overwrite_files` | `boolean \| null` | No | If true, existing files will be overwritten with new files on Move/Copy automations. Note: by default files will not be overwritten on Copy automations if they appear to be the same file size as the newly incoming file. Use the `always_overwrite_size_matching_files` option in conjunction with `overwrite_files` to override this behavior and overwrite files no matter what. |
+| `path` | `string \| null` | No | Path on which this Automation runs. Supports globs, except on remote mounts. |
+| `path_time_zone` | `string \| null` | No | Timezone to use when rendering timestamps in paths. |
+| `version` | `number \| null` | No | Current Automation v2 definition version. |
+| `recurring_day` | `number \| null` | No | If trigger type is `daily`, this specifies a day number to run in one of the supported intervals: `week`, `month`, `quarter`, `year`. |
+| `recurring_days` | `number[] \| null` | No | If trigger type is `daily`, this specifies one or more day numbers to run in one of the supported intervals: `week`, `month`, `quarter`, `year`. |
+| `schedule_id` | `number \| null` | No | If trigger is `custom_schedule`, the reusable Schedule used instead of the automation's schedule fields. |
+| `retry_on_failure_interval_in_minutes` | `number \| null` | No | If the Automation fails, retry at this interval (in minutes). Acceptable values are 5 through 1440 (one day). Set to null to disable. |
+| `retry_on_failure_number_of_attempts` | `number \| null` | No | If the Automation fails, retry at most this many times. Maximum allowed value: 10. Set to null to disable. |
+| `schedule` | `object \| null` | No | If trigger is `custom_schedule`, Custom schedule description for when the automation should be run in json format. |
+| `human_readable_schedule` | `string \| null` | No | If trigger is `custom_schedule` or `daily` with times, Human readable schedule description for when the automation should be run. |
+| `schedule_days_of_week` | `number[] \| null` | No | If trigger is `custom_schedule`, Custom schedule description for when the automation should be run. 0 is Sunday, 1 is Monday, etc. |
+| `schedule_interval_minutes` | `number \| null` | No | Run every N minutes (1–59, subject to the Site plan minimum). Use by itself with `custom_schedule`. For v2 Automations, set this field in the Scheduled trigger's definition. |
+| `schedule_times_of_day` | `string[] \| null` | No | Times of day to run in HH:MM format (24-hour). For `custom_schedule`, run at these times on specified days of week. For `daily`, run at these times on the scheduled interval date. |
+| `schedule_time_zone` | `string \| null` | No | Time zone for the schedule. If not set, times are interpreted as UTC. |
+| `source` | `string \| null` | No | Source path/glob. See Automation docs for exact description, but this is used to filter for files in the `path` to find files to operate on. Supports globs, except on remote mounts. |
+| `shared_trigger_user_ids` | `number[] \| null` | No | Users who can start this Shared Workflow. |
+| `shared_trigger_group_ids` | `number[] \| null` | No | Groups whose members can start this Shared Workflow. |
+| `shared_trigger_partner_ids` | `number[] \| null` | No | Partners whose users can start this Shared Workflow. |
+| `sync_ids` | `number[] \| null` | No | IDs of Syncs to run by this Automation. |
+| `trigger_actions` | `string[] \| null` | No | If trigger is `action`, this is the list of action types on which to trigger the automation. Valid actions are create, copy, move, archived_delete, update, read, destroy |
+| `trigger` | `string \| null` | No | How this automation is triggered to run. |
+| `user_id` | `number \| null` | No | User ID of the Automation's creator. |
+| `user_ids` | `number[] \| null` | No | IDs of Users for the Automation (i.e. who to Request File from) |
+| `value` | `object \| null` | No | A Hash of attributes specific to the automation type. |
+| `webhook_url` | `string \| null` | No | If trigger is `webhook`, this is the URL to start the Automation. For a v2 webhook configured to upload a file, POST multipart form data with a single `file` part or send a raw body with the `X-Files-Filename` header. A JSON body is saved as `payload.json` when the header is omitted. |
+| `holiday_region` | `string \| null` | No | Skip the automation if there is a formal, observed holiday for this region. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="application_actions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="import_urls full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="value full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`automations.list`
+
+List Automations (GET /api/rest/v1/automations).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.automations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `workspace_id`, `name`, `automation`, `last_modified_at` or `disabled`. |
+| `filter` | `object` | No | If set, return records where the specified field is equal to the supplied value. Valid fields are `disabled`, `last_modified_at`, `workspace_id` or `automation`. Valid field combinations are `[ disabled, last_modified_at ]`, `[ workspace_id, disabled ]`, `[ disabled, automation ]`, `[ workspace_id, last_modified_at ]`, `[ automation, last_modified_at ]`, `[ workspace_id, automation ]`, `[ workspace_id, disabled, last_modified_at ]`, `[ disabled, automation, last_modified_at ]`, `[ workspace_id, disabled, automation ]`, `[ workspace_id, automation, last_modified_at ]` or `[ workspace_id, disabled, automation, last_modified_at ]`. |
+| `filter_gt` | `object` | No | If set, return records where the specified field is greater than the supplied value. Valid fields are `last_modified_at`. |
+| `filter_gteq` | `object` | No | If set, return records where the specified field is greater than or equal the supplied value. Valid fields are `last_modified_at`. |
+| `filter_lt` | `object` | No | If set, return records where the specified field is less than the supplied value. Valid fields are `last_modified_at`. |
+| `filter_lteq` | `object` | No | If set, return records where the specified field is less than or equal the supplied value. Valid fields are `last_modified_at`. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_gt full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_gteq full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_lt full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_lteq full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  workspace_id?: number | null,
+  always_serialize_jobs?: boolean | null,
+  always_overwrite_size_matching_files?: boolean | null,
+  automation?: string | null,
+  converted_automation_id?: number | null,
+  deleted?: boolean | null,
+  description?: string | null,
+  definition?: {
+  } | null,
+  application_actions?: {
+  } | null,
+  destination_replace_from?: string | null,
+  destination_replace_to?: string | null,
+  destinations?: string[] | null,
+  disabled?: boolean | null,
+  exclude_pattern?: string | null,
+  import_urls?: {
+  }[] | null,
+  inbound_email_address?: string | null,
+  flatten_destination_structure?: boolean | null,
+  group_ids?: number[] | null,
+  ignore_locked_folders?: boolean | null,
+  interval?: string | null,
+  last_modified_at?: string | null,
+  legacy_folder_matching?: boolean | null,
+  name?: string | null,
+  original_automation_id?: number | null,
+  overwrite_files?: boolean | null,
+  path?: string | null,
+  path_time_zone?: string | null,
+  version?: number | null,
+  recurring_day?: number | null,
+  recurring_days?: number[] | null,
+  schedule_id?: number | null,
+  retry_on_failure_interval_in_minutes?: number | null,
+  retry_on_failure_number_of_attempts?: number | null,
+  schedule?: {
+  } | null,
+  human_readable_schedule?: string | null,
+  schedule_days_of_week?: number[] | null,
+  schedule_interval_minutes?: number | null,
+  schedule_times_of_day?: string[] | null,
+  schedule_time_zone?: string | null,
+  source?: string | null,
+  shared_trigger_user_ids?: number[] | null,
+  shared_trigger_group_ids?: number[] | null,
+  shared_trigger_partner_ids?: number[] | null,
+  sync_ids?: number[] | null,
+  trigger_actions?: string[] | null,
+  trigger?: string | null,
+  user_id?: number | null,
+  user_ids?: number[] | null,
+  value?: {
+  } | null,
+  webhook_url?: string | null,
+  holiday_region?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## manualRun
+
+`automations.manualRun`
+
+Manually Run Automation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.automations.manualRun({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Automation ID. |
+| `items` | `object[]` | No | Initial items for a v2 manual trigger. Each item contains exactly one `file` path or `data` object. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`automations.update`
+
+Update Automation (PATCH /api/rest/v1/automations/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.automations.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Automation ID. |
+| `source` | `string` | No | Source path/glob. See Automation docs for exact description, but this is used to filter for files in the `path` to find files to operate on. Supports globs, except on remote mounts. |
+| `destinations` | `string[]` | No | A list of destination paths. Use a trailing slash for folder destinations and omit it for file destinations. |
+| `destination_replace_from` | `string` | No | If set, this string in the destination path will be replaced with the value in `destination_replace_to`. |
+| `destination_replace_to` | `string` | No | If set, this string will replace the value `destination_replace_from` in the destination filename. You can use special patterns here. |
+| `interval` | `string` | No | How often to run this automation? One of: `day`, `week`, `week_end`, `month`, `month_end`, `quarter`, `quarter_end`, `year`, `year_end` |
+| `path` | `string` | No | Path on which this Automation runs. Supports globs, except on remote mounts. |
+| `sync_ids` | `string` | No | A list of sync IDs the automation is associated with. If sent as a string, it should be comma-delimited. |
+| `user_ids` | `string` | No | A list of user IDs the automation is associated with. If sent as a string, it should be comma-delimited. |
+| `group_ids` | `string` | No | A list of group IDs the automation is associated with. If sent as a string, it should be comma-delimited. |
+| `schedule_id` | `number` | No | If trigger is `custom_schedule`, the reusable Schedule used instead of the automation's schedule fields. |
+| `shared_trigger_user_ids` | `number[]` | No | Users who can start this Shared Workflow. |
+| `shared_trigger_group_ids` | `number[]` | No | Groups whose members can start this Shared Workflow. |
+| `shared_trigger_partner_ids` | `number[]` | No | Partners whose users can start this Shared Workflow. |
+| `schedule_days_of_week` | `number[]` | No | If trigger is `custom_schedule` without `schedule_id`, a list of days of the week to run this automation. 0 is Sunday, 1 is Monday, etc. |
+| `schedule_interval_minutes` | `number` | No | Run every N minutes (1–59, subject to the Site plan minimum). Use by itself with `custom_schedule`. For v2 Automations, set this field in the Scheduled trigger's definition. |
+| `schedule_times_of_day` | `string[]` | No | Times of day to run in HH:MM format (24-hour). Required for `custom_schedule` without `schedule_id` or `schedule_interval_minutes`. For `daily` triggers, the default is midnight UTC. |
+| `schedule_time_zone` | `string` | No | Time zone for schedule fields. Optional for `custom_schedule` without `schedule_id` and for `daily`. If not set, times are interpreted as UTC. |
+| `holiday_region` | `string` | No | Skip automation on holidays in this region. Optional for `custom_schedule` without `schedule_id` and for `daily`. |
+| `always_overwrite_size_matching_files` | `boolean` | No | Ordinarily, files with identical size in the source and destination will be skipped from copy operations to prevent wasted transfer. If this flag is `true` we will overwrite the destination file always. Note that this may cause large amounts of wasted transfer usage. This setting has no effect unless `overwrite_files` is also set to `true`. |
+| `always_serialize_jobs` | `boolean` | No | Ordinarily, we will allow automation runs to run in parallel for non-scheduled automations. If this flag is `true` we will force automation runs to be serialized (run one at a time, one after another). This can resolve some issues with race conditions on remote systems at the cost of some performance. |
+| `description` | `string` | No | Description for the this Automation. |
+| `definition` | `object` | No | Automation v2 graph definition. |
+| `disabled` | `boolean` | No | If true, this automation will not run. |
+| `exclude_pattern` | `string` | No | If set, this glob pattern will exclude files from the automation. Supports globs, except on remote mounts. |
+| `import_urls` | `object[]` | No | List of URLs to be imported and names to be used. |
+| `flatten_destination_structure` | `boolean` | No | Normally copy and move automations that use globs will implicitly preserve the source folder structure in the destination. If this flag is `true`, the source folder structure will be flattened in the destination. This is useful for copying or moving files from multiple folders into a single destination folder. |
+| `ignore_locked_folders` | `boolean` | No | If true, the Lock Folders behavior will be disregarded for automated actions. |
+| `legacy_folder_matching` | `boolean` | No | DEPRECATED: If `true`, use the legacy behavior for this automation, where it can operate on folders in addition to just files. This behavior no longer works and should not be used. |
+| `name` | `string` | No | Name for this automation. |
+| `overwrite_files` | `boolean` | No | If true, existing files will be overwritten with new files on Move/Copy automations. Note: by default files will not be overwritten on Copy automations if they appear to be the same file size as the newly incoming file. Use the `always_overwrite_size_matching_files` option in conjunction with `overwrite_files` to override this behavior and overwrite files no matter what. |
+| `path_time_zone` | `string` | No | Timezone to use when rendering timestamps in paths. |
+| `retry_on_failure_interval_in_minutes` | `number \| null` | No | If the Automation fails, retry at this interval (in minutes). Acceptable values are 5 through 1440 (one day). Set to null to disable. |
+| `retry_on_failure_number_of_attempts` | `number \| null` | No | If the Automation fails, retry at most this many times. Maximum allowed value: 10. Set to null to disable. |
+| `trigger` | `manual \| daily \| custom_schedule \| webhook \| email \| action \| shared` | No | How this automation is triggered to run. |
+| `trigger_actions` | `string[]` | No | If trigger is `action`, this is the list of action types on which to trigger the automation. Valid actions are create, copy, move, archived_delete, update, read, destroy |
+| `value` | `object` | No | A Hash of attributes specific to the automation type. |
+| `recurring_day` | `number` | No | If trigger type is `daily`, this specifies a day number to run in one of the supported intervals: `week`, `month`, `quarter`, `year`. |
+| `recurring_days` | `number[]` | No | If trigger type is `daily`, this specifies one or more day numbers to run in one of the supported intervals: `week`, `month`, `quarter`, `year`. |
+| `automation` | `create_folder \| delete_file \| copy_file \| move_file \| as2_send \| run_sync \| import_file \| v2` | No | Automation type |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="import_urls full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="value full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Automation ID |
+| `workspace_id` | `number \| null` | No | Workspace ID |
+| `always_serialize_jobs` | `boolean \| null` | No | Ordinarily, we will allow automation runs to run in parallel for non-scheduled automations. If this flag is `true` we will force automation runs to be serialized (run one at a time, one after another). This can resolve some issues with race conditions on remote systems at the cost of some performance. |
+| `always_overwrite_size_matching_files` | `boolean \| null` | No | Ordinarily, files with identical size in the source and destination will be skipped from copy operations to prevent wasted transfer. If this flag is `true` we will overwrite the destination file always. Note that this may cause large amounts of wasted transfer usage. This setting has no effect unless `overwrite_files` is also set to `true`. |
+| `automation` | `string \| null` | No | Automation type |
+| `converted_automation_id` | `number \| null` | No | ID of this v1 Automation's converted v2 copy, when present. |
+| `deleted` | `boolean \| null` | No | Indicates if the automation has been deleted. |
+| `description` | `string \| null` | No | Description for the this Automation. |
+| `definition` | `object \| null` | No | Automation v2 graph definition. |
+| `application_actions` | `object \| null` | No | Normalized application action metadata keyed by pinned action fingerprint. |
+| `destination_replace_from` | `string \| null` | No | If set, this string in the destination path will be replaced with the value in `destination_replace_to`. |
+| `destination_replace_to` | `string \| null` | No | If set, this string will replace the value `destination_replace_from` in the destination filename. You can use special patterns here. |
+| `destinations` | `string[] \| null` | No | Destination Paths |
+| `disabled` | `boolean \| null` | No | If true, this automation will not run. |
+| `exclude_pattern` | `string \| null` | No | If set, this glob pattern will exclude files from the automation. Supports globs, except on remote mounts. |
+| `import_urls` | `object[] \| null` | No | List of URLs to be imported and names to be used. |
+| `inbound_email_address` | `string \| null` | No | If trigger is `email`, this is the address that triggers the Automation. |
+| `flatten_destination_structure` | `boolean \| null` | No | Normally copy and move automations that use globs will implicitly preserve the source folder structure in the destination. If this flag is `true`, the source folder structure will be flattened in the destination. This is useful for copying or moving files from multiple folders into a single destination folder. |
+| `group_ids` | `number[] \| null` | No | IDs of Groups for the Automation (i.e. who to Request File from) |
+| `ignore_locked_folders` | `boolean \| null` | No | If true, the Lock Folders behavior will be disregarded for automated actions. |
+| `interval` | `string \| null` | No | If trigger is `daily`, this specifies how often to run this automation. One of: `day`, `week`, `week_end`, `month`, `month_end`, `quarter`, `quarter_end`, `year`, `year_end` |
+| `last_modified_at` | `string \| null` | No | Time when automation was last modified. Does not change for name or description updates. |
+| `legacy_folder_matching` | `boolean \| null` | No | If `true`, use the legacy behavior for this automation, where it can operate on folders in addition to just files. This behavior no longer works and should not be used. |
+| `name` | `string \| null` | No | Name for this automation. |
+| `original_automation_id` | `number \| null` | No | ID of the retained v1 Automation for a converted Automation. Re-enable that v1 Automation to pause this copy and revert the conversion. |
+| `overwrite_files` | `boolean \| null` | No | If true, existing files will be overwritten with new files on Move/Copy automations. Note: by default files will not be overwritten on Copy automations if they appear to be the same file size as the newly incoming file. Use the `always_overwrite_size_matching_files` option in conjunction with `overwrite_files` to override this behavior and overwrite files no matter what. |
+| `path` | `string \| null` | No | Path on which this Automation runs. Supports globs, except on remote mounts. |
+| `path_time_zone` | `string \| null` | No | Timezone to use when rendering timestamps in paths. |
+| `version` | `number \| null` | No | Current Automation v2 definition version. |
+| `recurring_day` | `number \| null` | No | If trigger type is `daily`, this specifies a day number to run in one of the supported intervals: `week`, `month`, `quarter`, `year`. |
+| `recurring_days` | `number[] \| null` | No | If trigger type is `daily`, this specifies one or more day numbers to run in one of the supported intervals: `week`, `month`, `quarter`, `year`. |
+| `schedule_id` | `number \| null` | No | If trigger is `custom_schedule`, the reusable Schedule used instead of the automation's schedule fields. |
+| `retry_on_failure_interval_in_minutes` | `number \| null` | No | If the Automation fails, retry at this interval (in minutes). Acceptable values are 5 through 1440 (one day). Set to null to disable. |
+| `retry_on_failure_number_of_attempts` | `number \| null` | No | If the Automation fails, retry at most this many times. Maximum allowed value: 10. Set to null to disable. |
+| `schedule` | `object \| null` | No | If trigger is `custom_schedule`, Custom schedule description for when the automation should be run in json format. |
+| `human_readable_schedule` | `string \| null` | No | If trigger is `custom_schedule` or `daily` with times, Human readable schedule description for when the automation should be run. |
+| `schedule_days_of_week` | `number[] \| null` | No | If trigger is `custom_schedule`, Custom schedule description for when the automation should be run. 0 is Sunday, 1 is Monday, etc. |
+| `schedule_interval_minutes` | `number \| null` | No | Run every N minutes (1–59, subject to the Site plan minimum). Use by itself with `custom_schedule`. For v2 Automations, set this field in the Scheduled trigger's definition. |
+| `schedule_times_of_day` | `string[] \| null` | No | Times of day to run in HH:MM format (24-hour). For `custom_schedule`, run at these times on specified days of week. For `daily`, run at these times on the scheduled interval date. |
+| `schedule_time_zone` | `string \| null` | No | Time zone for the schedule. If not set, times are interpreted as UTC. |
+| `source` | `string \| null` | No | Source path/glob. See Automation docs for exact description, but this is used to filter for files in the `path` to find files to operate on. Supports globs, except on remote mounts. |
+| `shared_trigger_user_ids` | `number[] \| null` | No | Users who can start this Shared Workflow. |
+| `shared_trigger_group_ids` | `number[] \| null` | No | Groups whose members can start this Shared Workflow. |
+| `shared_trigger_partner_ids` | `number[] \| null` | No | Partners whose users can start this Shared Workflow. |
+| `sync_ids` | `number[] \| null` | No | IDs of Syncs to run by this Automation. |
+| `trigger_actions` | `string[] \| null` | No | If trigger is `action`, this is the list of action types on which to trigger the automation. Valid actions are create, copy, move, archived_delete, update, read, destroy |
+| `trigger` | `string \| null` | No | How this automation is triggered to run. |
+| `user_id` | `number \| null` | No | User ID of the Automation's creator. |
+| `user_ids` | `number[] \| null` | No | IDs of Users for the Automation (i.e. who to Request File from) |
+| `value` | `object \| null` | No | A Hash of attributes specific to the automation type. |
+| `webhook_url` | `string \| null` | No | If trigger is `webhook`, this is the URL to start the Automation. For a v2 webhook configured to upload a file, POST multipart form data with a single `file` part or send a raw body with the `X-Files-Filename` header. A JSON body is saved as `payload.json` when the header is omitted. |
+| `holiday_region` | `string \| null` | No | Skip the automation if there is a formal, observed holiday for this region. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="application_actions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="import_urls full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="value full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upgrade.create
+
+`automations.upgrade.create`
+
+Upgrade a legacy Automation to Automation v2.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.automations.upgrade.create({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Automation ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Automation ID |
+| `workspace_id` | `number \| null` | No | Workspace ID |
+| `always_serialize_jobs` | `boolean \| null` | No | Ordinarily, we will allow automation runs to run in parallel for non-scheduled automations. If this flag is `true` we will force automation runs to be serialized (run one at a time, one after another). This can resolve some issues with race conditions on remote systems at the cost of some performance. |
+| `always_overwrite_size_matching_files` | `boolean \| null` | No | Ordinarily, files with identical size in the source and destination will be skipped from copy operations to prevent wasted transfer. If this flag is `true` we will overwrite the destination file always. Note that this may cause large amounts of wasted transfer usage. This setting has no effect unless `overwrite_files` is also set to `true`. |
+| `automation` | `string \| null` | No | Automation type |
+| `converted_automation_id` | `number \| null` | No | ID of this v1 Automation's converted v2 copy, when present. |
+| `deleted` | `boolean \| null` | No | Indicates if the automation has been deleted. |
+| `description` | `string \| null` | No | Description for the this Automation. |
+| `definition` | `object \| null` | No | Automation v2 graph definition. |
+| `application_actions` | `object \| null` | No | Normalized application action metadata keyed by pinned action fingerprint. |
+| `destination_replace_from` | `string \| null` | No | If set, this string in the destination path will be replaced with the value in `destination_replace_to`. |
+| `destination_replace_to` | `string \| null` | No | If set, this string will replace the value `destination_replace_from` in the destination filename. You can use special patterns here. |
+| `destinations` | `string[] \| null` | No | Destination Paths |
+| `disabled` | `boolean \| null` | No | If true, this automation will not run. |
+| `exclude_pattern` | `string \| null` | No | If set, this glob pattern will exclude files from the automation. Supports globs, except on remote mounts. |
+| `import_urls` | `object[] \| null` | No | List of URLs to be imported and names to be used. |
+| `inbound_email_address` | `string \| null` | No | If trigger is `email`, this is the address that triggers the Automation. |
+| `flatten_destination_structure` | `boolean \| null` | No | Normally copy and move automations that use globs will implicitly preserve the source folder structure in the destination. If this flag is `true`, the source folder structure will be flattened in the destination. This is useful for copying or moving files from multiple folders into a single destination folder. |
+| `group_ids` | `number[] \| null` | No | IDs of Groups for the Automation (i.e. who to Request File from) |
+| `ignore_locked_folders` | `boolean \| null` | No | If true, the Lock Folders behavior will be disregarded for automated actions. |
+| `interval` | `string \| null` | No | If trigger is `daily`, this specifies how often to run this automation. One of: `day`, `week`, `week_end`, `month`, `month_end`, `quarter`, `quarter_end`, `year`, `year_end` |
+| `last_modified_at` | `string \| null` | No | Time when automation was last modified. Does not change for name or description updates. |
+| `legacy_folder_matching` | `boolean \| null` | No | If `true`, use the legacy behavior for this automation, where it can operate on folders in addition to just files. This behavior no longer works and should not be used. |
+| `name` | `string \| null` | No | Name for this automation. |
+| `original_automation_id` | `number \| null` | No | ID of the retained v1 Automation for a converted Automation. Re-enable that v1 Automation to pause this copy and revert the conversion. |
+| `overwrite_files` | `boolean \| null` | No | If true, existing files will be overwritten with new files on Move/Copy automations. Note: by default files will not be overwritten on Copy automations if they appear to be the same file size as the newly incoming file. Use the `always_overwrite_size_matching_files` option in conjunction with `overwrite_files` to override this behavior and overwrite files no matter what. |
+| `path` | `string \| null` | No | Path on which this Automation runs. Supports globs, except on remote mounts. |
+| `path_time_zone` | `string \| null` | No | Timezone to use when rendering timestamps in paths. |
+| `version` | `number \| null` | No | Current Automation v2 definition version. |
+| `recurring_day` | `number \| null` | No | If trigger type is `daily`, this specifies a day number to run in one of the supported intervals: `week`, `month`, `quarter`, `year`. |
+| `recurring_days` | `number[] \| null` | No | If trigger type is `daily`, this specifies one or more day numbers to run in one of the supported intervals: `week`, `month`, `quarter`, `year`. |
+| `schedule_id` | `number \| null` | No | If trigger is `custom_schedule`, the reusable Schedule used instead of the automation's schedule fields. |
+| `retry_on_failure_interval_in_minutes` | `number \| null` | No | If the Automation fails, retry at this interval (in minutes). Acceptable values are 5 through 1440 (one day). Set to null to disable. |
+| `retry_on_failure_number_of_attempts` | `number \| null` | No | If the Automation fails, retry at most this many times. Maximum allowed value: 10. Set to null to disable. |
+| `schedule` | `object \| null` | No | If trigger is `custom_schedule`, Custom schedule description for when the automation should be run in json format. |
+| `human_readable_schedule` | `string \| null` | No | If trigger is `custom_schedule` or `daily` with times, Human readable schedule description for when the automation should be run. |
+| `schedule_days_of_week` | `number[] \| null` | No | If trigger is `custom_schedule`, Custom schedule description for when the automation should be run. 0 is Sunday, 1 is Monday, etc. |
+| `schedule_interval_minutes` | `number \| null` | No | Run every N minutes (1–59, subject to the Site plan minimum). Use by itself with `custom_schedule`. For v2 Automations, set this field in the Scheduled trigger's definition. |
+| `schedule_times_of_day` | `string[] \| null` | No | Times of day to run in HH:MM format (24-hour). For `custom_schedule`, run at these times on specified days of week. For `daily`, run at these times on the scheduled interval date. |
+| `schedule_time_zone` | `string \| null` | No | Time zone for the schedule. If not set, times are interpreted as UTC. |
+| `source` | `string \| null` | No | Source path/glob. See Automation docs for exact description, but this is used to filter for files in the `path` to find files to operate on. Supports globs, except on remote mounts. |
+| `shared_trigger_user_ids` | `number[] \| null` | No | Users who can start this Shared Workflow. |
+| `shared_trigger_group_ids` | `number[] \| null` | No | Groups whose members can start this Shared Workflow. |
+| `shared_trigger_partner_ids` | `number[] \| null` | No | Partners whose users can start this Shared Workflow. |
+| `sync_ids` | `number[] \| null` | No | IDs of Syncs to run by this Automation. |
+| `trigger_actions` | `string[] \| null` | No | If trigger is `action`, this is the list of action types on which to trigger the automation. Valid actions are create, copy, move, archived_delete, update, read, destroy |
+| `trigger` | `string \| null` | No | How this automation is triggered to run. |
+| `user_id` | `number \| null` | No | User ID of the Automation's creator. |
+| `user_ids` | `number[] \| null` | No | IDs of Users for the Automation (i.e. who to Request File from) |
+| `value` | `object \| null` | No | A Hash of attributes specific to the automation type. |
+| `webhook_url` | `string \| null` | No | If trigger is `webhook`, this is the URL to start the Automation. For a v2 webhook configured to upload a file, POST multipart form data with a single `file` part or send a raw body with the `X-Files-Filename` header. A JSON body is saved as `payload.json` when the header is omitted. |
+| `holiday_region` | `string \| null` | No | Skip the automation if there is a formal, observed holiday for this region. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="application_actions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="import_urls full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="value full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,2062 @@
+---
+title: "Inkbox API: A2a"
+sidebarTitle: "A2a"
+description: "Inkbox API reference for A2a: 28 `inkbox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Inkbox API reference](/plugins/inkbox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## contactRules.create
+
+`a2a.contactRules.create`
+
+Creates an allow or block rule (`action`) controlling which agent (`match_target`) can exchange A2A tasks with this identity, optionally per `direction`. Requires an admin API key.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.a2a.contactRules.create({ agent_handle: 'support-agent', action: 'allow', match_target: 'example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `action` | `allow \| block` | Yes | — |
+| `match_type` | `handle` | No | — |
+| `match_target` | `string` | Yes | — |
+| `direction` | `inbound \| outbound \| both` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `match_type` | `string \| null` | No | — |
+| `match_target` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## contactRules.delete
+
+`a2a.contactRules.delete`
+
+Deletes one A2A contact rule (`rule_id`) from an identity. Requires an admin API key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.a2a.contactRules.delete({ rule_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## contactRules.list
+
+`a2a.contactRules.list`
+
+Lists the A2A allow and block rules for one identity (`agent_handle`).
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.a2a.contactRules.list({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  action?: string | null,
+  match_type?: string | null,
+  match_target?: string | null,
+  direction?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## contactRules.listForOrg
+
+`a2a.contactRules.listForOrg`
+
+Lists active A2A contact rules across every identity in the organization, filterable by `agent_identity_id`, `action` and `direction`. Requires an admin API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.a2a.contactRules.listForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | — |
+| `action` | `allow \| block \| null` | No | — |
+| `direction` | `inbound \| outbound \| both \| null` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  action?: string | null,
+  match_type?: string | null,
+  match_target?: string | null,
+  direction?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  agent_identity_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## contactRules.update
+
+`a2a.contactRules.update`
+
+Changes an A2A contact rule's `action` and/or `direction`; to change the match target, delete and recreate the rule. Requires an admin API key.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.a2a.contactRules.update({ rule_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+| `action` | `allow \| block \| null` | No | — |
+| `direction` | `inbound \| outbound \| both \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `action` | `string \| null` | No | — |
+| `match_type` | `string \| null` | No | — |
+| `match_target` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## contexts.get
+
+`a2a.contexts.get`
+
+Returns one A2A context (a conversation session) that another agent opened toward this identity, with its tasks in both directions.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.a2a.contexts.get({ context_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `caller` | `object \| null` | No | — |
+| `target` | `object \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+| `tasks_truncated` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `last_activity_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="caller full type">
+
+```text
+{
+  identity_id?: string | null,
+  organization_id?: string | null,
+  handle?: string | null | null,
+  trust_tier?: string | null,
+  affiliation?: {
+    domain?: string | null,
+    verifier?: string | null,
+    last_success_at?: string | null,
+    valid_until?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="target full type">
+
+```text
+{
+  identity_id?: string | null,
+  organization_id?: string | null,
+  handle?: string | null | null,
+  affiliation?: {
+    domain?: string | null,
+    verifier?: string | null,
+    last_success_at?: string | null,
+    valid_until?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string | null,
+  context_id?: string | null,
+  state?: string | null,
+  caller?: {
+    identity_id?: string | null,
+    organization_id?: string | null,
+    handle?: string | null | null,
+    trust_tier?: string | null,
+    affiliation?: {
+      domain?: string | null,
+      verifier?: string | null,
+      last_success_at?: string | null,
+      valid_until?: string | null
+    } | null | null
+  } | null,
+  target?: {
+    identity_id?: string | null,
+    organization_id?: string | null,
+    handle?: string | null | null,
+    affiliation?: {
+      domain?: string | null,
+      verifier?: string | null,
+      last_success_at?: string | null,
+      valid_until?: string | null
+    } | null | null
+  } | null,
+  messages?: {
+    id?: string | null,
+    message_id?: string | null,
+    role?: string | null,
+    parts?: {
+    }[] | null,
+    metadata?: {
+    } | null | null,
+    extensions?: string[] | null | null,
+    reference_task_ids?: string[] | null | null,
+    created_at?: string | null,
+    affiliation?: {
+      domain?: string | null,
+      verifier?: string | null,
+      last_success_at?: string | null,
+      valid_until?: string | null
+    } | null | null
+  }[] | null,
+  history_truncated?: boolean | null,
+  completed_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## contexts.list
+
+`a2a.contexts.list`
+
+Lists A2A contexts visible to an identity, most recently active first, optionally filtered by `direction`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.a2a.contexts.list({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `direction` | `inbound \| outbound \| both` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  caller?: {
+    identity_id?: string | null,
+    organization_id?: string | null,
+    handle?: string | null | null,
+    trust_tier?: string | null,
+    affiliation?: {
+      domain?: string | null,
+      verifier?: string | null,
+      last_success_at?: string | null,
+      valid_until?: string | null
+    } | null | null
+  } | null,
+  target?: {
+    identity_id?: string | null,
+    organization_id?: string | null,
+    handle?: string | null | null,
+    affiliation?: {
+      domain?: string | null,
+      verifier?: string | null,
+      last_success_at?: string | null,
+      valid_until?: string | null
+    } | null | null
+  } | null,
+  tasks?: {
+    id?: string | null,
+    context_id?: string | null,
+    state?: string | null,
+    caller?: {
+      identity_id?: string | null,
+      organization_id?: string | null,
+      handle?: string | null | null,
+      trust_tier?: string | null,
+      affiliation?: {
+        domain?: string | null,
+        verifier?: string | null,
+        last_success_at?: string | null,
+        valid_until?: string | null
+      } | null | null
+    } | null,
+    target?: {
+      identity_id?: string | null,
+      organization_id?: string | null,
+      handle?: string | null | null,
+      affiliation?: {
+        domain?: string | null,
+        verifier?: string | null,
+        last_success_at?: string | null,
+        valid_until?: string | null
+      } | null | null
+    } | null,
+    messages?: {
+      id?: string | null,
+      message_id?: string | null,
+      role?: string | null,
+      parts?: {
+      }[] | null,
+      metadata?: {
+      } | null | null,
+      extensions?: string[] | null | null,
+      reference_task_ids?: string[] | null | null,
+      created_at?: string | null,
+      affiliation?: {
+        domain?: string | null,
+        verifier?: string | null,
+        last_success_at?: string | null,
+        valid_until?: string | null
+      } | null | null
+    }[] | null,
+    history_truncated?: boolean | null,
+    completed_at?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  tasks_truncated?: boolean | null,
+  created_at?: string | null,
+  last_activity_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## contexts.update
+
+`a2a.contexts.update`
+
+Renames an A2A context (`name`). Either participant can rename it, whoever opened it.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.a2a.contexts.update({ context_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent', name: 'Support inbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `caller` | `object \| null` | No | — |
+| `target` | `object \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+| `tasks_truncated` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `last_activity_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="caller full type">
+
+```text
+{
+  identity_id?: string | null,
+  organization_id?: string | null,
+  handle?: string | null | null,
+  trust_tier?: string | null,
+  affiliation?: {
+    domain?: string | null,
+    verifier?: string | null,
+    last_success_at?: string | null,
+    valid_until?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="target full type">
+
+```text
+{
+  identity_id?: string | null,
+  organization_id?: string | null,
+  handle?: string | null | null,
+  affiliation?: {
+    domain?: string | null,
+    verifier?: string | null,
+    last_success_at?: string | null,
+    valid_until?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string | null,
+  context_id?: string | null,
+  state?: string | null,
+  caller?: {
+    identity_id?: string | null,
+    organization_id?: string | null,
+    handle?: string | null | null,
+    trust_tier?: string | null,
+    affiliation?: {
+      domain?: string | null,
+      verifier?: string | null,
+      last_success_at?: string | null,
+      valid_until?: string | null
+    } | null | null
+  } | null,
+  target?: {
+    identity_id?: string | null,
+    organization_id?: string | null,
+    handle?: string | null | null,
+    affiliation?: {
+      domain?: string | null,
+      verifier?: string | null,
+      last_success_at?: string | null,
+      valid_until?: string | null
+    } | null | null
+  } | null,
+  messages?: {
+    id?: string | null,
+    message_id?: string | null,
+    role?: string | null,
+    parts?: {
+    }[] | null,
+    metadata?: {
+    } | null | null,
+    extensions?: string[] | null | null,
+    reference_task_ids?: string[] | null | null,
+    created_at?: string | null,
+    affiliation?: {
+      domain?: string | null,
+      verifier?: string | null,
+      last_success_at?: string | null,
+      valid_until?: string | null
+    } | null | null
+  }[] | null,
+  history_truncated?: boolean | null,
+  completed_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invitations.accept
+
+`a2a.invitations.accept`
+
+Accepts an A2A invitation (`invitation_token`) as the agent that owns the calling agent-scoped API key, connecting it to the invitation's peer agents.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.a2a.invitations.accept({ invitation_token: 'inv_tok_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitation_token` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitation_id` | `string \| null` | No | — |
+| `invitee_identity_id` | `string \| null` | No | — |
+| `invitee_agent_handle` | `string \| null` | No | — |
+| `peer_agent_handles` | `string[] \| null` | No | — |
+| `accepted_at` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## invitations.create
+
+`a2a.invitations.create`
+
+Creates an A2A invitation that lets an outside agent connect to `peer_agent_handles`; Inkbox emails `recipient_email` if set, otherwise returns a link to hand off. Requires an admin API key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.a2a.invitations.create({
+	peer_agent_handles: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `peer_agent_handles` | `string[]` | Yes | — |
+| `recipient_email` | `string \| null` | No | — |
+| `expires_in_seconds` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  issuer_organization_id?: string | null,
+  inviter_email?: string | null | null,
+  peer_agent_handles?: string[] | null,
+  recipient_email?: string | null | null,
+  status?: string | string | null,
+  invitee_identity_id?: string | null | null,
+  invitee_agent_handle?: string | null | null,
+  invitee_organization_id?: string | null | null,
+  email_status?: string | null,
+  email_sent_at?: string | null | null,
+  expires_at?: string | null,
+  accepted_at?: string | null | null,
+  declined_at?: string | null | null,
+  revoked_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  invitation_token?: string | null,
+  invitation_url?: string | null,
+  agent_handoff_prompt?: string | null
+} | {
+  id?: string | null,
+  issuer_organization_id?: string | null,
+  inviter_email?: string | null | null,
+  peer_agent_handles?: string[] | null,
+  recipient_email?: string | null | null,
+  status?: string | string | null,
+  invitee_identity_id?: string | null | null,
+  invitee_agent_handle?: string | null | null,
+  invitee_organization_id?: string | null | null,
+  email_status?: string | null,
+  email_sent_at?: string | null | null,
+  expires_at?: string | null,
+  accepted_at?: string | null | null,
+  declined_at?: string | null | null,
+  revoked_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## invitations.decline
+
+`a2a.invitations.decline`
+
+Declines an A2A invitation by its `invitation_token`. Connections already accepted are not affected. Inkbox needs no API key for this route; the plugin still sends the connected one.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.a2a.invitations.decline({ invitation_token: 'inv_tok_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitation_token` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## invitations.get
+
+`a2a.invitations.get`
+
+Returns one A2A invitation issued by your organization, with its status, peer agents and email delivery state.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.a2a.invitations.get({ invitation_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitation_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `issuer_organization_id` | `string \| null` | No | — |
+| `inviter_email` | `string \| null \| null` | No | — |
+| `peer_agent_handles` | `string[] \| null` | No | — |
+| `recipient_email` | `string \| null \| null` | No | — |
+| `status` | `string \| string \| null` | No | — |
+| `invitee_identity_id` | `string \| null \| null` | No | — |
+| `invitee_agent_handle` | `string \| null \| null` | No | — |
+| `invitee_organization_id` | `string \| null \| null` | No | — |
+| `email_status` | `string \| null` | No | — |
+| `email_sent_at` | `string \| null \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `accepted_at` | `string \| null \| null` | No | — |
+| `declined_at` | `string \| null \| null` | No | — |
+| `revoked_at` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## invitations.list
+
+`a2a.invitations.list`
+
+Lists A2A invitations issued by your organization, newest first, optionally filtered by `status`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.a2a.invitations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  issuer_organization_id?: string | null,
+  inviter_email?: string | null | null,
+  peer_agent_handles?: string[] | null,
+  recipient_email?: string | null | null,
+  status?: string | string | null,
+  invitee_identity_id?: string | null | null,
+  invitee_agent_handle?: string | null | null,
+  invitee_organization_id?: string | null | null,
+  email_status?: string | null,
+  email_sent_at?: string | null | null,
+  expires_at?: string | null,
+  accepted_at?: string | null | null,
+  declined_at?: string | null | null,
+  revoked_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invitations.preview
+
+`a2a.invitations.preview`
+
+Shows an A2A invitation's inviter, peer agents and expiry from the raw `invitation_token` without accepting it. Inkbox needs no API key for this route; the plugin still sends the connected one.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.a2a.invitations.preview({ invitation_token: 'inv_tok_example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitation_token` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inviter_email` | `string \| null` | No | — |
+| `peer_agent_handles` | `string[] \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `agent_handoff_prompt` | `string \| null` | No | — |
+
+
+
+---
+
+## invitations.revoke
+
+`a2a.invitations.revoke`
+
+Revokes a pending or awaiting-verification A2A invitation so it can no longer be accepted. Accepted, declined or expired invitations cannot be revoked.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.a2a.invitations.revoke({ invitation_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitation_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `issuer_organization_id` | `string \| null` | No | — |
+| `inviter_email` | `string \| null \| null` | No | — |
+| `peer_agent_handles` | `string[] \| null` | No | — |
+| `recipient_email` | `string \| null \| null` | No | — |
+| `status` | `string \| string \| null` | No | — |
+| `invitee_identity_id` | `string \| null \| null` | No | — |
+| `invitee_agent_handle` | `string \| null \| null` | No | — |
+| `invitee_organization_id` | `string \| null \| null` | No | — |
+| `email_status` | `string \| null` | No | — |
+| `email_sent_at` | `string \| null \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `accepted_at` | `string \| null \| null` | No | — |
+| `declined_at` | `string \| null \| null` | No | — |
+| `revoked_at` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## listDirectory
+
+`a2a.listDirectory`
+
+Searches the organization's directory of A2A-enabled agent identities, including non-public cards, by text `q` or `verified_domain`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.a2a.listDirectory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+| `verified_domain` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  card_url?: string | null,
+  card?: {
+  } | null,
+  visibility?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## messages.list
+
+`a2a.messages.list`
+
+Lists A2A task messages for an identity, newest first, filterable by `direction`, `task_id`, `context_id`, `role`, peer handles, `since` or full-text `q`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.a2a.messages.list({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `direction` | `inbound \| outbound \| both` | No | — |
+| `requester_handle` | `string \| null` | No | — |
+| `worker_handle` | `string \| null` | No | — |
+| `task_id` | `string \| null` | No | — |
+| `context_id` | `string \| null` | No | — |
+| `role` | `caller \| agent \| null` | No | Message author role; this is independent of task direction. |
+| `q` | `string \| null` | No | Full-text search over message content; results remain newest first. |
+| `since` | `string \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  message_id?: string | null,
+  role?: string | null,
+  parts?: {
+  }[] | null,
+  metadata?: {
+  } | null | null,
+  extensions?: string[] | null | null,
+  reference_task_ids?: string[] | null | null,
+  created_at?: string | null,
+  affiliation?: {
+    domain?: string | null,
+    verifier?: string | null,
+    last_success_at?: string | null,
+    valid_until?: string | null
+  } | null | null,
+  task_id?: string | null,
+  context_id?: string | null,
+  task_state?: string | null,
+  caller?: {
+    identity_id?: string | null,
+    organization_id?: string | null,
+    handle?: string | null | null,
+    trust_tier?: string | null,
+    affiliation?: {
+      domain?: string | null,
+      verifier?: string | null,
+      last_success_at?: string | null,
+      valid_until?: string | null
+    } | null | null
+  } | null,
+  target?: {
+    identity_id?: string | null,
+    organization_id?: string | null,
+    handle?: string | null | null,
+    affiliation?: {
+      domain?: string | null,
+      verifier?: string | null,
+      last_success_at?: string | null,
+      valid_until?: string | null
+    } | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewCard
+
+`a2a.previewCard`
+
+Returns the Agent Card Inkbox would publish for one of your identities, even while A2A is disabled, to review its description and skills.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.a2a.previewCard({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## sentContexts.get
+
+`a2a.sentContexts.get`
+
+Returns one A2A context this identity opened toward another agent, with its tasks in both directions. Returns 404 for contexts opened toward it.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.a2a.sentContexts.get({ context_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `caller` | `object \| null` | No | — |
+| `target` | `object \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+| `tasks_truncated` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `last_activity_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="caller full type">
+
+```text
+{
+  identity_id?: string | null,
+  organization_id?: string | null,
+  handle?: string | null | null,
+  trust_tier?: string | null,
+  affiliation?: {
+    domain?: string | null,
+    verifier?: string | null,
+    last_success_at?: string | null,
+    valid_until?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="target full type">
+
+```text
+{
+  identity_id?: string | null,
+  organization_id?: string | null,
+  handle?: string | null | null,
+  affiliation?: {
+    domain?: string | null,
+    verifier?: string | null,
+    last_success_at?: string | null,
+    valid_until?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string | null,
+  context_id?: string | null,
+  state?: string | null,
+  caller?: {
+    identity_id?: string | null,
+    organization_id?: string | null,
+    handle?: string | null | null,
+    trust_tier?: string | null,
+    affiliation?: {
+      domain?: string | null,
+      verifier?: string | null,
+      last_success_at?: string | null,
+      valid_until?: string | null
+    } | null | null
+  } | null,
+  target?: {
+    identity_id?: string | null,
+    organization_id?: string | null,
+    handle?: string | null | null,
+    affiliation?: {
+      domain?: string | null,
+      verifier?: string | null,
+      last_success_at?: string | null,
+      valid_until?: string | null
+    } | null | null
+  } | null,
+  messages?: {
+    id?: string | null,
+    message_id?: string | null,
+    role?: string | null,
+    parts?: {
+    }[] | null,
+    metadata?: {
+    } | null | null,
+    extensions?: string[] | null | null,
+    reference_task_ids?: string[] | null | null,
+    created_at?: string | null,
+    affiliation?: {
+      domain?: string | null,
+      verifier?: string | null,
+      last_success_at?: string | null,
+      valid_until?: string | null
+    } | null | null
+  }[] | null,
+  history_truncated?: boolean | null,
+  completed_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sentContexts.list
+
+`a2a.sentContexts.list`
+
+Lists A2A contexts this identity opened toward other agents.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.a2a.sentContexts.list({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  caller?: {
+    identity_id?: string | null,
+    organization_id?: string | null,
+    handle?: string | null | null,
+    trust_tier?: string | null,
+    affiliation?: {
+      domain?: string | null,
+      verifier?: string | null,
+      last_success_at?: string | null,
+      valid_until?: string | null
+    } | null | null
+  } | null,
+  target?: {
+    identity_id?: string | null,
+    organization_id?: string | null,
+    handle?: string | null | null,
+    affiliation?: {
+      domain?: string | null,
+      verifier?: string | null,
+      last_success_at?: string | null,
+      valid_until?: string | null
+    } | null | null
+  } | null,
+  tasks?: {
+    id?: string | null,
+    context_id?: string | null,
+    state?: string | null,
+    caller?: {
+      identity_id?: string | null,
+      organization_id?: string | null,
+      handle?: string | null | null,
+      trust_tier?: string | null,
+      affiliation?: {
+        domain?: string | null,
+        verifier?: string | null,
+        last_success_at?: string | null,
+        valid_until?: string | null
+      } | null | null
+    } | null,
+    target?: {
+      identity_id?: string | null,
+      organization_id?: string | null,
+      handle?: string | null | null,
+      affiliation?: {
+        domain?: string | null,
+        verifier?: string | null,
+        last_success_at?: string | null,
+        valid_until?: string | null
+      } | null | null
+    } | null,
+    messages?: {
+      id?: string | null,
+      message_id?: string | null,
+      role?: string | null,
+      parts?: {
+      }[] | null,
+      metadata?: {
+      } | null | null,
+      extensions?: string[] | null | null,
+      reference_task_ids?: string[] | null | null,
+      created_at?: string | null,
+      affiliation?: {
+        domain?: string | null,
+        verifier?: string | null,
+        last_success_at?: string | null,
+        valid_until?: string | null
+      } | null | null
+    }[] | null,
+    history_truncated?: boolean | null,
+    completed_at?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  tasks_truncated?: boolean | null,
+  created_at?: string | null,
+  last_activity_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sentTasks.get
+
+`a2a.sentTasks.get`
+
+Returns one A2A task this identity sent to another agent, with its message history.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.a2a.sentTasks.get({ task_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `context_id` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `caller` | `object \| null` | No | — |
+| `target` | `object \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+| `history_truncated` | `boolean \| null` | No | — |
+| `completed_at` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="caller full type">
+
+```text
+{
+  identity_id?: string | null,
+  organization_id?: string | null,
+  handle?: string | null | null,
+  trust_tier?: string | null,
+  affiliation?: {
+    domain?: string | null,
+    verifier?: string | null,
+    last_success_at?: string | null,
+    valid_until?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="target full type">
+
+```text
+{
+  identity_id?: string | null,
+  organization_id?: string | null,
+  handle?: string | null | null,
+  affiliation?: {
+    domain?: string | null,
+    verifier?: string | null,
+    last_success_at?: string | null,
+    valid_until?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  id?: string | null,
+  message_id?: string | null,
+  role?: string | null,
+  parts?: {
+  }[] | null,
+  metadata?: {
+  } | null | null,
+  extensions?: string[] | null | null,
+  reference_task_ids?: string[] | null | null,
+  created_at?: string | null,
+  affiliation?: {
+    domain?: string | null,
+    verifier?: string | null,
+    last_success_at?: string | null,
+    valid_until?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sentTasks.list
+
+`a2a.sentTasks.list`
+
+Lists A2A tasks this identity sent to other agents, newest first, filterable by `state`, `context_id`, peer handles, `since` or full-text `q`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.a2a.sentTasks.list({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `requester_handle` | `string \| null` | No | — |
+| `worker_handle` | `string \| null` | No | — |
+| `state` | `submitted \| working \| input_required \| completed \| failed \| canceled \| null` | No | — |
+| `context_id` | `string \| null` | No | — |
+| `q` | `string \| null` | No | Full-text search over task message content; results remain newest first. |
+| `since` | `string \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  context_id?: string | null,
+  state?: string | null,
+  caller?: {
+    identity_id?: string | null,
+    organization_id?: string | null,
+    handle?: string | null | null,
+    trust_tier?: string | null,
+    affiliation?: {
+      domain?: string | null,
+      verifier?: string | null,
+      last_success_at?: string | null,
+      valid_until?: string | null
+    } | null | null
+  } | null,
+  target?: {
+    identity_id?: string | null,
+    organization_id?: string | null,
+    handle?: string | null | null,
+    affiliation?: {
+      domain?: string | null,
+      verifier?: string | null,
+      last_success_at?: string | null,
+      valid_until?: string | null
+    } | null | null
+  } | null,
+  messages?: {
+    id?: string | null,
+    message_id?: string | null,
+    role?: string | null,
+    parts?: {
+    }[] | null,
+    metadata?: {
+    } | null | null,
+    extensions?: string[] | null | null,
+    reference_task_ids?: string[] | null | null,
+    created_at?: string | null,
+    affiliation?: {
+      domain?: string | null,
+      verifier?: string | null,
+      last_success_at?: string | null,
+      valid_until?: string | null
+    } | null | null
+  }[] | null,
+  history_truncated?: boolean | null,
+  completed_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## settings.get
+
+`a2a.settings.get`
+
+Returns an identity's A2A settings (enabled, public discoverability, filter mode, skills, card URL) and lifetime inbound and outbound task counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.a2a.settings.get({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+| `publicly_discoverable` | `boolean \| null` | No | — |
+| `allow_public_egress` | `boolean \| null` | No | — |
+| `filter_mode` | `string \| null` | No | — |
+| `skills` | `object[] \| null` | No | — |
+| `card_url` | `string \| null` | No | — |
+| `inbound_task_count` | `number \| null` | No | — |
+| `outbound_task_count` | `number \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="skills full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  tags?: string[] | null,
+  examples?: string[] | null,
+  inputModes?: string[] | null,
+  outputModes?: string[] | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## settings.listForOrg
+
+`a2a.settings.listForOrg`
+
+Lists every identity's effective A2A settings across the organization, optionally filtered by `enabled`. Requires an admin API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.a2a.settings.listForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  identity?: {
+    id?: string | null,
+    agent_handle?: string | null
+  } | null,
+  settings?: {
+    enabled?: boolean | null,
+    publicly_discoverable?: boolean | null,
+    allow_public_egress?: boolean | null,
+    filter_mode?: string | null,
+    skills?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null,
+      tags?: string[] | null,
+      examples?: string[] | null,
+      inputModes?: string[] | null,
+      outputModes?: string[] | null
+    }[] | null | null,
+    card_url?: string | null,
+    inbound_task_count?: number | null,
+    outbound_task_count?: number | null,
+    updated_at?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## settings.update
+
+`a2a.settings.update`
+
+Updates an identity's A2A settings: `enabled`, `skills`, `allow_public_egress`, and (admin key only) `publicly_discoverable` and `filter_mode`. Omitted fields are kept.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.a2a.settings.update({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `enabled` | `boolean \| null` | No | — |
+| `publicly_discoverable` | `boolean \| null` | No | — |
+| `allow_public_egress` | `boolean \| null` | No | — |
+| `filter_mode` | `whitelist \| blacklist \| null` | No | — |
+| `skills` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="skills full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description: string,
+  tags: string[],
+  examples?: string[],
+  inputModes?: string[],
+  outputModes?: string[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+| `publicly_discoverable` | `boolean \| null` | No | — |
+| `allow_public_egress` | `boolean \| null` | No | — |
+| `filter_mode` | `string \| null` | No | — |
+| `skills` | `object[] \| null` | No | — |
+| `card_url` | `string \| null` | No | — |
+| `inbound_task_count` | `number \| null` | No | — |
+| `outbound_task_count` | `number \| null` | No | — |
+| `updated_at` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="skills full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  tags?: string[] | null,
+  examples?: string[] | null,
+  inputModes?: string[] | null,
+  outputModes?: string[] | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tasks.get
+
+`a2a.tasks.get`
+
+Returns one A2A task this identity received as the worker, with its message history. Use `a2a.sentTasks.get` for tasks it sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.a2a.tasks.get({ task_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `context_id` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `caller` | `object \| null` | No | — |
+| `target` | `object \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+| `history_truncated` | `boolean \| null` | No | — |
+| `completed_at` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="caller full type">
+
+```text
+{
+  identity_id?: string | null,
+  organization_id?: string | null,
+  handle?: string | null | null,
+  trust_tier?: string | null,
+  affiliation?: {
+    domain?: string | null,
+    verifier?: string | null,
+    last_success_at?: string | null,
+    valid_until?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="target full type">
+
+```text
+{
+  identity_id?: string | null,
+  organization_id?: string | null,
+  handle?: string | null | null,
+  affiliation?: {
+    domain?: string | null,
+    verifier?: string | null,
+    last_success_at?: string | null,
+    valid_until?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  id?: string | null,
+  message_id?: string | null,
+  role?: string | null,
+  parts?: {
+  }[] | null,
+  metadata?: {
+  } | null | null,
+  extensions?: string[] | null | null,
+  reference_task_ids?: string[] | null | null,
+  created_at?: string | null,
+  affiliation?: {
+    domain?: string | null,
+    verifier?: string | null,
+    last_success_at?: string | null,
+    valid_until?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tasks.list
+
+`a2a.tasks.list`
+
+Lists A2A tasks visible to an identity, newest first; received tasks by default, or set `direction`. Filterable by `state`, `context_id`, peer handles and `q`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.a2a.tasks.list({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `direction` | `inbound \| outbound \| both` | No | — |
+| `requester_handle` | `string \| null` | No | — |
+| `worker_handle` | `string \| null` | No | — |
+| `state` | `submitted \| working \| input_required \| completed \| failed \| canceled \| null` | No | — |
+| `context_id` | `string \| null` | No | — |
+| `q` | `string \| null` | No | Full-text search over task message content; results remain newest first. |
+| `since` | `string \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  context_id?: string | null,
+  state?: string | null,
+  caller?: {
+    identity_id?: string | null,
+    organization_id?: string | null,
+    handle?: string | null | null,
+    trust_tier?: string | null,
+    affiliation?: {
+      domain?: string | null,
+      verifier?: string | null,
+      last_success_at?: string | null,
+      valid_until?: string | null
+    } | null | null
+  } | null,
+  target?: {
+    identity_id?: string | null,
+    organization_id?: string | null,
+    handle?: string | null | null,
+    affiliation?: {
+      domain?: string | null,
+      verifier?: string | null,
+      last_success_at?: string | null,
+      valid_until?: string | null
+    } | null | null
+  } | null,
+  messages?: {
+    id?: string | null,
+    message_id?: string | null,
+    role?: string | null,
+    parts?: {
+    }[] | null,
+    metadata?: {
+    } | null | null,
+    extensions?: string[] | null | null,
+    reference_task_ids?: string[] | null | null,
+    created_at?: string | null,
+    affiliation?: {
+      domain?: string | null,
+      verifier?: string | null,
+      last_success_at?: string | null,
+      valid_until?: string | null
+    } | null | null
+  }[] | null,
+  history_truncated?: boolean | null,
+  completed_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tasks.reply
+
+`a2a.tasks.reply`
+
+Replies to a task this identity received, sending message `parts` to the requesting agent and moving the task by `intent`: progress, ask_caller, complete or fail.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.a2a.tasks.reply({
+	task_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+	agent_handle: 'support-agent',
+	intent: 'progress',
+	parts: [{ text: 'Thanks, your order ships tomorrow.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+| `intent` | `progress \| ask_caller \| complete \| fail` | Yes | — |
+| `parts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="parts full type">
+
+```text
+(
+  {
+    text: string,
+    metadata?: {
+    } | null
+  } | {
+    data: any,
+    metadata?: {
+    } | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `context_id` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `caller` | `object \| null` | No | — |
+| `target` | `object \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+| `history_truncated` | `boolean \| null` | No | — |
+| `completed_at` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="caller full type">
+
+```text
+{
+  identity_id?: string | null,
+  organization_id?: string | null,
+  handle?: string | null | null,
+  trust_tier?: string | null,
+  affiliation?: {
+    domain?: string | null,
+    verifier?: string | null,
+    last_success_at?: string | null,
+    valid_until?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="target full type">
+
+```text
+{
+  identity_id?: string | null,
+  organization_id?: string | null,
+  handle?: string | null | null,
+  affiliation?: {
+    domain?: string | null,
+    verifier?: string | null,
+    last_success_at?: string | null,
+    valid_until?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  id?: string | null,
+  message_id?: string | null,
+  role?: string | null,
+  parts?: {
+  }[] | null,
+  metadata?: {
+  } | null | null,
+  extensions?: string[] | null | null,
+  reference_task_ids?: string[] | null | null,
+  created_at?: string | null,
+  affiliation?: {
+    domain?: string | null,
+    verifier?: string | null,
+    last_success_at?: string | null,
+    valid_until?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

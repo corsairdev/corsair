@@ -1,0 +1,949 @@
+---
+title: "SignNow API: Document Group Templates"
+sidebarTitle: "Document Group Templates"
+description: "SignNow API reference for Document Group Templates: 15 `signnow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SignNow API reference](/plugins/signnow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copies.get
+
+`documentGroupTemplates.copies.get`
+
+Get doc groups created from template.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.documentGroupTemplates.copies.get({ doc_group_template_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc_group_template_id` | `any` | Yes | ID of the document group template. |
+| `sort_by` | `any` | No | Sort results by the date of the last update, the creation date, or the document group name. Possible values: `updated`, `created`, and `document_group_name`. |
+| `sort_order` | `any` | No | Sort results in descending or ascending order. Possible values: `asc`, `desc`. |
+| `page` | `any` | No | Page number to display in the results. For example, if `page=2` and `per_page=10`, you'll get results from 11 to 20. |
+| `per_page` | `any` | No | Number of document groups displayed per page. |
+| `filters[signing_status]` | `any` | No | Filter results by document group template signing status. Possible values: `waiting-for-me`, `waiting-for-others`, `signed`, `pending`, `has-invites`, `expired`. |
+| `search_key` | `any` | No | Search by key (word, part of word, or phrase). |
+| `search_by` | `any` | No | Specify where to look for the `search_key`. Possible values: `document-name`, `signer-email`, `inviter-email`, `document-text`, and `document-id`. |
+| `filters[entity_labels]` | `any` | No | Filter results by declined or undelivered document group templates. Possible values: `declined`, `undelivered`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Document groups created from the document group template. |
+| `meta` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  owner?: string | null,
+  state?: string | null,
+  created?: number | null,
+  invites?: {
+    id?: string | null,
+    email?: string | null,
+    order?: number | null,
+    action?: string | null,
+    status?: string | null,
+    created?: number | null,
+    updated?: number | null,
+    compliance?: {
+      cfr?: string | null
+    } | null,
+    document_id?: string | null,
+    email_group?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    is_embedded?: boolean | null,
+    document_name?: string | null,
+    authentication?: string | null,
+    signature_type?: string | null,
+    expiration_time?: number | null,
+    is_draft_exists?: boolean | null,
+    password_method?: string | null,
+    payment_request?: string | null,
+    is_full_declined?: boolean | null,
+    sms_sent_statuses?: any[] | null,
+    is_document_locked?: string | null,
+    password_protected?: string | null,
+    email_sent_statuses?: {
+      status?: string | null,
+      created_at?: number | null,
+      last_reaction_at?: number | null
+    }[] | null,
+    signer_phone_invite?: string | null
+  }[] | null,
+  updated?: number | null,
+  user_id?: string | null,
+  documents?: {
+    id?: string | null,
+    name?: string | null,
+    roles?: string[] | null,
+    updated?: number | null,
+    settings?: {
+      advanced_signing_flow?: boolean | null
+    } | null,
+    thumbnail?: {
+      large?: string | null,
+      small?: string | null,
+      medium?: string | null
+    } | null,
+    has_fields?: boolean | null,
+    page_count?: number | null,
+    signatures?: any[] | null
+  }[] | null,
+  invite_id?: string | null,
+  parent_id?: string | null,
+  is_favorite?: boolean | null,
+  entity_labels?: any[] | null,
+  own_as_merged?: boolean | null,
+  recently_used?: number | null,
+  sign_as_merged?: boolean | null,
+  freeform_actions?: {
+  }[] | null,
+  freeform_invite_id?: string | null,
+  document_group_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    links?: {
+      next?: string | null,
+      previous?: string | null
+    } | null,
+    total?: number | null,
+    per_page?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## copy
+
+`documentGroupTemplates.copy`
+
+Copy doc group template.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.documentGroupTemplates.copy({ doc_group_template_id: '328caaff-08d6-4461-bd52-bb2fbd556420', name: 'Sales Agreement' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc_group_template_id` | `any` | Yes | ID of the document group template. |
+| `name` | `string` | Yes | The name of the new document group template copy. |
+| `folder_id` | `string` | No | ID of the folder where the new doc group template copy must be saved. Must be saved to a Templates folder or any of its sub-folders. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SignNow accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`documentGroupTemplates.create`
+
+Create doc group template.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.documentGroupTemplates.create({ name: 'Sales Agreement' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Document group template name. |
+| `folder_id` | `string` | No | ID of the templates folder that will be used to create a document group template. If provided, must refer to a valid and accessible folder of templates. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Created document group template. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## documentGroup.create
+
+`documentGroupTemplates.documentGroup.create`
+
+Create doc group from template.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.documentGroupTemplates.documentGroup.create({ unique_id: '328caaff-08d6-4461-bd52-bb2fbd556420', group_name: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unique_id` | `any` | Yes | Document group template unique ID. |
+| `folder_id` | `string` | No | ID of the folder. |
+| `group_name` | `string` | Yes | Name of the Document Group. |
+| `client_timestamp` | `string` | No | Timestamp of client. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Document group created from the template. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  owner?: {
+    id?: string | null,
+    email?: string | null,
+    organization?: {
+      id?: string | null
+    } | null
+  } | null,
+  state?: string | null,
+  created?: number | null,
+  documents?: {
+    id?: string | null,
+    roles?: string[] | null,
+    thumbnail?: {
+      large?: string | null,
+      small?: string | null,
+      medium?: string | null
+    } | null,
+    document_name?: string | null,
+    origin_document_id?: string | null,
+    has_unassigned_field?: boolean | null,
+    has_credit_card_number?: boolean | null
+  }[] | null,
+  invite_id?: string | null,
+  unique_id?: string | null,
+  owner_email?: string | null,
+  last_invite_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`documentGroupTemplates.get`
+
+Get doc group template info.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.documentGroupTemplates.get({ document_group_template_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_group_template_id` | `any` | Yes | ID of the document group template. |
+| `include` | `documents.fields` | No | Related resource to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Information about the document group template. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  owner?: {
+    id?: string | null,
+    email?: string | null
+  } | null,
+  created?: number | null,
+  updated?: number | null,
+  documents?: {
+    id?: string | null,
+    roles?: {
+      name?: string | null
+    }[] | null,
+    fields?: {
+      id?: string | null,
+      role?: string | null,
+      type?: string | null,
+      radio?: {
+        x?: number | null,
+        y?: number | null,
+        value?: string | null,
+        width?: number | null,
+        height?: number | null,
+        checked?: number | null,
+        created?: number | null,
+        radio_id?: string | null,
+        page_number?: number | null,
+        json_attributes?: any[] | null
+      }[] | null,
+      role_id?: string | null,
+      field_id?: string | null,
+      fulfiller?: string | null,
+      element_id?: string | null,
+      originator?: string | null,
+      json_attributes?: {
+        x?: number | null,
+        y?: number | null,
+        bold?: boolean | null,
+        font?: string | null,
+        name?: string | null,
+        size?: number | null,
+        align?: string | null,
+        color?: string | null,
+        label?: string | null,
+        value?: string | null,
+        width?: number | null,
+        height?: number | null,
+        italic?: boolean | null,
+        valign?: string | null,
+        required?: boolean | null,
+        font_size?: number | null,
+        max_chars?: number | null,
+        max_lines?: number | null,
+        underline?: boolean | null,
+        arrangement?: string | null,
+        page_number?: number | null,
+        allowed_types?: string[] | null,
+        prefilled_text?: string | null,
+        custom_defined_option?: string | null
+      } | null,
+      field_request_id?: string | null,
+      template_field_id?: string | null,
+      field_request_canceled?: string | null
+    }[] | null,
+    document_name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`documentGroupTemplates.move`
+
+Move doc group template.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.documentGroupTemplates.move({ doc_group_template_id: '328caaff-08d6-4461-bd52-bb2fbd556420', folder_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc_group_template_id` | `any` | Yes | ID of the document group template. |
+| `folder_id` | `string` | Yes | ID of the destination folder. Accepts any folder within the team hierarchy (including nested subfolders), a personal `Templates` folder or subfolder, or the `Trash` folder. |
+| `with_templates` | `boolean` | No | Whether to move active document groups that are based on the template. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## recipients.get
+
+`documentGroupTemplates.recipients.get`
+
+Get doc group template recipients.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.documentGroupTemplates.recipients.get({ doc_group_template_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc_group_template_id` | `any` | Yes | ID of the document group template. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Recipients of the document group, CC recipients, and documents not yet assigned to a recipient. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cc?: string[] | null,
+  order_type?: string | null | null,
+  recipients?: {
+    name?: string | null,
+    email?: string | null,
+    order?: number | null,
+    documents?: {
+      id?: string | null,
+      role?: string | null,
+      action?: string | null
+    }[] | null,
+    attributes?: {
+      message?: string | null,
+      subject?: string | null,
+      reminder?: {
+        remind_after?: number | null,
+        remind_before?: number | null,
+        remind_repeat?: number | null
+      } | null,
+      authentication?: {
+        type?: string | null,
+        phone?: string | null,
+        value?: string | null,
+        method?: string | null
+      } | null,
+      i_am_recipient?: boolean | null,
+      expiration_days?: number | null,
+      allow_forwarding?: boolean | null
+    } | null,
+    email_group?: {
+      id?: null | null
+    } | null,
+    phone_invite?: null | null
+  }[] | null,
+  general_reminder?: {
+    remind_after?: number | null,
+    remind_before?: number | null,
+    remind_repeat?: number | null
+  } | null,
+  unmapped_documents?: {
+    id?: string | null,
+    role?: string | null,
+    action?: string | null
+  }[] | null,
+  general_expiration_days?: number | null,
+  allowed_unmapped_sign_documents?: {
+    id?: string | null,
+    role?: string | null,
+    recipient?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recipients.update
+
+`documentGroupTemplates.recipients.update`
+
+Edit doc group template recipients.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.documentGroupTemplates.recipients.update({
+	doc_group_template_id: '328caaff-08d6-4461-bd52-bb2fbd556420',
+	recipients: [{
+		name: 'Sales Agreement',
+		order: 1,
+		documents: [{}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc_group_template_id` | `any` | Yes | ID of the document group template. |
+| `cc` | `string[]` | No | List of cc recipient emails. |
+| `order_type` | `at_the_same_time \| recipient_order \| advanced_order \| null` | No | Recipient routing rule applied to all recipients in the invite. `at_the_same_time` - all at once; `recipient_order` - sequential by `order` parameter; `advanced_order` - advanced rules. |
+| `recipients` | `object[]` | Yes | List of document group template recipients. Should contain at least one recipient. |
+| `general_reminder` | `object` | No | Default `reminder` applied to all recipients in the invite. |
+| `unmapped_documents` | `object[]` | No | List of recipients that are not assigned to documents in the document group template. |
+| `general_expiration_days` | `number` | No | Default `expiration_days` applied to all recipients in the invite. Min: `1`, Max: `180`. Default: `30`. |
+| `allowed_unmapped_sign_documents` | `object[]` | No | List of recipients with unassigned documents that need to be filled out and completed. |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  name: string,
+  email?: string,
+  order: number,
+  documents: {
+    id?: string,
+    role?: string,
+    action?: sign | view | approve
+  }[],
+  attributes?: {
+    message?: string,
+    subject?: string,
+    reminder?: {
+      remind_after?: number,
+      remind_before?: number,
+      remind_repeat?: number
+    },
+    redirect_uri?: string,
+    authentication?: {
+      type?: string,
+      phone?: string,
+      value?: string,
+      method?: sms | phone_call,
+      sms_message?: string
+    },
+    i_am_recipient?: boolean,
+    expiration_days?: number,
+    redirect_target?: blank | self,
+    allow_forwarding?: boolean,
+    close_redirect_uri?: string,
+    show_decline_button?: boolean,
+    decline_redirect_uri?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="general_reminder full type">
+
+```text
+{
+  remind_after?: number,
+  remind_before?: number,
+  remind_repeat?: number
+}
+```
+</Accordion>
+
+<Accordion title="unmapped_documents full type">
+
+```text
+{
+  id?: string,
+  role?: string,
+  action?: sign | view | approve
+}[]
+```
+</Accordion>
+
+<Accordion title="allowed_unmapped_sign_documents full type">
+
+```text
+{
+  id?: string,
+  role?: string,
+  recipient?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Recipients of the document group, CC recipients, and documents not yet assigned to a recipient. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cc?: any[] | null,
+  recipients?: {
+    name?: string | null,
+    email?: string | null,
+    order?: number | null,
+    documents?: {
+      id?: string | null,
+      role?: string | null,
+      action?: string | null
+    }[] | null,
+    attributes?: {
+    } | null,
+    email_group?: {
+      id?: string | null
+    } | null,
+    phone_invite?: string | null
+  }[] | null,
+  general_reminder?: string | null,
+  general_expiration_days?: string | null,
+  allowed_unmapped_sign_documents?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## roles.create
+
+`documentGroupTemplates.roles.create`
+
+Share document group template.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.documentGroupTemplates.roles.create({ document_group_template_id: '328caaff-08d6-4461-bd52-bb2fbd556420', role: 'viewer', email: 'recipient@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_group_template_id` | `any` | Yes | Document group template ID. |
+| `role` | `viewer \| sender \| editor` | Yes | Role to assign. Allowed values: `viewer`, `sender`, `editor`. |
+| `email` | `string` | Yes | Email address of the user to share with. |
+| `message` | `string` | No | Custom message to include in the notification email. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the user. |
+| `role` | `string \| null` | No | User's role in the document group template: `viewer`, `sender`, or `editor`. |
+| `email` | `string \| null` | No | Email address of the user. |
+
+
+
+---
+
+## roles.delete
+
+`documentGroupTemplates.roles.delete`
+
+Unshare document group template from user.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.documentGroupTemplates.roles.delete({ document_group_template_id: '328caaff-08d6-4461-bd52-bb2fbd556420', user_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_group_template_id` | `any` | Yes | Document group template ID. |
+| `user_id` | `any` | Yes | ID of the user to unshare. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SignNow accepted the call; it answered with no body. |
+
+
+
+---
+
+## roles.deleteMany
+
+`documentGroupTemplates.roles.deleteMany`
+
+Unshare document group template from all users.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.signnow.api.documentGroupTemplates.roles.deleteMany({ document_group_template_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_group_template_id` | `any` | Yes | Document group template ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SignNow accepted the call; it answered with no body. |
+
+
+
+---
+
+## roles.get
+
+`documentGroupTemplates.roles.get`
+
+Get document group template roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.signnow.api.documentGroupTemplates.roles.get({ document_group_template_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_group_template_id` | `any` | Yes | Document group template ID. |
+| `per_page` | `any` | No | Number of items per page. Min: `1`, Max: `100`. Default: `15`. |
+| `page` | `any` | No | Page number. Min: `1`. Default: `1`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Roles in the document group template. |
+| `meta` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  role?: string | null,
+  email?: string | null,
+  full_name?: string | null,
+  avatar_url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    links?: {
+      next?: string | null,
+      previous?: string | null
+    } | null,
+    total?: number | null,
+    per_page?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## roles.update
+
+`documentGroupTemplates.roles.update`
+
+Update document group template role.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.documentGroupTemplates.roles.update({ document_group_template_id: '328caaff-08d6-4461-bd52-bb2fbd556420', user_id: '328caaff-08d6-4461-bd52-bb2fbd556420', role: 'viewer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_group_template_id` | `any` | Yes | Document group template ID. |
+| `user_id` | `any` | Yes | ID of the user whose role is being changed. |
+| `role` | `viewer \| sender \| editor` | Yes | New role to assign. Allowed values: `viewer`, `sender`, `editor`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the user. |
+| `role` | `string \| null` | No | User's new role in the document group template: `viewer`, `sender`, or `editor`. |
+| `email` | `string \| null` | No | Email address of the user. |
+
+
+
+---
+
+## templates.create
+
+`documentGroupTemplates.templates.create`
+
+Add template to doc group template.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.documentGroupTemplates.templates.create({ doc_group_template_id: '328caaff-08d6-4461-bd52-bb2fbd556420', document_id: '3cd9758f093545089954894be9da90af210741b0', template_id: '3cd9758f093545089954894be9da90af210741b0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc_group_template_id` | `any` | Yes | ID of the document group template. |
+| `document_id` | `string` | Yes | ID of the document to be added to the document group template. Only one parameter (`document_id` or `template_id`) should be provided per request. |
+| `template_id` | `string` | Yes | ID of the template to be added to the document group template. Only one parameter (`document_id` or `template_id`) should be provided per request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Template added to the document group template. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`documentGroupTemplates.update`
+
+Edit doc group template.
+
+**Risk:** `write`
+
+```ts
+await corsair.signnow.api.documentGroupTemplates.update({ doc_group_template_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `doc_group_template_id` | `any` | Yes | ID of the document group template. |
+| `order` | `string[]` | No | List of document IDs in the document group template. |
+| `template_group_name` | `string` | No | Name of the document group template. |
+| `email_action_on_complete` | `string` | No | Specifies the action to be taken upon invite completion. Allowed values: `documents_and_attachments`: Email documents and attachments to all parties. `documents_and_attachments_only_to_recipients`: Email documents and attachments only to recipients. `without_documents_and_attachments`: Do not email documents or any attachments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SignNow accepted the call; it answered with no body. |
+
+
+
+---
+

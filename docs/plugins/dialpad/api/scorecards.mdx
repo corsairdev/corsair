@@ -1,0 +1,238 @@
+---
+title: "Dialpad API: Scorecards"
+sidebarTitle: "Scorecards"
+description: "Dialpad API reference for Scorecards: 4 `dialpad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dialpad API reference](/plugins/dialpad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## export.create
+
+`scorecards.export.create`
+
+Scorecards export -- Initiate Processing. Begins processing a scorecards export asynchronously, returning a request id to get the status and retrieve the results by calling GET /scorecards/export/&#123;request_id&#125;. Scorecards for the whole company will be processed by default. A target_id and target_type can be provided to limit the export to a single target. Rate limit: 250 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.scorecards.export.create({ body: {"scorecards_type":"scorecard_export_agent_leaderboard"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  days_ago_end?: number | string | null,
+  days_ago_start?: number | string | null,
+  graded_days_ago_end?: number | string | null,
+  graded_days_ago_start?: number | string | null,
+  scorecard_grader_id?: number | string | null,
+  scorecard_ids?: (number | string)[] | null,
+  scorecards_type: scorecard_export_agent_leaderboard | scorecard_export_calls | scorecard_export_calls_questions | scorecard_export_leaderboard | scorecard_export_teamgroup_leaderboard,
+  send_to?: string | null,
+  target_id?: number | string | null,
+  target_type?: callcenter | coachingteam | office | unknown | user | null,
+  timezone?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+| `status` | `complete \| failed \| processing \| string \| null` | No | — |
+
+
+
+---
+
+## export.get
+
+`scorecards.export.get`
+
+Scorecards export -- Get Result. Gets the progress and result of a scorecards report request. Rate limit: 1200 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.scorecards.export.get({ path: {"id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `download_url` | `string \| null` | No | — |
+| `file_type` | `string \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `status` | `complete \| failed \| processing \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`scorecards.get`
+
+Scorecards -- Get. Gets a scorecard by id. Rate limit: 1200 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.scorecards.get({ path: {"id":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `string[] \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `has_ai_question` | `boolean \| null` | No | — |
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `questions` | `object[] \| null` | No | — |
+| `state` | `active \| archived \| draft \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="questions full type">
+
+```text
+{
+  id: number | string,
+  options?: {
+  } | null,
+  text: string,
+  type: likertAgreement | likertFrequency | likertImportance | likertLikelihood | likertQuality | multipleChoice | yesNo | string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`scorecards.list`
+
+Scorecards -- List. Gets a list of scorecards of a target. Rate limit: 1200 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.scorecards.list({ query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  cursor?: string,
+  state?: active | archived | draft,
+  target_id?: number | string,
+  target_type?: callcenter | coachingteam | office | unknown
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  category?: string[] | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  has_ai_question?: boolean | null,
+  id: number | string,
+  name: string,
+  questions?: {
+    id: number | string,
+    options?: {
+    } | null,
+    text: string,
+    type: likertAgreement | likertFrequency | likertImportance | likertLikelihood | likertQuality | multipleChoice | yesNo | string
+  }[] | null,
+  state?: active | archived | draft | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

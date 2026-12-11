@@ -1,0 +1,815 @@
+---
+title: "Pylon API: Articles"
+sidebarTitle: "Articles"
+description: "Pylon API reference for Articles: 6 `pylon.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pylon API reference](/plugins/pylon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`articles.create`
+
+Create an article. Creates a new article within a knowledge base. With `is_published` the article goes live on the knowledge base. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.articles.create({
+	id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e',
+	title: 'Exporting reports to CSV',
+	author_user_id: '2b7e9c41-6d3a-4f80-9e15-7a8b9c0d1e2f',
+	body_html: '<p>Reports with more than 50,000 rows export as several CSV files.</p>',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the knowledge base the article is being added to. |
+| `author_user_id` | `string` | Yes | The ID of the user attributed as the author of the article. |
+| `body_html` | `string` | No | The HTML body of the article. Required unless body_markdown is set. |
+| `body_markdown` | `string` | No | The body of the article in markdown, instead of body_html. |
+| `collection_id` | `string` | No | The ID of the collection containing the article. |
+| `is_published` | `boolean` | No | Whether the article should be published. Defaults to false. |
+| `is_unlisted` | `boolean` | No | Whether the article is accessible only via a direct link. Defaults to false. |
+| `position` | `number` | No | The zero-based position among the parent's articles and subcollections. Defaults to the end. Positions beyond the end append the article. |
+| `slug` | `string` | No | The slug of the article. Defaults to a slug based on the title. |
+| `title` | `string` | Yes | The title of the article. |
+| `translations` | `object[]` | No | Translations of the article content in different languages |
+| `visibility_config` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="translations full type">
+
+```text
+{
+  body_html?: string,
+  body_markdown?: string,
+  language: string,
+  title: string
+}[]
+```
+</Accordion>
+
+<Accordion title="visibility_config full type">
+
+```text
+{
+  ai_agent_access?: inherit | none | specific_agents,
+  allowed_agent_ids?: string[],
+  customer_visibility_condition?: {
+    field?: string,
+    operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+    related_object?: {
+      custom_field?: string,
+      filter: {
+        field?: string,
+        operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+        related_object?: {
+          custom_field?: string,
+          filter: (recursive),
+          relationship?: string
+        },
+        subfilters?: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: {
+            custom_field?: string,
+            filter: (recursive),
+            relationship?: string
+          },
+          subfilters?: (recursive)[],
+          value?: string,
+          values?: string[]
+        }[],
+        value?: string,
+        values?: string[]
+      },
+      relationship?: string
+    },
+    subfilters?: {
+      field?: string,
+      operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+      related_object?: {
+        custom_field?: string,
+        filter: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: {
+            custom_field?: string,
+            filter: (recursive),
+            relationship?: string
+          },
+          subfilters?: (recursive)[],
+          value?: string,
+          values?: string[]
+        },
+        relationship?: string
+      },
+      subfilters?: (recursive)[],
+      value?: string,
+      values?: string[]
+    }[],
+    value?: string,
+    values?: string[]
+  },
+  customer_visibility_condition_unsupported?: boolean,
+  visibility?: public | customer | internal_only
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  approval_info?: {
+    requested_at?: string | null,
+    reviewed_at?: string | null,
+    reviewed_by_user_id?: string | null,
+    status?: string | null
+  } | null,
+  author_user_id?: string | null,
+  collection_id?: string | null,
+  created_at?: string | null,
+  current_draft_content_html?: string | null,
+  current_draft_content_markdown?: string | null,
+  current_published_content_html?: string | null,
+  current_published_content_markdown?: string | null,
+  id?: string | null,
+  identifier?: string | null,
+  is_published?: boolean | null,
+  is_unlisted?: boolean | null,
+  last_edited_at?: string | null,
+  last_published_at?: string | null,
+  slug?: string | null,
+  tags?: {
+    hex_color?: string | null | null,
+    id?: string | null,
+    object_type?: string | null,
+    value?: string | null
+  }[] | null | null,
+  title?: string | null,
+  url?: string | null,
+  visibility_config?: {
+    ai_agent_access?: string | null,
+    allowed_agent_ids?: string[] | null,
+    customer_visibility_condition?: {
+      field?: string | null,
+      operator?: string | null,
+      related_object?: {
+        custom_field?: string | null,
+        filter?: {
+          field?: string | null,
+          operator?: string | null,
+          related_object?: {
+            custom_field?: string | null,
+            filter?: (recursive) | null,
+            relationship?: string | null
+          } | null,
+          subfilters?: {
+            field?: string | null,
+            operator?: string | null,
+            related_object?: {
+              custom_field?: string | null,
+              filter?: (recursive) | null,
+              relationship?: string | null
+            } | null,
+            subfilters?: (recursive)[] | null,
+            value?: string | null,
+            values?: string[] | null
+          }[] | null,
+          value?: string | null,
+          values?: string[] | null
+        } | null,
+        relationship?: string | null
+      } | null,
+      subfilters?: {
+        field?: string | null,
+        operator?: string | null,
+        related_object?: {
+          custom_field?: string | null,
+          filter?: {
+            field?: string | null,
+            operator?: string | null,
+            related_object?: {
+              custom_field?: string | null,
+              filter?: (recursive) | null,
+              relationship?: string | null
+            } | null,
+            subfilters?: (recursive)[] | null,
+            value?: string | null,
+            values?: string[] | null
+          } | null,
+          relationship?: string | null
+        } | null,
+        subfilters?: (recursive)[] | null,
+        value?: string | null,
+        values?: string[] | null
+      }[] | null,
+      value?: string | null,
+      values?: string[] | null
+    } | null,
+    customer_visibility_condition_unsupported?: boolean | null,
+    visibility?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`articles.delete`
+
+Delete an article. Permanently deletes an article from the knowledge base. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pylon.api.articles.delete({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e', article_id: '6e8a0c2d-4f1b-4c3d-8e5f-7a9b1c2d3e4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The KnowledgeBaseID of the article to delete. |
+| `article_id` | `string` | Yes | The ID of the article to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+
+
+---
+
+## get
+
+`articles.get`
+
+Get an article by its ID. Returns a single article by ID within the specified knowledge base. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.articles.get({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e', article_id: '6e8a0c2d-4f1b-4c3d-8e5f-7a9b1c2d3e4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The KnowledgeBaseID of the article to fetch. |
+| `article_id` | `string` | Yes | The ID of the article to fetch. |
+| `language` | `string` | No | The language code to fetch the article in. If not provided, returns the default language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  approval_info?: {
+    requested_at?: string | null,
+    reviewed_at?: string | null,
+    reviewed_by_user_id?: string | null,
+    status?: string | null
+  } | null,
+  author_user_id?: string | null,
+  collection_id?: string | null,
+  created_at?: string | null,
+  current_draft_content_html?: string | null,
+  current_draft_content_markdown?: string | null,
+  current_published_content_html?: string | null,
+  current_published_content_markdown?: string | null,
+  id?: string | null,
+  identifier?: string | null,
+  is_published?: boolean | null,
+  is_unlisted?: boolean | null,
+  last_edited_at?: string | null,
+  last_published_at?: string | null,
+  slug?: string | null,
+  tags?: {
+    hex_color?: string | null | null,
+    id?: string | null,
+    object_type?: string | null,
+    value?: string | null
+  }[] | null | null,
+  title?: string | null,
+  url?: string | null,
+  visibility_config?: {
+    ai_agent_access?: string | null,
+    allowed_agent_ids?: string[] | null,
+    customer_visibility_condition?: {
+      field?: string | null,
+      operator?: string | null,
+      related_object?: {
+        custom_field?: string | null,
+        filter?: {
+          field?: string | null,
+          operator?: string | null,
+          related_object?: {
+            custom_field?: string | null,
+            filter?: (recursive) | null,
+            relationship?: string | null
+          } | null,
+          subfilters?: {
+            field?: string | null,
+            operator?: string | null,
+            related_object?: {
+              custom_field?: string | null,
+              filter?: (recursive) | null,
+              relationship?: string | null
+            } | null,
+            subfilters?: (recursive)[] | null,
+            value?: string | null,
+            values?: string[] | null
+          }[] | null,
+          value?: string | null,
+          values?: string[] | null
+        } | null,
+        relationship?: string | null
+      } | null,
+      subfilters?: {
+        field?: string | null,
+        operator?: string | null,
+        related_object?: {
+          custom_field?: string | null,
+          filter?: {
+            field?: string | null,
+            operator?: string | null,
+            related_object?: {
+              custom_field?: string | null,
+              filter?: (recursive) | null,
+              relationship?: string | null
+            } | null,
+            subfilters?: (recursive)[] | null,
+            value?: string | null,
+            values?: string[] | null
+          } | null,
+          relationship?: string | null
+        } | null,
+        subfilters?: (recursive)[] | null,
+        value?: string | null,
+        values?: string[] | null
+      }[] | null,
+      value?: string | null,
+      values?: string[] | null
+    } | null,
+    customer_visibility_condition_unsupported?: boolean | null,
+    visibility?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`articles.list`
+
+Get all articles in a knowledge base. Returns a paginated list of articles for the specified knowledge base. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.articles.list({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the knowledge base the articles are being fetched from. |
+| `cursor` | `string` | No | The cursor to use for pagination. |
+| `limit` | `number` | No | The number of articles to fetch. Defaults to 100. Must be greater than 0 and less than 1000. |
+| `language` | `string` | No | The language code to fetch articles in. If not provided, returns the default language. |
+| `media` | `all \| none` | No | Controls whether embedded media is included in article HTML. Valid values are all (default) and none. When set to none, embedded images, video, audio, and inline media are removed while descriptive text and standard links are preserved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `pagination` | `object \| null` | No | Pagination information for list responses. Absent when there are no more results. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  approval_info?: {
+    requested_at?: string | null,
+    reviewed_at?: string | null,
+    reviewed_by_user_id?: string | null,
+    status?: string | null
+  } | null,
+  author_user_id?: string | null,
+  collection_id?: string | null,
+  created_at?: string | null,
+  current_draft_content_html?: string | null,
+  current_draft_content_markdown?: string | null,
+  current_published_content_html?: string | null,
+  current_published_content_markdown?: string | null,
+  id?: string | null,
+  identifier?: string | null,
+  is_published?: boolean | null,
+  is_unlisted?: boolean | null,
+  last_edited_at?: string | null,
+  last_published_at?: string | null,
+  slug?: string | null,
+  tags?: {
+    hex_color?: string | null | null,
+    id?: string | null,
+    object_type?: string | null,
+    value?: string | null
+  }[] | null | null,
+  title?: string | null,
+  url?: string | null,
+  visibility_config?: {
+    ai_agent_access?: string | null,
+    allowed_agent_ids?: string[] | null,
+    customer_visibility_condition?: {
+      field?: string | null,
+      operator?: string | null,
+      related_object?: {
+        custom_field?: string | null,
+        filter?: {
+          field?: string | null,
+          operator?: string | null,
+          related_object?: {
+            custom_field?: string | null,
+            filter?: (recursive) | null,
+            relationship?: string | null
+          } | null,
+          subfilters?: {
+            field?: string | null,
+            operator?: string | null,
+            related_object?: {
+              custom_field?: string | null,
+              filter?: (recursive) | null,
+              relationship?: string | null
+            } | null,
+            subfilters?: (recursive)[] | null,
+            value?: string | null,
+            values?: string[] | null
+          }[] | null,
+          value?: string | null,
+          values?: string[] | null
+        } | null,
+        relationship?: string | null
+      } | null,
+      subfilters?: {
+        field?: string | null,
+        operator?: string | null,
+        related_object?: {
+          custom_field?: string | null,
+          filter?: {
+            field?: string | null,
+            operator?: string | null,
+            related_object?: {
+              custom_field?: string | null,
+              filter?: (recursive) | null,
+              relationship?: string | null
+            } | null,
+            subfilters?: (recursive)[] | null,
+            value?: string | null,
+            values?: string[] | null
+          } | null,
+          relationship?: string | null
+        } | null,
+        subfilters?: (recursive)[] | null,
+        value?: string | null,
+        values?: string[] | null
+      }[] | null,
+      value?: string | null,
+      values?: string[] | null
+    } | null,
+    customer_visibility_condition_unsupported?: boolean | null,
+    visibility?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestReview
+
+`articles.requestReview`
+
+Request review on an article. Requests human and/or AI review on the article's current draft version. At least one of `reviewer_user_ids` or `request_ai_review` must be provided. The article must have an unpublished current version. Requesting AI review requires the organization to have AI article review enabled. Pylon notifies the reviewers. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.articles.requestReview({
+	id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e',
+	article_id: '6e8a0c2d-4f1b-4c3d-8e5f-7a9b1c2d3e4f',
+	reviewer_user_ids: ['2b7e9c41-6d3a-4f80-9e15-7a8b9c0d1e2f'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the knowledge base the article belongs to. |
+| `article_id` | `string` | Yes | The ID of the article to request review for. |
+| `request_ai_review` | `boolean` | No | When true, also queue an AI review. Requires the organization to have AI article review enabled. |
+| `reviewer_user_ids` | `string[]` | No | IDs of users to request a human review from. Each user must already be a configured reviewer for the article's knowledge base. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  approval_status?: string | null,
+  article_id?: string | null,
+  article_version_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`articles.update`
+
+Update an article. Updates an existing article. Only provided fields are modified. With `is_published` or `publish_updated_body_html` the change goes live on the knowledge base. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.articles.update({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e', article_id: '6e8a0c2d-4f1b-4c3d-8e5f-7a9b1c2d3e4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The KnowledgeBaseID of the article to update. |
+| `article_id` | `string` | Yes | The ID of the article to update. |
+| `author_user_id` | `string` | No | The ID of the user in this organization attributed as the author of the article. Does not change version authorship. |
+| `body_html` | `string` | No | The HTML body of the article. Saved as a new draft; the published article changes only if publish_updated_body_html or is_published is true. |
+| `body_markdown` | `string` | No | The body of the article in markdown, instead of body_html. Saved and published the same way. |
+| `collection_id` | `string` | No | The ID of the collection containing the article. |
+| `is_published` | `boolean` | No | Whether the article should be published or unpublished. |
+| `is_unlisted` | `boolean` | No | Whether the article is accessible only via a direct link. |
+| `language` | `string` | No | The language code of the translation to update. If not provided, the default language (original article) will be updated. |
+| `position` | `number` | No | The zero-based position among the parent's articles and subcollections. Omit to keep the current position, or append when moving to another collection. Positions beyond the end append the article. When collection_id is provided, applies within the destination collection. |
+| `publish_updated_body_html` | `boolean` | No | Whether to publish the updated body_html. Defaults to false, which leaves the change as a draft. |
+| `tag_ids` | `string[]` | No | IDs of article tags to assign, applied according to tags_apply_mode. By default replaces all tags currently assigned to the article. |
+| `tags_apply_mode` | `append_only \| remove_only \| replace` | No | The mode for applying tag_ids. Valid values: "append_only", "remove_only", "replace". Defaults to "replace". |
+| `title` | `string` | No | The title of the article. For the default language, applies to the live article immediately. |
+| `visibility_config` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="visibility_config full type">
+
+```text
+{
+  ai_agent_access?: inherit | none | specific_agents,
+  allowed_agent_ids?: string[],
+  customer_visibility_condition?: {
+    field?: string,
+    operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+    related_object?: {
+      custom_field?: string,
+      filter: {
+        field?: string,
+        operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+        related_object?: {
+          custom_field?: string,
+          filter: (recursive),
+          relationship?: string
+        },
+        subfilters?: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: {
+            custom_field?: string,
+            filter: (recursive),
+            relationship?: string
+          },
+          subfilters?: (recursive)[],
+          value?: string,
+          values?: string[]
+        }[],
+        value?: string,
+        values?: string[]
+      },
+      relationship?: string
+    },
+    subfilters?: {
+      field?: string,
+      operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+      related_object?: {
+        custom_field?: string,
+        filter: {
+          field?: string,
+          operator?: equals | not_equals | contains | does_not_contain | in | not_in | and | or | not | time_is_after | time_is_before | time_range | string_contains | string_does_not_contain | is_set | is_unset | greater_than | less_than | greater_than_or_equals | less_than_or_equals | includes_all_of | starts_with | ends_with | time_is_in_last | time_is_not_in_last | time_is_in_next | time_is_not_in_next | includes_exactly | belongs_to | not_belongs_to,
+          related_object?: {
+            custom_field?: string,
+            filter: (recursive),
+            relationship?: string
+          },
+          subfilters?: (recursive)[],
+          value?: string,
+          values?: string[]
+        },
+        relationship?: string
+      },
+      subfilters?: (recursive)[],
+      value?: string,
+      values?: string[]
+    }[],
+    value?: string,
+    values?: string[]
+  },
+  customer_visibility_condition_unsupported?: boolean,
+  visibility?: public | customer | internal_only
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  approval_info?: {
+    requested_at?: string | null,
+    reviewed_at?: string | null,
+    reviewed_by_user_id?: string | null,
+    status?: string | null
+  } | null,
+  author_user_id?: string | null,
+  collection_id?: string | null,
+  created_at?: string | null,
+  current_draft_content_html?: string | null,
+  current_draft_content_markdown?: string | null,
+  current_published_content_html?: string | null,
+  current_published_content_markdown?: string | null,
+  id?: string | null,
+  identifier?: string | null,
+  is_published?: boolean | null,
+  is_unlisted?: boolean | null,
+  last_edited_at?: string | null,
+  last_published_at?: string | null,
+  slug?: string | null,
+  tags?: {
+    hex_color?: string | null | null,
+    id?: string | null,
+    object_type?: string | null,
+    value?: string | null
+  }[] | null | null,
+  title?: string | null,
+  url?: string | null,
+  visibility_config?: {
+    ai_agent_access?: string | null,
+    allowed_agent_ids?: string[] | null,
+    customer_visibility_condition?: {
+      field?: string | null,
+      operator?: string | null,
+      related_object?: {
+        custom_field?: string | null,
+        filter?: {
+          field?: string | null,
+          operator?: string | null,
+          related_object?: {
+            custom_field?: string | null,
+            filter?: (recursive) | null,
+            relationship?: string | null
+          } | null,
+          subfilters?: {
+            field?: string | null,
+            operator?: string | null,
+            related_object?: {
+              custom_field?: string | null,
+              filter?: (recursive) | null,
+              relationship?: string | null
+            } | null,
+            subfilters?: (recursive)[] | null,
+            value?: string | null,
+            values?: string[] | null
+          }[] | null,
+          value?: string | null,
+          values?: string[] | null
+        } | null,
+        relationship?: string | null
+      } | null,
+      subfilters?: {
+        field?: string | null,
+        operator?: string | null,
+        related_object?: {
+          custom_field?: string | null,
+          filter?: {
+            field?: string | null,
+            operator?: string | null,
+            related_object?: {
+              custom_field?: string | null,
+              filter?: (recursive) | null,
+              relationship?: string | null
+            } | null,
+            subfilters?: (recursive)[] | null,
+            value?: string | null,
+            values?: string[] | null
+          } | null,
+          relationship?: string | null
+        } | null,
+        subfilters?: (recursive)[] | null,
+        value?: string | null,
+        values?: string[] | null
+      }[] | null,
+      value?: string | null,
+      values?: string[] | null
+    } | null,
+    customer_visibility_condition_unsupported?: boolean | null,
+    visibility?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

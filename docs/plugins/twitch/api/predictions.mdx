@@ -1,0 +1,245 @@
+---
+title: "Twitch API: Predictions"
+sidebarTitle: "Predictions"
+description: "Twitch API reference for Predictions: 3 `twitch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Twitch API reference](/plugins/twitch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`predictions.create`
+
+Create Prediction through Twitch Helix. See Twitch's authorization rules for channel:manage:predictions.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.predictions.create({
+	broadcaster_id: '12826',
+	title: 'Which route will we take?',
+	outcomes: [{ title: 'Forest' }, { title: 'Mountain' }],
+	prediction_window: 120,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `outcomes` | `object[]` | Yes | — |
+| `prediction_window` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="outcomes full type">
+
+```text
+{
+  title: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  broadcaster_id?: string | null,
+  broadcaster_name?: string | null,
+  broadcaster_login?: string | null,
+  title?: string | null,
+  winning_outcome_id?: string | null,
+  outcomes?: {
+    id?: string | null,
+    title?: string | null,
+    users?: number | null,
+    channel_points?: number | null,
+    top_predictors?: {
+      user_id?: string | null,
+      user_name?: string | null,
+      user_login?: string | null,
+      channel_points_used?: number | null,
+      channel_points_won?: number | null
+    }[] | null,
+    color?: string | null
+  }[] | null,
+  prediction_window?: number | null,
+  status?: string | null,
+  created_at?: string | null,
+  ended_at?: string | null,
+  locked_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## end
+
+`predictions.end`
+
+End Prediction through Twitch Helix. See Twitch's authorization rules for channel:manage:predictions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.predictions.end({
+	broadcaster_id: '12826',
+	id: '5921de75-e302-42d4-89a3-a858604da590',
+	status: 'RESOLVED',
+	winning_outcome_id: '852378b7-ff5c-4b4e-b54d-615459b35574',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `winning_outcome_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  broadcaster_id?: string | null,
+  broadcaster_name?: string | null,
+  broadcaster_login?: string | null,
+  title?: string | null,
+  winning_outcome_id?: string | null,
+  outcomes?: {
+    id?: string | null,
+    title?: string | null,
+    users?: number | null,
+    channel_points?: number | null,
+    top_predictors?: {
+      user_id?: string | null,
+      user_name?: string | null,
+      user_login?: string | null,
+      channel_points_used?: number | null,
+      channel_points_won?: number | null
+    }[] | null,
+    color?: string | null
+  }[] | null,
+  prediction_window?: number | null,
+  status?: string | null,
+  created_at?: string | null,
+  ended_at?: string | null,
+  locked_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`predictions.list`
+
+Get Predictions through Twitch Helix. See Twitch's authorization rules for channel:read:predictions, channel:manage:predictions.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.predictions.list({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `id` | `string[]` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  broadcaster_id?: string | null,
+  broadcaster_name?: string | null,
+  broadcaster_login?: string | null,
+  title?: string | null,
+  winning_outcome_id?: string | null,
+  outcomes?: {
+    id?: string | null,
+    title?: string | null,
+    users?: number | null,
+    channel_points?: number | null,
+    top_predictors?: {
+      user_id?: string | null,
+      user_name?: string | null,
+      user_login?: string | null,
+      channel_points_used?: number | null,
+      channel_points_won?: number | null
+    }[] | null,
+    color?: string | null
+  }[] | null,
+  prediction_window?: number | null,
+  status?: string | null,
+  created_at?: string | null,
+  ended_at?: string | null,
+  locked_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,2167 @@
+---
+title: "Smartsheet API: Reports"
+sidebarTitle: "Reports"
+description: "Smartsheet API reference for Reports: 18 `smartsheet.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartsheet API reference](/plugins/smartsheet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addColumns
+
+`reports.addColumns`
+
+Add report columns. Add columns to a report specified by a report ID. The source sheet columns are matched in these ways: - [`type`, `title`] for **regular columns** - [`type`, `systemColumnType`] for **system columns** - [`type=TEXT_NUMBER`, `sheetNameColumn=true`] for the special **sheet name report column** **Note:** All indexes of the columns must be equal.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.reports.addColumns({
+	reportId: 4583173393803140,
+	body: [{
+		title: 'Sheet Name',
+		type: 'TEXT_NUMBER',
+		sheetNameColumn: true,
+		index: 0,
+	}, { title: 'Item selected', type: 'CHECKBOX', index: 0 }, {
+		title: 'Created by',
+		type: 'CONTACT_LIST',
+		systemColumnType: 'CREATED_BY',
+		index: 0,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `number \| string` | Yes | ID of the report being accessed. |
+| `body` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+(
+  {
+    title?: string,
+    type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+    systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+    sheetNameColumn?: boolean,
+    index?: number,
+    hidden?: boolean,
+    width?: number,
+    autoNumberFormat?: {
+      fill?: string,
+      prefix?: string,
+      startingNumber?: number,
+      suffix?: string
+    }& any
+  } | {
+    title?: string,
+    type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+    systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+    sheetNameColumn?: boolean,
+    index?: number,
+    hidden?: boolean,
+    width?: number,
+    autoNumberFormat?: {
+      fill?: string,
+      prefix?: string,
+      startingNumber?: number,
+      suffix?: string
+    }& any
+  } | {
+    title?: string,
+    type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+    systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+    sheetNameColumn?: boolean,
+    index?: number,
+    hidden?: boolean,
+    width?: number,
+    autoNumberFormat?: {
+      fill?: string,
+      prefix?: string,
+      startingNumber?: number,
+      suffix?: string
+    }& any
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `result` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+(
+  {
+    title?: string | null,
+    type?: string | null,
+    systemColumnType?: string | null,
+    sheetNameColumn?: boolean | null,
+    primary?: boolean | null,
+    virtualId?: number | null,
+    index?: number | null,
+    hidden?: boolean | null,
+    version?: number | null,
+    width?: number | null,
+    validation?: boolean | null,
+    autoNumberFormat?: {
+      fill?: string | null,
+      prefix?: string | null,
+      startingNumber?: number | null,
+      suffix?: string | null
+    }& any | null
+  } | {
+    title?: string | null,
+    type?: string | null,
+    systemColumnType?: string | null,
+    sheetNameColumn?: boolean | null,
+    primary?: boolean | null,
+    virtualId?: number | null,
+    index?: number | null,
+    hidden?: boolean | null,
+    version?: number | null,
+    width?: number | null,
+    validation?: boolean | null,
+    autoNumberFormat?: {
+      fill?: string | null,
+      prefix?: string | null,
+      startingNumber?: number | null,
+      suffix?: string | null
+    }& any | null
+  } | {
+    title?: string | null,
+    type?: string | null,
+    systemColumnType?: string | null,
+    sheetNameColumn?: boolean | null,
+    primary?: boolean | null,
+    virtualId?: number | null,
+    index?: number | null,
+    hidden?: boolean | null,
+    version?: number | null,
+    width?: number | null,
+    validation?: boolean | null,
+    autoNumberFormat?: {
+      fill?: string | null,
+      prefix?: string | null,
+      startingNumber?: number | null,
+      suffix?: string | null
+    }& any | null
+  } | {
+    title?: string | null,
+    type?: string | null,
+    systemColumnType?: string | null,
+    sheetNameColumn?: boolean | null,
+    primary?: boolean | null,
+    virtualId?: number | null,
+    index?: number | null,
+    hidden?: boolean | null,
+    version?: number | null,
+    width?: number | null,
+    validation?: boolean | null,
+    autoNumberFormat?: {
+      fill?: string | null,
+      prefix?: string | null,
+      startingNumber?: number | null,
+      suffix?: string | null
+    }& any | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addScope
+
+`reports.addScope`
+
+Add report scope. Adds source sheets for inclusion in the specified report by specifying individual sheets or their parent workspaces. Specifying a workspace creates a dynamic scope—-the report automatically includes all sheets in that workspace and updates whenever sheets are added or removed from it.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.reports.addScope({
+	reportId: 4583173393803140,
+	body: [{ assetType: 'sheet', assetId: 4583173393803140 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `number \| string` | Yes | ID of the report being accessed. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  assetType: sheet | workspace,
+  assetId: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+
+
+
+---
+
+## create
+
+`reports.create`
+
+Create report. Creates a new report from scratch in the specified destination, using the provided scope, columns and report definition.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.reports.create({
+	name: 'Report name',
+	scope: [{ assetType: 'sheet', assetId: 1234 }],
+	columns: [{
+		title: 'Primary column',
+		type: 'TEXT_NUMBER',
+		primary: true,
+		index: 0,
+	}, {
+		title: 'Sheet name',
+		type: 'TEXT_NUMBER',
+		sheetNameColumn: true,
+		index: 1,
+	}, {
+		title: 'Created at',
+		type: 'DATETIME',
+		systemColumnType: 'CREATED_DATE',
+		index: 2,
+	}, { title: 'Selected item', type: 'PICKLIST', index: 3 }],
+	destination: { destinationId: 5678, destinationType: 'folder' },
+	reportDefinition: {
+		filters: {
+			operator: 'AND',
+			criteria: [{
+				column: { type: 'DATETIME', systemColumnType: 'CREATED_DATE' },
+				operator: 'GREATER_THAN',
+				values: [{ objectType: 'DATE', value: '2022-08-27' }],
+			}],
+		},
+		groupingCriteria: [{
+			column: { title: 'Selected item', type: 'PICKLIST' },
+			sortingDirection: 'ASCENDING',
+			isExpanded: true,
+		}],
+		summarizingCriteria: [{
+			column: { type: 'TEXT_NUMBER', sheetNameColumn: true },
+			aggregationType: 'COUNT',
+		}],
+		sortingCriteria: [{
+			column: { type: 'DATETIME', systemColumnType: 'CREATED_DATE' },
+			sortingDirection: 'ASCENDING',
+		}],
+	},
+	isSummaryReport: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Report name. |
+| `columns` | `object[]` | Yes | List of columns to be included in the report. **Matching Columns:** The source sheet columns are matched in these ways: - [`type`, `title`] for **regular columns** - [`type`, `systemColumnType`] for **system columns** - [`type=TEXT_NUMBER`, `primary=true`] for the **primary** column - [`type=TEXT_NUMBER`, `sheetNameColumn=true`] for the special **sheet name report column** **Note:** All indexes of the columns must be unique. **Note:** You can combine multiple `CHECKBOX` columns or multiple `PICKLIST` columns from different sheets into a single report column, even if their underlying symbols differ. However, you can't combine a `CHECKBOX` column with a `PICKLIST` column, because they're different types. **Note:** The system column type `AUTO_NUMBER` is matched together with columns having the same `title` and `type=TEXT_NUMBER`. **Note:** For row reports, exactly one column must have `primary=true` and it matches to the primary column of each source sheet. **Note:** For summary reports, exactly one of the columns must have a `sheetNameColumn=true`. |
+| `scope` | `object[]` | Yes | An array of objects representing sheets and/or workspaces for adding source sheets to the report. |
+| `reportDefinition` | `object` | No | The report definition contains `filters`, `grouping` and `sorting` properties of the report. **Note:** When groupingCriteria is defined the primary column of the report will move to the index 0 when it is first rendered by the app. |
+| `isSummaryReport` | `boolean` | No | It is `true` if the report is a sheet summary; otherwise it is a row report. |
+| `destination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+(
+  {
+    title?: string,
+    type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+    systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+    sheetNameColumn?: boolean,
+    primary?: boolean,
+    index?: number,
+    hidden?: boolean,
+    width?: number,
+    autoNumberFormat?: {
+      fill?: string,
+      prefix?: string,
+      startingNumber?: number,
+      suffix?: string
+    }& any
+  } | {
+    title?: string,
+    type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+    systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+    sheetNameColumn?: boolean,
+    primary?: boolean,
+    index?: number,
+    hidden?: boolean,
+    width?: number,
+    autoNumberFormat?: {
+      fill?: string,
+      prefix?: string,
+      startingNumber?: number,
+      suffix?: string
+    }& any
+  } | {
+    title?: string,
+    type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+    systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+    sheetNameColumn?: boolean,
+    primary?: boolean,
+    index?: number,
+    hidden?: boolean,
+    width?: number,
+    autoNumberFormat?: {
+      fill?: string,
+      prefix?: string,
+      startingNumber?: number,
+      suffix?: string
+    }& any
+  } | {
+    title?: string,
+    type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+    systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+    sheetNameColumn?: boolean,
+    primary?: boolean,
+    index?: number,
+    hidden?: boolean,
+    width?: number,
+    autoNumberFormat?: {
+      fill?: string,
+      prefix?: string,
+      startingNumber?: number,
+      suffix?: string
+    }& any
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="scope full type">
+
+```text
+{
+  assetType: sheet | workspace,
+  assetId: number
+}[]
+```
+</Accordion>
+
+<Accordion title="reportDefinition full type">
+
+```text
+{
+  filters?: {
+    operator: AND | OR,
+    nestedCriteria?: {
+      operator: AND | OR,
+      nestedCriteria?: (recursive)[],
+      criteria?: {
+        column: {
+          title?: string,
+          type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+          systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+          sheetNameColumn?: boolean,
+          primary?: boolean
+        } | {
+          title?: string,
+          type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+          systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+          sheetNameColumn?: boolean,
+          primary?: boolean
+        } | {
+          title?: string,
+          type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+          systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+          sheetNameColumn?: boolean,
+          primary?: boolean
+        } | {
+          title?: string,
+          type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+          systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+          sheetNameColumn?: boolean,
+          primary?: boolean
+        },
+        operator: EQUAL | NOT_EQUAL | GREATER_THAN | LESS_THAN | CONTAINS | BETWEEN | TODAY | PAST | FUTURE | LAST_N_DAYS | NEXT_N_DAYS | IS_BLANK | IS_NOT_BLANK | IS_NUMBER | IS_NOT_NUMBER | IS_DATE | IS_NOT_DATE | IS_CHECKED | IS_UNCHECKED | IS_ONE_OF | IS_NOT_ONE_OF | LESS_THAN_OR_EQUAL | GREATER_THAN_OR_EQUAL | DOES_NOT_CONTAIN | NOT_BETWEEN | NOT_TODAY | NOT_PAST | NOT_FUTURE | NOT_LAST_N_DAYS | NOT_NEXT_N_DAYS | HAS_ANY_OF | HAS_NONE_OF | HAS_ALL_OF | NOT_ALL_OF | MULTI_IS_EQUAL | MULTI_IS_NOT_EQUAL,
+        values?: (string | null | number | {
+          objectType?: DATE,
+          value?: string
+        } | {
+          objectType: CURRENT_USER
+        })[]
+      }[]
+    }[],
+    criteria?: {
+      column: {
+        title?: string,
+        type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+        systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+        sheetNameColumn?: boolean,
+        primary?: boolean
+      } | {
+        title?: string,
+        type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+        systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+        sheetNameColumn?: boolean,
+        primary?: boolean
+      } | {
+        title?: string,
+        type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+        systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+        sheetNameColumn?: boolean,
+        primary?: boolean
+      } | {
+        title?: string,
+        type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+        systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+        sheetNameColumn?: boolean,
+        primary?: boolean
+      },
+      operator: EQUAL | NOT_EQUAL | GREATER_THAN | LESS_THAN | CONTAINS | BETWEEN | TODAY | PAST | FUTURE | LAST_N_DAYS | NEXT_N_DAYS | IS_BLANK | IS_NOT_BLANK | IS_NUMBER | IS_NOT_NUMBER | IS_DATE | IS_NOT_DATE | IS_CHECKED | IS_UNCHECKED | IS_ONE_OF | IS_NOT_ONE_OF | LESS_THAN_OR_EQUAL | GREATER_THAN_OR_EQUAL | DOES_NOT_CONTAIN | NOT_BETWEEN | NOT_TODAY | NOT_PAST | NOT_FUTURE | NOT_LAST_N_DAYS | NOT_NEXT_N_DAYS | HAS_ANY_OF | HAS_NONE_OF | HAS_ALL_OF | NOT_ALL_OF | MULTI_IS_EQUAL | MULTI_IS_NOT_EQUAL,
+      values?: (string | null | number | {
+        objectType?: DATE,
+        value?: string
+      } | {
+        objectType: CURRENT_USER
+      })[]
+    }[]
+  },
+  groupingCriteria?: {
+    column: {
+      title?: string,
+      type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+      systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+      sheetNameColumn?: boolean,
+      primary?: boolean
+    } | {
+      title?: string,
+      type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+      systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+      sheetNameColumn?: boolean,
+      primary?: boolean
+    } | {
+      title?: string,
+      type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+      systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+      sheetNameColumn?: boolean,
+      primary?: boolean
+    } | {
+      title?: string,
+      type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+      systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+      sheetNameColumn?: boolean,
+      primary?: boolean
+    },
+    sortingDirection: ASCENDING | DESCENDING,
+    isExpanded?: boolean
+  }[],
+  summarizingCriteria?: {
+    column: {
+      title?: string,
+      type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+      systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+      sheetNameColumn?: boolean,
+      primary?: boolean
+    } | {
+      title?: string,
+      type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+      systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+      sheetNameColumn?: boolean,
+      primary?: boolean
+    } | {
+      title?: string,
+      type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+      systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+      sheetNameColumn?: boolean,
+      primary?: boolean
+    } | {
+      title?: string,
+      type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+      systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+      sheetNameColumn?: boolean,
+      primary?: boolean
+    },
+    aggregationType: SUM | AVG | MIN | MAX | COUNT | FIRST | LAST
+  }[],
+  sortingCriteria?: {
+    column: {
+      title?: string,
+      type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+      systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+      sheetNameColumn?: boolean,
+      primary?: boolean
+    } | {
+      title?: string,
+      type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+      systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+      sheetNameColumn?: boolean,
+      primary?: boolean
+    } | {
+      title?: string,
+      type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+      systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+      sheetNameColumn?: boolean,
+      primary?: boolean
+    } | {
+      title?: string,
+      type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+      systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+      sheetNameColumn?: boolean,
+      primary?: boolean
+    },
+    sortingDirection: ASCENDING | DESCENDING
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="destination full type">
+
+```text
+{
+  destinationId: number,
+  destinationType: folder | workspace
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  accessLevel?: string | null,
+  permalink?: string | null,
+  isSummaryReport?: boolean | null,
+  columns?: (
+    {
+      title?: string | null,
+      type?: string | null,
+      systemColumnType?: string | null,
+      sheetNameColumn?: boolean | null,
+      primary?: boolean | null,
+      virtualId?: number | null,
+      index?: number | null,
+      hidden?: boolean | null,
+      version?: number | null,
+      width?: number | null,
+      validation?: boolean | null,
+      autoNumberFormat?: {
+        fill?: string | null,
+        prefix?: string | null,
+        startingNumber?: number | null,
+        suffix?: string | null
+      }& any | null
+    } | {
+      title?: string | null,
+      type?: string | null,
+      systemColumnType?: string | null,
+      sheetNameColumn?: boolean | null,
+      primary?: boolean | null,
+      virtualId?: number | null,
+      index?: number | null,
+      hidden?: boolean | null,
+      version?: number | null,
+      width?: number | null,
+      validation?: boolean | null,
+      autoNumberFormat?: {
+        fill?: string | null,
+        prefix?: string | null,
+        startingNumber?: number | null,
+        suffix?: string | null
+      }& any | null
+    } | {
+      title?: string | null,
+      type?: string | null,
+      systemColumnType?: string | null,
+      sheetNameColumn?: boolean | null,
+      primary?: boolean | null,
+      virtualId?: number | null,
+      index?: number | null,
+      hidden?: boolean | null,
+      version?: number | null,
+      width?: number | null,
+      validation?: boolean | null,
+      autoNumberFormat?: {
+        fill?: string | null,
+        prefix?: string | null,
+        startingNumber?: number | null,
+        suffix?: string | null
+      }& any | null
+    } | {
+      title?: string | null,
+      type?: string | null,
+      systemColumnType?: string | null,
+      sheetNameColumn?: boolean | null,
+      primary?: boolean | null,
+      virtualId?: number | null,
+      index?: number | null,
+      hidden?: boolean | null,
+      version?: number | null,
+      width?: number | null,
+      validation?: boolean | null,
+      autoNumberFormat?: {
+        fill?: string | null,
+        prefix?: string | null,
+        startingNumber?: number | null,
+        suffix?: string | null
+      }& any | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`reports.delete`
+
+Delete report. Deletes a report based on the specified ID
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartsheet.api.reports.delete({ reportId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accessApiLevel` | `number` | No | Allows COMMENTER access for inputs and return values. For backwards-compatibility, VIEWER is the default. For example, to see whether a user has COMMENTER access for a sheet, use accessApiLevel=1. |
+| `reportId` | `number \| string` | Yes | ID of the report being accessed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+
+
+
+---
+
+## deleteColumn
+
+`reports.deleteColumn`
+
+Delete report column. Deletes the specified column from the report. &gt; **Note:** The primary column in row reports and the sheet name column in summary reports cannot be deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartsheet.api.reports.deleteColumn({ reportId: 4583173393803140, columnVirtualId: 7960873114331012 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `number \| string` | Yes | ID of the report being accessed. |
+| `columnVirtualId` | `number \| string` | Yes | Virtual ID of the report column being accessed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+
+
+
+---
+
+## get
+
+`reports.get`
+
+Get report. Gets a report based on the specified ID
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.reports.get({ reportId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accessApiLevel` | `number` | No | Allows COMMENTER access for inputs and return values. For backwards-compatibility, VIEWER is the default. For example, to see whether a user has COMMENTER access for a sheet, use accessApiLevel=1. |
+| `reportId` | `number \| string` | Yes | ID of the report being accessed. |
+| `include` | `attachments \| discussions \| proofs \| format \| objectValue \| scope \| source \| sourceSheets` | No | A comma-separated list of optional elements to include in the response: * **attachments** * **discussions** * **proofs** * **format** * **objectValue** - when used in combination with a level query parameter, includes the email addresses for multi-contact data * **scope** - adds the report's scope to the response * **source** - adds the Source object indicating which report the report was created from, if any * **sourceSheets** |
+| `exclude` | `linkInFromCellDetails \| linksOutToCellsDetails` | No | A comma-separated list of optional elements to not include in the response |
+| `pageSize` | `number` | No | The maximum number of items to return per page. Unless otherwise stated for a specific endpoint, defaults to 100. If only page is specified, defaults to a page size of 100. For reports, the default is 100 rows. If you need larger sets of data from your report, returns a maximum of 10,000 rows per request. |
+| `page` | `number` | No | Which page to return. Defaults to 1 if not specified. If you specify a value greater than the total number of pages, the last page of results is returned. |
+| `level` | `number` | No | specifies whether new functionality, such as multi-contact data is returned in a backwards-compatible, text format (level=0, default), multi-contact data (level=1), or multi-picklist data (level=3). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The report's unique identifier. |
+| `name` | `string \| null` | No | The report's name. |
+| `totalRowCount` | `number \| null` | No | The number of rows in the report. |
+| `accessLevel` | `string \| null` | No | — |
+| `effectiveAttachmentOptions` | `string[] \| null` | No | Array of enum strings (see [Attachment.attachmentType](/api/smartsheet/openapi/attachments) indicating the allowable attachment options for the current user and report. |
+| `ganttEnabled` | `boolean \| null` | No | Indicates whether "Gantt View" is enabled. |
+| `cellImageUploadEnabled` | `boolean \| null` | No | If true,images can be uploaded to the report's cells. |
+| `workspace` | `object \| null` | No | The workspace in which the report resides. |
+| `permalink` | `string \| null` | No | URL that represents a direct link to this item in Smartsheet. |
+| `createdAt` | `string \| number \| null` | No | — |
+| `modifiedAt` | `string \| number \| null` | No | — |
+| `columns` | `object[] \| null` | No | — |
+| `rows` | `object[] \| null` | No | — |
+| `isSummaryReport` | `boolean \| null` | No | If true, this is a sheet summary report; otherwise, it's a row report. |
+
+<AccordionGroup>
+<Accordion title="workspace full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="columns full type">
+
+```text
+(
+  {
+    title?: string | null,
+    type?: string | null,
+    systemColumnType?: string | null,
+    sheetNameColumn?: boolean | null,
+    primary?: boolean | null,
+    virtualId?: number | null,
+    index?: number | null,
+    hidden?: boolean | null,
+    version?: number | null,
+    width?: number | null,
+    validation?: boolean | null,
+    autoNumberFormat?: {
+      fill?: string | null,
+      prefix?: string | null,
+      startingNumber?: number | null,
+      suffix?: string | null
+    }& any | null
+  } | {
+    title?: string | null,
+    type?: string | null,
+    systemColumnType?: string | null,
+    sheetNameColumn?: boolean | null,
+    primary?: boolean | null,
+    virtualId?: number | null,
+    index?: number | null,
+    hidden?: boolean | null,
+    version?: number | null,
+    width?: number | null,
+    validation?: boolean | null,
+    autoNumberFormat?: {
+      fill?: string | null,
+      prefix?: string | null,
+      startingNumber?: number | null,
+      suffix?: string | null
+    }& any | null
+  } | {
+    title?: string | null,
+    type?: string | null,
+    systemColumnType?: string | null,
+    sheetNameColumn?: boolean | null,
+    primary?: boolean | null,
+    virtualId?: number | null,
+    index?: number | null,
+    hidden?: boolean | null,
+    version?: number | null,
+    width?: number | null,
+    validation?: boolean | null,
+    autoNumberFormat?: {
+      fill?: string | null,
+      prefix?: string | null,
+      startingNumber?: number | null,
+      suffix?: string | null
+    }& any | null
+  } | {
+    title?: string | null,
+    type?: string | null,
+    systemColumnType?: string | null,
+    sheetNameColumn?: boolean | null,
+    primary?: boolean | null,
+    virtualId?: number | null,
+    index?: number | null,
+    hidden?: boolean | null,
+    version?: number | null,
+    width?: number | null,
+    validation?: boolean | null,
+    autoNumberFormat?: {
+      fill?: string | null,
+      prefix?: string | null,
+      startingNumber?: number | null,
+      suffix?: string | null
+    }& any | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  id?: number | null,
+  sheetId?: number | null,
+  rowNumber?: number | null,
+  siblingId?: number | null,
+  locked?: boolean | null,
+  lockedForUser?: boolean | null,
+  expanded?: boolean | null,
+  accessLevel?: string | null,
+  createdAt?: string | number | null,
+  modifiedAt?: string | number | null,
+  dataModifiedAt?: string | number | null,
+  cells?: {
+    columnId?: number | null,
+    virtualColumnId?: number | null,
+    value?: string | number | boolean | null,
+    displayValue?: string | null
+  }[] | null,
+  proof?: {
+    id?: number | null,
+    originalId?: number | null,
+    name?: string | null,
+    type?: string | null,
+    documentType?: string | null,
+    proofRequestUrl?: string | null,
+    version?: number | null,
+    lastUpdatedAt?: string | number | null,
+    lastUpdatedBy?: {
+      email?: string | null,
+      name?: string | null
+    } | null,
+    isCompleted?: boolean | null,
+    attachments?: {
+      id?: number | null,
+      parentId?: number | null,
+      attachmentType?: string | null,
+      attachmentSubType?: string | null,
+      mimeType?: string | null,
+      parentType?: string | null,
+      createdAt?: string | number | null,
+      createdBy?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      name?: string | null,
+      sizeInKb?: number | null,
+      url?: string | null,
+      urlExpiresInMillis?: number | null
+    }[] | null,
+    discussions?: {
+      accessLevel?: string | null,
+      id?: number | null,
+      comments?: {
+        attachments?: {
+          id?: number | null,
+          parentId?: number | null,
+          attachmentType?: string | null,
+          attachmentSubType?: string | null,
+          mimeType?: string | null,
+          parentType?: string | null,
+          createdAt?: string | number | null,
+          createdBy?: {
+            email?: string | null,
+            name?: string | null
+          } | null,
+          name?: string | null,
+          sizeInKb?: number | null,
+          url?: string | null,
+          urlExpiresInMillis?: number | null
+        }[] | null,
+        createdAt?: string | number | null,
+        createdBy?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        discussionId?: number | null,
+        id?: number | null,
+        modifiedAt?: string | number | null,
+        text?: string | null
+      }[] | null,
+      commentAttachments?: {
+        id?: number | null,
+        parentId?: number | null,
+        attachmentType?: string | null,
+        attachmentSubType?: string | null,
+        mimeType?: string | null,
+        parentType?: string | null,
+        createdAt?: string | number | null,
+        createdBy?: {
+          email?: string | null,
+          name?: string | null
+        } | null,
+        name?: string | null,
+        sizeInKb?: number | null,
+        url?: string | null,
+        urlExpiresInMillis?: number | null
+      }[] | null,
+      commentCount?: number | null,
+      createdBy?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      lastCommentedAt?: string | number | null,
+      lastCommentedUser?: {
+        email?: string | null,
+        name?: string | null
+      } | null,
+      parentId?: number | null,
+      parentType?: string | null,
+      readOnly?: boolean | null,
+      title?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getColumn
+
+`reports.getColumn`
+
+Get report column. Gets the specified column in the report.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.reports.getColumn({ reportId: 4583173393803140, columnVirtualId: 7960873114331012 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `number \| string` | Yes | ID of the report being accessed. |
+| `columnVirtualId` | `number \| string` | Yes | Virtual ID of the report column being accessed. |
+| `level` | `number` | No | specifies whether new functionality, such as multi-contact data is returned in a backwards-compatible, text format (level=0, default), multi-contact data (level=1), or multi-picklist data (level=3). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  title?: string | null,
+  type?: string | null,
+  systemColumnType?: string | null,
+  sheetNameColumn?: boolean | null,
+  primary?: boolean | null,
+  virtualId?: number | null,
+  index?: number | null,
+  hidden?: boolean | null,
+  version?: number | null,
+  width?: number | null,
+  validation?: boolean | null,
+  autoNumberFormat?: {
+    fill?: string | null,
+    prefix?: string | null,
+    startingNumber?: number | null,
+    suffix?: string | null
+  }& any | null
+} | {
+  title?: string | null,
+  type?: string | null,
+  systemColumnType?: string | null,
+  sheetNameColumn?: boolean | null,
+  primary?: boolean | null,
+  virtualId?: number | null,
+  index?: number | null,
+  hidden?: boolean | null,
+  version?: number | null,
+  width?: number | null,
+  validation?: boolean | null,
+  autoNumberFormat?: {
+    fill?: string | null,
+    prefix?: string | null,
+    startingNumber?: number | null,
+    suffix?: string | null
+  }& any | null
+} | {
+  title?: string | null,
+  type?: string | null,
+  systemColumnType?: string | null,
+  sheetNameColumn?: boolean | null,
+  primary?: boolean | null,
+  virtualId?: number | null,
+  index?: number | null,
+  hidden?: boolean | null,
+  version?: number | null,
+  width?: number | null,
+  validation?: boolean | null,
+  autoNumberFormat?: {
+    fill?: string | null,
+    prefix?: string | null,
+    startingNumber?: number | null,
+    suffix?: string | null
+  }& any | null
+} | {
+  title?: string | null,
+  type?: string | null,
+  systemColumnType?: string | null,
+  sheetNameColumn?: boolean | null,
+  primary?: boolean | null,
+  virtualId?: number | null,
+  index?: number | null,
+  hidden?: boolean | null,
+  version?: number | null,
+  width?: number | null,
+  validation?: boolean | null,
+  autoNumberFormat?: {
+    fill?: string | null,
+    prefix?: string | null,
+    startingNumber?: number | null,
+    suffix?: string | null
+  }& any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDefinition
+
+`reports.getDefinition`
+
+Get report definition. Gets the definition (filters, grouping criteria, summarizing criteria, and sorting criteria) for the specified report.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.reports.getDefinition({ reportId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `number \| string` | Yes | ID of the report being accessed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object \| null` | No | An expression to filter on report columns. It is a recursive object that allows at most three levels. It must include `operator` and at least one of the following: `criteria` or `nestedCriteria` Here is a two-level example: ```json { "operator": "OR", "nestedCriteria": [ { "operator": "AND", "criteria": [ { "column": { "title": "Price", "type": "TEXT_NUMBER" }, "operator": "GREATER_THAN", "values": ["11"] }, { "column": { "primary": true }, "operator": "CONTAINS", "values": ["PROJ-1"] } ] }, { "operator": "AND", "criteria": [ { "column": { "title": "Quantity", "type": "TEXT_NUMBER" }, "operator": "LESS_THAN", "values": ["12"] }, { "column": { "title": "Sold Out", "type": "CHECKBOX" }, "operator": "IS_CHECKED" } ] } ] } ``` It's equivalent to the following pseudo logic: ``` ("Price" > 11 AND "Primary" CONTAINS "PROJ-1") OR ("Quantity" < 12 AND "Sold Out" IS_CHECKED) ``` |
+| `groupingCriteria` | `object[] \| null` | No | List of report grouping criteria. |
+| `summarizingCriteria` | `object[] \| null` | No | List of report summarizing criteria. |
+| `sortingCriteria` | `object[] \| null` | No | List of report sorting criteria. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  operator?: string | null,
+  nestedCriteria?: {
+    operator?: string | null,
+    nestedCriteria?: (recursive)[] | null,
+    criteria?: {
+      column?: {
+        title?: string | null,
+        type?: string | null,
+        systemColumnType?: string | null,
+        sheetNameColumn?: boolean | null,
+        primary?: boolean | null
+      } | {
+        title?: string | null,
+        type?: string | null,
+        systemColumnType?: string | null,
+        sheetNameColumn?: boolean | null,
+        primary?: boolean | null
+      } | {
+        title?: string | null,
+        type?: string | null,
+        systemColumnType?: string | null,
+        sheetNameColumn?: boolean | null,
+        primary?: boolean | null
+      } | {
+        title?: string | null,
+        type?: string | null,
+        systemColumnType?: string | null,
+        sheetNameColumn?: boolean | null,
+        primary?: boolean | null
+      } | null,
+      operator?: string | null,
+      values?: (string | null | number | {
+        objectType?: string | null,
+        value?: string | null
+      } | {
+        objectType?: string | null
+      })[] | null
+    }[] | null
+  }[] | null,
+  criteria?: {
+    column?: {
+      title?: string | null,
+      type?: string | null,
+      systemColumnType?: string | null,
+      sheetNameColumn?: boolean | null,
+      primary?: boolean | null
+    } | {
+      title?: string | null,
+      type?: string | null,
+      systemColumnType?: string | null,
+      sheetNameColumn?: boolean | null,
+      primary?: boolean | null
+    } | {
+      title?: string | null,
+      type?: string | null,
+      systemColumnType?: string | null,
+      sheetNameColumn?: boolean | null,
+      primary?: boolean | null
+    } | {
+      title?: string | null,
+      type?: string | null,
+      systemColumnType?: string | null,
+      sheetNameColumn?: boolean | null,
+      primary?: boolean | null
+    } | null,
+    operator?: string | null,
+    values?: (string | null | number | {
+      objectType?: string | null,
+      value?: string | null
+    } | {
+      objectType?: string | null
+    })[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="groupingCriteria full type">
+
+```text
+{
+  column?: {
+    title?: string | null,
+    type?: string | null,
+    systemColumnType?: string | null,
+    sheetNameColumn?: boolean | null,
+    primary?: boolean | null
+  } | {
+    title?: string | null,
+    type?: string | null,
+    systemColumnType?: string | null,
+    sheetNameColumn?: boolean | null,
+    primary?: boolean | null
+  } | {
+    title?: string | null,
+    type?: string | null,
+    systemColumnType?: string | null,
+    sheetNameColumn?: boolean | null,
+    primary?: boolean | null
+  } | {
+    title?: string | null,
+    type?: string | null,
+    systemColumnType?: string | null,
+    sheetNameColumn?: boolean | null,
+    primary?: boolean | null
+  } | null,
+  sortingDirection?: string | null,
+  isExpanded?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summarizingCriteria full type">
+
+```text
+{
+  column?: {
+    title?: string | null,
+    type?: string | null,
+    systemColumnType?: string | null,
+    sheetNameColumn?: boolean | null,
+    primary?: boolean | null
+  } | {
+    title?: string | null,
+    type?: string | null,
+    systemColumnType?: string | null,
+    sheetNameColumn?: boolean | null,
+    primary?: boolean | null
+  } | {
+    title?: string | null,
+    type?: string | null,
+    systemColumnType?: string | null,
+    sheetNameColumn?: boolean | null,
+    primary?: boolean | null
+  } | {
+    title?: string | null,
+    type?: string | null,
+    systemColumnType?: string | null,
+    sheetNameColumn?: boolean | null,
+    primary?: boolean | null
+  } | null,
+  aggregationType?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sortingCriteria full type">
+
+```text
+{
+  column?: {
+    title?: string | null,
+    type?: string | null,
+    systemColumnType?: string | null,
+    sheetNameColumn?: boolean | null,
+    primary?: boolean | null
+  } | {
+    title?: string | null,
+    type?: string | null,
+    systemColumnType?: string | null,
+    sheetNameColumn?: boolean | null,
+    primary?: boolean | null
+  } | {
+    title?: string | null,
+    type?: string | null,
+    systemColumnType?: string | null,
+    sheetNameColumn?: boolean | null,
+    primary?: boolean | null
+  } | {
+    title?: string | null,
+    type?: string | null,
+    systemColumnType?: string | null,
+    sheetNameColumn?: boolean | null,
+    primary?: boolean | null
+  } | null,
+  sortingDirection?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPath
+
+`reports.getPath`
+
+Get report path. Gets the hierarchical path of the report, showing its location within folders and workspace, if workspace-level access is provided
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.reports.getPath({ reportId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `number \| string` | Yes | ID of the report being accessed. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  permalink?: string | null,
+  accessLevel?: string & any | null
+}& (
+  {
+    reports?: {
+      id?: number | null,
+      name?: string | null,
+      permalink?: string | null,
+      createdAt?: string | null,
+      modifiedAt?: string | null,
+      accessLevel?: string & any | null
+    }[] | null
+  } | {
+    folders?: (
+      {
+        id?: number | null,
+        name?: string | null,
+        permalink?: string | null
+      }& (
+        {
+          reports?: {
+            id?: number | null,
+            name?: string | null,
+            permalink?: string | null,
+            createdAt?: string | null,
+            modifiedAt?: string | null,
+            accessLevel?: string & any | null
+          }[] | null
+        } | {
+          folders?: (
+            {
+              id?: number | null,
+              name?: string | null,
+              permalink?: string | null
+            }& (recursive)
+          )[] | null
+        }
+      )
+    )[] | null
+  }
+)
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPublishStatus
+
+`reports.getPublishStatus`
+
+Gets a report's publish settings. Get a Report's publish settings based on the specified ID
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.reports.getPublishStatus({ reportId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `number \| string` | Yes | ID of the report being accessed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `readOnlyFullAccessibleBy` | `string \| null` | No | Indicates who can access the 'Read-Only Full' view of the published report: * If **ALL**, it is available to anyone who has the link. * If **ORG**, it is available only to members of the report owner's Smartsheet organization account. * If **SHARED**, it is available only to users shared to the item. Only returned in a response if **readOnlyFullEnabled** = **true**. |
+| `readOnlyFullDefaultView` | `string \| null` | No | Indicates which view the user has set for a read-only, default view of the published report. Must be one of the following values: **CALENDAR**, **CARD**, or **GRID**. |
+| `readOnlyFullEnabled` | `boolean \| null` | No | (Required) If **true**, a rich version of the report is published with the ability to download row attachments and discussions. |
+| `readOnlyFullShowToolbar` | `boolean \| null` | No | **Deprecated** Indicates whether the left nav toolbar is displayed. The default, or **true**, is to display the toolbar. If **false**, hides the toolbar. |
+| `readOnlyFullUrl` | `string \| null` | No | URL for 'Read-Only Full' view of the published report. Only returned in a response if **readOnlyFullEnabled** = **true**. |
+
+
+
+---
+
+## getScope
+
+`reports.getScope`
+
+List report scope. Lists the scope (source sheets and workspaces) for the specified report. &gt; **Note:** For pagination guidance, refer to Token-based pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.reports.getScope({ reportId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `number \| string` | Yes | ID of the report being accessed. |
+| `lastKey` | `string` | No | The lastKey token returned from the previous page of results. If not specified, the first page of results is returned. |
+| `maxItems` | `number` | No | Request query parameter used in endpoints that support token based pagination. The maximum amount of items to return in the response. The default and minimum are 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastKey` | `string \| null` | No | The ID of the last item returned in the set. Use as `lastKey` (query parameter) in the request for the next page. |
+| `data` | `object[] \| null` | No | List of report scope objects. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assetType?: string | null,
+  assetId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reports.list`
+
+List reports. List all Reports accessible to the user. &gt; **Note:** For pagination guidance, refer to Pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.reports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modifiedSince` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number \| null` | No | The current page in the full result set that the data array represents. NOTE when a page number greater than totalPages is requested, the last page is instead returned. |
+| `pageSize` | `number \| null \| null` | No | The number of items in a page. Omitted if there is no limit to page size (and hence, all results are included). Unless otherwise specified, this defaults to 100 for most endpoints. |
+| `totalPages` | `number \| null` | No | The total number of pages in the full result set. |
+| `totalCount` | `number \| null` | No | The total number of items in the full result set. |
+| `data` | `object[] \| null` | No | List of all accessible reports, referenced by their ID, name, access level, and summary report flag values. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  accessLevel?: string | null,
+  permalink?: string | null,
+  isSummaryReport?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listColumns
+
+`reports.listColumns`
+
+List report columns. Lists the columns for the specified report. &gt; **Note:** For pagination guidance, refer to Token-based pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.reports.listColumns({ reportId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `number \| string` | Yes | ID of the report being accessed. |
+| `lastKey` | `string` | No | The lastKey token returned from the previous page of results. If not specified, the first page of results is returned. |
+| `maxItems` | `number` | No | Request query parameter used in endpoints that support token based pagination. The maximum amount of items to return in the response. The default and minimum are 100. |
+| `level` | `number` | No | specifies whether new functionality, such as multi-contact data is returned in a backwards-compatible, text format (level=0, default), multi-contact data (level=1), or multi-picklist data (level=3). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastKey` | `string \| null` | No | The ID of the last item returned in the set. Use as `lastKey` (query parameter) in the request for the next page. |
+| `data` | `object[] \| null` | No | List of report column objects. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    title?: string | null,
+    type?: string | null,
+    systemColumnType?: string | null,
+    sheetNameColumn?: boolean | null,
+    primary?: boolean | null,
+    virtualId?: number | null,
+    index?: number | null,
+    hidden?: boolean | null,
+    version?: number | null,
+    width?: number | null,
+    validation?: boolean | null,
+    autoNumberFormat?: {
+      fill?: string | null,
+      prefix?: string | null,
+      startingNumber?: number | null,
+      suffix?: string | null
+    }& any | null
+  } | {
+    title?: string | null,
+    type?: string | null,
+    systemColumnType?: string | null,
+    sheetNameColumn?: boolean | null,
+    primary?: boolean | null,
+    virtualId?: number | null,
+    index?: number | null,
+    hidden?: boolean | null,
+    version?: number | null,
+    width?: number | null,
+    validation?: boolean | null,
+    autoNumberFormat?: {
+      fill?: string | null,
+      prefix?: string | null,
+      startingNumber?: number | null,
+      suffix?: string | null
+    }& any | null
+  } | {
+    title?: string | null,
+    type?: string | null,
+    systemColumnType?: string | null,
+    sheetNameColumn?: boolean | null,
+    primary?: boolean | null,
+    virtualId?: number | null,
+    index?: number | null,
+    hidden?: boolean | null,
+    version?: number | null,
+    width?: number | null,
+    validation?: boolean | null,
+    autoNumberFormat?: {
+      fill?: string | null,
+      prefix?: string | null,
+      startingNumber?: number | null,
+      suffix?: string | null
+    }& any | null
+  } | {
+    title?: string | null,
+    type?: string | null,
+    systemColumnType?: string | null,
+    sheetNameColumn?: boolean | null,
+    primary?: boolean | null,
+    virtualId?: number | null,
+    index?: number | null,
+    hidden?: boolean | null,
+    version?: number | null,
+    width?: number | null,
+    validation?: boolean | null,
+    autoNumberFormat?: {
+      fill?: string | null,
+      prefix?: string | null,
+      startingNumber?: number | null,
+      suffix?: string | null
+    }& any | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeScope
+
+`reports.removeScope`
+
+Remove report scope. Removes source sheets from the specified report by specifying individual sheets or their parent workspaces.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartsheet.api.reports.removeScope({
+	reportId: 4583173393803140,
+	body: [{ assetType: 'sheet', assetId: 4583173393803140 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `number \| string` | Yes | ID of the report being accessed. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  assetType: sheet | workspace,
+  assetId: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+
+
+
+---
+
+## sendEmail
+
+`reports.sendEmail`
+
+Send report via email. Sends the report as a PDF attachment via email to the designated recipients
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsheet.api.reports.sendEmail({ reportId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `number \| string` | Yes | ID of the report being accessed. |
+| `ccMe` | `boolean` | No | Indicates whether to send a copy of the email to the sender. |
+| `message` | `string` | No | The message of the email. |
+| `sendTo` | `object[]` | No | Array of recipients. |
+| `subject` | `string` | No | The subject of the email. |
+| `format` | `string` | No | One of the following values: **EXCEL**, **PDF**, or **PDF_GANTT**. |
+| `formatDetails` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="sendTo full type">
+
+```text
+(
+  {
+    email?: string
+  } | {
+    groupId?: number
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="formatDetails full type">
+
+```text
+{
+  paperSize?: A0 | A1 | A2 | A3 | A4 | ARCHID | LEGAL | LETTER | WIDE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `version` | `number \| null \| null` | No | New version of the sheet. Applicable only for operations which update sheet data. |
+
+
+
+---
+
+## setPublishStatus
+
+`reports.setPublishStatus`
+
+Set a report's publish status. Sets the publish status of the report and returns the new status, including the URL of any enabled publishing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsheet.api.reports.setPublishStatus({ reportId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `number \| string` | Yes | ID of the report being accessed. |
+| `readOnlyFullAccessibleBy` | `string` | No | Indicates who can access the 'Read-Only Full' view of the published report: * If **ALL**, it is available to anyone who has the link. * If **ORG**, it is available only to members of the report owner's Smartsheet organization account. * If **SHARED**, it is available only to users shared to the item. Only returned in a response if **readOnlyFullEnabled** = **true**. |
+| `readOnlyFullDefaultView` | `string` | No | Indicates which view the user has set for a read-only, default view of the published report. Must be one of the following values: **CALENDAR**, **CARD**, or **GRID**. |
+| `readOnlyFullEnabled` | `boolean` | No | (Required) If **true**, a rich version of the report is published with the ability to download row attachments and discussions. |
+| `readOnlyFullShowToolbar` | `boolean` | No | **Deprecated** Indicates whether the left nav toolbar is displayed. The default, or **true**, is to display the toolbar. If **false**, hides the toolbar. |
+| `readOnlyFullUrl` | `string` | No | URL for 'Read-Only Full' view of the published report. Only returned in a response if **readOnlyFullEnabled** = **true**. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  readOnlyFullAccessibleBy?: string | null,
+  readOnlyFullDefaultView?: string | null,
+  readOnlyFullEnabled?: boolean | null,
+  readOnlyFullShowToolbar?: boolean | null,
+  readOnlyFullUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateColumn
+
+`reports.updateColumn`
+
+Update report column. Updates the specified column in the report.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.reports.updateColumn({ reportId: 4583173393803140, columnVirtualId: 7960873114331012 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `number \| string` | Yes | ID of the report being accessed. |
+| `columnVirtualId` | `number \| string` | Yes | Virtual ID of the report column being accessed. |
+| `title` | `string` | No | Title of a column. |
+| `index` | `number` | No | Column index or position. This number is zero-based. Indicates the position of the column in the generated report. |
+| `hidden` | `boolean` | No | Indicates whether the column is hidden. |
+| `width` | `number` | No | Display width of the column in pixels. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  title?: string | null,
+  type?: string | null,
+  systemColumnType?: string | null,
+  sheetNameColumn?: boolean | null,
+  primary?: boolean | null,
+  virtualId?: number | null,
+  index?: number | null,
+  hidden?: boolean | null,
+  version?: number | null,
+  width?: number | null,
+  validation?: boolean | null,
+  autoNumberFormat?: {
+    fill?: string | null,
+    prefix?: string | null,
+    startingNumber?: number | null,
+    suffix?: string | null
+  }& any | null
+} | {
+  title?: string | null,
+  type?: string | null,
+  systemColumnType?: string | null,
+  sheetNameColumn?: boolean | null,
+  primary?: boolean | null,
+  virtualId?: number | null,
+  index?: number | null,
+  hidden?: boolean | null,
+  version?: number | null,
+  width?: number | null,
+  validation?: boolean | null,
+  autoNumberFormat?: {
+    fill?: string | null,
+    prefix?: string | null,
+    startingNumber?: number | null,
+    suffix?: string | null
+  }& any | null
+} | {
+  title?: string | null,
+  type?: string | null,
+  systemColumnType?: string | null,
+  sheetNameColumn?: boolean | null,
+  primary?: boolean | null,
+  virtualId?: number | null,
+  index?: number | null,
+  hidden?: boolean | null,
+  version?: number | null,
+  width?: number | null,
+  validation?: boolean | null,
+  autoNumberFormat?: {
+    fill?: string | null,
+    prefix?: string | null,
+    startingNumber?: number | null,
+    suffix?: string | null
+  }& any | null
+} | {
+  title?: string | null,
+  type?: string | null,
+  systemColumnType?: string | null,
+  sheetNameColumn?: boolean | null,
+  primary?: boolean | null,
+  virtualId?: number | null,
+  index?: number | null,
+  hidden?: boolean | null,
+  version?: number | null,
+  width?: number | null,
+  validation?: boolean | null,
+  autoNumberFormat?: {
+    fill?: string | null,
+    prefix?: string | null,
+    startingNumber?: number | null,
+    suffix?: string | null
+  }& any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDefinition
+
+`reports.updateDefinition`
+
+Update report definition. The current definition is replaced, not kept, and no route brings it back, so it needs approval like `reports.delete`; read it with `reports.getDefinition` first to keep a copy. Create or entirely replace the definition for the specified report.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartsheet.api.reports.updateDefinition({
+	reportId: 4583173393803140,
+	filters: {
+		operator: 'AND',
+		criteria: [{
+			column: { title: 'Primary Column', type: 'TEXT_NUMBER', primary: true },
+			operator: 'EQUAL',
+			values: ['Test'],
+		}],
+	},
+	groupingCriteria: [{
+		column: { title: 'Primary Column', type: 'TEXT_NUMBER', primary: true },
+		sortingDirection: 'ASCENDING',
+		isExpanded: true,
+	}],
+	summarizingCriteria: [{
+		column: { title: 'Primary Column', type: 'TEXT_NUMBER', primary: true },
+		aggregationType: 'COUNT',
+	}],
+	sortingCriteria: [{
+		column: { title: 'Primary Column', type: 'TEXT_NUMBER', primary: true },
+		sortingDirection: 'ASCENDING',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `number \| string` | Yes | ID of the report being accessed. |
+| `filters` | `object` | No | An expression to filter on report columns. It is a recursive object that allows at most three levels. It must include `operator` and at least one of the following: `criteria` or `nestedCriteria` Here is a two-level example: ```json { "operator": "OR", "nestedCriteria": [ { "operator": "AND", "criteria": [ { "column": { "title": "Price", "type": "TEXT_NUMBER" }, "operator": "GREATER_THAN", "values": ["11"] }, { "column": { "primary": true }, "operator": "CONTAINS", "values": ["PROJ-1"] } ] }, { "operator": "AND", "criteria": [ { "column": { "title": "Quantity", "type": "TEXT_NUMBER" }, "operator": "LESS_THAN", "values": ["12"] }, { "column": { "title": "Sold Out", "type": "CHECKBOX" }, "operator": "IS_CHECKED" } ] } ] } ``` It's equivalent to the following pseudo logic: ``` ("Price" > 11 AND "Primary" CONTAINS "PROJ-1") OR ("Quantity" < 12 AND "Sold Out" IS_CHECKED) ``` |
+| `groupingCriteria` | `object[]` | No | List of report grouping criteria. |
+| `summarizingCriteria` | `object[]` | No | List of report summarizing criteria. |
+| `sortingCriteria` | `object[]` | No | List of report sorting criteria. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  operator: AND | OR,
+  nestedCriteria?: {
+    operator: AND | OR,
+    nestedCriteria?: (recursive)[],
+    criteria?: {
+      column: {
+        title?: string,
+        type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+        systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+        sheetNameColumn?: boolean,
+        primary?: boolean
+      } | {
+        title?: string,
+        type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+        systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+        sheetNameColumn?: boolean,
+        primary?: boolean
+      } | {
+        title?: string,
+        type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+        systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+        sheetNameColumn?: boolean,
+        primary?: boolean
+      } | {
+        title?: string,
+        type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+        systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+        sheetNameColumn?: boolean,
+        primary?: boolean
+      },
+      operator: EQUAL | NOT_EQUAL | GREATER_THAN | LESS_THAN | CONTAINS | BETWEEN | TODAY | PAST | FUTURE | LAST_N_DAYS | NEXT_N_DAYS | IS_BLANK | IS_NOT_BLANK | IS_NUMBER | IS_NOT_NUMBER | IS_DATE | IS_NOT_DATE | IS_CHECKED | IS_UNCHECKED | IS_ONE_OF | IS_NOT_ONE_OF | LESS_THAN_OR_EQUAL | GREATER_THAN_OR_EQUAL | DOES_NOT_CONTAIN | NOT_BETWEEN | NOT_TODAY | NOT_PAST | NOT_FUTURE | NOT_LAST_N_DAYS | NOT_NEXT_N_DAYS | HAS_ANY_OF | HAS_NONE_OF | HAS_ALL_OF | NOT_ALL_OF | MULTI_IS_EQUAL | MULTI_IS_NOT_EQUAL,
+      values?: (string | null | number | {
+        objectType?: DATE,
+        value?: string
+      } | {
+        objectType: CURRENT_USER
+      })[]
+    }[]
+  }[],
+  criteria?: {
+    column: {
+      title?: string,
+      type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+      systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+      sheetNameColumn?: boolean,
+      primary?: boolean
+    } | {
+      title?: string,
+      type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+      systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+      sheetNameColumn?: boolean,
+      primary?: boolean
+    } | {
+      title?: string,
+      type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+      systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+      sheetNameColumn?: boolean,
+      primary?: boolean
+    } | {
+      title?: string,
+      type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+      systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+      sheetNameColumn?: boolean,
+      primary?: boolean
+    },
+    operator: EQUAL | NOT_EQUAL | GREATER_THAN | LESS_THAN | CONTAINS | BETWEEN | TODAY | PAST | FUTURE | LAST_N_DAYS | NEXT_N_DAYS | IS_BLANK | IS_NOT_BLANK | IS_NUMBER | IS_NOT_NUMBER | IS_DATE | IS_NOT_DATE | IS_CHECKED | IS_UNCHECKED | IS_ONE_OF | IS_NOT_ONE_OF | LESS_THAN_OR_EQUAL | GREATER_THAN_OR_EQUAL | DOES_NOT_CONTAIN | NOT_BETWEEN | NOT_TODAY | NOT_PAST | NOT_FUTURE | NOT_LAST_N_DAYS | NOT_NEXT_N_DAYS | HAS_ANY_OF | HAS_NONE_OF | HAS_ALL_OF | NOT_ALL_OF | MULTI_IS_EQUAL | MULTI_IS_NOT_EQUAL,
+    values?: (string | null | number | {
+      objectType?: DATE,
+      value?: string
+    } | {
+      objectType: CURRENT_USER
+    })[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="groupingCriteria full type">
+
+```text
+{
+  column: {
+    title?: string,
+    type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+    systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+    sheetNameColumn?: boolean,
+    primary?: boolean
+  } | {
+    title?: string,
+    type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+    systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+    sheetNameColumn?: boolean,
+    primary?: boolean
+  } | {
+    title?: string,
+    type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+    systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+    sheetNameColumn?: boolean,
+    primary?: boolean
+  } | {
+    title?: string,
+    type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+    systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+    sheetNameColumn?: boolean,
+    primary?: boolean
+  },
+  sortingDirection: ASCENDING | DESCENDING,
+  isExpanded?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="summarizingCriteria full type">
+
+```text
+{
+  column: {
+    title?: string,
+    type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+    systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+    sheetNameColumn?: boolean,
+    primary?: boolean
+  } | {
+    title?: string,
+    type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+    systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+    sheetNameColumn?: boolean,
+    primary?: boolean
+  } | {
+    title?: string,
+    type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+    systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+    sheetNameColumn?: boolean,
+    primary?: boolean
+  } | {
+    title?: string,
+    type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+    systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+    sheetNameColumn?: boolean,
+    primary?: boolean
+  },
+  aggregationType: SUM | AVG | MIN | MAX | COUNT | FIRST | LAST
+}[]
+```
+</Accordion>
+
+<Accordion title="sortingCriteria full type">
+
+```text
+{
+  column: {
+    title?: string,
+    type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+    systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+    sheetNameColumn?: boolean,
+    primary?: boolean
+  } | {
+    title?: string,
+    type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+    systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+    sheetNameColumn?: boolean,
+    primary?: boolean
+  } | {
+    title?: string,
+    type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+    systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+    sheetNameColumn?: boolean,
+    primary?: boolean
+  } | {
+    title?: string,
+    type: CHECKBOX | DATE | DATETIME | DURATION | CONTACT_LIST | MULTI_CONTACT_LIST | PICKLIST | MULTI_PICKLIST | PREDECESSOR | TEXT_NUMBER,
+    systemColumnType?: CREATED_BY | CREATED_DATE | MODIFIED_BY | MODIFIED_DATE | AUTO_NUMBER,
+    sheetNameColumn?: boolean,
+    primary?: boolean
+  },
+  sortingDirection: ASCENDING | DESCENDING
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+
+
+
+---
+

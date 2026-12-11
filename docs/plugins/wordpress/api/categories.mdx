@@ -1,0 +1,183 @@
+---
+title: "WordPress API: Categories"
+sidebarTitle: "Categories"
+description: "WordPress API reference for Categories: 5 `wordpress.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [WordPress API reference](/plugins/wordpress/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`categories.create`
+
+Create a category
+
+**Risk:** `write`
+
+```ts
+await corsair.wordpress.api.categories.create({ name: 'Releases' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | HTML description of the term. |
+| `name` | `string` | Yes | HTML title for the term. |
+| `slug` | `string` | No | An alphanumeric identifier for the term unique to its type. |
+| `parent` | `number` | No | The parent term ID. |
+| `meta` | `object` | No | Meta fields. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## delete
+
+`categories.delete`
+
+Delete a category; WordPress needs force true for this type, which deletes it permanently
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wordpress.api.categories.delete({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the term. |
+| `force` | `boolean` | No | Required to be true, as terms do not support trashing. |
+
+
+
+**Output:** `unknown \| unknown`
+
+
+---
+
+## get
+
+`categories.get`
+
+Get one category
+
+**Risk:** `read`
+
+```ts
+await corsair.wordpress.api.categories.get({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the term. |
+| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## list
+
+`categories.list`
+
+List categories, one page at a time, with search and filters
+
+**Risk:** `read`
+
+```ts
+await corsair.wordpress.api.categories.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
+| `page` | `number` | No | Current page of the collection. |
+| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
+| `search` | `string` | No | Limit results to those matching a string. |
+| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
+| `include` | `number[]` | No | Limit result set to specific IDs. |
+| `order` | `asc \| desc` | No | Order sort attribute ascending or descending. |
+| `orderby` | `id \| include \| name \| slug \| include_slugs \| term_group \| description \| count` | No | Sort collection by term attribute. |
+| `hide_empty` | `boolean` | No | Whether to hide terms not assigned to any posts. |
+| `parent` | `number` | No | Limit result set to terms assigned to a specific parent. |
+| `post` | `number` | No | Limit result set to terms assigned to a specific post. |
+| `slug` | `string[]` | No | Limit result set to terms with one or more specific slugs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `unknown[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
+
+
+
+---
+
+## update
+
+`categories.update`
+
+Update a category: only the fields you pass change
+
+**Risk:** `write`
+
+```ts
+await corsair.wordpress.api.categories.update({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the term. |
+| `description` | `string` | No | HTML description of the term. |
+| `name` | `string` | No | HTML title for the term. |
+| `slug` | `string` | No | An alphanumeric identifier for the term unique to its type. |
+| `parent` | `number` | No | The parent term ID. |
+| `meta` | `object` | No | Meta fields. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `unknown`
+
+
+---
+

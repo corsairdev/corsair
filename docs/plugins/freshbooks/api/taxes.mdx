@@ -1,0 +1,292 @@
+---
+title: "FreshBooks API: Taxes"
+sidebarTitle: "Taxes"
+description: "FreshBooks API reference for Taxes: 5 `freshbooks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [FreshBooks API reference](/plugins/freshbooks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`taxes.create`
+
+Create a tax. Fields go in `tax`. (POST /accounting/account/&#123;accountId&#125;/taxes/taxes)
+
+**Risk:** `write`
+
+```ts
+await corsair.freshbooks.api.taxes.create({
+	tax: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `include` | `string[]` | No | Extra data to include (see the list operation). |
+| `tax` | `object` | Yes | The tax fields (FreshBooks wraps every body in its resource name). |
+
+<AccordionGroup>
+<Accordion title="tax full type">
+
+```text
+{
+  name?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tax` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tax full type">
+
+```text
+{
+  accounting_systemid?: any | null,
+  amount?: any | null,
+  compound?: any | null,
+  id?: any | null,
+  name?: any | null,
+  number?: any | null,
+  taxid?: any | null,
+  updated?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`taxes.delete`
+
+Delete a tax. (DELETE /accounting/account/&#123;accountId&#125;/taxes/taxes/&#123;taxId&#125;)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.freshbooks.api.taxes.delete({ taxId: '2211' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `taxId` | `string \| number` | Yes | The tax id. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`taxes.get`
+
+Read one tax. (GET /accounting/account/&#123;accountId&#125;/taxes/taxes/&#123;taxId&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.taxes.get({ taxId: '2211' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `taxId` | `string \| number` | Yes | The tax id. |
+| `include` | `string[]` | No | Extra data to include (see the list operation). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tax` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tax full type">
+
+```text
+{
+  accounting_systemid?: any | null,
+  amount?: any | null,
+  compound?: any | null,
+  id?: any | null,
+  name?: any | null,
+  number?: any | null,
+  taxid?: any | null,
+  updated?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`taxes.list`
+
+List taxes, newest first, with search filters, includes and paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.freshbooks.api.taxes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `page` | `number` | No | Page number. |
+| `per_page` | `number` | No | Results per page (default 15; FreshBooks caps every page at 100). |
+| `search` | `object` | No | Search filters, sent as search[&lt;name&gt;]=&lt;value&gt;. |
+| `sort` | `string` | No | Sort field, `<field>_asc` or `<field>_desc`. |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `any \| null` | No | — |
+| `pages` | `any \| null` | No | — |
+| `per_page` | `any \| null` | No | — |
+| `taxes` | `object[] \| null` | No | — |
+| `total` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="taxes full type">
+
+```text
+{
+  accounting_systemid?: any | null,
+  amount?: any | null,
+  compound?: any | null,
+  id?: any | null,
+  name?: any | null,
+  number?: any | null,
+  taxid?: any | null,
+  updated?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`taxes.update`
+
+Change fields of a tax. FreshBooks updates one phase of fields per call: send vis_state on its own.
+
+**Risk:** `write`
+
+```ts
+await corsair.freshbooks.api.taxes.update({
+	taxId: '2211',
+	tax: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | The accounting account id (like LJArJ4). Left out, the plugin reads it from users.me (or the accountId option). |
+| `taxId` | `string \| number` | Yes | The tax id. |
+| `include` | `string[]` | No | Extra data to include (see the list operation). |
+| `tax` | `object` | Yes | The tax fields (FreshBooks wraps every body in its resource name). |
+
+<AccordionGroup>
+<Accordion title="tax full type">
+
+```text
+{
+  name?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tax` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tax full type">
+
+```text
+{
+  accounting_systemid?: any | null,
+  amount?: any | null,
+  compound?: any | null,
+  id?: any | null,
+  name?: any | null,
+  number?: any | null,
+  taxid?: any | null,
+  updated?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

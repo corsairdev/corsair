@@ -1,0 +1,63 @@
+---
+title: "Moz API: Quota"
+sidebarTitle: "Quota"
+description: "Moz API reference for Quota: 1 `moz.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Moz API reference](/plugins/moz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## lookup
+
+`quota.lookup`
+
+Check how much quota is used/available for the current billing period, as well as additional information about the quota such as whether or not overages are enabled. Free (no quota).
+
+**Risk:** `read`
+
+```ts
+await corsair.moz.api.quota.lookup({ path: 'api.limits.data.rows' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `api.limits.mozscape.rows \| api.limits.data.rows \| api.limits.beta.rows` | Yes | The quota path specifies a particular quota for which to retrieve information (e.g. beta or production quotas). The quota used by a particular method is specified in the Quota Usage section at the bottom of the method documentation. |
+
+`quota.lookup` is free. The path picks the bucket: api.limits.data.rows
+for everything except competitors, api.limits.mozscape.rows for the
+competitor fetch, api.limits.beta.rows for beta methods.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quota` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="quota full type">
+
+```text
+{
+  path?: string | null,
+  account_id?: number | null,
+  allotted?: number | null,
+  used?: number | null,
+  report?: string | null,
+  reset?: string | null,
+  overage?: boolean | number | null,
+  period_start?: number | null,
+  period_reset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

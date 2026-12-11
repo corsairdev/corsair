@@ -1,0 +1,500 @@
+---
+title: "Axiom API: Monitors"
+sidebarTitle: "Monitors"
+description: "Axiom API reference for Monitors: 6 `axiom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Axiom API reference](/plugins/axiom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`monitors.create`
+
+Creates a monitor. It runs its APL (or MPL) query every `intervalMinutes` over the last `rangeMinutes` and alerts the notifiers in `notifierIds` when the result crosses `threshold` (Threshold), matches an event (MatchEvent), departs from its history (AnomalyDetection) or shows a new value (NewValues), so it sends alerts to people and services.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axiom.api.monitors.create({
+	name: 'Checkout 5xx errors',
+	type: 'Threshold',
+	description: 'More than 10 server errors on checkout routes in 5 minutes',
+	aplQuery: '[\'http-logs\'] | where route startswith \'/checkout\' and status >= 500 | summarize count() by bin_auto(_time)',
+	operator: 'Above',
+	threshold: 10,
+	intervalMinutes: 5,
+	rangeMinutes: 5,
+	notifierIds: ['z0NfJw64aKagPOBBIJ'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alertOnNoData` | `boolean` | No | Whether to alert when no data is received |
+| `aplQuery` | `string` | No | APL (Axiom Processing Language) query string used for monitoring. This query defines what data to analyze and how to process it. At least one of aplQuery or mplQuery must be provided. |
+| `backfillDays` | `number` | No | NewValues monitors only. Before the first evaluation, the values the query returns over this many days are recorded as seen, so they do not alert. Must not exceed lookbackDays. 0 disables the backfill. |
+| `columnName` | `string` | No | Name of the column to monitor |
+| `compareDays` | `number` | No | Number of days to compare for anomaly detection |
+| `description` | `string` | No | Detailed description of the monitor's purpose |
+| `disabled` | `boolean` | No | Whether the monitor is currently disabled |
+| `disabledUntil` | `string \| null` | No | Timestamp until when the monitor should remain disabled |
+| `includeChart` | `boolean` | No | Whether to include a query chart in triggered notifications |
+| `intervalMinutes` | `number` | No | How frequently the monitor should run, in minutes. Minimum value is 1 minute. |
+| `lookbackDays` | `number` | No | NewValues monitors only. A value counts as new when it was not seen in this many days. |
+| `mplQuery` | `string` | No | MPL (Metrics Processing Language) query string for metrics-based monitoring. Use this as an alternative to aplQuery for metrics datasets. At least one of aplQuery or mplQuery must be provided. |
+| `name` | `string` | Yes | Name of the monitor |
+| `notifierIds` | `string[]` | No | List of notifier IDs that will receive alerts. Notifiers can be email, Slack, webhook endpoints, etc. |
+| `notifyByGroup` | `boolean` | No | Whether to group notifications |
+| `notifyEveryRun` | `boolean` | No | Whether to send notifications on every check |
+| `operator` | `Below \| BelowOrEqual \| Above \| AboveOrEqual \| AboveOrBelow` | No | Comparison operator for threshold checks: - Below: Trigger when value &lt; threshold - BelowOrEqual: Trigger when value &lt;= threshold - Above: Trigger when value &gt; threshold - AboveOrEqual: Trigger when value &gt;= threshold - AboveOrBelow: Trigger when value is outside a range |
+| `rangeMinutes` | `number` | No | Time window to evaluate in each check, in minutes. For example, "last 5 minutes of data" |
+| `resolvable` | `boolean` | No | Whether the alert can be manually resolved |
+| `secondDelay` | `number` | No | Number of seconds to move each run's query window into the past, so data that arrives late is included. For example, with a value of 300, a run at 10:05 queries up to 10:00. |
+| `skipResolved` | `boolean` | No | Whether to skip resolved alerts |
+| `threshold` | `number` | No | Threshold value for triggering the alert |
+| `tolerance` | `number` | No | Tolerance percentage for anomaly detection |
+| `trackedValue` | `string` | No | NewValues monitors only, and required for them. The column of the query result whose values are checked for new ones. |
+| `triggerAfterNPositiveResults` | `number` | No | Number of runs among the last `triggerFromNRuns` runs, including the current one, that must meet the trigger condition for the monitor to trigger. The current run must always meet it. For example, set both fields to 3 to trigger only after 3 consecutive runs meet the condition. If unset or 0, the first run that meets the condition triggers. Values above `triggerFromNRuns` are lowered to it when the monitor is saved. Applies to Threshold and AnomalyDetection monitors. |
+| `triggerFromNRuns` | `number` | No | Number of most recent runs, including the current one, that the monitor looks at when deciding whether to trigger. Has no effect unless `triggerAfterNPositiveResults` is also set. Applies to Threshold and AnomalyDetection monitors. |
+| `type` | `Threshold \| MatchEvent \| AnomalyDetection \| NewValues` | Yes | Type of monitoring check to perform: - Threshold: Compares a numeric value against a threshold - MatchEvent: Looks for specific events or patterns - AnomalyDetection: Identifies unusual patterns based on historical data - NewValues: Alerts when the trackedValue column of the query result holds a value not seen within lookbackDays. Each run queries the last rangeMinutes, which defaults to intervalMinutes and cannot be less. Sends one notification per new value. |
+| `labelIds` | `string[]` | No | Existing label IDs; replaces assignments when supplied, clears with [], and preserves them when omitted or null. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alertOnNoData` | `boolean \| null` | No | Whether to alert when no data is received |
+| `aplQuery` | `string \| null` | No | APL (Axiom Processing Language) query string used for monitoring. This query defines what data to analyze and how to process it. At least one of aplQuery or mplQuery must be provided. |
+| `backfillDays` | `number \| null` | No | NewValues monitors only. Before the first evaluation, the values the query returns over this many days are recorded as seen, so they do not alert. Must not exceed lookbackDays. 0 disables the backfill. |
+| `columnName` | `string \| null` | No | Name of the column to monitor |
+| `compareDays` | `number \| null` | No | Number of days to compare for anomaly detection |
+| `description` | `string \| null` | No | Detailed description of the monitor's purpose |
+| `disabled` | `boolean \| null` | No | Whether the monitor is currently disabled |
+| `disabledUntil` | `string \| null \| null` | No | Timestamp until when the monitor should remain disabled |
+| `includeChart` | `boolean \| null` | No | Whether to include a query chart in triggered notifications |
+| `intervalMinutes` | `number \| null` | No | How frequently the monitor should run, in minutes. Minimum value is 1 minute. |
+| `lookbackDays` | `number \| null` | No | NewValues monitors only. A value counts as new when it was not seen in this many days. |
+| `mplQuery` | `string \| null` | No | MPL (Metrics Processing Language) query string for metrics-based monitoring. Use this as an alternative to aplQuery for metrics datasets. At least one of aplQuery or mplQuery must be provided. |
+| `name` | `string \| null` | No | Name of the monitor |
+| `notifierIds` | `string[] \| null` | No | List of notifier IDs that will receive alerts. Notifiers can be email, Slack, webhook endpoints, etc. |
+| `notifyByGroup` | `boolean \| null` | No | Whether to group notifications |
+| `notifyEveryRun` | `boolean \| null` | No | Whether to send notifications on every check |
+| `operator` | `string \| null` | No | Comparison operator for threshold checks: - Below: Trigger when value &lt; threshold - BelowOrEqual: Trigger when value &lt;= threshold - Above: Trigger when value &gt; threshold - AboveOrEqual: Trigger when value &gt;= threshold - AboveOrBelow: Trigger when value is outside a range |
+| `rangeMinutes` | `number \| null` | No | Time window to evaluate in each check, in minutes. For example, "last 5 minutes of data" |
+| `resolvable` | `boolean \| null` | No | Whether the alert can be manually resolved |
+| `secondDelay` | `number \| null` | No | Number of seconds to move each run's query window into the past, so data that arrives late is included. For example, with a value of 300, a run at 10:05 queries up to 10:00. |
+| `skipResolved` | `boolean \| null` | No | Whether to skip resolved alerts |
+| `threshold` | `number \| null` | No | Threshold value for triggering the alert |
+| `tolerance` | `number \| null` | No | Tolerance percentage for anomaly detection |
+| `trackedValue` | `string \| null` | No | NewValues monitors only, and required for them. The column of the query result whose values are checked for new ones. |
+| `triggerAfterNPositiveResults` | `number \| null` | No | Number of runs among the last `triggerFromNRuns` runs, including the current one, that must meet the trigger condition for the monitor to trigger. The current run must always meet it. For example, set both fields to 3 to trigger only after 3 consecutive runs meet the condition. If unset or 0, the first run that meets the condition triggers. Values above `triggerFromNRuns` are lowered to it when the monitor is saved. Applies to Threshold and AnomalyDetection monitors. |
+| `triggerFromNRuns` | `number \| null` | No | Number of most recent runs, including the current one, that the monitor looks at when deciding whether to trigger. Has no effect unless `triggerAfterNPositiveResults` is also set. Applies to Threshold and AnomalyDetection monitors. |
+| `type` | `string \| null` | No | Type of monitoring check to perform: - Threshold: Compares a numeric value against a threshold - MatchEvent: Looks for specific events or patterns - AnomalyDetection: Identifies unusual patterns based on historical data - NewValues: Alerts when the trackedValue column of the query result holds a value not seen within lookbackDays. Each run queries the last rangeMinutes, which defaults to intervalMinutes and cannot be less. Sends one notification per new value. |
+| `createdAt` | `string \| null` | No | Timestamp when the monitor was created |
+| `createdBy` | `string \| null` | No | ID of the user who created the monitor |
+| `createdByAgent` | `boolean \| null` | No | true when the MCP server created this monitor |
+| `datasets` | `string[] \| null` | No | Dataset names referenced by the monitor query. |
+| `id` | `string \| null` | No | Unique identifier for the monitor |
+| `labelIds` | `string[] \| null` | No | IDs of labels assigned to this monitor. |
+| `labelNames` | `string[] \| null` | No | Names of assigned labels, including with exclude=labels; [] when unassigned. |
+| `labels` | `object[] \| null` | No | Resolved labels assigned to this monitor. |
+| `lastError` | `string \| null` | No | Most recent error encountered while evaluating the monitor. |
+| `updatedAt` | `string \| null` | No | Timestamp when the monitor was last updated |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  color?: {
+    name?: string | null,
+    type?: string | null
+  } | null,
+  description?: string | null | null,
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`monitors.delete`
+
+Permanently deletes a monitor and removes its label assignments.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.axiom.api.monitors.delete({ id: 'QgOLFXIvK0ZbYf3tZE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Monitor ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Axiom accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`monitors.get`
+
+Retrieves a monitor by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.monitors.get({ id: 'QgOLFXIvK0ZbYf3tZE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Monitor ID. |
+| `exclude` | `labels` | No | Exclude resolved label objects from the monitor response. The labelIds and labelNames fields are still returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alertOnNoData` | `boolean \| null` | No | Whether to alert when no data is received |
+| `aplQuery` | `string \| null` | No | APL (Axiom Processing Language) query string used for monitoring. This query defines what data to analyze and how to process it. At least one of aplQuery or mplQuery must be provided. |
+| `backfillDays` | `number \| null` | No | NewValues monitors only. Before the first evaluation, the values the query returns over this many days are recorded as seen, so they do not alert. Must not exceed lookbackDays. 0 disables the backfill. |
+| `columnName` | `string \| null` | No | Name of the column to monitor |
+| `compareDays` | `number \| null` | No | Number of days to compare for anomaly detection |
+| `description` | `string \| null` | No | Detailed description of the monitor's purpose |
+| `disabled` | `boolean \| null` | No | Whether the monitor is currently disabled |
+| `disabledUntil` | `string \| null \| null` | No | Timestamp until when the monitor should remain disabled |
+| `includeChart` | `boolean \| null` | No | Whether to include a query chart in triggered notifications |
+| `intervalMinutes` | `number \| null` | No | How frequently the monitor should run, in minutes. Minimum value is 1 minute. |
+| `lookbackDays` | `number \| null` | No | NewValues monitors only. A value counts as new when it was not seen in this many days. |
+| `mplQuery` | `string \| null` | No | MPL (Metrics Processing Language) query string for metrics-based monitoring. Use this as an alternative to aplQuery for metrics datasets. At least one of aplQuery or mplQuery must be provided. |
+| `name` | `string \| null` | No | Name of the monitor |
+| `notifierIds` | `string[] \| null` | No | List of notifier IDs that will receive alerts. Notifiers can be email, Slack, webhook endpoints, etc. |
+| `notifyByGroup` | `boolean \| null` | No | Whether to group notifications |
+| `notifyEveryRun` | `boolean \| null` | No | Whether to send notifications on every check |
+| `operator` | `string \| null` | No | Comparison operator for threshold checks: - Below: Trigger when value &lt; threshold - BelowOrEqual: Trigger when value &lt;= threshold - Above: Trigger when value &gt; threshold - AboveOrEqual: Trigger when value &gt;= threshold - AboveOrBelow: Trigger when value is outside a range |
+| `rangeMinutes` | `number \| null` | No | Time window to evaluate in each check, in minutes. For example, "last 5 minutes of data" |
+| `resolvable` | `boolean \| null` | No | Whether the alert can be manually resolved |
+| `secondDelay` | `number \| null` | No | Number of seconds to move each run's query window into the past, so data that arrives late is included. For example, with a value of 300, a run at 10:05 queries up to 10:00. |
+| `skipResolved` | `boolean \| null` | No | Whether to skip resolved alerts |
+| `threshold` | `number \| null` | No | Threshold value for triggering the alert |
+| `tolerance` | `number \| null` | No | Tolerance percentage for anomaly detection |
+| `trackedValue` | `string \| null` | No | NewValues monitors only, and required for them. The column of the query result whose values are checked for new ones. |
+| `triggerAfterNPositiveResults` | `number \| null` | No | Number of runs among the last `triggerFromNRuns` runs, including the current one, that must meet the trigger condition for the monitor to trigger. The current run must always meet it. For example, set both fields to 3 to trigger only after 3 consecutive runs meet the condition. If unset or 0, the first run that meets the condition triggers. Values above `triggerFromNRuns` are lowered to it when the monitor is saved. Applies to Threshold and AnomalyDetection monitors. |
+| `triggerFromNRuns` | `number \| null` | No | Number of most recent runs, including the current one, that the monitor looks at when deciding whether to trigger. Has no effect unless `triggerAfterNPositiveResults` is also set. Applies to Threshold and AnomalyDetection monitors. |
+| `type` | `string \| null` | No | Type of monitoring check to perform: - Threshold: Compares a numeric value against a threshold - MatchEvent: Looks for specific events or patterns - AnomalyDetection: Identifies unusual patterns based on historical data - NewValues: Alerts when the trackedValue column of the query result holds a value not seen within lookbackDays. Each run queries the last rangeMinutes, which defaults to intervalMinutes and cannot be less. Sends one notification per new value. |
+| `createdAt` | `string \| null` | No | Timestamp when the monitor was created |
+| `createdBy` | `string \| null` | No | ID of the user who created the monitor |
+| `createdByAgent` | `boolean \| null` | No | true when the MCP server created this monitor |
+| `datasets` | `string[] \| null` | No | Dataset names referenced by the monitor query. |
+| `id` | `string \| null` | No | Unique identifier for the monitor |
+| `labelIds` | `string[] \| null` | No | IDs of labels assigned to this monitor. |
+| `labelNames` | `string[] \| null` | No | Names of assigned labels, including with exclude=labels; [] when unassigned. |
+| `labels` | `object[] \| null` | No | Resolved labels assigned to this monitor. |
+| `lastError` | `string \| null` | No | Most recent error encountered while evaluating the monitor. |
+| `updatedAt` | `string \| null` | No | Timestamp when the monitor was last updated |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  color?: {
+    name?: string | null,
+    type?: string | null
+  } | null,
+  description?: string | null | null,
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## history.list
+
+`monitors.history.list`
+
+Lists the notifications sent for the monitor between `startTime` and `endTime`.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.monitors.history.list({ id: 'QgOLFXIvK0ZbYf3tZE', startTime: '2026-12-01T00:00:00Z', endTime: '2026-12-08T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Monitor ID. |
+| `startTime` | `string` | Yes | Start of the time range (RFC 3339). |
+| `endTime` | `string` | Yes | End of the time range (RFC 3339). Must not be before `startTime`. |
+| `kind` | `(notification \| run)[]` | No | Kinds of item to list. `notification` lists the notifications sent. `run` lists the runs of the monitor, whether or not they sent a notification: one item per run, or one item per group for a monitor that groups its results, limited to the newest 1,000 in the time range. If you pass both, the items are merged and sorted from newest to oldest. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  checkId?: string | null,
+  kind?: string | null,
+  name?: string | null,
+  run?: {
+    error?: string | null,
+    groupValues?: string | null,
+    matchingValue?: number | null,
+    queryEndTime?: string | null | null,
+    queryStartTime?: string | null | null,
+    runId?: string | null
+  } | null,
+  state?: string | null,
+  timestamp?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`monitors.list`
+
+Lists monitors in the organization, sorted by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.monitors.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exclude` | `labels` | No | Exclude resolved label objects from each monitor response. The labelIds and labelNames fields are still returned. |
+| `label` | `string[]` | No | Filter by label names in your organization. Repeat the parameter for multiple names, for example ?label=prod&label=team-a. Names match case-insensitively after whitespace normalization; duplicates count once. Commas are part of a name, not separators. Reading resources never creates missing labels. |
+| `labelMatch` | `any \| all` | No | How to combine label names: any (the default) requires at least one requested label on a resource; all requires every requested label on that same resource. For example, ?label=prod&label=team-a matches either label, while ?label=prod&label=team-a&labelMatch=all requires both. Unknown names have no matches with any and make all return no resources. Without label parameters, labelMatch has no effect. |
+| `labelIds` | `string[]` | No | Return monitors assigned every specified label ID. When combined with label names, both filters must match; labelMatch applies only to names. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  alertOnNoData?: boolean | null,
+  aplQuery?: string | null,
+  backfillDays?: number | null,
+  columnName?: string | null,
+  compareDays?: number | null,
+  description?: string | null,
+  disabled?: boolean | null,
+  disabledUntil?: string | null | null,
+  includeChart?: boolean | null,
+  intervalMinutes?: number | null,
+  lookbackDays?: number | null,
+  mplQuery?: string | null,
+  name?: string | null,
+  notifierIds?: string[] | null,
+  notifyByGroup?: boolean | null,
+  notifyEveryRun?: boolean | null,
+  operator?: string | null,
+  rangeMinutes?: number | null,
+  resolvable?: boolean | null,
+  secondDelay?: number | null,
+  skipResolved?: boolean | null,
+  threshold?: number | null,
+  tolerance?: number | null,
+  trackedValue?: string | null,
+  triggerAfterNPositiveResults?: number | null,
+  triggerFromNRuns?: number | null,
+  type?: string | null,
+  createdAt?: string | null,
+  createdBy?: string | null,
+  createdByAgent?: boolean | null,
+  datasets?: string[] | null,
+  id?: string | null,
+  labelIds?: string[] | null,
+  labelNames?: string[] | null,
+  labels?: {
+    color?: {
+      name?: string | null,
+      type?: string | null
+    } | null,
+    description?: string | null | null,
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  lastError?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`monitors.update`
+
+Replaces a monitor's configuration with the request body, so omitted fields reset to their defaults.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axiom.api.monitors.update({
+	id: 'QgOLFXIvK0ZbYf3tZE',
+	name: 'Checkout 5xx errors',
+	type: 'Threshold',
+	description: 'More than 20 server errors on checkout routes in 5 minutes',
+	aplQuery: '[\'http-logs\'] | where route startswith \'/checkout\' and status >= 500 | summarize count() by bin_auto(_time)',
+	operator: 'Above',
+	threshold: 20,
+	intervalMinutes: 5,
+	rangeMinutes: 5,
+	notifierIds: ['z0NfJw64aKagPOBBIJ'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Monitor ID. |
+| `alertOnNoData` | `boolean` | No | Whether to alert when no data is received |
+| `aplQuery` | `string` | No | APL (Axiom Processing Language) query string used for monitoring. This query defines what data to analyze and how to process it. At least one of aplQuery or mplQuery must be provided. |
+| `backfillDays` | `number` | No | NewValues monitors only. Before the first evaluation, the values the query returns over this many days are recorded as seen, so they do not alert. Must not exceed lookbackDays. 0 disables the backfill. |
+| `columnName` | `string` | No | Name of the column to monitor |
+| `compareDays` | `number` | No | Number of days to compare for anomaly detection |
+| `description` | `string` | No | Detailed description of the monitor's purpose |
+| `disabled` | `boolean` | No | Whether the monitor is currently disabled |
+| `disabledUntil` | `string \| null` | No | Timestamp until when the monitor should remain disabled |
+| `includeChart` | `boolean` | No | Whether to include a query chart in triggered notifications |
+| `intervalMinutes` | `number` | No | How frequently the monitor should run, in minutes. Minimum value is 1 minute. |
+| `lookbackDays` | `number` | No | NewValues monitors only. A value counts as new when it was not seen in this many days. |
+| `mplQuery` | `string` | No | MPL (Metrics Processing Language) query string for metrics-based monitoring. Use this as an alternative to aplQuery for metrics datasets. At least one of aplQuery or mplQuery must be provided. |
+| `name` | `string` | Yes | Name of the monitor |
+| `notifierIds` | `string[]` | No | List of notifier IDs that will receive alerts. Notifiers can be email, Slack, webhook endpoints, etc. |
+| `notifyByGroup` | `boolean` | No | Whether to group notifications |
+| `notifyEveryRun` | `boolean` | No | Whether to send notifications on every check |
+| `operator` | `Below \| BelowOrEqual \| Above \| AboveOrEqual \| AboveOrBelow` | No | Comparison operator for threshold checks: - Below: Trigger when value &lt; threshold - BelowOrEqual: Trigger when value &lt;= threshold - Above: Trigger when value &gt; threshold - AboveOrEqual: Trigger when value &gt;= threshold - AboveOrBelow: Trigger when value is outside a range |
+| `rangeMinutes` | `number` | No | Time window to evaluate in each check, in minutes. For example, "last 5 minutes of data" |
+| `resolvable` | `boolean` | No | Whether the alert can be manually resolved |
+| `secondDelay` | `number` | No | Number of seconds to move each run's query window into the past, so data that arrives late is included. For example, with a value of 300, a run at 10:05 queries up to 10:00. |
+| `skipResolved` | `boolean` | No | Whether to skip resolved alerts |
+| `threshold` | `number` | No | Threshold value for triggering the alert |
+| `tolerance` | `number` | No | Tolerance percentage for anomaly detection |
+| `trackedValue` | `string` | No | NewValues monitors only, and required for them. The column of the query result whose values are checked for new ones. |
+| `triggerAfterNPositiveResults` | `number` | No | Number of runs among the last `triggerFromNRuns` runs, including the current one, that must meet the trigger condition for the monitor to trigger. The current run must always meet it. For example, set both fields to 3 to trigger only after 3 consecutive runs meet the condition. If unset or 0, the first run that meets the condition triggers. Values above `triggerFromNRuns` are lowered to it when the monitor is saved. Applies to Threshold and AnomalyDetection monitors. |
+| `triggerFromNRuns` | `number` | No | Number of most recent runs, including the current one, that the monitor looks at when deciding whether to trigger. Has no effect unless `triggerAfterNPositiveResults` is also set. Applies to Threshold and AnomalyDetection monitors. |
+| `type` | `Threshold \| MatchEvent \| AnomalyDetection \| NewValues` | Yes | Type of monitoring check to perform: - Threshold: Compares a numeric value against a threshold - MatchEvent: Looks for specific events or patterns - AnomalyDetection: Identifies unusual patterns based on historical data - NewValues: Alerts when the trackedValue column of the query result holds a value not seen within lookbackDays. Each run queries the last rangeMinutes, which defaults to intervalMinutes and cannot be less. Sends one notification per new value. |
+| `labelIds` | `string[]` | No | Existing label IDs; replaces assignments when supplied, clears with [], and preserves them when omitted or null. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alertOnNoData` | `boolean \| null` | No | Whether to alert when no data is received |
+| `aplQuery` | `string \| null` | No | APL (Axiom Processing Language) query string used for monitoring. This query defines what data to analyze and how to process it. At least one of aplQuery or mplQuery must be provided. |
+| `backfillDays` | `number \| null` | No | NewValues monitors only. Before the first evaluation, the values the query returns over this many days are recorded as seen, so they do not alert. Must not exceed lookbackDays. 0 disables the backfill. |
+| `columnName` | `string \| null` | No | Name of the column to monitor |
+| `compareDays` | `number \| null` | No | Number of days to compare for anomaly detection |
+| `description` | `string \| null` | No | Detailed description of the monitor's purpose |
+| `disabled` | `boolean \| null` | No | Whether the monitor is currently disabled |
+| `disabledUntil` | `string \| null \| null` | No | Timestamp until when the monitor should remain disabled |
+| `includeChart` | `boolean \| null` | No | Whether to include a query chart in triggered notifications |
+| `intervalMinutes` | `number \| null` | No | How frequently the monitor should run, in minutes. Minimum value is 1 minute. |
+| `lookbackDays` | `number \| null` | No | NewValues monitors only. A value counts as new when it was not seen in this many days. |
+| `mplQuery` | `string \| null` | No | MPL (Metrics Processing Language) query string for metrics-based monitoring. Use this as an alternative to aplQuery for metrics datasets. At least one of aplQuery or mplQuery must be provided. |
+| `name` | `string \| null` | No | Name of the monitor |
+| `notifierIds` | `string[] \| null` | No | List of notifier IDs that will receive alerts. Notifiers can be email, Slack, webhook endpoints, etc. |
+| `notifyByGroup` | `boolean \| null` | No | Whether to group notifications |
+| `notifyEveryRun` | `boolean \| null` | No | Whether to send notifications on every check |
+| `operator` | `string \| null` | No | Comparison operator for threshold checks: - Below: Trigger when value &lt; threshold - BelowOrEqual: Trigger when value &lt;= threshold - Above: Trigger when value &gt; threshold - AboveOrEqual: Trigger when value &gt;= threshold - AboveOrBelow: Trigger when value is outside a range |
+| `rangeMinutes` | `number \| null` | No | Time window to evaluate in each check, in minutes. For example, "last 5 minutes of data" |
+| `resolvable` | `boolean \| null` | No | Whether the alert can be manually resolved |
+| `secondDelay` | `number \| null` | No | Number of seconds to move each run's query window into the past, so data that arrives late is included. For example, with a value of 300, a run at 10:05 queries up to 10:00. |
+| `skipResolved` | `boolean \| null` | No | Whether to skip resolved alerts |
+| `threshold` | `number \| null` | No | Threshold value for triggering the alert |
+| `tolerance` | `number \| null` | No | Tolerance percentage for anomaly detection |
+| `trackedValue` | `string \| null` | No | NewValues monitors only, and required for them. The column of the query result whose values are checked for new ones. |
+| `triggerAfterNPositiveResults` | `number \| null` | No | Number of runs among the last `triggerFromNRuns` runs, including the current one, that must meet the trigger condition for the monitor to trigger. The current run must always meet it. For example, set both fields to 3 to trigger only after 3 consecutive runs meet the condition. If unset or 0, the first run that meets the condition triggers. Values above `triggerFromNRuns` are lowered to it when the monitor is saved. Applies to Threshold and AnomalyDetection monitors. |
+| `triggerFromNRuns` | `number \| null` | No | Number of most recent runs, including the current one, that the monitor looks at when deciding whether to trigger. Has no effect unless `triggerAfterNPositiveResults` is also set. Applies to Threshold and AnomalyDetection monitors. |
+| `type` | `string \| null` | No | Type of monitoring check to perform: - Threshold: Compares a numeric value against a threshold - MatchEvent: Looks for specific events or patterns - AnomalyDetection: Identifies unusual patterns based on historical data - NewValues: Alerts when the trackedValue column of the query result holds a value not seen within lookbackDays. Each run queries the last rangeMinutes, which defaults to intervalMinutes and cannot be less. Sends one notification per new value. |
+| `createdAt` | `string \| null` | No | Timestamp when the monitor was created |
+| `createdBy` | `string \| null` | No | ID of the user who created the monitor |
+| `createdByAgent` | `boolean \| null` | No | true when the MCP server created this monitor |
+| `datasets` | `string[] \| null` | No | Dataset names referenced by the monitor query. |
+| `id` | `string \| null` | No | Unique identifier for the monitor |
+| `labelIds` | `string[] \| null` | No | IDs of labels assigned to this monitor. |
+| `labelNames` | `string[] \| null` | No | Names of assigned labels, including with exclude=labels; [] when unassigned. |
+| `labels` | `object[] \| null` | No | Resolved labels assigned to this monitor. |
+| `lastError` | `string \| null` | No | Most recent error encountered while evaluating the monitor. |
+| `updatedAt` | `string \| null` | No | Timestamp when the monitor was last updated |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  color?: {
+    name?: string | null,
+    type?: string | null
+  } | null,
+  description?: string | null | null,
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

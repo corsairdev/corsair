@@ -1,0 +1,119 @@
+---
+title: "EODHD API: Symbols"
+sidebarTitle: "Symbols"
+description: "EODHD API reference for Symbols: 2 `eodhd.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [EODHD API reference](/plugins/eodhd/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## screen
+
+`symbols.screen`
+
+Get filtered stock data based on user-defined criteria.
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.symbols.screen({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `string` | No | Filters to apply, structured as nested arrays (e.g., [["field", "operation", value], ...]). |
+| `signals` | `string` | No | Signals to filter tickers by pre-calculated fields (e.g., 200d_new_hi, bookvalue_pos). |
+| `sort` | `string` | No | Sorts results by a specified field in ascending or descending order (e.g., market_capitalization.desc). |
+| `limit` | `number` | No | Number of results per request. Minimum 1, maximum 500. Default is 50. |
+| `offset` | `number` | No | Data offset for paginating results. Minimum 0, maximum 999. Default is 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null,
+  last_day_data_date?: string | null,
+  adjusted_close?: number | null,
+  refund_1d?: number | null,
+  refund_1d_p?: number | null,
+  refund_5d?: number | null,
+  refund_5d_p?: number | null,
+  exchange?: string | null,
+  currency_symbol?: string | null,
+  market_capitalization?: number | null,
+  earnings_share?: number | null,
+  dividend_yield?: number | null,
+  sector?: string | null,
+  industry?: string | null,
+  avgvol_1d?: number | null,
+  avgvol_200d?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`symbols.search`
+
+Search stocks, companies, and ISINs.
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.symbols.search({ query: 'Apple Inc', limit: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The search query (e.g., 'AAPL', 'Amazon', or ISIN 'US3453708600') |
+| `limit` | `number` | No | Limit the number of results returned |
+| `type` | `all \| stock \| etf \| fund \| bond \| index \| crypto` | No | Filter by security type. |
+| `exchange` | `string` | No | Filter by exchange code (e.g., 'US', 'LSE'). |
+| `bonds_only` | `0 \| 1` | No | Set to 1 to return bonds only. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Code?: string | null,
+  Exchange?: string | null,
+  Name?: string | null,
+  Type?: string | null,
+  Country?: string | null,
+  Currency?: string | null,
+  ISIN?: string | null | null,
+  previousClose?: number | null,
+  previousCloseDate?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

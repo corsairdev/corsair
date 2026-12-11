@@ -1,0 +1,226 @@
+---
+title: "Dynatrace API: Logs"
+sidebarTitle: "Logs"
+description: "Dynatrace API reference for Logs: 4 `dynatrace.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dynatrace API reference](/plugins/dynatrace/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## aggregate
+
+`logs.aggregate`
+
+Aggregate logs (GET /api/v2/logs/aggregate).
+
+**Risk:** `read`
+
+```ts
+await corsair.dynatrace.api.logs.aggregate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | The start of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the relative timeframe of two weeks is used (now-2w). |
+| `to` | `string` | No | The end of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the current timestamp is used. |
+| `query` | `string` | No | The log search query. The query must use the Dynatrace search query language﻿. |
+| `timeBuckets` | `number` | No | The number of time slots in the result. The query timeframe is divided equally into the specified number of slots. The minimum length of a slot is 1 ms. If not set, 1 is used. |
+| `maxGroupValues` | `number` | No | The maximum number of values in each group. You can get up to 100 values per group. If not set, 10 is used. |
+| `groupBy` | `string[]` | No | The groupings to be included in the response. You can specify several groups in the following format: groupBy=status&groupBy=log.source. If not set, all possible groups are returned. You can use this option to check for possible grouping values. Unique log data attributes (high-cardinality attributes) for example, span_id or trace_id cannot be used for grouping. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aggregationResult` | `object \| null` | No | Aggregated log records. |
+| `warnings` | `string \| null` | No | Optional warning messages. |
+
+<AccordionGroup>
+<Accordion title="aggregationResult full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## export
+
+`logs.export`
+
+Export logs (GET /api/v2/logs/export).
+
+**Risk:** `read`
+
+```ts
+await corsair.dynatrace.api.logs.export({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | The start of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the relative timeframe of two weeks is used (now-2w). |
+| `to` | `string` | No | The end of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the current timestamp is used. |
+| `nextPageKey` | `string` | No | The cursor for the next page of results. You can find it in the nextPageKey field of the previous response. The first page is always returned if you don't specify the nextPageKey query parameter. When the nextPageKey is set to obtain subsequent pages, you must omit all other query parameters. |
+| `pageSize` | `number` | No | The number of results per result page. |
+| `query` | `string` | No | The log search query. The query must use the Dynatrace search query language﻿. |
+| `sort` | `string` | No | Defines the ordering of the log records. Each field has a sign prefix (+/-) for sorting order. If no sign prefix is set, then the + option will be applied. Currently, ordering is available only for the timestamp (+timestamp for the oldest records first, or -timestamp for the newest records first). When millisecond resolution provided by the timestamp is not enough, log records are sorted based on the order in which they appear in the log source (remote process writing to REST API endpoint or remote process from which logs are collected). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageKey` | `string \| null` | No | The cursor for the next page of results. Has the value of null on the last page. Use it in the nextPageKey query parameter to obtain subsequent pages of the result. |
+| `pageSize` | `number \| null` | No | The number of entries per page. |
+| `results` | `object[] \| null` | No | A list of retrieved log records. |
+| `totalCount` | `number \| null` | No | The total number of entries in the result. |
+| `warnings` | `string \| null` | No | Optional warning messages. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  additionalColumns?: {
+  } | null,
+  content?: string | null,
+  eventType?: string | null,
+  status?: string | null,
+  timestamp?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ingest
+
+`logs.ingest`
+
+Ingest logs (POST /api/v2/logs/ingest).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dynatrace.api.logs.ingest({
+	body: [{ content: 'Checkout worker started', loglevel: 'INFO' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content-type` | `application/json` | No | (Optional) Allows to provide content type with query parameter. Has priority over value provided in Content-Type header. |
+| `structure` | `string` | No | (Optional) Data model used for structuring the input into log records. Allowed values: raw, flattened. For more details, refer to the documentation﻿.The element can hold these valuesrawflattened |
+| `dynatraceAttributes` | `string` | No | (Optional) Contains ampersand‑separated key–value pairs representing additional log attributes to be added to each ingested log record. If the same key appears multiple times, all values are captured as a multi‑value attribute. Query parameters take precedence over values provided in this header. For more details, refer to the documentation﻿. |
+| `dynatraceOptions` | `string` | No | (Optional) Contains ampersand-separated Dynatrace-specific parameters. Supported options: (SaaS only) structure (values: raw, flattened) defines how input data is structured into log records. Query parameters take precedence over header values. For more details, refer to the documentation﻿. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  content?: string,
+  timestamp?: number | string,
+  loglevel?: string,
+  message?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  details?: {
+    code?: number | null,
+    message?: string | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`logs.search`
+
+Search logs (GET /api/v2/logs/search).
+
+**Risk:** `read`
+
+```ts
+await corsair.dynatrace.api.logs.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | The start of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the relative timeframe of two weeks is used (now-2w). |
+| `to` | `string` | No | The end of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the current timestamp is used. |
+| `limit` | `number` | No | The desired amount of log records. The maximal allowed limit is 1000. If not set, 1000 is used. |
+| `query` | `string` | No | The log search query. The query must use the Dynatrace search query language﻿. |
+| `sort` | `string` | No | Defines the ordering of the log records. Each field has a sign prefix (+/-) for sorting order. If no sign prefix is set, then the + option will be applied. Currently, ordering is available only for the timestamp (+timestamp for the oldest records first, or -timestamp for the newest records first). When millisecond resolution provided by the timestamp is not enough, log records are sorted based on the order in which they appear in the log source (remote process writing to REST API endpoint or remote process from which logs are collected). |
+| `nextSliceKey` | `string` | No | The cursor for the next slice of results. You can find it in the nextSliceKey field of the previous response. The first slice is always returned if you don't specify this parameter. If this parameter is set, all other query parameters are ignored. Unsupported on Log Management and Analytics, powered by Grail. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextSliceKey` | `string \| null` | No | The cursor for the next slice of log records. Always null on Log Management and Analytics, powered by Grail. |
+| `results` | `object[] \| null` | No | A list of retrieved log records. |
+| `sliceSize` | `number \| null` | No | The total number of records in a slice. |
+| `warnings` | `string \| null` | No | Optional warning messages. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  additionalColumns?: {
+  } | null,
+  content?: string | null,
+  eventType?: string | null,
+  status?: string | null,
+  timestamp?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

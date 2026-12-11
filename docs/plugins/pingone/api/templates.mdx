@@ -1,0 +1,945 @@
+---
+title: "PingOne API: Templates"
+sidebarTitle: "Templates"
+description: "PingOne API reference for Templates: 9 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## contents.create
+
+`templates.contents.create`
+
+This call can be used to create a new customized text message content resource associated with the template specified in the request URL. Needs the PingOne permission `notifications:create:templateContent`. The reference documents these request shapes: Create SMS content; including Twilio verify template; Create WhatsApp content; Create email content; Create push content; Create voice content.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.templates.contents.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	templateName: 'general',
+	locale: 'fr',
+	deliveryMethod: 'Email',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `templateName` | `account_created \| account_updated \| credential_issued \| credential_revoked \| credential_updated \| credential_verification \| device_pairing \| digital_wallet_pairing \| email_verification_admin \| email_verification_user \| email_phone_verification \| general \| id_verification \| new_device_paired \| password_change_admin \| password_change_user \| recovery_code_template \| password_recovery_new \| strong_authentication \| transaction \| verification_code_template \| verification_code_new` | Yes | The name of the template |
+| `default` | `boolean` | No | Specifies whether the template is a predefined default template. |
+| `locale` | `string` | Yes | A valid case-insensitive locale, complying with the ISO-639 language code and ISO-3166 country code standards: Two-character language code, for example, "en". Two-character language code followed by a two-character country code, separated by an underscore or dash, for example: "en_GB", "en-GB". Cannot be changed after it is initially set in `POST /environments/{{envID}}/templates/{{templateName}}/contents`. |
+| `deliveryMethod` | `Email \| SMS \| Voice \| Push \| WhatsApp` | Yes | The content's delivery method. Possible values are `Email`, `SMS`, `Voice`, `Push` or `WhatsApp`. Cannot be changed after it is initially set in `POST /environments/{{envID}}/templates/{{templateName}}/contents`. |
+| `variant` | `string` | No | Holds the unique user-defined name for each content variant that uses the same template + `deliveryMethod` + `locale` combination. This property is case insensitive and has a limit of 100 characters. For more information, see [Creating custom contents](https://apidocs.pingidentity.com/pingone/platform/v1/api/#notifications-templates-creating-custom-contents). |
+| `body` | `string \| string` | No | — |
+| `from` | `object` | No | — |
+| `subject` | `string` | No | The email's subject line. Cannot exceed 256 characters. If supported, can include variables. |
+| `replyTo` | `object` | No | — |
+| `charset` | `string` | No | If not specified, `UTF-8` is the default value. |
+| `emailContentType` | `string` | No | If not specified, `text/html` is the default value. |
+| `content` | `string \| string` | No | — |
+| `sender` | `string` | No | The SMS sender ID. This property can contain only alphanumeric characters and spaces, and its length cannot exceed 11 characters. In some countries, it is impossible to send an SMS with an alphanumeric sender ID. For those countries, the sender ID must be empty. For SMS recipients in specific countries, refer to Twilio's documentation on [International support for Alphanumeric Sender ID](https://support.twilio.com/hc/en-us/articles/223133767-International-support-for-Alphanumeric-Sender-ID). |
+| `title` | `string` | No | The push title (maximum 200 characters). If supported, this can include variables. |
+| `pushCategory` | `BANNER_BUTTONS \| WITHOUT_BANNER_BUTTONS \| APPROVE_AND_OPEN_APP` | No | For Push content, you can specify what type of banner should be displayed to the user. The available options are: * `BANNER_BUTTONS` - the banner contains both Approve and Deny buttons * `WITHOUT_BANNER_BUTTONS` - when the user clicks the banner, they are taken to an application that contains the necessary approval controls. * `APPROVE_AND_OPEN_APP` - when the Approve button is clicked, authentication is completed and the user is taken to the relevant application. If this parameter is not provided, the default is `BANNER_BUTTONS`. Note that to use the non-default push banners, you must implement them in your application code, using the PingOne SDK. For details, see the [README for iOS](https://github.com/pingidentity/pingone-mobile-sdk-ios/#171-push-notifications-categories) and the [README for Android](https://github.com/pingidentity/pingone-mobile-sdk-android). |
+| `voice` | `string` | No | Voice OTP supports vendor-specific voices. * Supported Twilio voices: * Man, Woman Supported locales (default: en): en, en_GB, es, fr, de * Alice (Twilio only) Supported locales (default: en US): da_DK, de_DE, en_AU, en_CA, en_GB, en_US, ca_ES, es_ES, es_MX, fi_FI, fr_CA, fr_FR, it_IT, ja_JP, ko_KR, nb_NO, nl_NL, pl_PL, pt_BR, pt_PT, ru_RU, sv_SE, zh_CN, zh_HK, zh_TW * Amazon Polly cy_GB, ro_RO, is_IS, hi_IN tr_TR * Supported Syniverse voices: * Man, Woman Supported locales: en_US, en_GB, es_ES, es_US, fr_FR, de_DE, it_IT, en_AU, da_DK, is_IS, nl_NL, pl_PL, pt_BR, pt_PT, ru_RU, ja_JP * Woman only Supported locales: cmn_CN, cy_GB, en_IN, fr_CA, hi_IN, nb_NO, ro_RO, sv_SE, tr_TR, ko_KR, ar |
+| `whatsAppTemplate` | `object` | No | Identifies the WhatsApp template to use for this content. Required when the content's `deliveryMethod` is `WhatsApp`. Available templates can be listed with `GET /environments/{{envID}}/notificationsSettings/instantMessagingDeliverySettings/whatsApp?expand=whatsAppTemplates`; the returned template objects match this structure, so their details can be copied directly from that response. |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  name?: string,
+  address?: string
+}
+```
+</Accordion>
+
+<Accordion title="replyTo full type">
+
+```text
+{
+  name?: string,
+  address?: string
+}
+```
+</Accordion>
+
+<Accordion title="whatsAppTemplate full type">
+
+```text
+{
+  id: string,
+  name: string,
+  category?: string,
+  language: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  default?: boolean | null,
+  locale?: string | null,
+  deliveryMethod?: string | null,
+  variant?: string | null,
+  body?: string | null,
+  from?: {
+    name?: string | null,
+    address?: string | null
+  } | null,
+  subject?: string | null,
+  replyTo?: {
+    name?: string | null,
+    address?: string | null
+  } | null,
+  charset?: string | null,
+  emailContentType?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  default?: boolean | null,
+  locale?: string | null,
+  deliveryMethod?: string | null,
+  variant?: string | null,
+  content?: string | null,
+  sender?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  default?: boolean | null,
+  locale?: string | null,
+  deliveryMethod?: string | null,
+  variant?: string | null,
+  title?: string | null,
+  body?: string | null,
+  pushCategory?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  default?: boolean | null,
+  locale?: string | null,
+  deliveryMethod?: string | null,
+  variant?: string | null,
+  content?: string | null,
+  voice?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  default?: boolean | null,
+  locale?: string | null,
+  deliveryMethod?: string | null,
+  variant?: string | null,
+  whatsAppTemplate?: {
+    id?: string | null,
+    name?: string | null,
+    category?: string | null,
+    language?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## contents.delete
+
+`templates.contents.delete`
+
+Deletes an existing customized content resource associated with the template specified in the request URL. The response returns a 204 no content message. Needs the PingOne permission `notifications:delete:templateContent`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.templates.contents.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', templateName: 'general', contentID: 'a66bacb2-539b-5e07-abf8-a3bf6a5b61df' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `templateName` | `account_created \| account_updated \| credential_issued \| credential_revoked \| credential_updated \| credential_verification \| device_pairing \| digital_wallet_pairing \| email_verification_admin \| email_verification_user \| email_phone_verification \| general \| id_verification \| new_device_paired \| password_change_admin \| password_change_user \| recovery_code_template \| password_recovery_new \| strong_authentication \| transaction \| verification_code_template \| verification_code_new` | Yes | The name of the template |
+| `contentID` | `string` | Yes | The ID of the content. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## contents.deleteVariants
+
+`templates.contents.deleteVariants`
+
+Deletes, in bulk, every content of the notification template whose `variant` matches the required filter `variant eq "{variantName}"` (no other filter is supported). Needs the PingOne permission `notifications:delete:templateContent`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.templates.contents.deleteVariants({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', templateName: 'general', filter: 'variant eq 24fd102e-bbd9-58e5-9b53-1a78e6204e8b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | — |
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `templateName` | `account_created \| account_updated \| credential_issued \| credential_revoked \| credential_updated \| credential_verification \| device_pairing \| digital_wallet_pairing \| email_verification_admin \| email_verification_user \| email_phone_verification \| general \| id_verification \| new_device_paired \| password_change_admin \| password_change_user \| recovery_code_template \| password_recovery_new \| strong_authentication \| transaction \| verification_code_template \| verification_code_new` | Yes | The name of the template |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## contents.get
+
+`templates.contents.get`
+
+To get data for a single content resource, this call returns data only for the content resource with the content ID specified in the request URL. Needs the PingOne permission `notifications:read:templateContent`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.templates.contents.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', templateName: 'general', contentID: 'a66bacb2-539b-5e07-abf8-a3bf6a5b61df' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `templateName` | `account_created \| account_updated \| credential_issued \| credential_revoked \| credential_updated \| credential_verification \| device_pairing \| digital_wallet_pairing \| email_verification_admin \| email_verification_user \| email_phone_verification \| general \| id_verification \| new_device_paired \| password_change_admin \| password_change_user \| recovery_code_template \| password_recovery_new \| strong_authentication \| transaction \| verification_code_template \| verification_code_new` | Yes | The name of the template |
+| `contentID` | `string` | Yes | The ID of the content. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  default?: boolean | null,
+  locale?: string | null,
+  deliveryMethod?: string | null,
+  variant?: string | null,
+  body?: string | null,
+  from?: {
+    name?: string | null,
+    address?: string | null
+  } | null,
+  subject?: string | null,
+  replyTo?: {
+    name?: string | null,
+    address?: string | null
+  } | null,
+  charset?: string | null,
+  emailContentType?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  default?: boolean | null,
+  locale?: string | null,
+  deliveryMethod?: string | null,
+  variant?: string | null,
+  content?: string | null,
+  sender?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  default?: boolean | null,
+  locale?: string | null,
+  deliveryMethod?: string | null,
+  variant?: string | null,
+  title?: string | null,
+  body?: string | null,
+  pushCategory?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  default?: boolean | null,
+  locale?: string | null,
+  deliveryMethod?: string | null,
+  variant?: string | null,
+  content?: string | null,
+  voice?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  default?: boolean | null,
+  locale?: string | null,
+  deliveryMethod?: string | null,
+  variant?: string | null,
+  whatsAppTemplate?: {
+    id?: string | null,
+    name?: string | null,
+    category?: string | null,
+    language?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## contents.list
+
+`templates.contents.list`
+
+Returns a list of all content resources associated with the template specified in the request URL. Needs the PingOne permission `notifications:read:templateContent`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.templates.contents.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', templateName: 'general' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `templateName` | `account_created \| account_updated \| credential_issued \| credential_revoked \| credential_updated \| credential_verification \| device_pairing \| digital_wallet_pairing \| email_verification_admin \| email_verification_user \| email_phone_verification \| general \| id_verification \| new_device_paired \| password_change_admin \| password_change_user \| recovery_code_template \| password_recovery_new \| strong_authentication \| transaction \| verification_code_template \| verification_code_new` | Yes | The name of the template |
+| `limit` | `number` | No | Adding a paging value to limit the number of resources displayed per page |
+| `filter` | `string` | No | N/A |
+| `expand` | `string` | No | N/A |
+| `order` | `string` | No | N/A |
+| `cursor` | `string` | No | The page to return: the `cursor` value from the `_links.next` (or `_links.prev`) href of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  contents?: (
+    {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      id?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      default?: boolean | null,
+      locale?: string | null,
+      deliveryMethod?: string | null,
+      variant?: string | null,
+      body?: string | null,
+      from?: {
+        name?: string | null,
+        address?: string | null
+      } | null,
+      subject?: string | null,
+      replyTo?: {
+        name?: string | null,
+        address?: string | null
+      } | null,
+      charset?: string | null,
+      emailContentType?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      id?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      default?: boolean | null,
+      locale?: string | null,
+      deliveryMethod?: string | null,
+      variant?: string | null,
+      content?: string | null,
+      sender?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      id?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      default?: boolean | null,
+      locale?: string | null,
+      deliveryMethod?: string | null,
+      variant?: string | null,
+      title?: string | null,
+      body?: string | null,
+      pushCategory?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      id?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      default?: boolean | null,
+      locale?: string | null,
+      deliveryMethod?: string | null,
+      variant?: string | null,
+      content?: string | null,
+      voice?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      id?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      default?: boolean | null,
+      locale?: string | null,
+      deliveryMethod?: string | null,
+      variant?: string | null,
+      whatsAppTemplate?: {
+        id?: string | null,
+        name?: string | null,
+        category?: string | null,
+        language?: string | null
+      } | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## contents.update
+
+`templates.contents.update`
+
+Updates an existing customized content resource associated with the template specified in the request URL. Needs the PingOne permission `notifications:update:templateContent`. The reference documents these request shapes: Update SMS content; Update WhatsApp content; Update email content; Update push content; Update voice content.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.templates.contents.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	templateName: 'general',
+	contentID: 'a66bacb2-539b-5e07-abf8-a3bf6a5b61df',
+	locale: 'fr',
+	deliveryMethod: 'Email',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `templateName` | `account_created \| account_updated \| credential_issued \| credential_revoked \| credential_updated \| credential_verification \| device_pairing \| digital_wallet_pairing \| email_verification_admin \| email_verification_user \| email_phone_verification \| general \| id_verification \| new_device_paired \| password_change_admin \| password_change_user \| recovery_code_template \| password_recovery_new \| strong_authentication \| transaction \| verification_code_template \| verification_code_new` | Yes | The name of the template |
+| `contentID` | `string` | Yes | The ID of the content. |
+| `default` | `boolean` | No | Specifies whether the template is a predefined default template. |
+| `locale` | `string` | Yes | A valid case-insensitive locale, complying with the ISO-639 language code and ISO-3166 country code standards: Two-character language code, for example, "en". Two-character language code followed by a two-character country code, separated by an underscore or dash, for example: "en_GB", "en-GB". Cannot be changed after it is initially set in `POST /environments/{{envID}}/templates/{{templateName}}/contents`. |
+| `deliveryMethod` | `Email \| SMS \| Voice \| Push \| WhatsApp` | Yes | The content's delivery method. Possible values are `Email`, `SMS`, `Voice`, `Push` or `WhatsApp`. Cannot be changed after it is initially set in `POST /environments/{{envID}}/templates/{{templateName}}/contents`. |
+| `variant` | `string` | No | Holds the unique user-defined name for each content variant that uses the same template + `deliveryMethod` + `locale` combination. This property is case insensitive and has a limit of 100 characters. For more information, see [Creating custom contents](https://apidocs.pingidentity.com/pingone/platform/v1/api/#notifications-templates-creating-custom-contents). |
+| `body` | `string \| string` | No | — |
+| `from` | `object` | No | — |
+| `subject` | `string` | No | The email's subject line. Cannot exceed 256 characters. If supported, can include variables. |
+| `replyTo` | `object` | No | — |
+| `charset` | `string` | No | If not specified, `UTF-8` is the default value. |
+| `emailContentType` | `string` | No | If not specified, `text/html` is the default value. |
+| `content` | `string \| string` | No | — |
+| `sender` | `string` | No | The SMS sender ID. This property can contain only alphanumeric characters and spaces, and its length cannot exceed 11 characters. In some countries, it is impossible to send an SMS with an alphanumeric sender ID. For those countries, the sender ID must be empty. For SMS recipients in specific countries, refer to Twilio's documentation on [International support for Alphanumeric Sender ID](https://support.twilio.com/hc/en-us/articles/223133767-International-support-for-Alphanumeric-Sender-ID). |
+| `title` | `string` | No | The push title (maximum 200 characters). If supported, this can include variables. |
+| `pushCategory` | `BANNER_BUTTONS \| WITHOUT_BANNER_BUTTONS \| APPROVE_AND_OPEN_APP` | No | For Push content, you can specify what type of banner should be displayed to the user. The available options are: * `BANNER_BUTTONS` - the banner contains both Approve and Deny buttons * `WITHOUT_BANNER_BUTTONS` - when the user clicks the banner, they are taken to an application that contains the necessary approval controls. * `APPROVE_AND_OPEN_APP` - when the Approve button is clicked, authentication is completed and the user is taken to the relevant application. If this parameter is not provided, the default is `BANNER_BUTTONS`. Note that to use the non-default push banners, you must implement them in your application code, using the PingOne SDK. For details, see the [README for iOS](https://github.com/pingidentity/pingone-mobile-sdk-ios/#171-push-notifications-categories) and the [README for Android](https://github.com/pingidentity/pingone-mobile-sdk-android). |
+| `voice` | `string` | No | Voice OTP supports vendor-specific voices. * Supported Twilio voices: * Man, Woman Supported locales (default: en): en, en_GB, es, fr, de * Alice (Twilio only) Supported locales (default: en US): da_DK, de_DE, en_AU, en_CA, en_GB, en_US, ca_ES, es_ES, es_MX, fi_FI, fr_CA, fr_FR, it_IT, ja_JP, ko_KR, nb_NO, nl_NL, pl_PL, pt_BR, pt_PT, ru_RU, sv_SE, zh_CN, zh_HK, zh_TW * Amazon Polly cy_GB, ro_RO, is_IS, hi_IN tr_TR * Supported Syniverse voices: * Man, Woman Supported locales: en_US, en_GB, es_ES, es_US, fr_FR, de_DE, it_IT, en_AU, da_DK, is_IS, nl_NL, pl_PL, pt_BR, pt_PT, ru_RU, ja_JP * Woman only Supported locales: cmn_CN, cy_GB, en_IN, fr_CA, hi_IN, nb_NO, ro_RO, sv_SE, tr_TR, ko_KR, ar |
+| `whatsAppTemplate` | `object` | No | Identifies the WhatsApp template to use for this content. Required when the content's `deliveryMethod` is `WhatsApp`. Available templates can be listed with `GET /environments/{{envID}}/notificationsSettings/instantMessagingDeliverySettings/whatsApp?expand=whatsAppTemplates`; the returned template objects match this structure, so their details can be copied directly from that response. |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  name?: string,
+  address?: string
+}
+```
+</Accordion>
+
+<Accordion title="replyTo full type">
+
+```text
+{
+  name?: string,
+  address?: string
+}
+```
+</Accordion>
+
+<Accordion title="whatsAppTemplate full type">
+
+```text
+{
+  id: string,
+  name: string,
+  category?: string,
+  language: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  default?: boolean | null,
+  locale?: string | null,
+  deliveryMethod?: string | null,
+  variant?: string | null,
+  body?: string | null,
+  from?: {
+    name?: string | null,
+    address?: string | null
+  } | null,
+  subject?: string | null,
+  replyTo?: {
+    name?: string | null,
+    address?: string | null
+  } | null,
+  charset?: string | null,
+  emailContentType?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  default?: boolean | null,
+  locale?: string | null,
+  deliveryMethod?: string | null,
+  variant?: string | null,
+  content?: string | null,
+  sender?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  default?: boolean | null,
+  locale?: string | null,
+  deliveryMethod?: string | null,
+  variant?: string | null,
+  title?: string | null,
+  body?: string | null,
+  pushCategory?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  default?: boolean | null,
+  locale?: string | null,
+  deliveryMethod?: string | null,
+  variant?: string | null,
+  content?: string | null,
+  voice?: string | null
+} | {
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  default?: boolean | null,
+  locale?: string | null,
+  deliveryMethod?: string | null,
+  variant?: string | null,
+  whatsAppTemplate?: {
+    id?: string | null,
+    name?: string | null,
+    category?: string | null,
+    language?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## contents.updateVariants
+
+`templates.contents.updateVariants`
+
+Renames a variant in bulk: every content of the notification template matched by the required filter `variant eq "{variantName}"` (the current value) gets the `variant` given in the body (the new value), which the response returns. No other filter is supported. Needs the PingOne permission `notifications:update:templateContent`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.templates.contents.updateVariants({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	templateName: 'general',
+	filter: 'variant eq 24fd102e-bbd9-58e5-9b53-1a78e6204e8b',
+	variant: 'variant_D',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | — |
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `templateName` | `account_created \| account_updated \| credential_issued \| credential_revoked \| credential_updated \| credential_verification \| device_pairing \| digital_wallet_pairing \| email_verification_admin \| email_verification_user \| email_phone_verification \| general \| id_verification \| new_device_paired \| password_change_admin \| password_change_user \| recovery_code_template \| password_recovery_new \| strong_authentication \| transaction \| verification_code_template \| verification_code_new` | Yes | The name of the template |
+| `variant` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  contents?: (
+    {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      id?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      default?: boolean | null,
+      locale?: string | null,
+      deliveryMethod?: string | null,
+      variant?: string | null,
+      body?: string | null,
+      from?: {
+        name?: string | null,
+        address?: string | null
+      } | null,
+      subject?: string | null,
+      replyTo?: {
+        name?: string | null,
+        address?: string | null
+      } | null,
+      charset?: string | null,
+      emailContentType?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      id?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      default?: boolean | null,
+      locale?: string | null,
+      deliveryMethod?: string | null,
+      variant?: string | null,
+      content?: string | null,
+      sender?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      id?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      default?: boolean | null,
+      locale?: string | null,
+      deliveryMethod?: string | null,
+      variant?: string | null,
+      title?: string | null,
+      body?: string | null,
+      pushCategory?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      id?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      default?: boolean | null,
+      locale?: string | null,
+      deliveryMethod?: string | null,
+      variant?: string | null,
+      content?: string | null,
+      voice?: string | null
+    } | {
+      _links?: Record<string, {
+        href?: string | null
+      }> | null,
+      id?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      default?: boolean | null,
+      locale?: string | null,
+      deliveryMethod?: string | null,
+      variant?: string | null,
+      whatsAppTemplate?: {
+        id?: string | null,
+        name?: string | null,
+        category?: string | null,
+        language?: string | null
+      } | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`templates.get`
+
+To get data for a single template resource, this call returns data only for the template resource with the template name specified in the request URL. Needs the PingOne permission `notifications:read:template`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.templates.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', templateName: 'general' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `templateName` | `account_created \| account_updated \| credential_issued \| credential_revoked \| credential_updated \| credential_verification \| device_pairing \| digital_wallet_pairing \| email_verification_admin \| email_verification_user \| email_phone_verification \| general \| id_verification \| new_device_paired \| password_change_admin \| password_change_user \| recovery_code_template \| password_recovery_new \| strong_authentication \| transaction \| verification_code_template \| verification_code_new` | Yes | The name of the template |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | The template id |
+| `displayName` | `string \| null` | No | The template’s display name. |
+| `deliveryMethods` | `string[] \| null` | No | The delivery methods supported for this template. Valid values are `SMS`, `Voice`, `Email`, `Push` and `WhatsApp`. |
+| `createdAt` | `string \| null` | No | The time the resource was created. |
+| `updatedAt` | `string \| null` | No | The time the resource was last updated. |
+| `description` | `string \| null` | No | The description of the template. |
+| `variables` | `object \| null` | No | Lists the variables you can use in each template content. The `required` property indicates whether the variable is required in template content. If `required` is `true`, the `requiredForDeliveryMethods` property lists the `deliveryMethods` types that require the variable. Note that if `required` is `true`, but `requiredForDeliveryMethods` is not returned, all `deliveryMethods` types are required. For more information, see [Variables](https://apidocs.pingidentity.com/pingone/platform/v1/api/#notifications-templates-variables). |
+| `allowDynamicVariables` | `boolean \| null` | No | Specifies whether dynamic variables can be used in the template's contents. For more information, see [Dynamic variables](https://apidocs.pingidentity.com/pingone/platform/v1/api/#notifications-templates-dynamic-variables). |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`templates.list`
+
+Returns a list of all notifications template resources for the specified environment resource. Needs the PingOne permission `notifications:read:template`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.templates.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Adding a paging value to limit the number of resources displayed per page |
+| `filter` | `string` | No | — |
+| `order` | `string` | No | — |
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `expand` | `string` | No | N/A |
+| `cursor` | `string` | No | The page to return: the `cursor` value from the `_links.next` (or `_links.prev`) href of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  templates?: {
+    _links?: Record<string, {
+      href?: string | null
+    }> | null,
+    id?: string | null,
+    displayName?: string | null,
+    deliveryMethods?: string[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    description?: string | null,
+    variables?: {
+    } | null,
+    allowDynamicVariables?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

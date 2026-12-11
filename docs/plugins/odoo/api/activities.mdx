@@ -1,0 +1,293 @@
+---
+title: "Odoo API: Activities"
+sidebarTitle: "Activities"
+description: "Odoo API reference for Activities: 6 `odoo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Odoo API reference](/plugins/odoo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`activities.count`
+
+Returns the number of scheduled activities (to-dos, calls, meetings) on any record (`mail.activity`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
+
+**Risk:** `read`
+
+```ts
+await corsair.odoo.api.activities.count({
+	domain: [['date_deadline', '<=', '2026-12-31']],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `(& \| \| \| ! \| JsonValue[])[]` | Yes | A search domain (Odoo ORM docs, "Search domains"): a list of conditions `[field, operator, value]`, joined by "and" unless a prefix operator `&` (and), `\|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record. |
+| `limit` | `number` | No | Stop counting at this many records. |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `number`
+
+
+---
+
+## createMany
+
+`activities.createMany`
+
+Creates new scheduled activities (to-dos, calls, meetings) on any record (`mail.activity`) from `vals_list`, one object per record; fields left out take Odoo's defaults (`create`). Returns the new ids in order. Odoo notifies the assigned user (`user_id`) by email or in Odoo (seen live).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.odoo.api.activities.createMany({
+	vals_list: [{
+		res_model_id: 85,
+		res_id: 10,
+		activity_type_id: 4,
+		summary: 'Send the price list',
+		date_deadline: '2026-12-15',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vals_list` | `object[]` | Yes | One object per record to create, mapping field names to values (Odoo ORM docs, `write()`): a many2one takes the linked record's id, a one2many or many2many takes a list of commands (such as `[[6, 0, [7, 9]]]` to set the linked ids, `[[4, 7]]` to add one), a selection takes one of its keys, and dates and datetimes are UTC strings (`2026-12-31`, `2026-12-31 14:00:00`). Call `models.getFields` for the model's field names. |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="vals_list full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `number[]`
+
+
+---
+
+## deleteMany
+
+`activities.deleteMany`
+
+Deletes the given scheduled activities (to-dos, calls, meetings) on any record (`mail.activity`) (`unlink`). Returns true. This cannot be undone; archiving (`updateMany` with `{"active": false}`) keeps the record where the model has `active`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.odoo.api.activities.deleteMany({
+	ids: [10],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | Yes | The ids of the scheduled activities (to-dos, calls, meetings) on any record. |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## getMany
+
+`activities.getMany`
+
+Reads the requested `fields` of the given scheduled activities (to-dos, calls, meetings) on any record (`mail.activity`) and returns their values, one object per record (`read`). An id that doesn't exist is left out of the result (seen live: Odoo answers `[]` for a missing id).
+
+**Risk:** `read`
+
+```ts
+await corsair.odoo.api.activities.getMany({
+	ids: [10],
+	fields: ['summary', 'res_model', 'res_id', 'user_id', 'date_deadline'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | Yes | The ids of the scheduled activities (to-dos, calls, meetings) on any record. |
+| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`activities.list`
+
+Searches the scheduled activities (to-dos, calls, meetings) on any record (`mail.activity`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
+
+**Risk:** `read`
+
+```ts
+await corsair.odoo.api.activities.list({
+	domain: [['date_deadline', '<=', '2026-12-31']],
+	fields: ['summary', 'res_model', 'res_id', 'user_id', 'date_deadline'],
+	limit: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `(& \| \| \| ! \| JsonValue[])[]` | No | A search domain (Odoo ORM docs, "Search domains"): a list of conditions `[field, operator, value]`, joined by "and" unless a prefix operator `&` (and), `\|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record. |
+| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. |
+| `limit` | `number` | No | Maximum number of records to return (Odoo's default: all). |
+| `offset` | `number` | No | Number of records to skip. |
+| `order` | `string` | No | Sort string, such as `name asc, id desc`. |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMany
+
+`activities.updateMany`
+
+Updates all the given scheduled activities (to-dos, calls, meetings) on any record (`mail.activity`) with the same `vals` (`write`). Returns true. Odoo notifies the assigned user (`user_id`) by email or in Odoo (seen live).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.odoo.api.activities.updateMany({
+	ids: [10],
+	vals: { date_deadline: '2026-12-18' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | Yes | The ids of the scheduled activities (to-dos, calls, meetings) on any record. |
+| `vals` | `object` | Yes | — |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="vals full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+

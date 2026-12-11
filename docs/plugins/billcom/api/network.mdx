@@ -1,0 +1,69 @@
+---
+title: "BILL API: Network"
+sidebarTitle: "Network"
+description: "BILL API reference for Network: 1 `billcom.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search
+
+`network.search`
+
+Search for a customer, vendor, or verified national vendor organization. You can search in the BILL Network and verified national vendor (`RPPS`) network. When you search in the BILL Network, there are two `name` requirements for getting search results. * Your search term must have a minimum of three characters. * Your search term must be a complete word. You will not get search results when your search term is a partial word. When you search in the verified national vendor (`RPPS`) network, search results are based on both a complete and partial match on `name` and `zipOrPostalCode`. You can further filter your search by the billing statement `accountNumber` with the vendor.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.network.search({ name: 'Happy Music Supplies' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Organization name |
+| `scope` | `BILL \| RPPS \| ALL \| null` | No | Network name. You can search in one or both networks. * Select `BILL` for BILL Network * Select `RPPS` for verified national vendor network * Select `ALL` for both networks |
+| `zipOrPostalCode` | `string \| null` | No | Organization zip or postal code. When you set this field, BILL searches with `zipOrPostalCode` for all organizations. |
+| `accountNumber` | `string \| null` | No | Your billing statement account number with the verified national vendor (`RPPS`) organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Results that match the search criteria |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  addresses?: {
+    line1?: string | null,
+    line2?: string | null,
+    city?: string | null,
+    stateOrProvince?: string | null,
+    zipOrPostalCode?: string | null,
+    country?: string | null
+  }[] | null,
+  managedBy?: {
+    name?: string | null,
+    email?: string | null,
+    emailDomain?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,68 @@
+---
+title: "Procore API: Requisition Subcontractor Invoice Single Pdf Compilers"
+sidebarTitle: "Requisition Subcontractor Invoice Single Pdf Compilers"
+description: "Procore API reference for Requisition Subcontractor Invoice Single Pdf Compilers: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## mergeMoreInto
+
+`requisitionSubcontractorInvoiceSinglePdfCompilers.mergeMoreInto`
+
+Merges one or more PDFs of a requisition into a single PDF. There are two ways to use this endpoint. First to generate a cover sheet for the requisition. If you would like to receive a polling URL that will follow the job provide the polling option in the query params `polling=true`. If you would like the file emailed to you omit the polling param in the query params. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.requisitionSubcontractorInvoiceSinglePdfCompilers.mergeMoreInto({
+	requisition_id: 720740,
+	project_id: 6778,
+	files: [{ type: 'prostore_file', id: 1234 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `requisition_id` | `number` | Yes | Requisition (Subcontractor Invoice) ID |
+| `polling` | `boolean` | No | When true, the response returns a `job_url` you can poll for async compilation status. When false or omitted, the compiled PDF is emailed to the requesting user and the response body is empty. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `files` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  type: string,
+  id: number,
+  url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  job_url?: string | number | null
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

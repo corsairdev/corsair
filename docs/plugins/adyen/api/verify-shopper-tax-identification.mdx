@@ -1,0 +1,77 @@
+---
+title: "Adyen API: Verify Shopper Tax Identification"
+sidebarTitle: "Verify Shopper Tax Identification"
+description: "Adyen API reference for Verify Shopper Tax Identification: 1 `adyen.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Adyen API reference](/plugins/adyen/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`verifyShopperTaxIdentification.create`
+
+Verify the shopper's tax identification.
+
+**Risk:** `write`
+
+```ts
+await corsair.adyen.api.verifyShopperTaxIdentification.create({
+	merchantAccount: 'YOUR_MERCHANT_ACCOUNT',
+	shopperReference: 'shopper-reference-LZfdWZ',
+	shopperTaxIdentification: { taxCountryCode: 'US', taxIdentificationNumber: 'NL123456789B01', taxIdentificationType: 'PAN' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchantAccount` | `string` | Yes | The merchant account identifier, with which you want to process the transaction. |
+| `shopperReference` | `string` | Yes | Your reference to uniquely identify this shopper, for example user ID or account ID. The value is case-sensitive and must be at least three characters. Use the same `shopperReference` in `/payments`. &gt; Your reference must not include personally identifiable information (PII), for example name or email address. |
+| `shopperTaxIdentification` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="shopperTaxIdentification full type">
+
+```text
+{
+  taxCountryCode: string,
+  taxIdentificationNumber: string,
+  taxIdentificationType: PAN
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reason` | `string \| null` | No | The human-readable reason for an **INVALID** or **UNKNOWN** verification result. |
+| `reasonCode` | `string \| null` | No | The code for an unsuccessful verification, if available. |
+| `result` | `string \| null` | No | — |
+| `taxVerificationReference` | `string \| null` | No | The unique reference for the verification. Returned only when `result` is **VALID**. |
+| `verifiedShopperTaxIdentification` | `object \| null` | No | — |
+| `verifiedShopperTaxIdentificationToken` | `string \| null` | No | The encrypted and signed token representing a successful verification. Returned only when `result` is **VALID**. Submit this value as `shopperTaxIdentification.verifiedShopperTaxIdentificationToken` in `/payments` with the same `shopperReference` used for verification. |
+
+<AccordionGroup>
+<Accordion title="verifiedShopperTaxIdentification full type">
+
+```text
+{
+  maskedName?: string | null,
+  taxCountryCode?: string | null,
+  taxIdentificationType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,775 @@
+---
+title: "SmugMug API: Image"
+sidebarTitle: "Image"
+description: "SmugMug API reference for Image: 20 `smugmug.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SmugMug API reference](/plugins/smugmug/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addKeywords
+
+`image.addKeywords`
+
+Add keywords to a list of image URIs.
+
+**Risk:** `write`
+
+```ts
+await corsair.smugmug.api.image.addKeywords({
+	ImageUris: ['/api/v2/image/jPPKD2c-1'],
+	Keywords: 'dogs; puppies',
+	Async: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Async` | `boolean` | No | — |
+| `ImageUris` | `string[]` | Yes | — |
+| `Keywords` | `string` | Yes | — |
+
+Set Async to true to start a background task; poll its task URI with task.get.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Response` | `Record<string, JsonValue>` | Yes | — |
+| `Options` | `Record<string, JsonValue>` | No | — |
+| `Request` | `Record<string, JsonValue>` | No | — |
+| `Code` | `number` | Yes | — |
+| `Message` | `string` | Yes | — |
+
+
+
+---
+
+## color
+
+`image.color`
+
+Apply an irreversible color effect to original images.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smugmug.api.image.color({ Color: 'Sepia', ColorUris: '/api/v2/image/jPPKD2c-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Color` | `Auto \| Tan \| Sepia \| B/W \| Negative` | Yes | — |
+| `ColorUris` | `string` | Yes | — |
+
+SmugMug documents color changes as modifying the original image and not being reversible.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Response` | `Record<string, JsonValue>` | Yes | — |
+| `Options` | `Record<string, JsonValue>` | No | — |
+| `Request` | `Record<string, JsonValue>` | No | — |
+| `Code` | `number` | Yes | — |
+| `Message` | `string` | Yes | — |
+
+
+
+---
+
+## crop
+
+`image.crop`
+
+Crop original images; SmugMug documents this as irreversible.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smugmug.api.image.crop({
+	TopLeftX: 0,
+	TopLeftY: 0,
+	Height: 100,
+	Width: 100,
+	ThumbOnly: false,
+	CropUris: '/api/v2/image/jPPKD2c-1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TopLeftX` | `number` | Yes | — |
+| `TopLeftY` | `number` | Yes | — |
+| `Height` | `number` | Yes | — |
+| `Width` | `number` | Yes | — |
+| `ThumbOnly` | `boolean` | Yes | — |
+| `CropUris` | `string` | Yes | — |
+
+SmugMug documents cropping as modifying the original image and not being reversible.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Response` | `Record<string, JsonValue>` | Yes | — |
+| `Options` | `Record<string, JsonValue>` | No | — |
+| `Request` | `Record<string, JsonValue>` | No | — |
+| `Code` | `number` | Yes | — |
+| `Message` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`image.delete`
+
+Permanently delete an image.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smugmug.api.image.delete({ imageKey: 'jPPKD2c-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageKey` | `string` | Yes | — |
+
+
+
+**Output:** `object \| undefined`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Response: Record<string, JsonValue>,
+  Options?: Record<string, JsonValue>,
+  Request?: Record<string, JsonValue>,
+  Code: number,
+  Message: string
+} | undefined
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`image.get`
+
+Read image metadata and links.
+
+**Risk:** `read`
+
+```ts
+await corsair.smugmug.api.image.get({ imageKey: 'jPPKD2c-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Response` | `Record<string, JsonValue>` | Yes | — |
+| `Options` | `Record<string, JsonValue>` | No | — |
+| `Request` | `Record<string, JsonValue>` | No | — |
+| `Code` | `number` | Yes | — |
+| `Message` | `string` | Yes | — |
+
+
+
+---
+
+## largest
+
+`image.largest`
+
+Read the largest usable image URL up to an optional documented size.
+
+**Risk:** `read`
+
+```ts
+await corsair.smugmug.api.image.largest({ imageKey: 'jPPKD2c-1', MaxSize: 'ImageSizeLarge' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageKey` | `string` | Yes | — |
+| `MaxSize` | `ImageSizeTiny \| ImageSizeThumb \| ImageSizeSmall \| ImageSizeMedium \| ImageSizeLarge \| ImageSizeXLarge \| ImageSizeX2Large \| ImageSizeX3Large \| ImageSizeX4Large \| ImageSizeX5Large \| ImageSize4K \| ImageSize5K \| ImageSizeOriginal` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Response` | `Record<string, JsonValue>` | Yes | — |
+| `Options` | `Record<string, JsonValue>` | No | — |
+| `Request` | `Record<string, JsonValue>` | No | — |
+| `Code` | `number` | Yes | — |
+| `Message` | `string` | Yes | — |
+
+
+
+---
+
+## metadata
+
+`image.metadata`
+
+Read the extended metadata recorded for an image.
+
+**Risk:** `read`
+
+```ts
+await corsair.smugmug.api.image.metadata({ imageKey: 'jPPKD2c-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Response` | `Record<string, JsonValue>` | Yes | — |
+| `Options` | `Record<string, JsonValue>` | No | — |
+| `Request` | `Record<string, JsonValue>` | No | — |
+| `Code` | `number` | Yes | — |
+| `Message` | `string` | Yes | — |
+
+
+
+---
+
+## pointOfInterest
+
+`image.pointOfInterest`
+
+Read the point-of-interest metadata for an image.
+
+**Risk:** `read`
+
+```ts
+await corsair.smugmug.api.image.pointOfInterest({ imageKey: 'jPPKD2c-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Response` | `Record<string, JsonValue>` | Yes | — |
+| `Options` | `Record<string, JsonValue>` | No | — |
+| `Request` | `Record<string, JsonValue>` | No | — |
+| `Code` | `number` | Yes | — |
+| `Message` | `string` | Yes | — |
+
+
+
+---
+
+## pointOfInterestCrops
+
+`image.pointOfInterestCrops`
+
+List point-of-interest crops for an image.
+
+**Risk:** `read`
+
+```ts
+await corsair.smugmug.api.image.pointOfInterestCrops({ imageKey: 'jPPKD2c-1', count: 10, start: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageKey` | `string` | Yes | — |
+| `count` | `number` | No | — |
+| `start` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Response` | `Record<string, JsonValue>` | Yes | — |
+| `Options` | `Record<string, JsonValue>` | No | — |
+| `Request` | `Record<string, JsonValue>` | No | — |
+| `Code` | `number` | Yes | — |
+| `Message` | `string` | Yes | — |
+
+
+
+---
+
+## priceExclusions
+
+`image.priceExclusions`
+
+Read the pricelist exclusions for an image.
+
+**Risk:** `read`
+
+```ts
+await corsair.smugmug.api.image.priceExclusions({ imageKey: 'jPPKD2c-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Response` | `Record<string, JsonValue>` | Yes | — |
+| `Options` | `Record<string, JsonValue>` | No | — |
+| `Request` | `Record<string, JsonValue>` | No | — |
+| `Code` | `number` | Yes | — |
+| `Message` | `string` | Yes | — |
+
+
+
+---
+
+## prices
+
+`image.prices`
+
+Read the purchasable SKU prices for an image.
+
+**Risk:** `read`
+
+```ts
+await corsair.smugmug.api.image.prices({ imageKey: 'jPPKD2c-1', Currency: 'USD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageKey` | `string` | Yes | — |
+| `Currency` | `USD \| CAD \| GBP \| EUR \| AUD \| JPY \| CHF \| NZD \| SEK \| HKD` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Response` | `Record<string, JsonValue>` | Yes | — |
+| `Options` | `Record<string, JsonValue>` | No | — |
+| `Request` | `Record<string, JsonValue>` | No | — |
+| `Code` | `number` | Yes | — |
+| `Message` | `string` | Yes | — |
+
+
+
+---
+
+## regions
+
+`image.regions`
+
+List regions for an image.
+
+**Risk:** `read`
+
+```ts
+await corsair.smugmug.api.image.regions({ imageKey: 'jPPKD2c-1', count: 10, start: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageKey` | `string` | Yes | — |
+| `count` | `number` | No | — |
+| `start` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Response` | `Record<string, JsonValue>` | Yes | — |
+| `Options` | `Record<string, JsonValue>` | No | — |
+| `Request` | `Record<string, JsonValue>` | No | — |
+| `Code` | `number` | Yes | — |
+| `Message` | `string` | Yes | — |
+
+
+
+---
+
+## removeKeywords
+
+`image.removeKeywords`
+
+Remove keywords from a list of image URIs.
+
+**Risk:** `write`
+
+```ts
+await corsair.smugmug.api.image.removeKeywords({
+	ImageUris: ['/api/v2/image/jPPKD2c-1'],
+	Keywords: 'old keyword',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Async` | `boolean` | No | — |
+| `ImageUris` | `string[]` | Yes | — |
+| `Keywords` | `string` | Yes | — |
+
+Set Async to true to start a background task; poll its task URI with task.get.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Response` | `Record<string, JsonValue>` | Yes | — |
+| `Options` | `Record<string, JsonValue>` | No | — |
+| `Request` | `Record<string, JsonValue>` | No | — |
+| `Code` | `number` | Yes | — |
+| `Message` | `string` | Yes | — |
+
+
+
+---
+
+## removeWatermark
+
+`image.removeWatermark`
+
+Remove a watermark from the image URIs using the documented DELETE action.
+
+**Risk:** `write`
+
+```ts
+await corsair.smugmug.api.image.removeWatermark({ WatermarkUris: '/api/v2/image/jPPKD2c-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WatermarkUris` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Response` | `Record<string, JsonValue>` | Yes | — |
+| `Options` | `Record<string, JsonValue>` | No | — |
+| `Request` | `Record<string, JsonValue>` | No | — |
+| `Code` | `number` | Yes | — |
+| `Message` | `string` | Yes | — |
+
+
+
+---
+
+## rotate
+
+`image.rotate`
+
+Rotate or flip the original images; SmugMug documents this as irreversible.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smugmug.api.image.rotate({ Degrees: 90, Flip: 'None', RotateUris: '/api/v2/image/jPPKD2c-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Degrees` | `0 \| 90 \| 180 \| 270` | Yes | — |
+| `Flip` | `None \| Horizontal \| Vertical` | Yes | — |
+| `RotateUris` | `string` | Yes | — |
+
+SmugMug documents rotation as modifying the original image and not being reversible.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Response` | `Record<string, JsonValue>` | Yes | — |
+| `Options` | `Record<string, JsonValue>` | No | — |
+| `Request` | `Record<string, JsonValue>` | No | — |
+| `Code` | `number` | Yes | — |
+| `Message` | `string` | Yes | — |
+
+
+
+---
+
+## sizeDetails
+
+`image.sizeDetails`
+
+Read the raw media URLs and dimensions for an image.
+
+**Risk:** `read`
+
+```ts
+await corsair.smugmug.api.image.sizeDetails({ imageKey: 'jPPKD2c-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageKey` | `string` | Yes | — |
+
+Returns raw media URLs and dimensions. Fetching the linked binary media is not part of this JSON API plugin.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Response` | `Record<string, JsonValue>` | Yes | — |
+| `Options` | `Record<string, JsonValue>` | No | — |
+| `Request` | `Record<string, JsonValue>` | No | — |
+| `Code` | `number` | Yes | — |
+| `Message` | `string` | Yes | — |
+
+
+
+---
+
+## sizes
+
+`image.sizes`
+
+Read the available size choices for an image.
+
+**Risk:** `read`
+
+```ts
+await corsair.smugmug.api.image.sizes({ imageKey: 'jPPKD2c-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageKey` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Response` | `Record<string, JsonValue>` | Yes | — |
+| `Options` | `Record<string, JsonValue>` | No | — |
+| `Request` | `Record<string, JsonValue>` | No | — |
+| `Code` | `number` | Yes | — |
+| `Message` | `string` | Yes | — |
+
+
+
+---
+
+## update
+
+`image.update`
+
+Update documented image metadata.
+
+**Risk:** `write`
+
+```ts
+await corsair.smugmug.api.image.update({ imageKey: 'jPPKD2c-1', Title: 'Example title' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageKey` | `string` | Yes | — |
+| `Title` | `string` | No | — |
+| `Caption` | `string` | No | — |
+| `KeywordsArray` | `string[]` | No | — |
+| `Hidden` | `boolean` | No | — |
+| `Latitude` | `number` | No | — |
+| `Longitude` | `number` | No | — |
+| `Altitude` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Response` | `Record<string, JsonValue>` | Yes | — |
+| `Options` | `Record<string, JsonValue>` | No | — |
+| `Request` | `Record<string, JsonValue>` | No | — |
+| `Code` | `number` | Yes | — |
+| `Message` | `string` | Yes | — |
+
+
+
+---
+
+## upload
+
+`image.upload`
+
+Upload a photo or video to a SmugMug album.
+
+**Risk:** `write`
+
+```ts
+await corsair.smugmug.api.image.upload({
+	fileBase64: 'aGVsbG8=',
+	contentType: 'image/jpeg',
+	fileName: 'example.jpg',
+	albumUri: '/api/v2/album/SJT3DX',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileBase64` | `string` | Yes | — |
+| `contentType` | `string` | Yes | — |
+| `fileName` | `string` | Yes | — |
+| `albumUri` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `caption` | `string` | No | — |
+| `keywords` | `string[]` | No | — |
+| `hidden` | `boolean` | No | — |
+
+Uploads base64-encoded bytes to upload.smugmug.com using the legacy uploader JSON response shape.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stat` | `ok` | Yes | — |
+| `method` | `smugmug.images.upload` | Yes | — |
+| `Image` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Image full type">
+
+```text
+{
+  ImageUri: string,
+  AlbumImageUri: string,
+  StatusImageReplaceUri: string | null,
+  URL: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## watermark
+
+`image.watermark`
+
+Add or remove a documented watermark on selected images.
+
+**Risk:** `write`
+
+```ts
+await corsair.smugmug.api.image.watermark({ Mode: 'Add', WatermarkUri: '/api/v2/watermark/123', WatermarkUris: '/api/v2/image/jPPKD2c-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Mode` | `Add \| Remove` | No | — |
+| `WatermarkUri` | `string` | No | — |
+| `WatermarkUris` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Response` | `Record<string, JsonValue>` | Yes | — |
+| `Options` | `Record<string, JsonValue>` | No | — |
+| `Request` | `Record<string, JsonValue>` | No | — |
+| `Code` | `number` | Yes | — |
+| `Message` | `string` | Yes | — |
+
+
+
+---
+

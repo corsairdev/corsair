@@ -1,0 +1,558 @@
+---
+title: "MailerLite API: Ecommerce Imports"
+sidebarTitle: "Ecommerce Imports"
+description: "MailerLite API reference for Ecommerce Imports: 4 `mailerlite.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MailerLite API reference](/plugins/mailerlite/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## categories
+
+`ecommerceImports.categories`
+
+MailerLite categories ecommerce imports.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailerlite.api.ecommerceImports.categories({
+	shopId: '1',
+	body: [{ name: '1' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  with_resource_id?: true
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  exclude_from_automations?: boolean,
+  resource_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  name?: string | null,
+  exclude_from_automations?: boolean | null,
+  products_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number,
+  last_page?: number,
+  per_page?: number,
+  total?: number,
+  next_cursor?: string | null,
+  prev_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customers
+
+`ecommerceImports.customers`
+
+MailerLite customers ecommerce imports.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailerlite.api.ecommerceImports.customers({
+	shopId: '1',
+	body: [{ email: 'test@mailerlite.test' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | — |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  resource_id?: string,
+  accepts_marketing?: boolean,
+  create_subscriber?: boolean,
+  total_spent?: number,
+  orders_count?: number,
+  name?: string,
+  last_name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resource_id?: string,
+  email: string,
+  accepts_marketing?: boolean,
+  create_subscriber?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## orders
+
+`ecommerceImports.orders`
+
+MailerLite orders ecommerce imports.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailerlite.api.ecommerceImports.orders({
+	shopId: 'shop-1',
+	body: {
+		orders: [{
+			customer_id: 'customer-1',
+			cart: {
+				items: [{ ecommerce_product_id: 'product-1' }],
+			},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  orders: {
+    customer?: {
+      email: string,
+      resource_id?: string,
+      accepts_marketing?: boolean,
+      total_spent?: number,
+      create_subscriber?: boolean,
+      name?: string | null,
+      last_name?: string | null
+    },
+    customer_id?: string | number,
+    cart: {
+      resource_id?: string,
+      items: {
+        resource_id?: string,
+        ecommerce_product_id?: string | number,
+        product_resource_id?: string,
+        ecommerce_product_variant_id?: string | number,
+        variant?: string,
+        quantity?: number,
+        price?: number
+      }[]
+    },
+    status?: pending | complete,
+    total_price?: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  status?: pending | complete | null,
+  total?: number | string | null,
+  total_price?: number | string | null,
+  shop?: {
+    id: string | number,
+    name?: string | null,
+    url?: string | null,
+    currency?: string | null,
+    platform?: string | null,
+    group_id?: string | number | null,
+    group?: {
+      id: string | number,
+      name?: string | null,
+      active_count?: number | null,
+      sent_count?: number | null,
+      opens_count?: number | null,
+      clicks_count?: number | null,
+      open_rate?: number | {
+        float?: number,
+        string: string
+      } | null,
+      click_rate?: number | {
+        float?: number,
+        string: string
+      } | null,
+      total?: number | null,
+      unsubscribed_count?: number | null,
+      unconfirmed_count?: number | null,
+      bounced_count?: number | null,
+      junk_count?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null,
+    enable_popups?: boolean | null,
+    enabled?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  customer?: {
+    id: string | number,
+    email?: string | null,
+    resource_id?: string | null,
+    accepts_marketing?: boolean | null,
+    total_spent?: number | null,
+    orders_count?: number | null,
+    name?: string | null,
+    last_name?: string | null,
+    subscriber?: {
+      id: string | number,
+      email?: string,
+      status?: active | unsubscribed | unconfirmed | bounced | junk,
+      source?: string | null,
+      sent?: number | null,
+      opens_count?: number | null,
+      clicks_count?: number | null,
+      open_rate?: number | null,
+      click_rate?: number | null,
+      ip_address?: string | null,
+      subscribed_at?: string | null,
+      unsubscribed_at?: string | null,
+      opted_in_at?: string | null,
+      optin_ip?: string | null,
+      deleted_at?: string | null,
+      forget_at?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      fields?: Record<string, string | number | boolean | null>,
+      groups?: {
+        id: string | number,
+        name?: string | null,
+        active_count?: number | null,
+        sent_count?: number | null,
+        opens_count?: number | null,
+        clicks_count?: number | null,
+        open_rate?: number | {
+          float?: number,
+          string: string
+        } | null,
+        click_rate?: number | {
+          float?: number,
+          string: string
+        } | null,
+        total?: number | null,
+        unsubscribed_count?: number | null,
+        unconfirmed_count?: number | null,
+        bounced_count?: number | null,
+        junk_count?: number | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }[] | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  cart?: {
+    items?: {
+      id?: string | number,
+      ecommerce_product_id?: string | number,
+      ecommerce_product_variant_id?: string | number | null,
+      product?: {
+        id: string | number,
+        name?: string | null,
+        price?: number | string | null,
+        url?: string | null,
+        image?: string | null,
+        exclude_from_automations?: boolean | null,
+        enabled?: boolean | null,
+        categories?: {
+          id: string | number,
+          name?: string | null,
+          exclude_from_automations?: boolean | null,
+          products_count?: number | null,
+          created_at?: string | null,
+          updated_at?: string | null
+        }[] | null
+      } | null,
+      variant?: string | null,
+      quantity?: number | null,
+      price?: number | string | null
+    }[]
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  completed_at?: string | null,
+  attribution?: {
+    email_id: string | number,
+    type: string
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number,
+  last_page?: number,
+  per_page?: number,
+  total?: number,
+  next_cursor?: string | null,
+  prev_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## products
+
+`ecommerceImports.products`
+
+MailerLite products ecommerce imports.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailerlite.api.ecommerceImports.products({
+	shopId: '1',
+	body: [{ name: '1' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  with_resource_id?: true
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  price?: number,
+  exclude_from_automations?: boolean,
+  enabled?: boolean,
+  url?: string,
+  image?: string,
+  short_description?: string,
+  description?: string,
+  categories?: (string | number)[],
+  resource_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  name?: string | null,
+  price?: number | string | null,
+  currency?: string | null,
+  exclude_from_automations?: boolean | null,
+  enabled?: boolean | null,
+  url?: string | null,
+  image?: string | null,
+  short_description?: string | null,
+  description?: string | null,
+  variants?: {
+    id: string | number,
+    name?: string | null,
+    attributes?: Record<string, string> | null,
+    price?: number | null,
+    resource_id?: string | null,
+    price_type?: fixed | increment | null,
+    image_url?: string | null
+  }[] | null,
+  categories?: {
+    id: string | number,
+    name?: string | null,
+    exclude_from_automations?: boolean | null,
+    products_count?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  currency_symbol?: string | null,
+  checkout_url?: string | null,
+  stripe_minimum?: boolean | null,
+  has_checkout?: boolean | null,
+  order_stats?: Record<string, number> | null,
+  type?: one-time | subscription | booking | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number,
+  last_page?: number,
+  per_page?: number,
+  total?: number,
+  next_cursor?: string | null,
+  prev_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

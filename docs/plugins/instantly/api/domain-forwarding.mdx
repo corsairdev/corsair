@@ -1,0 +1,124 @@
+---
+title: "Instantly API: Domain Forwarding"
+sidebarTitle: "Domain Forwarding"
+description: "Instantly API reference for Domain Forwarding: 3 `instantly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Instantly API reference](/plugins/instantly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`domainForwarding.get`
+
+Get the web forwarding set on a domain ordered through Instantly
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.domainForwarding.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | The domain to manage forwarding for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | The domain the forwarding configuration applies to |
+| `forwarding_domain` | `string \| null` | No | Destination domain visitors are forwarded to. Null when no forwarding is configured. |
+| `forwarding_mode` | `string \| null` | No | How the forwarding domain is applied. Null when no forwarding is configured.; redirect Visitors are redirected and the browser URL changes to the forwarding domain, stealth Visitors stay on this domain while the content is proxied from the forwarding domain |
+
+
+
+---
+
+## remove
+
+`domainForwarding.remove`
+
+Remove a domain's web forwarding. Limited to 10 requests a minute
+
+**Risk:** `destructive`
+
+```ts
+await corsair.instantly.api.domainForwarding.remove({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | The domain to manage forwarding for |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  domain?: string | null,
+  forwarding_domain?: string | null,
+  forwarding_mode?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## set
+
+`domainForwarding.set`
+
+Forward web visits to a domain ordered through Instantly to another domain
+
+**Risk:** `write`
+
+```ts
+await corsair.instantly.api.domainForwarding.set({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | The domain to manage forwarding for |
+| `forwarding_domain` | `string` | Yes | Destination domain visitors are forwarded to |
+| `forwarding_mode` | `redirect \| stealth` | No | How the forwarding domain is applied. Defaults to `redirect`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  domain?: string | null,
+  forwarding_domain?: string | null,
+  forwarding_mode?: string | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

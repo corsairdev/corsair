@@ -1,0 +1,1137 @@
+---
+title: "Stripe API: Three DSecure"
+sidebarTitle: "Three DSecure"
+description: "Stripe API reference for Three DSecure: 5 `stripe.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Stripe API reference](/plugins/stripe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## authentications.cancel
+
+`threeDSecure.authentications.cancel`
+
+Cancel a 3DS Authentication. This endpoint cancels a 3DS Authentication. You can cancel a 3DS Authentication object when it’s in a non-final status: requires_submission or requires_challenge.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.stripe.api.threeDSecure.authentications.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authentication` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `metadata` | `object \| ""` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | ""
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acquirer_details` | `object \| null` | No | Contains additional details about the acquirer for a 3DS Authentication. |
+| `amount` | `number \| null` | No | The amount for this 3DS Authentication. |
+| `challenge_url` | `string \| null` | No | The URL for presenting a challenge to your cardholder, present if status is requires_challenge. |
+| `channel` | `object \| null` | No | Contains details on the channel used (browser, 3RI) for a standalone 3DS Authentication. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `directory_server` | `american_express \| cartes_bancaires \| discover \| mastercard \| visa \| string \| null` | No | The 3DS directory server with which this 3DS Authentication was processed. |
+| `fingerprinting_url` | `string \| null` | No | The URL for performing issuer fingerprinting, present if fingerprinting is supported for the given payment method. |
+| `flow_preference` | `object \| null` | No | Contains details of the flow preference used for a standalone 3DS Authentication. |
+| `future_usage` | `object \| null` | No | Contains information about the future authorisations related to this authentication |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `message_category` | `non_payment_authentication \| payment_authentication \| string \| null` | No | Indicates whether this 3DS Authentication is being performed for a payment or non-payment use case. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `object` | `three_d_secure.authentication \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `outcome` | `abandoned \| attempt_acknowledged \| authenticated \| canceled \| denied \| informational \| internal_error \| not_supported \| not_triggered \| processing_error \| rejected \| string \| null` | No | The outcome of this 3DS Authentication. |
+| `outcome_details` | `object \| null` | No | Contains details on the result for a standalone 3DS Authentication. |
+| `payment_method` | `string \| object \| null` | No | ID of the payment method (a PaymentMethod object) to attach to this 3DS Authentication. |
+| `reason` | `cardholder_authentication \| issuer_requested \| liability_shift \| processing_costs \| regulatory_compliance \| string \| null` | No | The reason for invoking this 3DS Authentication. |
+| `shipping_address` | `object \| null` | No | Contains details about the shipping address for a 3DS Authentication. |
+| `status` | `canceled \| error \| failed \| requires_challenge \| requires_submission \| succeeded \| string \| null` | No | Status of this Authentication. |
+
+<AccordionGroup>
+<Accordion title="acquirer_details full type">
+
+```text
+{
+  acquirer_bin?: string | null,
+  acquirer_country?: string | null,
+  acquirer_merchant_id?: string | null,
+  mcc?: string | null,
+  merchant_name?: string | null,
+  requestor_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="channel full type">
+
+```text
+{
+  browser?: {
+    accept_header?: string | null,
+    color_depth?: number | null,
+    ip_address?: string | null,
+    java_enabled?: boolean | null,
+    javascript_enabled?: boolean | null,
+    language?: string | null,
+    screen_height?: number | null,
+    screen_width?: number | null,
+    timezone_offset?: number | null,
+    user_agent?: string | null
+  } | null,
+  three_r_i?: {
+    previous_authentication?: string | null,
+    type?: delayed_shipment | other_payment | recurring | split_shipment | string | null
+  } | null,
+  type?: browser | three_r_i | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="flow_preference full type">
+
+```text
+{
+  challenge?: {
+    type?: mandated | preferred | string | null
+  } | null,
+  data_share?: {
+    type?: ds_specific | emv_standard | string | null
+  } | null,
+  frictionless?: {
+    type?: low_risk | none | string | null
+  } | null,
+  type?: challenge | data_share | frictionless | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="future_usage full type">
+
+```text
+{
+  installment?: {
+    amount?: number | null,
+    expiry?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    interval?: day | string | null,
+    interval_count?: number | null,
+    number?: number | null
+  } | null,
+  recurring?: {
+    amount?: number | null,
+    expiry?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    interval?: day | string | null,
+    interval_count?: number | null
+  } | null,
+  type?: card_on_file | installment | recurring | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="outcome_details full type">
+
+```text
+{
+  acs_transaction_id?: string | null,
+  ares?: string | null,
+  ares_trans_status?: A | C | D | I | N | R | S | U | Y | string | null,
+  cryptogram?: string | null,
+  ds_transaction_id?: string | null,
+  eci?: string | null,
+  network_details?: {
+    cartes_bancaires?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  protocol_version?: 2.1.0 | 2.2.0 | 2.3.1 | string | null,
+  requestor_challenge_indicator?: 01 | 02 | 03 | 04 | 05 | 06 | string | null,
+  rreq?: string | null,
+  rreq_trans_status?: A | C | D | I | N | R | S | U | Y | string | null,
+  three_ds_server_transaction_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_method full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  city?: string | null,
+  country?: string | null,
+  line1?: string | null,
+  line2?: string | null,
+  postal_code?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## authentications.create
+
+`threeDSecure.authentications.create`
+
+Create a 3DS Authentication. This endpoint creates a 3DS Authentication. Refer to the Create a 3DS Authentication object section of the Standalone 3DS guide for more information.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.threeDSecure.authentications.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acquirer_details` | `object` | No | Contains additional details about the acquirer for this 3DS Authentication. Refer to the [Pass acquirer details and directory server section of the standalone 3DS guide](https://docs.stripe.com/payments/3d-secure/standalone-3d-secure#pass-acquirer-details-and-directory-server) for more information. |
+| `amount` | `number` | No | A non-negative integer representing the amount in the [smallest currency unit](https://docs.stripe.com/currencies#zero-decimal). You can't include this parameter if `message_category` is `non_payment_authentication` |
+| `channel` | `object` | Yes | Contains additional details on the channel used for this 3DS Authentication. |
+| `currency` | `string` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `directory_server` | `american_express \| cartes_bancaires \| discover \| mastercard \| visa` | No | The 3DS directory server with which this 3DS Authentication was processed. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `flow_preference` | `object` | No | Contains additional details on your flow preference for this 3DS Authentication. Refer to the [Specify a flow preference section of the standalone 3DS guide](https://docs.stripe.com/payments/3d-secure/standalone-3d-secure#specify-a-flow-preference) for more information. |
+| `future_usage` | `object` | No | Contains information about future usage of this 3DS Authentication |
+| `message_category` | `non_payment_authentication \| payment_authentication` | Yes | Indicates whether this 3DS Authentication is being performed for a payment or non-payment use case. |
+| `metadata` | `object \| ""` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`. |
+| `payment_method` | `string` | No | ID of the payment method (a PaymentMethod object) to attach to this 3DS Authentication. |
+| `payment_method_data` | `object` | No | Hash used to generate the PaymentMethod to be used for this Authentication. This is mutually exclusive with the `payment_method` parameter. |
+| `reason` | `cardholder_authentication \| issuer_requested \| liability_shift \| processing_costs \| regulatory_compliance` | No | The reason for invoking standalone 3DS. This is tailored specifically for cases when you want Stripe to help determine the standalone 3DS flow to fit your use case instead of needing to select a specific 3DS flow. This parameter is exclusive with `flow_preference`. You can either use `reason` for controlling 3DS according to your business requirements, or use `flow_preference` for having fine-grained control over your 3DS flow preference. |
+| `shipping_address` | `object` | No | The shipping address requested by the cardholder. You should try to include as complete address information as possible. |
+| `submit` | `always \| if_fingerprinting_not_supported \| never` | No | Set to `always` to skip the fingerprinting step and submit this Authentication immediately or `if_fingerprinting_not_supported` to submit this Authentication only if fingerprinting is not available. This parameter defaults to `never`. Refer to the [Submit at creation section of the standalone 3DS guide](https://docs.stripe.com/payments/3d-secure/standalone-3d-secure#submit-at-creation) for more information. |
+
+<AccordionGroup>
+<Accordion title="acquirer_details full type">
+
+```text
+{
+  acquirer_bin: string,
+  acquirer_country: string,
+  acquirer_merchant_id: string,
+  mcc?: string,
+  merchant_name?: string,
+  requestor_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="channel full type">
+
+```text
+{
+  browser?: {
+    accept_header: string,
+    color_depth?: number,
+    device_id?: string,
+    ip_address: string,
+    java_enabled?: boolean,
+    javascript_enabled: boolean,
+    language: string,
+    screen_height?: number,
+    screen_width?: number,
+    timezone_offset?: number,
+    user_agent: string
+  },
+  three_r_i?: {
+    previous_authentication: string,
+    type: delayed_shipment | other_payment | recurring | split_shipment
+  },
+  type: browser | three_r_i
+}
+```
+</Accordion>
+
+<Accordion title="flow_preference full type">
+
+```text
+{
+  challenge?: {
+    type: mandated | preferred
+  },
+  data_share?: {
+    type: ds_specific | emv_standard
+  },
+  frictionless?: {
+    type: low_risk | none
+  },
+  type: challenge | data_share | frictionless
+}
+```
+</Accordion>
+
+<Accordion title="future_usage full type">
+
+```text
+{
+  installment?: {
+    amount: number,
+    expiry: {
+      date?: string,
+      type: date | never
+    },
+    interval?: day,
+    interval_count?: number,
+    number: number
+  },
+  recurring?: {
+    amount: number,
+    expiry: {
+      date?: string,
+      type: date | never
+    },
+    interval?: day,
+    interval_count?: number
+  },
+  type: card_on_file | installment | recurring
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | ""
+```
+</Accordion>
+
+<Accordion title="payment_method_data full type">
+
+```text
+{
+  billing_details?: {
+    address?: {
+      city?: string,
+      country?: string,
+      line1?: string,
+      line2?: string,
+      postal_code?: string,
+      state?: string
+    },
+    email?: string,
+    name?: string,
+    phone?: string
+  },
+  card: {
+    cvc?: string,
+    exp_month: number,
+    exp_year: number,
+    number: string
+  } | {
+    token: string
+  },
+  type: card
+}
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  city?: string,
+  country?: string,
+  line1?: string,
+  line2?: string,
+  postal_code?: string,
+  state?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acquirer_details` | `object \| null` | No | Contains additional details about the acquirer for a 3DS Authentication. |
+| `amount` | `number \| null` | No | The amount for this 3DS Authentication. |
+| `challenge_url` | `string \| null` | No | The URL for presenting a challenge to your cardholder, present if status is requires_challenge. |
+| `channel` | `object \| null` | No | Contains details on the channel used (browser, 3RI) for a standalone 3DS Authentication. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `directory_server` | `american_express \| cartes_bancaires \| discover \| mastercard \| visa \| string \| null` | No | The 3DS directory server with which this 3DS Authentication was processed. |
+| `fingerprinting_url` | `string \| null` | No | The URL for performing issuer fingerprinting, present if fingerprinting is supported for the given payment method. |
+| `flow_preference` | `object \| null` | No | Contains details of the flow preference used for a standalone 3DS Authentication. |
+| `future_usage` | `object \| null` | No | Contains information about the future authorisations related to this authentication |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `message_category` | `non_payment_authentication \| payment_authentication \| string \| null` | No | Indicates whether this 3DS Authentication is being performed for a payment or non-payment use case. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `object` | `three_d_secure.authentication \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `outcome` | `abandoned \| attempt_acknowledged \| authenticated \| canceled \| denied \| informational \| internal_error \| not_supported \| not_triggered \| processing_error \| rejected \| string \| null` | No | The outcome of this 3DS Authentication. |
+| `outcome_details` | `object \| null` | No | Contains details on the result for a standalone 3DS Authentication. |
+| `payment_method` | `string \| object \| null` | No | ID of the payment method (a PaymentMethod object) to attach to this 3DS Authentication. |
+| `reason` | `cardholder_authentication \| issuer_requested \| liability_shift \| processing_costs \| regulatory_compliance \| string \| null` | No | The reason for invoking this 3DS Authentication. |
+| `shipping_address` | `object \| null` | No | Contains details about the shipping address for a 3DS Authentication. |
+| `status` | `canceled \| error \| failed \| requires_challenge \| requires_submission \| succeeded \| string \| null` | No | Status of this Authentication. |
+
+<AccordionGroup>
+<Accordion title="acquirer_details full type">
+
+```text
+{
+  acquirer_bin?: string | null,
+  acquirer_country?: string | null,
+  acquirer_merchant_id?: string | null,
+  mcc?: string | null,
+  merchant_name?: string | null,
+  requestor_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="channel full type">
+
+```text
+{
+  browser?: {
+    accept_header?: string | null,
+    color_depth?: number | null,
+    ip_address?: string | null,
+    java_enabled?: boolean | null,
+    javascript_enabled?: boolean | null,
+    language?: string | null,
+    screen_height?: number | null,
+    screen_width?: number | null,
+    timezone_offset?: number | null,
+    user_agent?: string | null
+  } | null,
+  three_r_i?: {
+    previous_authentication?: string | null,
+    type?: delayed_shipment | other_payment | recurring | split_shipment | string | null
+  } | null,
+  type?: browser | three_r_i | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="flow_preference full type">
+
+```text
+{
+  challenge?: {
+    type?: mandated | preferred | string | null
+  } | null,
+  data_share?: {
+    type?: ds_specific | emv_standard | string | null
+  } | null,
+  frictionless?: {
+    type?: low_risk | none | string | null
+  } | null,
+  type?: challenge | data_share | frictionless | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="future_usage full type">
+
+```text
+{
+  installment?: {
+    amount?: number | null,
+    expiry?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    interval?: day | string | null,
+    interval_count?: number | null,
+    number?: number | null
+  } | null,
+  recurring?: {
+    amount?: number | null,
+    expiry?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    interval?: day | string | null,
+    interval_count?: number | null
+  } | null,
+  type?: card_on_file | installment | recurring | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="outcome_details full type">
+
+```text
+{
+  acs_transaction_id?: string | null,
+  ares?: string | null,
+  ares_trans_status?: A | C | D | I | N | R | S | U | Y | string | null,
+  cryptogram?: string | null,
+  ds_transaction_id?: string | null,
+  eci?: string | null,
+  network_details?: {
+    cartes_bancaires?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  protocol_version?: 2.1.0 | 2.2.0 | 2.3.1 | string | null,
+  requestor_challenge_indicator?: 01 | 02 | 03 | 04 | 05 | 06 | string | null,
+  rreq?: string | null,
+  rreq_trans_status?: A | C | D | I | N | R | S | U | Y | string | null,
+  three_ds_server_transaction_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_method full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  city?: string | null,
+  country?: string | null,
+  line1?: string | null,
+  line2?: string | null,
+  postal_code?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## authentications.get
+
+`threeDSecure.authentications.get`
+
+Retrieve a 3DS Authentication. This endpoint retrieves a 3DS Authentication.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.threeDSecure.authentications.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authentication` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acquirer_details` | `object \| null` | No | Contains additional details about the acquirer for a 3DS Authentication. |
+| `amount` | `number \| null` | No | The amount for this 3DS Authentication. |
+| `challenge_url` | `string \| null` | No | The URL for presenting a challenge to your cardholder, present if status is requires_challenge. |
+| `channel` | `object \| null` | No | Contains details on the channel used (browser, 3RI) for a standalone 3DS Authentication. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `directory_server` | `american_express \| cartes_bancaires \| discover \| mastercard \| visa \| string \| null` | No | The 3DS directory server with which this 3DS Authentication was processed. |
+| `fingerprinting_url` | `string \| null` | No | The URL for performing issuer fingerprinting, present if fingerprinting is supported for the given payment method. |
+| `flow_preference` | `object \| null` | No | Contains details of the flow preference used for a standalone 3DS Authentication. |
+| `future_usage` | `object \| null` | No | Contains information about the future authorisations related to this authentication |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `message_category` | `non_payment_authentication \| payment_authentication \| string \| null` | No | Indicates whether this 3DS Authentication is being performed for a payment or non-payment use case. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `object` | `three_d_secure.authentication \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `outcome` | `abandoned \| attempt_acknowledged \| authenticated \| canceled \| denied \| informational \| internal_error \| not_supported \| not_triggered \| processing_error \| rejected \| string \| null` | No | The outcome of this 3DS Authentication. |
+| `outcome_details` | `object \| null` | No | Contains details on the result for a standalone 3DS Authentication. |
+| `payment_method` | `string \| object \| null` | No | ID of the payment method (a PaymentMethod object) to attach to this 3DS Authentication. |
+| `reason` | `cardholder_authentication \| issuer_requested \| liability_shift \| processing_costs \| regulatory_compliance \| string \| null` | No | The reason for invoking this 3DS Authentication. |
+| `shipping_address` | `object \| null` | No | Contains details about the shipping address for a 3DS Authentication. |
+| `status` | `canceled \| error \| failed \| requires_challenge \| requires_submission \| succeeded \| string \| null` | No | Status of this Authentication. |
+
+<AccordionGroup>
+<Accordion title="acquirer_details full type">
+
+```text
+{
+  acquirer_bin?: string | null,
+  acquirer_country?: string | null,
+  acquirer_merchant_id?: string | null,
+  mcc?: string | null,
+  merchant_name?: string | null,
+  requestor_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="channel full type">
+
+```text
+{
+  browser?: {
+    accept_header?: string | null,
+    color_depth?: number | null,
+    ip_address?: string | null,
+    java_enabled?: boolean | null,
+    javascript_enabled?: boolean | null,
+    language?: string | null,
+    screen_height?: number | null,
+    screen_width?: number | null,
+    timezone_offset?: number | null,
+    user_agent?: string | null
+  } | null,
+  three_r_i?: {
+    previous_authentication?: string | null,
+    type?: delayed_shipment | other_payment | recurring | split_shipment | string | null
+  } | null,
+  type?: browser | three_r_i | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="flow_preference full type">
+
+```text
+{
+  challenge?: {
+    type?: mandated | preferred | string | null
+  } | null,
+  data_share?: {
+    type?: ds_specific | emv_standard | string | null
+  } | null,
+  frictionless?: {
+    type?: low_risk | none | string | null
+  } | null,
+  type?: challenge | data_share | frictionless | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="future_usage full type">
+
+```text
+{
+  installment?: {
+    amount?: number | null,
+    expiry?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    interval?: day | string | null,
+    interval_count?: number | null,
+    number?: number | null
+  } | null,
+  recurring?: {
+    amount?: number | null,
+    expiry?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    interval?: day | string | null,
+    interval_count?: number | null
+  } | null,
+  type?: card_on_file | installment | recurring | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="outcome_details full type">
+
+```text
+{
+  acs_transaction_id?: string | null,
+  ares?: string | null,
+  ares_trans_status?: A | C | D | I | N | R | S | U | Y | string | null,
+  cryptogram?: string | null,
+  ds_transaction_id?: string | null,
+  eci?: string | null,
+  network_details?: {
+    cartes_bancaires?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  protocol_version?: 2.1.0 | 2.2.0 | 2.3.1 | string | null,
+  requestor_challenge_indicator?: 01 | 02 | 03 | 04 | 05 | 06 | string | null,
+  rreq?: string | null,
+  rreq_trans_status?: A | C | D | I | N | R | S | U | Y | string | null,
+  three_ds_server_transaction_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_method full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  city?: string | null,
+  country?: string | null,
+  line1?: string | null,
+  line2?: string | null,
+  postal_code?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## authentications.list
+
+`threeDSecure.authentications.list`
+
+List all 3D Secure Authentications. Returns a list of 3D Secure Authentications.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.threeDSecure.authentications.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `object \| number` | No | A filter on the list, based on the object `created` field. The value can be a string with an integer Unix timestamp or a dictionary with a number of different query options. |
+| `ending_before` | `string` | No | A cursor for use in pagination. `ending_before` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, starting with `obj_bar`, your subsequent call can include `ending_before=obj_bar` in order to fetch the previous page of the list. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `limit` | `number` | No | A limit on the number of objects to be returned. Limit can range between 1 and 100, and the default is 10. |
+| `starting_after` | `string` | No | A cursor for use in pagination. `starting_after` is an object ID that defines your place in the list. For instance, if you make a list request and receive 100 objects, ending with `obj_foo`, your subsequent call can include `starting_after=obj_foo` in order to fetch the next page of the list. |
+| `status` | `canceled \| error \| failed \| requires_challenge \| requires_submission \| succeeded` | No | Only return 3D Secure Authentications for specified status. |
+
+<AccordionGroup>
+<Accordion title="created full type">
+
+```text
+{
+  gt?: number,
+  gte?: number,
+  lt?: number,
+  lte?: number
+} | number
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | True if this list has another page of items after this one that can be fetched. |
+| `object` | `list \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. Always has the value `list`. |
+| `url` | `string \| null` | No | The URL where this list can be accessed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    acquirer_details?: {
+      acquirer_bin?: string | null,
+      acquirer_country?: string | null,
+      acquirer_merchant_id?: string | null,
+      mcc?: string | null,
+      merchant_name?: string | null,
+      requestor_id?: string | null
+    } | null,
+    amount?: number | null,
+    challenge_url?: string | null,
+    channel?: {
+      browser?: {
+        accept_header?: string | null,
+        color_depth?: number | null,
+        ip_address?: string | null,
+        java_enabled?: boolean | null,
+        javascript_enabled?: boolean | null,
+        language?: string | null,
+        screen_height?: number | null,
+        screen_width?: number | null,
+        timezone_offset?: number | null,
+        user_agent?: string | null
+      } | null,
+      three_r_i?: {
+        previous_authentication?: string | null,
+        type?: delayed_shipment | other_payment | recurring | split_shipment | string | null
+      } | null,
+      type?: browser | three_r_i | string | null
+    } | null,
+    created?: number | null,
+    currency?: string | null,
+    directory_server?: american_express | cartes_bancaires | discover | mastercard | visa | string | null,
+    fingerprinting_url?: string | null,
+    flow_preference?: {
+      challenge?: {
+        type?: mandated | preferred | string | null
+      } | null,
+      data_share?: {
+        type?: ds_specific | emv_standard | string | null
+      } | null,
+      frictionless?: {
+        type?: low_risk | none | string | null
+      } | null,
+      type?: challenge | data_share | frictionless | string | null
+    } | null,
+    future_usage?: {
+      installment?: {
+        amount?: number | null,
+        expiry?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        interval?: day | string | null,
+        interval_count?: number | null,
+        number?: number | null
+      } | null,
+      recurring?: {
+        amount?: number | null,
+        expiry?: {
+          id?: string | null,
+          object?: string | null
+        } | null,
+        interval?: day | string | null,
+        interval_count?: number | null
+      } | null,
+      type?: card_on_file | installment | recurring | string | null
+    } | null,
+    id?: string | null,
+    livemode?: boolean | null,
+    message_category?: non_payment_authentication | payment_authentication | string | null,
+    metadata?: {
+    } | null | null,
+    object?: three_d_secure.authentication | string | null,
+    outcome?: abandoned | attempt_acknowledged | authenticated | canceled | denied | informational | internal_error | not_supported | not_triggered | processing_error | rejected | string | null,
+    outcome_details?: {
+      acs_transaction_id?: string | null,
+      ares?: string | null,
+      ares_trans_status?: A | C | D | I | N | R | S | U | Y | string | null,
+      cryptogram?: string | null,
+      ds_transaction_id?: string | null,
+      eci?: string | null,
+      network_details?: {
+        cartes_bancaires?: {
+          id?: string | null,
+          object?: string | null
+        } | null
+      } | null,
+      protocol_version?: 2.1.0 | 2.2.0 | 2.3.1 | string | null,
+      requestor_challenge_indicator?: 01 | 02 | 03 | 04 | 05 | 06 | string | null,
+      rreq?: string | null,
+      rreq_trans_status?: A | C | D | I | N | R | S | U | Y | string | null,
+      three_ds_server_transaction_id?: string | null
+    } | null,
+    payment_method?: string | {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    reason?: cardholder_authentication | issuer_requested | liability_shift | processing_costs | regulatory_compliance | string | null,
+    shipping_address?: {
+      city?: string | null,
+      country?: string | null,
+      line1?: string | null,
+      line2?: string | null,
+      postal_code?: string | null,
+      state?: string | null
+    } | null,
+    status?: canceled | error | failed | requires_challenge | requires_submission | succeeded | string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## authentications.submit
+
+`threeDSecure.authentications.submit`
+
+Submit a 3DS Authentication. This endpoint submits a 3DS Authentication. You can submit a 3DS Authentication object when it has status requires_submission. Refer to the Submit the 3DS Authentication object section of the Standalone 3DS guide for more information.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.threeDSecure.authentications.submit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authentication` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `fingerprinting_result` | `string` | No | The fingerprinting result of the issuer fingerprinting step. Refer to the [Issuer fingerprinting section of the Standalone 3DS guide](https://docs.stripe.com/payments/3d-secure/standalone-3d-secure#issuer-fingerprinting) for more information. |
+| `metadata` | `object \| ""` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | ""
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acquirer_details` | `object \| null` | No | Contains additional details about the acquirer for a 3DS Authentication. |
+| `amount` | `number \| null` | No | The amount for this 3DS Authentication. |
+| `challenge_url` | `string \| null` | No | The URL for presenting a challenge to your cardholder, present if status is requires_challenge. |
+| `channel` | `object \| null` | No | Contains details on the channel used (browser, 3RI) for a standalone 3DS Authentication. |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null` | No | Three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html), in lowercase. Must be a [supported currency](https://stripe.com/docs/currencies). |
+| `directory_server` | `american_express \| cartes_bancaires \| discover \| mastercard \| visa \| string \| null` | No | The 3DS directory server with which this 3DS Authentication was processed. |
+| `fingerprinting_url` | `string \| null` | No | The URL for performing issuer fingerprinting, present if fingerprinting is supported for the given payment method. |
+| `flow_preference` | `object \| null` | No | Contains details of the flow preference used for a standalone 3DS Authentication. |
+| `future_usage` | `object \| null` | No | Contains information about the future authorisations related to this authentication |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `message_category` | `non_payment_authentication \| payment_authentication \| string \| null` | No | Indicates whether this 3DS Authentication is being performed for a payment or non-payment use case. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `object` | `three_d_secure.authentication \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `outcome` | `abandoned \| attempt_acknowledged \| authenticated \| canceled \| denied \| informational \| internal_error \| not_supported \| not_triggered \| processing_error \| rejected \| string \| null` | No | The outcome of this 3DS Authentication. |
+| `outcome_details` | `object \| null` | No | Contains details on the result for a standalone 3DS Authentication. |
+| `payment_method` | `string \| object \| null` | No | ID of the payment method (a PaymentMethod object) to attach to this 3DS Authentication. |
+| `reason` | `cardholder_authentication \| issuer_requested \| liability_shift \| processing_costs \| regulatory_compliance \| string \| null` | No | The reason for invoking this 3DS Authentication. |
+| `shipping_address` | `object \| null` | No | Contains details about the shipping address for a 3DS Authentication. |
+| `status` | `canceled \| error \| failed \| requires_challenge \| requires_submission \| succeeded \| string \| null` | No | Status of this Authentication. |
+
+<AccordionGroup>
+<Accordion title="acquirer_details full type">
+
+```text
+{
+  acquirer_bin?: string | null,
+  acquirer_country?: string | null,
+  acquirer_merchant_id?: string | null,
+  mcc?: string | null,
+  merchant_name?: string | null,
+  requestor_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="channel full type">
+
+```text
+{
+  browser?: {
+    accept_header?: string | null,
+    color_depth?: number | null,
+    ip_address?: string | null,
+    java_enabled?: boolean | null,
+    javascript_enabled?: boolean | null,
+    language?: string | null,
+    screen_height?: number | null,
+    screen_width?: number | null,
+    timezone_offset?: number | null,
+    user_agent?: string | null
+  } | null,
+  three_r_i?: {
+    previous_authentication?: string | null,
+    type?: delayed_shipment | other_payment | recurring | split_shipment | string | null
+  } | null,
+  type?: browser | three_r_i | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="flow_preference full type">
+
+```text
+{
+  challenge?: {
+    type?: mandated | preferred | string | null
+  } | null,
+  data_share?: {
+    type?: ds_specific | emv_standard | string | null
+  } | null,
+  frictionless?: {
+    type?: low_risk | none | string | null
+  } | null,
+  type?: challenge | data_share | frictionless | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="future_usage full type">
+
+```text
+{
+  installment?: {
+    amount?: number | null,
+    expiry?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    interval?: day | string | null,
+    interval_count?: number | null,
+    number?: number | null
+  } | null,
+  recurring?: {
+    amount?: number | null,
+    expiry?: {
+      id?: string | null,
+      object?: string | null
+    } | null,
+    interval?: day | string | null,
+    interval_count?: number | null
+  } | null,
+  type?: card_on_file | installment | recurring | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="outcome_details full type">
+
+```text
+{
+  acs_transaction_id?: string | null,
+  ares?: string | null,
+  ares_trans_status?: A | C | D | I | N | R | S | U | Y | string | null,
+  cryptogram?: string | null,
+  ds_transaction_id?: string | null,
+  eci?: string | null,
+  network_details?: {
+    cartes_bancaires?: {
+      id?: string | null,
+      object?: string | null
+    } | null
+  } | null,
+  protocol_version?: 2.1.0 | 2.2.0 | 2.3.1 | string | null,
+  requestor_challenge_indicator?: 01 | 02 | 03 | 04 | 05 | 06 | string | null,
+  rreq?: string | null,
+  rreq_trans_status?: A | C | D | I | N | R | S | U | Y | string | null,
+  three_ds_server_transaction_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payment_method full type">
+
+```text
+string | {
+  id?: string | null,
+  object?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  city?: string | null,
+  country?: string | null,
+  line1?: string | null,
+  line2?: string | null,
+  postal_code?: string | null,
+  state?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

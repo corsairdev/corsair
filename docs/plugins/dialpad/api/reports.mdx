@@ -1,0 +1,57 @@
+---
+title: "Dialpad API: Reports"
+sidebarTitle: "Reports"
+description: "Dialpad API reference for Reports: 1 `dialpad.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Dialpad API reference](/plugins/dialpad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## scheduledstats.download
+
+`reports.scheduledstats.download`
+
+Report Download API -- Download scheduled stats. Downloads the requested scheduled report when available. The official page documents the report type user_voiceline and a YYYY-MM-DD date, but does not publish a success content type or response schema; the plugin returns the report bytes in a validated base64 envelope.
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.reports.scheduledstats.download({ query: {"t":"user_voiceline","d":"2024-06-01"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | Yes | — |
+
+The official Report Download API page does not specify the successful response media type or maximum report size. The plugin returns bytes as `{ kind: 'binary', contentType, base64, sizeBytes }`, with a 25 MiB client safety cap and 20-second timeout. The `t` field currently accepts the only documented report type, `user_voiceline`.
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  t: user_voiceline,
+  d: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `binary` | Yes | — |
+| `contentType` | `string` | Yes | — |
+| `base64` | `string` | Yes | — |
+| `sizeBytes` | `number` | Yes | — |
+
+
+
+---
+

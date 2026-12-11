@@ -1,0 +1,200 @@
+---
+title: "Procore API: Tax Project Codes"
+sidebarTitle: "Tax Project Codes"
+description: "Procore API reference for Tax Project Codes: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getEligible
+
+`taxProjectCodes.getEligible`
+
+Get Eligible Tax Project Codes. Lists active company tax codes regardless of the project's allow list. On ERP-integrated projects whose ERP integration syncs tax codes, returns only ERP-synced codes. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.taxProjectCodes.getEligible({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `code \| -code \| id \| -id \| type \| -type` | No | Direction (asc/desc) can be controlled by the presence or absence of '-' before the sort parameter |
+| `include_rate` | `boolean` | No | When true, include each code's rate in effect now; codes with no rate in effect now are omitted. |
+| `query` | `string` | No | Case-insensitive partial match on the tax code or its description. |
+| `erp_synced` | `boolean` | No | Whether to filter results to only ERP-synced codes. - `true`: Return **only ERP-synced** codes. - `false`: Return **all** project codes. |
+| `type` | `code \| group` | No | Filter by tax code type. Omit to return both. - `code` — Return only tax codes (non-groups). - `group` — Return only tax groups. |
+| `exclude_untaxed` | `boolean` | No | When true, exclude tax-exempt codes (where untaxed = true). |
+| `include_components` | `boolean` | No | When true, include component tax codes and their rates for group tax codes (components array in each group). |
+| `include_group_membership` | `boolean` | No | When true, include member_of_groups (groups this tax code is a component of) for each tax code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    code?: string | number | null,
+    description?: string | number | null | null,
+    archived?: boolean | null,
+    display_in_budget?: boolean | null,
+    is_group?: boolean | null,
+    rate?: {
+      id?: string | number | null,
+      tax_code_id?: string | number | null,
+      rate?: string | number | null,
+      effective_start_date?: string | number | null,
+      effective_end_date?: string | number | null | null,
+      created_at?: string | number | null,
+      invoice_tax_application?: string | null,
+      created_by?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null
+    } | null,
+    components?: {
+      id?: string | number | null,
+      code?: string | number | null,
+      rate?: {
+        id?: string | number | null,
+        rate?: number | string | null,
+        invoice_tax_application?: string | null
+      } | null
+    }[] | null,
+    member_of_groups?: {
+      id?: string | number | null,
+      code?: string | number | null,
+      rate?: {
+        id?: string | number | null,
+        rate?: number | string | null,
+        invoice_tax_application?: string | null
+      } | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`taxProjectCodes.list`
+
+Get Tax Project Codes. Lists the active tax codes that line items in this project can use: the project's allow list, or all active company codes when the project allows all. When the project allows all, is ERP-integrated, its ERP integration syncs tax codes, and the company uses the V2 tax experience, only ERP-synced codes are returned. Returns an empty list when tax is turned off for the project, even when `id` is set. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.taxProjectCodes.list({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `code \| -code \| id \| -id \| type \| -type` | No | Direction (asc/desc) can be controlled by the presence or absence of '-' before the sort parameter |
+| `id` | `number[]` | No | Filter by tax code IDs; archived codes and codes outside the project's allow list are returned too. Still returns an empty list when tax is off for the project, and excludes non-ERP-synced codes in the ERP case described above. Send as `id[]` (for example `id[]=1&id[]=2`); a plain `id=1&id=2` is ignored. |
+| `code` | `string[]` | No | Filter by exact tax codes. Send as `code[]` (for example `code[]=GST&code[]=PST`); a plain `code=GST&code=PST` is ignored. |
+| `status` | `(ACTIVE \| ARCHIVED)[]` | No | Filter by status. Defaults to `ACTIVE`; ignored when `id` is set, which returns both. Send as `status[]` (for example `status[]=ACTIVE&status[]=ARCHIVED`); a plain `status=ACTIVE&status=ARCHIVED` is ignored. |
+| `include_rate` | `boolean` | No | When true, include each code's rate in effect at `effective_as_of`. |
+| `erp_synced` | `boolean` | No | Whether to filter results to only ERP-synced codes. - `true`: Return **only ERP-synced** codes. - `false`: Return **all** project codes. |
+| `effective_as_of` | `string` | No | Point in time at which to evaluate each code's rate and tax group status or membership. Defaults to now; with `include_rate=true`, codes with no rate at that time are omitted. |
+| `query` | `string` | No | Case-insensitive partial match on the tax code or its description. |
+| `type` | `code \| group` | No | Filter by tax code type. Omit to return both. - `code` — Return only tax codes (non-groups). - `group` — Return only tax groups. |
+| `exclude_untaxed` | `boolean` | No | When true, exclude tax-exempt codes (where untaxed = true). |
+| `include_components` | `boolean` | No | When true, include component tax codes and their rates for group tax codes (components array in each group). |
+| `include_group_membership` | `boolean` | No | When true, include member_of_groups (groups this tax code is a component of) for each tax code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    code?: string | number | null,
+    description?: string | number | null | null,
+    archived?: boolean | null,
+    display_in_budget?: boolean | null,
+    is_group?: boolean | null,
+    rate?: {
+      id?: string | number | null,
+      tax_code_id?: string | number | null,
+      rate?: string | number | null,
+      effective_start_date?: string | number | null,
+      effective_end_date?: string | number | null | null,
+      created_at?: string | number | null,
+      invoice_tax_application?: string | null,
+      created_by?: {
+        id?: string | number | null,
+        name?: string | number | null
+      } | null
+    } | null,
+    components?: {
+      id?: string | number | null,
+      code?: string | number | null,
+      rate?: {
+        id?: string | number | null,
+        rate?: number | string | null,
+        invoice_tax_application?: string | null
+      } | null
+    }[] | null,
+    member_of_groups?: {
+      id?: string | number | null,
+      code?: string | number | null,
+      rate?: {
+        id?: string | number | null,
+        rate?: number | string | null,
+        invoice_tax_application?: string | null
+      } | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

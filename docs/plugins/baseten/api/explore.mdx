@@ -1,0 +1,92 @@
+---
+title: "Baseten API: Explore"
+sidebarTitle: "Explore"
+description: "Baseten API reference for Explore: 1 `baseten.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Baseten API reference](/plugins/baseten/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listModelMetadata
+
+`explore.listModelMetadata`
+
+Lists model metadata. Lists all live model metadata rows, e.g. for model pickers.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.explore.listModelMetadata({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | Opaque cursor returned by a previous page. Omit to fetch the first page. |
+| `limit` | `number` | No | Maximum number of items to return. |
+| `provider` | `string \| null` | No | Filter to a provider by slug prefix, e.g. 'anthropic'. Preserved by the cursor; if repeated, must match the original filter. |
+| `q` | `string \| null` | No | Case-insensitive substring search over metadata slugs. Preserved by the cursor; if repeated, must match the original filter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Items in this page. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  slug?: string | null | null,
+  display_name?: string | null | null,
+  release_date?: string | null | null,
+  provider?: string | null | null,
+  context_window?: number | null | null,
+  max_output_tokens?: number | null | null,
+  input_modalities?: string[] | null,
+  tools?: boolean | null | null,
+  reasoning_effort_levels?: string[] | null | null,
+  parallel_tool_calls?: boolean | null | null,
+  supported_api_formats?: {
+    messages?: boolean | null,
+    responses?: boolean | null,
+    chat_completions?: boolean | null,
+    gemini?: boolean | null
+  } | null | null,
+  cost?: {
+    input?: number | null | null,
+    output?: number | null | null,
+    cache_read?: number | null | null,
+    cache_write?: number | null | null,
+    long_context?: {
+      input?: number | null | null,
+      output?: number | null | null,
+      cache_read?: number | null | null,
+      cache_write?: number | null | null
+    } | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

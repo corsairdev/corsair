@@ -1,0 +1,504 @@
+---
+title: "Splunk API: Saved Searches"
+sidebarTitle: "Saved Searches"
+description: "Splunk API reference for Saved Searches: 7 `splunk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Splunk API reference](/plugins/splunk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`savedSearches.create`
+
+Create a resource in saved searches.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.splunk.api.savedSearches.create({
+	owner: 'nobody',
+	app: 'search',
+	name: 'main',
+	search: 'search index=_internal | head 10',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `app` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `search` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `is_scheduled` | `boolean` | No | — |
+| `cron_schedule` | `string` | No | — |
+| `disabled` | `boolean` | No | — |
+| `dispatch.earliest_time` | `string` | No | — |
+| `dispatch.latest_time` | `string` | No | — |
+| `actions` | `string` | No | — |
+| `action.email.to` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entry full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  content?: {
+  } | null,
+  links?: {
+  } | null,
+  acl?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  total?: number | null,
+  perPage?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  type?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`savedSearches.delete`
+
+Delete one of the saved searches.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.splunk.api.savedSearches.delete({ owner: 'nobody', app: 'search', name: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `app` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entry?: {
+    name?: string | null,
+    id?: string | null,
+    content?: {
+    } | null,
+    links?: {
+    } | null,
+    acl?: {
+    } | null
+  }[] | null,
+  paging?: {
+    total?: number | null,
+    perPage?: number | null,
+    offset?: number | null
+  } | null,
+  messages?: {
+    type?: string | null,
+    text?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## dispatch
+
+`savedSearches.dispatch`
+
+Dispatch a saved search.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.splunk.api.savedSearches.dispatch({ owner: 'nobody', app: 'search', name: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `app` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `dispatch.earliest_time` | `string` | No | — |
+| `dispatch.latest_time` | `string` | No | — |
+| `trigger_actions` | `boolean` | No | — |
+| `force_dispatch` | `boolean` | No | — |
+| `args` | `Record<string, string>` | No | Arguments for the saved search template. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sid` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`savedSearches.get`
+
+Retrieve one of the saved searches.
+
+**Risk:** `read`
+
+```ts
+await corsair.splunk.api.savedSearches.get({ owner: 'nobody', app: 'search', name: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `app` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entry full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  content?: {
+  } | null,
+  links?: {
+  } | null,
+  acl?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  total?: number | null,
+  perPage?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  type?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`savedSearches.list`
+
+List saved searches (GET /servicesNS/&#123;owner&#125;/&#123;app&#125;/saved/searches).
+
+**Risk:** `read`
+
+```ts
+await corsair.splunk.api.savedSearches.list({ owner: 'nobody', app: 'search' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `app` | `string` | Yes | — |
+| `count` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `search` | `string` | No | — |
+| `sort_key` | `string` | No | — |
+| `sort_dir` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entry full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  content?: {
+  } | null,
+  links?: {
+  } | null,
+  acl?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  total?: number | null,
+  perPage?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  type?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHistory
+
+`savedSearches.listHistory`
+
+List runs of a saved search.
+
+**Risk:** `read`
+
+```ts
+await corsair.splunk.api.savedSearches.listHistory({ owner: 'nobody', app: 'search', name: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `app` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `count` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entry full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  content?: {
+  } | null,
+  links?: {
+  } | null,
+  acl?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  total?: number | null,
+  perPage?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  type?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`savedSearches.update`
+
+Update one of the saved searches.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.splunk.api.savedSearches.update({
+	owner: 'nobody',
+	app: 'search',
+	name: 'system_errors',
+	description: 'Show recent internal errors',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `app` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `search` | `string` | No | — |
+| `description` | `string` | No | — |
+| `is_scheduled` | `boolean` | No | — |
+| `cron_schedule` | `string` | No | — |
+| `disabled` | `boolean` | No | — |
+| `dispatch.earliest_time` | `string` | No | — |
+| `dispatch.latest_time` | `string` | No | — |
+| `actions` | `string` | No | — |
+| `action.email.to` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entry` | `object[] \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+| `messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entry full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  content?: {
+  } | null,
+  links?: {
+  } | null,
+  acl?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  total?: number | null,
+  perPage?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  type?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

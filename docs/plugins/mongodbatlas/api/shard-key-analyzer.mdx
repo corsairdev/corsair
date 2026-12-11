@@ -1,0 +1,364 @@
+---
+title: "MongoDB Atlas API: Shard Key Analyzer"
+sidebarTitle: "Shard Key Analyzer"
+description: "MongoDB Atlas API reference for Shard Key Analyzer: 5 `mongodbatlas.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MongoDB Atlas API reference](/plugins/mongodbatlas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createShardKeyAnalysis
+
+`shardKeyAnalyzer.createShardKeyAnalysis`
+
+Create One Shard Key Analysis for One Cluster: analyzes how well one candidate shard key would distribute one collection across the shards of the specified cluster
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.shardKeyAnalyzer.createShardKeyAnalysis({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	clusterName: 'Cluster0',
+	namespace: 'example',
+	shardKey: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster that contains the collection to analyze. |
+| `includeKeyCharacteristics` | `boolean` | No | Flag that indicates whether to return the cardinality, frequency and monotonicity of the candidate shard key. |
+| `includeReadWriteDistribution` | `boolean` | No | Flag that indicates whether to return how reads and writes would be routed across shards under the candidate shard key. This requires query sampling to have collected operations for the namespace. |
+| `namespace` | `string` | Yes | Combination of the database and collection to analyze, written as `<database>.<collection>`. |
+| `shardKey` | `Record<string, string>[]` | Yes | Candidate shard key, given as one object per shard key field in the order the fields form the key. Field order is significant: `[{"a": "1"}, {"b": "1"}]` and `[{"b": "1"}, {"a": "1"}]` are different shard keys. At most one field may be `hashed`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## getAnalysisOperation
+
+`shardKeyAnalyzer.getAnalysisOperation`
+
+Return One Shard Key Analysis Operation for One Cluster: returns the progress of one shard key analysis for the specified cluster
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.shardKeyAnalyzer.getAnalysisOperation({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0', operationId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster with the shard key analysis operation you want to return. |
+| `operationId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the shard key analysis operation to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | Date and time when MongoDB Cloud accepted this operation (ISO 8601 format in UTC). |
+| `error` | `object \| null` | No | Details of the failure that ended the shard key analysis operation. |
+| `expiresAt` | `string \| null` | No | Date and time when MongoDB Cloud stops returning this operation (ISO 8601 format in UTC). Reads after this time return an HTTP 404 status. This value derives from `updatedAt`, so it advances with each state change while the operation is running and settles only once the operation is terminal. |
+| `operationId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies this operation. When the operation succeeds, the analysis it created carries the same identifier. |
+| `operationType` | `string \| null` | No | Kind of change the operation makes. Submitting a shard key analysis creates an analysis resource, so the operation type is always `CREATE`. |
+| `resultHref` | `string \| null` | No | URI of the analysis this operation created. MongoDB Cloud returns this parameter only when `status` is `SUCCEEDED`. |
+| `retryAfterSeconds` | `number \| null` | No | Number of seconds to wait before polling this operation again. MongoDB Cloud returns this parameter only while `status` is not terminal. |
+| `status` | `string \| null` | No | State of the shard key analysis operation. `PENDING` and `IN_PROGRESS` are non-terminal; `SUCCEEDED`, `FAILED`, `CANCELED` and `SUPERSEDED` are terminal. MongoDB Cloud currently reports only `PENDING`, `SUCCEEDED` and `FAILED`. The remaining values are reserved and may be reported in the future without a new resource version. |
+| `updatedAt` | `string \| null` | No | Date and time when this operation last changed state (ISO 8601 format in UTC). Once the operation is terminal, this is when it finished. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  retryStrategy?: string | null,
+  retryable?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShardKeyAnalysis
+
+`shardKeyAnalyzer.getShardKeyAnalysis`
+
+Return One Shard Key Analysis for One Cluster: returns one completed shard key analysis for the specified cluster
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.shardKeyAnalyzer.getShardKeyAnalysis({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0', analysisId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster with the shard key analysis you want to return. |
+| `analysisId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the shard key analysis to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `avgDocSizeBytes` | `number \| null` | No | Average size of one document in the collection, in bytes. |
+| `correlationCoefficient` | `number \| null` | No | Correlation between the candidate shard key and the order in which documents were inserted, from `-1` to `1`. Values near `1` or `-1` indicate a monotonically changing key, which directs all inserts to one shard. This parameter is absent when the shard key has no supporting index or the collection is clustered, in which case MongoDB Cloud does not compute it. |
+| `createdAt` | `string \| null` | No | Date and time when this shard key analysis was requested (ISO 8601 format in UTC). This is when the analysis was submitted, not when it completed; the completion time is the `updatedAt` of the operation that produced it. |
+| `expiresAt` | `string \| null` | No | Date and time when MongoDB Cloud stops returning this shard key analysis (ISO 8601 format in UTC). Reads after this time return an HTTP 404 status. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies this shard key analysis. This is the same identifier as the `operationId` of the operation that produced it. |
+| `isUnique` | `boolean \| null` | No | Flag that indicates whether the index supporting the candidate shard key enforces a uniqueness constraint. |
+| `monotonicity` | `string \| null` | No | Whether the shard key value increases or decreases with the order in which documents were inserted. A monotonically changing shard key directs all inserts to one shard. `UNKNOWN` indicates that MongoDB Cloud could not determine monotonicity, which happens when the shard key has no supporting index or the collection is clustered. |
+| `mostCommonValues` | `object[] \| null` | No | Shard key values that occur most frequently in the sampled documents, with how often each occurs. MongoDB Cloud returns this parameter only to callers that can read the collection's data, because it carries values out of the collection rather than statistics about them. |
+| `namespace` | `string \| null` | No | Combination of the database and collection that was analyzed, written as `<database>.<collection>`. |
+| `note` | `string \| null` | No | Guidance from MongoDB on how to interpret the metrics in this analysis. This parameter is absent when the analysis carries no guidance. |
+| `numDistinctValues` | `number \| null` | No | Number of distinct values that the candidate shard key takes across the sampled documents. A value close to `numDocsSampled` indicates high cardinality, which distributes documents well. |
+| `numDocsSampled` | `number \| null` | No | Number of documents that MongoDB Cloud sampled to compute these metrics. |
+| `numDocsTotal` | `number \| null` | No | Number of documents in the collection. |
+| `numOrphanDocs` | `number \| null` | No | Number of orphaned documents in the collection. This parameter is absent for collections that have none. |
+| `percentageOfMultiShardReads` | `number \| null` | No | Percentage of sampled reads that the candidate shard key would route to more than one shard but not to every shard. |
+| `percentageOfMultiShardWrites` | `number \| null` | No | Percentage of sampled writes that the candidate shard key would route to more than one shard but not to every shard. |
+| `percentageOfScatterGatherReads` | `number \| null` | No | Percentage of sampled reads that the candidate shard key would broadcast to every shard. Lower is better. |
+| `percentageOfScatterGatherWrites` | `number \| null` | No | Percentage of sampled writes that the candidate shard key would broadcast to every shard. Lower is better. |
+| `percentageOfSingleShardReads` | `number \| null` | No | Percentage of sampled reads that the candidate shard key would route to exactly one shard. Higher is better. |
+| `percentageOfSingleShardWrites` | `number \| null` | No | Percentage of sampled writes that the candidate shard key would route to exactly one shard. Higher is better. |
+| `rawOutput` | `string \| null` | No | Unmodified result of the `analyzeShardKey` command, as a JSON string. Its content tracks the MongoDB server version of the analyzed cluster rather than the version of this resource, so members outside the parameters above may appear or change without a new resource version. Do not parse it as a stable contract. `mostCommonValues` is removed from it for callers that cannot read the collection's data. This parameter is absent if MongoDB Cloud could not serialize the command result, which costs the |
+| `readSampleSize` | `object \| null` | No | Number of sampled read operations that MongoDB Cloud used to compute the read distribution, broken down by the command that issued them. |
+| `shardKey` | `Record<string, string>[] \| null` | No | Candidate shard key that was analyzed, given as one object per shard key field in the order the fields form the key. This parameter is absent when MongoDB Cloud has no shard key recorded for the analysis. |
+| `writeSampleSize` | `object \| null` | No | Number of sampled write operations that MongoDB Cloud used to compute the write distribution, broken down by the command that issued them. |
+
+<AccordionGroup>
+<Accordion title="mostCommonValues full type">
+
+```text
+{
+  frequency?: number | null,
+  truncated?: boolean | null,
+  value?: Record<string, {
+  }> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="readSampleSize full type">
+
+```text
+{
+  aggregate?: number | null,
+  count?: number | null,
+  distinct?: number | null,
+  find?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="writeSampleSize full type">
+
+```text
+{
+  delete?: number | null,
+  findAndModify?: number | null,
+  total?: number | null,
+  update?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAnalysisOperations
+
+`shardKeyAnalyzer.listAnalysisOperations`
+
+Return All Shard Key Analysis Operations for One Cluster: returns every shard key analysis attempt for the specified cluster, newest first, including attempts that are still running and attempts that failed (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.shardKeyAnalyzer.listAnalysisOperations({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster with the shard key analysis operations you want to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  createdAt?: string | null,
+  error?: {
+    code?: string | null,
+    message?: string | null,
+    retryStrategy?: string | null,
+    retryable?: boolean | null
+  } | null,
+  expiresAt?: string | null,
+  operationId?: string | null,
+  operationType?: string | null,
+  resultHref?: string | null,
+  retryAfterSeconds?: number | null,
+  status?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShardKeyAnalyses
+
+`shardKeyAnalyzer.listShardKeyAnalyses`
+
+Return All Shard Key Analyses for One Cluster: returns all completed shard key analyses for the specified cluster, newest first (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.shardKeyAnalyzer.listShardKeyAnalyses({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster with the shard key analyses you want to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  avgDocSizeBytes?: number | null,
+  correlationCoefficient?: number | null,
+  createdAt?: string | null,
+  expiresAt?: string | null,
+  id?: string | null,
+  isUnique?: boolean | null,
+  monotonicity?: string | null,
+  mostCommonValues?: {
+    frequency?: number | null,
+    truncated?: boolean | null,
+    value?: Record<string, {
+    }> | null
+  }[] | null,
+  namespace?: string | null,
+  note?: string | null,
+  numDistinctValues?: number | null,
+  numDocsSampled?: number | null,
+  numDocsTotal?: number | null,
+  numOrphanDocs?: number | null,
+  percentageOfMultiShardReads?: number | null,
+  percentageOfMultiShardWrites?: number | null,
+  percentageOfScatterGatherReads?: number | null,
+  percentageOfScatterGatherWrites?: number | null,
+  percentageOfSingleShardReads?: number | null,
+  percentageOfSingleShardWrites?: number | null,
+  rawOutput?: string | null,
+  readSampleSize?: {
+    aggregate?: number | null,
+    count?: number | null,
+    distinct?: number | null,
+    find?: number | null,
+    total?: number | null
+  } | null,
+  shardKey?: Record<string, string>[] | null,
+  writeSampleSize?: {
+    delete?: number | null,
+    findAndModify?: number | null,
+    total?: number | null,
+    update?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

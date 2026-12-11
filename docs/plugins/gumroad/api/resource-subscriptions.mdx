@@ -1,0 +1,173 @@
+---
+title: "Gumroad API: Resource Subscriptions"
+sidebarTitle: "Resource Subscriptions"
+description: "Gumroad API reference for Resource Subscriptions: 4 `gumroad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gumroad API reference](/plugins/gumroad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`resourceSubscriptions.list`
+
+List active subscriptions for one resource event type
+
+**Risk:** `read`
+
+```ts
+await corsair.gumroad.api.resourceSubscriptions.list({ resource_name: 'sale' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_name` | `sale \| refund \| dispute \| dispute_won \| cancellation \| subscription_updated \| subscription_ended \| subscription_restarted` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `resource_subscriptions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resource_subscriptions full type">
+
+```text
+{
+  id: string,
+  resource_name: string,
+  post_url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscribe
+
+`resourceSubscriptions.subscribe`
+
+Subscribe a post URL to one of the 8 resource event types (sales, refunds, disputes, subscription changes); receiving deliveries is out of scope
+
+**Risk:** `write`
+
+```ts
+await corsair.gumroad.api.resourceSubscriptions.subscribe({ resource_name: 'sale', post_url: 'https://example.com/webhook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_name` | `sale \| refund \| dispute \| dispute_won \| cancellation \| subscription_updated \| subscription_ended \| subscription_restarted` | Yes | — |
+| `post_url` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `resource_subscription` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resource_subscription full type">
+
+```text
+{
+  id: string,
+  resource_name: string,
+  post_url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testEvent
+
+`resourceSubscriptions.testEvent`
+
+Queue a sample event for a resource subscription post URL
+
+**Risk:** `write`
+
+```ts
+await corsair.gumroad.api.resourceSubscriptions.testEvent({ resource_subscription_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_subscription_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unsubscribe
+
+`resourceSubscriptions.unsubscribe`
+
+Delete a resource subscription by id
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gumroad.api.resourceSubscriptions.unsubscribe({ resource_subscription_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_subscription_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,281 @@
+---
+title: "Kalshi API: Order Groups"
+sidebarTitle: "Order Groups"
+description: "Kalshi API reference for Order Groups: 7 `kalshi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kalshi API reference](/plugins/kalshi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`orderGroups.create`
+
+Create Order Group
+
+**Risk:** `write`
+
+```ts
+await corsair.kalshi.api.orderGroups.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subaccount` | `number` | No | Optional subaccount number to use for this order group (0 for primary, 1-63 for subaccounts). Subaccount-restricted API keys must omit this field or pass their locked subaccount. |
+| `contracts_limit` | `number` | No | Specifies the maximum number of contracts that can be matched within this group over a rolling 15-second window. Whole contracts only. Provide contracts_limit or contracts_limit_fp; if both provided they must match. |
+| `contracts_limit_fp` | `string \| null` | No | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
+| `exchange_index` | `number` | No | Identifier for an exchange shard. Defaults to 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_group_id` | `string \| null` | No | The unique identifier for the created order group |
+| `subaccount` | `number \| null` | No | Subaccount number that owns the created order group (0 for primary, 1-63 for subaccounts). |
+| `exchange_index` | `number \| null` | No | Identifier for an exchange shard. |
+
+
+
+---
+
+## delete
+
+`orderGroups.delete`
+
+Delete Order Group
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kalshi.api.orderGroups.delete({ order_group_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_group_id` | `string` | Yes | Order group ID |
+| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). Defaults to 0. Subaccount-restricted API keys default to their locked subaccount and must omit this parameter or pass their locked subaccount. |
+| `exchange_index` | `number` | No | Identifier for an exchange shard. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`orderGroups.get`
+
+Get Order Group
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.orderGroups.get({ order_group_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_group_id` | `string` | Yes | Order group ID |
+| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). If omitted, defaults to all subaccounts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_auto_cancel_enabled` | `boolean \| null` | No | Whether auto-cancel is enabled for this order group |
+| `contracts_limit_fp` | `string \| null` | No | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
+| `orders` | `string[] \| null` | No | List of order IDs that belong to this order group |
+| `exchange_index` | `number \| null` | No | Identifier for an exchange shard. |
+
+
+
+---
+
+## list
+
+`orderGroups.list`
+
+Get Order Groups
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.orderGroups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). If omitted, defaults to all subaccounts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="order_groups full type">
+
+```text
+{
+  id?: string | null,
+  contracts_limit_fp?: string | null,
+  is_auto_cancel_enabled?: boolean | null,
+  exchange_index?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reset
+
+`orderGroups.reset`
+
+Reset Order Group
+
+**Risk:** `write`
+
+```ts
+await corsair.kalshi.api.orderGroups.reset({ order_group_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_group_id` | `string` | Yes | Order group ID |
+| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). Defaults to 0. Subaccount-restricted API keys default to their locked subaccount and must omit this parameter or pass their locked subaccount. |
+| `exchange_index` | `number` | No | Identifier for an exchange shard. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## trigger
+
+`orderGroups.trigger`
+
+Trigger Order Group
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kalshi.api.orderGroups.trigger({ order_group_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_group_id` | `string` | Yes | Order group ID |
+| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). Defaults to 0. Subaccount-restricted API keys default to their locked subaccount and must omit this parameter or pass their locked subaccount. |
+| `exchange_index` | `number` | No | Identifier for an exchange shard. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateLimit
+
+`orderGroups.updateLimit`
+
+Change an order group's contract limit. If the group has already reached the new limit, Kalshi triggers it and cancels every resting order in the group
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kalshi.api.orderGroups.updateLimit({ order_group_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_group_id` | `string` | Yes | Order group ID |
+| `subaccount` | `number` | No | Subaccount number (0 for primary, 1-63 for subaccounts). Defaults to 0. Subaccount-restricted API keys default to their locked subaccount and must omit this parameter or pass their locked subaccount. |
+| `exchange_index` | `number` | No | Identifier for an exchange shard. |
+| `contracts_limit` | `number` | No | New maximum number of contracts that can be matched within this group over a rolling 15-second window. Whole contracts only. Provide contracts_limit or contracts_limit_fp; if both provided they must match. |
+| `contracts_limit_fp` | `string \| null` | No | Fixed-point contract count string (2 decimals, e.g., "10.00"; referred to as "fp" in field names). Requests accept 0-2 decimal places (e.g., "10", "10.0", "10.00"); responses always emit 2 decimals. Fractional contract values (e.g., "2.50") are supported; the minimum granularity is 0.01 contracts. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

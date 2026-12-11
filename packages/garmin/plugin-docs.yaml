@@ -1,0 +1,76 @@
+# Display copy for the generated docs and the catalog, plus one call example per operation.
+# Examples come from Garmin's own client README (github.com/garmin/connect-personal-api-python);
+# docs-examples.test.ts parses each one.
+displayName: Garmin
+domain: garmin.com
+category: data
+description: "Read your own Garmin Connect activities, sleep, heart rate, HRV, stress, Body Battery, steps, weight, VO2 max and nutrition through the Garmin Connect Personal API (28 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  This plugin uses the Garmin Connect Personal API, which gives a Garmin user programmatic access to their own Garmin Connect data with a key they create themselves (Garmin Connect web, Settings > Personal API Key, valid 30 days to one year). Garmin says it "is intended for individual Garmin users who want programmatic access to their own data. It is not intended for commercial applications serving multiple end users"; each account here uses its owner's own key for their own data. Garmin's business APIs (Health, Activity, Training) need Garmin's approval and are a separate program.
+
+  The key is never sent to the data routes: the plugin trades it for a 24-hour bearer token at the token endpoint, caches it per account, mints a new one an hour before it expires, and once more if a call answers 401. A key that expired or was deleted comes back as a token exchange error with Garmin's reason. Accounts in China use `personal.connectapi.garmin.cn`: set `region: 'china'` for the default tenant, or store `region` on the account.
+
+  Every operation reads. Date ranges have Garmin's limits (steps and stress up to 28 days, hydration, sleep and Body Battery up to 31, weight up to 364, daily summaries up to a year). When Garmin has nothing for the day or range (HTTP 204, or 200 with an empty body, routine for a wearable), the JSON operations answer `{ noData: true, status }` instead of failing, as Garmin's own client returns `None`; the HRV routes add Garmin's documented `reason` to a 204. `activities.download` is the exception: an empty file is an error. An answer whose body breaks off is an error too, never no data. Dates are `YYYY-MM-DD`, and the day or range each route reads is required. `activities.download` returns the activity's original file (a zip) as a file output. The data is the user's own health data, including women's health data and activity GPS. Other Garmin users' names and photos on likes and comments, sensor serial numbers and expiring image links are left out.
+examples:
+  read:
+    path: sleep.getDaily
+    title: Get last night's sleep
+    args: {"date": "2026-08-24"}
+apiExamples:
+  activities.download:
+    args: {"activityId": 123456789}
+  activities.get:
+    args: {"activityId": 123456789}
+  activities.listWorkouts:
+    args: {"activityId": 123456789}
+  activities.search:
+    args: {"start": 0, "limit": 20, "startDate": "2026-08-01"}
+  activityTypes.list:
+    args: {}
+  bodyBattery.listDaily:
+    args: {"startDate": "2026-08-20", "endDate": "2026-08-24"}
+  dailySummaries.get:
+    args: {"calendarDate": "2026-08-24"}
+  dailySummaries.list:
+    args: {"startDate": "2026-08-20", "endDate": "2026-08-24"}
+  fitnessAge.get:
+    args: {"calendarDate": "2026-08-24"}
+  heartRate.getDaily:
+    args: {"date": "2026-08-24"}
+  heartRateZones.get:
+    args: {}
+  hrv.get:
+    args: {"calendarDate": "2026-08-24"}
+  hrv.listDaily:
+    args: {"fromDate": "2026-08-20", "toDate": "2026-08-24"}
+  hydration.listDaily:
+    args: {"startDate": "2026-08-20", "endDate": "2026-08-24"}
+  menstrualCycle.getDay:
+    args: {"calendarDate": "2026-08-24", "todayDate": "2026-08-24"}
+  menstrualCycle.getSummary:
+    args: {"calendarDate": "2026-08-24"}
+  nutrition.getDailyLog:
+    args: {"date": "2026-08-24"}
+  sleep.getDaily:
+    args: {"date": "2026-08-24"}
+  sleep.listDailySummaries:
+    args: {"startDate": "2026-08-20", "endDate": "2026-08-24"}
+  spo2.getDaily:
+    args: {"calendarDate": "2026-08-24"}
+  steps.listDaily:
+    args: {"startDate": "2026-08-20", "endDate": "2026-08-24"}
+  stress.listDaily:
+    args: {"startDate": "2026-08-20", "endDate": "2026-08-24"}
+  userSettings.get:
+    args: {}
+  vo2Max.listDaily:
+    args: {"startDate": "2026-08-20", "endDate": "2026-08-24"}
+  weight.listEntries:
+    args: {"startDate": "2026-08-20", "endDate": "2026-08-24"}
+  weight.listSummaries:
+    args: {"startDate": "2026-08-20", "endDate": "2026-08-24"}
+  weightGoals.list:
+    args: {"startDate": "2026-08-20", "endDate": "2026-08-24"}
+  wellnessActivities.list:
+    args: {"fromDate": "2026-08-20", "untilDate": "2026-08-24"}

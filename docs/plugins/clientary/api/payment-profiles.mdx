@@ -1,0 +1,153 @@
+---
+title: "Clientary API: Payment Profiles"
+sidebarTitle: "Payment Profiles"
+description: "Clientary API reference for Payment Profiles: 3 `clientary.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clientary API reference](/plugins/clientary/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`paymentProfiles.create`
+
+Create a payment profile for a client
+
+**Risk:** `write`
+
+```ts
+await corsair.clientary.api.paymentProfiles.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `number` | Yes | Client to attach the payment profile to |
+| `stripe_customer_id` | `string` | Yes | Stripe customer ID |
+| `stripe_source_id` | `string` | Yes | Stripe source ID |
+| `last_four_digits` | `string` | Yes | Last four digits of the card |
+| `name` | `string` | Yes | Cardholder name |
+| `expiration_date` | `string` | Yes | Card expiration date (YYYY-MM-DD) |
+| `card_type` | `string` | No | Card brand, e.g. Visa |
+| `address` | `string` | No | — |
+| `city` | `string` | No | — |
+| `state` | `string` | No | — |
+| `zip` | `string` | No | — |
+| `country` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `client_id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `gateway` | `string` | Yes | — |
+| `gateway_token` | `string \| null` | No | — |
+| `address` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `expiration_date` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`paymentProfiles.delete`
+
+Delete a payment profile
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clientary.api.paymentProfiles.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `number` | Yes | Client the payment profile belongs to |
+| `id` | `number` | Yes | Payment profile ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+---
+
+## listForClient
+
+`paymentProfiles.listForClient`
+
+List payment profiles for a client
+
+**Risk:** `read`
+
+```ts
+await corsair.clientary.api.paymentProfiles.listForClient({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `number` | Yes | Client ID to scope payment profiles by |
+| `page` | `number` | No | Page number (starts at 1) |
+| `page_size` | `number` | No | Results per page (max 100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_count` | `number` | Yes | — |
+| `page_size` | `number` | Yes | — |
+| `total_count` | `number` | Yes | — |
+| `payment_profiles` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payment_profiles full type">
+
+```text
+{
+  id: number,
+  client_id: number,
+  name: string,
+  gateway: string,
+  gateway_token?: string | null,
+  address?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null,
+  expiration_date?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

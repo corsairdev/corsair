@@ -1,0 +1,1314 @@
+---
+title: "Honeybadger API: Faults"
+sidebarTitle: "Faults"
+description: "Honeybadger API reference for Faults: 18 `honeybadger.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Honeybadger API reference](/plugins/honeybadger/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## affectedUsers
+
+`faults.affectedUsers`
+
+Read the 500 users a fault affected most, ranked by notice count
+
+**Risk:** `read`
+
+```ts
+await corsair.honeybadger.api.faults.affectedUsers({ project_id: 'Xk9mZp', fault_id: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `fault_id` | `string` | Yes | The fault ID. |
+| `q` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user: string,
+  count: number
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## assign
+
+`faults.assign`
+
+Assign a fault to a project member, who is notified of it
+
+**Risk:** `write`
+
+```ts
+await corsair.honeybadger.api.faults.assign({ project_id: 'Xk9mZp', fault_id: '12345', assignee_id: 'Uz4wKm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `fault_id` | `string` | Yes | The fault ID. |
+| `assignee_id` | `string` | Yes | ID of a user on the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  message: string,
+  klass?: string | null,
+  component?: string | null,
+  action?: string | null,
+  environment?: string | null,
+  resolved?: boolean | null,
+  ignored?: boolean | null,
+  created_at?: string | null,
+  last_notice_at?: string | null,
+  notices_count?: number | null,
+  comments_count?: number | null,
+  tags?: string[] | null,
+  assignee_id?: string | null,
+  snoozed?: boolean | null,
+  assignee?: {
+    id: string,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  last_notice_deploy?: Record<string, JsonValue> | null,
+  tickets?: {
+    url: string,
+    integration_id: string
+  }[] | null,
+  resolve_on_deploy?: boolean | null,
+  recording_paused_until?: string | null,
+  notices_count_in_range?: number | null,
+  links?: {
+    web: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`faults.delete`
+
+Permanently delete a fault; its notices stay readable by ID until retention removes them
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.honeybadger.api.faults.delete({ project_id: 'Xk9mZp', fault_id: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `fault_id` | `string` | Yes | The fault ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `fault_id` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`faults.get`
+
+Read one fault by ID; a merged fault redirects to the fault it was merged into
+
+**Risk:** `read`
+
+```ts
+await corsair.honeybadger.api.faults.get({ project_id: 'Xk9mZp', fault_id: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `fault_id` | `string` | Yes | The fault ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  message: string,
+  klass?: string | null,
+  component?: string | null,
+  action?: string | null,
+  environment?: string | null,
+  resolved?: boolean | null,
+  ignored?: boolean | null,
+  created_at?: string | null,
+  last_notice_at?: string | null,
+  notices_count?: number | null,
+  comments_count?: number | null,
+  tags?: string[] | null,
+  assignee_id?: string | null,
+  snoozed?: boolean | null,
+  assignee?: {
+    id: string,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  last_notice_deploy?: Record<string, JsonValue> | null,
+  tickets?: {
+    url: string,
+    integration_id: string
+  }[] | null,
+  resolve_on_deploy?: boolean | null,
+  recording_paused_until?: string | null,
+  notices_count_in_range?: number | null,
+  links?: {
+    web: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ignore
+
+`faults.ignore`
+
+Ignore faults, which stops data collection for them, by ID or by query with `all: true`
+
+**Risk:** `write`
+
+```ts
+await corsair.honeybadger.api.faults.ignore({ project_id: 'Xk9mZp', fault_ids: ['12345'], dry_run: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `fault_ids` | `string[]` | No | IDs of the faults to change. If any ID is not a fault in this project, nothing changes. |
+| `all` | `boolean` | No | Apply to every fault the other filters match. Required to make an unbounded change explicit; ignored when `fault_ids` is set. |
+| `dry_run` | `boolean` | No | Report what the request would change without changing it. The response has the same shape, with `dry_run` echoed back. |
+| `q` | `string` | No | Search query applied when `fault_ids` is left out. |
+| `created_after` | `number` | No | Applied when `fault_ids` is left out, alongside `q`. |
+| `occurred_after` | `number` | No | Applied when `fault_ids` is left out, alongside `q`. |
+| `occurred_before` | `number` | No | Applied when `fault_ids` is left out, alongside `q`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  count: number,
+  dry_run: boolean,
+  fault_ids: string[],
+  fault_ids_truncated?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`faults.list`
+
+List faults with error search, sorting and time filters; occurrence counts cover the requested window
+
+**Risk:** `read`
+
+```ts
+await corsair.honeybadger.api.faults.list({ project_id: 'Xk9mZp', order: 'recent', per_page: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `q` | `string` | No | Search query in the web UI's error search syntax, such as `environment:production`, `is:resolved` or `class:ArgumentError`. Prefix a filter with `-` to negate it. |
+| `created_after` | `number` | No | Only faults first seen after this Unix timestamp. |
+| `occurred_after` | `number` | No | Only occurrences after this Unix timestamp. A value before the project's retention window is moved up to it. |
+| `occurred_before` | `number` | No | Only occurrences before this Unix timestamp. |
+| `order` | `recent \| frequent` | No | `recent` sorts by last occurrence, `frequent` by occurrence count. Omitted sorts by creation time. |
+| `sort` | `asc \| desc` | No | Direction for `order`. Defaults to `desc` for `recent` and `frequent`, `asc` for creation time. |
+| `page` | `number` | No | Page number, 1-indexed. Defaults to 1. |
+| `per_page` | `number` | No | Items per page, 1 to 100. Defaults to 25. |
+
+`q` uses the web UI error search syntax. `occurred_after` also narrows the occurrence counts each fault reports.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+| `links` | `object \| null` | No | Root-relative paths, to be resolved against the API host. |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  message: string,
+  klass?: string | null,
+  component?: string | null,
+  action?: string | null,
+  environment?: string | null,
+  resolved?: boolean | null,
+  ignored?: boolean | null,
+  created_at?: string | null,
+  last_notice_at?: string | null,
+  notices_count?: number | null,
+  comments_count?: number | null,
+  tags?: string[] | null,
+  assignee_id?: string | null,
+  snoozed?: boolean | null,
+  assignee?: {
+    id: string,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  last_notice_deploy?: Record<string, JsonValue> | null,
+  tickets?: {
+    url: string,
+    integration_id: string
+  }[] | null,
+  resolve_on_deploy?: boolean | null,
+  recording_paused_until?: string | null,
+  notices_count_in_range?: number | null,
+  links?: {
+    web: string
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number,
+  per_page?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string,
+  first?: string | null,
+  prev?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merge
+
+`faults.merge`
+
+Merge one fault into another in the background; the merged fault keeps its tags, assignee and state on neither side, and its ID redirects for the retention period
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.honeybadger.api.faults.merge({ project_id: 'Xk9mZp', fault_id: '12345', target_fault_id: '67890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `fault_id` | `string` | Yes | The fault that is merged away into `target_fault_id`. |
+| `target_fault_id` | `string` | Yes | The fault to keep. The fault in the path is merged into it. |
+
+Answers 202 with a `batch_id`; the merge runs in the background. Until it finishes the old fault is readable, then reads redirect.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  batch_id: string,
+  source_id: string,
+  target_id: string
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## occurrences
+
+`faults.occurrences`
+
+Read occurrence counts for one fault over a window, one bucket per interval including empty ones
+
+**Risk:** `read`
+
+```ts
+await corsair.honeybadger.api.faults.occurrences({ project_id: 'Xk9mZp', fault_id: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `fault_id` | `string` | Yes | The fault ID. |
+| `occurred_after` | `number` | No | Start of the window. With neither bound the window is the last hour; with only `occurred_before`, the hour before it. |
+| `occurred_before` | `number` | No | End of the window. |
+| `q` | `string` | No | Search query to narrow the counts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  timestamp: number,
+  count: number
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string,
+  window?: {
+    occurred_after: number,
+    occurred_before: number
+  } | null,
+  interval_seconds?: number | null,
+  retention_truncated?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pauseRecording
+
+`faults.pauseRecording`
+
+Stop recording a fault for an hour, a day or a week, discarding notices during the pause
+
+**Risk:** `write`
+
+```ts
+await corsair.honeybadger.api.faults.pauseRecording({ project_id: 'Xk9mZp', fault_id: '12345', time: 'hour' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `fault_id` | `string` | Yes | The fault ID. |
+| `time` | `hour \| day \| week` | Yes | How long notices are discarded. Pausing again replaces the end time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  message: string,
+  klass?: string | null,
+  component?: string | null,
+  action?: string | null,
+  environment?: string | null,
+  resolved?: boolean | null,
+  ignored?: boolean | null,
+  created_at?: string | null,
+  last_notice_at?: string | null,
+  notices_count?: number | null,
+  comments_count?: number | null,
+  tags?: string[] | null,
+  assignee_id?: string | null,
+  snoozed?: boolean | null,
+  assignee?: {
+    id: string,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  last_notice_deploy?: Record<string, JsonValue> | null,
+  tickets?: {
+    url: string,
+    integration_id: string
+  }[] | null,
+  resolve_on_deploy?: boolean | null,
+  recording_paused_until?: string | null,
+  notices_count_in_range?: number | null,
+  links?: {
+    web: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resolve
+
+`faults.resolve`
+
+Resolve named faults, or every fault a query and time filter match with `all: true`; `dry_run` reports what would change
+
+**Risk:** `write`
+
+```ts
+await corsair.honeybadger.api.faults.resolve({ project_id: 'Xk9mZp', fault_ids: ['12345'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `fault_ids` | `string[]` | No | IDs of the faults to change. If any ID is not a fault in this project, nothing changes. |
+| `all` | `boolean` | No | Apply to every fault the other filters match. Required to make an unbounded change explicit; ignored when `fault_ids` is set. |
+| `dry_run` | `boolean` | No | Report what the request would change without changing it. The response has the same shape, with `dry_run` echoed back. |
+| `q` | `string` | No | Search query applied when `fault_ids` is left out. |
+| `created_after` | `number` | No | Applied when `fault_ids` is left out, alongside `q`. |
+| `occurred_after` | `number` | No | Applied when `fault_ids` is left out, alongside `q`. |
+| `occurred_before` | `number` | No | Applied when `fault_ids` is left out, alongside `q`. |
+
+Answers the number changed, which counts what changed rather than what matched: resolving a hundred faults of which ninety were already resolved reports ten.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  count: number,
+  dry_run: boolean,
+  fault_ids: string[],
+  fault_ids_truncated?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resumeRecording
+
+`faults.resumeRecording`
+
+Resume recording a fault; a fault that is not paused is unchanged
+
+**Risk:** `write`
+
+```ts
+await corsair.honeybadger.api.faults.resumeRecording({ project_id: 'Xk9mZp', fault_id: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `fault_id` | `string` | Yes | The fault ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  message: string,
+  klass?: string | null,
+  component?: string | null,
+  action?: string | null,
+  environment?: string | null,
+  resolved?: boolean | null,
+  ignored?: boolean | null,
+  created_at?: string | null,
+  last_notice_at?: string | null,
+  notices_count?: number | null,
+  comments_count?: number | null,
+  tags?: string[] | null,
+  assignee_id?: string | null,
+  snoozed?: boolean | null,
+  assignee?: {
+    id: string,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  last_notice_deploy?: Record<string, JsonValue> | null,
+  tickets?: {
+    url: string,
+    integration_id: string
+  }[] | null,
+  resolve_on_deploy?: boolean | null,
+  recording_paused_until?: string | null,
+  notices_count_in_range?: number | null,
+  links?: {
+    web: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## snooze
+
+`faults.snooze`
+
+Snooze notifications for a duration or an occurrence count, replacing any existing snooze
+
+**Risk:** `write`
+
+```ts
+await corsair.honeybadger.api.faults.snooze({ project_id: 'Xk9mZp', fault_id: '12345', time: 'day' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `fault_id` | `string` | Yes | The fault ID. |
+| `time` | `hour \| day \| week` | No | Snooze for this long. Send one of `time` or `count`. |
+| `count` | `10 \| 100 \| 1000` | No | Snooze until this many further occurrences have arrived. Send one of `time` or `count`. |
+
+Send exactly one of `time` or `count`. `count` is one of 10, 100 or 1000.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  message: string,
+  klass?: string | null,
+  component?: string | null,
+  action?: string | null,
+  environment?: string | null,
+  resolved?: boolean | null,
+  ignored?: boolean | null,
+  created_at?: string | null,
+  last_notice_at?: string | null,
+  notices_count?: number | null,
+  comments_count?: number | null,
+  tags?: string[] | null,
+  assignee_id?: string | null,
+  snoozed?: boolean | null,
+  assignee?: {
+    id: string,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  last_notice_deploy?: Record<string, JsonValue> | null,
+  tickets?: {
+    url: string,
+    integration_id: string
+  }[] | null,
+  resolve_on_deploy?: boolean | null,
+  recording_paused_until?: string | null,
+  notices_count_in_range?: number | null,
+  links?: {
+    web: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## summary
+
+`faults.summary`
+
+Read fault counts grouped by environment and resolved or ignored state, with the same filters as the fault list
+
+**Risk:** `read`
+
+```ts
+await corsair.honeybadger.api.faults.summary({ project_id: 'Xk9mZp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `q` | `string` | No | Search query in the web UI's error search syntax, such as `environment:production`, `is:resolved` or `class:ArgumentError`. Prefix a filter with `-` to negate it. |
+| `created_after` | `number` | No | Only faults first seen after this Unix timestamp. |
+| `occurred_after` | `number` | No | Only occurrences after this Unix timestamp. A value before the project's retention window is moved up to it. |
+| `occurred_before` | `number` | No | Only occurrences before this Unix timestamp. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total: number,
+  environments: {
+    environment?: string | null,
+    resolved: boolean,
+    ignored: boolean,
+    count: number
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unassign
+
+`faults.unassign`
+
+Remove the assignment from a fault, leaving it unowned
+
+**Risk:** `write`
+
+```ts
+await corsair.honeybadger.api.faults.unassign({ project_id: 'Xk9mZp', fault_id: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `fault_id` | `string` | Yes | The fault ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  message: string,
+  klass?: string | null,
+  component?: string | null,
+  action?: string | null,
+  environment?: string | null,
+  resolved?: boolean | null,
+  ignored?: boolean | null,
+  created_at?: string | null,
+  last_notice_at?: string | null,
+  notices_count?: number | null,
+  comments_count?: number | null,
+  tags?: string[] | null,
+  assignee_id?: string | null,
+  snoozed?: boolean | null,
+  assignee?: {
+    id: string,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  last_notice_deploy?: Record<string, JsonValue> | null,
+  tickets?: {
+    url: string,
+    integration_id: string
+  }[] | null,
+  resolve_on_deploy?: boolean | null,
+  recording_paused_until?: string | null,
+  notices_count_in_range?: number | null,
+  links?: {
+    web: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unignore
+
+`faults.unignore`
+
+Stop ignoring faults, so collection resumes, by ID or by query with `all: true`
+
+**Risk:** `write`
+
+```ts
+await corsair.honeybadger.api.faults.unignore({ project_id: 'Xk9mZp', fault_ids: ['12345'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `fault_ids` | `string[]` | No | IDs of the faults to change. If any ID is not a fault in this project, nothing changes. |
+| `all` | `boolean` | No | Apply to every fault the other filters match. Required to make an unbounded change explicit; ignored when `fault_ids` is set. |
+| `dry_run` | `boolean` | No | Report what the request would change without changing it. The response has the same shape, with `dry_run` echoed back. |
+| `q` | `string` | No | Search query applied when `fault_ids` is left out. |
+| `created_after` | `number` | No | Applied when `fault_ids` is left out, alongside `q`. |
+| `occurred_after` | `number` | No | Applied when `fault_ids` is left out, alongside `q`. |
+| `occurred_before` | `number` | No | Applied when `fault_ids` is left out, alongside `q`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  count: number,
+  dry_run: boolean,
+  fault_ids: string[],
+  fault_ids_truncated?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unresolve
+
+`faults.unresolve`
+
+Mark faults unresolved, by ID or by query with `all: true`; `dry_run` reports what would change
+
+**Risk:** `write`
+
+```ts
+await corsair.honeybadger.api.faults.unresolve({ project_id: 'Xk9mZp', fault_ids: ['12345'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `fault_ids` | `string[]` | No | IDs of the faults to change. If any ID is not a fault in this project, nothing changes. |
+| `all` | `boolean` | No | Apply to every fault the other filters match. Required to make an unbounded change explicit; ignored when `fault_ids` is set. |
+| `dry_run` | `boolean` | No | Report what the request would change without changing it. The response has the same shape, with `dry_run` echoed back. |
+| `q` | `string` | No | Search query applied when `fault_ids` is left out. |
+| `created_after` | `number` | No | Applied when `fault_ids` is left out, alongside `q`. |
+| `occurred_after` | `number` | No | Applied when `fault_ids` is left out, alongside `q`. |
+| `occurred_before` | `number` | No | Applied when `fault_ids` is left out, alongside `q`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  count: number,
+  dry_run: boolean,
+  fault_ids: string[],
+  fault_ids_truncated?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unsnooze
+
+`faults.unsnooze`
+
+Remove a fault's snooze, so notifications resume from the next occurrence
+
+**Risk:** `write`
+
+```ts
+await corsair.honeybadger.api.faults.unsnooze({ project_id: 'Xk9mZp', fault_id: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `fault_id` | `string` | Yes | The fault ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  message: string,
+  klass?: string | null,
+  component?: string | null,
+  action?: string | null,
+  environment?: string | null,
+  resolved?: boolean | null,
+  ignored?: boolean | null,
+  created_at?: string | null,
+  last_notice_at?: string | null,
+  notices_count?: number | null,
+  comments_count?: number | null,
+  tags?: string[] | null,
+  assignee_id?: string | null,
+  snoozed?: boolean | null,
+  assignee?: {
+    id: string,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  last_notice_deploy?: Record<string, JsonValue> | null,
+  tickets?: {
+    url: string,
+    integration_id: string
+  }[] | null,
+  resolve_on_deploy?: boolean | null,
+  recording_paused_until?: string | null,
+  notices_count_in_range?: number | null,
+  links?: {
+    web: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`faults.update`
+
+Change a fault resolved or ignored state, assignee, tags, or whether it resolves on the next deploy
+
+**Risk:** `write`
+
+```ts
+await corsair.honeybadger.api.faults.update({ project_id: 'Xk9mZp', fault_id: '12345', resolved: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `fault_id` | `string` | Yes | The fault ID. |
+| `resolved` | `boolean` | No | Mark the fault resolved. |
+| `ignored` | `boolean` | No | Ignore the fault, which stops data collection for it. |
+| `assignee_id` | `string \| null` | No | ID of a user on the project. Null unassigns. |
+| `tags` | `string[] \| null` | No | Tags for the fault. Null clears them. |
+| `resolve_on_deploy` | `boolean` | No | Resolve the fault when the project's next deploy is recorded, in any environment. Cancelled by resolving or ignoring the fault first. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  message: string,
+  klass?: string | null,
+  component?: string | null,
+  action?: string | null,
+  environment?: string | null,
+  resolved?: boolean | null,
+  ignored?: boolean | null,
+  created_at?: string | null,
+  last_notice_at?: string | null,
+  notices_count?: number | null,
+  comments_count?: number | null,
+  tags?: string[] | null,
+  assignee_id?: string | null,
+  snoozed?: boolean | null,
+  assignee?: {
+    id: string,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  last_notice_deploy?: Record<string, JsonValue> | null,
+  tickets?: {
+    url: string,
+    integration_id: string
+  }[] | null,
+  resolve_on_deploy?: boolean | null,
+  recording_paused_until?: string | null,
+  notices_count_in_range?: number | null,
+  links?: {
+    web: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,687 @@
+---
+title: "Bland AI API: Workbench Setups"
+sidebarTitle: "Workbench Setups"
+description: "Bland AI API reference for Workbench Setups: 10 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workbenchSetups.create`
+
+Create a new workbench setup with an empty draft version.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.workbenchSetups.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Display name for the setup. Between 1 and 200 characters. |
+| `description` | `string \| null` | No | Optional description of the setup. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | An object containing the new setup and its draft version. |
+| `errors` | `any \| null \| null` | No | `null` on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  setup?: {
+    id?: string | null,
+    org_id?: string | null,
+    key?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    current_version_id?: string | null,
+    active_version_id?: string | null | null,
+    metadata?: {
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    deleted_at?: string | null | null
+  } | null,
+  current_version?: {
+    id?: string | null,
+    org_id?: string | null,
+    workbench_setup_id?: string | null,
+    version_number?: number | null,
+    name?: string | null,
+    description?: string | null | null,
+    state?: string | null,
+    attached_agents?: any[] | null,
+    pass_threshold_pct?: number | null | null,
+    run_mode?: string | null,
+    default_test_config_id?: string | null | null,
+    default_call_ids?: string[] | null,
+    created_from_version_id?: string | null | null,
+    created_by?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createVersion
+
+`workbenchSetups.createVersion`
+
+Fork a new editable draft version of a workbench setup.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.workbenchSetups.createVersion({ setup_id: 'd4e5f6a7-b8c9-0123-defa-234567890123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `setup_id` | `string` | Yes | The ID of the workbench setup to fork a new version from. |
+| `name` | `string` | No | Display name for the new version. Between 1 and 200 characters. Defaults to the source version's name. |
+| `description` | `string \| null` | No | Optional description for the new version. |
+| `from_version_id` | `string` | No | ID of the version to fork from. Defaults to the current draft if not provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The full newly created version object. |
+| `errors` | `any \| null \| null` | No | `null` on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  workbench_setup_id?: string | null,
+  version_number?: number | null,
+  name?: string | null,
+  description?: string | null | null,
+  state?: string | null,
+  attached_agents?: {
+    eval_agent_id?: string | null,
+    eval_agent_version_id?: string | null,
+    weight?: number | null,
+    target_level_keys?: string[] | null
+  }[] | null,
+  pass_threshold_pct?: number | null | null,
+  run_mode?: string | null,
+  default_test_config_id?: string | null | null,
+  default_call_ids?: string[] | null,
+  created_from_version_id?: string | null | null,
+  created_by?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`workbenchSetups.delete`
+
+Soft-delete a workbench setup.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.workbenchSetups.delete({ setup_id: 'd4e5f6a7-b8c9-0123-defa-234567890123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `setup_id` | `string` | Yes | The ID of the workbench setup to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bland accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`workbenchSetups.get`
+
+Fetch one workbench setup and its current draft version.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.workbenchSetups.get({ setup_id: 'd4e5f6a7-b8c9-0123-defa-234567890123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `setup_id` | `string` | Yes | The ID of the workbench setup to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | An object containing the setup and its current draft version. |
+| `errors` | `any \| null \| null` | No | `null` on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  setup?: {
+    id?: string | null,
+    org_id?: string | null,
+    key?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    current_version_id?: string | null,
+    active_version_id?: string | null | null,
+    metadata?: {
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    deleted_at?: string | null | null
+  } | null,
+  current_version?: {
+    id?: string | null,
+    org_id?: string | null,
+    workbench_setup_id?: string | null,
+    version_number?: number | null,
+    name?: string | null,
+    description?: string | null | null,
+    state?: string | null,
+    attached_agents?: {
+      eval_agent_id?: string | null,
+      eval_agent_version_id?: string | null,
+      weight?: number | null,
+      target_level_keys?: string[] | null
+    }[] | null,
+    pass_threshold_pct?: number | null | null,
+    run_mode?: string | null,
+    default_test_config_id?: string | null | null,
+    default_call_ids?: string[] | null,
+    created_from_version_id?: string | null | null,
+    created_by?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersion
+
+`workbenchSetups.getVersion`
+
+Fetch one version of a workbench setup.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.workbenchSetups.getVersion({ setup_id: 'd4e5f6a7-b8c9-0123-defa-234567890123', version_id: 'c3d4e5f6-a7b8-9012-cdef-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `setup_id` | `string` | Yes | The ID of the workbench setup. |
+| `version_id` | `string` | Yes | The ID of the version to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The full version object. |
+| `errors` | `any \| null \| null` | No | `null` on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  workbench_setup_id?: string | null,
+  version_number?: number | null,
+  name?: string | null,
+  description?: string | null | null,
+  state?: string | null,
+  attached_agents?: {
+    eval_agent_id?: string | null,
+    eval_agent_version_id?: string | null,
+    weight?: number | null,
+    target_level_keys?: string[] | null
+  }[] | null,
+  pass_threshold_pct?: number | null | null,
+  run_mode?: string | null,
+  default_test_config_id?: string | null | null,
+  default_call_ids?: string[] | null,
+  created_from_version_id?: string | null | null,
+  created_by?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workbenchSetups.list`
+
+List the workbench setups in your organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.workbenchSetups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results to return. Between 1 and 100. |
+| `starting_after` | `string` | No | Cursor: return results after this object ID. |
+| `ending_before` | `string` | No | Cursor: return results before this object ID. Cannot be combined with `starting_after`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Always `"list"`. |
+| `data` | `object[] \| object \| null` | No | The list of workbench setups. Each item contains the fields below. |
+| `has_more` | `boolean \| null` | No | Whether more results exist beyond this page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to pass as `starting_after` to fetch the next page, or `null` if there are no more results. |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  current_version_id?: string | null,
+  active_version_id?: string | null | null,
+  active_version_number?: number | null | null,
+  attached_agent_count?: number | null,
+  latest_run?: {
+  } | null | null,
+  metadata?: {
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | {
+  object?: string | null,
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    current_version_id?: string | null,
+    active_version_id?: string | null,
+    active_version_number?: number | null,
+    attached_agent_count?: number | null,
+    latest_run?: {
+      id?: string | null,
+      status?: string | null,
+      created_at?: string | null,
+      call_count?: number | null
+    } | null,
+    metadata?: {
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  has_more?: boolean | null,
+  next_cursor?: any | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersions
+
+`workbenchSetups.listVersions`
+
+List all versions of a workbench setup.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.workbenchSetups.listVersions({ setup_id: 'd4e5f6a7-b8c9-0123-defa-234567890123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `setup_id` | `string` | Yes | The ID of the workbench setup whose versions you want to list. |
+| `limit` | `number` | No | Number of results to return. Between 1 and 100. |
+| `starting_after` | `string` | No | Cursor: return results after this object ID. |
+| `ending_before` | `string` | No | Cursor: return results before this object ID. Cannot be combined with `starting_after`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Always `"list"`. |
+| `data` | `object[] \| object \| null` | No | The list of versions. Each item contains the fields below. |
+| `has_more` | `boolean \| null` | No | Whether more results exist beyond this page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to pass as `starting_after` to fetch the next page, or `null` if there are no more results. |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  workbench_setup_id?: string | null,
+  version_number?: number | null,
+  name?: string | null,
+  state?: string | null,
+  attached_agent_count?: number | null,
+  created_by?: string | null | null,
+  created_at?: string | null,
+  latest_run?: {
+  } | null | null
+}[] | {
+  object?: string | null,
+  data?: {
+    id?: string | null,
+    workbench_setup_id?: string | null,
+    version_number?: number | null,
+    name?: string | null,
+    state?: string | null,
+    attached_agent_count?: number | null,
+    created_by?: string | null,
+    created_at?: string | null,
+    latest_run?: {
+      id?: string | null,
+      status?: string | null,
+      created_at?: string | null
+    } | null | null
+  }[] | null,
+  has_more?: boolean | null,
+  next_cursor?: any | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`workbenchSetups.publish`
+
+Publish the setup's current draft as a new active version. A setup must have at least one attached agent before it can be published. Each attached agent must also have at least one target level key assigned.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.workbenchSetups.publish({ setup_id: 'd4e5f6a7-b8c9-0123-defa-234567890123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `setup_id` | `string` | Yes | The ID of the workbench setup to publish. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any \| null \| null` | No | `null` on success. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  workbench_setup_id?: string | null,
+  current_version_id?: string | null,
+  active_version_id?: string | null,
+  published_version?: {
+    id?: string | null,
+    workbench_setup_id?: string | null,
+    version_number?: number | null,
+    name?: string | null,
+    state?: string | null,
+    attached_agent_count?: number | null,
+    created_by?: string | null | null,
+    created_at?: string | null,
+    latest_run?: {
+    } | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workbenchSetups.update`
+
+Update a workbench setup's metadata or repoint its active version. This endpoint updates setup-level fields only. To edit attached agents, the pass threshold, or run mode, update the setup's draft version using the Update Workbench Setup Version endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.workbenchSetups.update({ setup_id: 'd4e5f6a7-b8c9-0123-defa-234567890123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `setup_id` | `string` | Yes | The ID of the workbench setup to update. |
+| `name` | `string` | No | Updated display name for the setup. Between 1 and 200 characters. |
+| `description` | `string \| null` | No | Updated description, or `null` to clear it. |
+| `active_version_id` | `string \| null` | No | Repoint the published version to a different archived version ID. Set to `null` to unpublish the setup. |
+| `metadata` | `Record<string, any>` | No | Key-value metadata to associate with the setup. Values must be strings. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | An object containing the updated setup and its current draft version. |
+| `errors` | `any \| null \| null` | No | `null` on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  setup?: {
+    id?: string | null,
+    org_id?: string | null,
+    key?: string | null,
+    name?: string | null,
+    description?: string | null | null,
+    current_version_id?: string | null,
+    active_version_id?: string | null | null,
+    metadata?: {
+      team?: string | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    deleted_at?: string | null | null
+  } | null,
+  current_version?: {
+    id?: string | null,
+    org_id?: string | null,
+    workbench_setup_id?: string | null,
+    version_number?: number | null,
+    name?: string | null,
+    description?: string | null | null,
+    state?: string | null,
+    attached_agents?: {
+      eval_agent_id?: string | null,
+      eval_agent_version_id?: string | null,
+      weight?: number | null,
+      target_level_keys?: string[] | null
+    }[] | null,
+    pass_threshold_pct?: number | null | null,
+    run_mode?: string | null,
+    default_test_config_id?: string | null | null,
+    default_call_ids?: string[] | null,
+    created_from_version_id?: string | null | null,
+    created_by?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateVersion
+
+`workbenchSetups.updateVersion`
+
+Edit a draft version's attached agents, threshold, run mode, or default calls. Only versions in the `editable` state can be updated. To make changes to a published (`archived`) version, fork a new draft from it first using the Create Workbench Setup Version endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.workbenchSetups.updateVersion({ setup_id: 'd4e5f6a7-b8c9-0123-defa-234567890123', version_id: 'c3d4e5f6-a7b8-9012-cdef-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `setup_id` | `string` | Yes | The ID of the workbench setup. |
+| `version_id` | `string` | Yes | The ID of the draft version to update. |
+| `name` | `string` | No | Updated display name for the version. Between 1 and 200 characters. |
+| `description` | `string \| null` | No | Updated description, or `null` to clear it. |
+| `attached_agents` | `any[]` | No | Replaces the full list of attached eval agents. Up to 20 agents. Each item requires: - `eval_agent_id` (string, required) - ID of the eval agent to attach. - `eval_agent_version_id` (string, required) - Version of the eval agent to use. - `weight` (number, required) - Relative weight for this agent in scoring (0-100). - `target_level_keys` (array of strings, required) - One or more target level keys this agent evaluates against. |
+| `pass_threshold_pct` | `number \| null` | No | Percentage of calls that must pass for a run to be considered passing. Between 0 and 100, or `null` to clear. |
+| `run_mode` | `string` | No | How calls are evaluated. One of `text`, `audio`, or `full`. |
+| `default_test_config_id` | `string \| null` | No | ID of the default test configuration to use for runs, or `null` to clear. |
+| `default_call_ids` | `string[]` | No | Default call IDs to evaluate against when no explicit call list is provided at run time. Replaces the existing list. Up to 5000 entries. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The full updated version object. |
+| `errors` | `any \| null \| null` | No | `null` on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  org_id?: string | null,
+  workbench_setup_id?: string | null,
+  version_number?: number | null,
+  name?: string | null,
+  description?: string | null | null,
+  state?: string | null,
+  attached_agents?: {
+    eval_agent_id?: string | null,
+    eval_agent_version_id?: string | null,
+    weight?: number | null,
+    target_level_keys?: string[] | null
+  }[] | null,
+  pass_threshold_pct?: number | null | null,
+  run_mode?: string | null,
+  default_test_config_id?: string | null | null,
+  default_call_ids?: string[] | null,
+  created_from_version_id?: string | null | null,
+  created_by?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,597 @@
+---
+title: "Smartlead API: Lead Lists"
+sidebarTitle: "Lead Lists"
+description: "Smartlead API reference for Lead Lists: 11 `smartlead.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartlead API reference](/plugins/smartlead/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignTags
+
+`leadLists.assignTags`
+
+Add or remove tags from one or more lead lists.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.leadLists.assignTags({
+	listIds: [1],
+	tagIds: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listIds` | `number[]` | Yes | Array of lead list IDs to tag. 1-10 lists allowed. |
+| `tagIds` | `number[]` | Yes | Array of tag IDs to assign. 1-10 tags allowed. |
+| `removeTagIds` | `number[]` | No | Array of tag IDs to remove. 1-10 tags allowed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`leadLists.create`
+
+Create a new lead list for organizing and segmenting your leads.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.leadLists.create({ listName: 'Customer kickoff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listName` | `string` | Yes | Name for the new lead list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  list_name?: string | null,
+  user_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`leadLists.delete`
+
+Delete a lead list by its ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartlead.api.leadLists.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique ID of the lead list to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`leadLists.get`
+
+Retrieve details of a specific lead list by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.leadLists.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique ID of the lead list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  list_name?: string | null,
+  user_id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  leadListTagMappings?: {
+    id?: number | null,
+    list_id?: number | null,
+    tag_id?: number | null,
+    tag?: {
+      id?: number | null,
+      name?: string | null,
+      color?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLeads
+
+`leadLists.getLeads`
+
+Read the leads inside a lead list, newest first, with cursor paging.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.leadLists.getLeads({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The lead list ID (a positive integer) |
+| `limit` | `number` | No | Leads per page, 1 to 1000 |
+| `lastSeenLeadId` | `number` | No | Paging cursor: the `lastSeenLeadId` of the previous page. Leave it out for the first page. Leads come newest first (highest `id` first). |
+| `includeCampaignInCategory` | `string` | No | `true` or `false`. Same meaning as on `GET /api/v1/leads/all`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  leads?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    phone_number?: string | null,
+    company_name?: string | null,
+    website?: string | null,
+    location?: string | null,
+    custom_fields?: {
+    } | null,
+    user_id?: number | null,
+    created_at?: string | null,
+    linkedin_profile?: string | null,
+    company_url?: any | null,
+    id?: string | null,
+    is_unsubscribed?: boolean | null,
+    webhook_logs?: any | null,
+    unsubscribed_from_campaign_id?: any | null,
+    message_id?: any | null,
+    esp_domain_type?: number | null,
+    unsubscribed_client_id_map?: {
+    } | null,
+    linkedin_profile_data?: any | null,
+    timezone?: any | null,
+    seg_type?: any | null,
+    source?: any | null,
+    email_domain?: string | null,
+    email_campaign_leads_mappings_count?: {
+      active_count?: number | null,
+      total_inactive_count?: number | null,
+      previously_active_count?: number | null,
+      archived_count?: number | null,
+      yet_to_use_count?: number | null
+    } | null,
+    category_ids?: any[] | null
+  }[] | null,
+  lastSeenLeadId?: string | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStats
+
+`leadLists.getStats`
+
+Count the leads in a lead list: total, active in a campaign, and not active.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.leadLists.getStats({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The lead list ID (a positive integer) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  count?: number | null,
+  countActive?: number | null,
+  countInactive?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importLeads
+
+`leadLists.importLeads`
+
+Import leads into a specific lead list.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.leadLists.importLeads({
+	id: 1,
+	leadList: ['Customer kickoff'],
+	fileName: 'contacts.csv',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the lead list to import into |
+| `leadList` | `any[]` | Yes | Array of lead objects to import. Each lead should contain at minimum an email field, plus any additional fields like first_name, last_name, company, etc. |
+| `fileName` | `string` | Yes | A name to identify this import batch (e.g., the source CSV filename) |
+| `emailFieldsAdded` | `object` | No | Mapping of email fields in your data |
+| `customFields` | `object \| null` | No | Custom field definitions for your lead data |
+| `csvSettings` | `object` | No | Import settings including `ignoreGlobalBlockList` (boolean) to skip blocked domain checking |
+
+<AccordionGroup>
+<Accordion title="emailFieldsAdded full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="csvSettings full type">
+
+```text
+{
+  ignoreGlobalBlockList?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uploadedCount?: number | null,
+  duplicateCount?: number | null,
+  totalCount?: number | null,
+  invalidCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`leadLists.list`
+
+Retrieve all lead lists with optional filtering and pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartlead.api.leadLists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listName` | `string` | No | Filter by list name (partial match) |
+| `tagIds` | `string` | No | Comma-separated tag IDs to filter by (e.g., `1,2,3`) |
+| `limit` | `number` | No | Number of lists to return. Range: 1-1000. Default: 10 |
+| `offset` | `number` | No | Number of records to skip for pagination. Minimum: 0. Default: 0 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lists?: {
+    id?: number | null,
+    list_name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    leads_count?: number | null,
+    active_leads_count?: number | null,
+    tag_ids?: any | null
+  }[] | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pushBetweenLists
+
+`leadLists.pushBetweenLists`
+
+Copy or move leads from one list to another.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.leadLists.pushBetweenLists({ action: 'copy', toListId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `copy \| move` | Yes | Operation type: `copy` or `move` |
+| `leadIds` | `number[]` | No | Specific lead IDs to transfer. Array of numbers, 1-10,000 items. Provide either `leadIds` or `fromListId`. |
+| `fromListId` | `number` | No | Source list ID to transfer all leads from. Provide either `leadIds` or `fromListId`. |
+| `toListId` | `number` | Yes | Destination list ID to transfer leads to |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## pushToCampaign
+
+`leadLists.pushToCampaign`
+
+Push leads from a list or by IDs to a campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartlead.api.leadLists.pushToCampaign({
+	action: 'copy',
+	leadList: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `number` | No | Target campaign ID. Either `campaignId` or `campaignName` must be provided. |
+| `campaignName` | `string` | No | Target campaign name. If campaign doesn't exist, a new one is created. |
+| `action` | `copy \| move` | Yes | Whether to `copy` or `move` leads. Move removes them from the source. |
+| `leadList` | `object` | Yes | Lead selection criteria |
+| `csvSettings` | `object \| null` | No | Import settings for the campaign (e.g., block list handling) |
+| `filters` | `object` | No | Additional filters to apply when selecting leads |
+
+<AccordionGroup>
+<Accordion title="leadList full type">
+
+```text
+{
+  listId?: number,
+  leadIds?: number[],
+  allLeads?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="csvSettings full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`leadLists.update`
+
+Update the name of an existing lead list.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartlead.api.leadLists.update({ id: 1, listName: 'Customer kickoff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique ID of the lead list to update |
+| `listName` | `string` | Yes | New name for the lead list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  list_name?: string | null,
+  user_id?: number | null,
+  custom_fields?: any | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,432 @@
+---
+title: "ChartMogul API: Contacts"
+sidebarTitle: "Contacts"
+description: "ChartMogul API reference for Contacts: 6 `chartmogul.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ChartMogul API reference](/plugins/chartmogul/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`contacts.create`
+
+Create a Contact. ChartMogul POST /v1/contacts.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.contacts.create({ customer_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', data_source_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_uuid` | `string` | Yes | The ChartMogul UUID of the customer for the contact you’re creating |
+| `data_source_uuid` | `string` | Yes | The custom source UUID where you want to store this contact record. If an associated customer record does not exist in the defined custom source, ChartMogul creates one automatically and merges it into the customer you're adding the contact to. This allows you to add contacts to any custom source in your ChartMogul account, even sources where the customer you're adding the contact to has no prior relationship. |
+| `external_id` | `string` | No | A unique identifier specified by you for the contact. Typically an identifier from your internal system. Accepts alphanumeric characters. |
+| `position` | `number` | No | Sets the position of the contact in the UI. The first contact has a position of 1. If the number is higher than the number of contacts associated with this customer then the position itself is used as-is. |
+| `first_name` | `string` | No | The first name of the contact |
+| `last_name` | `string` | No | The last name of the contact |
+| `title` | `string` | No | The job title of the contact, e.g. “CEO” |
+| `email` | `string` | No | The contact’s email address. Needs to be unique for the customer. |
+| `phone` | `string` | No | The contact’s phone number |
+| `linked_in` | `string` | No | The URL of the contact’s LinkedIn profile |
+| `twitter` | `string` | No | The URL of the contact’s Twitter profile |
+| `notes` | `string` | No | Additional notes or comments about the contact. Newline can be appended with \\n in the string. |
+| `last_seen` | `string` | No | A timestamp of when the contact was last active, in the ISO 8601 format. Currently unavailable for our client libraries . |
+| `custom` | `object[]` | No | — |
+| `overrides` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```text
+{
+  key?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```text
+{
+  title?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `customer_uuid` | `string \| null` | No | — |
+| `customer_external_id` | `string \| null` | No | — |
+| `data_source_uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `linked_in` | `string \| null` | No | — |
+| `twitter` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `last_seen` | `string \| null` | No | — |
+| `custom` | `object \| null` | No | — |
+| `overrides` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```text
+{
+  Facebook?: string | null,
+  date_of_birth?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```text
+{
+  title?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Delete a Contact. ChartMogul DELETE /v1/contacts/&#123;contact_uuid&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chartmogul.api.contacts.delete({ contact_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ChartMogul accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Retrieve a Contact. ChartMogul GET /v1/contacts/&#123;contact_uuid&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.contacts.get({ contact_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_uuid` | `string` | Yes | — |
+| `with_overrides` | `boolean` | No | When true , the response includes an overrides object flagging the contact’s currently overridden fields. |
+| `attributes_with_history` | `string` | No | A comma-separated list of contact field names: first_name , last_name , email , title , phone , linked_in , twitter , or notes . The response then includes a historical_values object with the edit history of each listed field. Contact custom attributes are not supported. Unknown names fail the request with a 422. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `customer_uuid` | `string \| null` | No | — |
+| `customer_external_id` | `string \| null` | No | — |
+| `data_source_uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `linked_in` | `string \| null` | No | — |
+| `twitter` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `last_seen` | `string \| null` | No | — |
+| `custom` | `object \| null` | No | — |
+| `overrides` | `object \| null` | No | — |
+| `historical_values` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```text
+{
+  Facebook?: string | null,
+  date_of_birth?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```text
+{
+  title?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="historical_values full type">
+
+```text
+{
+  title?: {
+    value?: string | null,
+    update_performed_at?: string | null,
+    update_performed_by?: string | null,
+    initial?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List Contacts. ChartMogul GET /v1/contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.chartmogul.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | The email address of the contact you want to retrieve. |
+| `customer_external_id` | `string` | No | The unique external identifier of the customer whose contacts you want to retrieve. |
+| `customer_uuid` | `string` | No | The UUID of the customer to whom the contacts belong. Use this to only include contacts for a specific customer. |
+| `data_source_uuid` | `string` | No | The UUID of the source which the contacts belong to. Use this only include contacts that belong to a specific source. |
+| `cursor` | `string` | No | A value that fetches the next page of contacts. To fetch the next page of contacts, set cursor to the value received in the previous page response. |
+| `per_page` | `string` | No | A limit on the number of contacts to return per page. The default and maximum value is 200 . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merge
+
+`contacts.merge`
+
+Merge Contacts. ChartMogul POST /v1/contacts/&#123;contact_uuid_into&#125;/merge/&#123;contact_uuid_from&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chartmogul.api.contacts.merge({ contact_uuid_into: 'northwind-contactuuidinto', contact_uuid_from: 'northwind-contactuuidfrom' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_uuid_into` | `string` | Yes | — |
+| `contact_uuid_from` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `customer_uuid` | `string \| null` | No | — |
+| `customer_external_id` | `string \| null` | No | — |
+| `data_source_uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `linked_in` | `string \| null` | No | — |
+| `twitter` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `last_seen` | `string \| null` | No | — |
+| `custom` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```text
+{
+  Facebook?: string | null,
+  date_of_birth?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Update a Contact. ChartMogul PATCH /v1/contacts/&#123;contact_uuid&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.chartmogul.api.contacts.update({ contact_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_uuid` | `string` | Yes | — |
+| `external_id` | `string` | No | A unique identifier specified by you for the contact. Typically an identifier from your internal system. Accepts alphanumeric characters. |
+| `first_name` | `string` | No | The first name of the contact |
+| `last_name` | `string` | No | The last name of the contact |
+| `position` | `number` | No | Sets the position of the contact in the UI. The first contact has a position of 1. If the number is higher than the number of contacts associated with this customer then the position itself is used as-is. |
+| `title` | `string` | No | The job title of the contact, e.g. "CEO" |
+| `email` | `string` | No | The contact's email address. Needs to be unique for the customer. |
+| `phone` | `string` | No | The contact's phone number |
+| `linked_in` | `string` | No | The URL of the contact's LinkedIn profile |
+| `twitter` | `string` | No | The URL of the contact's Twitter profile |
+| `notes` | `string` | No | Additional notes or comments about the contact. Newline can be appended with \\n in the string. |
+| `last_seen` | `string` | No | A timestamp of when the contact was last active, in the ISO 8601 format. Currently unavailable for our client libraries . |
+| `custom` | `object[]` | No | — |
+| `overrides` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```text
+{
+  key?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```text
+{
+  title?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | — |
+| `customer_uuid` | `string \| null` | No | — |
+| `customer_external_id` | `string \| null` | No | — |
+| `data_source_uuid` | `string \| null` | No | — |
+| `external_id` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `position` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `linked_in` | `string \| null` | No | — |
+| `twitter` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `last_seen` | `string \| null` | No | — |
+| `custom` | `object[] \| null` | No | — |
+| `overrides` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```text
+{
+  title?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

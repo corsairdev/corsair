@@ -1,0 +1,591 @@
+---
+title: "PayPal API: Plans"
+sidebarTitle: "Plans"
+description: "PayPal API reference for Plans: 7 `paypal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PayPal API reference](/plugins/paypal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`plans.activate`
+
+Activate plan
+
+**Risk:** `write`
+
+```ts
+await corsair.paypal.api.plans.activate({ id: '5O190127TN364715T' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PayPal accepted the call; it answered with no body (204). |
+
+
+
+---
+
+## create
+
+`plans.create`
+
+Create plan
+
+**Risk:** `write`
+
+```ts
+await corsair.paypal.api.plans.create({
+	name: 'Example',
+	billing_cycles: [{
+		frequency: { interval_unit: 'DAY' },
+		tenure_type: 'REGULAR',
+		sequence: 1,
+	}],
+	payment_preferences: {},
+	product_id: 'PROD-XYAB12ABSB7868434',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prefer` | `string` | No | The preferred server response upon successful completion of the request. Value is:return=minimal. The server returns a minimal response to optimize communication between the API caller and the server. A minimal response includes the id, status and HATEOAS links.return=representation. The server returns a complete resource representation, including the current state of the resource. |
+| `paypal_request_id` | `string` | No | The server stores keys for 72 hours. |
+| `product_id` | `string` | Yes | The ID of the product created through Catalog Products API. |
+| `name` | `string` | Yes | The plan name. |
+| `status` | `CREATED \| INACTIVE \| ACTIVE` | No | The initial state of the plan. Allowed input values are CREATED and ACTIVE. |
+| `description` | `string` | No | The detailed description of the plan. |
+| `billing_cycles` | `object[]` | Yes | An array of billing cycles for trial billing and regular billing. A plan can have at most two trial cycles and only one regular cycle. |
+| `payment_preferences` | `object` | Yes | The payment preferences for a subscription. |
+| `taxes` | `object` | No | The tax details. |
+| `quantity_supported` | `boolean` | No | Indicates whether you can subscribe to this plan by providing a quantity for the goods or service. |
+
+<AccordionGroup>
+<Accordion title="billing_cycles full type">
+
+```text
+{
+  pricing_scheme?: {
+    fixed_price?: {
+      currency_code: string,
+      value: string
+    },
+    pricing_model?: VOLUME | TIERED,
+    tiers?: {
+      starting_quantity: string,
+      ending_quantity?: string,
+      amount: {
+        currency_code: string,
+        value: string
+      }
+    }[]
+  },
+  frequency: {
+    interval_unit: DAY | WEEK | MONTH | YEAR,
+    interval_count?: number
+  },
+  tenure_type: REGULAR | TRIAL,
+  sequence: number,
+  total_cycles?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="payment_preferences full type">
+
+```text
+{
+  auto_bill_outstanding?: boolean,
+  setup_fee?: {
+    currency_code: string,
+    value: string
+  },
+  setup_fee_failure_action?: CONTINUE | CANCEL,
+  payment_failure_threshold?: number
+}
+```
+</Accordion>
+
+<Accordion title="taxes full type">
+
+```text
+{
+  percentage: string,
+  inclusive?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique PayPal-generated ID for the plan. |
+| `product_id` | `string \| null` | No | The ID for the product. |
+| `name` | `string \| null` | No | The plan name. |
+| `status` | `string \| null` | No | The plan status. |
+| `description` | `string \| null` | No | The detailed description of the plan. |
+| `billing_cycles` | `object[] \| null` | No | An array of billing cycles for trial billing and regular billing. A plan can have at most two trial cycles and only one regular cycle. |
+| `payment_preferences` | `object \| null` | No | The payment preferences for a subscription. |
+| `taxes` | `object \| null` | No | The tax details. |
+| `quantity_supported` | `boolean \| null` | No | Indicates whether you can subscribe to this plan by providing a quantity for the goods or service. |
+| `create_time` | `string \| null` | No | The date and time, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6). Seconds are required while fractional seconds are optional.Note: The regular expression provides guidance but does not reject all invalid dates. |
+| `update_time` | `string \| null` | No | The date and time, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6). Seconds are required while fractional seconds are optional.Note: The regular expression provides guidance but does not reject all invalid dates. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="billing_cycles full type">
+
+```text
+{
+  pricing_scheme?: {
+    version?: number | null,
+    fixed_price?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    pricing_model?: string | null,
+    tiers?: {
+      starting_quantity?: string | null,
+      ending_quantity?: string | null,
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null
+    }[] | null,
+    create_time?: string | null,
+    update_time?: string | null
+  } | null,
+  frequency?: {
+    interval_unit?: string | null,
+    interval_count?: number | null
+  } | null,
+  tenure_type?: string | null,
+  sequence?: number | null,
+  total_cycles?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payment_preferences full type">
+
+```text
+{
+  auto_bill_outstanding?: boolean | null,
+  setup_fee?: {
+    currency_code?: string | null,
+    value?: string | null
+  } | null,
+  setup_fee_failure_action?: string | null,
+  payment_failure_threshold?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxes full type">
+
+```text
+{
+  percentage?: string | null,
+  inclusive?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`plans.deactivate`
+
+Deactivate plan
+
+**Risk:** `write`
+
+```ts
+await corsair.paypal.api.plans.deactivate({ id: '5O190127TN364715T' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PayPal accepted the call; it answered with no body (204). |
+
+
+
+---
+
+## get
+
+`plans.get`
+
+Show plan details
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.plans.get({ id: '5O190127TN364715T' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique PayPal-generated ID for the plan. |
+| `product_id` | `string \| null` | No | The ID for the product. |
+| `name` | `string \| null` | No | The plan name. |
+| `status` | `string \| null` | No | The plan status. |
+| `description` | `string \| null` | No | The detailed description of the plan. |
+| `billing_cycles` | `object[] \| null` | No | An array of billing cycles for trial billing and regular billing. A plan can have at most two trial cycles and only one regular cycle. |
+| `payment_preferences` | `object \| null` | No | The payment preferences for a subscription. |
+| `taxes` | `object \| null` | No | The tax details. |
+| `quantity_supported` | `boolean \| null` | No | Indicates whether you can subscribe to this plan by providing a quantity for the goods or service. |
+| `create_time` | `string \| null` | No | The date and time, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6). Seconds are required while fractional seconds are optional.Note: The regular expression provides guidance but does not reject all invalid dates. |
+| `update_time` | `string \| null` | No | The date and time, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6). Seconds are required while fractional seconds are optional.Note: The regular expression provides guidance but does not reject all invalid dates. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="billing_cycles full type">
+
+```text
+{
+  pricing_scheme?: {
+    version?: number | null,
+    fixed_price?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    pricing_model?: string | null,
+    tiers?: {
+      starting_quantity?: string | null,
+      ending_quantity?: string | null,
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null
+    }[] | null,
+    create_time?: string | null,
+    update_time?: string | null
+  } | null,
+  frequency?: {
+    interval_unit?: string | null,
+    interval_count?: number | null
+  } | null,
+  tenure_type?: string | null,
+  sequence?: number | null,
+  total_cycles?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payment_preferences full type">
+
+```text
+{
+  auto_bill_outstanding?: boolean | null,
+  setup_fee?: {
+    currency_code?: string | null,
+    value?: string | null
+  } | null,
+  setup_fee_failure_action?: string | null,
+  payment_failure_threshold?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxes full type">
+
+```text
+{
+  percentage?: string | null,
+  inclusive?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`plans.list`
+
+List plans
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.plans.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prefer` | `string` | No | The preferred server response upon successful completion of the request. Value is:return=minimal. The server returns a minimal response to optimize communication between the API caller and the server. A minimal response includes the id, status and HATEOAS links.return=representation. The server returns a complete resource representation, including the current state of the resource. |
+| `product_id` | `string` | No | Filters the response by a Product ID. |
+| `page_size` | `number` | No | The number of items to return in the response. |
+| `page` | `number` | No | A non-zero integer which is the start index of the entire list of items to return in the response. The combination of `page=1` and `page_size=20` returns the first 20 items. The combination of `page=2` and `page_size=20` returns the next 20 items. |
+| `total_required` | `boolean` | No | Indicates whether to show the total count in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plans` | `object[] \| null` | No | An array of plans. |
+| `total_items` | `number \| null` | No | The total number of items. |
+| `total_pages` | `number \| null` | No | The total number of pages. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="plans full type">
+
+```text
+{
+  id?: string | null,
+  product_id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  description?: string | null,
+  billing_cycles?: {
+    pricing_scheme?: {
+      version?: number | null,
+      fixed_price?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      pricing_model?: string | null,
+      tiers?: {
+        starting_quantity?: string | null,
+        ending_quantity?: string | null,
+        amount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null
+      }[] | null,
+      create_time?: string | null,
+      update_time?: string | null
+    } | null,
+    frequency?: {
+      interval_unit?: string | null,
+      interval_count?: number | null
+    } | null,
+    tenure_type?: string | null,
+    sequence?: number | null,
+    total_cycles?: number | null
+  }[] | null,
+  payment_preferences?: {
+    auto_bill_outstanding?: boolean | null,
+    setup_fee?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    setup_fee_failure_action?: string | null,
+    payment_failure_threshold?: number | null
+  } | null,
+  taxes?: {
+    percentage?: string | null,
+    inclusive?: boolean | null
+  } | null,
+  quantity_supported?: boolean | null,
+  create_time?: string | null,
+  update_time?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null,
+    method?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`plans.update`
+
+Update plan
+
+**Risk:** `write`
+
+```ts
+await corsair.paypal.api.plans.update({
+	id: '5O190127TN364715T',
+	patch: [{ op: 'add' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the subscription. |
+| `patch` | `object[]` | Yes | An array of JSON patch objects to apply partial updates to resources. |
+
+<AccordionGroup>
+<Accordion title="patch full type">
+
+```text
+{
+  op: add | remove | replace | move | copy | test,
+  path?: string,
+  value?: any,
+  from?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PayPal accepted the call; it answered with no body (204). |
+
+
+
+---
+
+## updatePricing
+
+`plans.updatePricing`
+
+Update pricing
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paypal.api.plans.updatePricing({
+	id: '5O190127TN364715T',
+	pricing_schemes: [{
+		billing_cycle_sequence: 1,
+		pricing_scheme: {},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the subscription. |
+| `pricing_schemes` | `object[]` | Yes | An array of pricing schemes. |
+
+<AccordionGroup>
+<Accordion title="pricing_schemes full type">
+
+```text
+{
+  billing_cycle_sequence: number,
+  pricing_scheme: {
+    fixed_price?: {
+      currency_code: string,
+      value: string
+    },
+    pricing_model?: VOLUME | TIERED,
+    tiers?: {
+      starting_quantity: string,
+      ending_quantity?: string,
+      amount: {
+        currency_code: string,
+        value: string
+      }
+    }[]
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PayPal accepted the call; it answered with no body (204). |
+
+
+
+---
+

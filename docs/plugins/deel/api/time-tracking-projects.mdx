@@ -1,0 +1,426 @@
+---
+title: "Deel API: Time Tracking Projects"
+sidebarTitle: "Time Tracking Projects"
+description: "Deel API reference for Time Tracking Projects: 8 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignContracts
+
+`timeTrackingProjects.assignContracts`
+
+Assigns the project to up to 100 contracts, so their workers can record shifts against it. All or nothing: if any contract cannot take it, nothing is assigned. Contracts already assigned are kept, so a retry gets the same answer. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: time-tracking:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.timeTrackingProjects.assignContracts({
+	project_id: '25753957-d34a-5d15-9a76-44dc6ef3b050',
+	data: {
+		contract_ids: ['3kx9m2p'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Deel ID of the project, as returned in the project's id field. |
+| `idempotency_key` | `string` | No | Unique key for this write, up to 64 characters, kept for 24 hours. Repeating a successful request with the same key returns the first response instead of writing again; a failed request is not kept and can be retried with the same key. A request whose key is still in progress, or was used for a different request, gets 409. |
+| `data` | `object` | Yes | Contracts to assign the project to. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contract_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | One item per requested contract. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assigned_at?: string | null,
+  contract_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`timeTrackingProjects.create`
+
+Creates a project from an external system, with the same rules as a project created in Settings. It is assigned to no contract: assign it through the contracts sub-collection before shifts can use it. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: time-tracking:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.timeTrackingProjects.create({
+	data: { title: 'Mobile app v3', description: 'Hours for the iOS and Android v3 rebuild' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | Unique key for this write, up to 64 characters, kept for 24 hours. Repeating a successful request with the same key returns the first response instead of writing again; a failed request is not kept and can be retried with the same key. A request whose key is still in progress, or was used for a different request, gets 409. |
+| `data` | `object` | Yes | Fields for a new project. It is created ACTIVE and assigned to no contract. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  title: string,
+  description: string,
+  external_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A project that time can be recorded against on the contracts it is assigned to. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  archived_at?: string | null | null,
+  description?: string | null,
+  external_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`timeTrackingProjects.delete`
+
+Archives the project and removes it from every contract, so no new shift can use it; existing shifts keep it. This action cannot be undone. Deleting a project already deleted succeeds again and changes nothing. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: time-tracking:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.timeTrackingProjects.delete({ project_id: '25753957-d34a-5d15-9a76-44dc6ef3b050' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Deel ID of the project, as returned in the project's id field. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`timeTrackingProjects.get`
+
+Retrieves one project, archived ones included, such as the project a shift's project_id points to. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scopes: time-tracking:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.timeTrackingProjects.get({ project_id: '25753957-d34a-5d15-9a76-44dc6ef3b050' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Deel ID of the project, as returned in the project's id field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A project that time can be recorded against on the contracts it is assigned to. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  archived_at?: string | null | null,
+  description?: string | null,
+  external_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`timeTrackingProjects.list`
+
+Lists the organization's projects, active ones by default, to keep a project catalogue in an ERP or PSA in sync with Deel. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scopes: time-tracking:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.timeTrackingProjects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `(ACTIVE \| ARCHIVED)[]` | No | Return only projects in these statuses. Repeat the key for several values. Defaults to ACTIVE. |
+| `search` | `string` | No | Return only projects whose title contains this text, ignoring case. |
+| `external_id` | `string` | No | Return only projects with exactly this external_id. |
+| `contract_id` | `string` | No | Return only projects assigned to this contract. A contract the token cannot reach returns an empty page. |
+| `limit` | `number` | No | Maximum number of items in the page. |
+| `cursor` | `string` | No | Opaque cursor from the previous page's next_cursor. Send it with the same filters and limit as the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Projects in this page. |
+| `has_more` | `boolean \| null` | No | Whether to fetch another page with next_cursor. A full page sets it, so the page after it can be empty. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page; null on the last page. |
+| `total_count` | `number \| null` | No | Number of items matching the filters, across every page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  archived_at?: string | null | null,
+  description?: string | null,
+  external_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContracts
+
+`timeTrackingProjects.listContracts`
+
+Lists the contracts a project is assigned to, with the date each was assigned, to check which workers can record time against it. An archived project has none. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: time-tracking:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.timeTrackingProjects.listContracts({ project_id: '25753957-d34a-5d15-9a76-44dc6ef3b050' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Deel ID of the project, as returned in the project's id field. |
+| `limit` | `number` | No | Maximum number of items in the page. |
+| `cursor` | `string` | No | Opaque cursor from the previous page's next_cursor. Send it with the same filters and limit as the first page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Assignments in this page. |
+| `has_more` | `boolean \| null` | No | Whether to fetch another page with next_cursor. A full page sets it, so the page after it can be empty. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page; null on the last page. |
+| `total_count` | `number \| null` | No | Number of items matching the filters, across every page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  assigned_at?: string | null,
+  contract_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeContract
+
+`timeTrackingProjects.removeContract`
+
+Removes the project from one contract when its worker stops working on it, such as when they leave the project in your ERP or PSA, so new shifts on that contract can no longer use it; existing shifts keep it. Removing it from a contract it is not on succeeds and changes nothing. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: time-tracking:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.timeTrackingProjects.removeContract({ project_id: '25753957-d34a-5d15-9a76-44dc6ef3b050', contract_id: '3kx9m2p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Deel ID of the project, as returned in the project's id field. |
+| `contract_id` | `string` | Yes | Deel contract to remove the project from. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`timeTrackingProjects.update`
+
+Changes a project's title, description or external_id; fields not sent keep their value and its contracts are not touched. An archived project cannot change. Beta in Deel: the plugin sends `X-Beta: true`, and Deel may change the route before it becomes stable. Deel scope: time-tracking:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.timeTrackingProjects.update({
+	project_id: '25753957-d34a-5d15-9a76-44dc6ef3b050',
+	data: { description: 'Hours for the iOS and Android v3 rebuild and launch' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | Deel ID of the project, as returned in the project's id field. |
+| `idempotency_key` | `string` | No | Unique key for this write, up to 64 characters, kept for 24 hours. Repeating a successful request with the same key returns the first response instead of writing again; a failed request is not kept and can be retried with the same key. A request whose key is still in progress, or was used for a different request, gets 409. |
+| `data` | `object` | Yes | Fields to change; fields not sent keep their value. Contracts are changed through the contracts sub-collection. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  title?: string,
+  description?: string,
+  external_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A project that time can be recorded against on the contracts it is assigned to. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  archived_at?: string | null | null,
+  description?: string | null,
+  external_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

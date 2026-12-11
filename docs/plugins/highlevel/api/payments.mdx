@@ -1,0 +1,1396 @@
+---
+title: "HighLevel API: Payments"
+sidebarTitle: "Payments"
+description: "HighLevel API reference for Payments: 15 `highlevel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HighLevel API reference](/plugins/highlevel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## coupon.create
+
+`payments.coupon.create`
+
+Create Coupon (POST /payments/coupon).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.payments.coupon.create({
+	altId: '6578278e879ad2646715ba9c',
+	altType: 'location',
+	name: 'Quarterly planning',
+	code: 'DEAL50',
+	discountType: 'percentage',
+	discountValue: 1,
+	startDate: '2022-01-11',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `altId` | `string` | Yes | Location Id |
+| `altType` | `location` | Yes | Alt Type |
+| `name` | `string` | Yes | Coupon Name |
+| `code` | `string` | Yes | Coupon Code |
+| `discountType` | `percentage \| amount` | Yes | Discount Type |
+| `discountValue` | `number` | Yes | Discount Value |
+| `startDate` | `string` | Yes | Start date in YYYY-MM-DDTHH:mm:ssZ format |
+| `endDate` | `string` | No | End date in YYYY-MM-DDTHH:mm:ssZ format |
+| `usageLimit` | `number` | No | Max number of times coupon can be used |
+| `productIds` | `string[]` | No | Product Ids |
+| `priceIds` | `string[]` | No | Price Ids |
+| `variantIds` | `string[]` | No | Variant Ids |
+| `applyToFuturePayments` | `boolean` | No | Is Coupon applicable on upcoming subscription transactions |
+| `applyToFuturePaymentsConfig` | `object` | No | If coupon is applicable on upcoming subscription transactions, how many months should it be applicable for a subscription |
+| `limitPerCustomer` | `boolean` | No | Limits whether a coupon can be redeemed only once per customer. |
+
+<AccordionGroup>
+<Accordion title="applyToFuturePaymentsConfig full type">
+
+```text
+{
+  type: forever | fixed,
+  duration: number,
+  durationType: months
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Unique MongoDB identifier for the coupon |
+| `usageCount` | `number \| null` | No | Number of times the coupon has been used |
+| `limitPerCustomer` | `number \| null` | No | Maximum number of times a customer can use this coupon (0 for unlimited) |
+| `altId` | `string \| null` | No | Location Id |
+| `altType` | `string \| null` | No | Type of entity |
+| `name` | `string \| null` | No | Display name of the coupon |
+| `code` | `string \| null` | No | Redemption code for the coupon |
+| `discountType` | `string \| null` | No | Type of discount (percentage or amount) |
+| `discountValue` | `number \| null` | No | Value of the discount (percentage or fixed amount) |
+| `status` | `string \| null` | No | Current status of the coupon |
+| `startDate` | `string \| null` | No | Date when the coupon becomes active |
+| `endDate` | `string \| null` | No | End date when the coupon expires |
+| `applyToFuturePayments` | `boolean \| null` | No | Indicates if the coupon applies to future recurring payments |
+| `applyToFuturePaymentsConfig` | `object \| null` | No | Configuration for how the coupon applies to future payments |
+| `userId` | `string \| null` | No | User ID associated with the coupon (if applicable) |
+| `createdAt` | `string \| null` | No | Creation timestamp |
+| `updatedAt` | `string \| null` | No | Last update timestamp |
+| `traceId` | `string \| null` | No | Unique identifier for tracing this API request |
+
+<AccordionGroup>
+<Accordion title="applyToFuturePaymentsConfig full type">
+
+```text
+{
+  type?: string | null,
+  duration?: number | null,
+  durationType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## coupon.deleteMany
+
+`payments.coupon.deleteMany`
+
+Delete Coupon (DELETE /payments/coupon).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.payments.coupon.deleteMany({ altId: '6578278e879ad2646715ba9c', altType: 'location', id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `altId` | `string` | Yes | Location Id |
+| `altType` | `location` | Yes | Alt Type |
+| `id` | `string` | Yes | Coupon Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Indicates whether the delete was successful |
+| `traceId` | `string \| null` | No | Unique identifier for tracing this API request |
+
+
+
+---
+
+## coupon.get
+
+`payments.coupon.get`
+
+Fetch Coupon (GET /payments/coupon).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.payments.coupon.get({
+	altId: '6578278e879ad2646715ba9c',
+	altType: 'location',
+	id: 'doc_8f2k1x9q',
+	code: 'DEAL50',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `altId` | `string` | Yes | Location Id |
+| `altType` | `location` | Yes | Alt Type |
+| `id` | `string` | Yes | Coupon id |
+| `code` | `string` | Yes | Coupon code |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Unique MongoDB identifier for the coupon |
+| `usageCount` | `number \| null` | No | Number of times the coupon has been used |
+| `limitPerCustomer` | `number \| null` | No | Maximum number of times a customer can use this coupon (0 for unlimited) |
+| `altId` | `string \| null` | No | Location Id |
+| `altType` | `string \| null` | No | Type of entity |
+| `name` | `string \| null` | No | Display name of the coupon |
+| `code` | `string \| null` | No | Redemption code for the coupon |
+| `discountType` | `string \| null` | No | Type of discount (percentage or amount) |
+| `discountValue` | `number \| null` | No | Value of the discount (percentage or fixed amount) |
+| `status` | `string \| null` | No | Current status of the coupon |
+| `startDate` | `string \| null` | No | Date when the coupon becomes active |
+| `endDate` | `string \| null` | No | End date when the coupon expires |
+| `applyToFuturePayments` | `boolean \| null` | No | Indicates if the coupon applies to future recurring payments |
+| `applyToFuturePaymentsConfig` | `object \| null` | No | Configuration for how the coupon applies to future payments |
+| `userId` | `string \| null` | No | User ID associated with the coupon (if applicable) |
+| `createdAt` | `string \| null` | No | Creation timestamp |
+| `updatedAt` | `string \| null` | No | Last update timestamp |
+| `traceId` | `string \| null` | No | Unique identifier for tracing this API request |
+
+<AccordionGroup>
+<Accordion title="applyToFuturePaymentsConfig full type">
+
+```text
+{
+  type?: string | null,
+  duration?: number | null,
+  durationType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## coupon.update
+
+`payments.coupon.update`
+
+Update Coupon (PUT /payments/coupon).
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.payments.coupon.update({
+	altId: '6578278e879ad2646715ba9c',
+	altType: 'location',
+	name: 'Quarterly planning',
+	code: 'DEAL50',
+	discountType: 'percentage',
+	discountValue: 1,
+	startDate: '2022-01-11',
+	id: 'doc_8f2k1x9q',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `altId` | `string` | Yes | Location Id |
+| `altType` | `location` | Yes | Alt Type |
+| `name` | `string` | Yes | Coupon Name |
+| `code` | `string` | Yes | Coupon Code |
+| `discountType` | `percentage \| amount` | Yes | Discount Type |
+| `discountValue` | `number` | Yes | Discount Value |
+| `startDate` | `string` | Yes | Start date in YYYY-MM-DDTHH:mm:ssZ format |
+| `endDate` | `string` | No | End date in YYYY-MM-DDTHH:mm:ssZ format |
+| `usageLimit` | `number` | No | Max number of times coupon can be used |
+| `productIds` | `string[]` | No | Product Ids |
+| `priceIds` | `string[]` | No | Price Ids |
+| `variantIds` | `string[]` | No | Variant Ids |
+| `applyToFuturePayments` | `boolean` | No | Is Coupon applicable on upcoming subscription transactions |
+| `applyToFuturePaymentsConfig` | `object` | No | If coupon is applicable on upcoming subscription transactions, how many months should it be applicable for a subscription |
+| `limitPerCustomer` | `boolean` | No | Limits whether a coupon can be redeemed only once per customer. |
+| `id` | `string` | Yes | Coupon Id |
+
+<AccordionGroup>
+<Accordion title="applyToFuturePaymentsConfig full type">
+
+```text
+{
+  type: forever | fixed,
+  duration: number,
+  durationType: months
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Unique MongoDB identifier for the coupon |
+| `usageCount` | `number \| null` | No | Number of times the coupon has been used |
+| `limitPerCustomer` | `number \| null` | No | Maximum number of times a customer can use this coupon (0 for unlimited) |
+| `altId` | `string \| null` | No | Location Id |
+| `altType` | `string \| null` | No | Type of entity |
+| `name` | `string \| null` | No | Display name of the coupon |
+| `code` | `string \| null` | No | Redemption code for the coupon |
+| `discountType` | `string \| null` | No | Type of discount (percentage or amount) |
+| `discountValue` | `number \| null` | No | Value of the discount (percentage or fixed amount) |
+| `status` | `string \| null` | No | Current status of the coupon |
+| `startDate` | `string \| null` | No | Date when the coupon becomes active |
+| `endDate` | `string \| null` | No | End date when the coupon expires |
+| `applyToFuturePayments` | `boolean \| null` | No | Indicates if the coupon applies to future recurring payments |
+| `applyToFuturePaymentsConfig` | `object \| null` | No | Configuration for how the coupon applies to future payments |
+| `userId` | `string \| null` | No | User ID associated with the coupon (if applicable) |
+| `createdAt` | `string \| null` | No | Creation timestamp |
+| `updatedAt` | `string \| null` | No | Last update timestamp |
+| `traceId` | `string \| null` | No | Unique identifier for tracing this API request |
+
+<AccordionGroup>
+<Accordion title="applyToFuturePaymentsConfig full type">
+
+```text
+{
+  type?: string | null,
+  duration?: number | null,
+  durationType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## couponList.list
+
+`payments.couponList.list`
+
+List Coupons (GET /payments/coupon/list).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.payments.couponList.list({ altId: '6578278e879ad2646715ba9c', altType: 'location' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `altId` | `string` | Yes | Location Id |
+| `altType` | `location` | Yes | Alt Type |
+| `limit` | `number` | No | Maximum number of coupons to return |
+| `offset` | `number` | No | Number of coupons to skip for pagination |
+| `status` | `scheduled \| active \| expired` | No | Filter coupons by status |
+| `search` | `string` | No | Search term to filter coupons by name or code |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of coupon objects |
+| `totalCount` | `number \| null` | No | Total number of coupons matching the query criteria |
+| `traceId` | `string \| null` | No | Unique identifier for tracing this API request |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | null,
+  usageCount?: number | null,
+  limitPerCustomer?: number | null,
+  altId?: string | null,
+  altType?: string | null,
+  name?: string | null,
+  code?: string | null,
+  discountType?: string | null,
+  discountValue?: number | null,
+  status?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  applyToFuturePayments?: boolean | null,
+  applyToFuturePaymentsConfig?: {
+    type?: string | null,
+    duration?: number | null,
+    durationType?: string | null
+  } | null,
+  productIds?: string[] | null,
+  priceIds?: string[] | null,
+  variantIds?: string[] | null,
+  userId?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## orders.get
+
+`payments.orders.get`
+
+Get Order by ID (GET /payments/orders/&#123;orderId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.payments.orders.get({ orderId: '653f5e0cde5a1314e62a837c', altId: '6578278e879ad2646715ba9c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | ID of the order that needs to be returned |
+| `locationId` | `string` | No | LocationId is the id of the sub-account. |
+| `altId` | `string` | Yes | AltId is the unique identifier e.g: location id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | The unique identifier for the order. |
+| `altId` | `string \| null` | No | AltId is the unique identifier eg: location id. |
+| `altType` | `string \| null` | No | AltType is the type of identifier. |
+| `contactId` | `string \| null` | No | Contact id corresponding to the order. |
+| `currency` | `string \| null` | No | Currency in which order was created. |
+| `amount` | `number \| null` | No | Order value. |
+| `status` | `string \| null` | No | The status of the order (e.g., completed). |
+| `liveMode` | `boolean \| null` | No | Order is in live / test mode. |
+| `createdAt` | `string \| null` | No | The creation timestamp of the order. |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the order. |
+| `fulfillmentStatus` | `string \| null` | No | Fulfillment status of the order. |
+| `contactSnapshot` | `object \| null` | No | Contact details of the order. |
+| `amountSummary` | `object \| null` | No | Amount details of the order. |
+| `source` | `object \| null` | No | Source details of the order. |
+| `items` | `string[] \| null` | No | Item details of the order. |
+| `coupon` | `object \| null` | No | Coupon details of the order. |
+| `trackingId` | `string \| null` | No | Tracking id of the order. |
+| `fingerprint` | `string \| null` | No | Fingerprint id of the order. |
+| `meta` | `object \| null` | No | Meta details of the order. |
+| `markAsTest` | `boolean \| null` | No | Is test order. |
+| `traceId` | `string \| null` | No | Trace id of the order. |
+| `automaticTaxesCalculated` | `boolean \| null` | No | Automatic taxes applied for the Order |
+| `taxCalculationProvider` | `object \| null` | No | Provider name for automatic tax calculation |
+| `createdBy` | `string \| null` | No | User ID who created the order. |
+
+<AccordionGroup>
+<Accordion title="contactSnapshot full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="amountSummary full type">
+
+```text
+{
+  subtotal?: number | null,
+  discount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  type?: string | null,
+  subType?: string | null,
+  id?: string | null,
+  name?: string | null,
+  meta?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="coupon full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="taxCalculationProvider full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## orders.list
+
+`payments.orders.list`
+
+List Orders (GET /payments/orders).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.payments.orders.list({ altId: '6578278e879ad2646715ba9c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | No | LocationId is the id of the sub-account. |
+| `altId` | `string` | Yes | AltId is the unique identifier e.g: location id. |
+| `status` | `string` | No | Order status. |
+| `paymentStatus` | `paid \| unpaid \| refunded \| partially_paid` | No | Payment Status of the Order |
+| `paymentMode` | `string` | No | Mode of payment. |
+| `startAt` | `string` | No | Starting interval of orders. |
+| `endAt` | `string` | No | Closing interval of orders. |
+| `search` | `string` | No | The name of the order for searching. |
+| `contactId` | `string` | No | Contact id for filtering of orders. |
+| `funnelProductIds` | `string` | No | Funnel product ids separated by comma. |
+| `sourceId` | `string` | No | Source id |
+| `limit` | `number` | No | The maximum number of items to be included in a single page of results |
+| `offset` | `number` | No | The starting index of the page, indicating the position from which the results should be retrieved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of orders |
+| `totalCount` | `number \| null` | No | total orders count |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | null,
+  altId?: string | null,
+  altType?: string | null,
+  contactId?: string | null,
+  contactName?: string | null,
+  contactEmail?: string | null,
+  currency?: string | null,
+  amount?: number | null,
+  subtotal?: number | null,
+  discount?: number | null,
+  status?: string | null,
+  liveMode?: boolean | null,
+  totalProducts?: number | null,
+  sourceType?: string | null,
+  sourceName?: string | null,
+  sourceId?: string | null,
+  sourceMeta?: {
+  } | null,
+  couponCode?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  sourceSubType?: string | null,
+  fulfillmentStatus?: string | null,
+  onetimeProducts?: number | null,
+  recurringProducts?: number | null,
+  createdBy?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ordersFulfillments.create
+
+`payments.ordersFulfillments.create`
+
+Create order fulfillment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.highlevel.api.payments.ordersFulfillments.create({
+	orderId: '653f5e0cde5a1314e62a837c',
+	altId: '6578278e879ad2646715ba9c',
+	altType: 'location',
+	trackings: [{}],
+	items: [{ priceId: '6578278e879ad2646715ba9c', qty: 1 }],
+	notifyCustomer: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | ID of the order that needs to be returned |
+| `altId` | `string` | Yes | Location Id or Agency Id |
+| `altType` | `location` | Yes | — |
+| `trackings` | `object[]` | Yes | Fulfillment tracking information |
+| `items` | `object[]` | Yes | Fulfilled items |
+| `notifyCustomer` | `boolean` | Yes | Need to send a notification to customer |
+
+<AccordionGroup>
+<Accordion title="trackings full type">
+
+```text
+{
+  trackingNumber?: string,
+  shippingCarrier?: string,
+  trackingUrl?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  priceId: string,
+  qty: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | Status of api action |
+| `data` | `object \| null` | No | fulfillment data |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  altId?: string | null,
+  altType?: string | null,
+  trackings?: {
+    trackingNumber?: string | null,
+    shippingCarrier?: string | null,
+    trackingUrl?: string | null
+  }[] | null,
+  _id?: string | null,
+  items?: {
+    _id?: string | null,
+    name?: string | null,
+    product?: {
+      _id?: string | null,
+      description?: string | null,
+      variants?: {
+        id?: string | null,
+        name?: string | null,
+        options?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null,
+      locationId?: string | null,
+      name?: string | null,
+      productType?: string | null,
+      availableInStore?: boolean | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      statementDescriptor?: string | null,
+      image?: string | null,
+      collectionIds?: string[] | null,
+      isTaxesEnabled?: boolean | null,
+      taxes?: string[] | null,
+      automaticTaxCategoryId?: string | null,
+      label?: {
+        title?: string | null,
+        startDate?: string | null,
+        endDate?: string | null
+      } | null,
+      slug?: string | null
+    } | null,
+    price?: {
+      _id?: string | null,
+      membershipOffers?: {
+        label?: string | null,
+        value?: string | null,
+        _id?: string | null
+      }[] | null,
+      variantOptionIds?: string[] | null,
+      locationId?: string | null,
+      product?: string | null,
+      userId?: string | null,
+      name?: string | null,
+      type?: string | null,
+      currency?: string | null,
+      amount?: number | null,
+      recurring?: {
+        interval?: string | null,
+        intervalCount?: number | null
+      } | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      compareAtPrice?: number | null,
+      trackInventory?: boolean | null,
+      availableQuantity?: number | null,
+      allowOutOfStockPurchases?: boolean | null
+    } | null,
+    qty?: number | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ordersFulfillments.list
+
+`payments.ordersFulfillments.list`
+
+List fulfillment (GET /payments/orders/&#123;orderId&#125;/fulfillments).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.payments.ordersFulfillments.list({ altId: '6578278e879ad2646715ba9c', altType: 'location', orderId: '653f5e0cde5a1314e62a837c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `altId` | `string` | Yes | Location Id or Agency Id |
+| `altType` | `location` | Yes | — |
+| `orderId` | `string` | Yes | ID of the order that needs to be returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| null` | No | Status of api action |
+| `data` | `object[] \| null` | No | An array of fulfilled items |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  altId?: string | null,
+  altType?: string | null,
+  trackings?: {
+    trackingNumber?: string | null,
+    shippingCarrier?: string | null,
+    trackingUrl?: string | null
+  }[] | null,
+  _id?: string | null,
+  items?: {
+    _id?: string | null,
+    name?: string | null,
+    product?: {
+      _id?: string | null,
+      description?: string | null,
+      variants?: {
+        id?: string | null,
+        name?: string | null,
+        options?: {
+          id?: string | null,
+          name?: string | null
+        }[] | null
+      }[] | null,
+      locationId?: string | null,
+      name?: string | null,
+      productType?: string | null,
+      availableInStore?: boolean | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      statementDescriptor?: string | null,
+      image?: string | null,
+      collectionIds?: string[] | null,
+      isTaxesEnabled?: boolean | null,
+      taxes?: string[] | null,
+      automaticTaxCategoryId?: string | null,
+      label?: {
+        title?: string | null,
+        startDate?: string | null,
+        endDate?: string | null
+      } | null,
+      slug?: string | null
+    } | null,
+    price?: {
+      _id?: string | null,
+      membershipOffers?: {
+        label?: string | null,
+        value?: string | null,
+        _id?: string | null
+      }[] | null,
+      variantOptionIds?: string[] | null,
+      locationId?: string | null,
+      product?: string | null,
+      userId?: string | null,
+      name?: string | null,
+      type?: string | null,
+      currency?: string | null,
+      amount?: number | null,
+      recurring?: {
+        interval?: string | null,
+        intervalCount?: number | null
+      } | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      compareAtPrice?: number | null,
+      trackInventory?: boolean | null,
+      availableQuantity?: number | null,
+      allowOutOfStockPurchases?: boolean | null
+    } | null,
+    qty?: number | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ordersNotes.list
+
+`payments.ordersNotes.list`
+
+List Order Notes (GET /payments/orders/&#123;orderId&#125;/notes).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.payments.ordersNotes.list({ altId: '6578278e879ad2646715ba9c', altType: 'location', orderId: '653f5e0cde5a1314e62a837c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `altId` | `string` | Yes | Location Id or Agency Id |
+| `altType` | `location` | Yes | — |
+| `orderId` | `string` | Yes | ID of the order that needs to be returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HighLevel accepted the call; it answered with no body. |
+
+
+
+---
+
+## ordersRecordPayment.create
+
+`payments.ordersRecordPayment.create`
+
+Record Order Payment.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.payments.ordersRecordPayment.create({
+	orderId: '653f5e0cde5a1314e62a837c',
+	altId: '6578278e879ad2646715ba9c',
+	altType: 'location',
+	mode: 'cash',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `string` | Yes | Order ID |
+| `altId` | `string` | Yes | location Id / company Id based on altType |
+| `altType` | `location` | Yes | Alt Type |
+| `mode` | `cash \| card \| cheque \| bank_transfer \| other` | Yes | manual payment method |
+| `card` | `object` | No | Details of Card if used for payment |
+| `cheque` | `object` | No | Details of the Cheque if used for payment |
+| `notes` | `string` | No | Any note to be recorded with the transaction |
+| `amount` | `number` | No | Amount to be paid against the invoice. |
+| `meta` | `object` | No | Meta data to be recorded with the transaction |
+| `isPartialPayment` | `boolean` | No | Indicates if the order is intended to be a partial payment. |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  type: visa | mastercard | other,
+  last4: string
+}
+```
+</Accordion>
+
+<Accordion title="cheque full type">
+
+```text
+{
+  number: string
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Success status of the request |
+
+
+
+---
+
+## subscriptions.get
+
+`payments.subscriptions.get`
+
+Get Subscription by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.payments.subscriptions.get({ subscriptionId: 'sub_1KGcXDCScnf89tZoVkoEMCEL', altId: '6578278e879ad2646715ba9c', altType: 'location' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionId` | `string` | Yes | ID of the subscription that needs to be returned |
+| `altId` | `string` | Yes | AltId is the unique identifier e.g: location id. |
+| `altType` | `location` | Yes | AltType is the type of identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | The unique identifier for the subscription. |
+| `altType` | `object \| null` | No | AltType is the type of identifier. |
+| `altId` | `string \| null` | No | AltId is the unique identifier eg: location id. |
+| `contactId` | `string \| null` | No | Contact id corresponding to the subscription. |
+| `contactSnapshot` | `object \| null` | No | Contact details of the subscriber. |
+| `coupon` | `object \| null` | No | Coupon details of the subscription. |
+| `currency` | `string \| null` | No | Currency in which subscription was made. |
+| `amount` | `number \| null` | No | Subscription value. |
+| `status` | `object \| null` | No | Subscription status. |
+| `liveMode` | `boolean \| null` | No | Subscription is in live / test mode. |
+| `entityType` | `string \| null` | No | Entity type of subscription (eg: order). |
+| `entityId` | `string \| null` | No | Entity id for the subscription. e.g: order id |
+| `entitySource` | `object \| null` | No | Entity source details for the subscription. |
+| `subscriptionId` | `string \| null` | No | Subscription id for subscription. |
+| `subscriptionSnapshot` | `object \| null` | No | Snapshot of subscription. |
+| `paymentProvider` | `object \| null` | No | Payment provider details for the subscription. |
+| `ipAddress` | `string \| null` | No | Ip address from where subscription was initiated. |
+| `createdAt` | `string \| null` | No | The creation timestamp of the subscription. |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the subscription. |
+| `meta` | `object \| null` | No | Meta details of the subscription. |
+| `markAsTest` | `boolean \| null` | No | Is test subscription. |
+| `schedule` | `object \| null` | No | Scedule details for the subscription. |
+| `autoPayment` | `object \| null` | No | Auto payment details of the subscription. |
+| `recurringProduct` | `object \| null` | No | Recurring product details of the subscription. |
+| `canceledAt` | `string \| null` | No | Cancellation timestamp of the subscription. |
+| `canceledBy` | `string \| null` | No | User id who cancelled the subscription. |
+| `traceId` | `string \| null` | No | Trace id of the subscription. |
+| `createdBy` | `string \| null` | No | User ID who created the subscription. |
+
+<AccordionGroup>
+<Accordion title="altType full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="contactSnapshot full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="coupon full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="entitySource full type">
+
+```text
+{
+  type?: string | null,
+  subType?: string | null,
+  id?: string | null,
+  name?: string | null,
+  meta?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscriptionSnapshot full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="paymentProvider full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule full type">
+
+```text
+{
+  executeAt?: string | null,
+  rrule?: {
+    intervalType?: string | null,
+    interval?: number | null,
+    startDate?: string | null,
+    startTime?: string | null,
+    endDate?: string | null,
+    endTime?: string | null,
+    dayOfMonth?: number | null,
+    dayOfWeek?: string | null,
+    numOfWeek?: number | null,
+    monthOfYear?: string | null,
+    count?: number | null,
+    daysBefore?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="autoPayment full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="recurringProduct full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriptions.list
+
+`payments.subscriptions.list`
+
+List Subscriptions (GET /payments/subscriptions).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.payments.subscriptions.list({ altId: '6578278e879ad2646715ba9c', altType: 'location' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `altId` | `string` | Yes | AltId is the unique identifier e.g: location id. |
+| `altType` | `location` | Yes | AltType is the type of identifier. |
+| `entityId` | `string` | No | Entity id for filtering of subscriptions. |
+| `paymentMode` | `string` | No | Mode of payment. |
+| `startAt` | `string` | No | Starting interval of subscriptions. |
+| `endAt` | `string` | No | Closing interval of subscriptions. |
+| `entitySourceType` | `string` | No | Source of the subscriptions. |
+| `search` | `string` | No | The name of the subscription for searching. |
+| `contactId` | `string` | No | Contact ID for the subscription |
+| `id` | `string` | No | Subscription id for filtering of subscriptions. |
+| `limit` | `number` | No | The maximum number of items to be included in a single page of results |
+| `offset` | `number` | No | The starting index of the page, indicating the position from which the results should be retrieved. |
+| `getPaymentsCollectedCount` | `boolean` | No | Get the total payments collected for the subscription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of subscriptions |
+| `totalCount` | `number \| null` | No | total subscriptions count |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | null,
+  altId?: string | null,
+  altType?: string | null,
+  contactId?: string | null,
+  contactName?: string | null,
+  contactEmail?: string | null,
+  currency?: string | null,
+  amount?: number | null,
+  status?: {
+  } | null,
+  liveMode?: boolean | null,
+  entityType?: string | null,
+  entityId?: string | null,
+  entitySourceType?: string | null,
+  entitySourceName?: string | null,
+  entitySourceId?: string | null,
+  entitySourceMeta?: {
+  } | null,
+  subscriptionId?: string | null,
+  subscriptionSnapshot?: {
+  } | null,
+  paymentProviderType?: string | null,
+  paymentProviderConnectedAccount?: string | null,
+  ipAddress?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  createdBy?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transactions.get
+
+`payments.transactions.get`
+
+Get Transaction by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.payments.transactions.get({ transactionId: '61dd0feac077f72010f78804', altId: '6578278e879ad2646715ba9c', altType: 'location' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string` | Yes | ID of the transaction that needs to be returned |
+| `locationId` | `string` | No | LocationId is the id of the sub-account. |
+| `altId` | `string` | Yes | AltId is the unique identifier e.g: location id. |
+| `altType` | `string` | Yes | AltType is the type of identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | The unique identifier for the transaction. |
+| `altType` | `string \| null` | No | AltType is the type of identifier. |
+| `altId` | `string \| null` | No | AltId is the unique identifier eg: location id. |
+| `contactId` | `string \| null` | No | Contact id corresponding to the transaction. |
+| `contactSnapshot` | `object \| null` | No | Contact details of the transaction. |
+| `currency` | `string \| null` | No | Currency in which transaction was made. |
+| `amount` | `number \| null` | No | Transaction value. |
+| `status` | `object \| null` | No | Transaction status. |
+| `liveMode` | `boolean \| null` | No | Transaction is in live / test mode. |
+| `createdAt` | `string \| null` | No | The creation timestamp of the transaction. |
+| `updatedAt` | `string \| null` | No | The last update timestamp of the transaction. |
+| `entityType` | `string \| null` | No | Entity type of transaction (eg: order). |
+| `entityId` | `string \| null` | No | Entity id for the transaction. e.g: order id |
+| `entitySource` | `object \| null` | No | Entity source details for the transaction. |
+| `chargeId` | `string \| null` | No | Charge id for transaction. |
+| `chargeSnapshot` | `object \| null` | No | Charge snapshot of transaction. |
+| `invoiceId` | `string \| null` | No | Invoice id for the transaction. |
+| `subscriptionId` | `string \| null` | No | Subscription id for transaction. |
+| `paymentProvider` | `object \| null` | No | Payment provider details of the transaction. |
+| `ipAddress` | `string \| null` | No | Ip address from where transaction was initiated. |
+| `meta` | `object \| null` | No | Meta details of the transaction. |
+| `markAsTest` | `boolean \| null` | No | Is test transaction. |
+| `isParent` | `boolean \| null` | No | Is parent transaction. |
+| `amountRefunded` | `number \| null` | No | Transaction amount refunded. |
+| `receiptId` | `string \| null` | No | Receipt id for transaction. |
+| `qboSynced` | `boolean \| null` | No | Is transaction qbo synced. |
+| `qboResponse` | `object \| null` | No | Qbo details of the transaction. |
+| `traceId` | `string \| null` | No | Trace id of the transaction. |
+| `mergedFromContactId` | `string \| null` | No | ID of the contact that was merged from. |
+| `createdBy` | `string \| null` | No | User ID who created the transaction. |
+
+<AccordionGroup>
+<Accordion title="contactSnapshot full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="entitySource full type">
+
+```text
+{
+  type?: string | null,
+  subType?: string | null,
+  id?: string | null,
+  name?: string | null,
+  meta?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="chargeSnapshot full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="paymentProvider full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="qboResponse full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transactions.list
+
+`payments.transactions.list`
+
+List Transactions (GET /payments/transactions).
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.payments.transactions.list({ altId: '6578278e879ad2646715ba9c', altType: 'location' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | No | LocationId is the id of the sub-account. |
+| `altId` | `string` | Yes | AltId is the unique identifier e.g: location id. |
+| `altType` | `string` | Yes | AltType is the type of identifier. |
+| `paymentMode` | `string` | No | Mode of payment. |
+| `startAt` | `string` | No | Starting interval of transactions. |
+| `endAt` | `string` | No | Closing interval of transactions. |
+| `entitySourceType` | `string` | No | Source of the transactions. |
+| `entitySourceSubType` | `string` | No | Source sub-type of the transactions. |
+| `search` | `string` | No | The name of the transaction for searching. |
+| `subscriptionId` | `string` | No | Subscription id for filtering of transactions. |
+| `entityId` | `string` | No | Entity id for filtering of transactions. |
+| `contactId` | `string` | No | Contact id for filtering of transactions. |
+| `limit` | `number` | No | The maximum number of items to be included in a single page of results |
+| `offset` | `number` | No | The starting index of the page, indicating the position from which the results should be retrieved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of transactions |
+| `totalCount` | `number \| null` | No | total transactions count |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | null,
+  altId?: string | null,
+  altType?: string | null,
+  contactId?: string | null,
+  mergedFromContactId?: string | null,
+  contactName?: string | null,
+  contactEmail?: string | null,
+  currency?: string | null,
+  amount?: number | null,
+  status?: {
+  } | null,
+  liveMode?: boolean | null,
+  entityType?: string | null,
+  entityId?: string | null,
+  entitySourceType?: string | null,
+  entitySourceSubType?: string | null,
+  entitySourceName?: string | null,
+  entitySourceId?: string | null,
+  entitySourceMeta?: {
+  } | null,
+  subscriptionId?: string | null,
+  chargeId?: string | null,
+  chargeSnapshot?: {
+  } | null,
+  paymentProviderType?: string | null,
+  paymentProviderConnectedAccount?: string | null,
+  ipAddress?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  amountRefunded?: number | null,
+  paymentMethod?: {
+  } | null,
+  fulfilledAt?: string | null,
+  createdBy?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

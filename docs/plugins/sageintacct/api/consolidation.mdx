@@ -1,0 +1,4066 @@
+---
+title: "Sage Intacct API: Consolidation"
+sidebarTitle: "Consolidation"
+description: "Sage Intacct API reference for Consolidation: 47 `sageintacct.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sage Intacct API reference](/plugins/sageintacct/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## consolidateBook
+
+`consolidation.consolidateBook`
+
+Consolidate a book for a specified period. Service to consolidate a book for a specified period.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.consolidation.consolidateBook({
+	consolidationBook: { id: 'consolBook' },
+	timePeriod: { id: 'Mar 2025' },
+	notificationEmail: 'john.smith@TechSolutions.com',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consolidationBook` | `object` | Yes | References the consolidation book to consolidate. |
+| `timePeriod` | `object` | Yes | References the consolidation time period to consolidate. |
+| `runOffline` | `boolean \| true \| false` | No | Indicates whether to run the consolidation offline:<br /><br />* `true` - Run the consolidation offline. Use when consolidating a past period with `updateSubsequentPeriods` set to `true` as offline consolidation is required to update subsequent periods.<br />* `false` - Run the consolidation online. |
+| `updateSubsequentPeriods` | `boolean \| true \| false` | No | Indicates whether to update all subsequent periods after the specified period when re-consolidating a past period:<br /><br />* `true` - Update all subsequent periods after the specified period. Use when `runOffline` is `true` as offline consolidation is required to update subsequent periods.<br />* `false` - Do not update subsequent periods after the specified period. Deletes all subsequent periods after the specified period. |
+| `updateNetChanges` | `boolean \| true \| false` | No | Indicates whether to only consolidate net changes since last consolidation. <br /><br />* `true` - Consolidate only the net changes since the last consolidation.<br />* `false` - Delete the existing consolidation and re-consolidate everything. Set to `false` when `updateSubsequentPeriods` is `true` as offline consolidation is required to update subsequent periods. |
+| `notificationEmail` | `string \| number` | No | Specifies the email address to receive notifications. |
+| `entities` | `object[]` | No | References a collection of entities to consolidate, required to consolidate with custom rates. If `enableInterEntityAutoElimination` is set to `true` in `consolidation.book`, all entities must be consolidated together. |
+
+<AccordionGroup>
+<Accordion title="consolidationBook full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="timePeriod full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="entities full type">
+
+```text
+{
+  entity?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any
+  },
+  endingSpotRate?: string | number,
+  weightedAverageRate?: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    status?: string | number | boolean | null,
+    message?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## consolidateOwnershipStructure
+
+`consolidation.consolidateOwnershipStructure`
+
+Consolidate an ownership structure. This operation consolidates the ownership structure based on the provided time period and ownership structure. For more information, read about consolidating an ownership structure in the Sage Intacct Help Center.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.consolidation.consolidateOwnershipStructure({
+	ownershipStructure: { id: 'consolOwnershipStructure' },
+	timePeriod: { id: 'Apr 2025' },
+	notificationEmail: 'tom.johnson@techsoma.com',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownershipStructure` | `object` | Yes | References the ownership structure to consolidate. |
+| `timePeriod` | `object` | Yes | References the time period for which to consolidate the ownership structure. |
+| `notificationEmail` | `string \| number` | No | Specifies the email address to which notifications will be sent. |
+| `overrideExchangeRate` | `object[]` | No | Provides the exchange rates to override for consolidation. If provided, the override exchange rates will be applied to the specified consolidation book and entities during the consolidation process. |
+
+<AccordionGroup>
+<Accordion title="ownershipStructure full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="timePeriod full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="overrideExchangeRate full type">
+
+```text
+{
+  consolidationBook?: {
+    key?: string | number,
+    id?: string | number
+  },
+  consolidationEntities?: {
+    entity?: {
+      key?: string | number,
+      id?: string | number
+    },
+    endingSpotRate?: string | number,
+    weightedAverageRate?: string | number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    status?: string | number | boolean | null,
+    message?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAdjustmentJournal
+
+`consolidation.createAdjustmentJournal`
+
+Create an adjustment journal. Creates an adjustment journal.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.consolidation.createAdjustmentJournal({
+	consolidationBookId: 'consol_book',
+	userDefinedBookType: 'userDefined',
+	glJournal: { id: 'consol_book_api', name: 'consol_book useradj api' },
+	userDefinedBookId: 'consol_book_userdef',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `consolidationBookId` | `string \| number` | Yes | Name for the consolidation book. |
+| `userDefinedBookType` | `gaap \| tax \| userDefined` | Yes | Specifies the book type for the journal to be added to the consolidation book. |
+| `userDefinedBookId` | `string \| number` | No | Identifier for the user-defined book whose journal you want to add to the consolidation book. If `userDefinedBookType` is set to `gaap` or `tax`, this value will be `gaap` or `tax`, respectively, by default. |
+| `glJournal` | `object` | Yes | References the General Ledger (GL) consolidation journals associated with this consolidation book, for example, user-defined books. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="glJournal full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createBook
+
+`consolidation.createBook`
+
+Create a consolidation book. Creates a consolidation book.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.consolidation.createBook({
+	id: 'consol_book_US_entities',
+	description: 'Consolidation book for US entities',
+	status: 'active',
+	multiCurrency: {
+		currency: 'USD',
+		cumulativeTranslationAdjustment: {
+			netAssetGLAccount: { key: '9' },
+			netIncomeGLAccount: { key: '10' },
+		},
+		exchangeRateType: 'intacctDailyRate',
+		translationMethod: { balanceSheetTranslationMethod: 'endingSpotRate', incomeTranslationMethod: 'weightedAverageRate' },
+	},
+	statisticalJournal: { id: 'consol_book_SJ', name: 'consol_book statistical journal' },
+	budget: { key: '1' },
+	department: { key: '1' },
+	elimination: {
+		entity: 'USDE',
+		enableInterEntityAutoElimination: true,
+		adjustmentGLAccount: { key: '11' },
+		enableEliminationByAffiliateEntity: true,
+	},
+	accountingMethod: 'accrual',
+	bookJournal: { id: 'consol_book_J', name: 'consol_book journal' },
+	isLegacyBook: false,
+	historicalRateDateType: 'lineLevelExchangeRateDate',
+	consolidateDimensions: ['department', 'location', 'vendor'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique identifier for the consolidation book. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | Yes | Provides a brief contextual description for the consolidation book. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `statisticalJournal` | `object` | Yes | References the statistical journal associated with the consolidation book. |
+| `budget` | `object` | No | References the budget to use with the consolidation book. |
+| `accountingMethod` | `accrual \| cash` | Yes | Indicates whether the accounting method for reporting will be on an `accrual` or `cash` basis. |
+| `department` | `object` | No | References the department to be used for the journal entries created during consolidation. |
+| `multiCurrency` | `object` | No | Provides multi-currency details for global consolidations only. Does not include details for domestic consolidations. |
+| `elimination` | `object` | Yes | — |
+| `consolidateDimensions` | `(string \| number)[]` | No | Standard Sage Intacct dimensions to include in the consolidated journal entries. |
+| `bookJournal` | `object` | Yes | Provides details for the consolidation book journal. |
+| `historicalRateDateType` | `lineLevelExchangeRateDate \| transactionDate` | No | Specifies the type of historical rate date for the consolidation book. |
+| `bookType` | `any` | No | Set by Intacct; left out when sent. |
+| `isLegacyBook` | `any` | No | Set by Intacct; left out when sent. |
+| `ownershipStructure` | `any` | No | Set by Intacct; left out when sent. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="statisticalJournal full type">
+
+```text
+{
+  key?: any,
+  id?: string | number | null,
+  name?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="budget full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="department full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="multiCurrency full type">
+
+```text
+{
+  currency?: string | number,
+  cumulativeTranslationAdjustment?: {
+    netAssetGLAccount?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    },
+    netIncomeGLAccount?: {
+      key?: string | number,
+      id?: string | number,
+      name?: any,
+      href?: any
+    }
+  },
+  exchangeRateType?: intacctDailyRate,
+  translationMethod?: {
+    balanceSheetTranslationMethod?: endingSpotRate | weightedAverageRate,
+    incomeTranslationMethod?: endingSpotRate | weightedAverageRate
+  }
+}
+```
+</Accordion>
+
+<Accordion title="elimination full type">
+
+```text
+{
+  entity?: string | number,
+  enableInterEntityAutoElimination?: boolean | true | false,
+  adjustmentGLAccount?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  enableEliminationByAffiliateEntity?: boolean | true | false
+}
+```
+</Accordion>
+
+<Accordion title="bookJournal full type">
+
+```text
+{
+  key?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createEliminationAccount
+
+`consolidation.createEliminationAccount`
+
+Create an elimination account. Creates an elimination account.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.consolidation.createEliminationAccount({
+	consolidationBook: { key: '49' },
+	glAccount: { key: '10' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `consolidationBook` | `object` | Yes | Specifies the consolidation book, you want to add or remove elimination account. |
+| `glAccount` | `object` | Yes | References the General Ledger (GL) account for inter-entity auto-elimination. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="consolidationBook full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="glAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createEntity
+
+`consolidation.createEntity`
+
+Create a consolidation entity. Creates a consolidation entity.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.consolidation.createEntity({
+	consolidationBook: { key: '49' },
+	consolidationEntity: { key: '3' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `consolidationBook` | `object` | Yes | Specifies the consolidation book associated with the consolidation entity. |
+| `consolidationEntity` | `object` | Yes | References the entity to be consolidated in the book. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="consolidationBook full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="consolidationEntity full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createOverrideAccount
+
+`consolidation.createOverrideAccount`
+
+Create an override account. Creates an override account.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.consolidation.createOverrideAccount({
+	consolidationBook: { key: '49' },
+	glAccount: { key: '11' },
+	exchangeRate: { rateType: 'endingSpotRate', rate: 'Intacct daily rate' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `consolidationBook` | `object` | Yes | References the consolidation book associated with the override account. |
+| `glAccount` | `object` | Yes | References the General Ledger (GL) account to override the exchange rate translation method. |
+| `exchangeRate` | `object` | Yes | Provides details of the exchange rate associated with the override account. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="consolidationBook full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="glAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="exchangeRate full type">
+
+```text
+{
+  rateType?: endingSpotRate | weightedAverageRate | historicalRate,
+  rate?: string | number,
+  useUntilPeriod?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createOwnershipStructure
+
+`consolidation.createOwnershipStructure`
+
+Create an ownership structure. Creates an ownership structure.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.consolidation.createOwnershipStructure({
+	id: 'struct_US_holding_subsidiaries',
+	description: 'Ownership structure for US holding company subsidiaries.',
+	status: 'active',
+	elimination: { enableInterEntityAutoElimination: true, enableEliminationByAffiliateEntity: true },
+	accountingMethod: 'accrual',
+	userDefinedBookForEquityMethod: { id: 'CE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `string \| number` | Yes | Unique identifier for the ownership structure. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | No | Provides a brief contextual description of the ownership structure. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `elimination` | `object` | No | — |
+| `accountingMethod` | `accrual \| cash` | No | Specifies the accounting method for the ownership structure, which determines how transactions are recorded and reported in the consolidation process. |
+| `userDefinedBookForEquityMethod` | `object` | No | References the user-defined book for the equity consolidation method. An ownership structure that uses the equity consolidation method requires a user-defined book for writing equity entries.<br /><br />For more information, read about the equity consolidation method (https://www.intacct.com/ia/docs/en_US/help_action/Default.htm#cshid=about_udb_for_equity_method) in the Sage Intacct Help Center. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="elimination full type">
+
+```text
+{
+  enableInterEntityAutoElimination?: boolean | true | false,
+  enableEliminationByAffiliateEntity?: boolean | true | false
+}
+```
+</Accordion>
+
+<Accordion title="userDefinedBookForEquityMethod full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createOwnershipStructurePeriod
+
+`consolidation.createOwnershipStructurePeriod`
+
+Create an ownership structure period. Creates an ownership structure period.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.consolidation.createOwnershipStructurePeriod({
+	ownershipStructure: { key: '45' },
+	fromPeriod: { id: 'Apr 2025' },
+	comment: 'Time period from April 2025.',
+	state: 'draft',
+	status: 'active',
+	ownershipEntities: [{
+		parentEntity: { key: '1' },
+		consolidationBook: {
+			elimination: { adjustmentGLAccount: '1000', entity: 'USDE' },
+			multiCurrency: {
+				cumulativeTranslationAdjustment: { netAssetGLAccount: '1000', netIncomeGLAccount: '1000' },
+				translationMethod: { balanceSheetTranslationMethod: 'endingSpotRate', incomeTranslationMethod: 'weightedAverageRate' },
+				currency: 'USD',
+			},
+			description: 'Consolidation book for company holdings.',
+			id: 'conso_book_holdings',
+		},
+		ownershipSubsidiaryEntities: [{
+			ownershipEntity: { key: '151' },
+			subsidiaryEntity: { key: '2' },
+			ownershipPercentage: 44,
+			consolidationMethod: 'consolidation',
+			allocateSubsidiaryIncome: false,
+			nonControllingInterestGLAccounts: {
+				investmentInSubsidiaryGLAccount: { key: '10' },
+				subsidiaryRevenueGLAccount: { key: '11' },
+				netIncomeAttributableToNCIGLAccount: { key: '380' },
+				equityAttributableToNCIGLAccount: { key: '76' },
+				contributedCapitalGLAccount: { key: '354' },
+			},
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `any` | No | Set by Intacct; left out when sent. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `state` | `draft \| activated \| review` | Yes | Specifies the current state of the ownership structure period. |
+| `comment` | `string \| number` | No | Provides a brief contextual comment about the ownership structure period. |
+| `fromPeriod` | `object` | Yes | References the starting time period for the ownership structure period. |
+| `ownershipStructure` | `object` | No | References the ownership structure associated with this ownership structure period. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+| `ownershipEntities` | `object[]` | No | Specifies a collection of ownership entities associated with the ownership structure period. |
+
+<AccordionGroup>
+<Accordion title="fromPeriod full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="ownershipStructure full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="ownershipEntities full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  consolidationBook?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any,
+    description?: string | number,
+    multiCurrency?: {
+      currency?: string | number,
+      cumulativeTranslationAdjustment?: {
+        netAssetGLAccount?: string | number,
+        netIncomeGLAccount?: string | number
+      },
+      translationMethod?: {
+        balanceSheetTranslationMethod?: endingSpotRate | weightedAverageRate,
+        incomeTranslationMethod?: endingSpotRate | weightedAverageRate
+      }
+    },
+    elimination?: {
+      entity?: string | number,
+      adjustmentGLAccount?: string | number
+    }
+  },
+  parentEntity?: {
+    key?: string | number,
+    href?: any,
+    id?: string | number,
+    name?: any
+  },
+  ownershipStructurePeriod?: {
+    id?: string | number,
+    key?: string | number,
+    href?: any
+  },
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ownershipSubsidiaryEntities?: {
+    key?: any,
+    id?: any,
+    href?: any,
+    ownershipPercentage?: number | string,
+    consolidationMethod?: consolidation | proportional | fullConsolidation | equity,
+    allocateSubsidiaryIncome?: boolean | true | false,
+    nonControllingInterestGLAccounts?: {
+      contributedCapitalGLAccount?: {
+        key?: string | number,
+        id?: string | number,
+        name?: any,
+        href?: any
+      },
+      investmentInSubsidiaryGLAccount?: {
+        key?: string | number,
+        id?: string | number,
+        name?: any,
+        href?: any
+      },
+      netIncomeAttributableToNCIGLAccount?: {
+        key?: string | number,
+        id?: string | number,
+        name?: any,
+        href?: any
+      },
+      equityAttributableToNCIGLAccount?: {
+        key?: string | number,
+        id?: string | number,
+        name?: any,
+        href?: any
+      },
+      subsidiaryRevenueGLAccount?: {
+        key?: string | number,
+        id?: string | number,
+        name?: any,
+        href?: any
+      }
+    },
+    subsidiaryEntity?: {
+      href?: any,
+      key?: string | number,
+      id?: string | number,
+      name?: any
+    },
+    ownershipEntity?: {
+      id?: string | number,
+      key?: string | number,
+      href?: any
+    },
+    audit?: {
+      createdDateTime?: any,
+      modifiedDateTime?: any,
+      createdBy?: any,
+      modifiedBy?: any,
+      createdByUser?: any,
+      modifiedByUser?: any
+    },
+    ia::operation?: delete
+  }[],
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAdjustmentJournal
+
+`consolidation.deleteAdjustmentJournal`
+
+Delete an adjustment journal. Deletes an adjustment journal.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.consolidation.deleteAdjustmentJournal({ key: '70' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the adjustment journal. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteBook
+
+`consolidation.deleteBook`
+
+Delete a consolidation book. Deletes a consolidation book.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.consolidation.deleteBook({ key: '89' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the consolidation book. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteEliminationAccount
+
+`consolidation.deleteEliminationAccount`
+
+Delete an elimination account. Deletes an elimination account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.consolidation.deleteEliminationAccount({ key: '22' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the elimination account. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteEntity
+
+`consolidation.deleteEntity`
+
+Delete a consolidation entity. Deletes a consolidation entity.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.consolidation.deleteEntity({ key: '74' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the consolidation entity. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteOverrideAccount
+
+`consolidation.deleteOverrideAccount`
+
+Delete an override account. Deletes an override account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.consolidation.deleteOverrideAccount({ key: '40' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the override account. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteOwnershipEntity
+
+`consolidation.deleteOwnershipEntity`
+
+Delete an ownership entity. Deletes an ownership entity.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.consolidation.deleteOwnershipEntity({ key: '43' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the ownership entity. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteOwnershipStructure
+
+`consolidation.deleteOwnershipStructure`
+
+Delete an ownership structure. Deletes an ownership structure.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.consolidation.deleteOwnershipStructure({ key: '43' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the ownership structure. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteOwnershipStructurePeriod
+
+`consolidation.deleteOwnershipStructurePeriod`
+
+Delete an ownership structure period. Deletes an ownership structure period.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.consolidation.deleteOwnershipStructurePeriod({ key: '43' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the ownership structure period. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteOwnershipSubsidiaryEntity
+
+`consolidation.deleteOwnershipSubsidiaryEntity`
+
+Delete an ownership subsidiary entity. Deletes an ownership subsidiary entity.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.consolidation.deleteOwnershipSubsidiaryEntity({ key: '43' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the ownership subsidiary entity. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAdjustmentJournal
+
+`consolidation.getAdjustmentJournal`
+
+Get an adjustment journal. Returns detailed information for a specified adjustment journal.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.consolidation.getAdjustmentJournal({ key: '70' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the adjustment journal. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    consolidationBookId?: string | number | boolean | null,
+    userDefinedBookType?: string | number | boolean | null,
+    userDefinedBookId?: string | number | boolean | null,
+    glJournal?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBook
+
+`consolidation.getBook`
+
+Get a consolidation book. Returns detailed information for a specified consolidation book.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.consolidation.getBook({ key: '89' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the consolidation book. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    description?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    statisticalJournal?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    budget?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    accountingMethod?: string | number | boolean | null,
+    department?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    multiCurrency?: {
+      currency?: string | number | boolean | null,
+      cumulativeTranslationAdjustment?: {
+        netAssetGLAccount?: {
+          key?: string | number | boolean | null,
+          id?: string | number | boolean | null,
+          name?: string | number | boolean | null,
+          href?: string | number | boolean | null
+        } | null,
+        netIncomeGLAccount?: {
+          key?: string | number | boolean | null,
+          id?: string | number | boolean | null,
+          name?: string | number | boolean | null,
+          href?: string | number | boolean | null
+        } | null
+      } | null,
+      exchangeRateType?: string | number | boolean | null,
+      translationMethod?: {
+        balanceSheetTranslationMethod?: string | number | boolean | null,
+        incomeTranslationMethod?: string | number | boolean | null
+      } | null
+    } | null,
+    elimination?: {
+      entity?: string | number | boolean | null,
+      enableInterEntityAutoElimination?: boolean | string | null,
+      adjustmentGLAccount?: {
+        key?: string | number | boolean | null,
+        id?: string | number | boolean | null,
+        name?: string | number | boolean | null,
+        href?: string | number | boolean | null
+      } | null,
+      enableEliminationByAffiliateEntity?: boolean | string | null
+    } | null,
+    consolidateDimensions?: (string | number | boolean)[] | null,
+    bookJournal?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      name?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    historicalRateDateType?: string | number | boolean | null,
+    bookType?: string | number | boolean | null,
+    isLegacyBook?: boolean | string | null,
+    ownershipStructure?: {
+      key?: string | number | boolean | null | null,
+      id?: string | number | boolean | null | null,
+      description?: string | number | boolean | null | null,
+      href?: string | number | boolean | null
+    } | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getEliminationAccount
+
+`consolidation.getEliminationAccount`
+
+Get an elimination account. Returns detailed information for a specified elimination account.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.consolidation.getEliminationAccount({ key: '22' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the elimination account. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    consolidationBook?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    glAccount?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getEntity
+
+`consolidation.getEntity`
+
+Get a consolidation entity. Returns detailed information for a specified consolidation entity.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.consolidation.getEntity({ key: '74' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the consolidation entity. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    consolidationBook?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    consolidationEntity?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getOverrideAccount
+
+`consolidation.getOverrideAccount`
+
+Get an override account. Returns detailed information for a specified override account.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.consolidation.getOverrideAccount({ key: '40' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the override account. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    consolidationBook?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    glAccount?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    exchangeRate?: {
+      rateType?: string | number | boolean | null,
+      rate?: string | number | boolean | null,
+      useUntilPeriod?: string | number | boolean | null
+    } | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getOwnershipEntity
+
+`consolidation.getOwnershipEntity`
+
+Get an ownership entity. Returns detailed information for a specified ownership entity.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.consolidation.getOwnershipEntity({ key: '43' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the ownership entity. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    consolidationBook?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null,
+      description?: string | number | boolean | null,
+      multiCurrency?: {
+        currency?: string | number | boolean | null,
+        cumulativeTranslationAdjustment?: {
+          netAssetGLAccount?: string | number | boolean | null,
+          netIncomeGLAccount?: string | number | boolean | null
+        } | null,
+        translationMethod?: {
+          balanceSheetTranslationMethod?: string | number | boolean | null,
+          incomeTranslationMethod?: string | number | boolean | null
+        } | null
+      } | null,
+      elimination?: {
+        entity?: string | number | boolean | null,
+        adjustmentGLAccount?: string | number | boolean | null
+      } | null
+    } | null,
+    parentEntity?: {
+      key?: string | number | boolean | null,
+      href?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null
+    } | null,
+    ownershipStructurePeriod?: {
+      id?: string | number | boolean | null,
+      key?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ownershipSubsidiaryEntities?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null,
+      ownershipPercentage?: number | string | null,
+      consolidationMethod?: string | number | boolean | null,
+      allocateSubsidiaryIncome?: boolean | string | null,
+      nonControllingInterestGLAccounts?: {
+        contributedCapitalGLAccount?: {
+          key?: string | number | boolean | null,
+          id?: string | number | boolean | null,
+          name?: string | number | boolean | null,
+          href?: string | number | boolean | null
+        } | null,
+        investmentInSubsidiaryGLAccount?: {
+          key?: string | number | boolean | null,
+          id?: string | number | boolean | null,
+          name?: string | number | boolean | null,
+          href?: string | number | boolean | null
+        } | null,
+        netIncomeAttributableToNCIGLAccount?: {
+          key?: string | number | boolean | null,
+          id?: string | number | boolean | null,
+          name?: string | number | boolean | null,
+          href?: string | number | boolean | null
+        } | null,
+        equityAttributableToNCIGLAccount?: {
+          key?: string | number | boolean | null,
+          id?: string | number | boolean | null,
+          name?: string | number | boolean | null,
+          href?: string | number | boolean | null
+        } | null,
+        subsidiaryRevenueGLAccount?: {
+          key?: string | number | boolean | null,
+          id?: string | number | boolean | null,
+          name?: string | number | boolean | null,
+          href?: string | number | boolean | null
+        } | null
+      } | null,
+      subsidiaryEntity?: {
+        href?: string | number | boolean | null,
+        key?: string | number | boolean | null,
+        id?: string | number | boolean | null,
+        name?: string | number | boolean | null
+      } | null,
+      ownershipEntity?: {
+        id?: string | number | boolean | null,
+        key?: string | number | boolean | null,
+        href?: string | number | boolean | null
+      } | null,
+      audit?: {
+        createdDateTime?: string | number | boolean | null,
+        modifiedDateTime?: string | number | boolean | null,
+        createdBy?: string | number | boolean | null | null,
+        modifiedBy?: string | number | boolean | null | null,
+        createdByUser?: {
+          key?: string | number | boolean | null | null,
+          id?: string | number | boolean | null | null,
+          href?: string | number | boolean | null
+        } | null,
+        modifiedByUser?: {
+          key?: string | number | boolean | null | null,
+          id?: string | number | boolean | null | null,
+          href?: string | number | boolean | null
+        } | null
+      } | null,
+      ia::operation?: string | number | boolean | null
+    }[] | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getOwnershipStructure
+
+`consolidation.getOwnershipStructure`
+
+Get an ownership structure. Returns information for a specified ownership structure.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.consolidation.getOwnershipStructure({ key: '43' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the ownership structure. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    description?: string | number | boolean | null,
+    status?: string | number | boolean | null,
+    elimination?: {
+      enableInterEntityAutoElimination?: boolean | string | null,
+      enableEliminationByAffiliateEntity?: boolean | string | null
+    } | null,
+    accountingMethod?: string | number | boolean | null,
+    userDefinedBookForEquityMethod?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getOwnershipStructurePeriod
+
+`consolidation.getOwnershipStructurePeriod`
+
+Get an ownership structure period. Returns detailed information for a specified ownership structure period.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.consolidation.getOwnershipStructurePeriod({ key: '43' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the ownership structure period. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    state?: string | number | boolean | null,
+    comment?: string | number | boolean | null,
+    fromPeriod?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    ownershipStructure?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    status?: string | number | boolean | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ownershipEntities?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null,
+      consolidationBook?: {
+        key?: string | number | boolean | null,
+        id?: string | number | boolean | null,
+        href?: string | number | boolean | null,
+        description?: string | number | boolean | null,
+        multiCurrency?: {
+          currency?: string | number | boolean | null,
+          cumulativeTranslationAdjustment?: {
+            netAssetGLAccount?: string | number | boolean | null,
+            netIncomeGLAccount?: string | number | boolean | null
+          } | null,
+          translationMethod?: {
+            balanceSheetTranslationMethod?: string | number | boolean | null,
+            incomeTranslationMethod?: string | number | boolean | null
+          } | null
+        } | null,
+        elimination?: {
+          entity?: string | number | boolean | null,
+          adjustmentGLAccount?: string | number | boolean | null
+        } | null
+      } | null,
+      parentEntity?: {
+        key?: string | number | boolean | null,
+        href?: string | number | boolean | null,
+        id?: string | number | boolean | null,
+        name?: string | number | boolean | null
+      } | null,
+      ownershipStructurePeriod?: {
+        id?: string | number | boolean | null,
+        key?: string | number | boolean | null,
+        href?: string | number | boolean | null
+      } | null,
+      audit?: {
+        createdDateTime?: string | number | boolean | null,
+        modifiedDateTime?: string | number | boolean | null,
+        createdBy?: string | number | boolean | null | null,
+        modifiedBy?: string | number | boolean | null | null,
+        createdByUser?: {
+          key?: string | number | boolean | null | null,
+          id?: string | number | boolean | null | null,
+          href?: string | number | boolean | null
+        } | null,
+        modifiedByUser?: {
+          key?: string | number | boolean | null | null,
+          id?: string | number | boolean | null | null,
+          href?: string | number | boolean | null
+        } | null
+      } | null,
+      ownershipSubsidiaryEntities?: {
+        key?: string | number | boolean | null,
+        id?: string | number | boolean | null,
+        href?: string | number | boolean | null,
+        ownershipPercentage?: number | string | null,
+        consolidationMethod?: string | number | boolean | null,
+        allocateSubsidiaryIncome?: boolean | string | null,
+        nonControllingInterestGLAccounts?: {
+          contributedCapitalGLAccount?: {
+            key?: string | number | boolean | null,
+            id?: string | number | boolean | null,
+            name?: string | number | boolean | null,
+            href?: string | number | boolean | null
+          } | null,
+          investmentInSubsidiaryGLAccount?: {
+            key?: string | number | boolean | null,
+            id?: string | number | boolean | null,
+            name?: string | number | boolean | null,
+            href?: string | number | boolean | null
+          } | null,
+          netIncomeAttributableToNCIGLAccount?: {
+            key?: string | number | boolean | null,
+            id?: string | number | boolean | null,
+            name?: string | number | boolean | null,
+            href?: string | number | boolean | null
+          } | null,
+          equityAttributableToNCIGLAccount?: {
+            key?: string | number | boolean | null,
+            id?: string | number | boolean | null,
+            name?: string | number | boolean | null,
+            href?: string | number | boolean | null
+          } | null,
+          subsidiaryRevenueGLAccount?: {
+            key?: string | number | boolean | null,
+            id?: string | number | boolean | null,
+            name?: string | number | boolean | null,
+            href?: string | number | boolean | null
+          } | null
+        } | null,
+        subsidiaryEntity?: {
+          href?: string | number | boolean | null,
+          key?: string | number | boolean | null,
+          id?: string | number | boolean | null,
+          name?: string | number | boolean | null
+        } | null,
+        ownershipEntity?: {
+          id?: string | number | boolean | null,
+          key?: string | number | boolean | null,
+          href?: string | number | boolean | null
+        } | null,
+        audit?: {
+          createdDateTime?: string | number | boolean | null,
+          modifiedDateTime?: string | number | boolean | null,
+          createdBy?: string | number | boolean | null | null,
+          modifiedBy?: string | number | boolean | null | null,
+          createdByUser?: {
+            key?: string | number | boolean | null | null,
+            id?: string | number | boolean | null | null,
+            href?: string | number | boolean | null
+          } | null,
+          modifiedByUser?: {
+            key?: string | number | boolean | null | null,
+            id?: string | number | boolean | null | null,
+            href?: string | number | boolean | null
+          } | null
+        } | null,
+        ia::operation?: string | number | boolean | null
+      }[] | null,
+      ia::operation?: string | number | boolean | null
+    }[] | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getOwnershipSubsidiaryEntity
+
+`consolidation.getOwnershipSubsidiaryEntity`
+
+Get an ownership subsidiary entity. Returns detailed information for a specified ownership subsidiary entity.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.consolidation.getOwnershipSubsidiaryEntity({ key: '43' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the ownership subsidiary entity. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    ownershipPercentage?: number | string | null,
+    consolidationMethod?: string | number | boolean | null,
+    allocateSubsidiaryIncome?: boolean | string | null,
+    nonControllingInterestGLAccounts?: {
+      contributedCapitalGLAccount?: {
+        key?: string | number | boolean | null,
+        id?: string | number | boolean | null,
+        name?: string | number | boolean | null,
+        href?: string | number | boolean | null
+      } | null,
+      investmentInSubsidiaryGLAccount?: {
+        key?: string | number | boolean | null,
+        id?: string | number | boolean | null,
+        name?: string | number | boolean | null,
+        href?: string | number | boolean | null
+      } | null,
+      netIncomeAttributableToNCIGLAccount?: {
+        key?: string | number | boolean | null,
+        id?: string | number | boolean | null,
+        name?: string | number | boolean | null,
+        href?: string | number | boolean | null
+      } | null,
+      equityAttributableToNCIGLAccount?: {
+        key?: string | number | boolean | null,
+        id?: string | number | boolean | null,
+        name?: string | number | boolean | null,
+        href?: string | number | boolean | null
+      } | null,
+      subsidiaryRevenueGLAccount?: {
+        key?: string | number | boolean | null,
+        id?: string | number | boolean | null,
+        name?: string | number | boolean | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    subsidiaryEntity?: {
+      href?: string | number | boolean | null,
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null
+    } | null,
+    ownershipEntity?: {
+      id?: string | number | boolean | null,
+      key?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRunStatus
+
+`consolidation.getRunStatus`
+
+Get a consolidation run-status. Returns detailed information for a specified consolidation run-status.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.consolidation.getRunStatus({ key: '70' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the consolidation run-status. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    book?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    entity?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      name?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    period?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    consolidationDateTime?: string | number | boolean | null,
+    runBy?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    exchangeRate?: {
+      weightedAverageRate?: string | number | boolean | null,
+      endingSpotRate?: string | number | boolean | null
+    } | null,
+    status?: string | number | boolean | null,
+    statusMessage?: string | number | boolean | null | null,
+    ownershipStructure?: {
+      key?: string | number | boolean | null,
+      id?: string | number | boolean | null,
+      description?: string | number | boolean | null,
+      href?: string | number | boolean | null
+    } | null,
+    audit?: {
+      createdDateTime?: string | number | boolean | null,
+      modifiedDateTime?: string | number | boolean | null,
+      createdBy?: string | number | boolean | null | null,
+      modifiedBy?: string | number | boolean | null | null,
+      createdByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null,
+      modifiedByUser?: {
+        key?: string | number | boolean | null | null,
+        id?: string | number | boolean | null | null,
+        href?: string | number | boolean | null
+      } | null
+    } | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTimePeriod
+
+`consolidation.getTimePeriod`
+
+Get a consolidation time period. Returns detailed information for a specified consolidation time period.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.consolidation.getTimePeriod({ key: '43' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the consolidation time period. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null,
+    periodName?: string | number | boolean | null,
+    startDate?: string | number | boolean | null,
+    endDate?: string | number | boolean | null,
+    ia::operation?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAdjustmentJournals
+
+`consolidation.listAdjustmentJournals`
+
+List adjustment journals. Returns a collection with a key, ID, and link for each adjustment journal.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.consolidation.listAdjustmentJournals({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  }[] | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    start?: number | string | null,
+    pageSize?: number | string | null,
+    next?: number | string | null | null,
+    previous?: number | string | null | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listBooks
+
+`consolidation.listBooks`
+
+List consolidation books. Returns a collection with a key, ID, and link for each consolidation book.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.consolidation.listBooks({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  }[] | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    start?: number | string | null,
+    pageSize?: number | string | null,
+    next?: number | string | null | null,
+    previous?: number | string | null | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEliminationAccounts
+
+`consolidation.listEliminationAccounts`
+
+List elimination accounts. Returns a collection with a key, ID, and link for each elimination account.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.consolidation.listEliminationAccounts({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  }[] | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    start?: number | string | null,
+    pageSize?: number | string | null,
+    next?: number | string | null | null,
+    previous?: number | string | null | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEntities
+
+`consolidation.listEntities`
+
+List consolidation entities. Returns a collection with a key, ID, and link for each consolidation entity.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.consolidation.listEntities({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  }[] | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    start?: number | string | null,
+    pageSize?: number | string | null,
+    next?: number | string | null | null,
+    previous?: number | string | null | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOverrideAccounts
+
+`consolidation.listOverrideAccounts`
+
+List override accounts. Returns a collection with a key, ID, and link for each override account.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.consolidation.listOverrideAccounts({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  }[] | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    start?: number | string | null,
+    pageSize?: number | string | null,
+    next?: number | string | null | null,
+    previous?: number | string | null | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOwnershipEntities
+
+`consolidation.listOwnershipEntities`
+
+List ownership entities. Returns a collection with a key, ID, and link for each ownership entity.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.consolidation.listOwnershipEntities({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  }[] | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    start?: number | string | null,
+    pageSize?: number | string | null,
+    next?: number | string | null | null,
+    previous?: number | string | null | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOwnershipStructurePeriods
+
+`consolidation.listOwnershipStructurePeriods`
+
+List ownership structure periods. Returns a collection with a key, ID, and link for each ownership structure period.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.consolidation.listOwnershipStructurePeriods({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  }[] | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    start?: number | string | null,
+    pageSize?: number | string | null,
+    next?: number | string | null | null,
+    previous?: number | string | null | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOwnershipStructures
+
+`consolidation.listOwnershipStructures`
+
+List ownership structures. Returns a collection with a key, ID, and link for each ownership structure.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.consolidation.listOwnershipStructures({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  }[] | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    start?: number | string | null,
+    pageSize?: number | string | null,
+    next?: number | string | null | null,
+    previous?: number | string | null | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOwnershipSubsidiaryEntities
+
+`consolidation.listOwnershipSubsidiaryEntities`
+
+List ownership subsidiary entity. Returns a collection with a key, ID, and link for each ownership subsidiary entity.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.consolidation.listOwnershipSubsidiaryEntities({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  }[] | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    start?: number | string | null,
+    pageSize?: number | string | null,
+    next?: number | string | null | null,
+    previous?: number | string | null | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRunStatuses
+
+`consolidation.listRunStatuses`
+
+List consolidation run statuses. Returns a collection with a key, ID, and link for each consolidation run status.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.consolidation.listRunStatuses({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  }[] | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    start?: number | string | null,
+    pageSize?: number | string | null,
+    next?: number | string | null | null,
+    previous?: number | string | null | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTimePeriods
+
+`consolidation.listTimePeriods`
+
+List time periods. Returns a collection with a key, ID, and link for each consolidation time period.
+
+**Risk:** `read`
+
+```ts
+await corsair.sageintacct.api.consolidation.listTimePeriods({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  }[] | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    start?: number | string | null,
+    pageSize?: number | string | null,
+    next?: number | string | null | null,
+    previous?: number | string | null | null
+  } | null
+} | {
+  success: true,
+  status?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateAdjustmentJournal
+
+`consolidation.updateAdjustmentJournal`
+
+Update an adjustment journal. Updates an existing adjustment journal by setting field values. Any field values not provided remain unchanged.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.consolidation.updateAdjustmentJournal({
+	key: '70',
+	glJournal: { name: 'consol_book gaap api - updated' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the adjustment journal. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `consolidationBookId` | `any` | No | Set by Intacct; left out when sent. |
+| `userDefinedBookType` | `any` | No | Set by Intacct; left out when sent. |
+| `userDefinedBookId` | `any` | No | Set by Intacct; left out when sent. |
+| `glJournal` | `object` | No | — |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="glJournal full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  name?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateBook
+
+`consolidation.updateBook`
+
+Update a consolidation book. Updates an existing consolidation book by setting field values. Any field values not provided remain unchanged.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.consolidation.updateBook({
+	key: '89',
+	description: 'Consolidation book for GBP entities - updated.',
+	status: 'inactive',
+	statisticalJournal: { id: 'consol_book_SJ1', name: 'consol_book statistical journal-1' },
+	budget: { key: '1' },
+	department: { key: '1' },
+	elimination: {
+		entity: 'GBPE',
+		enableInterEntityAutoElimination: true,
+		adjustmentGLAccount: { key: '11' },
+		enableEliminationByAffiliateEntity: true,
+	},
+	historicalRateDateType: 'transactionDate',
+	consolidateDimensions: ['department', 'location'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the consolidation book. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | No | Provides a brief contextual description for the consolidation book. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `statisticalJournal` | `object` | No | References the statistical journal associated with the consolidation book. |
+| `budget` | `object` | No | References the budget to use with the consolidation book. |
+| `accountingMethod` | `any` | No | Set by Intacct; left out when sent. |
+| `department` | `object` | No | References the department to be used for the journal entries created during consolidation. |
+| `multiCurrency` | `object` | No | — |
+| `elimination` | `object` | No | — |
+| `consolidateDimensions` | `(string \| number)[]` | No | Standard Sage Intacct dimensions to include in the consolidated journal entries. |
+| `bookJournal` | `object` | No | — |
+| `historicalRateDateType` | `lineLevelExchangeRateDate \| transactionDate` | No | Specifies the type of historical rate date for the consolidation book. |
+| `bookType` | `any` | No | Set by Intacct; left out when sent. |
+| `isLegacyBook` | `any` | No | Set by Intacct; left out when sent. |
+| `ownershipStructure` | `any` | No | Set by Intacct; left out when sent. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="statisticalJournal full type">
+
+```text
+{
+  key?: any,
+  id?: string | number | null,
+  name?: string | number | null,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="budget full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="department full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="multiCurrency full type">
+
+```text
+{
+  exchangeRateType?: any
+}
+```
+</Accordion>
+
+<Accordion title="elimination full type">
+
+```text
+{
+  entity?: string | number,
+  enableInterEntityAutoElimination?: boolean | true | false,
+  adjustmentGLAccount?: {
+    key?: string | number,
+    id?: string | number,
+    name?: any,
+    href?: any
+  },
+  enableEliminationByAffiliateEntity?: boolean | true | false
+}
+```
+</Accordion>
+
+<Accordion title="bookJournal full type">
+
+```text
+{
+  id?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateEliminationAccount
+
+`consolidation.updateEliminationAccount`
+
+Update an elimination account. Updates an existing elimination account by setting field values. Any field values not provided remain unchanged.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.consolidation.updateEliminationAccount({
+	key: '22',
+	glAccount: { key: '11' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the elimination account. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `consolidationBook` | `any` | No | Set by Intacct; left out when sent. |
+| `glAccount` | `object` | No | References the General Ledger (GL) account for inter-entity auto-elimination. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="glAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateEntity
+
+`consolidation.updateEntity`
+
+Update a consolidation entity. Updates an existing consolidation entity by setting field values. Any field values not provided remain unchanged.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.consolidation.updateEntity({
+	key: '74',
+	consolidationEntity: { key: '5' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the consolidation entity. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `consolidationBook` | `any` | No | Set by Intacct; left out when sent. |
+| `consolidationEntity` | `object` | No | References the entity to be consolidated in the book. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="consolidationEntity full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateOverrideAccount
+
+`consolidation.updateOverrideAccount`
+
+Update an override account. Updates an existing override account by setting field values. Any field values not provided remain unchanged.
+
+**Risk:** `write`
+
+```ts
+await corsair.sageintacct.api.consolidation.updateOverrideAccount({
+	key: '40',
+	glAccount: { key: '16' },
+	exchangeRate: { rateType: 'historicalRate', rate: 'MXN-Rate', useUntilPeriod: '2025-01-31' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the override account. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `consolidationBook` | `any` | No | Set by Intacct; left out when sent. |
+| `glAccount` | `object` | No | References the General Ledger (GL) account to override the exchange rate translation method. |
+| `exchangeRate` | `object` | No | Provides details of the exchange rate associated with the override account. |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="glAccount full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  name?: any,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="exchangeRate full type">
+
+```text
+{
+  rateType?: endingSpotRate | weightedAverageRate | historicalRate,
+  rate?: string | number,
+  useUntilPeriod?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateOwnershipStructure
+
+`consolidation.updateOwnershipStructure`
+
+Update an ownership structure. Updates an existing ownership structure by setting field values. Any field values not provided remain unchanged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.consolidation.updateOwnershipStructure({ key: '43', description: 'Ownership structure for new US company holdings.', status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the ownership structure. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `description` | `string \| number` | No | Provides a brief contextual description of the ownership structure. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `elimination` | `object` | No | — |
+| `accountingMethod` | `accrual \| cash` | No | Specifies the accounting method for the ownership structure, which determines how transactions are recorded and reported in the consolidation process. |
+| `userDefinedBookForEquityMethod` | `object` | No | — |
+| `audit` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="elimination full type">
+
+```text
+{
+  enableInterEntityAutoElimination?: any
+}
+```
+</Accordion>
+
+<Accordion title="userDefinedBookForEquityMethod full type">
+
+```text
+{
+  id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateOwnershipStructurePeriod
+
+`consolidation.updateOwnershipStructurePeriod`
+
+Update an ownership structure period. Updates an existing ownership structure period by setting field values. Any field values not provided remain unchanged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sageintacct.api.consolidation.updateOwnershipStructurePeriod({
+	key: '43',
+	ownershipStructure: { key: '45' },
+	fromPeriod: { id: 'Mar 2025' },
+	comment: 'Time period from March 2025.',
+	state: 'draft',
+	status: 'active',
+	ownershipEntities: [{
+		key: '194',
+		ownershipStructurePeriod: { key: '124' },
+		parentEntity: { key: '1' },
+		ownershipSubsidiaryEntities: [{
+			key: '342',
+			ownershipEntity: { key: '194' },
+			subsidiaryEntity: { key: '2' },
+			ownershipPercentage: 44,
+			consolidationMethod: 'consolidation',
+			allocateSubsidiaryIncome: true,
+			nonControllingInterestGLAccounts: {
+				investmentInSubsidiaryGLAccount: { key: '380' },
+				subsidiaryRevenueGLAccount: { key: '76' },
+				netIncomeAttributableToNCIGLAccount: { key: '380' },
+				equityAttributableToNCIGLAccount: { key: '76' },
+				contributedCapitalGLAccount: { key: '380' },
+			},
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number` | Yes | System-assigned unique key for the ownership structure period. |
+| `id` | `any` | No | Set by Intacct; left out when sent. |
+| `href` | `any` | No | Set by Intacct; left out when sent. |
+| `state` | `draft \| activated \| review` | No | Specifies the current state of the ownership structure period. |
+| `comment` | `string \| number` | No | Provides a brief contextual comment about the ownership structure period. |
+| `fromPeriod` | `object` | No | References the starting time period for the ownership structure period. |
+| `ownershipStructure` | `object` | No | References the ownership structure associated with this ownership structure period. |
+| `status` | `active \| inactive` | No | Object status. Active objects are fully functional. Inactive objects are essentially hidden and cannot be used or referenced. |
+| `audit` | `object` | No | — |
+| `ownershipEntities` | `object[]` | No | Specifies a collection of ownership entities associated with the ownership structure period. |
+
+<AccordionGroup>
+<Accordion title="fromPeriod full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="ownershipStructure full type">
+
+```text
+{
+  key?: string | number,
+  id?: string | number,
+  href?: any
+}
+```
+</Accordion>
+
+<Accordion title="audit full type">
+
+```text
+{
+  createdDateTime?: any,
+  modifiedDateTime?: any,
+  createdBy?: any,
+  modifiedBy?: any,
+  createdByUser?: any,
+  modifiedByUser?: any
+}
+```
+</Accordion>
+
+<Accordion title="ownershipEntities full type">
+
+```text
+{
+  key?: any,
+  id?: any,
+  href?: any,
+  consolidationBook?: {
+    key?: string | number,
+    id?: string | number,
+    href?: any,
+    description?: string | number,
+    multiCurrency?: {
+      currency?: string | number,
+      cumulativeTranslationAdjustment?: {
+        netAssetGLAccount?: string | number,
+        netIncomeGLAccount?: string | number
+      },
+      translationMethod?: {
+        balanceSheetTranslationMethod?: endingSpotRate | weightedAverageRate,
+        incomeTranslationMethod?: endingSpotRate | weightedAverageRate
+      }
+    },
+    elimination?: {
+      entity?: string | number,
+      adjustmentGLAccount?: string | number
+    }
+  },
+  parentEntity?: {
+    key?: string | number,
+    href?: any,
+    id?: string | number,
+    name?: any
+  },
+  ownershipStructurePeriod?: {
+    id?: string | number,
+    key?: string | number,
+    href?: any
+  },
+  audit?: {
+    createdDateTime?: any,
+    modifiedDateTime?: any,
+    createdBy?: any,
+    modifiedBy?: any,
+    createdByUser?: any,
+    modifiedByUser?: any
+  },
+  ownershipSubsidiaryEntities?: {
+    key?: any,
+    id?: any,
+    href?: any,
+    ownershipPercentage?: number | string,
+    consolidationMethod?: consolidation | proportional | fullConsolidation | equity,
+    allocateSubsidiaryIncome?: boolean | true | false,
+    nonControllingInterestGLAccounts?: {
+      contributedCapitalGLAccount?: {
+        key?: string | number,
+        id?: string | number,
+        name?: any,
+        href?: any
+      },
+      investmentInSubsidiaryGLAccount?: {
+        key?: string | number,
+        id?: string | number,
+        name?: any,
+        href?: any
+      },
+      netIncomeAttributableToNCIGLAccount?: {
+        key?: string | number,
+        id?: string | number,
+        name?: any,
+        href?: any
+      },
+      equityAttributableToNCIGLAccount?: {
+        key?: string | number,
+        id?: string | number,
+        name?: any,
+        href?: any
+      },
+      subsidiaryRevenueGLAccount?: {
+        key?: string | number,
+        id?: string | number,
+        name?: any,
+        href?: any
+      }
+    },
+    subsidiaryEntity?: {
+      href?: any,
+      key?: string | number,
+      id?: string | number,
+      name?: any
+    },
+    ownershipEntity?: {
+      id?: string | number,
+      key?: string | number,
+      href?: any
+    },
+    audit?: {
+      createdDateTime?: any,
+      modifiedDateTime?: any,
+      createdBy?: any,
+      modifiedBy?: any,
+      createdByUser?: any,
+      modifiedByUser?: any
+    },
+    ia::operation?: delete
+  }[],
+  ia::operation?: delete
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ia::result?: {
+    key?: string | number | boolean | null,
+    id?: string | number | boolean | null,
+    href?: string | number | boolean | null
+  } | null,
+  ia::meta?: {
+    totalCount?: number | string | null,
+    totalSuccess?: number | string | null,
+    totalError?: number | string | null
+  } | null
+} | {
+  success: true,
+  status?: number
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

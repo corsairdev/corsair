@@ -1,0 +1,919 @@
+---
+title: "BILL API: Vendor Credits"
+sidebarTitle: "Vendor Credits"
+description: "BILL API reference for Vendor Credits: 10 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`vendorCredits.archive`
+
+Archive an existing vendor credit. An archived vendor credit cannot be restored.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.billcom.api.vendorCredits.archive({ vendorCreditId: 'vcr01ZKQWRXTLPJM5t7f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorCreditId` | `string` | Yes | BILL-generated ID of the vendor credit. The value begins with `vcr`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the vendor credit. The value begins with `vcr`. |
+| `vendorId` | `string \| null` | No | BILL-generated ID of the vendor. The value begins with `009`. |
+| `referenceNumber` | `string \| null` | No | User-generated vendor credit number. This value can be in your chosen number scheme. |
+| `creditDate` | `string \| null` | No | Vendor credit issued date. This value is in the `yyyy-MM-dd` format. |
+| `description` | `string \| null` | No | Vendor credit description |
+| `archived` | `boolean \| null` | No | Set as `true` if the vendor credit is archived |
+| `applyToChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts used when the vendor credit is applied to a bill payment. The value begins with `0ca`. |
+| `applyToBankAccountId` | `string \| null` | No | BILL-generated ID of the bank account used when the vendor credit is applied to a bill payment. The value begins with `bac`. **Note**: You can set only one of `applyToChartOfAccountId` or `applyToBankAccountId`. |
+| `amount` | `number \| null` | No | Vendor credit amount |
+| `appliedAmount` | `number \| null` | No | Vendor credit amount applied to invoices |
+| `status` | `string \| null` | No | Vendor credit status. |
+| `createdTime` | `string \| null` | No | Vendor credit created time |
+| `updatedTime` | `string \| null` | No | Vendor credit updated time |
+| `vendorCreditLineItems` | `object[] \| null` | No | Vendor credit line item information |
+
+<AccordionGroup>
+<Accordion title="vendorCreditLineItems full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  amount?: number | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null,
+    employeeId?: string | null,
+    customerId?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## archiveMany
+
+`vendorCredits.archiveMany`
+
+Archive multiple vendor credits with one API request. An archived vendor credit cannot be restored.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.billcom.api.vendorCredits.archiveMany({ ids: 'vcr01ZKQWRXTLPJM5t7f,vcr01KQZWRXTLPJM2p9a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | Yes | BILL-generated IDs of the vendor credits. Each value begin with `vcr`. Set the IDs as comma-separated values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorCredits` | `object[] \| null` | No | List of vendor credits |
+
+<AccordionGroup>
+<Accordion title="vendorCredits full type">
+
+```text
+{
+  id?: string | null,
+  vendorId?: string | null,
+  referenceNumber?: string | null,
+  creditDate?: string | null,
+  description?: string | null,
+  archived?: boolean | null,
+  applyToChartOfAccountId?: string | null,
+  applyToBankAccountId?: string | null,
+  amount?: number | null,
+  appliedAmount?: number | null,
+  status?: string | null,
+  createdTime?: string | null,
+  updatedTime?: string | null,
+  vendorCreditLineItems?: {
+    id?: string | null,
+    description?: string | null,
+    amount?: number | null,
+    classifications?: {
+      chartOfAccountId?: string | null,
+      accountingClassId?: string | null,
+      departmentId?: string | null,
+      jobId?: string | null,
+      locationId?: string | null,
+      itemId?: string | null,
+      employeeId?: string | null,
+      customerId?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`vendorCredits.create`
+
+Create a vendor credit. With a vendor credit, you can adjust the amount that you owe a vendor. BILL guide "Vendor credits": https://developer.bill.com/docs/ap-vendor-credits.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.vendorCredits.create({
+	vendorId: '00901ZTKAMYJXLRP3gd4',
+	referenceNumber: '202602-vendorcredit',
+	creditDate: '2026-12-28',
+	vendorCreditLineItems: [{ description: 'Classic extreme drum sticks', amount: 14.99 }, { description: 'Metal guitar picks (5-pack)', amount: 50 }],
+	description: 'Happy Vendor Credit',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorId` | `string` | Yes | BILL-generated ID of the vendor. The value begins with `009`. |
+| `referenceNumber` | `string` | Yes | User-generated vendor credit number. This value can be in your chosen number scheme. |
+| `creditDate` | `string` | Yes | Vendor credit issued date. This value is in the `yyyy-MM-dd` format. |
+| `description` | `string` | No | Vendor credit description |
+| `applyToChartOfAccountId` | `string` | No | BILL-generated ID of the chart of accounts used when the vendor credit is applied to a bill payment. The value begins with `0ca`. |
+| `applyToBankAccountId` | `string` | No | BILL-generated ID of the bank account used when the vendor credit is applied to a bill payment. The value begins with `bac`. **Note**: You can set only one of `applyToChartOfAccountId` or `applyToBankAccountId`. |
+| `vendorCreditLineItems` | `object[]` | Yes | Vendor credit line item information |
+
+<AccordionGroup>
+<Accordion title="vendorCreditLineItems full type">
+
+```text
+{
+  description?: string,
+  amount: number,
+  classifications?: {
+    chartOfAccountId?: string,
+    accountingClassId?: string,
+    departmentId?: string,
+    jobId?: string,
+    locationId?: string,
+    itemId?: string,
+    employeeId?: string,
+    customerId?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the vendor credit. The value begins with `vcr`. |
+| `vendorId` | `string \| null` | No | BILL-generated ID of the vendor. The value begins with `009`. |
+| `referenceNumber` | `string \| null` | No | User-generated vendor credit number. This value can be in your chosen number scheme. |
+| `creditDate` | `string \| null` | No | Vendor credit issued date. This value is in the `yyyy-MM-dd` format. |
+| `description` | `string \| null` | No | Vendor credit description |
+| `archived` | `boolean \| null` | No | Set as `true` if the vendor credit is archived |
+| `applyToChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts used when the vendor credit is applied to a bill payment. The value begins with `0ca`. |
+| `applyToBankAccountId` | `string \| null` | No | BILL-generated ID of the bank account used when the vendor credit is applied to a bill payment. The value begins with `bac`. **Note**: You can set only one of `applyToChartOfAccountId` or `applyToBankAccountId`. |
+| `amount` | `number \| null` | No | Vendor credit amount |
+| `appliedAmount` | `number \| null` | No | Vendor credit amount applied to invoices |
+| `status` | `string \| null` | No | Vendor credit status. |
+| `createdTime` | `string \| null` | No | Vendor credit created time |
+| `updatedTime` | `string \| null` | No | Vendor credit updated time |
+| `vendorCreditLineItems` | `object[] \| null` | No | Vendor credit line item information |
+
+<AccordionGroup>
+<Accordion title="vendorCreditLineItems full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  amount?: number | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null,
+    employeeId?: string | null,
+    customerId?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`vendorCredits.createMany`
+
+Create multiple vendor credits with one API request. You can create up to 50 vendor credits with one `POST /v3/vendor-credits/bulk` request.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.vendorCredits.createMany({
+	items: [{
+		vendorId: '00901ZTKAMYJXLRP3gd4',
+		referenceNumber: '202602-vendorcredit',
+		creditDate: '2026-12-28',
+		vendorCreditLineItems: [{ description: 'Classic extreme drum sticks', amount: 14.99 }, { description: 'Metal guitar picks (5-pack)', amount: 50 }],
+		description: 'Happy Vendor Credit',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  vendorId: string,
+  referenceNumber: string,
+  creditDate: string,
+  description?: string,
+  applyToChartOfAccountId?: string,
+  applyToBankAccountId?: string,
+  vendorCreditLineItems: {
+    description?: string,
+    amount: number,
+    classifications?: {
+      chartOfAccountId?: string,
+      accountingClassId?: string,
+      departmentId?: string,
+      jobId?: string,
+      locationId?: string,
+      itemId?: string,
+      employeeId?: string,
+      customerId?: string
+    }
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorCredits` | `object[] \| null` | No | List of vendor credits |
+
+<AccordionGroup>
+<Accordion title="vendorCredits full type">
+
+```text
+{
+  id?: string | null,
+  vendorId?: string | null,
+  referenceNumber?: string | null,
+  creditDate?: string | null,
+  description?: string | null,
+  archived?: boolean | null,
+  applyToChartOfAccountId?: string | null,
+  applyToBankAccountId?: string | null,
+  amount?: number | null,
+  appliedAmount?: number | null,
+  status?: string | null,
+  createdTime?: string | null,
+  updatedTime?: string | null,
+  vendorCreditLineItems?: {
+    id?: string | null,
+    description?: string | null,
+    amount?: number | null,
+    classifications?: {
+      chartOfAccountId?: string | null,
+      accountingClassId?: string | null,
+      departmentId?: string | null,
+      jobId?: string | null,
+      locationId?: string | null,
+      itemId?: string | null,
+      employeeId?: string | null,
+      customerId?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`vendorCredits.get`
+
+Get details about an existing vendor credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.vendorCredits.get({ vendorCreditId: 'vcr01ZKQWRXTLPJM5t7f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorCreditId` | `string` | Yes | BILL-generated ID of the vendor credit. The value begins with `vcr`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the vendor credit. The value begins with `vcr`. |
+| `vendorId` | `string \| null` | No | BILL-generated ID of the vendor. The value begins with `009`. |
+| `referenceNumber` | `string \| null` | No | User-generated vendor credit number. This value can be in your chosen number scheme. |
+| `creditDate` | `string \| null` | No | Vendor credit issued date. This value is in the `yyyy-MM-dd` format. |
+| `description` | `string \| null` | No | Vendor credit description |
+| `archived` | `boolean \| null` | No | Set as `true` if the vendor credit is archived |
+| `applyToChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts used when the vendor credit is applied to a bill payment. The value begins with `0ca`. |
+| `applyToBankAccountId` | `string \| null` | No | BILL-generated ID of the bank account used when the vendor credit is applied to a bill payment. The value begins with `bac`. **Note**: You can set only one of `applyToChartOfAccountId` or `applyToBankAccountId`. |
+| `amount` | `number \| null` | No | Vendor credit amount |
+| `appliedAmount` | `number \| null` | No | Vendor credit amount applied to invoices |
+| `status` | `string \| null` | No | Vendor credit status. |
+| `createdTime` | `string \| null` | No | Vendor credit created time |
+| `updatedTime` | `string \| null` | No | Vendor credit updated time |
+| `vendorCreditLineItems` | `object[] \| null` | No | Vendor credit line item information |
+| `usage` | `object[] \| null` | No | Vendor credit usage information |
+
+<AccordionGroup>
+<Accordion title="vendorCreditLineItems full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  amount?: number | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null,
+    employeeId?: string | null,
+    customerId?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  billId?: string | null,
+  paymentId?: string | null,
+  amount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`vendorCredits.list`
+
+Get a list of vendor credit objects.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.vendorCredits.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number \| null` | No | Maximum number of results |
+| `sort` | `string \| null` | No | Field name and sort order. Both simple and compound sorting is available. The format is `sort={field_01}:{sort_order},{field_02}:{sort_order}`. **NOTE**: Sorting occurs in the specified order. |
+| `filters` | `string \| null` | No | Field name, operator, and value. Both simple and compound filtering is available. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. |
+| `page` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set `page` as the `nextPage` or `prevPage` value for navigation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | — |
+| `prevPage` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  vendorId?: string | null,
+  referenceNumber?: string | null,
+  creditDate?: string | null,
+  description?: string | null,
+  archived?: boolean | null,
+  applyToChartOfAccountId?: string | null,
+  applyToBankAccountId?: string | null,
+  amount?: number | null,
+  appliedAmount?: number | null,
+  status?: string | null,
+  createdTime?: string | null,
+  updatedTime?: string | null,
+  vendorCreditLineItems?: {
+    id?: string | null,
+    description?: string | null,
+    amount?: number | null,
+    classifications?: {
+      chartOfAccountId?: string | null,
+      accountingClassId?: string | null,
+      departmentId?: string | null,
+      jobId?: string | null,
+      locationId?: string | null,
+      itemId?: string | null,
+      employeeId?: string | null,
+      customerId?: string | null
+    } | null
+  }[] | null,
+  usage?: {
+    billId?: string | null,
+    paymentId?: string | null,
+    amount?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`vendorCredits.replace`
+
+Update the number of line items in a vendor credit. You can also update other vendor credit details. You can use the PUT operation to add, remove, or replace the number of line items in a vendor credit. A set of rules apply with the PUT operation. * When you add a new line item, a new line item `id` is generated in the vendor credit. * When you omit an existing line item `id`, the line item is removed from the vendor credit. A replace removes every line item left out; vendorCredits.update changes only the line items sent and keeps the others.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.vendorCredits.replace({
+	vendorCreditId: 'vcr01ZKQWRXTLPJM5t7f',
+	vendorId: '00901ZTKAMYJXLRP3gd4',
+	referenceNumber: '202602-vendorcredit',
+	creditDate: '2026-12-28',
+	description: 'Happy Vendor Credit (line item added)',
+	vendorCreditLineItems: [{ description: 'Premium drummer gloves', amount: 29.99 }, { id: 'vcl01QZKWRXTLPJM1a1', description: 'Classic extreme drum sticks', amount: 19.99 }, { id: 'vcl01QZKWRXTLPJM2a1', description: 'Metal guitar picks (5-pack)', amount: 50 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorCreditId` | `string` | Yes | BILL-generated ID of the vendor credit. The value begins with `vcr`. |
+| `vendorId` | `string` | Yes | BILL-generated ID of the vendor. The value begins with `009`. |
+| `referenceNumber` | `string` | Yes | User-generated vendor credit number. This value can be in your chosen number scheme. |
+| `creditDate` | `string` | Yes | Vendor credit issued date. This value is in the `yyyy-MM-dd` format. |
+| `description` | `string` | No | Vendor credit description |
+| `applyToChartOfAccountId` | `string` | No | BILL-generated ID of the chart of accounts used when the vendor credit is applied to a bill payment. The value begins with `0ca`. |
+| `applyToBankAccountId` | `string` | No | BILL-generated ID of the bank account used when the vendor credit is applied to a bill payment. The value begins with `bac`. **Note**: You can set only one of `applyToChartOfAccountId` or `applyToBankAccountId`. |
+| `vendorCreditLineItems` | `object[]` | Yes | Vendor credit line item information |
+
+<AccordionGroup>
+<Accordion title="vendorCreditLineItems full type">
+
+```text
+{
+  id?: string,
+  description?: string,
+  amount: number,
+  classifications?: {
+    chartOfAccountId?: string,
+    accountingClassId?: string,
+    departmentId?: string,
+    jobId?: string,
+    locationId?: string,
+    itemId?: string,
+    employeeId?: string,
+    customerId?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the vendor credit. The value begins with `vcr`. |
+| `vendorId` | `string \| null` | No | BILL-generated ID of the vendor. The value begins with `009`. |
+| `referenceNumber` | `string \| null` | No | User-generated vendor credit number. This value can be in your chosen number scheme. |
+| `creditDate` | `string \| null` | No | Vendor credit issued date. This value is in the `yyyy-MM-dd` format. |
+| `description` | `string \| null` | No | Vendor credit description |
+| `archived` | `boolean \| null` | No | Set as `true` if the vendor credit is archived |
+| `applyToChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts used when the vendor credit is applied to a bill payment. The value begins with `0ca`. |
+| `applyToBankAccountId` | `string \| null` | No | BILL-generated ID of the bank account used when the vendor credit is applied to a bill payment. The value begins with `bac`. **Note**: You can set only one of `applyToChartOfAccountId` or `applyToBankAccountId`. |
+| `amount` | `number \| null` | No | Vendor credit amount |
+| `appliedAmount` | `number \| null` | No | Vendor credit amount applied to invoices |
+| `status` | `string \| null` | No | Vendor credit status. |
+| `createdTime` | `string \| null` | No | Vendor credit created time |
+| `updatedTime` | `string \| null` | No | Vendor credit updated time |
+| `vendorCreditLineItems` | `object[] \| null` | No | Vendor credit line item information |
+
+<AccordionGroup>
+<Accordion title="vendorCreditLineItems full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  amount?: number | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null,
+    employeeId?: string | null,
+    customerId?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceMany
+
+`vendorCredits.replaceMany`
+
+Update the number of line items in multiple vendor credits with one API request. You can also update other details for each vendor credit. You can use the PUT operation to add, remove, or replace the number of line items in a vendor credit. A set of rules apply with the PUT operation. * When you add a new line item, a new line item `id` is generated in the vendor credit. * When you omit an existing line item `id`, the line item is removed from the vendor credit. A replace removes every line item left out; vendorCredits.updateMany changes only the line items sent and keeps the others.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.vendorCredits.replaceMany({
+	items: [{
+		creditDate: '2026-04-09',
+		id: 'vcr01ZKQWRXTLPJM5t7f',
+		referenceNumber: 'VC-1042',
+		vendorCreditLineItems: [{ amount: 1 }],
+		vendorId: '00901ZTKAMYJXLRP3gd4',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  vendorId: string,
+  referenceNumber: string,
+  creditDate: string,
+  description?: string,
+  applyToChartOfAccountId?: string,
+  applyToBankAccountId?: string,
+  vendorCreditLineItems: {
+    id?: string,
+    description?: string,
+    amount: number,
+    classifications?: {
+      chartOfAccountId?: string,
+      accountingClassId?: string,
+      departmentId?: string,
+      jobId?: string,
+      locationId?: string,
+      itemId?: string,
+      employeeId?: string,
+      customerId?: string
+    }
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorCredits` | `object[] \| null` | No | List of vendor credits |
+
+<AccordionGroup>
+<Accordion title="vendorCredits full type">
+
+```text
+{
+  id?: string | null,
+  vendorId?: string | null,
+  referenceNumber?: string | null,
+  creditDate?: string | null,
+  description?: string | null,
+  archived?: boolean | null,
+  applyToChartOfAccountId?: string | null,
+  applyToBankAccountId?: string | null,
+  amount?: number | null,
+  appliedAmount?: number | null,
+  status?: string | null,
+  createdTime?: string | null,
+  updatedTime?: string | null,
+  vendorCreditLineItems?: {
+    id?: string | null,
+    description?: string | null,
+    amount?: number | null,
+    classifications?: {
+      chartOfAccountId?: string | null,
+      accountingClassId?: string | null,
+      departmentId?: string | null,
+      jobId?: string | null,
+      locationId?: string | null,
+      itemId?: string | null,
+      employeeId?: string | null,
+      customerId?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`vendorCredits.update`
+
+Update details about a vendor credit line item. You can also update other vendor credit line item details. You can use the PATCH operation to modify line item details, such as `amount`, `quantity`, and `description`. The vendor credit line item `id` does not change with a PATCH operation.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.vendorCredits.update({
+	vendorCreditId: 'vcr01ZKQWRXTLPJM5t7f',
+	description: 'Happy Vendor Credit (amount updated)',
+	vendorCreditLineItems: [{ id: 'vcl01QZKWRXTLPJM1a1', description: 'Classic extreme drum sticks', amount: 19.99 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorCreditId` | `string` | Yes | BILL-generated ID of the vendor credit. The value begins with `vcr`. |
+| `vendorId` | `string` | No | BILL-generated ID of the vendor. The value begins with `009`. |
+| `referenceNumber` | `string` | No | User-generated vendor credit number. This value can be in your chosen number scheme. |
+| `creditDate` | `string` | No | Vendor credit issued date. This value is in the `yyyy-MM-dd` format. |
+| `description` | `string` | No | Vendor credit description |
+| `applyToChartOfAccountId` | `string` | No | BILL-generated ID of the chart of accounts used when the vendor credit is applied to a bill payment. The value begins with `0ca`. |
+| `applyToBankAccountId` | `string` | No | BILL-generated ID of the bank account used when the vendor credit is applied to a bill payment. The value begins with `bac`. **Note**: You can set only one of `applyToChartOfAccountId` or `applyToBankAccountId`. |
+| `vendorCreditLineItems` | `object[]` | No | Vendor credit line item information |
+
+<AccordionGroup>
+<Accordion title="vendorCreditLineItems full type">
+
+```text
+{
+  id: string,
+  description?: string,
+  amount?: number,
+  classifications?: {
+    chartOfAccountId?: string,
+    accountingClassId?: string,
+    departmentId?: string,
+    jobId?: string,
+    locationId?: string,
+    itemId?: string,
+    employeeId?: string,
+    customerId?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the vendor credit. The value begins with `vcr`. |
+| `vendorId` | `string \| null` | No | BILL-generated ID of the vendor. The value begins with `009`. |
+| `referenceNumber` | `string \| null` | No | User-generated vendor credit number. This value can be in your chosen number scheme. |
+| `creditDate` | `string \| null` | No | Vendor credit issued date. This value is in the `yyyy-MM-dd` format. |
+| `description` | `string \| null` | No | Vendor credit description |
+| `archived` | `boolean \| null` | No | Set as `true` if the vendor credit is archived |
+| `applyToChartOfAccountId` | `string \| null` | No | BILL-generated ID of the chart of accounts used when the vendor credit is applied to a bill payment. The value begins with `0ca`. |
+| `applyToBankAccountId` | `string \| null` | No | BILL-generated ID of the bank account used when the vendor credit is applied to a bill payment. The value begins with `bac`. **Note**: You can set only one of `applyToChartOfAccountId` or `applyToBankAccountId`. |
+| `amount` | `number \| null` | No | Vendor credit amount |
+| `appliedAmount` | `number \| null` | No | Vendor credit amount applied to invoices |
+| `status` | `string \| null` | No | Vendor credit status. |
+| `createdTime` | `string \| null` | No | Vendor credit created time |
+| `updatedTime` | `string \| null` | No | Vendor credit updated time |
+| `vendorCreditLineItems` | `object[] \| null` | No | Vendor credit line item information |
+
+<AccordionGroup>
+<Accordion title="vendorCreditLineItems full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  amount?: number | null,
+  classifications?: {
+    chartOfAccountId?: string | null,
+    accountingClassId?: string | null,
+    departmentId?: string | null,
+    jobId?: string | null,
+    locationId?: string | null,
+    itemId?: string | null,
+    employeeId?: string | null,
+    customerId?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`vendorCredits.updateMany`
+
+Update details about line items in multiple vendor credits with one API request. You can also update other vendor credit details. You can use the PATCH operation to modify line item details, such as `amount`, `quantity`, and `description`. The vendor credit line item `id` does not change with a PATCH operation.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.vendorCredits.updateMany({
+	items: [{ id: 'vcr01ZKQWRXTLPJM5t7f' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  vendorId?: string,
+  referenceNumber?: string,
+  creditDate?: string,
+  description?: string,
+  applyToChartOfAccountId?: string,
+  applyToBankAccountId?: string,
+  vendorCreditLineItems?: {
+    id: string,
+    description?: string,
+    amount?: number,
+    classifications?: {
+      chartOfAccountId?: string,
+      accountingClassId?: string,
+      departmentId?: string,
+      jobId?: string,
+      locationId?: string,
+      itemId?: string,
+      employeeId?: string,
+      customerId?: string
+    }
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vendorCredits` | `object[] \| null` | No | List of vendor credits |
+
+<AccordionGroup>
+<Accordion title="vendorCredits full type">
+
+```text
+{
+  id?: string | null,
+  vendorId?: string | null,
+  referenceNumber?: string | null,
+  creditDate?: string | null,
+  description?: string | null,
+  archived?: boolean | null,
+  applyToChartOfAccountId?: string | null,
+  applyToBankAccountId?: string | null,
+  amount?: number | null,
+  appliedAmount?: number | null,
+  status?: string | null,
+  createdTime?: string | null,
+  updatedTime?: string | null,
+  vendorCreditLineItems?: {
+    id?: string | null,
+    description?: string | null,
+    amount?: number | null,
+    classifications?: {
+      chartOfAccountId?: string | null,
+      accountingClassId?: string | null,
+      departmentId?: string | null,
+      jobId?: string | null,
+      locationId?: string | null,
+      itemId?: string | null,
+      employeeId?: string | null,
+      customerId?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

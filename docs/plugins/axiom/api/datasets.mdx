@@ -1,0 +1,763 @@
+---
+title: "Axiom API: Datasets"
+sidebarTitle: "Datasets"
+description: "Axiom API reference for Datasets: 17 `axiom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Axiom API reference](/plugins/axiom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`datasets.create`
+
+Creates a dataset. `kind` sets what it holds (Axiom events, or OpenTelemetry logs, traces or metrics), `retentionDays` how long its data is kept, and `edgeDeployment` the region it lives in.
+
+**Risk:** `write`
+
+```ts
+await corsair.axiom.api.datasets.create({
+	name: 'http-logs',
+	kind: 'axiom:events:v1',
+	description: 'HTTP access logs from the edge proxies',
+	retentionDays: 30,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `referrer` | `string` | No | Referrer slug |
+| `description` | `string` | No | Dataset description |
+| `edgeDeployment` | `string` | No | Edge deployment of the dataset |
+| `kind` | `otel:metrics:v1 \| otel:traces:v1 \| otel:logs:v1 \| axiom:events:v1` | No | The kind of the dataset |
+| `labelIds` | `string[]` | No | Existing label IDs; replaces assignments when supplied, clears with [], and preserves them when omitted or null. |
+| `name` | `string` | Yes | Dataset unique name |
+| `retentionDays` | `number` | No | Number of days to retain data in the dataset |
+| `useRetentionPeriod` | `boolean` | No | Ignored. Axiom derives this value from `retentionDays`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canWrite` | `boolean \| null` | No | Whether this dataset has write access |
+| `created` | `string \| null` | No | The RFC3339-formatted time when the dataset was created. |
+| `createdByAgent` | `boolean \| null` | No | true when the MCP server created this dataset |
+| `description` | `string \| null` | No | Dataset description |
+| `edgeDeployment` | `string \| null` | No | Edge deployment of the dataset |
+| `edgeDeploymentUrl` | `string \| null` | No | URL of the edge deployment |
+| `id` | `string \| null` | No | Dataset ID |
+| `kind` | `string \| null` | No | The kind of the dataset |
+| `labelIds` | `string[] \| null` | No | IDs of labels assigned to this dataset. |
+| `labelNames` | `string[] \| null` | No | Names of assigned labels, including with exclude=labels; [] when unassigned. |
+| `labels` | `object[] \| null` | No | Resolved labels assigned to this dataset. |
+| `mapFields` | `string[] \| null` | No | — |
+| `name` | `string \| null` | No | Unique dataset name |
+| `reclaimableFields` | `number \| null` | No | Number of unused fields a vacuum can reclaim, when the dataset is a vacuum candidate |
+| `retentionDays` | `number \| null` | No | Number of days to retain data in the dataset |
+| `sharedByOrg` | `string \| null` | No | ID of the org that shared this resource, if it's shared |
+| `updatedAt` | `string \| null` | No | The RFC3339-formatted time when the dataset was last updated. |
+| `useRetentionPeriod` | `boolean \| null` | No | Whether to use the retention period |
+| `vacuumCandidate` | `boolean \| null` | No | Whether the dataset has unused fields that a vacuum can reclaim |
+| `who` | `string \| null` | No | Name of the dataset creator |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  color?: {
+    name?: string | null,
+    type?: string | null
+  } | null,
+  description?: string | null | null,
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`datasets.delete`
+
+Permanently deletes a dataset and all of its data.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.axiom.api.datasets.delete({ dataset_id: 'http-logs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobID` | `string \| null` | No | — |
+
+
+
+---
+
+## fields.delete
+
+`datasets.fields.delete`
+
+Delete a field from a dataset.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.axiom.api.datasets.fields.delete({ dataset_id: 'http-logs', field_id: 'status' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | — |
+| `field_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string[] \| null` | No | — |
+| `jobId` | `string \| null` | No | — |
+
+
+
+---
+
+## fields.deleteMany
+
+`datasets.fields.deleteMany`
+
+Delete fields from a dataset.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axiom.api.datasets.fields.deleteMany({
+	dataset_id: 'http-logs',
+	fields: ['user_agent'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | — |
+| `fields` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string[] \| null` | No | — |
+| `jobId` | `string \| null` | No | — |
+
+
+
+---
+
+## fields.get
+
+`datasets.fields.get`
+
+Retrieves a field in the schema of a dataset by its name.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.datasets.fields.get({ dataset_id: 'http-logs', field_id: 'status' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | — |
+| `field_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | Description of the field |
+| `hidden` | `boolean \| null` | No | Whether the field is hidden |
+| `name` | `string \| null` | No | Name of the field |
+| `type` | `string \| null` | No | Type of the field |
+| `unit` | `string \| null` | No | Unit of the field |
+
+
+
+---
+
+## fields.list
+
+`datasets.fields.list`
+
+Lists the fields in the schema of a dataset with their type, unit, description, and hidden setting.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.datasets.fields.list({ dataset_id: 'http-logs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  description?: string | null,
+  hidden?: boolean | null,
+  name?: string | null,
+  type?: string | null,
+  unit?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## fields.update
+
+`datasets.fields.update`
+
+Updates the `unit`, `description`, and `hidden` settings of a field.
+
+**Risk:** `write`
+
+```ts
+await corsair.axiom.api.datasets.fields.update({
+	dataset_id: 'http-logs',
+	field_id: 'status',
+	name: 'status',
+	type: 'integer',
+	unit: 'none',
+	description: 'HTTP response status code',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | — |
+| `field_id` | `string` | Yes | — |
+| `description` | `string` | No | Description of the field |
+| `hidden` | `boolean` | No | Whether the field is hidden |
+| `name` | `string` | Yes | Name of the field |
+| `type` | `string` | Yes | Type of the field |
+| `unit` | `string` | No | Unit of the field |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | Description of the field |
+| `hidden` | `boolean \| null` | No | Whether the field is hidden |
+| `name` | `string \| null` | No | Name of the field |
+| `type` | `string \| null` | No | Type of the field |
+| `unit` | `string \| null` | No | Unit of the field |
+
+
+
+---
+
+## get
+
+`datasets.get`
+
+Retrieves a dataset by name: its kind, description, retention, edge deployment and who created it.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.datasets.get({ dataset_id: 'http-logs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | — |
+| `exclude` | `labels` | No | Exclude resolved label objects from the dataset response. The labelIds and labelNames fields are still returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canWrite` | `boolean \| null` | No | Whether this dataset has write access |
+| `created` | `string \| null` | No | The RFC3339-formatted time when the dataset was created. |
+| `createdByAgent` | `boolean \| null` | No | true when the MCP server created this dataset |
+| `description` | `string \| null` | No | Dataset description |
+| `edgeDeployment` | `string \| null` | No | Edge deployment of the dataset |
+| `edgeDeploymentUrl` | `string \| null` | No | URL of the edge deployment |
+| `id` | `string \| null` | No | Dataset ID |
+| `kind` | `string \| null` | No | The kind of the dataset |
+| `labelIds` | `string[] \| null` | No | IDs of labels assigned to this dataset. |
+| `labelNames` | `string[] \| null` | No | Names of assigned labels, including with exclude=labels; [] when unassigned. |
+| `labels` | `object[] \| null` | No | Resolved labels assigned to this dataset. |
+| `mapFields` | `string[] \| null` | No | — |
+| `name` | `string \| null` | No | Unique dataset name |
+| `reclaimableFields` | `number \| null` | No | Number of unused fields a vacuum can reclaim, when the dataset is a vacuum candidate |
+| `retentionDays` | `number \| null` | No | Number of days to retain data in the dataset |
+| `sharedByOrg` | `string \| null` | No | ID of the org that shared this resource, if it's shared |
+| `updatedAt` | `string \| null` | No | The RFC3339-formatted time when the dataset was last updated. |
+| `useRetentionPeriod` | `boolean \| null` | No | Whether to use the retention period |
+| `vacuumCandidate` | `boolean \| null` | No | Whether the dataset has unused fields that a vacuum can reclaim |
+| `who` | `string \| null` | No | Name of the dataset creator |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  color?: {
+    name?: string | null,
+    type?: string | null
+  } | null,
+  description?: string | null | null,
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ingest
+
+`datasets.ingest`
+
+Ingests a JSON array of events into a dataset on the organization's edge deployment. Edge ingest takes API tokens only, not personal access tokens. This operation sends JSON; Axiom's NDJSON and CSV formats and compressed bodies are not offered here. Ingested events cannot be removed one by one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axiom.api.datasets.ingest({
+	dataset_id: 'http-logs',
+	events: [{
+		_time: '2026-12-08T12:00:00Z',
+		method: 'GET',
+		route: '/checkout',
+		status: 200,
+		duration_ms: 182,
+	}, {
+		_time: '2026-12-08T12:00:01Z',
+		method: 'POST',
+		route: '/checkout/pay',
+		status: 502,
+		duration_ms: 1240,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Name of the dataset to ingest into. |
+| `timestampField` | `string` | No | The name of the field to use as the timestamp. If not specified, the timestamp will be the time the event was received by Axiom. |
+| `timestampFormat` | `string` | No | The date-time format of the timestamp field. The reference time is `Mon Jan 2 15:04:05 -0700 MST 2006`, as specified in https://pkg.go.dev/time/?tab=doc#Parse |
+| `eventLabels` | `string` | No | An optional JSON encoded object with additional labels to add to all events in the request |
+| `events` | `object[]` | Yes | Events to ingest, one JSON object per event. A `_time` field sets the event time. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blocksCreated` | `number \| null` | No | — |
+| `failed` | `number \| null` | No | — |
+| `failures` | `object[] \| null` | No | — |
+| `ingested` | `number \| null` | No | — |
+| `processedBytes` | `number \| null` | No | — |
+| `walLength` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="failures full type">
+
+```text
+{
+  error?: string | null,
+  timestamp?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`datasets.list`
+
+Lists the datasets in the organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.datasets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exclude` | `labels` | No | Exclude resolved label objects from each dataset response. The labelIds and labelNames fields are still returned. |
+| `label` | `string[]` | No | Filter by label names in your organization. Repeat the parameter for multiple names, for example ?label=prod&label=team-a. Names match case-insensitively after whitespace normalization; duplicates count once. Commas are part of a name, not separators. Reading resources never creates missing labels. |
+| `labelMatch` | `any \| all` | No | How to combine label names: any (the default) requires at least one requested label on a resource; all requires every requested label on that same resource. For example, ?label=prod&label=team-a matches either label, while ?label=prod&label=team-a&labelMatch=all requires both. Unknown names have no matches with any and make all return no resources. Without label parameters, labelMatch has no effect. |
+| `labelIds` | `string[]` | No | Return datasets assigned every specified label ID. When combined with label names, both filters must match; labelMatch applies only to names. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  canWrite?: boolean | null,
+  created?: string | null,
+  createdByAgent?: boolean | null,
+  description?: string | null,
+  edgeDeployment?: string | null,
+  edgeDeploymentUrl?: string | null,
+  id?: string | null,
+  kind?: string | null,
+  labelIds?: string[] | null,
+  labelNames?: string[] | null,
+  labels?: {
+    color?: {
+      name?: string | null,
+      type?: string | null
+    } | null,
+    description?: string | null | null,
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  mapFields?: string[] | null,
+  name?: string | null,
+  reclaimableFields?: number | null,
+  retentionDays?: number | null,
+  sharedByOrg?: string | null,
+  updatedAt?: string | null,
+  useRetentionPeriod?: boolean | null,
+  vacuumCandidate?: boolean | null,
+  who?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## mapFields.create
+
+`datasets.mapFields.create`
+
+Configures a field as a map field.
+
+**Risk:** `write`
+
+```ts
+await corsair.axiom.api.datasets.mapFields.create({ dataset_id: 'http-logs', name: 'attributes.custom' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## mapFields.delete
+
+`datasets.mapFields.delete`
+
+Removes a field from the map fields of a dataset.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.axiom.api.datasets.mapFields.delete({ dataset_id: 'http-logs', map_field_name: 'attributes.custom' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | — |
+| `map_field_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Axiom accepted the call; it answered with no body. |
+
+
+
+---
+
+## mapFields.list
+
+`datasets.mapFields.list`
+
+Lists the names of the fields configured as map fields in a dataset.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.datasets.mapFields.list({ dataset_id: 'http-logs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | — |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## mapFields.replace
+
+`datasets.mapFields.replace`
+
+Replaces the list of map fields in a dataset.
+
+**Risk:** `write`
+
+```ts
+await corsair.axiom.api.datasets.mapFields.replace({
+	dataset_id: 'http-logs',
+	body: ['attributes.custom', 'resource.attributes'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | — |
+| `body` | `string[]` | Yes | A list of map field names |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## trim
+
+`datasets.trim`
+
+Queues a job that deletes data older than `maxDuration` from a dataset and returns the job ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axiom.api.datasets.trim({ dataset_name: 'http-logs', maxDuration: '1h' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_name` | `string` | Yes | Unique name of the dataset. |
+| `maxDuration` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobID` | `string \| null` | No | ID of the trim job |
+
+
+
+---
+
+## update
+
+`datasets.update`
+
+Updates a dataset's description, labels and retention. Lowering `retentionDays` permanently deletes the events older than the new retention period.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axiom.api.datasets.update({ dataset_id: 'http-logs', description: 'HTTP access logs from the edge proxies and the API gateway', retentionDays: 90 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `labelIds` | `string[]` | No | Existing label IDs; replaces assignments when supplied, clears with [], and preserves them when omitted or null. |
+| `retentionDays` | `number` | No | Number of days to retain data in the dataset |
+| `useRetentionPeriod` | `boolean` | No | Ignored. Axiom derives this value from `retentionDays`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canWrite` | `boolean \| null` | No | Whether this dataset has write access |
+| `created` | `string \| null` | No | The RFC3339-formatted time when the dataset was created. |
+| `createdByAgent` | `boolean \| null` | No | true when the MCP server created this dataset |
+| `description` | `string \| null` | No | Dataset description |
+| `edgeDeployment` | `string \| null` | No | Edge deployment of the dataset |
+| `edgeDeploymentUrl` | `string \| null` | No | URL of the edge deployment |
+| `id` | `string \| null` | No | Dataset ID |
+| `kind` | `string \| null` | No | The kind of the dataset |
+| `labelIds` | `string[] \| null` | No | IDs of labels assigned to this dataset. |
+| `labelNames` | `string[] \| null` | No | Names of assigned labels, including with exclude=labels; [] when unassigned. |
+| `labels` | `object[] \| null` | No | Resolved labels assigned to this dataset. |
+| `mapFields` | `string[] \| null` | No | — |
+| `name` | `string \| null` | No | Unique dataset name |
+| `reclaimableFields` | `number \| null` | No | Number of unused fields a vacuum can reclaim, when the dataset is a vacuum candidate |
+| `retentionDays` | `number \| null` | No | Number of days to retain data in the dataset |
+| `sharedByOrg` | `string \| null` | No | ID of the org that shared this resource, if it's shared |
+| `updatedAt` | `string \| null` | No | The RFC3339-formatted time when the dataset was last updated. |
+| `useRetentionPeriod` | `boolean \| null` | No | Whether to use the retention period |
+| `vacuumCandidate` | `boolean \| null` | No | Whether the dataset has unused fields that a vacuum can reclaim |
+| `who` | `string \| null` | No | Name of the dataset creator |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  color?: {
+    name?: string | null,
+    type?: string | null
+  } | null,
+  description?: string | null | null,
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## vacuum
+
+`datasets.vacuum`
+
+Queues a job that rebuilds the field schema of a dataset from its stored events, removing fields that no longer occur in any event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axiom.api.datasets.vacuum({ dataset_id: 'http-logs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobID` | `string \| null` | No | — |
+
+
+
+---
+

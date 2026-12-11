@@ -1,0 +1,417 @@
+---
+title: "TikTok Ads API: Pages"
+sidebarTitle: "Pages"
+description: "TikTok Ads API reference for Pages: 7 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createLeadMock
+
+`pages.createLeadMock`
+
+Use this endpoint to perform end-to-end testing for lead generation. For each Instant Form, you can create one test lead. If you need to create a new test lead, you must delete the existing test lead using /page/lead/mock/delete/ first. If you want to fetch the Instant Form fields, you can use /page/field/get/ to get field info directly. Permission scope: Lead Management &gt; Test Leads.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.pages.createLeadMock({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_source` | `string` | No | The source of the lead. Enum values: - `INSTANT_FORM`: a lead generated through an Instant Form. - `DIRECT_MESSAGE`: a lead generated from a direct message of the associated Business Account. Default value: `INSTANT_FORM`. |
+| `advertiser_id` | `string` | No | Required when you want to create a test lead under an ad account. Advertiser ID. Note : If you pass in this field, you need to be an Admin of the ad account. To obtain the list of ad accounts that you have Admin access to, use /bc/asset/get/. |
+| `library_id` | `string` | No | Required when you want to create a test lead under a form library of a Business Center. ID of a form library. To obtain the list of form libraries within a Business Center, use /page/library/get/. |
+| `page_id` | `string` | No | - Required when `lead_source` is `INSTANT_FORM` or not specified. - Not supported when `lead_source` is `DIRECT_MESSAGE`. The page ID of an Instant Form. To obtain a list of Instant Forms, use /page/get/ and set `business_type` to `LEAD_GEN`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lead_data?: {
+  } | null | null,
+  meta_data?: {
+    lead_source?: any | null,
+    lead_id?: any | null,
+    page_id?: any | null,
+    campaign_id?: any | null,
+    campaign_name?: any | null,
+    adgroup_id?: any | null,
+    adgroup_name?: any | null,
+    ad_id?: any | null,
+    ad_name?: any | null,
+    create_time?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteLeadMock
+
+`pages.deleteLeadMock`
+
+Use this endpoint to delete an existing test lead. Permission scope: Lead Management &gt; Test Leads.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.pages.deleteLeadMock({ lead_id: 'a1ed1ca4-b947-5c80-83ca-2b8a4ab717ed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | No | Required when the test lead is under an ad account. Advertiser ID. |
+| `library_id` | `string` | No | Required when the test lead is under a form library of a Business Center. ID of a form library. |
+| `lead_id` | `string` | Yes | The ID of the test lead that you want to delete. To obtain the ID of the existing test lead, use /page/lead/mock/get/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getField
+
+`pages.getField`
+
+Use this endpoint to get the fields of an Instant Form (or lead form). To retrieve the Instant Form fields, you can also choose to create a mock lead using /page/lead/mock/create/ and then extract the field names. However, we recommend you use this endpoint to get Instant Form fields directly. Permission scope: Lead Management &gt; Test Leads.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.pages.getField({ advertiser_id: 'ADVERTISER_ID', page_id: 'PAGE_ID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `page_id` | `string` | Yes | The ID of the Instant Form. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  fields?: any | null,
+  meta_data?: {
+    page_id?: any | null,
+    create_time?: any | null,
+    page_name?: any | null,
+    page_url?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLeadMock
+
+`pages.getLeadMock`
+
+Use this endpoint to get a test lead. Permission scope: Lead Management &gt; Test Leads.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.pages.getLeadMock({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lead_source` | `string` | No | The source of the lead. Enum values: - `INSTANT_FORM`: a lead generated through an Instant Form. - `DIRECT_MESSAGE`: a lead generated from a direct message of the associated Business Account. Default value: `INSTANT_FORM`. |
+| `advertiser_id` | `string` | No | Required when the test lead is under an ad account. Advertiser ID. Note : If you pass in this field, you need to be an Admin of the ad account. To obtain the list of ad accounts that you have Admin access to, use /bc/asset/get/. |
+| `library_id` | `string` | No | Required when the test lead is under a form library of a Business Center. ID of a form library. To obtain the list of form libraries within a Business Center, use /page/library/get/. |
+| `page_id` | `string` | No | - Required when `lead_source` is `INSTANT_FORM` or not specified. - Not supported when `lead_source` is `DIRECT_MESSAGE`. The page ID of an Instant Form. To obtain a list of Instant Forms, use /page/get/ and set `business_type` to `LEAD_GEN`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lead_data?: {
+  } | null | null,
+  meta_data?: {
+    lead_source?: any | null,
+    lead_id?: any | null,
+    page_id?: any | null,
+    campaign_id?: any | null,
+    campaign_name?: any | null,
+    adgroup_id?: any | null,
+    adgroup_name?: any | null,
+    ad_id?: any | null,
+    ad_name?: any | null,
+    create_time?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLibrary
+
+`pages.getLibrary`
+
+Use this endpoint to get form libraries that you have access to. A form library is a container for leads under a Business Center. Permission scope: Creative Management &gt; Instant Page Management.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.pages.getLibrary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Number of pages in response. |
+| `page_size` | `number` | No | Number of records in each page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      library_id?: any | null,
+      library_name?: any | null,
+      advertiser_id?: any | null,
+      create_time?: any | null,
+      update_time?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`pages.list`
+
+Use this endpoint to get the Page ID. After a page is created, you can get the page ID and then use the page ID in your ads. Permission scope: Creative Management &gt; Instant Page Management &gt; Instant Page Management.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.pages.list({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | No | Either `advertiser_id` or `library_id` has to be set. To get pages under an ad account, you must specify the advertiser ID. |
+| `library_id` | `string` | No | Either `advertiser_id` or `library_id` has to be set. To get pages under a Business Center, you must specify the ID of the form library that contains the page and leads. You can migrate pages and leads from an ad account to a Business Center. |
+| `page` | `number` | No | Current number of pages. Default value: 1. Value range: ≥ 1. |
+| `page_size` | `number` | No | Page size. Default value: 10. Value range: 1-100. |
+| `status` | `string` | No | Page status. Enum values: `EDITED` (draft), `PUBLISHED` (ready). |
+| `title` | `string` | No | The page name for filtering results. This filter supports exact matches. |
+| `update_time_range` | `object` | No | Filter for pages updated in the specified time range. |
+| `business_type` | `string` | No | Page type. Enum values: `LEAD_GEN`(Instant Form), `STORE_FRONT`(Storefront Page), `APP_PROFILE_PAGE` (App Profile Page),`TIKTOK_INSTANT_PAGE` (Custom Page or Custom TikTok Instant Page), `SHOP_ADS_PLP` (Shop Ads Product List Page), `SHOP_ADS_PDP` (Shop Ads Product Detail Page), `POP_UP_FORM`(Direct... |
+| `business_types` | `string[]` | No | Page types. Enum values: `LEAD_GEN`(Instant Form), `STORE_FRONT`(Storefront Page), `APP_PROFILE_PAGE` (App Profile Page),`TIKTOK_INSTANT_PAGE` (Custom Page or Custom TikTok Instant Page), `SHOP_ADS_PLP` (Shop Ads Product List Page), `SHOP_ADS_PDP` (Shop Ads Product Detail Page), `POP_UP_FORM`(Direct... |
+
+<AccordionGroup>
+<Accordion title="update_time_range full type">
+
+```text
+{
+  start?: string,
+  end?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      page_id?: any | null,
+      status?: any | null,
+      title?: any | null,
+      preview_url?: any | null,
+      template_id?: any | null,
+      template_name?: any | null,
+      supported_objectives?: any[] | null | null,
+      thumbnail?: any | null,
+      create_time?: any | null,
+      update_time?: any | null,
+      publish_time?: any | null,
+      app_id?: any | null,
+      has_cpp?: any | null,
+      destination_urls?: any[] | null | null,
+      messaging_app_type?: any | null,
+      messaging_app_account_id?: any | null,
+      transfer_status?: any | null,
+      user_id?: any | null,
+      is_associated?: any | null,
+      duplicate_id?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transferLibrary
+
+`pages.transferLibrary`
+
+Use this endpoint to migrate leads from an ad account to a Business Center. During the migration, a form library will be created to hold the leads from the ad account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.pages.transferLibrary({ advertiser_id: '7012345678901234567', bc_id: '7023456789012345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | ID of the advertiser that owns the leads. |
+| `bc_id` | `string` | Yes | ID of the Business Center that you want to migrate leads to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  library_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

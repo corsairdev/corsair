@@ -1,0 +1,200 @@
+---
+title: "dbt Cloud API: Licenses"
+sidebarTitle: "Licenses"
+description: "dbt Cloud API reference for Licenses: 2 `dbtcloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [dbt Cloud API reference](/plugins/dbtcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`licenses.list`
+
+List how many licenses of each type the account has and has assigned.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.licenses.list({ account_id: 43786 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  developer?: {
+    limited?: boolean | null,
+    over_limit?: boolean | null,
+    total?: number | null,
+    in_use?: number | null,
+    available?: number | null,
+    assigned?: number | null,
+    enterprise_plan?: boolean | null
+  } | null,
+  explorer?: {
+    limited?: boolean | null,
+    over_limit?: boolean | null,
+    total?: number | null,
+    in_use?: number | null,
+    available?: number | null,
+    assigned?: number | null,
+    enterprise_plan?: boolean | null
+  } | null,
+  read_only?: {
+    limited?: boolean | null,
+    over_limit?: boolean | null,
+    total?: number | null,
+    in_use?: number | null,
+    available?: number | null,
+    assigned?: number | null,
+    enterprise_plan?: boolean | null
+  } | null,
+  it?: {
+    limited?: boolean | null,
+    over_limit?: boolean | null,
+    total?: number | null,
+    in_use?: number | null,
+    available?: number | null,
+    assigned?: number | null,
+    enterprise_plan?: boolean | null
+  } | null,
+  analyst?: {
+    limited?: boolean | null,
+    over_limit?: boolean | null,
+    total?: number | null,
+    in_use?: number | null,
+    available?: number | null,
+    assigned?: number | null,
+    enterprise_plan?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+  filters?: Record<string, any> | null,
+  order_by?: string | null,
+  pagination?: {
+    count?: number | null,
+    total_count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePermissions
+
+`licenses.updatePermissions`
+
+Change a user's license type and permissions in the account (`id` is the user's permission record). Needs approval: Changes the user's license and permissions in the account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.licenses.updatePermissions({
+	account_id: 43786,
+	id: 1,
+	license_type: 'developer',
+	state: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `license_type` | `string` | Yes | The type of license, e.g. `developer` or `read_only` |
+| `state` | `number` | Yes | A value of 1 means this entity is active and a value of 2 means this entity is deleted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  user_id?: number | null,
+  license_type?: string | null,
+  state?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  groups?: {
+    account_id?: number | null,
+    name?: string | null,
+    state?: number | null,
+    assign_by_default?: boolean | null,
+    sso_mapping_groups?: string[] | null
+  }[] | null,
+  scim_managed?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

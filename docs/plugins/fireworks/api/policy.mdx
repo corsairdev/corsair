@@ -1,0 +1,261 @@
+---
+title: "Fireworks AI API: Policy"
+sidebarTitle: "Policy"
+description: "Fireworks AI API reference for Policy: 2 `fireworks.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Fireworks AI API reference](/plugins/fireworks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`policy.get`
+
+Returns the singleton PolicySettings for the given account.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireworks.api.policy.get({ account_id: 'fireworks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The Account Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `defaultPermissions` | `object \| null` | No | Each boolean is required when ModelPermissions is sent. Using `optional` gives the field presence tracking, and `(buf.validate.field).required` makes server-side validation reject messages with any unset boolean. This forces callers (frontend, firectl, scripts) to always send all four permissions explicitly, instead of silently relying on bool's default of `false`. It also causes proto3 JSON to emit explicit `false` values on output, so a Get response always shows the full picture. |
+| `rules` | `object[] \| null` | No | Per-model override rows. A model not listed here uses default_permissions. |
+| `updateTime` | `string \| null` | No | — |
+| `cmekRequired` | `boolean \| null` | No | Whether new customer-data resources for this account must be CMEK-encrypted. Readable by the account, but only a Fireworks superuser can change it (the write path gates this explicitly). Enabling requires a READY primary ExternalKey. |
+| `residency` | `string \| null` | No | - NOT_US: All regions outside the US multi-region. - NA: The US and CANADA multi-regions combined, for North America locality. |
+| `zeroDataRetention` | `object \| null` | No | Zero Data Retention (ZDR) blocks new work that would retain customer inputs or outputs, such as stored responses, batch jobs, uploads, and training. Compatible stateless requests continue. Enabling ZDR does not delete existing data. Caches, non-content metadata, and third-party retention are excluded. Each scope uses its own enforcement when set, otherwise default_enforced. |
+| `traceContentRetention` | `string \| null` | No | How long trace request and response content is kept after each trace starts: a whole number of days from 1 to 90. Unset means 90 days, and responses report the effective value. Trace metadata is kept regardless. |
+| `ipAllowlist` | `string[] \| null` | No | Public IPv4 or IPv6 addresses and CIDR ranges the account's API keys may be used from. Empty means the allowlist is off. Saved in canonical CIDR form, deduplicated, in the order given; a single address is saved as a /32 or /128. Changes only when named in the update mask. |
+| `thirdPartyModelsDisabledByDefault` | `boolean \| null` | No | When true, third-party models are disabled unless a rule enables them. False, the zero value, keeps today's enabled-by-default behavior. |
+| `thirdPartyModelRules` | `object[] \| null` | No | Per-model overrides, keyed by `model_id` from `ListThirdPartyModels`. Unlisted models follow third_party_models_disabled_by_default. Writes do not check the catalog, so a rule is kept when its model is delisted. |
+
+<AccordionGroup>
+<Accordion title="defaultPermissions full type">
+
+```text
+{
+  allowServerless?: boolean | null,
+  allowDedicatedDeployments?: boolean | null,
+  allowTraining?: boolean | null,
+  allowServerlessFast?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rules full type">
+
+```text
+{
+  model?: string | null,
+  permissions?: {
+    allowServerless?: boolean | null,
+    allowDedicatedDeployments?: boolean | null,
+    allowTraining?: boolean | null,
+    allowServerlessFast?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="zeroDataRetention full type">
+
+```text
+{
+  defaultEnforced?: boolean | null,
+  inference?: {
+    enforcement?: string | null
+  } | null,
+  training?: {
+    enforcement?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thirdPartyModelRules full type">
+
+```text
+{
+  modelId?: string | null,
+  enabled?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`policy.update`
+
+Updates the per-account PolicySettings singleton.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.policy.update({ account_id: 'fireworks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | The Account Id |
+| `defaultPermissions` | `object` | No | Each boolean is required when ModelPermissions is sent. Using `optional` gives the field presence tracking, and `(buf.validate.field).required` makes server-side validation reject messages with any unset boolean. This forces callers (frontend, firectl, scripts) to always send all four permissions explicitly, instead of silently relying on bool's default of `false`. It also causes proto3 JSON to emit explicit `false` values on output, so a Get response always shows the full picture. |
+| `rules` | `object[]` | No | Per-model override rows. A model not listed here uses default_permissions. |
+| `cmekRequired` | `boolean` | No | Whether new customer-data resources for this account must be CMEK-encrypted. Readable by the account, but only a Fireworks superuser can change it (the write path gates this explicitly). Enabling requires a READY primary ExternalKey. |
+| `residency` | `MULTI_REGION_UNSPECIFIED \| GLOBAL \| US \| EUROPE \| APAC \| CANADA \| NOT_US \| NA` | No | - NOT_US: All regions outside the US multi-region. - NA: The US and CANADA multi-regions combined, for North America locality. |
+| `zeroDataRetention` | `object` | No | Zero Data Retention (ZDR) blocks new work that would retain customer inputs or outputs, such as stored responses, batch jobs, uploads, and training. Compatible stateless requests continue. Enabling ZDR does not delete existing data. Caches, non-content metadata, and third-party retention are excluded. Each scope uses its own enforcement when set, otherwise default_enforced. |
+| `traceContentRetention` | `string` | No | How long trace request and response content is kept after each trace starts: a whole number of days from 1 to 90. Unset means 90 days, and responses report the effective value. Trace metadata is kept regardless. |
+| `ipAllowlist` | `string[]` | No | Public IPv4 or IPv6 addresses and CIDR ranges the account's API keys may be used from. Empty means the allowlist is off. Saved in canonical CIDR form, deduplicated, in the order given; a single address is saved as a /32 or /128. Changes only when named in the update mask. |
+| `thirdPartyModelsDisabledByDefault` | `boolean` | No | When true, third-party models are disabled unless a rule enables them. False, the zero value, keeps today's enabled-by-default behavior. |
+| `thirdPartyModelRules` | `object[]` | No | Per-model overrides, keyed by `model_id` from `ListThirdPartyModels`. Unlisted models follow third_party_models_disabled_by_default. Writes do not check the catalog, so a rule is kept when its model is delisted. |
+
+<AccordionGroup>
+<Accordion title="defaultPermissions full type">
+
+```text
+{
+  allowServerless: boolean,
+  allowDedicatedDeployments: boolean,
+  allowTraining: boolean,
+  allowServerlessFast: boolean
+}
+```
+</Accordion>
+
+<Accordion title="rules full type">
+
+```text
+{
+  model: string,
+  permissions: {
+    allowServerless: boolean,
+    allowDedicatedDeployments: boolean,
+    allowTraining: boolean,
+    allowServerlessFast: boolean
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="zeroDataRetention full type">
+
+```text
+{
+  defaultEnforced: boolean,
+  inference?: {
+    enforcement?: ENFORCEMENT_UNSPECIFIED | ENFORCED | NOT_ENFORCED
+  },
+  training?: {
+    enforcement?: ENFORCEMENT_UNSPECIFIED | ENFORCED | NOT_ENFORCED
+  }
+}
+```
+</Accordion>
+
+<Accordion title="thirdPartyModelRules full type">
+
+```text
+{
+  modelId: string,
+  enabled: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `defaultPermissions` | `object \| null` | No | Each boolean is required when ModelPermissions is sent. Using `optional` gives the field presence tracking, and `(buf.validate.field).required` makes server-side validation reject messages with any unset boolean. This forces callers (frontend, firectl, scripts) to always send all four permissions explicitly, instead of silently relying on bool's default of `false`. It also causes proto3 JSON to emit explicit `false` values on output, so a Get response always shows the full picture. |
+| `rules` | `object[] \| null` | No | Per-model override rows. A model not listed here uses default_permissions. |
+| `updateTime` | `string \| null` | No | — |
+| `cmekRequired` | `boolean \| null` | No | Whether new customer-data resources for this account must be CMEK-encrypted. Readable by the account, but only a Fireworks superuser can change it (the write path gates this explicitly). Enabling requires a READY primary ExternalKey. |
+| `residency` | `string \| null` | No | - NOT_US: All regions outside the US multi-region. - NA: The US and CANADA multi-regions combined, for North America locality. |
+| `zeroDataRetention` | `object \| null` | No | Zero Data Retention (ZDR) blocks new work that would retain customer inputs or outputs, such as stored responses, batch jobs, uploads, and training. Compatible stateless requests continue. Enabling ZDR does not delete existing data. Caches, non-content metadata, and third-party retention are excluded. Each scope uses its own enforcement when set, otherwise default_enforced. |
+| `traceContentRetention` | `string \| null` | No | How long trace request and response content is kept after each trace starts: a whole number of days from 1 to 90. Unset means 90 days, and responses report the effective value. Trace metadata is kept regardless. |
+| `ipAllowlist` | `string[] \| null` | No | Public IPv4 or IPv6 addresses and CIDR ranges the account's API keys may be used from. Empty means the allowlist is off. Saved in canonical CIDR form, deduplicated, in the order given; a single address is saved as a /32 or /128. Changes only when named in the update mask. |
+| `thirdPartyModelsDisabledByDefault` | `boolean \| null` | No | When true, third-party models are disabled unless a rule enables them. False, the zero value, keeps today's enabled-by-default behavior. |
+| `thirdPartyModelRules` | `object[] \| null` | No | Per-model overrides, keyed by `model_id` from `ListThirdPartyModels`. Unlisted models follow third_party_models_disabled_by_default. Writes do not check the catalog, so a rule is kept when its model is delisted. |
+
+<AccordionGroup>
+<Accordion title="defaultPermissions full type">
+
+```text
+{
+  allowServerless?: boolean | null,
+  allowDedicatedDeployments?: boolean | null,
+  allowTraining?: boolean | null,
+  allowServerlessFast?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rules full type">
+
+```text
+{
+  model?: string | null,
+  permissions?: {
+    allowServerless?: boolean | null,
+    allowDedicatedDeployments?: boolean | null,
+    allowTraining?: boolean | null,
+    allowServerlessFast?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="zeroDataRetention full type">
+
+```text
+{
+  defaultEnforced?: boolean | null,
+  inference?: {
+    enforcement?: string | null
+  } | null,
+  training?: {
+    enforcement?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="thirdPartyModelRules full type">
+
+```text
+{
+  modelId?: string | null,
+  enabled?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

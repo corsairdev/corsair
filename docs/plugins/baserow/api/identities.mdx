@@ -1,0 +1,204 @@
+---
+title: "Baserow API: Identities"
+sidebarTitle: "Identities"
+description: "Baserow API reference for Identities: 4 `baserow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baserow API reference](/plugins/baserow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`identities.create`
+
+Creates a new identity in a workspace. (POST /api/identities/workspace/&#123;workspace_id&#125;/)
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.identities.create({ workspace_id: 101, name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number \| string` | Yes | The workspace whose identities are being managed. |
+| `name` | `string` | Yes | — |
+| `role_uid` | `string` | No | — |
+| `team_ids` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `user_type` | `any \| null` | No | — |
+| `workspace_id` | `any \| null` | No | — |
+| `name` | `any \| null` | No | — |
+| `role_uid` | `any \| null` | No | — |
+| `last_active` | `string \| null` | No | — |
+| `created_on` | `string \| null` | No | — |
+| `teams` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="teams full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`identities.delete`
+
+Deletes an existing identity. (DELETE /api/identities/&#123;identity_id&#125;/)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.identities.delete({ identity_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity_id` | `number \| string` | Yes | The identity being managed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`identities.list`
+
+Lists the identities in a workspace. (GET /api/identities/workspace/&#123;workspace_id&#125;/)
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.identities.list({ workspace_id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `for_selection` | `boolean` | No | Only return active identities that are not scheduled for deletion, for use in selectors. |
+| `page` | `number` | No | Selects which page of identities to return. |
+| `search` | `string` | No | Filters identities by name. |
+| `size` | `number` | No | Sets the number of identities returned per page. |
+| `sorts` | `string` | No | Orders identities by a comma-separated list of fields. |
+| `workspace_id` | `number \| string` | Yes | The workspace whose identities are being managed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | The total amount of results. |
+| `next` | `string \| null \| null` | No | URL to the next page. |
+| `previous` | `string \| null \| null` | No | URL to the previous page. |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | null,
+  user_type?: any | null,
+  workspace_id?: any | null,
+  name?: any | null,
+  role_uid?: any | null,
+  last_active?: string | null,
+  created_on?: string | null,
+  teams?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null,
+  role_assignment_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`identities.update`
+
+Updates an existing identity. (PATCH /api/identities/&#123;identity_id&#125;/)
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.identities.update({ identity_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity_id` | `number \| string` | Yes | The identity being managed. |
+| `name` | `string` | No | — |
+| `role_uid` | `string` | No | — |
+| `team_ids` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `user_type` | `any \| null` | No | — |
+| `workspace_id` | `any \| null` | No | — |
+| `name` | `any \| null` | No | — |
+| `role_uid` | `any \| null` | No | — |
+| `last_active` | `string \| null` | No | — |
+| `created_on` | `string \| null` | No | — |
+| `teams` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="teams full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

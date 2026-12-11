@@ -1,0 +1,1330 @@
+---
+title: "Firebase API: App Distribution"
+sidebarTitle: "App Distribution"
+description: "Firebase API reference for App Distribution: 26 `firebase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Firebase API reference](/plugins/firebase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## apps.getAabInfo
+
+`appDistribution.apps.getAabInfo`
+
+Gets Android App Bundle (AAB) information for a Firebase app
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.appDistribution.apps.getAabInfo({ name: 'projects/demo-project/apps/1:1234567890:web:abc123/aabInfo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The name of the `AabInfo` resource to retrieve. Format: `projects/{project_number}/apps/{app}/aabInfo` Format: `projects/<id>/apps/<id>/aabInfo`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the `AabInfo` resource. Format: `projects/{project_number}/apps/{app}/aabInfo` |
+| `testCertificate` | `object \| null` | No | App bundle test certificate |
+| `integrationState` | `string \| null` | No | App bundle integration state. Only valid for android apps. |
+
+<AccordionGroup>
+<Accordion title="testCertificate full type">
+
+```text
+{
+  hashSha256?: string | null,
+  hashSha1?: string | null,
+  hashMd5?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## apps.releases.batchDelete
+
+`appDistribution.apps.releases.batchDelete`
+
+Deletes releases. A maximum of 100 releases can be deleted per request
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.appDistribution.apps.releases.batchDelete({ parent: 'projects/demo-project/apps/1:1234567890:web:abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The name of the app resource, which is the parent of the release resources. Format: `projects/{project_number}/apps/{app}` Format: `projects/<id>/apps/<id>`. |
+| `names` | `string[]` | No | Required. The names of the release resources to delete. Format: `projects/{project_number}/apps/{app}/releases/{release}` A maximum of 100 releases can be deleted per request. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## apps.releases.distribute
+
+`appDistribution.apps.releases.distribute`
+
+Distributes a release to testers. This call does the following: 1
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firebase.api.appDistribution.apps.releases.distribute({ name: 'projects/demo-project/apps/1:1234567890:web:abc123/releases/r1a2b3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The name of the release resource to distribute. Format: `projects/{project_number}/apps/{app}/releases/{release}` Format: `projects/<id>/apps/<id>/releases/<id>`. |
+| `testerEmails` | `string[]` | No | Optional. A list of tester email addresses to be given access to this release. A combined maximum of 999 `testerEmails` and `groupAliases` can be specified in a single request. |
+| `groupAliases` | `string[]` | No | Optional. A list of group aliases (IDs) to be given access to this release. A combined maximum of 999 `testerEmails` and `groupAliases` can be specified in a single request. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## apps.releases.feedbackReports.delete
+
+`appDistribution.apps.releases.feedbackReports.delete`
+
+Deletes a feedback report
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.appDistribution.apps.releases.feedbackReports.delete({ name: 'projects/demo-project/apps/1:1234567890:web:abc123/releases/r1a2b3/feedbackReports/fb-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The name of the feedback report to delete. Format: projects/&#123;project_number&#125;/apps/&#123;app&#125;/releases/&#123;release&#125;/feedbackReports/&#123;feedback_report&#125; Format: `projects/<id>/apps/<id>/releases/<id>/feedbackReports/<id>`. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## apps.releases.feedbackReports.get
+
+`appDistribution.apps.releases.feedbackReports.get`
+
+Gets a feedback report
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.appDistribution.apps.releases.feedbackReports.get({ name: 'projects/demo-project/apps/1:1234567890:web:abc123/releases/r1a2b3/feedbackReports/fb-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The name of the feedback report to retrieve. Format: projects/&#123;project_number&#125;/apps/&#123;app&#125;/releases/&#123;release&#125;/feedbackReports/&#123;feedback_report&#125; Format: `projects/<id>/apps/<id>/releases/<id>/feedbackReports/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tester` | `string \| null` | No | Output only. The resource name of the tester who submitted the feedback report. |
+| `text` | `string \| null` | No | Output only. The text of the feedback report. |
+| `firebaseConsoleUri` | `string \| null` | No | Output only. A link to the Firebase console displaying the feedback report. |
+| `screenshotUri` | `string \| null` | No | Output only. A signed link (which expires in one hour) that lets you directly download the screenshot. |
+| `name` | `string \| null` | No | The name of the feedback report resource. Format: `projects/{project_number}/apps/{app}/releases/{release}/feedbackReports/{feedback_report}` |
+| `createTime` | `string \| null` | No | Output only. The time when the feedback report was created. |
+
+
+
+---
+
+## apps.releases.feedbackReports.list
+
+`appDistribution.apps.releases.feedbackReports.list`
+
+Lists feedback reports. By default, sorts by `createTime` in descending order (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.appDistribution.apps.releases.feedbackReports.list({ parent: 'projects/demo-project/apps/1:1234567890:web:abc123/releases/r1a2b3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `string` | No | Output only. A page token, received from a previous `ListFeedbackReports` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListFeedbackReports` must match the call that provided the page token. |
+| `pageSize` | `number` | No | Output only. The maximum number of feedback reports to return. The service may return fewer than this value. The valid range is [1-100]; If unspecified (0), at most 25 feedback reports are returned. Values above 100 are coerced to 100. |
+| `parent` | `string` | Yes | Required. The name of the release resource, which is the parent of the feedback report resources. Format: `projects/{project_number}/apps/{app}/releases/{release}` Format: `projects/<id>/apps/<id>/releases/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | A short-lived token, which can be sent as `pageToken` to retrieve the next page. If this field is omitted, there are no subsequent pages. |
+| `feedbackReports` | `object[] \| null` | No | The feedback reports |
+
+<AccordionGroup>
+<Accordion title="feedbackReports full type">
+
+```text
+{
+  tester?: string | null,
+  text?: string | null,
+  firebaseConsoleUri?: string | null,
+  screenshotUri?: string | null,
+  name?: string | null,
+  createTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## apps.releases.get
+
+`appDistribution.apps.releases.get`
+
+Gets a release
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.appDistribution.apps.releases.get({ name: 'projects/demo-project/apps/1:1234567890:web:abc123/releases/r1a2b3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The name of the release resource to retrieve. Format: projects/&#123;project_number&#125;/apps/&#123;app&#125;/releases/&#123;release&#125; Format: `projects/<id>/apps/<id>/releases/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expireTime` | `string \| null` | No | Output only. The time the release will expire. |
+| `buildVersion` | `string \| null` | No | Output only. Build version of the release. For an Android release, the build version is the `versionCode`. For an iOS release, the build version is the `CFBundleVersion`. |
+| `releaseNotes` | `object \| null` | No | Notes that belong to a release. |
+| `androidPackageRegistrationState` | `string \| null` | No | Output only. Registration state of the Android package (BinaryType.APK). |
+| `feedbackCount` | `number \| null` | No | Output only. Number of feedback reports left by testers. |
+| `openInvitationCount` | `number \| null` | No | Output only. Number of testers who were invited (incl. expired invitations), but did not (yet) accept the invitation. |
+| `name` | `string \| null` | No | The name of the release resource. Format: `projects/{project_number}/apps/{app}/releases/{release}` |
+| `installationCount` | `number \| null` | No | Output only. Number of testers who have downloaded this release. |
+| `acceptedInvitationCount` | `number \| null` | No | Output only. Number of testers with accepted invitations. |
+| `testState` | `string \| null` | No | Output only. The overall state of tests run on this release |
+| `binaryDownloadUri` | `string \| null` | No | Output only. A signed link (which expires in one hour) to directly download the app binary (IPA/APK/AAB) file. |
+| `firebaseConsoleUri` | `string \| null` | No | Output only. A link to the Firebase console displaying a single release. |
+| `updateTime` | `string \| null` | No | Output only. The time the release was last updated. |
+| `displayVersion` | `string \| null` | No | Output only. Display version of the release. For an Android release, the display version is the `versionName`. For an iOS release, the display version is the `CFBundleShortVersionString`. |
+| `binaryType` | `string \| null` | No | Output only. Type of binary. |
+| `testingUri` | `string \| null` | No | Output only. A link to the release in the tester web clip or Android app that lets testers (which were granted access to the app) view release notes and install the app onto their devices. |
+| `createTime` | `string \| null` | No | Output only. The time the release was created. |
+
+<AccordionGroup>
+<Accordion title="releaseNotes full type">
+
+```text
+{
+  text?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## apps.releases.list
+
+`appDistribution.apps.releases.list`
+
+Lists releases. By default, sorts by `createTime` in descending order (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.appDistribution.apps.releases.list({ parent: 'projects/demo-project/apps/1:1234567890:web:abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Optional. The maximum number of releases to return. The service may return fewer than this value. The valid range is [1-100]; If unspecified (0), at most 25 releases are returned. Values above 100 are coerced to 100. |
+| `filter` | `string` | No | Optional. The expression to filter releases listed in the response. To learn more about filtering, refer to the [AIP-160 standard](http://aip.dev/160). Supported fields: - Time fields supporting `<`, `<=`, `>` and `>=`; expecting an RFC-3339 formatted string: - `create_time` (or `createTime`) - `update_time` (or `updateTime`) - `expire_time` (or `expireTime`) - Text fields supporting `=`. |
+| `parent` | `string` | Yes | Required. The name of the app resource, which is the parent of the release resources. Format: `projects/{project_number}/apps/{app}` Format: `projects/<id>/apps/<id>`. |
+| `orderBy` | `string` | No | Optional. The fields used to order releases. Supported fields: - `create_time` (or `createTime`) - `update_time` (or `updateTime`) - `expire_time` (or `expireTime`) To specify descending order for a field, append a "desc" suffix, for example, `createTime desc`. If this parameter is not set, releases are ordered by `createTime` in descending order. |
+| `pageToken` | `string` | No | Optional. A page token, received from a previous `ListReleases` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListReleases` must match the call that provided the page token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | A short-lived token, which can be sent as `pageToken` to retrieve the next page. If this field is omitted, there are no subsequent pages. |
+| `releases` | `object[] \| null` | No | The releases |
+| `totalSize` | `number \| null` | No | The total number of releases. |
+
+<AccordionGroup>
+<Accordion title="releases full type">
+
+```text
+{
+  expireTime?: string | null,
+  buildVersion?: string | null,
+  releaseNotes?: {
+    text?: string | null
+  } | null,
+  androidPackageRegistrationState?: string | null,
+  feedbackCount?: number | null,
+  openInvitationCount?: number | null,
+  name?: string | null,
+  installationCount?: number | null,
+  acceptedInvitationCount?: number | null,
+  testState?: string | null,
+  binaryDownloadUri?: string | null,
+  firebaseConsoleUri?: string | null,
+  updateTime?: string | null,
+  displayVersion?: string | null,
+  binaryType?: string | null,
+  testingUri?: string | null,
+  createTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## apps.releases.operations.cancel
+
+`appDistribution.apps.releases.operations.cancel`
+
+Starts asynchronous cancellation on a long-running operation. The server makes a best effort to cancel the operation, but success is not guaranteed
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appDistribution.apps.releases.operations.cancel({ name: 'projects/demo-project/apps/1:1234567890:web:abc123/releases/r1a2b3/operations/op-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the operation resource to be cancelled. Format: `projects/<id>/apps/<id>/releases/<id>/operations/<id>`. |
+| `body` | `object` | No | The request message for Operations.CancelOperation. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## apps.releases.operations.delete
+
+`appDistribution.apps.releases.operations.delete`
+
+Deletes a long-running operation. This method indicates that the client is no longer interested in the operation result
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.appDistribution.apps.releases.operations.delete({ name: 'projects/demo-project/apps/1:1234567890:web:abc123/releases/r1a2b3/operations/op-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the operation resource to be deleted. Format: `projects/<id>/apps/<id>/releases/<id>/operations/<id>`. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## apps.releases.operations.get
+
+`appDistribution.apps.releases.operations.get`
+
+Gets the latest state of a long-running operation. Clients can use this method to poll the operation result at intervals as recommended by the API service
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.appDistribution.apps.releases.operations.get({ name: 'projects/demo-project/apps/1:1234567890:web:abc123/releases/r1a2b3/operations/op-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the operation resource. Format: `projects/<id>/apps/<id>/releases/<id>/operations/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## apps.releases.operations.list
+
+`appDistribution.apps.releases.operations.list`
+
+Lists operations that match the specified filter in the request. If the server doesn't support this method, it returns `UNIMPLEMENTED` (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.appDistribution.apps.releases.operations.list({ name: 'projects/demo-project/apps/1:1234567890:web:abc123/releases/r1a2b3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `returnPartialSuccess` | `boolean` | No | When set to `true`, operations that are reachable are returned as normal, and those that are unreachable are returned in the ListOperationsResponse.unreachable field. This can only be `true` when reading across collections. For example, when `parent` is set to `"projects/example/locations/-"`. This field is not supported by default and will result in an `UNIMPLEMENTED` error if set unless explicitly documented otherwise in service or product specific documentation. |
+| `name` | `string` | Yes | The name of the operation's parent resource. Format: `projects/<id>/apps/<id>/releases/<id>`. |
+| `pageToken` | `string` | No | The standard list page token. |
+| `filter` | `string` | No | The standard list filter. |
+| `pageSize` | `number` | No | The standard list page size. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operations` | `object[] \| null` | No | A list of operations that matches the specified filter in the request. |
+| `nextPageToken` | `string \| null` | No | The standard List next-page token. |
+| `unreachable` | `string[] \| null` | No | Unordered list. Unreachable resources. Populated when the request sets `ListOperationsRequest.return_partial_success` and reads across collections. For example, when attempting to list all resources across all supported locations. |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+{
+  metadata?: Record<string, any> | null,
+  name?: string | null,
+  done?: boolean | null,
+  error?: {
+    message?: string | null,
+    code?: number | null,
+    details?: Record<string, any>[] | null
+  } | null,
+  response?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## apps.releases.operations.wait
+
+`appDistribution.apps.releases.operations.wait`
+
+Waits until the specified long-running operation is done or reaches at most a specified timeout, returning the latest state. If the operation is already done, the latest state is immediately returned
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appDistribution.apps.releases.operations.wait({ name: 'projects/demo-project/apps/1:1234567890:web:abc123/releases/r1a2b3/operations/op-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the operation resource to wait on. Format: `projects/<id>/apps/<id>/releases/<id>/operations/<id>`. |
+| `timeout` | `string` | No | The maximum duration to wait before timing out. If left blank, the wait will be at most the time permitted by the underlying HTTP/RPC protocol. If RPC context deadline is also specified, the shorter one will be used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## apps.releases.patch
+
+`appDistribution.apps.releases.patch`
+
+Updates a release
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appDistribution.apps.releases.patch({ name: 'projects/demo-project/apps/1:1234567890:web:abc123/releases/r1a2b3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateMask` | `string` | No | Optional. The list of fields to update. |
+| `name` | `string` | Yes | The name of the release resource. Format: `projects/{project_number}/apps/{app}/releases/{release}` Format: `projects/<id>/apps/<id>/releases/<id>`. |
+| `releaseNotes` | `object` | No | Notes that belong to a release. |
+| `body_name` | `string` | No | The name of the release resource. Format: `projects/{project_number}/apps/{app}/releases/{release}` |
+
+<AccordionGroup>
+<Accordion title="releaseNotes full type">
+
+```text
+{
+  text?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expireTime` | `string \| null` | No | Output only. The time the release will expire. |
+| `buildVersion` | `string \| null` | No | Output only. Build version of the release. For an Android release, the build version is the `versionCode`. For an iOS release, the build version is the `CFBundleVersion`. |
+| `releaseNotes` | `object \| null` | No | Notes that belong to a release. |
+| `androidPackageRegistrationState` | `string \| null` | No | Output only. Registration state of the Android package (BinaryType.APK). |
+| `feedbackCount` | `number \| null` | No | Output only. Number of feedback reports left by testers. |
+| `openInvitationCount` | `number \| null` | No | Output only. Number of testers who were invited (incl. expired invitations), but did not (yet) accept the invitation. |
+| `name` | `string \| null` | No | The name of the release resource. Format: `projects/{project_number}/apps/{app}/releases/{release}` |
+| `installationCount` | `number \| null` | No | Output only. Number of testers who have downloaded this release. |
+| `acceptedInvitationCount` | `number \| null` | No | Output only. Number of testers with accepted invitations. |
+| `testState` | `string \| null` | No | Output only. The overall state of tests run on this release |
+| `binaryDownloadUri` | `string \| null` | No | Output only. A signed link (which expires in one hour) to directly download the app binary (IPA/APK/AAB) file. |
+| `firebaseConsoleUri` | `string \| null` | No | Output only. A link to the Firebase console displaying a single release. |
+| `updateTime` | `string \| null` | No | Output only. The time the release was last updated. |
+| `displayVersion` | `string \| null` | No | Output only. Display version of the release. For an Android release, the display version is the `versionName`. For an iOS release, the display version is the `CFBundleShortVersionString`. |
+| `binaryType` | `string \| null` | No | Output only. Type of binary. |
+| `testingUri` | `string \| null` | No | Output only. A link to the release in the tester web clip or Android app that lets testers (which were granted access to the app) view release notes and install the app onto their devices. |
+| `createTime` | `string \| null` | No | Output only. The time the release was created. |
+
+<AccordionGroup>
+<Accordion title="releaseNotes full type">
+
+```text
+{
+  text?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groups.batchJoin
+
+`appDistribution.groups.batchJoin`
+
+Batch adds members to a group. The testers will gain access to all releases that the groups have access to
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firebase.api.appDistribution.groups.batchJoin({ group: 'projects/demo-project/groups/qa-team' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `string` | Yes | Required. The name of the group resource to which testers are added. Format: `projects/{project_number}/groups/{group_alias}` Format: `projects/<id>/groups/<id>`. |
+| `createMissingTesters` | `boolean` | No | Indicates whether to create tester resources based on `emails` if they don't exist yet. |
+| `emails` | `string[]` | No | Required. The emails of the testers to be added to the group. A maximum of 999 and a minimum of 1 tester can be created in a batch. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## groups.batchLeave
+
+`appDistribution.groups.batchLeave`
+
+Batch removed members from a group. The testers will lose access to all releases that the groups have access to
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appDistribution.groups.batchLeave({ group: 'projects/demo-project/groups/qa-team' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `string` | Yes | Required. The name of the group resource from which testers are removed. Format: `projects/{project_number}/groups/{group_alias}` Format: `projects/<id>/groups/<id>`. |
+| `emails` | `string[]` | No | Required. The email addresses of the testers to be removed from the group. A maximum of 999 and a minimum of 1 testers can be removed in a batch. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## groups.create
+
+`appDistribution.groups.create`
+
+Create a group
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appDistribution.groups.create({ parent: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The name of the project resource, which is the parent of the group resource. Format: `projects/{project_number}` Format: `projects/<id>`. |
+| `groupId` | `string` | No | Optional. The "alias" to use for the group, which will become the final component of the group's resource name. This value must be unique per project. The field is named `groupId` to comply with AIP guidance for user-specified IDs. This value should be 4-63 characters, and valid characters are `/a-z-/`. If not set, it will be generated based on the display name. |
+| `displayName` | `string` | No | Required. The display name of the group. |
+| `name` | `string` | No | The name of the group resource. Format: `projects/{project_number}/groups/{group_alias}` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `testerCount` | `number \| null` | No | Output only. The number of testers who are members of this group. |
+| `inviteLinkCount` | `number \| null` | No | Output only. The number of invite links for this group. |
+| `displayName` | `string \| null` | No | Required. The display name of the group. |
+| `name` | `string \| null` | No | The name of the group resource. Format: `projects/{project_number}/groups/{group_alias}` |
+| `releaseCount` | `number \| null` | No | Output only. The number of releases this group is permitted to access. |
+
+
+
+---
+
+## groups.delete
+
+`appDistribution.groups.delete`
+
+Delete a group
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.appDistribution.groups.delete({ name: 'projects/demo-project/groups/qa-team' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The name of the group resource. Format: `projects/{project_number}/groups/{group_alias}` Format: `projects/<id>/groups/<id>`. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## groups.get
+
+`appDistribution.groups.get`
+
+Get a group
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.appDistribution.groups.get({ name: 'projects/demo-project/groups/qa-team' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The name of the group resource to retrieve. Format: `projects/{project_number}/groups/{group_alias}` Format: `projects/<id>/groups/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `testerCount` | `number \| null` | No | Output only. The number of testers who are members of this group. |
+| `inviteLinkCount` | `number \| null` | No | Output only. The number of invite links for this group. |
+| `displayName` | `string \| null` | No | Required. The display name of the group. |
+| `name` | `string \| null` | No | The name of the group resource. Format: `projects/{project_number}/groups/{group_alias}` |
+| `releaseCount` | `number \| null` | No | Output only. The number of releases this group is permitted to access. |
+
+
+
+---
+
+## groups.list
+
+`appDistribution.groups.list`
+
+List groups (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.appDistribution.groups.list({ parent: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The name of the project resource, which is the parent of the group resources. Format: `projects/{project_number}` Format: `projects/<id>`. |
+| `pageToken` | `string` | No | Optional. A page token, received from a previous `ListGroups` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListGroups` must match the call that provided the page token. |
+| `pageSize` | `number` | No | Optional. The maximum number of groups to return. The service may return fewer than this value. The valid range is [1-1000]; If unspecified (0), at most 25 groups are returned. Values above 1000 are coerced to 1000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | A short-lived token, which can be sent as `pageToken` to retrieve the next page. If this field is omitted, there are no subsequent pages. |
+| `groups` | `object[] \| null` | No | The groups listed. |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  testerCount?: number | null,
+  inviteLinkCount?: number | null,
+  displayName?: string | null,
+  name?: string | null,
+  releaseCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groups.patch
+
+`appDistribution.groups.patch`
+
+Update a group
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appDistribution.groups.patch({ name: 'projects/demo-project/groups/qa-team' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the group resource. Format: `projects/{project_number}/groups/{group_alias}` Format: `projects/<id>/groups/<id>`. |
+| `updateMask` | `string` | No | Optional. The list of fields to update. |
+| `displayName` | `string` | No | Required. The display name of the group. |
+| `body_name` | `string` | No | The name of the group resource. Format: `projects/{project_number}/groups/{group_alias}` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `testerCount` | `number \| null` | No | Output only. The number of testers who are members of this group. |
+| `inviteLinkCount` | `number \| null` | No | Output only. The number of invite links for this group. |
+| `displayName` | `string \| null` | No | Required. The display name of the group. |
+| `name` | `string \| null` | No | The name of the group resource. Format: `projects/{project_number}/groups/{group_alias}` |
+| `releaseCount` | `number \| null` | No | Output only. The number of releases this group is permitted to access. |
+
+
+
+---
+
+## media.upload
+
+`appDistribution.media.upload`
+
+Uploads a binary. Uploading a binary can result in a new release being created, an update to an existing release, or a no-op if a release with the same binary already exists; pass `file` to upload the bytes
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appDistribution.media.upload({ app: 'projects/demo-project/apps/1:1234567890:web:abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `string` | Yes | Required. The name of the app resource. Format: `projects/{project_number}/apps/{app}` Format: `projects/<id>/apps/<id>`. |
+| `blob` | `object` | No | A reference to data stored on the filesystem, on GFS or in blobstore. |
+| `file` | `string \| object \| custom` | No | The bytes to upload (a URL, `{ base64 }` or a Blob). Without it the call sends only the JSON metadata. |
+
+<AccordionGroup>
+<Accordion title="blob full type">
+
+```text
+{
+  inline?: string,
+  diffUploadRequest?: {
+    objectVersion?: string,
+    checksumsInfo?: {
+      md5Hash?: string,
+      cosmoBinaryReference?: string,
+      crc32cHash?: number,
+      blobRef?: string,
+      referenceType?: PATH | BLOB_REF | INLINE | BIGSTORE_REF | COSMO_BINARY_REFERENCE,
+      objectId?: {
+        objectName?: string,
+        generation?: string | number,
+        bucketName?: string
+      },
+      path?: string,
+      length?: string | number,
+      sha1Hash?: string,
+      inline?: string,
+      blobstore2Info?: {
+        blobGeneration?: string | number,
+        blobId?: string,
+        uploadFragmentListCreationInfo?: string,
+        readToken?: string,
+        uploadMetadataContainer?: string,
+        downloadExternalReadToken?: string,
+        downloadReadHandle?: string
+      }
+    },
+    objectInfo?: {
+      md5Hash?: string,
+      cosmoBinaryReference?: string,
+      crc32cHash?: number,
+      blobRef?: string,
+      referenceType?: PATH | BLOB_REF | INLINE | BIGSTORE_REF | COSMO_BINARY_REFERENCE,
+      objectId?: {
+        objectName?: string,
+        generation?: string | number,
+        bucketName?: string
+      },
+      path?: string,
+      length?: string | number,
+      sha1Hash?: string,
+      inline?: string,
+      blobstore2Info?: {
+        blobGeneration?: string | number,
+        blobId?: string,
+        uploadFragmentListCreationInfo?: string,
+        readToken?: string,
+        uploadMetadataContainer?: string,
+        downloadExternalReadToken?: string,
+        downloadReadHandle?: string
+      }
+    }
+  },
+  timestamp?: string | number,
+  objectId?: {
+    objectName?: string,
+    generation?: string | number,
+    bucketName?: string
+  },
+  sha256Hash?: string,
+  path?: string,
+  blobstore2Info?: {
+    blobGeneration?: string | number,
+    blobId?: string,
+    uploadFragmentListCreationInfo?: string,
+    readToken?: string,
+    uploadMetadataContainer?: string,
+    downloadExternalReadToken?: string,
+    downloadReadHandle?: string
+  },
+  diffChecksumsResponse?: {
+    objectLocation?: {
+      md5Hash?: string,
+      cosmoBinaryReference?: string,
+      crc32cHash?: number,
+      blobRef?: string,
+      referenceType?: PATH | BLOB_REF | INLINE | BIGSTORE_REF | COSMO_BINARY_REFERENCE,
+      objectId?: {
+        objectName?: string,
+        generation?: string | number,
+        bucketName?: string
+      },
+      path?: string,
+      length?: string | number,
+      sha1Hash?: string,
+      inline?: string,
+      blobstore2Info?: {
+        blobGeneration?: string | number,
+        blobId?: string,
+        uploadFragmentListCreationInfo?: string,
+        readToken?: string,
+        uploadMetadataContainer?: string,
+        downloadExternalReadToken?: string,
+        downloadReadHandle?: string
+      }
+    },
+    checksumsLocation?: {
+      md5Hash?: string,
+      cosmoBinaryReference?: string,
+      crc32cHash?: number,
+      blobRef?: string,
+      referenceType?: PATH | BLOB_REF | INLINE | BIGSTORE_REF | COSMO_BINARY_REFERENCE,
+      objectId?: {
+        objectName?: string,
+        generation?: string | number,
+        bucketName?: string
+      },
+      path?: string,
+      length?: string | number,
+      sha1Hash?: string,
+      inline?: string,
+      blobstore2Info?: {
+        blobGeneration?: string | number,
+        blobId?: string,
+        uploadFragmentListCreationInfo?: string,
+        readToken?: string,
+        uploadMetadataContainer?: string,
+        downloadExternalReadToken?: string,
+        downloadReadHandle?: string
+      }
+    },
+    chunkSizeBytes?: string | number,
+    objectSizeBytes?: string | number,
+    objectVersion?: string
+  },
+  md5Hash?: string,
+  sha1Hash?: string,
+  token?: string,
+  isPotentialRetry?: boolean,
+  cosmoBinaryReference?: string,
+  length?: string | number,
+  blobRef?: string,
+  filename?: string,
+  diffDownloadResponse?: {
+    objectLocation?: {
+      md5Hash?: string,
+      cosmoBinaryReference?: string,
+      crc32cHash?: number,
+      blobRef?: string,
+      referenceType?: PATH | BLOB_REF | INLINE | BIGSTORE_REF | COSMO_BINARY_REFERENCE,
+      objectId?: {
+        objectName?: string,
+        generation?: string | number,
+        bucketName?: string
+      },
+      path?: string,
+      length?: string | number,
+      sha1Hash?: string,
+      inline?: string,
+      blobstore2Info?: {
+        blobGeneration?: string | number,
+        blobId?: string,
+        uploadFragmentListCreationInfo?: string,
+        readToken?: string,
+        uploadMetadataContainer?: string,
+        downloadExternalReadToken?: string,
+        downloadReadHandle?: string
+      }
+    }
+  },
+  contentTypeInfo?: {
+    fromUrlPath?: string,
+    fusionIdDetectionMetadata?: string,
+    bestGuess?: string,
+    fromFusionId?: string,
+    fromHeader?: string,
+    fromBytes?: string,
+    fromFileName?: string
+  },
+  contentType?: string,
+  hashVerified?: boolean,
+  bigstoreObjectRef?: string,
+  downloadParameters?: {
+    allowGzipCompression?: boolean,
+    ignoreRange?: boolean
+  },
+  sha512Hash?: string,
+  referenceType?: PATH | BLOB_REF | INLINE | GET_MEDIA | COMPOSITE_MEDIA | BIGSTORE_REF | DIFF_VERSION_RESPONSE | DIFF_CHECKSUMS_RESPONSE | DIFF_DOWNLOAD_RESPONSE | DIFF_UPLOAD_REQUEST | DIFF_UPLOAD_RESPONSE | COSMO_BINARY_REFERENCE | ARBITRARY_BYTES,
+  hash?: string,
+  mediaId?: string,
+  crc32cHash?: number,
+  diffVersionResponse?: {
+    objectVersion?: string,
+    objectSizeBytes?: string | number
+  },
+  diffUploadResponse?: {
+    objectVersion?: string,
+    originalObject?: {
+      md5Hash?: string,
+      cosmoBinaryReference?: string,
+      crc32cHash?: number,
+      blobRef?: string,
+      referenceType?: PATH | BLOB_REF | INLINE | BIGSTORE_REF | COSMO_BINARY_REFERENCE,
+      objectId?: {
+        objectName?: string,
+        generation?: string | number,
+        bucketName?: string
+      },
+      path?: string,
+      length?: string | number,
+      sha1Hash?: string,
+      inline?: string,
+      blobstore2Info?: {
+        blobGeneration?: string | number,
+        blobId?: string,
+        uploadFragmentListCreationInfo?: string,
+        readToken?: string,
+        uploadMetadataContainer?: string,
+        downloadExternalReadToken?: string,
+        downloadReadHandle?: string
+      }
+    }
+  },
+  compositeMedia?: {
+    md5Hash?: string,
+    cosmoBinaryReference?: string,
+    crc32cHash?: number,
+    blobRef?: string,
+    referenceType?: PATH | BLOB_REF | INLINE | BIGSTORE_REF | COSMO_BINARY_REFERENCE,
+    objectId?: {
+      objectName?: string,
+      generation?: string | number,
+      bucketName?: string
+    },
+    path?: string,
+    length?: string | number,
+    sha1Hash?: string,
+    inline?: string,
+    blobstore2Info?: {
+      blobGeneration?: string | number,
+      blobId?: string,
+      uploadFragmentListCreationInfo?: string,
+      readToken?: string,
+      uploadMetadataContainer?: string,
+      downloadExternalReadToken?: string,
+      downloadReadHandle?: string
+    }
+  }[],
+  algorithm?: string
+}
+```
+</Accordion>
+
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, any> \| null` | No | Service-specific metadata associated with the operation. It typically contains progress information and common metadata such as create time. Some services might not provide such metadata. Any method that returns a long-running operation should document the metadata type, if any. |
+| `name` | `string \| null` | No | The server-assigned name, which is only unique within the same service that originally returns it. If you use the default HTTP mapping, the `name` should be a resource name ending with `operations/{unique_id}`. |
+| `done` | `boolean \| null` | No | If the value is `false`, it means the operation is still in progress. If `true`, the operation is completed, and either `error` or `response` is available. |
+| `error` | `object \| null` | No | The `Status` type defines a logical error model that is suitable for different programming environments, including REST APIs and RPC APIs. It is used by [gRPC](https://github.com/grpc). Each `Status` message contains three pieces of data: error code, error message, and error details. You can find out more about this error model and how to work with it in the [API Design Guide](https://cloud.google.com/apis/design/errors). |
+| `response` | `Record<string, any> \| null` | No | The normal, successful response of the operation. If the original method returns no data on success, such as `Delete`, the response is `google.protobuf.Empty`. If the original method is standard `Get`/`Create`/`Update`, the response should be the resource. For other methods, the response should have the type `XxxResponse`, where `Xxx` is the original method name. For example, if the original method name is `TakeSnapshot()`, the inferred response type is `TakeSnapshotResponse`. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  message?: string | null,
+  code?: number | null,
+  details?: Record<string, any>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testers.batchAdd
+
+`appDistribution.testers.batchAdd`
+
+Batch adds testers. This call adds testers for the specified emails if they don't already exist
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firebase.api.appDistribution.testers.batchAdd({ project: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | Required. The name of the project resource. Format: `projects/{project_number}` Format: `projects/<id>`. |
+| `emails` | `string[]` | No | Required. The email addresses of the tester resources to create. A maximum of 999 and a minimum of 1 tester can be created in a batch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `testers` | `object[] \| null` | No | The testers which are created and/or already exist |
+
+<AccordionGroup>
+<Accordion title="testers full type">
+
+```text
+{
+  displayName?: string | null,
+  groups?: string[] | null,
+  name?: string | null,
+  lastActivityTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testers.batchRemove
+
+`appDistribution.testers.batchRemove`
+
+Batch removes testers. If found, this call deletes testers for the specified emails
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appDistribution.testers.batchRemove({ project: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | Required. The name of the project resource. Format: `projects/{project_number}` Format: `projects/<id>`. |
+| `emails` | `string[]` | No | Required. The email addresses of the tester resources to removed. A maximum of 999 and a minimum of 1 testers can be deleted in a batch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[] \| null` | No | List of deleted tester emails |
+
+
+
+---
+
+## testers.list
+
+`appDistribution.testers.list`
+
+Lists testers and their resource ids (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.appDistribution.testers.list({ parent: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Optional. The expression to filter testers listed in the response. To learn more about filtering, refer to [Google's AIP-160 standard](http://aip.dev/160). Supported fields: - `name` - `displayName` - `groups` Example: - `name = "projects/-/testers/*@example.com"` - `displayName = "Joe Sixpack"` - `groups = "projects/*/groups/qa-team"` |
+| `pageSize` | `number` | No | Optional. The maximum number of testers to return. The service may return fewer than this value. The valid range is [1-1000]; If unspecified (0), at most 10 testers are returned. Values above 1000 are coerced to 1000. |
+| `parent` | `string` | Yes | Required. The name of the project resource, which is the parent of the tester resources. Format: `projects/{project_number}` Format: `projects/<id>`. |
+| `pageToken` | `string` | No | Optional. A page token, received from a previous `ListTesters` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListTesters` must match the call that provided the page token. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `testers` | `object[] \| null` | No | The testers listed. |
+| `nextPageToken` | `string \| null` | No | A short-lived token, which can be sent as `pageToken` to retrieve the next page. If this field is omitted, there are no subsequent pages. |
+
+<AccordionGroup>
+<Accordion title="testers full type">
+
+```text
+{
+  displayName?: string | null,
+  groups?: string[] | null,
+  name?: string | null,
+  lastActivityTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testers.patch
+
+`appDistribution.testers.patch`
+
+Update a tester. If the testers joins a group they gain access to all releases that the group has access to
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appDistribution.testers.patch({ name: 'projects/demo-project/testers/ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the tester resource. Format: `projects/{project_number}/testers/{email_address}` Format: `projects/<id>/testers/<id>`. |
+| `updateMask` | `string` | No | Optional. The list of fields to update. |
+| `displayName` | `string` | No | The name of the tester associated with the Google account used to accept the tester invitation. |
+| `groups` | `string[]` | No | The resource names of the groups this tester belongs to. |
+| `body_name` | `string` | No | The name of the tester resource. Format: `projects/{project_number}/testers/{email_address}` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string \| null` | No | The name of the tester associated with the Google account used to accept the tester invitation. |
+| `groups` | `string[] \| null` | No | The resource names of the groups this tester belongs to. |
+| `name` | `string \| null` | No | The name of the tester resource. Format: `projects/{project_number}/testers/{email_address}` |
+| `lastActivityTime` | `string \| null` | No | Output only. The time the tester was last active. This is the most recent time the tester installed one of the apps. If they've never installed one or if the release no longer exists, this is the time the tester was added to the project. |
+
+
+
+---
+

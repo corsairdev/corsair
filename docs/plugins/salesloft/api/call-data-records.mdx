@@ -1,0 +1,420 @@
+---
+title: "Salesloft API: Call Data Records"
+sidebarTitle: "Call Data Records"
+description: "Salesloft API reference for Call Data Records: 5 `salesloft.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`callDataRecords.create`
+
+Create a call data record. Takes a call recording (voice data) URL to process.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.callDataRecords.create({
+	to: '+15555550123',
+	from: '+15555550199',
+	external_call_id: 'dialer-8812',
+	direction: 'outbound',
+	status: 'completed',
+	duration: 180,
+	person_id: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `to` | `string` | Yes | Phone number that received the call |
+| `status` | `queued \| initiated \| ringing \| in-progress \| completed \| busy \| no-answer \| canceled \| failed` | No | The status of the call. Can be one of: queued, initiated, ringing, in-progress, completed, busy, no-answer, canceled, failed |
+| `recording` | `object` | No | Object with a "url" property containing the URL of the recording file. This will be processed asynchronously. |
+| `provider` | `string` | No | Provider of the call |
+| `person_id` | `number` | No | Person ID |
+| `melody_call_id` | `number` | No | Call Log ID |
+| `from` | `string` | Yes | Phone number that placed the call |
+| `external_call_id` | `string` | Yes | External call ID. Must be unique, or the request will be treated as an update to the existing record |
+| `duration` | `number` | No | Length of the call in seconds |
+| `direction` | `inbound \| outbound` | No | Direction of the call. Can be one of: inbound, outbound |
+| `call_type` | `string` | No | Type of the call. Can be one of: call, bridge, collaboration. Though exact values may change over time |
+| `call_started_at` | `number` | No | Timestamp when the call started |
+| `call_ended_at` | `number` | No | Timestamp when the call ended |
+| `account_id` | `number` | No | Account ID |
+
+<AccordionGroup>
+<Accordion title="recording full type">
+
+```text
+{
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user?: {
+  } | null,
+  updated_at?: string | null,
+  to?: string | null,
+  status?: string | null,
+  started_at?: string | null,
+  recording?: {
+    status?: string | null,
+    recording_status?: string | null
+  } | null,
+  id?: number | null,
+  from?: string | null,
+  ended_at?: string | null,
+  duration?: number | null,
+  direction?: string | null,
+  dialer_recording?: {
+  } | null,
+  created_at?: string | null,
+  called_person?: {
+  } | null,
+  call_uuid?: string | null,
+  call_type?: string | null,
+  call?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`callDataRecords.get`
+
+Fetches a call data record, by ID only.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.callDataRecords.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the call data record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user?: {
+  } | null,
+  updated_at?: string | null,
+  to?: string | null,
+  status?: string | null,
+  started_at?: string | null,
+  recording?: {
+    status?: string | null,
+    recording_status?: string | null
+  } | null,
+  id?: number | null,
+  from?: string | null,
+  ended_at?: string | null,
+  duration?: number | null,
+  direction?: string | null,
+  dialer_recording?: {
+  } | null,
+  created_at?: string | null,
+  called_person?: {
+  } | null,
+  call_uuid?: string | null,
+  call_type?: string | null,
+  call?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecordingLink
+
+`callDataRecords.getRecordingLink`
+
+Fetches a call data record with its recording link (`recording.url`, the call audio); `callDataRecords.get` leaves it out. Answers the link to the call's recording (call audio).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.callDataRecords.getRecordingLink({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The ID of the call data record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user?: {
+  } | null,
+  updated_at?: string | null,
+  to?: string | null,
+  status?: string | null,
+  started_at?: string | null,
+  recording?: {
+  } | null,
+  id?: number | null,
+  from?: string | null,
+  ended_at?: string | null,
+  duration?: number | null,
+  direction?: string | null,
+  dialer_recording?: {
+  } | null,
+  created_at?: string | null,
+  called_person?: {
+  } | null,
+  call_uuid?: string | null,
+  call_type?: string | null,
+  call?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`callDataRecords.list`
+
+Fetches multiple call data records. Call data records are records of all inbound and outbound calls through Salesloft. A call data record may be associated with a call, but does not have to be. Please note: Due to performance, the results will exclusively include records created within the past year.
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.callDataRecords.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `any[]` | No | IDs of call data records to fetch. If a record can't be found, that record won't be returned and your request will be successful |
+| `call_uuids` | `any[]` | No | UUIDs of calls to fetch call data records for. If a record can't be found, that record won't be returned and your request will be successful |
+| `has_call` | `boolean` | No | Return only call data records which have or do not have a call logged for them |
+| `created_at` | `any[]` | No | Equality filters that are applied to the created_at field. A single filter can be used by itself or combined with other filters to create a range |
+| `updated_at` | `any[]` | No | Equality filters that are applied to the updated_at field. A single filter can be used by itself or combined with other filters to create a range |
+| `user_guid` | `any[]` | No | Filters list to only include guids |
+| `person_id` | `any[]` | No | Filters list by person_id. Multiple person ids can be applied |
+| `direction` | `string` | No | Filters by specified direction (inbound or outbound) |
+| `status` | `string` | No | Filters by specified status |
+| `sentiment` | `string` | No | Filters by specified sentiment |
+| `disposition` | `string` | No | Filters by specified disposition |
+| `recordings_only` | `boolean` | No | Filters based on the recording existence |
+| `group_id` | `number` | No | Filters list by group id |
+| `sort_by` | `created_at \| updated_at` | No | Key to sort on, must be one of: created_at, updated_at. Defaults to created_at |
+| `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to DESC |
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. |
+| `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
+| `limit_paging_counts` | `boolean` | No | Specifies whether the max limit of 10k records should be applied to pagination counts. Affects the total_count and total_pages data |
+| `started_at` | `string` | No | Filter by call start time. Supports gt, gte, lt and lte. Combine with more filters to create a range |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user?: {
+  } | null,
+  updated_at?: string | null,
+  to?: string | null,
+  status?: string | null,
+  started_at?: string | null,
+  recording?: {
+    status?: string | null,
+    recording_status?: string | null
+  } | null,
+  id?: number | null,
+  from?: string | null,
+  ended_at?: string | null,
+  duration?: number | null,
+  direction?: string | null,
+  dialer_recording?: {
+  } | null,
+  created_at?: string | null,
+  called_person?: {
+  } | null,
+  call_uuid?: string | null,
+  call_type?: string | null,
+  call?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`callDataRecords.update`
+
+Update a call data record. Takes a call recording (voice data) URL to process.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.salesloft.api.callDataRecords.update({ id: 1, status: 'completed', duration: 240 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the call data record |
+| `status` | `queued \| initiated \| ringing \| in-progress \| completed \| busy \| no-answer \| canceled \| failed` | No | The status of the call. Can be one of: queued, initiated, ringing, in-progress, completed, busy, no-answer, canceled, failed |
+| `recording` | `object` | No | Object with a "url" property containing the URL of the recording file. This will be processed asynchronously. Cannot be updated once it is set. |
+| `person_id` | `number` | No | Person ID |
+| `melody_call_id` | `number` | No | Call Log ID. Cannot be updated once it is set. |
+| `duration` | `number` | No | Length of the call in seconds |
+| `call_started_at` | `number` | No | Timestamp when the call started |
+| `call_ended_at` | `number` | No | Timestamp when the call ended |
+
+<AccordionGroup>
+<Accordion title="recording full type">
+
+```text
+{
+  url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user?: {
+  } | null,
+  updated_at?: string | null,
+  to?: string | null,
+  status?: string | null,
+  started_at?: string | null,
+  recording?: {
+    status?: string | null,
+    recording_status?: string | null
+  } | null,
+  id?: number | null,
+  from?: string | null,
+  ended_at?: string | null,
+  duration?: number | null,
+  direction?: string | null,
+  dialer_recording?: {
+  } | null,
+  created_at?: string | null,
+  called_person?: {
+  } | null,
+  call_uuid?: string | null,
+  call_type?: string | null,
+  call?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,383 @@
+---
+title: "Cloudsmith API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Cloudsmith API reference for Webhooks: 5 `cloudsmith.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cloudsmith API reference](/plugins/cloudsmith/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Creates a webhook in a repository: target_url, the events to send (ping and package events such as package.created, package.synced, package.deleted), the payload format (request_body_format 0 = JSON object, the format the plugin's webhooks read) and templates (send [] for none). The plugin sends the connected account's stored webhook signature (webhook_signature) as the signature key, so the key never passes through the agent: Cloudsmith signs each delivery with it (X-Cloudsmith-Signature, an HMAC-SHA1 hex digest of the body) and the plugin's webhooks verify it. Fails when the account has no webhook signature stored. Returns the webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.webhooks.create({
+	owner: 'acme-corp',
+	repo: 'packages',
+	events: ['*'],
+	target_url: 'https://cloudsmith.com/callback',
+	templates: [{ event: 'package.created' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `events` | `(* \| package.created \| package.deleted \| package.downloaded \| package.failed \| package.quarantined \| package.released \| package.restored \| package.security_scanned \| package.synced \| package.syncing \| package.tags_updated)[] \| null` | Yes | — |
+| `is_active` | `boolean` | No | If enabled, the webhook will trigger on subscribed events and send payloads to the configured target URL. |
+| `package_query` | `string \| null` | No | The package-based search query for webhooks to fire. This uses the same syntax as the standard search used for repositories, and also supports boolean logic operators such as OR/AND/NOT and parentheses for grouping. If a package does not match, the webhook will not fire. |
+| `request_body_format` | `0 \| 1 \| 2 \| 3` | No | The format of the payloads for webhook requests. Valid options are: (0) JSON, (1) JSON array, (2) form encoded JSON and (3) Handlebars template. |
+| `request_body_template_format` | `0 \| 1 \| 2` | No | The format of the payloads for webhook requests. Valid options are: (0) Generic/user defined, (1) JSON and (2) XML. |
+| `request_content_type` | `string \| null` | No | The value that will be sent for the 'Content Type' header. |
+| `secret_header` | `string \| null` | No | The header to send the predefined secret in. This must be unique from existing headers or it won't be sent. You can use this as a form of authentication on the endpoint side. |
+| `secret_value` | `string \| null` | No | The value for the predefined secret (note: this is treated as a passphrase and is encrypted when we store it). You can use this as a form of authentication on the endpoint side. |
+| `target_url` | `string` | Yes | The destination URL that webhook payloads will be POST'ed to. |
+| `templates` | `object[] \| null` | Yes | — |
+| `verify_ssl` | `boolean` | No | If enabled, SSL certificates is verified when webhooks are sent. It's recommended to leave this enabled as not verifying the integrity of SSL certificates leaves you susceptible to Man-in-the-Middle (MITM) attacks. |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+(
+  {
+    event: string,
+    template?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `created_by` | `string \| null` | No | — |
+| `created_by_url` | `string \| null` | No | — |
+| `disable_reason` | `number \| null` | No | — |
+| `disable_reason_str` | `string \| null` | No | — |
+| `events` | `string[] \| null \| null` | No | — |
+| `identifier` | `number \| null \| null` | No | Deprecated (23-05-15): Please use 'slug_perm' instead. Previously: A monotonically increasing number that identified a webhook request within a repository. |
+| `is_active` | `boolean \| null` | No | If enabled, the webhook will trigger on subscribed events and send payloads to the configured target URL. |
+| `is_last_response_bad` | `boolean \| null` | No | — |
+| `last_response_status` | `number \| null` | No | — |
+| `last_response_status_str` | `string \| null` | No | — |
+| `num_sent` | `number \| null` | No | — |
+| `package_query` | `string \| null \| null` | No | The package-based search query for webhooks to fire. This uses the same syntax as the standard search used for repositories, and also supports boolean logic operators such as OR/AND/NOT and parentheses for grouping. If a package does not match, the webhook will not fire. |
+| `request_body_format` | `number \| null` | No | The format of the payloads for webhook requests. Valid options are: (0) JSON, (1) JSON array, (2) form encoded JSON and (3) Handlebars template. |
+| `request_body_format_str` | `string \| null` | No | — |
+| `request_body_template_format` | `number \| null` | No | The format of the payloads for webhook requests. Valid options are: (0) Generic/user defined, (1) JSON and (2) XML. |
+| `request_body_template_format_str` | `string \| null` | No | — |
+| `request_content_type` | `string \| null \| null` | No | The value that will be sent for the 'Content Type' header. |
+| `secret_header` | `string \| null \| null` | No | The header to send the predefined secret in. This must be unique from existing headers or it won't be sent. You can use this as a form of authentication on the endpoint side. |
+| `self_url` | `string \| null` | No | — |
+| `slug_perm` | `string \| null` | No | — |
+| `target_url` | `string \| null` | No | The destination URL that webhook payloads will be POST'ed to. |
+| `templates` | `object[] \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `updated_by` | `string \| null` | No | — |
+| `updated_by_url` | `string \| null` | No | — |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates is verified when webhooks are sent. It's recommended to leave this enabled as not verifying the integrity of SSL certificates leaves you susceptible to Man-in-the-Middle (MITM) attacks. |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+(
+  {
+    event?: string | null,
+    template?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Deletes a webhook from a repository: Cloudsmith stops sending its events at once. The signature key stored on the account stays.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cloudsmith.api.webhooks.delete({ owner: 'acme-corp', repo: 'packages', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Cloudsmith accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Returns one webhook of a repository by its slug_perm: target URL in full, subscribed events, payload format and templates, package query, whether it is active and the last response Cloudsmith got. The signature key and secret header value are never returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.webhooks.get({ owner: 'acme-corp', repo: 'packages', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `created_by` | `string \| null` | No | — |
+| `created_by_url` | `string \| null` | No | — |
+| `disable_reason` | `number \| null` | No | — |
+| `disable_reason_str` | `string \| null` | No | — |
+| `events` | `string[] \| null \| null` | No | — |
+| `identifier` | `number \| null \| null` | No | Deprecated (23-05-15): Please use 'slug_perm' instead. Previously: A monotonically increasing number that identified a webhook request within a repository. |
+| `is_active` | `boolean \| null` | No | If enabled, the webhook will trigger on subscribed events and send payloads to the configured target URL. |
+| `is_last_response_bad` | `boolean \| null` | No | — |
+| `last_response_status` | `number \| null` | No | — |
+| `last_response_status_str` | `string \| null` | No | — |
+| `num_sent` | `number \| null` | No | — |
+| `package_query` | `string \| null \| null` | No | The package-based search query for webhooks to fire. This uses the same syntax as the standard search used for repositories, and also supports boolean logic operators such as OR/AND/NOT and parentheses for grouping. If a package does not match, the webhook will not fire. |
+| `request_body_format` | `number \| null` | No | The format of the payloads for webhook requests. Valid options are: (0) JSON, (1) JSON array, (2) form encoded JSON and (3) Handlebars template. |
+| `request_body_format_str` | `string \| null` | No | — |
+| `request_body_template_format` | `number \| null` | No | The format of the payloads for webhook requests. Valid options are: (0) Generic/user defined, (1) JSON and (2) XML. |
+| `request_body_template_format_str` | `string \| null` | No | — |
+| `request_content_type` | `string \| null \| null` | No | The value that will be sent for the 'Content Type' header. |
+| `secret_header` | `string \| null \| null` | No | The header to send the predefined secret in. This must be unique from existing headers or it won't be sent. You can use this as a form of authentication on the endpoint side. |
+| `self_url` | `string \| null` | No | — |
+| `slug_perm` | `string \| null` | No | — |
+| `target_url` | `string \| null` | No | The destination URL that webhook payloads will be POST'ed to. |
+| `templates` | `object[] \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `updated_by` | `string \| null` | No | — |
+| `updated_by_url` | `string \| null` | No | — |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates is verified when webhooks are sent. It's recommended to leave this enabled as not verifying the integrity of SSL certificates leaves you susceptible to Man-in-the-Middle (MITM) attacks. |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+(
+  {
+    event?: string | null,
+    template?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Lists a repository's webhooks, each with its target URL in full, subscribed events, payload format and last response. The signature key and secret header value are never returned. Paged with page (from 1) and page_size; a page shorter than page_size is the last.
+
+**Risk:** `read`
+
+```ts
+await corsair.cloudsmith.api.webhooks.list({ owner: 'acme-corp', repo: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `page` | `number` | No | A page number within the paginated result set. |
+| `page_size` | `number` | No | Number of results to return per page. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created_at?: string | null,
+  created_by?: string | null,
+  created_by_url?: string | null,
+  disable_reason?: number | null,
+  disable_reason_str?: string | null,
+  events?: string[] | null | null,
+  identifier?: number | null | null,
+  is_active?: boolean | null,
+  is_last_response_bad?: boolean | null,
+  last_response_status?: number | null,
+  last_response_status_str?: string | null,
+  num_sent?: number | null,
+  package_query?: string | null | null,
+  request_body_format?: number | null,
+  request_body_format_str?: string | null,
+  request_body_template_format?: number | null,
+  request_body_template_format_str?: string | null,
+  request_content_type?: string | null | null,
+  secret_header?: string | null | null,
+  self_url?: string | null,
+  slug_perm?: string | null,
+  target_url?: string | null,
+  templates?: (
+    {
+      event?: string | null,
+      template?: string | null | null
+    } | null
+  )[] | null | null,
+  updated_at?: string | null,
+  updated_by?: string | null,
+  updated_by_url?: string | null,
+  verify_ssl?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Changes the given fields of a webhook: target URL, events, payload format and templates, package query, secret header and value, SSL verification or whether it is active. When the account has a webhook signature stored, the plugin also sets the webhook's signature key to it, so its deliveries verify.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cloudsmith.api.webhooks.update({ owner: 'acme-corp', repo: 'packages', identifier: 'packages' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | — |
+| `repo` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `events` | `(* \| package.created \| package.deleted \| package.downloaded \| package.failed \| package.quarantined \| package.released \| package.restored \| package.security_scanned \| package.synced \| package.syncing \| package.tags_updated)[] \| null` | No | — |
+| `is_active` | `boolean` | No | If enabled, the webhook will trigger on subscribed events and send payloads to the configured target URL. |
+| `package_query` | `string \| null` | No | The package-based search query for webhooks to fire. This uses the same syntax as the standard search used for repositories, and also supports boolean logic operators such as OR/AND/NOT and parentheses for grouping. If a package does not match, the webhook will not fire. |
+| `request_body_format` | `0 \| 1 \| 2 \| 3` | No | The format of the payloads for webhook requests. Valid options are: (0) JSON, (1) JSON array, (2) form encoded JSON and (3) Handlebars template. |
+| `request_body_template_format` | `0 \| 1 \| 2` | No | The format of the payloads for webhook requests. Valid options are: (0) Generic/user defined, (1) JSON and (2) XML. |
+| `request_content_type` | `string \| null` | No | The value that will be sent for the 'Content Type' header. |
+| `secret_header` | `string \| null` | No | The header to send the predefined secret in. This must be unique from existing headers or it won't be sent. You can use this as a form of authentication on the endpoint side. |
+| `secret_value` | `string \| null` | No | The value for the predefined secret (note: this is treated as a passphrase and is encrypted when we store it). You can use this as a form of authentication on the endpoint side. |
+| `target_url` | `string` | No | The destination URL that webhook payloads will be POST'ed to. |
+| `templates` | `object[] \| null` | No | — |
+| `verify_ssl` | `boolean` | No | If enabled, SSL certificates is verified when webhooks are sent. It's recommended to leave this enabled as not verifying the integrity of SSL certificates leaves you susceptible to Man-in-the-Middle (MITM) attacks. |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+(
+  {
+    event: string,
+    template?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `created_by` | `string \| null` | No | — |
+| `created_by_url` | `string \| null` | No | — |
+| `disable_reason` | `number \| null` | No | — |
+| `disable_reason_str` | `string \| null` | No | — |
+| `events` | `string[] \| null \| null` | No | — |
+| `identifier` | `number \| null \| null` | No | Deprecated (23-05-15): Please use 'slug_perm' instead. Previously: A monotonically increasing number that identified a webhook request within a repository. |
+| `is_active` | `boolean \| null` | No | If enabled, the webhook will trigger on subscribed events and send payloads to the configured target URL. |
+| `is_last_response_bad` | `boolean \| null` | No | — |
+| `last_response_status` | `number \| null` | No | — |
+| `last_response_status_str` | `string \| null` | No | — |
+| `num_sent` | `number \| null` | No | — |
+| `package_query` | `string \| null \| null` | No | The package-based search query for webhooks to fire. This uses the same syntax as the standard search used for repositories, and also supports boolean logic operators such as OR/AND/NOT and parentheses for grouping. If a package does not match, the webhook will not fire. |
+| `request_body_format` | `number \| null` | No | The format of the payloads for webhook requests. Valid options are: (0) JSON, (1) JSON array, (2) form encoded JSON and (3) Handlebars template. |
+| `request_body_format_str` | `string \| null` | No | — |
+| `request_body_template_format` | `number \| null` | No | The format of the payloads for webhook requests. Valid options are: (0) Generic/user defined, (1) JSON and (2) XML. |
+| `request_body_template_format_str` | `string \| null` | No | — |
+| `request_content_type` | `string \| null \| null` | No | The value that will be sent for the 'Content Type' header. |
+| `secret_header` | `string \| null \| null` | No | The header to send the predefined secret in. This must be unique from existing headers or it won't be sent. You can use this as a form of authentication on the endpoint side. |
+| `self_url` | `string \| null` | No | — |
+| `slug_perm` | `string \| null` | No | — |
+| `target_url` | `string \| null` | No | The destination URL that webhook payloads will be POST'ed to. |
+| `templates` | `object[] \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `updated_by` | `string \| null` | No | — |
+| `updated_by_url` | `string \| null` | No | — |
+| `verify_ssl` | `boolean \| null` | No | If enabled, SSL certificates is verified when webhooks are sent. It's recommended to leave this enabled as not verifying the integrity of SSL certificates leaves you susceptible to Man-in-the-Middle (MITM) attacks. |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+(
+  {
+    event?: string | null,
+    template?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

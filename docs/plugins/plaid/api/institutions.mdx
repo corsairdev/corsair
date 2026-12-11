@@ -1,0 +1,572 @@
+---
+title: "Plaid API: Institutions"
+sidebarTitle: "Institutions"
+description: "Plaid API reference for Institutions: 3 `plaid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Plaid API reference](/plugins/plaid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getById
+
+`institutions.getById`
+
+Get details of an institution.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.institutions.getById({
+	institution_id: 'ins_56',
+	country_codes: ['US'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `institution_id` | `string` | Yes | The ID of the institution to get details about |
+| `country_codes` | `(US \| GB \| ES \| NL \| FR \| IE \| CA \| DE \| IT \| PL \| DK \| NO \| SE \| EE \| LT \| LV \| PT \| BE \| AT \| FI)[]` | Yes | Specify which country or countries to include institutions from, using the ISO-3166-1 alpha-2 country code standard. In API versions 2019-05-29 and earlier, the `country_codes` parameter is an optional parameter within the `options` object and will default to `[US]` if it is not supplied. |
+| `options` | `object` | No | Specifies optional parameters for `/institutions/get_by_id`. If provided, must not be `null`. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  include_optional_metadata?: boolean,
+  include_status?: boolean,
+  include_auth_metadata?: boolean,
+  include_payment_initiation_metadata?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `institution` | `object \| null` | No | Details relating to a specific financial institution |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="institution full type">
+
+```text
+{
+  institution_id?: string | null,
+  name?: string | null,
+  products?: string[] | null,
+  country_codes?: string[] | null,
+  url?: string | null | null,
+  primary_color?: string | null | null,
+  logo?: string | null | null,
+  routing_numbers?: string[] | null,
+  dtc_numbers?: string[] | null,
+  oauth?: boolean | null,
+  connection_availability?: string | null,
+  status?: {
+    item_logins?: {
+      status?: string | null,
+      last_status_change?: string | null,
+      breakdown?: {
+        success?: number | null,
+        error_plaid?: number | null,
+        error_institution?: number | null,
+        refresh_interval?: string | null
+      } | null
+    } | null | null,
+    transactions_updates?: {
+      status?: string | null,
+      last_status_change?: string | null,
+      breakdown?: {
+        success?: number | null,
+        error_plaid?: number | null,
+        error_institution?: number | null,
+        refresh_interval?: string | null
+      } | null
+    } | null | null,
+    auth?: {
+      status?: string | null,
+      last_status_change?: string | null,
+      breakdown?: {
+        success?: number | null,
+        error_plaid?: number | null,
+        error_institution?: number | null,
+        refresh_interval?: string | null
+      } | null
+    } | null | null,
+    identity?: {
+      status?: string | null,
+      last_status_change?: string | null,
+      breakdown?: {
+        success?: number | null,
+        error_plaid?: number | null,
+        error_institution?: number | null,
+        refresh_interval?: string | null
+      } | null
+    } | null | null,
+    investments_updates?: {
+      status?: string | null,
+      last_status_change?: string | null,
+      breakdown?: {
+        success?: number | null,
+        error_plaid?: number | null,
+        error_institution?: number | null,
+        refresh_interval?: string | null
+      } | null
+    } | null | null,
+    liabilities_updates?: {
+      status?: string | null,
+      last_status_change?: string | null,
+      breakdown?: {
+        success?: number | null,
+        error_plaid?: number | null,
+        error_institution?: number | null,
+        refresh_interval?: string | null
+      } | null
+    } | null | null,
+    liabilities?: {
+      status?: string | null,
+      last_status_change?: string | null,
+      breakdown?: {
+        success?: number | null,
+        error_plaid?: number | null,
+        error_institution?: number | null,
+        refresh_interval?: string | null
+      } | null
+    } | null | null,
+    investments?: {
+      status?: string | null,
+      last_status_change?: string | null,
+      breakdown?: {
+        success?: number | null,
+        error_plaid?: number | null,
+        error_institution?: number | null,
+        refresh_interval?: string | null
+      } | null
+    } | null | null,
+    health_incidents?: {
+      start_date?: string | null,
+      end_date?: string | null | null,
+      title?: string | null,
+      incident_updates?: {
+        description?: string | null,
+        status?: string | null,
+        updated_date?: string | null
+      }[] | null | null
+    }[] | null | null
+  } | null | null,
+  payment_initiation_metadata?: {
+    supports_international_payments?: boolean | null,
+    supports_sepa_instant?: boolean | null,
+    maximum_payment_amount?: Record<string, string> | null,
+    supports_refund_details?: boolean | null,
+    standing_order_metadata?: {
+      supports_standing_order_end_date?: boolean | null,
+      supports_standing_order_negative_execution_days?: boolean | null,
+      valid_standing_order_intervals?: string[] | null | null
+    } | null | null,
+    supports_payment_consents?: boolean | null,
+    supports_commercial_payment_consents?: boolean | null
+  } | null | null,
+  auth_metadata?: {
+    supported_methods?: {
+      instant_auth?: boolean | null,
+      instant_match?: boolean | null,
+      automated_micro_deposits?: boolean | null,
+      instant_micro_deposits?: boolean | null
+    } | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`institutions.list`
+
+Get details of all supported institutions.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.institutions.list({
+	count: 10,
+	offset: 0,
+	country_codes: ['US'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | The total number of Institutions to return. |
+| `offset` | `number` | Yes | The number of Institutions to skip. |
+| `country_codes` | `(US \| GB \| ES \| NL \| FR \| IE \| CA \| DE \| IT \| PL \| DK \| NO \| SE \| EE \| LT \| LV \| PT \| BE \| AT \| FI)[]` | Yes | Specify which country or countries to include institutions from, using the ISO-3166-1 alpha-2 country code standard. In API versions 2019-05-29 and earlier, the `country_codes` parameter is an optional parameter within the `options` object and will default to `[US]` if it is not supplied. |
+| `options` | `object` | No | An optional object to filter `/institutions/get` results. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  products?: (assets | auth | balance | balance_plus | beacon | identity | identity_match | investments | investments_auth | liabilities | payment_initiation | identity_verification | transactions | credit_details | income | income_verification | standing_orders | transfer | employment | recurring_transactions | transactions_refresh | signal | statements | processor_payments | processor_identity | profile | cra_base_report | cra_income_insights | cra_partner_insights | cra_network_insights | cra_cashflow_insights | cra_monitoring | cra_lend_score | cra_plaid_credit_score | cra_qualify | cra_home_lending | cra_lend_score_complete | cra_income_complete | cra_home_lending_voa | layer | pay_by_bank | protect_linked_bank | protect_transactions)[] | null,
+  routing_numbers?: string[] | null,
+  oauth?: boolean | null,
+  include_optional_metadata?: boolean,
+  include_auth_metadata?: boolean,
+  include_payment_initiation_metadata?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `institutions` | `object[] \| null` | No | A list of Plaid institutions |
+| `total` | `number \| null` | No | The total number of institutions available via this endpoint |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="institutions full type">
+
+```text
+{
+  institution_id?: string | null,
+  name?: string | null,
+  products?: string[] | null,
+  country_codes?: string[] | null,
+  url?: string | null | null,
+  primary_color?: string | null | null,
+  logo?: string | null | null,
+  routing_numbers?: string[] | null,
+  dtc_numbers?: string[] | null,
+  oauth?: boolean | null,
+  connection_availability?: string | null,
+  status?: {
+    item_logins?: {
+      status?: string | null,
+      last_status_change?: string | null,
+      breakdown?: {
+        success?: number | null,
+        error_plaid?: number | null,
+        error_institution?: number | null,
+        refresh_interval?: string | null
+      } | null
+    } | null | null,
+    transactions_updates?: {
+      status?: string | null,
+      last_status_change?: string | null,
+      breakdown?: {
+        success?: number | null,
+        error_plaid?: number | null,
+        error_institution?: number | null,
+        refresh_interval?: string | null
+      } | null
+    } | null | null,
+    auth?: {
+      status?: string | null,
+      last_status_change?: string | null,
+      breakdown?: {
+        success?: number | null,
+        error_plaid?: number | null,
+        error_institution?: number | null,
+        refresh_interval?: string | null
+      } | null
+    } | null | null,
+    identity?: {
+      status?: string | null,
+      last_status_change?: string | null,
+      breakdown?: {
+        success?: number | null,
+        error_plaid?: number | null,
+        error_institution?: number | null,
+        refresh_interval?: string | null
+      } | null
+    } | null | null,
+    investments_updates?: {
+      status?: string | null,
+      last_status_change?: string | null,
+      breakdown?: {
+        success?: number | null,
+        error_plaid?: number | null,
+        error_institution?: number | null,
+        refresh_interval?: string | null
+      } | null
+    } | null | null,
+    liabilities_updates?: {
+      status?: string | null,
+      last_status_change?: string | null,
+      breakdown?: {
+        success?: number | null,
+        error_plaid?: number | null,
+        error_institution?: number | null,
+        refresh_interval?: string | null
+      } | null
+    } | null | null,
+    liabilities?: {
+      status?: string | null,
+      last_status_change?: string | null,
+      breakdown?: {
+        success?: number | null,
+        error_plaid?: number | null,
+        error_institution?: number | null,
+        refresh_interval?: string | null
+      } | null
+    } | null | null,
+    investments?: {
+      status?: string | null,
+      last_status_change?: string | null,
+      breakdown?: {
+        success?: number | null,
+        error_plaid?: number | null,
+        error_institution?: number | null,
+        refresh_interval?: string | null
+      } | null
+    } | null | null,
+    health_incidents?: {
+      start_date?: string | null,
+      end_date?: string | null | null,
+      title?: string | null,
+      incident_updates?: {
+        description?: string | null,
+        status?: string | null,
+        updated_date?: string | null
+      }[] | null | null
+    }[] | null | null
+  } | null | null,
+  payment_initiation_metadata?: {
+    supports_international_payments?: boolean | null,
+    supports_sepa_instant?: boolean | null,
+    maximum_payment_amount?: Record<string, string> | null,
+    supports_refund_details?: boolean | null,
+    standing_order_metadata?: {
+      supports_standing_order_end_date?: boolean | null,
+      supports_standing_order_negative_execution_days?: boolean | null,
+      valid_standing_order_intervals?: string[] | null | null
+    } | null | null,
+    supports_payment_consents?: boolean | null,
+    supports_commercial_payment_consents?: boolean | null
+  } | null | null,
+  auth_metadata?: {
+    supported_methods?: {
+      instant_auth?: boolean | null,
+      instant_match?: boolean | null,
+      automated_micro_deposits?: boolean | null,
+      instant_micro_deposits?: boolean | null
+    } | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`institutions.search`
+
+Search institutions (POST /institutions/search).
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.institutions.search({
+	query: 'First Platypus Bank',
+	country_codes: ['US'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The search query. Institutions with names matching the query are returned |
+| `products` | `(assets \| auth \| balance \| balance_plus \| beacon \| identity \| identity_match \| investments \| investments_auth \| liabilities \| payment_initiation \| identity_verification \| transactions \| credit_details \| income \| income_verification \| standing_orders \| transfer \| employment \| recurring_transactions \| transactions_refresh \| signal \| statements \| processor_payments \| processor_identity \| profile \| cra_base_report \| cra_income_insights \| cra_partner_insights \| cra_network_insights \| cra_cashflow_insights \| cra_monitoring \| cra_lend_score \| cra_plaid_credit_score \| cra_qualify \| cra_home_lending \| cra_lend_score_complete \| cra_income_complete \| cra_home_lending_voa \| layer \| pay_by_bank \| protect_linked_bank \| protect_transactions)[] \| null` | No | Filter the Institutions based on whether they support all products listed in `products`. Provide `null` to get institutions regardless of supported products. Note that when `auth` is specified as a product, if you are enabled for Instant Match or Automated Micro-deposits, institutions that support those products will be returned even if `auth` is not present in their product array. To search for Transfer support, use `auth`; to search for Signal Transaction Scores support, use `balance`. |
+| `country_codes` | `(US \| GB \| ES \| NL \| FR \| IE \| CA \| DE \| IT \| PL \| DK \| NO \| SE \| EE \| LT \| LV \| PT \| BE \| AT \| FI)[]` | Yes | Specify which country or countries to include institutions from, using the ISO-3166-1 alpha-2 country code standard. In API versions 2019-05-29 and earlier, the `country_codes` parameter is an optional parameter within the `options` object and will default to `[US]` if it is not supplied. |
+| `options` | `object` | No | An optional object to filter `/institutions/search` results. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  oauth?: boolean | null,
+  include_optional_metadata?: boolean,
+  include_auth_metadata?: boolean | null,
+  include_payment_initiation_metadata?: boolean | null,
+  payment_initiation?: {
+    payment_id?: string | null,
+    consent_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `institutions` | `object[] \| null` | No | An array of institutions matching the search criteria |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="institutions full type">
+
+```text
+{
+  institution_id?: string | null,
+  name?: string | null,
+  products?: string[] | null,
+  country_codes?: string[] | null,
+  url?: string | null | null,
+  primary_color?: string | null | null,
+  logo?: string | null | null,
+  routing_numbers?: string[] | null,
+  dtc_numbers?: string[] | null,
+  oauth?: boolean | null,
+  connection_availability?: string | null,
+  status?: {
+    item_logins?: {
+      status?: string | null,
+      last_status_change?: string | null,
+      breakdown?: {
+        success?: number | null,
+        error_plaid?: number | null,
+        error_institution?: number | null,
+        refresh_interval?: string | null
+      } | null
+    } | null | null,
+    transactions_updates?: {
+      status?: string | null,
+      last_status_change?: string | null,
+      breakdown?: {
+        success?: number | null,
+        error_plaid?: number | null,
+        error_institution?: number | null,
+        refresh_interval?: string | null
+      } | null
+    } | null | null,
+    auth?: {
+      status?: string | null,
+      last_status_change?: string | null,
+      breakdown?: {
+        success?: number | null,
+        error_plaid?: number | null,
+        error_institution?: number | null,
+        refresh_interval?: string | null
+      } | null
+    } | null | null,
+    identity?: {
+      status?: string | null,
+      last_status_change?: string | null,
+      breakdown?: {
+        success?: number | null,
+        error_plaid?: number | null,
+        error_institution?: number | null,
+        refresh_interval?: string | null
+      } | null
+    } | null | null,
+    investments_updates?: {
+      status?: string | null,
+      last_status_change?: string | null,
+      breakdown?: {
+        success?: number | null,
+        error_plaid?: number | null,
+        error_institution?: number | null,
+        refresh_interval?: string | null
+      } | null
+    } | null | null,
+    liabilities_updates?: {
+      status?: string | null,
+      last_status_change?: string | null,
+      breakdown?: {
+        success?: number | null,
+        error_plaid?: number | null,
+        error_institution?: number | null,
+        refresh_interval?: string | null
+      } | null
+    } | null | null,
+    liabilities?: {
+      status?: string | null,
+      last_status_change?: string | null,
+      breakdown?: {
+        success?: number | null,
+        error_plaid?: number | null,
+        error_institution?: number | null,
+        refresh_interval?: string | null
+      } | null
+    } | null | null,
+    investments?: {
+      status?: string | null,
+      last_status_change?: string | null,
+      breakdown?: {
+        success?: number | null,
+        error_plaid?: number | null,
+        error_institution?: number | null,
+        refresh_interval?: string | null
+      } | null
+    } | null | null,
+    health_incidents?: {
+      start_date?: string | null,
+      end_date?: string | null | null,
+      title?: string | null,
+      incident_updates?: {
+        description?: string | null,
+        status?: string | null,
+        updated_date?: string | null
+      }[] | null | null
+    }[] | null | null
+  } | null | null,
+  payment_initiation_metadata?: {
+    supports_international_payments?: boolean | null,
+    supports_sepa_instant?: boolean | null,
+    maximum_payment_amount?: Record<string, string> | null,
+    supports_refund_details?: boolean | null,
+    standing_order_metadata?: {
+      supports_standing_order_end_date?: boolean | null,
+      supports_standing_order_negative_execution_days?: boolean | null,
+      valid_standing_order_intervals?: string[] | null | null
+    } | null | null,
+    supports_payment_consents?: boolean | null,
+    supports_commercial_payment_consents?: boolean | null
+  } | null | null,
+  auth_metadata?: {
+    supported_methods?: {
+      instant_auth?: boolean | null,
+      instant_match?: boolean | null,
+      automated_micro_deposits?: boolean | null,
+      instant_micro_deposits?: boolean | null
+    } | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

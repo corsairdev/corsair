@@ -1,0 +1,1520 @@
+---
+title: "Ghost API: Posts"
+sidebarTitle: "Posts"
+description: "Ghost API reference for Posts: 7 `ghost.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ghost API reference](/plugins/ghost/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copy
+
+`posts.copy`
+
+Copy a post. Makes a draft copy of the post.
+
+**Risk:** `write`
+
+```ts
+await corsair.ghost.api.posts.copy({ id: '6b0a3e9ebfdd6d00010042b1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `posts` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  title?: string | null,
+  slug?: string | null,
+  lexical?: string | null,
+  html?: string | null,
+  mobiledoc?: string | null,
+  comment_id?: string | null,
+  feature_image?: string | null,
+  feature_image_alt?: string | null,
+  feature_image_caption?: string | null,
+  featured?: boolean | null,
+  status?: string | null,
+  visibility?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  published_at?: string | null,
+  custom_excerpt?: string | null,
+  codeinjection_head?: string | null,
+  codeinjection_foot?: string | null,
+  custom_template?: string | null,
+  canonical_url?: string | null,
+  tags?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      description?: string | null,
+      feature_image?: string | null,
+      visibility?: string | null,
+      og_image?: string | null,
+      og_title?: string | null,
+      og_description?: string | null,
+      twitter_image?: string | null,
+      twitter_title?: string | null,
+      twitter_description?: string | null,
+      meta_title?: string | null,
+      meta_description?: string | null,
+      codeinjection_head?: string | null,
+      codeinjection_foot?: string | null,
+      canonical_url?: string | null,
+      accent_color?: string | null,
+      url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      count?: {
+      } | null
+    } | string
+  )[] | null,
+  authors?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      email?: string | null,
+      profile_image?: string | null,
+      cover_image?: string | null,
+      bio?: string | null,
+      website?: string | null,
+      location?: string | null,
+      facebook?: string | null,
+      twitter?: string | null,
+      accessibility?: string | null,
+      status?: string | null,
+      meta_title?: string | null,
+      meta_description?: string | null,
+      tour?: string | null,
+      last_seen?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      roles?: {
+      }[] | null,
+      url?: string | null,
+      count?: {
+      } | null
+    } | string
+  )[] | null,
+  primary_author?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    email?: string | null,
+    profile_image?: string | null,
+    cover_image?: string | null,
+    bio?: string | null,
+    website?: string | null,
+    location?: string | null,
+    facebook?: string | null,
+    twitter?: string | null,
+    accessibility?: string | null,
+    status?: string | null,
+    meta_title?: string | null,
+    meta_description?: string | null,
+    tour?: string | null,
+    last_seen?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    roles?: {
+    }[] | null,
+    url?: string | null,
+    count?: {
+    } | null
+  } | null,
+  primary_tag?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    description?: string | null,
+    feature_image?: string | null,
+    visibility?: string | null,
+    og_image?: string | null,
+    og_title?: string | null,
+    og_description?: string | null,
+    twitter_image?: string | null,
+    twitter_title?: string | null,
+    twitter_description?: string | null,
+    meta_title?: string | null,
+    meta_description?: string | null,
+    codeinjection_head?: string | null,
+    codeinjection_foot?: string | null,
+    canonical_url?: string | null,
+    accent_color?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    count?: {
+    } | null
+  } | null,
+  tiers?: {
+  }[] | null,
+  url?: string | null,
+  excerpt?: string | null,
+  reading_time?: number | null,
+  og_image?: string | null,
+  og_title?: string | null,
+  og_description?: string | null,
+  twitter_image?: string | null,
+  twitter_title?: string | null,
+  twitter_description?: string | null,
+  meta_title?: string | null,
+  meta_description?: string | null,
+  email_subject?: string | null,
+  email_only?: boolean | null,
+  newsletter?: {
+  } | null,
+  email?: {
+  } | null,
+  email_segment?: string | null,
+  frontmatter?: string | null,
+  plaintext?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    page?: number | null,
+    limit?: number | string | null,
+    pages?: number | null,
+    total?: number | null,
+    next?: number | null,
+    prev?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`posts.create`
+
+Add a post. Creating with status published puts the post on the live site; pass source=html to send html instead of lexical.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ghost.api.posts.create({
+	title: 'Release notes',
+	html: '<p>What changed this week.</p>',
+	source: 'html',
+	status: 'draft',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `html` | No | html: the body holds html, which Ghost converts to Lexical. |
+| `title` | `string` | Yes | — |
+| `slug` | `string` | No | — |
+| `lexical` | `string` | No | — |
+| `html` | `string` | No | — |
+| `mobiledoc` | `string` | No | — |
+| `feature_image` | `string` | No | — |
+| `feature_image_alt` | `string` | No | — |
+| `feature_image_caption` | `string` | No | — |
+| `featured` | `boolean` | No | — |
+| `status` | `draft \| published \| scheduled \| sent` | No | — |
+| `visibility` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+| `published_at` | `string` | No | — |
+| `custom_excerpt` | `string` | No | — |
+| `codeinjection_head` | `string` | No | — |
+| `codeinjection_foot` | `string` | No | — |
+| `custom_template` | `string` | No | — |
+| `canonical_url` | `string` | No | — |
+| `tags` | `object[]` | No | — |
+| `authors` | `object[]` | No | — |
+| `tiers` | `object[]` | No | — |
+| `og_image` | `string` | No | — |
+| `og_title` | `string` | No | — |
+| `og_description` | `string` | No | — |
+| `twitter_image` | `string` | No | — |
+| `twitter_title` | `string` | No | — |
+| `twitter_description` | `string` | No | — |
+| `meta_title` | `string` | No | — |
+| `meta_description` | `string` | No | — |
+| `email_subject` | `string` | No | — |
+| `email_only` | `boolean` | No | — |
+| `frontmatter` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+(
+  {
+    id?: string,
+    name?: string,
+    slug?: string,
+    description?: string,
+    feature_image?: string,
+    visibility?: public | internal,
+    og_image?: string,
+    og_title?: string,
+    og_description?: string,
+    twitter_image?: string,
+    twitter_title?: string,
+    twitter_description?: string,
+    meta_title?: string,
+    meta_description?: string,
+    codeinjection_head?: string,
+    codeinjection_foot?: string,
+    canonical_url?: string,
+    accent_color?: string,
+    url?: string,
+    created_at?: string,
+    updated_at?: string,
+    count?: {
+    }
+  } | string
+)[]
+```
+</Accordion>
+
+<Accordion title="authors full type">
+
+```text
+(
+  {
+    id?: string,
+    name?: string,
+    slug?: string,
+    email?: string,
+    profile_image?: string,
+    cover_image?: string,
+    bio?: string,
+    website?: string,
+    location?: string,
+    facebook?: string,
+    twitter?: string,
+    accessibility?: string,
+    status?: string,
+    meta_title?: string,
+    meta_description?: string,
+    tour?: string,
+    last_seen?: string,
+    created_at?: string,
+    updated_at?: string,
+    roles?: {
+    }[],
+    url?: string,
+    count?: {
+    }
+  } | string
+)[]
+```
+</Accordion>
+
+<Accordion title="tiers full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `posts` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  title?: string | null,
+  slug?: string | null,
+  lexical?: string | null,
+  html?: string | null,
+  mobiledoc?: string | null,
+  comment_id?: string | null,
+  feature_image?: string | null,
+  feature_image_alt?: string | null,
+  feature_image_caption?: string | null,
+  featured?: boolean | null,
+  status?: string | null,
+  visibility?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  published_at?: string | null,
+  custom_excerpt?: string | null,
+  codeinjection_head?: string | null,
+  codeinjection_foot?: string | null,
+  custom_template?: string | null,
+  canonical_url?: string | null,
+  tags?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      description?: string | null,
+      feature_image?: string | null,
+      visibility?: string | null,
+      og_image?: string | null,
+      og_title?: string | null,
+      og_description?: string | null,
+      twitter_image?: string | null,
+      twitter_title?: string | null,
+      twitter_description?: string | null,
+      meta_title?: string | null,
+      meta_description?: string | null,
+      codeinjection_head?: string | null,
+      codeinjection_foot?: string | null,
+      canonical_url?: string | null,
+      accent_color?: string | null,
+      url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      count?: {
+      } | null
+    } | string
+  )[] | null,
+  authors?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      email?: string | null,
+      profile_image?: string | null,
+      cover_image?: string | null,
+      bio?: string | null,
+      website?: string | null,
+      location?: string | null,
+      facebook?: string | null,
+      twitter?: string | null,
+      accessibility?: string | null,
+      status?: string | null,
+      meta_title?: string | null,
+      meta_description?: string | null,
+      tour?: string | null,
+      last_seen?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      roles?: {
+      }[] | null,
+      url?: string | null,
+      count?: {
+      } | null
+    } | string
+  )[] | null,
+  primary_author?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    email?: string | null,
+    profile_image?: string | null,
+    cover_image?: string | null,
+    bio?: string | null,
+    website?: string | null,
+    location?: string | null,
+    facebook?: string | null,
+    twitter?: string | null,
+    accessibility?: string | null,
+    status?: string | null,
+    meta_title?: string | null,
+    meta_description?: string | null,
+    tour?: string | null,
+    last_seen?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    roles?: {
+    }[] | null,
+    url?: string | null,
+    count?: {
+    } | null
+  } | null,
+  primary_tag?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    description?: string | null,
+    feature_image?: string | null,
+    visibility?: string | null,
+    og_image?: string | null,
+    og_title?: string | null,
+    og_description?: string | null,
+    twitter_image?: string | null,
+    twitter_title?: string | null,
+    twitter_description?: string | null,
+    meta_title?: string | null,
+    meta_description?: string | null,
+    codeinjection_head?: string | null,
+    codeinjection_foot?: string | null,
+    canonical_url?: string | null,
+    accent_color?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    count?: {
+    } | null
+  } | null,
+  tiers?: {
+  }[] | null,
+  url?: string | null,
+  excerpt?: string | null,
+  reading_time?: number | null,
+  og_image?: string | null,
+  og_title?: string | null,
+  og_description?: string | null,
+  twitter_image?: string | null,
+  twitter_title?: string | null,
+  twitter_description?: string | null,
+  meta_title?: string | null,
+  meta_description?: string | null,
+  email_subject?: string | null,
+  email_only?: boolean | null,
+  newsletter?: {
+  } | null,
+  email?: {
+  } | null,
+  email_segment?: string | null,
+  frontmatter?: string | null,
+  plaintext?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    page?: number | null,
+    limit?: number | string | null,
+    pages?: number | null,
+    total?: number | null,
+    next?: number | null,
+    prev?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`posts.delete`
+
+Delete a post. Cannot be undone. (DELETE /admin/posts/&#123;id&#125;/)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ghost.api.posts.delete({ id: '6b0a3e9ebfdd6d00010042b1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Ghost accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`posts.get`
+
+Read a post by id. (GET /admin/posts/&#123;id&#125;/)
+
+**Risk:** `read`
+
+```ts
+await corsair.ghost.api.posts.get({ id: '6b0a3e9ebfdd6d00010042b1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `include` | `string` | No | Related data to include, comma-separated (for example tags,authors). |
+| `fields` | `string` | No | Only these fields, comma-separated. |
+| `formats` | `string` | No | Content formats to return, comma-separated: lexical (default), html, mobiledoc, plaintext. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `posts` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  title?: string | null,
+  slug?: string | null,
+  lexical?: string | null,
+  html?: string | null,
+  mobiledoc?: string | null,
+  comment_id?: string | null,
+  feature_image?: string | null,
+  feature_image_alt?: string | null,
+  feature_image_caption?: string | null,
+  featured?: boolean | null,
+  status?: string | null,
+  visibility?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  published_at?: string | null,
+  custom_excerpt?: string | null,
+  codeinjection_head?: string | null,
+  codeinjection_foot?: string | null,
+  custom_template?: string | null,
+  canonical_url?: string | null,
+  tags?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      description?: string | null,
+      feature_image?: string | null,
+      visibility?: string | null,
+      og_image?: string | null,
+      og_title?: string | null,
+      og_description?: string | null,
+      twitter_image?: string | null,
+      twitter_title?: string | null,
+      twitter_description?: string | null,
+      meta_title?: string | null,
+      meta_description?: string | null,
+      codeinjection_head?: string | null,
+      codeinjection_foot?: string | null,
+      canonical_url?: string | null,
+      accent_color?: string | null,
+      url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      count?: {
+      } | null
+    } | string
+  )[] | null,
+  authors?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      email?: string | null,
+      profile_image?: string | null,
+      cover_image?: string | null,
+      bio?: string | null,
+      website?: string | null,
+      location?: string | null,
+      facebook?: string | null,
+      twitter?: string | null,
+      accessibility?: string | null,
+      status?: string | null,
+      meta_title?: string | null,
+      meta_description?: string | null,
+      tour?: string | null,
+      last_seen?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      roles?: {
+      }[] | null,
+      url?: string | null,
+      count?: {
+      } | null
+    } | string
+  )[] | null,
+  primary_author?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    email?: string | null,
+    profile_image?: string | null,
+    cover_image?: string | null,
+    bio?: string | null,
+    website?: string | null,
+    location?: string | null,
+    facebook?: string | null,
+    twitter?: string | null,
+    accessibility?: string | null,
+    status?: string | null,
+    meta_title?: string | null,
+    meta_description?: string | null,
+    tour?: string | null,
+    last_seen?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    roles?: {
+    }[] | null,
+    url?: string | null,
+    count?: {
+    } | null
+  } | null,
+  primary_tag?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    description?: string | null,
+    feature_image?: string | null,
+    visibility?: string | null,
+    og_image?: string | null,
+    og_title?: string | null,
+    og_description?: string | null,
+    twitter_image?: string | null,
+    twitter_title?: string | null,
+    twitter_description?: string | null,
+    meta_title?: string | null,
+    meta_description?: string | null,
+    codeinjection_head?: string | null,
+    codeinjection_foot?: string | null,
+    canonical_url?: string | null,
+    accent_color?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    count?: {
+    } | null
+  } | null,
+  tiers?: {
+  }[] | null,
+  url?: string | null,
+  excerpt?: string | null,
+  reading_time?: number | null,
+  og_image?: string | null,
+  og_title?: string | null,
+  og_description?: string | null,
+  twitter_image?: string | null,
+  twitter_title?: string | null,
+  twitter_description?: string | null,
+  meta_title?: string | null,
+  meta_description?: string | null,
+  email_subject?: string | null,
+  email_only?: boolean | null,
+  newsletter?: {
+  } | null,
+  email?: {
+  } | null,
+  email_segment?: string | null,
+  frontmatter?: string | null,
+  plaintext?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    page?: number | null,
+    limit?: number | string | null,
+    pages?: number | null,
+    total?: number | null,
+    next?: number | null,
+    prev?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBySlug
+
+`posts.getBySlug`
+
+Read a post by slug. (GET /admin/posts/slug/&#123;slug&#125;/)
+
+**Risk:** `read`
+
+```ts
+await corsair.ghost.api.posts.getBySlug({ slug: 'welcome' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | — |
+| `include` | `string` | No | Related data to include, comma-separated (for example tags,authors). |
+| `fields` | `string` | No | Only these fields, comma-separated. |
+| `formats` | `string` | No | Content formats to return, comma-separated: lexical (default), html, mobiledoc, plaintext. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `posts` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  title?: string | null,
+  slug?: string | null,
+  lexical?: string | null,
+  html?: string | null,
+  mobiledoc?: string | null,
+  comment_id?: string | null,
+  feature_image?: string | null,
+  feature_image_alt?: string | null,
+  feature_image_caption?: string | null,
+  featured?: boolean | null,
+  status?: string | null,
+  visibility?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  published_at?: string | null,
+  custom_excerpt?: string | null,
+  codeinjection_head?: string | null,
+  codeinjection_foot?: string | null,
+  custom_template?: string | null,
+  canonical_url?: string | null,
+  tags?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      description?: string | null,
+      feature_image?: string | null,
+      visibility?: string | null,
+      og_image?: string | null,
+      og_title?: string | null,
+      og_description?: string | null,
+      twitter_image?: string | null,
+      twitter_title?: string | null,
+      twitter_description?: string | null,
+      meta_title?: string | null,
+      meta_description?: string | null,
+      codeinjection_head?: string | null,
+      codeinjection_foot?: string | null,
+      canonical_url?: string | null,
+      accent_color?: string | null,
+      url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      count?: {
+      } | null
+    } | string
+  )[] | null,
+  authors?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      email?: string | null,
+      profile_image?: string | null,
+      cover_image?: string | null,
+      bio?: string | null,
+      website?: string | null,
+      location?: string | null,
+      facebook?: string | null,
+      twitter?: string | null,
+      accessibility?: string | null,
+      status?: string | null,
+      meta_title?: string | null,
+      meta_description?: string | null,
+      tour?: string | null,
+      last_seen?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      roles?: {
+      }[] | null,
+      url?: string | null,
+      count?: {
+      } | null
+    } | string
+  )[] | null,
+  primary_author?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    email?: string | null,
+    profile_image?: string | null,
+    cover_image?: string | null,
+    bio?: string | null,
+    website?: string | null,
+    location?: string | null,
+    facebook?: string | null,
+    twitter?: string | null,
+    accessibility?: string | null,
+    status?: string | null,
+    meta_title?: string | null,
+    meta_description?: string | null,
+    tour?: string | null,
+    last_seen?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    roles?: {
+    }[] | null,
+    url?: string | null,
+    count?: {
+    } | null
+  } | null,
+  primary_tag?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    description?: string | null,
+    feature_image?: string | null,
+    visibility?: string | null,
+    og_image?: string | null,
+    og_title?: string | null,
+    og_description?: string | null,
+    twitter_image?: string | null,
+    twitter_title?: string | null,
+    twitter_description?: string | null,
+    meta_title?: string | null,
+    meta_description?: string | null,
+    codeinjection_head?: string | null,
+    codeinjection_foot?: string | null,
+    canonical_url?: string | null,
+    accent_color?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    count?: {
+    } | null
+  } | null,
+  tiers?: {
+  }[] | null,
+  url?: string | null,
+  excerpt?: string | null,
+  reading_time?: number | null,
+  og_image?: string | null,
+  og_title?: string | null,
+  og_description?: string | null,
+  twitter_image?: string | null,
+  twitter_title?: string | null,
+  twitter_description?: string | null,
+  meta_title?: string | null,
+  meta_description?: string | null,
+  email_subject?: string | null,
+  email_only?: boolean | null,
+  newsletter?: {
+  } | null,
+  email?: {
+  } | null,
+  email_segment?: string | null,
+  frontmatter?: string | null,
+  plaintext?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    page?: number | null,
+    limit?: number | string | null,
+    pages?: number | null,
+    total?: number | null,
+    next?: number | null,
+    prev?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`posts.list`
+
+Browse posts. Lists posts, 15 per page by default.
+
+**Risk:** `read`
+
+```ts
+await corsair.ghost.api.posts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string` | No | Related data to include, comma-separated (for example tags,authors). |
+| `fields` | `string` | No | Only these fields, comma-separated. |
+| `filter` | `string` | No | An NQL filter, for example tag:getting-started+featured:true. |
+| `limit` | `number \| all` | No | Records per page (15 by default), or all. |
+| `page` | `number` | No | Which page of results. |
+| `order` | `string` | No | Sort order, for example published_at DESC. |
+| `formats` | `string` | No | Content formats to return, comma-separated: lexical (default), html, mobiledoc, plaintext. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `posts` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  title?: string | null,
+  slug?: string | null,
+  lexical?: string | null,
+  html?: string | null,
+  mobiledoc?: string | null,
+  comment_id?: string | null,
+  feature_image?: string | null,
+  feature_image_alt?: string | null,
+  feature_image_caption?: string | null,
+  featured?: boolean | null,
+  status?: string | null,
+  visibility?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  published_at?: string | null,
+  custom_excerpt?: string | null,
+  codeinjection_head?: string | null,
+  codeinjection_foot?: string | null,
+  custom_template?: string | null,
+  canonical_url?: string | null,
+  tags?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      description?: string | null,
+      feature_image?: string | null,
+      visibility?: string | null,
+      og_image?: string | null,
+      og_title?: string | null,
+      og_description?: string | null,
+      twitter_image?: string | null,
+      twitter_title?: string | null,
+      twitter_description?: string | null,
+      meta_title?: string | null,
+      meta_description?: string | null,
+      codeinjection_head?: string | null,
+      codeinjection_foot?: string | null,
+      canonical_url?: string | null,
+      accent_color?: string | null,
+      url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      count?: {
+      } | null
+    } | string
+  )[] | null,
+  authors?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      email?: string | null,
+      profile_image?: string | null,
+      cover_image?: string | null,
+      bio?: string | null,
+      website?: string | null,
+      location?: string | null,
+      facebook?: string | null,
+      twitter?: string | null,
+      accessibility?: string | null,
+      status?: string | null,
+      meta_title?: string | null,
+      meta_description?: string | null,
+      tour?: string | null,
+      last_seen?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      roles?: {
+      }[] | null,
+      url?: string | null,
+      count?: {
+      } | null
+    } | string
+  )[] | null,
+  primary_author?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    email?: string | null,
+    profile_image?: string | null,
+    cover_image?: string | null,
+    bio?: string | null,
+    website?: string | null,
+    location?: string | null,
+    facebook?: string | null,
+    twitter?: string | null,
+    accessibility?: string | null,
+    status?: string | null,
+    meta_title?: string | null,
+    meta_description?: string | null,
+    tour?: string | null,
+    last_seen?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    roles?: {
+    }[] | null,
+    url?: string | null,
+    count?: {
+    } | null
+  } | null,
+  primary_tag?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    description?: string | null,
+    feature_image?: string | null,
+    visibility?: string | null,
+    og_image?: string | null,
+    og_title?: string | null,
+    og_description?: string | null,
+    twitter_image?: string | null,
+    twitter_title?: string | null,
+    twitter_description?: string | null,
+    meta_title?: string | null,
+    meta_description?: string | null,
+    codeinjection_head?: string | null,
+    codeinjection_foot?: string | null,
+    canonical_url?: string | null,
+    accent_color?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    count?: {
+    } | null
+  } | null,
+  tiers?: {
+  }[] | null,
+  url?: string | null,
+  excerpt?: string | null,
+  reading_time?: number | null,
+  og_image?: string | null,
+  og_title?: string | null,
+  og_description?: string | null,
+  twitter_image?: string | null,
+  twitter_title?: string | null,
+  twitter_description?: string | null,
+  meta_title?: string | null,
+  meta_description?: string | null,
+  email_subject?: string | null,
+  email_only?: boolean | null,
+  newsletter?: {
+  } | null,
+  email?: {
+  } | null,
+  email_segment?: string | null,
+  frontmatter?: string | null,
+  plaintext?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    page?: number | null,
+    limit?: number | string | null,
+    pages?: number | null,
+    total?: number | null,
+    next?: number | null,
+    prev?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`posts.update`
+
+Edit a post. Send updated_at as read: a stale value answers 409. Publishing with newsletter set emails the post to members. Send updated_at as last read (a stale value answers 409). Setting status published with the newsletter query value emails the post to members, which cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ghost.api.posts.update({ id: '6b0a3e9ebfdd6d00010042b1', title: 'Release notes (updated)', updated_at: '2026-11-28T10:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `source` | `html` | No | html: the body holds html, which Ghost converts to Lexical. |
+| `newsletter` | `string` | No | Slug of the newsletter to email the post to when this edit publishes it. |
+| `email_segment` | `string` | No | Which members get the email: all (default), status:free, status:-free, or an NQL filter. |
+| `title` | `string` | No | — |
+| `slug` | `string` | No | — |
+| `lexical` | `string` | No | — |
+| `html` | `string` | No | — |
+| `mobiledoc` | `string` | No | — |
+| `feature_image` | `string` | No | — |
+| `feature_image_alt` | `string` | No | — |
+| `feature_image_caption` | `string` | No | — |
+| `featured` | `boolean` | No | — |
+| `status` | `draft \| published \| scheduled \| sent` | No | — |
+| `visibility` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+| `published_at` | `string` | No | — |
+| `custom_excerpt` | `string` | No | — |
+| `codeinjection_head` | `string` | No | — |
+| `codeinjection_foot` | `string` | No | — |
+| `custom_template` | `string` | No | — |
+| `canonical_url` | `string` | No | — |
+| `tags` | `object[]` | No | — |
+| `authors` | `object[]` | No | — |
+| `tiers` | `object[]` | No | — |
+| `og_image` | `string` | No | — |
+| `og_title` | `string` | No | — |
+| `og_description` | `string` | No | — |
+| `twitter_image` | `string` | No | — |
+| `twitter_title` | `string` | No | — |
+| `twitter_description` | `string` | No | — |
+| `meta_title` | `string` | No | — |
+| `meta_description` | `string` | No | — |
+| `email_subject` | `string` | No | — |
+| `email_only` | `boolean` | No | — |
+| `frontmatter` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+(
+  {
+    id?: string,
+    name?: string,
+    slug?: string,
+    description?: string,
+    feature_image?: string,
+    visibility?: public | internal,
+    og_image?: string,
+    og_title?: string,
+    og_description?: string,
+    twitter_image?: string,
+    twitter_title?: string,
+    twitter_description?: string,
+    meta_title?: string,
+    meta_description?: string,
+    codeinjection_head?: string,
+    codeinjection_foot?: string,
+    canonical_url?: string,
+    accent_color?: string,
+    url?: string,
+    created_at?: string,
+    updated_at?: string,
+    count?: {
+    }
+  } | string
+)[]
+```
+</Accordion>
+
+<Accordion title="authors full type">
+
+```text
+(
+  {
+    id?: string,
+    name?: string,
+    slug?: string,
+    email?: string,
+    profile_image?: string,
+    cover_image?: string,
+    bio?: string,
+    website?: string,
+    location?: string,
+    facebook?: string,
+    twitter?: string,
+    accessibility?: string,
+    status?: string,
+    meta_title?: string,
+    meta_description?: string,
+    tour?: string,
+    last_seen?: string,
+    created_at?: string,
+    updated_at?: string,
+    roles?: {
+    }[],
+    url?: string,
+    count?: {
+    }
+  } | string
+)[]
+```
+</Accordion>
+
+<Accordion title="tiers full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `posts` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  title?: string | null,
+  slug?: string | null,
+  lexical?: string | null,
+  html?: string | null,
+  mobiledoc?: string | null,
+  comment_id?: string | null,
+  feature_image?: string | null,
+  feature_image_alt?: string | null,
+  feature_image_caption?: string | null,
+  featured?: boolean | null,
+  status?: string | null,
+  visibility?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  published_at?: string | null,
+  custom_excerpt?: string | null,
+  codeinjection_head?: string | null,
+  codeinjection_foot?: string | null,
+  custom_template?: string | null,
+  canonical_url?: string | null,
+  tags?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      description?: string | null,
+      feature_image?: string | null,
+      visibility?: string | null,
+      og_image?: string | null,
+      og_title?: string | null,
+      og_description?: string | null,
+      twitter_image?: string | null,
+      twitter_title?: string | null,
+      twitter_description?: string | null,
+      meta_title?: string | null,
+      meta_description?: string | null,
+      codeinjection_head?: string | null,
+      codeinjection_foot?: string | null,
+      canonical_url?: string | null,
+      accent_color?: string | null,
+      url?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      count?: {
+      } | null
+    } | string
+  )[] | null,
+  authors?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      slug?: string | null,
+      email?: string | null,
+      profile_image?: string | null,
+      cover_image?: string | null,
+      bio?: string | null,
+      website?: string | null,
+      location?: string | null,
+      facebook?: string | null,
+      twitter?: string | null,
+      accessibility?: string | null,
+      status?: string | null,
+      meta_title?: string | null,
+      meta_description?: string | null,
+      tour?: string | null,
+      last_seen?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      roles?: {
+      }[] | null,
+      url?: string | null,
+      count?: {
+      } | null
+    } | string
+  )[] | null,
+  primary_author?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    email?: string | null,
+    profile_image?: string | null,
+    cover_image?: string | null,
+    bio?: string | null,
+    website?: string | null,
+    location?: string | null,
+    facebook?: string | null,
+    twitter?: string | null,
+    accessibility?: string | null,
+    status?: string | null,
+    meta_title?: string | null,
+    meta_description?: string | null,
+    tour?: string | null,
+    last_seen?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    roles?: {
+    }[] | null,
+    url?: string | null,
+    count?: {
+    } | null
+  } | null,
+  primary_tag?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    description?: string | null,
+    feature_image?: string | null,
+    visibility?: string | null,
+    og_image?: string | null,
+    og_title?: string | null,
+    og_description?: string | null,
+    twitter_image?: string | null,
+    twitter_title?: string | null,
+    twitter_description?: string | null,
+    meta_title?: string | null,
+    meta_description?: string | null,
+    codeinjection_head?: string | null,
+    codeinjection_foot?: string | null,
+    canonical_url?: string | null,
+    accent_color?: string | null,
+    url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    count?: {
+    } | null
+  } | null,
+  tiers?: {
+  }[] | null,
+  url?: string | null,
+  excerpt?: string | null,
+  reading_time?: number | null,
+  og_image?: string | null,
+  og_title?: string | null,
+  og_description?: string | null,
+  twitter_image?: string | null,
+  twitter_title?: string | null,
+  twitter_description?: string | null,
+  meta_title?: string | null,
+  meta_description?: string | null,
+  email_subject?: string | null,
+  email_only?: boolean | null,
+  newsletter?: {
+  } | null,
+  email?: {
+  } | null,
+  email_segment?: string | null,
+  frontmatter?: string | null,
+  plaintext?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    page?: number | null,
+    limit?: number | string | null,
+    pages?: number | null,
+    total?: number | null,
+    next?: number | null,
+    prev?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

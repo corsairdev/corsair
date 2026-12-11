@@ -1,0 +1,763 @@
+---
+title: "Zoho Cliq API: Datastores"
+sidebarTitle: "Datastores"
+description: "Zoho Cliq API reference for Datastores: 16 `zohocliq.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Cliq API reference](/plugins/zohocliq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addFields
+
+`datastores.addFields`
+
+Add fields to a datastore.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.datastores.addFields({
+	datastore_id: '3888833000000114027',
+	fields: [{ unique_name: 'in_stock', name: 'In Stock', type: 'boolean' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datastore_id` | `string` | Yes | Numeric long integer identifier used to reference platform components such as Commands, Functions, Widgets, Message Actions, Schedulers, and Extensions. |
+| `fields` | `object[]` | Yes | &lt;ul&gt; &lt;li&gt;List of new fields to add to the datastore.&lt;/li&gt; &lt;li&gt;Each field must have a unique_name, name, and type. The new fields will be appended to the existing schema and can be used in subsequent record operations.&lt;/li&gt; &lt;li&gt;&lt;b&gt;Maximum of 10 fields&lt;/b&gt; can be added in a single request.&lt;/li&gt; &lt;/ul&gt; |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  unique_name: string,
+  name: string,
+  type: boolean | number | limited-text | encrypted-text | large-text,
+  mandatory?: boolean,
+  masked?: boolean,
+  default_value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## creatingForOrg
+
+`datastores.creatingForOrg`
+
+Create a datastore in Zoho Cliq.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.datastores.creatingForOrg({
+	unique_name: 'zylker_orders',
+	name: 'Zylker Inventory',
+	description: 'Quarterly inventory and order review',
+	fields: [{ unique_name: 'in_stock', name: 'In Stock', type: 'boolean' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unique_name` | `string` | Yes | Datastore unique name.&lt;br&gt; Accepts lowercase letters, numbers, and underscores only, and must start with a letter. This is used in API endpoints and should be unique across datastores.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 20 characters. |
+| `name` | `string` | Yes | Datastore display name.&lt;br&gt; Can contain letters, numbers, and spaces. This is used for display purposes in the UI and can be non-unique.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 20 characters. |
+| `description` | `string` | Yes | Datastore description.&lt;br&gt; A brief description about the datastore's purpose or contents.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 250 characters. |
+| `fields` | `object[]` | Yes | List of field definitions for the datastore schema.&lt;br&gt; Each field defines a column in the datastore with specific attributes and constraints.&lt;br&gt; A datastore can have a maximum of 20 fields including the default record ID field.&lt;br&gt; |
+| `unique_keys` | `string[][]` | No | Defines unique key constraints for the datastore. Each constraint is an array of field &lt;code&gt;unique_name&lt;/code&gt; values that must be collectively unique across all records.&lt;br&gt; &lt;b&gt;Minimum items&lt;/b&gt;: &lt;code&gt;1&lt;/code&gt;&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;4&lt;/code&gt;&lt;br&gt; &lt;ul&gt; &lt;li&gt;A maximum of &lt;b&gt;4&lt;/b&gt; unique key constraints can be defined per datastore.&lt;/li&gt; &lt;li&gt;Each constraint is an array of one or more field &lt;code&gt;unique_name&lt;/code&gt; values.&lt;/li&gt; &lt;li&gt;Fields of type &lt;b&gt;encrypted-text&lt;/b&gt; or &lt;b&gt;large-text&lt;/b&gt; cannot be included in a unique key constraint.&lt;/li&gt; &lt;/ul&gt; |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  unique_name: string,
+  name: string,
+  type: boolean | number | limited-text | encrypted-text | large-text,
+  mandatory?: boolean,
+  masked?: boolean,
+  default_value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`datastores.delete`
+
+Delete a datastore in Zoho Cliq.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocliq.api.datastores.delete({ datastore_id: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datastore_id` | `string` | Yes | Numeric long integer identifier used to reference platform components such as Commands, Functions, Widgets, Message Actions, Schedulers, and Extensions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteFields
+
+`datastores.deleteFields`
+
+Delete fields of a datastore.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocliq.api.datastores.deleteFields({ datastore_id: '3888833000000114027', ids: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datastore_id` | `string` | Yes | Numeric long integer identifier used to reference platform components such as Commands, Functions, Widgets, Message Actions, Schedulers, and Extensions. |
+| `ids` | `string` | Yes | Comma-separated list of field IDs to delete.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;500&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;10&lt;/code&gt;&lt;br&gt; To retrieve field IDs, use the Get Datastore Details API and refer to the &lt;code&gt;id&lt;/code&gt; attribute of each field in the response. &lt;br&gt;&lt;b&gt;Maximum number of fields that can be deleted in a single request is 10&lt;/b&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteRecordInStorage
+
+`datastores.deleteRecordInStorage`
+
+Delete a record from a datastore.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocliq.api.datastores.deleteRecordInStorage({ datastore_unique_name: 'zylker_orders', record_id: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datastore_unique_name` | `string` | Yes | Unique name of the datastore. To learn how to retrieve this, see &lt;a href="/cliq/help/restapi/v3/glossary/#DATABASE_UNIQUE_NAME" target="_blank"&gt;DATABASE_UNIQUE_NAME&lt;/a&gt; in the Glossary page. |
+| `record_id` | `string` | Yes | Numeric long integer identifier used to reference platform components such as Commands, Functions, Widgets, Message Actions, Schedulers, and Extensions. |
+| `extension_key` | `string` | No | Unique key of the extension that the datastore belongs to. Required if the datastore is owned by an extension.&lt;br&gt; To learn how to retrieve this, see &lt;a href="/cliq/help/restapi/v3/glossary/#EXTENSION_KEY" target="_blank"&gt;EXTENSION_KEY&lt;/a&gt; in the Glossary page.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;250&lt;/code&gt; characters |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteRecordsGivenIdsIn
+
+`datastores.deleteRecordsGivenIdsIn`
+
+Delete records from a datastore.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocliq.api.datastores.deleteRecordsGivenIdsIn({ datastore_unique_name: 'zylker_orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datastore_unique_name` | `string` | Yes | Unique name of the datastore. To learn how to retrieve this, see &lt;a href="/cliq/help/restapi/v3/glossary/#DATABASE_UNIQUE_NAME" target="_blank"&gt;DATABASE_UNIQUE_NAME&lt;/a&gt; in the Glossary page. |
+| `criteria` | `string` | No | Expression to select records for bulk deletion. Use field &lt;code&gt;unique_name&lt;/code&gt;s as keys. Supported comparison operators: &lt;code&gt;=&lt;/code&gt;, &lt;code&gt;==&lt;/code&gt;, &lt;code&gt;!=&lt;/code&gt;, &lt;code&gt;&gt;&lt;/code&gt;, &lt;code&gt;&gt;=&lt;/code&gt;, &lt;code&gt;&lt;&lt;/code&gt;, &lt;code&gt;&lt;=&lt;/code&gt;, &lt;code&gt;like&lt;/code&gt;, &lt;code&gt;not like&lt;/code&gt;, &lt;code&gt;in&lt;/code&gt; (max 10 values), &lt;code&gt;not in&lt;/code&gt; (max 10 values). Combine conditions with &lt;code&gt;&&&lt;/code&gt; (AND) or &lt;code&gt;\|\|&lt;/code&gt; (OR), and use parentheses for grouping. Max 10 clauses.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;500&lt;/code&gt; characters |
+| `ids` | `string` | No | IDs of the records to be deleted, as a comma-separated list in one string, for example &lt;code&gt;a,b&lt;/code&gt;.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;2500&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;100&lt;/code&gt; |
+| `extension_key` | `string` | No | Encrypted app ID&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;250&lt;/code&gt; characters |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## edit
+
+`datastores.edit`
+
+Edit a datastore in Zoho Cliq.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.datastores.edit({ datastore_id: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datastore_id` | `string` | Yes | Numeric long integer identifier used to reference platform components such as Commands, Functions, Widgets, Message Actions, Schedulers, and Extensions. |
+| `unique_name` | `string` | No | Updated datastore unique name.&lt;br&gt; Accepts lowercase letters, numbers, and underscores only, and must start with a letter. This is used in API endpoints and should be unique across datastores.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 20 characters. |
+| `name` | `string` | No | Updated datastore display name.&lt;br&gt; Can contain letters, numbers, and spaces. This is used for display purposes in the UI and can be non-unique.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 20 characters. |
+| `description` | `string` | No | Updated datastore description.&lt;br&gt; A brief description about the datastore's purpose or contents.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 250 characters. |
+| `unique_keys` | `string[][]` | No | Updated unique key constraints for the datastore. Replaces the existing set of constraints entirely.&lt;br&gt; &lt;b&gt;Minimum items&lt;/b&gt;: &lt;code&gt;1&lt;/code&gt;&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;4&lt;/code&gt;&lt;br&gt; &lt;ul&gt; &lt;li&gt;A maximum of &lt;b&gt;4&lt;/b&gt; unique key constraints can be defined per datastore.&lt;/li&gt; &lt;li&gt;Each constraint is an array of one or more field &lt;code&gt;unique_name&lt;/code&gt; values that must be collectively unique across all records.&lt;/li&gt; &lt;li&gt;Fields of type &lt;b&gt;encrypted-text&lt;/b&gt; or &lt;b&gt;large-text&lt;/b&gt; cannot be included in a unique key constraint.&lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## editFields
+
+`datastores.editFields`
+
+Edit datastore fields.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.datastores.editFields({
+	datastore_id: '3888833000000114027',
+	fields: [{ id: 'doc_8f2k1x9q' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datastore_id` | `string` | Yes | Numeric long integer identifier used to reference platform components such as Commands, Functions, Widgets, Message Actions, Schedulers, and Extensions. |
+| `fields` | `object[]` | Yes | &lt;ul&gt; &lt;li&gt;List of existing fields to edit in the datastore schema.&lt;/li&gt; &lt;li&gt;Each field must be identified by its numeric ID and can have its name, mandatory status, masked status, and default value updated. The field type cannot be changed.&lt;/li&gt; &lt;li&gt;&lt;b&gt;Maximum of 10 fields&lt;/b&gt; can be edited in a single request.&lt;/li&gt; &lt;/ul&gt; |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  id: string,
+  unique_name?: string,
+  name?: string,
+  mandatory?: boolean,
+  masked?: boolean,
+  default_value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exportRecords
+
+`datastores.exportRecords`
+
+Export datastore records.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.datastores.exportRecords({ datastore_id: '3888833000000114027', file_type: 'csv', password_protected: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datastore_id` | `string` | Yes | Numeric long integer identifier used to reference platform components such as Commands, Functions, Widgets, Message Actions, Schedulers, and Extensions. |
+| `file_type` | `csv \| xlsx \| pdf` | Yes | Format of the exported file.&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;b&gt;csv&lt;/b&gt;: Comma-separated values format, suitable for spreadsheets and data analysis tools.&lt;/li&gt; &lt;li&gt;&lt;b&gt;xlsx&lt;/b&gt;: Microsoft Excel format, supports multiple sheets, formatting, and larger data volumes.&lt;/li&gt; &lt;li&gt;&lt;b&gt;pdf&lt;/b&gt;: Portable Document Format, ideal for sharing and printing.&lt;/li&gt; &lt;/ul&gt; |
+| `password_protected` | `boolean` | Yes | Indicates whether the exported file should be protected with a password. If true, the &lt;code&gt;password&lt;/code&gt; field must be provided to specify the password to use for protecting the file. |
+| `password` | `string` | No | Password to protect the exported file. This field is required if &lt;code&gt;password_protected&lt;/code&gt; is true.&lt;br&gt; Must be between 8 and 20 characters in length and should include a mix of letters, numbers, and special characters for better security. &lt;br&gt;&lt;b&gt;Minimum length&lt;/b&gt;: 8 characters&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 20 characters |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`datastores.get`
+
+Get a datastore in Zoho Cliq.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.datastores.get({ datastore_id: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datastore_id` | `string` | Yes | Numeric long integer identifier used to reference platform components such as Commands, Functions, Widgets, Message Actions, Schedulers, and Extensions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getList
+
+`datastores.getList`
+
+List all datastores.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.datastores.getList({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sync_token` | `string` | No | Return datastores modified after the given sync token. The sync token is returned in the response when fetching the list of datastores, and can be used to retrieve only datastores that were created or updated after that request.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;100&lt;/code&gt; characters |
+| `limit` | `number` | No | Maximum number of datastores to return in the response. Default is 20, maximum allowed value is 100.&lt;br&gt; &lt;b&gt;Minimum&lt;/b&gt;: &lt;code&gt;1&lt;/code&gt; |
+| `next_token` | `string` | No | Token to retrieve the next page of results. This is returned in the response when the number of datastores exceeds the specified limit. To fetch the next page, include this token in the request.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;100&lt;/code&gt; characters |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `next_token` | `string \| null` | No | — |
+| `sync_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecord
+
+`datastores.getRecord`
+
+Get a record from a datastore.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.datastores.getRecord({ datastore_unique_name: 'zylker_orders', record_id: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datastore_unique_name` | `string` | Yes | Unique name of the datastore. To learn how to retrieve this, see &lt;a href="/cliq/help/restapi/v3/glossary/#DATABASE_UNIQUE_NAME" target="_blank"&gt;DATABASE_UNIQUE_NAME&lt;/a&gt; in the Glossary page. |
+| `record_id` | `string` | Yes | Numeric long integer identifier used to reference platform components such as Commands, Functions, Widgets, Message Actions, Schedulers, and Extensions. |
+| `extension_key` | `string` | No | Unique key of the extension that the datastore belongs to. Required if the datastore is owned by an extension.&lt;br&gt; To learn how to retrieve this, see &lt;a href="/cliq/help/restapi/v3/glossary/#EXTENSION_KEY" target="_blank"&gt;EXTENSION_KEY&lt;/a&gt; in the Glossary page.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;250&lt;/code&gt; characters |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint URL for the record resource. |
+| `type` | `string \| null` | No | Resource type identifier. |
+| `data` | `object \| null` | No | The record's field values along with system-managed metadata fields. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  modified_time?: string | null,
+  added_time?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecords
+
+`datastores.getRecords`
+
+List records from a datastore.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.datastores.getRecords({ datastore_unique_name: 'zylker_orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datastore_unique_name` | `string` | Yes | Unique name of the datastore.&lt;br&gt; To learn how to retrieve this, see &lt;a href="/cliq/help/restapi/v3/glossary/#DATABASE_UNIQUE_NAME" target="_blank"&gt;DATABASE_UNIQUE_NAME&lt;/a&gt; in the Glossary page. |
+| `criteria` | `string` | No | Expression to filter records. Use field &lt;code&gt;unique_name&lt;/code&gt;s as keys. Wrap each condition in parentheses and combine with &lt;code&gt;&&&lt;/code&gt; / &lt;code&gt;\|\|&lt;/code&gt;.&lt;br&gt; Example: &lt;code&gt;(empname=John) && (isactive=true)&lt;/code&gt; &lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;500&lt;/code&gt; characters&lt;br&gt; &lt;br&gt;&lt;b&gt;Supported Comparison Operators&lt;/b&gt;&lt;br&gt;&lt;br&gt; &lt;table style="border-collapse: collapse; width: 100%; font-family: inherit;"&gt; &lt;tr&gt; &lt;th style="padding: 8px; text-align: center; border: 1px solid #ddd; font-family: inherit;"&gt;Operator&lt;/th&gt; &lt;th style="padding: 8px; text-align: center; border: 1px solid #ddd; font-family: inherit;"&gt;Meaning&lt;/th&gt; &lt;th style="padding: 8px; text-align: center; border: 1px solid #ddd; font-family: inherit;"&gt;Notes&lt;/th&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;&lt;code&gt;=&lt;/code&gt;&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;Equal&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;&lt;code&gt;==&lt;/code&gt;&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;Equal&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;Alias for &lt;code&gt;=&lt;/code&gt;&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;&lt;code&gt;!=&lt;/code&gt;&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;Not Equal&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;&lt;code&gt;&gt;&lt;/code&gt;&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;Greater Than&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;&lt;code&gt;&gt;=&lt;/code&gt;&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;Greater Than or Equal&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;&lt;code&gt;&lt;&lt;/code&gt;&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;Less Than&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;&lt;code&gt;&lt;=&lt;/code&gt;&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;Less Than or Equal&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;&lt;code&gt;like&lt;/code&gt;&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;Like (pattern match)&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;Case-insensitive, only for CHAR fields&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;&lt;code&gt;not like&lt;/code&gt;&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;Not Like&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;Case-insensitive, only for CHAR fields&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;&lt;code&gt;in&lt;/code&gt;&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;In (multi-value)&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;Comma-separated values, max &lt;b&gt;10&lt;/b&gt; values&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;&lt;code&gt;not in&lt;/code&gt;&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;Not In&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;Comma-separated values, max &lt;b&gt;10&lt;/b&gt; values&lt;/td&gt; &lt;/tr&gt; &lt;/table&gt; &lt;br&gt;&lt;b&gt;Logical Operators (for combining criteria)&lt;/b&gt;&lt;br&gt;&lt;br&gt; &lt;table style="border-collapse: collapse; width: 100%; font-family: inherit;"&gt; &lt;tr&gt; &lt;th style="padding: 8px; text-align: center; border: 1px solid #ddd; font-family: inherit;"&gt;Operator&lt;/th&gt; &lt;th style="padding: 8px; text-align: center; border: 1px solid #ddd; font-family: inherit;"&gt;Meaning&lt;/th&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;&lt;code&gt;&&&lt;/code&gt;&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;AND&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;&lt;code&gt;\|\|&lt;/code&gt;&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;OR&lt;/td&gt; &lt;/tr&gt; &lt;tr&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;&lt;code&gt;( )&lt;/code&gt;&lt;/td&gt; &lt;td style="padding: 8px; border: 1px solid #ddd;"&gt;Grouping / parentheses for precedence&lt;/td&gt; &lt;/tr&gt; &lt;/table&gt; &lt;br&gt;&lt;b&gt;AND&lt;/b&gt; has higher priority than &lt;b&gt;OR&lt;/b&gt; (standard precedence).&lt;br&gt; &lt;br&gt;&lt;b&gt;Limits&lt;/b&gt; &lt;ul&gt; &lt;li&gt;&lt;b&gt;Max criteria clauses&lt;/b&gt;: 10 (combined with &lt;code&gt;&&&lt;/code&gt; / &lt;code&gt;\|\|&lt;/code&gt;)&lt;/li&gt; &lt;li&gt;&lt;b&gt;Max values in &lt;code&gt;in&lt;/code&gt; / &lt;code&gt;not in&lt;/code&gt;&lt;/b&gt;: 10&lt;/li&gt; &lt;/ul&gt; |
+| `limit` | `number` | No | Maximum number of records to return.&lt;br&gt; &lt;b&gt;Default&lt;/b&gt;: 50&lt;br&gt; &lt;b&gt;Maximum&lt;/b&gt;: 100&lt;br&gt; |
+| `order_by` | `string` | No | Comma-separated list of fields to sort by, with optional sort direction (asc or desc).&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;5&lt;/code&gt;&lt;br&gt; If sort direction is not specified, ascending order is used by default.&lt;br&gt; Example: &lt;code&gt;empname desc, empid asc&lt;/code&gt;&lt;br&gt; &lt;b&gt;Example syntax&lt;/b&gt;: +timestamp (e.g. &lt;code&gt;+1777360402254&lt;/code&gt;) to get records modified before the specified timestamp, or -age (e.g. &lt;code&gt;-3600000&lt;/code&gt;) to get records modified within the last hour. |
+| `sync_token` | `string` | No | Token to retrieve records modified before a certain point in time. This is useful for incremental synchronization. The token value should be the &lt;code&gt;sync_token&lt;/code&gt; returned in a previous response, which encodes a timestamp. Records modified before that timestamp will be returned.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;1000&lt;/code&gt; characters |
+| `next_token` | `string` | No | Token to retrieve records modified after a certain point in time. This is useful for incremental synchronization. The token value should be the &lt;code&gt;sync_token&lt;/code&gt; returned in a previous response, which encodes a timestamp. Records modified after that timestamp will be returned.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;1000&lt;/code&gt; characters |
+| `extension_key` | `string` | No | Unique key of the extension that the datastore belongs to. Required if the datastore is owned by an extension. To learn how to retrieve this, see &lt;a href="/cliq/help/restapi/v3/glossary/#EXTENSION_KEY" target="_blank"&gt;EXTENSION_KEY&lt;/a&gt; in the Glossary page.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;250&lt;/code&gt; characters |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint URL for the records resource. |
+| `type` | `string \| null` | No | Resource type identifier. |
+| `sync_token` | `string \| null` | No | Opaque token encoding the current sync position; pass as next_token in subsequent requests for incremental sync. |
+| `list` | `object[] \| null` | No | Array of record objects returned from the datastore. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## insertRecordInStorage
+
+`datastores.insertRecordInStorage`
+
+Add records to a datastore.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.datastores.insertRecordInStorage({
+	datastore_unique_name: 'zylker_orders',
+	values: { in_stock: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datastore_unique_name` | `string` | Yes | Unique name of the datastore. To learn how to retrieve this, see &lt;a href="/cliq/help/restapi/v3/glossary/#DATABASE_UNIQUE_NAME" target="_blank"&gt;DATABASE_UNIQUE_NAME&lt;/a&gt; in the Glossary page. |
+| `extension_key` | `string` | No | Encrypted app ID. Required if the target datastore is owned by an extension.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;250&lt;/code&gt; characters |
+| `values` | `object` | Yes | Key-value pairs representing field data for the new record.&lt;br&gt; Keys must match the &lt;code&gt;unique_name&lt;/code&gt; of fields defined in the datastore schema. Values must conform to the field type (e.g. string, number, boolean) and respect the datastore's constraints.&lt;br&gt; &lt;br&gt; &lt;b&gt;Datastore constraints:&lt;/b&gt;&lt;br&gt; &lt;ul&gt; &lt;li&gt;Maximum 20 fields per record&lt;/li&gt; &lt;li&gt;Each value can be up to 1000 characters&lt;/li&gt; &lt;/ul&gt; |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  empname?: string | null,
+  empid?: string | null,
+  isactive?: boolean | null,
+  notes?: string | null,
+  added_time?: string | null,
+  modified_time?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRecordInStorage
+
+`datastores.updateRecordInStorage`
+
+Update a record in a datastore.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.datastores.updateRecordInStorage({
+	datastore_unique_name: 'zylker_orders',
+	record_id: '3888833000000114027',
+	values: { in_stock: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datastore_unique_name` | `string` | Yes | Unique name of the datastore. To learn how to retrieve this, see &lt;a href="/cliq/help/restapi/v3/glossary/#DATABASE_UNIQUE_NAME" target="_blank"&gt;DATABASE_UNIQUE_NAME&lt;/a&gt; in the Glossary page. |
+| `record_id` | `string` | Yes | Numeric long integer identifier used to reference platform components such as Commands, Functions, Widgets, Message Actions, Schedulers, and Extensions. |
+| `extension_key` | `string` | No | Unique key of the extension that the datastore belongs to. Required if the datastore is owned by an extension.&lt;br&gt; To learn how to retrieve this, see &lt;a href="/cliq/help/restapi/v3/glossary/#EXTENSION_KEY" target="_blank"&gt;EXTENSION_KEY&lt;/a&gt; in the Glossary page.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;250&lt;/code&gt; characters |
+| `values` | `object` | Yes | Key-value pairs of field unique_name and the new value to update.&lt;br&gt; |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | API endpoint URL for the record resource. |
+| `type` | `string \| null` | No | Resource type identifier. |
+| `data` | `object \| null` | No | The record's field values along with system-managed metadata fields. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  modified_time?: string | null,
+  added_time?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRecordsInStorage
+
+`datastores.updateRecordsInStorage`
+
+Bulk update records in a datastore.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.datastores.updateRecordsInStorage({
+	datastore_unique_name: 'zylker_orders',
+	criteria: 'Zylker Orders',
+	values: { in_stock: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datastore_unique_name` | `string` | Yes | Unique name of the datastore.&lt;br&gt; To learn how to retrieve this, see &lt;a href="/cliq/help/restapi/v3/glossary/#DATABASE_UNIQUE_NAME" target="_blank"&gt;DATABASE_UNIQUE_NAME&lt;/a&gt; in the Glossary page.' |
+| `extension_key` | `string` | No | Unique key of the extension that the datastore belongs to. Required if the datastore is owned by an extension. To learn how to retrieve this, see &lt;a href="/cliq/help/restapi/v3/glossary/#EXTENSION_KEY" target="_blank"&gt;EXTENSION_KEY&lt;/a&gt; in the Glossary&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;250&lt;/code&gt; characters |
+| `values` | `object` | Yes | Key-value pairs of field unique_name and the new value to update.&lt;br&gt; |
+| `criteria` | `string` | Yes | Expression to select records for bulk update. Use field &lt;code&gt;unique_name&lt;/code&gt;s as keys. Supported comparison operators: &lt;code&gt;=&lt;/code&gt;, &lt;code&gt;==&lt;/code&gt;, &lt;code&gt;!=&lt;/code&gt;, &lt;code&gt;&gt;&lt;/code&gt;, &lt;code&gt;&gt;=&lt;/code&gt;, &lt;code&gt;&lt;&lt;/code&gt;, &lt;code&gt;&lt;=&lt;/code&gt;, &lt;code&gt;like&lt;/code&gt;, &lt;code&gt;not like&lt;/code&gt;, &lt;code&gt;in&lt;/code&gt; (max 10 values), &lt;code&gt;not in&lt;/code&gt; (max 10 values). Combine conditions with &lt;code&gt;&&&lt;/code&gt; (AND) or &lt;code&gt;\|\|&lt;/code&gt; (OR), and use parentheses for grouping. Max 10 clauses.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;500&lt;/code&gt; characters |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,128 @@
+---
+title: "Parallel API: Decisions"
+sidebarTitle: "Decisions"
+description: "Parallel API reference for Decisions: 1 `parallel.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Parallel API reference](/plugins/parallel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`decisions.create`
+
+Answer grounded decision questions
+
+**Risk:** `destructive`
+
+```ts
+await corsair.parallel.api.decisions.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `JsonValue` | Yes | — |
+| `questions` | `object` | Yes | — |
+| `mode` | `fast` | No | — |
+| `advanced_settings` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="questions full type">
+
+```text
+Record<string, {
+  type: choice,
+  instructions: string,
+  criteria: Record<string, string>
+} | {
+  type: score,
+  instructions: string,
+  criteria: string[]
+} | {
+  type: noul,
+  instructions: string,
+  criteria?: {
+    true: string,
+    false: string
+  } | null
+}>
+```
+</Accordion>
+
+<Accordion title="advanced_settings full type">
+
+```text
+{
+  location?: string | null,
+  after_date?: string | null,
+  include_excerpts?: boolean
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mode` | `fast` | Yes | — |
+| `answers` | `object` | Yes | — |
+| `usage` | `object` | Yes | — |
+| `citations` | `object[]` | Yes | — |
+| `decision_id` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="answers full type">
+
+```text
+Record<string, {
+  type?: choice,
+  choice: string,
+  probabilities: Record<string, number>,
+  confidence?: number | null
+} | {
+  type?: score,
+  score: number,
+  legend: Record<string, string>,
+  probabilities: Record<string, number>,
+  confidence?: number | null
+} | {
+  type?: noul,
+  noul: number
+} | {
+  type: refusal
+}>
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  input_tokens: number,
+  output_tokens: 0
+}
+```
+</Accordion>
+
+<Accordion title="citations full type">
+
+```text
+{
+  url: string,
+  title?: string | null,
+  excerpts: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

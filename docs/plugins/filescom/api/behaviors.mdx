@@ -1,0 +1,499 @@
+---
+title: "Files.com API: Behaviors"
+sidebarTitle: "Behaviors"
+description: "Files.com API reference for Behaviors: 7 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`behaviors.create`
+
+Create Behavior (POST /api/rest/v1/behaviors).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.behaviors.create({
+	path: 'Project Alpha/Reports',
+	behavior: 'archive_overwritten_or_deleted_files',
+	value: { archive_path: '/Project Alpha/Archive' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object` | No | This field stores data specific to the type of behavior. See The Behavior Types section for the accepted value for each type of behavior. |
+| `attachment_file` | `string \| object \| custom` | No | Certain behaviors may require a file, for instance, the `watermark` behavior requires a watermark image. Attach that file here. |
+| `disable_parent_folder_behavior` | `boolean` | No | If true, disables the inherited behavior for this folder and its children. Valid only for behavior types that child folders may override, and requires recursive to be true. Rejected for all other behavior types. |
+| `recursive` | `boolean` | No | Whether the behavior should apply to child folders. This is only configurable for behavior types whose recursion mode is `sometimes`; `always` behaviors stay recursive and `never` behaviors stay non-recursive. |
+| `name` | `string` | No | Name for this behavior. |
+| `description` | `string` | No | Description for this behavior. |
+| `path` | `string` | Yes | Path where this behavior should apply. |
+| `behavior` | `string` | Yes | Behavior type. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="attachment_file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Folder behavior ID |
+| `path` | `string \| null` | No | Folder path. Note that Behavior paths cannot be updated once initially set. You will need to remove and re-create the behavior on the new path. |
+| `attachment_url` | `string \| null` | No | URL for attached file |
+| `behavior` | `string \| null` | No | Behavior type. |
+| `name` | `string \| null` | No | Name for this behavior. |
+| `description` | `string \| null` | No | Description for this behavior. |
+| `value` | `object \| null` | No | Settings for this behavior. See the section above for an example value to provide here. Formatting is different for each Behavior type. May be sent as nested JSON or a single JSON-encoded string. If using XML encoding for the API call, this data must be sent as a JSON-encoded string. |
+| `public_hosting_url` | `string \| null` | No | Public URL for this publicly hosted folder when the `Serve Publicly` behavior has a key configured. When a Custom Domain with `public_hosting` destination is attached to this behavior, the URL uses that domain. Otherwise it uses the site's `subdomain.hosted-by-files.com` host, unless `custom_domain_only` is enabled, in which case no URL is returned. |
+| `disable_parent_folder_behavior` | `boolean \| null` | No | If true, disables the inherited behavior for this folder and its children. Valid only for behavior types that child folders may override, and requires recursive to be true. Rejected for all other behavior types. |
+| `recursive` | `boolean \| null` | No | Whether this behavior is recursive for this record. `always` behaviors are always `true`, `never` behaviors are always `false`, and `sometimes` behaviors may be either value. |
+| `inherited` | `boolean \| null` | No | If true, this behavior is inherited from a higher scope rather than owned by the requested workspace. |
+| `managed` | `boolean \| null` | No | If true, this behavior is controlled by a parent-site policy and cannot be modified locally. |
+| `root_behavior_site_admin_only` | `boolean \| null` | No | If true, this behavior may only be modified by a site admin because it is at the site root or disables a root behavior. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`behaviors.delete`
+
+Delete Behavior (DELETE /api/rest/v1/behaviors/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.behaviors.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Behavior ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## folders.list
+
+`behaviors.folders.list`
+
+List Behaviors by Path.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.behaviors.folders.list({ path: 'Project Alpha/Reports' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Path to operate on. |
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `behavior`. |
+| `filter` | `object` | No | If set, return records where the specified field is equal to the supplied value. Valid fields are `impacts_ui` and `behavior`. Valid field combinations are `[ impacts_ui, behavior ]`. |
+| `ancestor_behaviors` | `boolean` | No | If `true`, behaviors above this path are shown. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  path?: string | null,
+  attachment_url?: string | null,
+  behavior?: string | null,
+  name?: string | null,
+  description?: string | null,
+  value?: {
+  } | null,
+  public_hosting_url?: string | null,
+  disable_parent_folder_behavior?: boolean | null,
+  recursive?: boolean | null,
+  inherited?: boolean | null,
+  managed?: boolean | null,
+  root_behavior_site_admin_only?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`behaviors.get`
+
+Show Behavior (GET /api/rest/v1/behaviors/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.behaviors.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Behavior ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Folder behavior ID |
+| `path` | `string \| null` | No | Folder path. Note that Behavior paths cannot be updated once initially set. You will need to remove and re-create the behavior on the new path. |
+| `attachment_url` | `string \| null` | No | URL for attached file |
+| `behavior` | `string \| null` | No | Behavior type. |
+| `name` | `string \| null` | No | Name for this behavior. |
+| `description` | `string \| null` | No | Description for this behavior. |
+| `value` | `object \| null` | No | Settings for this behavior. See the section above for an example value to provide here. Formatting is different for each Behavior type. May be sent as nested JSON or a single JSON-encoded string. If using XML encoding for the API call, this data must be sent as a JSON-encoded string. |
+| `public_hosting_url` | `string \| null` | No | Public URL for this publicly hosted folder when the `Serve Publicly` behavior has a key configured. When a Custom Domain with `public_hosting` destination is attached to this behavior, the URL uses that domain. Otherwise it uses the site's `subdomain.hosted-by-files.com` host, unless `custom_domain_only` is enabled, in which case no URL is returned. |
+| `disable_parent_folder_behavior` | `boolean \| null` | No | If true, disables the inherited behavior for this folder and its children. Valid only for behavior types that child folders may override, and requires recursive to be true. Rejected for all other behavior types. |
+| `recursive` | `boolean \| null` | No | Whether this behavior is recursive for this record. `always` behaviors are always `true`, `never` behaviors are always `false`, and `sometimes` behaviors may be either value. |
+| `inherited` | `boolean \| null` | No | If true, this behavior is inherited from a higher scope rather than owned by the requested workspace. |
+| `managed` | `boolean \| null` | No | If true, this behavior is controlled by a parent-site policy and cannot be modified locally. |
+| `root_behavior_site_admin_only` | `boolean \| null` | No | If true, this behavior may only be modified by a site admin because it is at the site root or disables a root behavior. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`behaviors.list`
+
+List Behaviors (GET /api/rest/v1/behaviors).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.behaviors.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `behavior`. |
+| `filter` | `object` | No | If set, return records where the specified field is equal to the supplied value. Valid fields are `clickwrap_id`, `form_field_set_id`, `impacts_ui`, `remote_server_id` or `behavior`. Valid field combinations are `[ impacts_ui, behavior ]` and `[ behavior, remote_server_id ]`. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  path?: string | null,
+  attachment_url?: string | null,
+  behavior?: string | null,
+  name?: string | null,
+  description?: string | null,
+  value?: {
+  } | null,
+  public_hosting_url?: string | null,
+  disable_parent_folder_behavior?: boolean | null,
+  recursive?: boolean | null,
+  inherited?: boolean | null,
+  managed?: boolean | null,
+  root_behavior_site_admin_only?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`behaviors.update`
+
+Update Behavior (PATCH /api/rest/v1/behaviors/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.behaviors.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Behavior ID. |
+| `value` | `object` | No | This field stores data specific to the type of behavior. See The Behavior Types section for the accepted value for each type of behavior. |
+| `attachment_file` | `string \| object \| custom` | No | Certain behaviors may require a file, for instance, the `watermark` behavior requires a watermark image. Attach that file here. |
+| `disable_parent_folder_behavior` | `boolean` | No | If true, disables the inherited behavior for this folder and its children. Valid only for behavior types that child folders may override, and requires recursive to be true. Rejected for all other behavior types. |
+| `recursive` | `boolean` | No | Whether the behavior should apply to child folders. This is only configurable for behavior types whose recursion mode is `sometimes`; `always` behaviors stay recursive and `never` behaviors stay non-recursive. |
+| `name` | `string` | No | Name for this behavior. |
+| `description` | `string` | No | Description for this behavior. |
+| `attachment_delete` | `boolean` | No | If `true`, delete the file stored in `attachment`. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="attachment_file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Folder behavior ID |
+| `path` | `string \| null` | No | Folder path. Note that Behavior paths cannot be updated once initially set. You will need to remove and re-create the behavior on the new path. |
+| `attachment_url` | `string \| null` | No | URL for attached file |
+| `behavior` | `string \| null` | No | Behavior type. |
+| `name` | `string \| null` | No | Name for this behavior. |
+| `description` | `string \| null` | No | Description for this behavior. |
+| `value` | `object \| null` | No | Settings for this behavior. See the section above for an example value to provide here. Formatting is different for each Behavior type. May be sent as nested JSON or a single JSON-encoded string. If using XML encoding for the API call, this data must be sent as a JSON-encoded string. |
+| `public_hosting_url` | `string \| null` | No | Public URL for this publicly hosted folder when the `Serve Publicly` behavior has a key configured. When a Custom Domain with `public_hosting` destination is attached to this behavior, the URL uses that domain. Otherwise it uses the site's `subdomain.hosted-by-files.com` host, unless `custom_domain_only` is enabled, in which case no URL is returned. |
+| `disable_parent_folder_behavior` | `boolean \| null` | No | If true, disables the inherited behavior for this folder and its children. Valid only for behavior types that child folders may override, and requires recursive to be true. Rejected for all other behavior types. |
+| `recursive` | `boolean \| null` | No | Whether this behavior is recursive for this record. `always` behaviors are always `true`, `never` behaviors are always `false`, and `sometimes` behaviors may be either value. |
+| `inherited` | `boolean \| null` | No | If true, this behavior is inherited from a higher scope rather than owned by the requested workspace. |
+| `managed` | `boolean \| null` | No | If true, this behavior is controlled by a parent-site policy and cannot be modified locally. |
+| `root_behavior_site_admin_only` | `boolean \| null` | No | If true, this behavior may only be modified by a site admin because it is at the site root or disables a root behavior. |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## webhookTest.create
+
+`behaviors.webhookTest.create`
+
+Test Webhook (POST /api/rest/v1/behaviors/webhook/test).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.behaviors.webhookTest.create({ url: 'https://docs.corsair.dev/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | URL for testing the webhook. |
+| `method` | `string` | No | HTTP request method (GET or POST). |
+| `encoding` | `string` | No | Encoding type for the webhook payload. Can be JSON, XML, or RAW (form data). |
+| `headers` | `object` | No | Additional request headers to send via HTTP. |
+| `body` | `object` | No | Additional body parameters to include in the webhook payload. |
+| `action` | `string` | No | Action for test body. |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | Status HTTP code |
+| `message` | `string \| null` | No | Error message |
+| `status` | `string \| null` | No | Status message |
+| `data` | `object \| null` | No | Additional data |
+| `errors` | `object[] \| null` | No | A list of api errors |
+| `clickwrap_id` | `number \| null` | No | Required Clickwrap id |
+| `clickwrap_body` | `string \| null` | No | Required Clickwrap body |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dynamic?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  fields?: string[] | null,
+  messages?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

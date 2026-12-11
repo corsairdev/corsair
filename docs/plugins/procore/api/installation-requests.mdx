@@ -1,0 +1,81 @@
+---
+title: "Procore API: Installation Requests"
+sidebarTitle: "Installation Requests"
+description: "Procore API reference for Installation Requests: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`installationRequests.create`
+
+Create installation request. Request to install a new application.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.installationRequests.create({ developer_app_id: '396e4944-5044-4b72-bb6b-6827d3ab2e75' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | Company ID. Note: Only one of project_id or company_id is required. |
+| `project_id` | `number` | No | ID of the project whose company the installation is requested for. Provide this or company_id. |
+| `developer_app_id` | `string` | Yes | ID of an application from the developer portal |
+| `notes` | `string \| null` | No | Notes included in the installation request sent to company admins. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`installationRequests.list`
+
+List installation requests. Returns installation requests created in the past two weeks for the current user, company, developer app, and implicit flag.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.installationRequests.list({ company_id: 8, developer_app_id: '00000000-0000-0000-4000-000015bbb264', implicit: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Unique identifier for the company. |
+| `developer_app_id` | `string` | Yes | Developer App ID |
+| `implicit` | `boolean` | Yes | False if the request was made via API, true if it was made on attempting to authenticate an app |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

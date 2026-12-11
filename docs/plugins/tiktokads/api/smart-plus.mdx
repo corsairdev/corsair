@@ -1,0 +1,3731 @@
+---
+title: "TikTok Ads API: Smart Plus"
+sidebarTitle: "Smart Plus"
+description: "TikTok Ads API reference for Smart Plus: 20 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## appealAd
+
+`smartPlus.appealAd`
+
+Use this endpoint to appeal the rejection of an Upgraded Smart+ Ad, which allows you to request for the ad to be re-evaluated when it has been rejected during the review process. Permission scope: Ads Management &gt; Ad &gt; Create and Update Ads.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.smartPlus.appealAd({ advertiser_id: '&#123;&#123;advertiser_id&#125;&#125;', smart_plus_ad_id: '&#123;&#123;smart_plus_ad_id&#125;&#125;' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `smart_plus_ad_id` | `string` | Yes | Ad ID. To obtain ad IDs, use /smart_plus/ad/get/. |
+| `appeal_reason` | `string` | No | The reason for the appeal. |
+| `attachment_list` | `string[]` | No | List of attachment links. Max size: 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAd
+
+`smartPlus.createAd`
+
+Use this endpoint to create an Upgraded Smart+ Ad. Currently, you can only create a maximum of 30 ads within an Upgraded Smart+ Ad Group. Important Creating non-Spark Ads using Custom Identities in ad groups that deliver to Automatic Placement or Select Placement when TikTok is included is no longer supported for existing ad accounts. Permission scope: Ads Management &gt; Ad &gt; Create and Update Ads.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.smartPlus.createAd({
+	advertiser_id: '7012345678901234567',
+	adgroup_id: '1790123456789345',
+	ad_name: 'Trail gear spring push',
+	landing_page_url_list: [{ landing_page_url: 'https://www.northwind-outfitters.com/trail-gear' }],
+	creative_list: [{
+		creative_info: {
+			ad_format: 'CAROUSEL_ADS',
+			image_info: [{ web_uri: 'ad-site-i18n-sg/202512085d0e7a1b' }],
+			music_info: { music_id: '7012345678901230000' },
+			identity_type: 'TT_USER',
+			identity_id: '7056789012345678901',
+		},
+	}, {
+		creative_info: {
+			ad_format: 'SINGLE_VIDEO',
+			video_info: { video_id: 'v10033g50000cp0trail0ridge0loop' },
+			image_info: [{ web_uri: 'ad-site-i18n-sg/202512085d0e7a1b' }],
+			identity_type: 'TT_USER',
+			identity_id: '7056789012345678901',
+		},
+	}, {
+		creative_info: {
+			ad_format: 'SINGLE_VIDEO',
+			tiktok_item_id: '7012345678901230000',
+			identity_type: 'TT_USER',
+			identity_id: '7056789012345678901',
+		},
+	}, {
+		creative_info: {
+			ad_format: 'SINGLE_VIDEO',
+			tiktok_item_id: '7012345678901230000',
+			identity_type: 'BC_AUTH_TT',
+			identity_id: '7056789012345678901',
+			identity_authorized_bc_id: '7012345678901230000',
+		},
+	}, {
+		creative_info: {
+			ad_format: 'SINGLE_VIDEO',
+			tiktok_item_id: '7012345678901230000',
+			identity_type: 'AUTH_CODE',
+			identity_id: '7056789012345678901',
+		},
+	}],
+	ad_text_list: [{ ad_text: 'Trail-tested gear for spring weekends' }, { ad_text: 'Trail-tested gear for spring weekends' }, { ad_text: 'Trail-tested gear for spring weekends' }, { ad_text: 'Trail-tested gear for spring weekends' }, { ad_text: 'Trail-tested gear for spring weekends' }],
+	ad_configuration: {
+		utm_params: [{ key: 'utm_source', value: 'tiktok' }],
+		call_to_action_id: '7012345678901230000',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `adgroup_id` | `string` | Yes | Ad group ID. To obtain ad group IDs, use /smart_plus/adgroup/get/. |
+| `ad_name` | `string` | No | Ad name. To make the ad name automatically generated, set this field to `""`(empty string). The format of the auto-generated ad name is ad ID (`ad_id`). Length limit: 512 and cannot contain emojis. |
+| `operation_status` | `string` | No | The status of the ad when created. Enum values: - `ENABLE` : The ad is enabled when created. - `DISABLE` : The ad is disabled when created. Default value: `ENABLE`. |
+| `creative_list` | `object[]` | No | - Required for Single Video, Standard Carousel, Catalog Image Carousel, and Catalog Video Carousel formats. - Not needed for the Multi-Show format. A list of creatives. Size range: 1-50. |
+| `playable_list` | `object[]` | No | Valid only in any of the following scenarios: - Scenario 1: - At the campaign level, `objective_type` is `APP_PROMOTION` and `app_promotion_type` is `APP_INSTALL`. |
+| `ad_text_list` | `object[]` | No | Required when `tiktok_item_id` is not specified. List of ad texts. Ad texts are shown to your audience as part of your ad creatives, to deliver the message you intend to communicate to them. Max size: 5. |
+| `auto_message_list` | `object[]` | No | Required when `promotion_type` is `LEAD_GEN_CLICK_TO_TT_DIRECT_MESSAGE` at the ad group level. Details of the automatic message to use in a TikTok Direct Messaging Ad. Max size: 1. |
+| `call_to_action_list` | `object[]` | No | Call-to-action list. Max size: 3. Whether this field is required varies by ad type. Refer to the Upgraded Smart+ Campaign Use Case Guide to see the exact scenarios where this field is required. |
+| `interactive_add_on_list` | `object[]` | No | A list of interactive add-on (creative portfolio) IDs. Size range: 0-1. |
+| `end_card_list` | `object[]` | No | A list of end cards. An end card is an interactive card at the end of your ad to encourage audiences to take action. Size range: 1–10. To learn about the scenarios where you can use this setting, see Use end cards in TikTok Ad Network ads. |
+| `page_list` | `object[]` | No | A list of pages. Size range: 0-3. |
+| `landing_page_url_list` | `object[]` | No | Landing page URL list. Size range: 0-1. |
+| `custom_product_page_list` | `object[]` | No | Valid only when the following conditions are all met: - At the campaign level: - `objective_type` is `APP_PROMOTION`. - `app_promotion_type` is `APP_RETARGETING`. - `is_search_campaign` is `false`. - At the ad group level: - An iOS app is specified via `app_id`. |
+| `deeplink_list` | `object[]` | No | A list of deeplinks. Size range: 0-1. |
+| `multi_dest_list` | `object[]` | No | Required and valid only when `promotion_type` is `LEAD_GENERATION_MULTI_DESTINATION` is specified at the ad group level. A list of destinations for the Lead Generation ad. |
+| `disclaimer` | `object` | No | Valid only when the following conditions are both met: - At the campaign level, `objective_type` is `APP_PROMOTION` or `WEB_CONVERSIONS`, or `objective_type` is `LEAD_GENERATION` and `catalog_enabled` is `false` or not specified. - At the ad group level, the TikTok placement is included. |
+| `ad_configuration` | `object` | No | Additional configurations. |
+
+<AccordionGroup>
+<Accordion title="creative_list full type">
+
+```text
+{
+  creative_info?: {
+    ad_format?: string,
+    material_name?: string,
+    video_info?: {
+      video_id?: string,
+      file_name?: string
+    },
+    thumbnail_mode?: string,
+    image_info?: {
+      web_uri?: string
+    }[],
+    music_info?: {
+      music_id?: string
+    },
+    aigc_disclosure_type?: string,
+    tiktok_item_id?: string,
+    identity_type?: string,
+    identity_id?: string,
+    identity_authorized_bc_id?: string,
+    media_tag?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="playable_list full type">
+
+```text
+{
+  playable_url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="ad_text_list full type">
+
+```text
+{
+  ad_text?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="auto_message_list full type">
+
+```text
+{
+  auto_message_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="call_to_action_list full type">
+
+```text
+{
+  call_to_action?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="interactive_add_on_list full type">
+
+```text
+{
+  card_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="end_card_list full type">
+
+```text
+{
+  end_card_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="page_list full type">
+
+```text
+{
+  page_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="landing_page_url_list full type">
+
+```text
+{
+  landing_page_url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_product_page_list full type">
+
+```text
+{
+  custom_product_page_url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="deeplink_list full type">
+
+```text
+{
+  deeplink?: string,
+  deeplink_type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="multi_dest_list full type">
+
+```text
+{
+  dest_type?: string,
+  landing_page_url?: string,
+  page_id?: string,
+  auto_message_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="disclaimer full type">
+
+```text
+{
+  disclaimer_type?: string,
+  disclaimer_text?: {
+    text?: string
+  },
+  disclaimer_clickable_texts?: {
+    text?: string,
+    url?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="ad_configuration full type">
+
+```text
+{
+  identity_type?: string,
+  identity_id?: string,
+  identity_authorized_bc_id?: string,
+  dark_post_status?: string,
+  product_specific_type?: string,
+  product_set_id?: string,
+  product_ids?: string[],
+  sku_ids?: string[],
+  catalog_creative_toggle?: boolean,
+  catalog_creative_info?: {
+    catalog_media_settings?: string[],
+    catalog_template_video_id?: string,
+    catalog_carousel_settings?: string[]
+  },
+  creative_auto_add_toggle?: boolean,
+  auto_add_rule?: {
+    own_content_auto_add_toggle?: string,
+    creator_content_auto_add_toggle?: string,
+    aigc_auto_add_toggle?: string
+  },
+  creative_reco_config?: {
+    filters?: {
+      filter_metric?: string,
+      filter_type?: string,
+      in_field_values?: string[],
+      range_lower?: string,
+      range_upper?: string,
+      identity_additional_list?: {
+        identity_id?: string,
+        identity_type?: string,
+        identity_authorized_bc_id?: string
+      }[]
+    }[]
+  },
+  creative_auto_enhancement_strategy_list?: string[],
+  deeplink_utm_params?: {
+    key?: string,
+    value?: string
+  }[],
+  end_card_cta?: string,
+  product_display_field_list?: string[],
+  auto_disclaimer_types?: string[],
+  utm_params?: {
+    key?: string,
+    value?: string
+  }[],
+  fallback_type?: string,
+  product_info?: {
+    product_titles?: string[],
+    product_image_list?: {
+      web_uri?: string
+    }[],
+    selling_points?: string[],
+    catalog_tag_list?: string[],
+    product_card_type?: string[],
+    promo_info_list?: {
+      discount_type?: string,
+      discount_value?: number,
+      discount_currency?: string,
+      promo_code?: string,
+      minimum_purchase_type?: string,
+      minimum_purchase_value?: number,
+      minimum_purchase_currency?: string,
+      valid_start_time?: string,
+      valid_end_time?: string
+    }[]
+  },
+  product_info_enabled?: string,
+  call_to_action_id?: string,
+  phone_info?: {
+    phone_region_code?: string,
+    phone_region_calling_code?: string,
+    phone_number?: string
+  },
+  tracking_info?: {
+    viewability_postbid_partner?: string,
+    viewability_vast_url?: string,
+    brand_safety_postbid_partner?: string,
+    brand_safety_vast_url?: string,
+    impression_tracking_url?: string,
+    click_tracking_url?: string,
+    tracking_app_id?: string,
+    tracking_pixel_id?: string,
+    tracking_offline_event_set_ids?: string[],
+    tracking_message_event_set_id?: string,
+    app_tracking_info_list?: {
+      app_type?: string,
+      app_id?: string,
+      impression_tracking_url?: string,
+      click_tracking_url?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  advertiser_id?: any | null,
+  campaign_id?: any | null,
+  campaign_name?: any | null,
+  adgroup_id?: any | null,
+  adgroup_name?: any | null,
+  smart_plus_ad_id?: any | null,
+  ad_name?: any | null,
+  operation_status?: any | null,
+  secondary_status?: any | null,
+  create_time?: any | null,
+  modify_time?: any | null,
+  creative_list?: (
+    {
+      ad_material_id?: any | null,
+      smart_plus_creative_id?: any | null,
+      material_operation_status?: any | null,
+      creative_info?: {
+        ad_format?: any | null,
+        material_name?: any | null,
+        video_info?: {
+          video_id?: any | null,
+          file_name?: any | null
+        } | null | null,
+        thumbnail_mode?: any | null,
+        image_info?: (
+          {
+            web_uri?: any | null
+          } | null
+        )[] | null | null,
+        music_info?: {
+          music_id?: any | null
+        } | null | null,
+        aigc_disclosure_type?: any | null,
+        tiktok_item_id?: any | null,
+        identity_type?: any | null,
+        identity_id?: any | null,
+        identity_authorized_bc_id?: any | null,
+        media_tag?: any | null
+      } | null | null
+    } | null
+  )[] | null | null,
+  playable_list?: (
+    {
+      playable_url?: any | null
+    } | null
+  )[] | null | null,
+  ad_text_list?: (
+    {
+      ad_text?: any | null
+    } | null
+  )[] | null | null,
+  auto_message_list?: (
+    {
+      auto_message_id?: any | null
+    } | null
+  )[] | null | null,
+  call_to_action_list?: (
+    {
+      call_to_action?: any | null
+    } | null
+  )[] | null | null,
+  interactive_add_on_list?: (
+    {
+      card_id?: any | null
+    } | null
+  )[] | null | null,
+  end_card_list?: (
+    {
+      end_card_id?: any | null
+    } | null
+  )[] | null | null,
+  page_list?: (
+    {
+      page_id?: any | null
+    } | null
+  )[] | null | null,
+  landing_page_url_list?: (
+    {
+      landing_page_url?: any | null
+    } | null
+  )[] | null | null,
+  custom_product_page_list?: (
+    {
+      custom_product_page_url?: any | null
+    } | null
+  )[] | null | null,
+  deeplink_list?: (
+    {
+      deeplink?: any | null,
+      deeplink_type?: any | null
+    } | null
+  )[] | null | null,
+  multi_dest_list?: (
+    {
+      dest_type?: any | null,
+      landing_page_url?: any | null,
+      page_id?: any | null,
+      auto_message_id?: any | null
+    } | null
+  )[] | null | null,
+  disclaimer?: {
+    disclaimer_type?: any | null,
+    disclaimer_text?: {
+      text?: any | null
+    } | null | null,
+    disclaimer_clickable_texts?: (
+      {
+        text?: any | null,
+        url?: any | null
+      } | null
+    )[] | null | null
+  } | null | null,
+  ad_configuration?: {
+    identity_type?: any | null,
+    identity_id?: any | null,
+    identity_authorized_bc_id?: any | null,
+    dark_post_status?: any | null,
+    product_specific_type?: any | null,
+    product_set_id?: any | null,
+    product_ids?: any[] | null | null,
+    sku_ids?: any[] | null | null,
+    catalog_creative_toggle?: any | null,
+    catalog_creative_info?: {
+      catalog_media_settings?: any[] | null | null,
+      catalog_template_video_id?: any | null,
+      catalog_carousel_settings?: any[] | null | null
+    } | null | null,
+    creative_auto_add_toggle?: any | null,
+    auto_add_rule?: {
+      own_content_auto_add_toggle?: any | null,
+      creator_content_auto_add_toggle?: any | null,
+      aigc_auto_add_toggle?: any | null
+    } | null | null,
+    creative_reco_config?: {
+      filters?: (
+        {
+          filter_metric?: any | null,
+          filter_type?: any | null,
+          in_field_values?: any[] | null | null,
+          range_lower?: any | null,
+          range_upper?: any | null,
+          identity_additional_info?: (
+            {
+              identity_id?: any | null,
+              identity_type?: any | null,
+              identity_authorized_bc_id?: any | null
+            } | null
+          )[] | null | null
+        } | null
+      )[] | null | null
+    } | null | null,
+    creative_auto_enhancement_strategy_list?: any[] | null | null,
+    deeplink_utm_params?: (
+      {
+        key?: any | null,
+        value?: any | null
+      } | null
+    )[] | null | null,
+    end_card_cta?: any | null,
+    product_display_field_list?: any[] | null | null,
+    auto_disclaimer_types?: any[] | null | null,
+    utm_params?: (
+      {
+        key?: any | null,
+        value?: any | null
+      } | null
+    )[] | null | null,
+    fallback_type?: any | null,
+    product_info?: {
+      product_titles?: any[] | null | null,
+      product_image_list?: (
+        {
+          web_uri?: any | null
+        } | null
+      )[] | null | null,
+      selling_points?: any[] | null | null,
+      catalog_tag_list?: any[] | null | null,
+      product_card_type?: any[] | null | null,
+      promo_info_list?: (
+        {
+          discount_type?: any | null,
+          discount_value?: any | null,
+          discount_currency?: any | null,
+          promo_code?: any | null,
+          minimum_purchase_type?: any | null,
+          minimum_purchase_value?: any | null,
+          minimum_purchase_currency?: any | null,
+          valid_start_time?: any | null,
+          valid_end_time?: any | null
+        } | null
+      )[] | null | null
+    } | null | null,
+    product_info_enabled?: any | null,
+    call_to_action_id?: any | null,
+    phone_info?: {
+      phone_region_code?: any | null,
+      phone_region_calling_code?: any | null,
+      phone_number?: any | null
+    } | null | null,
+    tracking_info?: {
+      viewability_postbid_partner?: any | null,
+      viewability_vast_url?: any | null,
+      brand_safety_postbid_partner?: any | null,
+      brand_safety_vast_url?: any | null,
+      impression_tracking_url?: any | null,
+      click_tracking_url?: any | null,
+      tracking_app_id?: any | null,
+      tracking_pixel_id?: any | null,
+      tracking_offline_event_set_ids?: any[] | null | null,
+      tracking_message_event_set_id?: any | null,
+      app_tracking_info_list?: (
+        {
+          app_type?: any | null,
+          app_id?: any | null,
+          impression_tracking_url?: any | null,
+          click_tracking_url?: any | null
+        } | null
+      )[] | null | null
+    } | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  page?: any | null,
+  page_size?: any | null,
+  total_number?: any | null,
+  total_page?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAdgroup
+
+`smartPlus.createAdgroup`
+
+Use this endpoint to create an Upgraded Smart+ Ad Group. You can create up to 30 ad groups within an Upgraded Smart+ Campaign. Permission scope: Ads Management &gt; Ad Group &gt; Create and Update Ad Groups.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.smartPlus.createAdgroup({
+	advertiser_id: '7012345678901234567',
+	campaign_id: '1790123456789012',
+	request_id: '7012345678901230000',
+	adgroup_name: 'Trail gear spring push - US 18-34',
+	app_id: '7012345678901230000',
+	promotion_type: 'APP_ANDROID',
+	optimization_goal: 'INSTALL',
+	bid_type: 'BID_TYPE_NO_BID',
+	billing_event: 'OCPM',
+	schedule_type: 'SCHEDULE_START_END',
+	schedule_start_time: '2026-12-15 09:00:00',
+	schedule_end_time: '2026-12-31 23:59:59',
+	targeting_optimization_mode: 'AUTOMATIC',
+	targeting_spec: {
+		location_ids: ['1562822'],
+		spc_audience_age: 'OVER_EIGHTEEN',
+		operating_systems: ['ANDROID'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `request_id` | `string` | Yes | Request ID with which you can create ad groups with duplicate names. It also supports idempotency to prevent you from sending the same request twice. If you retry requests with the same request ID multiple times, then only one will succeed. |
+| `campaign_id` | `string` | Yes | The ID of the campaign that the ad group belongs to. |
+| `operation_status` | `string` | No | The status of the ad group when created. Enum values: - `ENABLE` : The ad group is enabled when created. - `DISABLE` : The ad group is disabled when created. Default value: `ENABLE`. |
+| `adgroup_name` | `string` | Yes | Ad group name. Length limit: 512 characters. Emoji is not supported. |
+| `catalog_id` | `string` | No | Required when `catalog_enabled` is `true` at the campaign level. The ID of the catalog to use in the ad group. To retrieve the catalogs within your Business Center, use /catalog/get/. |
+| `catalog_authorized_bc_id` | `string` | No | Required when `catalog_enabled` is `true`. The ID of the Business Center that the catalog (`catalog_id`) belongs to. |
+| `product_source` | `string` | No | Required when the following conditions are met at the campaign level: - `objective_type` is `APP_PROMOTION`. - `catalog_enabled` is `true`. - `catalog_type` is `ONLINE_TO_OFFLINE` or `TRAVEL_ENTERTAINMENT`. |
+| `promotion_type` | `string` | Yes | Promotion type (Optimization location). You can decide where you'd like to promote your products using this field. |
+| `promotion_target_type` | `string` | No | Valid when `objective_type` is `LEAD_GENERATION`. The optimization location for Lead Generation objective. Enum values: - `INSTANT_PAGE`: Instant Form. To create a fast-loading in-app TikTok Instant Form to collect more leads. - `EXTERNAL_WEBSITE`: Website Form. |
+| `optimization_goal` | `string` | Yes | The measurable results you'd like to drive with your campaigns. Currently, we support `CLICK`, `INSTALL`, `IN_APP_EVENT`, `VALUE`, `CONVERT`, `TRAFFIC_LANDING_PAGE_VIEW`, `CONVERSATION`, `LEAD_GENERATION`, `LEADS`, and `WEBSITE_ENGAGEMENT`. |
+| `optimization_locations` | `object[]` | No | Required when `promotion_type` is `LEAD_GENERATION_MULTI_DESTINATION`. A list of optimization locations for the Lead Generation ad group. You need to specify at least two optimization locations in this field. |
+| `app_id` | `string` | No | Required when the following conditions are both met: At the campaign level: - `objective_type` is`APP_PROMOTION` and `app_promotion_type` is `APP_INSTALL` or `APP_RETARGETING`, or `objective_type` is`WEB_CONVERSIONS` and `sales_destination` is `APP`. - `campaign_type` is `REGULAR_CAMPAIGN`. |
+| `gaming_ad_compliance_agreement` | `string` | No | Valid in any of the following scenarios: - Scenario 1: When the following conditions are both met at the campaign level: - `objective_type` is `APP_PROMOTION`. - `app_promotion_type` is `APP_RETARGETING`. |
+| `pixel_id` | `string` | No | - Required when the following conditions are met: - At the campaign level: `objective_type` is `WEB_CONVERSIONS` or `LEAD_GENERATION`. - At the ad group level: `optimization_goal` is set to `CONVERT` or `VALUE`. |
+| `app_config` | `object[]` | No | Required when `sales_destination` is `WEB_AND_APP` at the campaign level. Details of the app or apps to promote. Max size: 2. You can specify any of the following in this field: - an Android app - an iOS app - an Android app and an iOS app |
+| `minis_id` | `string` | No | Required when `promotion_type` is `MINI_APP` or `MINI_GAME`. The ID of a TikTok Mini. - When `promotion_type` is `MINI_APP`, specify a TikTok Mini ID of the mini series type. - When `promotion_type` is `MINI_GAME`, specify a TikTok Mini ID of the mini game type. |
+| `optimization_event` | `string` | No | Required in any of the following scenarios: - `pixel_id` is specified. - `pixel_id` is not specified and `optimization_goal` is `IN_APP_EVENT` or `VALUE`. - `pixel_id` is not specified and `minis_id` is specified. Conversion event. For the supported app and pixel events, see Conversion events. |
+| `custom_conversion_id` | `string` | No | The ID of the Custom Conversion to use in the ad group. Valid only when the following conditions are all met: - Either `pixel_id` or `app_id` is specified. - A Custom Conversion has been configured for the `pixel_id` or `app_id`. - The `optimization_goal` is set to `CONVERT` or `IN_APP_EVENT`. |
+| `deep_funnel_optimization_status` | `string` | No | Valid only when `promotion_type` is `LEAD_GENERATION`. The status of deep funnel optimization. Deep funnel optimization optimizes both your upper funnel events and deeper funnel events. |
+| `deep_funnel_event_source` | `string` | No | Required when `deep_funnel_optimization_status` is `ON`. The event source type. Enum values: - `PIXEL`: Pixel. - `OFFLINE`: Offline Event Set. - `CRM`: CRM Event Set. |
+| `deep_funnel_event_source_id` | `string` | No | Required when `deep_funnel_optimization_status` is `ON`. Event Source ID. - When `deep_funnel_event_source` is `PIXEL`, specify a Pixel ID via this field. - To obtain a list of Pixels, use /pixel/list/. - When `deep_funnel_event_source` is `OFFLINE`, specify an Offline Event Set ID via this field. |
+| `deep_funnel_optimization_event` | `string` | No | Required when `deep_funnel_optimization_status` is `ON`. Deep funnel optimization event. - To find out the supported values for Standard Events available for Pixels, Offline Event Sets, and CRM Event Sets, see the "Event name for ad creation" column in Supported Pixel events. |
+| `app_attribution_source` | `string` | No | Required when the following conditions are all met: - At the campaign level, `objective_type` is `APP_PROMOTION` and `app_promotion_type` is `APP_INSTALL` or `APP_RETARGETING`. - The mobile app is eligible for Attribution Source Optimization. |
+| `app_data_source` | `string` | No | Required when the following conditions are all met: - At the campaign level, `objective_type` is `APP_PROMOTION` and `app_promotion_type` is `APP_INSTALL` or `APP_RETARGETING`. - The mobile app is eligible for Attribution Source Optimization . |
+| `identity_id` | `string` | No | Valid only in any of the following scenarios: - Scenario 1: When `promotion_type` is `NATIVE_SERIES`. - Scenario 2: When `promotion_type` is `LEAD_GEN_CLICK_TO_TT_DIRECT_MESSAGE` and your ad account is allowlisted for selecting a TikTok account at the ad group level in TikTok Direct Messaging Ads. |
+| `identity_type` | `string` | No | Valid only in any of the following scenarios: - Scenario 1: When `promotion_type` is `NATIVE_SERIES`. - Scenario 2: When `promotion_type` is `LEAD_GEN_CLICK_TO_TT_DIRECT_MESSAGE` and your ad account is allowlisted for selecting a TikTok account at the ad group level in TikTok Direct Messaging Ads. |
+| `identity_authorized_bc_id` | `string` | No | Required when `identity_type` is `BC_AUTH_TT`. ID of the Business Center that a TikTok Account User in Business Center identity is associated with. Note : Once set, this field cannot be updated. |
+| `native_series_id` | `string` | No | When `promotion_type` is `NATIVE_SERIES`, either `native_series_id` or `drama_selling_setting` is required. The ID of a TikTok Drama Series. Series offers exclusive and premium video packages produced by creators. |
+| `drama_selling_setting` | `object` | No | When `promotion_type` is `NATIVE_SERIES`, either `native_series_id` or `drama_selling_setting` is required. Distribution setting details for a Drama Series. |
+| `messaging_app_type` | `string` | No | Valid only when `promotion_type` is `LEAD_GEN_CLICK_TO_SOCIAL_MEDIA_APP_MESSAGE`. - When `optimization_goal` is `CONVERSATION`, this field is required. - When `optimization_goal` is `CLICK`, the default value for this field is `IM_URL`. |
+| `zalo_id_type` | `string` | No | Required when `messaging_app_type` is `ZALO`. The type of Zalo contact format. Enum values: - `ZALO_OFFICIAL_ACCOUNT`: Zalo Official Account ID. You need to simultaneously specify a Zalo Official Account ID via `messaging_app_account_id`. - `ZALO_PHONE_ACCOUNT`: Zalo phone number. |
+| `messaging_app_account_id` | `string` | No | Required and valid in any of the following scenarios: - When `messaging_app_type` is `MESSENGER` or `LINE`. - When `messaging_app_type` is `ZALO` and `zalo_id_type` is `ZALO_OFFICIAL_ACCOUNT`. The ID of the instant messaging app account. |
+| `message_event_set_id` | `string` | No | Required when the following conditions are met: - `promotion_type` is `LEAD_GEN_CLICK_TO_SOCIAL_MEDIA_APP_MESSAGE`. - `optimization_goal` is `CONVERSATION`. - The instant messaging app account in your ad group settings doesn't match any existing message event set. |
+| `phone_info` | `object` | No | Required in any of the following scenarios: - When `messaging_app_type` is `WHATSAPP` - When `messaging_app_type` is `ZALO` and `zalo_id_type` is `ZALO_PHONE_ACCOUNT`. Details of WhatsApp or Zalo phone number. Note : Once set, this field cannot be updated. |
+| `bid_type` | `string` | Yes | Bidding strategy that determines how the system manages your cost per result, spends your budget, and how it delivers campaigns. Enum values: - `BID_TYPE_NO_BID`: Maximum Delivery. - `BID_TYPE_CUSTOM`: Cost Cap (or Target CPA). |
+| `bid_price` | `number` | No | Required when the following conditions are met: - `optimization_goal` is `CLICK`. - `bid_type` is `BID_TYPE_CUSTOM`. The target cost per click. The system will aim to get the most results while keeping the average cost per result around or lower than the specified amount. |
+| `conversion_bid_price` | `number` | No | Required when the following conditions are met: - `optimization_goal` is `CONVERT`,`TRAFFIC_LANDING_PAGE_VIEW` , `INSTALL`, or `IN_APP_EVENT`. - `bid_type` is `BID_TYPE_CUSTOM`. The target cost per conversion or cost per landing page view. |
+| `deep_bid_type` | `string` | No | Required when `optimization_goal` is `VALUE`. Bidding strategy for in-app events. Enum values: `DEFAULT`, `AEO`, `VO_MIN_ROAS`, and `VO_HIGHEST_VALUE`. For the descriptions of supported values, see Enumeration - Deep Event Bidding Strategy. |
+| `roas_bid` | `number` | No | Required when `deep_bid_type` is `VO_MIN_ROAS`. Target ROAS for Value-Based Optimization. Value range: 0.01-1,000. Note : When CBO is enabled (`budget_optimize_on` is `true`) at the campaign level, this setting, if specified, must be the same across all ad groups within the same campaign. |
+| `value_rule_set_id` | `string` | No | ID of the value rule set to associate with the ad group. Value rules let you adjust bids. For example, bid more for iOS users. You'll likely get more outcomes, but overall cost per result may increase. - To retrieve existing rule sets within an ad account, use /smart_plus/value_rule_set/get/. |
+| `vbo_window` | `string` | No | The time window of the specified bidding strategy for VBO IAA (Value-Based Optimization for in-app advertising) or VBO IAP (Value-Based Optimization for in-app purchase). Enum values: - `SEVEN_DAYS`: The first seven days (day 7). - `ZERO_DAY`: The current day (day 0). Default value: `SEVEN_DAYS`. |
+| `click_attribution_window` | `string` | No | Click-through window. This attribution window is the time between when a person clicks your ad and then takes an action. Use this field to define the timeframe during which conversions can be attributed to the ad group. Enum values: - `OFF`: Off. - `ONE_DAY`: 1-day click. |
+| `engaged_view_attribution_window` | `string` | No | Engaged view-through window. This attribution window is the time after someone watches at least 6 seconds of your video ad that a conversion is counted. Use this field to define the timeframe during which conversions can be attributed to the ad group. Enum values: - `OFF`: Off. |
+| `view_attribution_window` | `string` | No | View-through window. This attribution window is the time between when a person views your ad and then takes an action. Use this field to define the timeframe during which conversions can be attributed to the ad group. Enum values: - `OFF`: Off. - `ONE_DAY`: 1-day view. - `SEVEN_DAYS`: 7-day view. |
+| `attribution_event_count` | `string` | No | Event count (Statistic type). The way that people\\'s actions are counted after only viewing or clicking an ad. Enum values: - `UNSET`: Unset. - `EVERY`: Every. To count multiple events from someone as separate conversions. - `ONCE`: Once. To count multiple events from someone as 1 conversion. |
+| `billing_event` | `string` | Yes | Events that you want to pay for. For enum values, see Enumeration - Billing Event. Currently, we only support `OCPM` and `CPC`: - When `optimization_goal` is `CLICK`, set this field to `CPC`. - When `optimization_goal` is not `CLICK`, set this field to `OCPM`. |
+| `automated_keywords_enabled` | `boolean` | No | Valid only when at the campaign level `is_search_campaign` is `true`. Whether to enable automated keywords and let the system find relevant keywords to expand reach and improve results. Supported values: `true`, `false`. Default value: `false`. |
+| `search_keywords` | `object[]` | No | - Required for Search Ads Campaigns (`is_search_campaign` is `true` at the campaign level). - Not supported for non-Search Ads Campaigns (`is_search_campaign` is `false` at the campaign level). |
+| `targeting_optimization_mode` | `string` | No | Audience targeting optimization mode. - `AUTOMATIC`: Automatic targeting. You can use automatic targeting to leverage real-time data and machine learning to target audiences most likely to engage with your ads. |
+| `suggestion_audience_enabled` | `boolean` | No | Valid only when `targeting_optimization_mode` is `AUTOMATIC`. Whether to enable audience suggestions. Audience suggestions guide automatic targeting by specifying additional audience settings. These serve as suggestions only, and delivery to those audiences is not guaranteed. |
+| `targeting_spec` | `object` | Yes | Targeting settings. The targeting settings that you can specify vary based on the values for `targeting_optimization_mode` and `suggestion_audience_enabled`. To learn more about the available settings, see the descriptions of the two parameters. |
+| `budget_mode` | `string` | No | - Required when Campaign Budget Optimization (CBO) is disabled (`budget_optimize_on` is `false`) at the campaign level. - Ignored when CBO is enabled (`budget_optimize_on` is `true`) at the campaign level. Ad group budget mode. Enum values: - `BUDGET_MODE_TOTAL`: Lifetime budget. |
+| `budget_auto_adjust_strategy` | `string` | No | The ad group budget strategy for custom ad group budget. Enum values: - `AUTO_BUDGET_INCREASE`: To enable Goal-based budget increase. Allow your budget to automatically increase when your ads are performing well and target CPA, Day 0 target ROAS, and budget requirements are met. |
+| `budget` | `number` | No | - Required when Campaign Budget Optimization (CBO) is disabled (`budget_optimize_on` is `false`) at the campaign level. - Ignored when CBO is enabled (`budget_optimize_on` is `true`) at the campaign level. Fixed ad group budget or initial ad group budget. |
+| `scale_budget_setting` | `object` | No | Required when `budget_auto_adjust_strategy` is `SCALE_BUDGET`. Safe budget increase settings. When you enable safe budget increase settings, your daily budget is increased from the initial daily budget (`budget`) only when we stay within your target cost per result according to your `scale_budget_se... |
+| `min_budget` | `number` | No | Valid only when the following conditions are all met: - At the campaign level: - `budget_optimize_on` is `true` - `budget_mode` is `BUDGET_MODE_DYNAMIC_DAILY_BUDGET` - At the ad group level: - `bid_type` is `BID_TYPE_NO_BID` Ad group minimum budget. |
+| `schedule_type` | `string` | Yes | Schedule type. Enum values: - `SCHEDULE_FROM_NOW`: To run the ad group continuously after the scheduled start time. |
+| `schedule_start_time` | `string` | Yes | Schedule start time, in the format of`YYYY-MM-DD HH:MM:SS` (UTC+0). The start time can be up to 12 hours earlier than the current time, but cannot be later than `2028-01-01 00:00:00`. |
+| `schedule_end_time` | `string` | No | Required when `schedule_type` is `SCHEDULE_START_END`. Schedule end time, in the format of `YYYY-MM-DD HH:MM:SS` (UTC+0). The end time cannot be later than `2038-01-01 00:00:00`. |
+| `movie_premiere_date` | `string` | No | Valid when the following conditions are all met: - At the campaign level: - `objective_type` is `APP_PROMOTION`. - `app_promotion_type` is `APP_INSTALL`. - `is_promotional_campaign` is `true`. - You are allowlisted to use promotion campaign settings for theatrical releases. |
+| `dayparting` | `string` | No | Ad delivery arrangement, in the format of a string that consists of 48 x 7 characters. Each character is mapped to a 30-minute timeframe from Monday to Sunday. Each character can be set to either 0 or 1. |
+| `is_hfss` | `boolean` | No | Valid only when `targeting_optimization_mode` is `MANUAL`. Whether the promoted content is HFSS (High Fat, Salt, Sugar) Product/Brand. If your ad is promoting or prominently featuring a product/brand classed as high in fat, salt or sugar, set this field to `true`. |
+| `is_lhf_compliance` | `boolean` | No | When the targeting locations include locations in the UK and `is_hfss` is `true`, this field is required and must be set to `true`. Whether the promoted content complies with LHF (Less Healthy Foods) regulations. |
+| `placement_type` | `string` | No | The placement strategy that decides where your ads will be shown. Enum values: - `PLACEMENT_TYPE_AUTOMATIC`: Automatic Placement. TikTok's ad system will use smart calculations to give you the best combination of ad placements across all apps. - `PLACEMENT_TYPE_NORMAL`: Select Placement. |
+| `placements` | `string[]` | No | - When `placement_type` is `PLACEMENT_TYPE_NORMAL`, this field is required. - When `placement_type` is `PLACEMENT_TYPE_AUTOMATIC`, this field is ignored and overwritten to the combination of ad placements that the TikTok ad system selects for your ad. The apps where you want to deliver your ads. |
+| `tiktok_subplacements` | `string[]` | No | Valid only when the following conditions are met: - At the campaign level: `objective_type` is `APP_PROMOTION`, `LEAD_GENERATION`, or `WEB_CONVERSIONS`. - At the ad group level: `placement_type` is `PLACEMENT_TYPE_NORMAL` and `placements` includes `PLACEMENT_TIKTOK`. |
+| `organic_comment_disabled` | `boolean` | No | Valid only in any of the following scenarios: - Scenario 1: `placement_type` is `PLACEMENT_TYPE_AUTOMATIC`. - Scenario 2: `placement_type` is `PLACEMENT_TYPE_NORMAL` and `placements` includes `PLACEMENT_TIKTOK`. Whether to disallow organic comments. |
+| `comment_disabled` | `boolean` | No | Whether to disallow comments on your ads on TikTok. Ad comments are from people who interacted with your content after seeing it through paid ad delivery. Let your audience comment on your ads, and use /comment/post/ to reply to comments or /comment/status/update/ to hide comments. |
+| `share_disabled` | `boolean` | No | Whether to disable sharing of the ad to third-party platforms. Supported values: `true`, `false`. Default value: `false`. |
+| `video_download_disabled` | `boolean` | No | Whether to disallow downloading your video ads on TikTok. Supported values: `true`, `false`. Default value: `false`. |
+| `compensation_activity` | `string` | No | The rebate offer setting for the ad group. Enum value: - `SMB_GUARANTEED_PACKAGE`: To apply the rebate offer to the ad group to protect your learning phase. During the 7-day learning phase, your campaign is optimized to help reach a target conversion as defined by `smb_compensation_conversion`. |
+| `smb_compensation_conversion` | `number` | No | Required when `compensation_activity` is `SMB_GUARANTEED_PACKAGE`. The target conversion benchmark. If the target isn't reached, you may receive ad credits for the difference. |
+
+<AccordionGroup>
+<Accordion title="optimization_locations full type">
+
+```text
+{
+  promotion_type?: string,
+  promotion_target_type?: string,
+  optimization_event?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="app_config full type">
+
+```text
+{
+  app_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="drama_selling_setting full type">
+
+```text
+{
+  distribution_link?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="phone_info full type">
+
+```text
+{
+  phone_region_code?: string,
+  phone_region_calling_code?: string,
+  phone_number?: string
+}
+```
+</Accordion>
+
+<Accordion title="search_keywords full type">
+
+```text
+{
+  keyword?: string,
+  match_type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="targeting_spec full type">
+
+```text
+{
+  app_targeting_type?: string,
+  location_ids?: string[],
+  zipcode_ids?: string[],
+  languages?: string[],
+  operating_systems?: string[],
+  spc_audience_age?: string,
+  excluded_audience_ids?: string[],
+  age_groups?: string[],
+  gender?: string,
+  audience_ids?: string[],
+  shopping_ads_retargeting_type?: string,
+  shopping_ads_retargeting_actions_days?: number,
+  included_custom_actions?: {
+    code?: string,
+    days?: number
+  }[],
+  excluded_custom_actions?: {
+    code?: string,
+    days?: number
+  }[],
+  shopping_ads_retargeting_custom_audience_relation?: string,
+  included_pangle_audience_package_ids?: string[],
+  excluded_pangle_audience_package_ids?: string[],
+  interest_category_ids?: string[],
+  interest_keyword_ids?: string[],
+  purchase_intention_keyword_ids?: string[],
+  actions?: {
+    action_scene?: string,
+    action_period?: number,
+    video_user_actions?: string[],
+    action_category_ids?: string[]
+  }[],
+  smart_interest_behavior_enabled?: boolean,
+  smart_audience_enabled?: boolean,
+  spending_power?: string,
+  household_income?: string[],
+  min_android_version?: string,
+  min_ios_version?: string,
+  device_model_ids?: string[],
+  network_types?: string[],
+  carrier_ids?: string[],
+  isp_ids?: string[],
+  device_price_ranges?: number[],
+  saved_audience_id?: string,
+  blocked_pangle_app_ids?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="scale_budget_setting full type">
+
+```text
+{
+  target_cpa?: number,
+  increase_budget?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  advertiser_id?: any | null,
+  campaign_id?: any | null,
+  campaign_name?: any | null,
+  adgroup_id?: any | null,
+  adgroup_name?: any | null,
+  operation_status?: any | null,
+  secondary_status?: any | null,
+  catalog_id?: any | null,
+  catalog_authorized_bc_id?: any | null,
+  product_source?: any | null,
+  promotion_type?: any | null,
+  optimization_locations?: (
+    {
+      promotion_type?: any | null,
+      promotion_target_type?: any | null,
+      optimization_event?: any | null
+    } | null
+  )[] | null | null,
+  promotion_website_type?: any | null,
+  promotion_target_type?: any | null,
+  optimization_goal?: any | null,
+  app_id?: any | null,
+  gaming_ad_compliance_agreement?: any | null,
+  pixel_id?: any | null,
+  app_config?: (
+    {
+      app_id?: any | null
+    } | null
+  )[] | null | null,
+  minis_id?: any | null,
+  optimization_event?: any | null,
+  custom_conversion_id?: any | null,
+  deep_funnel_optimization_status?: any | null,
+  deep_funnel_event_source?: any | null,
+  deep_funnel_event_source_id?: any | null,
+  deep_funnel_optimization_event?: any | null,
+  app_attribution_source?: any | null,
+  app_data_source?: any | null,
+  identity_id?: any | null,
+  identity_type?: any | null,
+  identity_authorized_bc_id?: any | null,
+  native_series_id?: any | null,
+  drama_selling_setting?: {
+    distribution_link?: any | null,
+    type?: any | null
+  } | null | null,
+  messaging_app_type?: any | null,
+  zalo_id_type?: any | null,
+  messaging_app_account_id?: any | null,
+  message_event_set_id?: any | null,
+  phone_info?: {
+    phone_region_code?: any | null,
+    phone_region_calling_code?: any | null,
+    phone_number?: any | null
+  } | null | null,
+  bid_type?: any | null,
+  bid_price?: any | null,
+  conversion_bid_price?: any | null,
+  deep_bid_type?: any | null,
+  roas_bid?: any | null,
+  value_rule_set_id?: any | null,
+  incentive_offer_type?: any | null,
+  vbo_window?: any | null,
+  click_attribution_window?: any | null,
+  engaged_view_attribution_window?: any | null,
+  view_attribution_window?: any | null,
+  attribution_event_count?: any | null,
+  billing_event?: any | null,
+  pacing?: any | null,
+  automated_keywords_enabled?: any | null,
+  search_keywords?: (
+    {
+      keyword?: any | null,
+      match_type?: any | null,
+      audit_status?: any | null,
+      reject_info?: (
+        {
+          forbidden_location?: any | null,
+          reject_reasons?: (
+            {
+              reason?: any | null
+            } | null
+          )[] | null | null
+        } | null
+      )[] | null | null
+    } | null
+  )[] | null | null,
+  budget_mode?: any | null,
+  budget_auto_adjust_strategy?: any | null,
+  budget?: any | null,
+  current_budget?: any | null,
+  scale_budget_setting?: {
+    increase_budget?: any | null,
+    target_cpa?: any | null
+  } | null | null,
+  min_budget?: any | null,
+  schedule_type?: any | null,
+  schedule_start_time?: any | null,
+  schedule_end_time?: any | null,
+  movie_premiere_date?: any | null,
+  dayparting?: any | null,
+  targeting_optimization_mode?: any | null,
+  suggestion_audience_enabled?: any | null,
+  targeting_spec?: {
+    app_targeting_type?: any | null,
+    location_ids?: any[] | null | null,
+    zipcode_ids?: any[] | null | null,
+    spc_audience_age?: any | null,
+    languages?: any[] | null | null,
+    operating_systems?: any[] | null | null,
+    excluded_audience_ids?: any[] | null | null,
+    age_groups?: any[] | null | null,
+    gender?: any | null,
+    audience_ids?: any[] | null | null,
+    shopping_ads_retargeting_type?: any | null,
+    shopping_ads_retargeting_actions_days?: any | null,
+    included_custom_actions?: (
+      {
+        code?: any | null,
+        days?: any | null
+      } | null
+    )[] | null | null,
+    excluded_custom_actions?: (
+      {
+        code?: any | null,
+        days?: any | null
+      } | null
+    )[] | null | null,
+    shopping_ads_retargeting_custom_audience_relation?: any | null,
+    included_pangle_audience_package_ids?: any[] | null | null,
+    excluded_pangle_audience_package_ids?: any[] | null | null,
+    interest_category_ids?: any[] | null | null,
+    interest_keyword_ids?: any[] | null | null,
+    purchase_intention_keyword_ids?: any[] | null | null,
+    actions?: (
+      {
+        action_scene?: any | null,
+        action_period?: any | null,
+        video_user_actions?: any[] | null | null,
+        action_category_ids?: any[] | null | null
+      } | null
+    )[] | null | null,
+    smart_interest_behavior_enabled?: any | null,
+    smart_audience_enabled?: any | null,
+    spending_power?: any | null,
+    household_income?: any[] | null | null,
+    min_android_version?: any | null,
+    min_ios_version?: any | null,
+    device_model_ids?: any[] | null | null,
+    network_types?: any[] | null | null,
+    carrier_ids?: any[] | null | null,
+    isp_ids?: any[] | null | null,
+    device_price_ranges?: any[] | null | null,
+    saved_audience_id?: any | null,
+    blocked_pangle_app_ids?: any[] | null | null,
+    brand_safety_type?: any | null,
+    category_exclusion_ids?: any[] | null | null
+  } | null | null,
+  is_hfss?: any | null,
+  is_lhf_compliance?: any | null,
+  placement_type?: any[] | null | null,
+  placements?: any[] | null | null,
+  tiktok_subplacements?: any[] | null | null,
+  search_result_enabled?: any | null,
+  organic_comment_disabled?: any | null,
+  comment_disabled?: any | null,
+  share_disabled?: any | null,
+  video_download_disabled?: any | null,
+  skip_learning_phase?: any | null,
+  create_time?: any | null,
+  modify_time?: any | null,
+  compensation_activity?: any | null,
+  smb_compensation_conversion?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCampaign
+
+`smartPlus.createCampaign`
+
+Use this endpoint to create an Upgraded Smart+ Campaign. Important Starting at the end of September 2026, you can no longer create non-CBO (Campaign Budget Optimization) App Install VBO campaigns via the API. Permission scope: Ads Management &gt; Create and Update Campaigns.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.smartPlus.createCampaign({
+	advertiser_id: '7012345678901234567',
+	request_id: '7012345678901230000',
+	objective_type: 'WEB_CONVERSIONS',
+	sales_destination: 'WEBSITE',
+	campaign_name: 'Trail gear spring push',
+	budget: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `request_id` | `string` | Yes | Request ID with which you can create campaigns with duplicate names. It also supports idempotency to prevent you from sending the same request twice. If you retry requests with the same request ID multiple times, then only one will succeed. |
+| `operation_status` | `string` | No | The status of the campaign when created. Enum values: - `ENABLE`: The campaign is enabled when created. - `DISABLE`: The campaign is disabled when created. Default value: `ENABLE`. Note : You can set the `operation_status` to `ENABLE` only if you have remaining campaign quota. |
+| `objective_type` | `string` | Yes | Advertising objective. Currently, we support `APP_PROMOTION`, `WEB_CONVERSIONS`, and `LEAD_GENERATION`. For detailed explanation of enum values, see Enumeration-Advertising Objective. |
+| `app_promotion_type` | `string` | No | Required when `objective_type` is `APP_PROMOTION`. App promotion type. Enum value: - `APP_INSTALL`: App install. Get new users to install your app. - `APP_RETARGETING`: App retargeting. Re-engage existing app users to take action in your app. - `MINIS`: TikTok Mini or Series. |
+| `sales_destination` | `string` | No | Required when `objective_type` is `WEB_CONVERSIONS`. Sales destination, the destination where you want to drive your sales. Enum values: - `WEBSITE`: Website. Drive sales on your website. - `APP`: App. Drive sales on your app (product catalog required). |
+| `is_search_campaign` | `boolean` | No | Valid only when `objective_type` is `APP_PROMOTION`, `WEB_CONVERSIONS`, or `LEAD_GENERATION`. Whether to create a Search Ads Campaign. With Search Ads Campaigns, you set up your campaign to target ads in TikTok search results. |
+| `catalog_enabled` | `boolean` | No | Valid only when `objective_type` is `WEB_CONVERSIONS`, `LEAD_GENERATION`, or `APP_PROMOTION`. Whether to use catalog in the campaign. Supported values: `true`, `false`. |
+| `catalog_type` | `string` | No | Required in any of the following scenarios: - When `objective_type` is `WEB_CONVERSIONS` and `catalog_enabled` is `true`. - When `objective_type` is `LEAD_GENERATION`, `catalog_enabled` is `true`, and you want to create Upgraded Smart+ Lead Generic Catalog Ads. |
+| `customer_lifecycle_strategy` | `string` | No | Valid when the following conditions are both met: - `sales_destination` is `WEBSITE`, `APP`, or `WEB_AND_APP`. - `catalog_type` is `ECOMMERCE`. The Customer Lifecycle Strategy of the campaign. This strategy defines how to prioritize conversions from people who bring the most value to your business. |
+| `excluded_audience_ids` | `string[]` | No | Required when `customer_lifecycle_strategy` is `ACQUIRE_NEW_CUSTOMERS`. A list of existing audience IDs for you to exclude. You need to specify at least one audience ID. |
+| `campaign_type` | `string` | No | Campaign type. Enum values: `REGULAR_CAMPAIGN`, `IOS14_CAMPAIGN`. Default value: `REGULAR_CAMPAIGN`. |
+| `is_promotional_campaign` | `boolean` | No | Valid in any of the following scenarios: - Scenario 1: `objective_type` is `APP_PROMOTION` and `app_promotion_type` is `APP_INSTALL`. - Scenario 2: `objective_type` is `WEB_CONVERSIONS` and `sales_destination` is `WEBSITE`. Whether to use promotion campaign settings. |
+| `app_id` | `string` | No | Required when the following conditions are both met: - `objective_type` is `APP_PROMOTION` and `app_promotion_type` is `APP_INSTALL`, or `objective_type` is `WEB_CONVERSIONS` and `sales_destination` is `APP`. - `camapign_type` is `IOS14_CAMPAIGN`. The App ID of the app to promote. |
+| `gaming_ad_compliance_agreement` | `string` | No | Valid only when the following conditions are all met: - `objective_type` is `APP_PROMOTION`. - `app_promotion_type` is `APP_INSTALL`. - `campaign_type` is `IOS14_CAMPAIGN`. Whether to agree to the Compliance Assurance Policy for Gaming Advertisers on TikTok. |
+| `campaign_app_profile_page_state` | `string` | No | Whether to use app profile page to optimize delivery. Enum values: `ON`, `OFF`. Default value: `OFF`. Note : - You can use the field only when `objective_type` is `APP_PROMOTION`, your campaign is an iOS 14 Dedicated Campaign, and `catalog_enabled` is `false`. Otherwise, an error will occur. |
+| `disable_skan_campaign` | `boolean` | No | Valid only when the following conditions are all met: - `objective_type` is `APP_PROMOTION` and `app_promotion_type` is `APP_INSTALL`, or `objective_type` is `WEB_CONVERSIONS` and `sales_destination` is `APP`. - `campaign_type` is `IOS14_CAMPAIGN`. |
+| `campaign_name` | `string` | Yes | Campaign name. Length limit: 512 characters. Emoji is not supported. Each word in Chinese or Japanese counts as two characters, while each letter in English counts as one character. |
+| `special_industries` | `string[]` | No | Ad categories. Enum values: - `HOUSING`: Ads for real estate listings, homeowners insurance, mortgage loans or other related opportunities. - `EMPLOYMENT`: Ads for job offers, internships, professional certification programs or other related opportunities. |
+| `budget_optimize_on` | `boolean` | No | Whether to enable Campaign Budget Optimization (CBO). Supported values: `true` (enabled), `false` (disabled). Default value: `true`. |
+| `budget_mode` | `string` | No | Budget mode. - When `budget_optimize_on` is `true` or not specified, this field represents the campaign budget mode. The enum values are: - `BUDGET_MODE_DYNAMIC_DAILY_BUDGET`: Dynamic daily budget. It is the average daily budget over a week. |
+| `budget_auto_adjust_strategy` | `string` | No | The campaign budget strategy for automatic daily campaign budget. Enum values: - `AUTO_BUDGET_INCREASE`: To enable Goal-based budget increase. Allow your budget to automatically increase when your ads are performing well and target CPA, Day 0 target ROAS, and budget requirements are met. |
+| `budget` | `number` | No | Required when `budget_mode` is set to `BUDGET_MODE_DYNAMIC_DAILY_BUDGET`, `BUDGET_MODE_TOTAL`, or `BUDGET_MODE_DAY`. - When `budget_optimize_on` is `true` or not specified, this field represents fixed campaign budget or initial campaign budget. |
+| `scale_budget_setting` | `object` | No | Required when `budget_auto_adjust_strategy` is `SCALE_BUDGET`. Safe budget increase settings. When you enable safe budget increase settings, your daily budget is increased from the initial daily budget (`budget`) only when we stay within your target cost per result according to your `scale_budget_se... |
+| `postback_window_mode` | `string` | No | Valid only when `campaign_type` is `IOS14_CAMPAIGN` and `operation_status` is `DISABLE`. You can specify this field when you create a disabled campaign or when you disable an existing campaign by using /smart_plus/campaign/status/update/. |
+| `po_number` | `string` | No | PO (purchase order) number. PO numbers are useful for invoice tracking and reconciliation. Learn more about PO numbers on monthly invoices. |
+| `rta_id` | `string` | No | Realtime API (RTA) ID, the RTA strategy identifier. The RTA enables you to integrate real-time audience data to customize ad auction and targeting, thereby delivering better performance. To obtain the list of RTA IDs associated with your ad account, contact your TikTok representative. |
+| `rta_bid_enabled` | `boolean` | No | Whether to use RTA bid. Supported values: - `true`: enabled. - `false`: not enabled. Default value: `false`. You can only set this field to `true` in any of the following scenarios: - Scenario 1: - `objective_type` is set to `WEB_CONVERSIONS`. - `sales_destination` is set to `APP`. |
+| `rta_product_selection_enabled` | `boolean` | No | Whether to use RTA to automatically select products. Enum values: - `true`: enabled. - `false`: not enabled. Default value: `false`. You can only set this field to `true` when the following conditions are met: - `objective_type` is set to `WEB_CONVERSIONS`. - `sales_destination` is set to `APP`. |
+
+<AccordionGroup>
+<Accordion title="scale_budget_setting full type">
+
+```text
+{
+  target_cpa?: number,
+  increase_budget?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  advertiser_id?: any | null,
+  campaign_id?: any | null,
+  create_time?: any | null,
+  modify_time?: any | null,
+  objective_type?: any | null,
+  app_promotion_type?: any | null,
+  sales_destination?: any | null,
+  campaign_type?: any | null,
+  app_id?: any | null,
+  gaming_ad_compliance_agreement?: any | null,
+  is_advanced_dedicated_campaign?: any | null,
+  disable_skan_campaign?: any | null,
+  bid_align_type?: any | null,
+  campaign_app_profile_page_state?: any | null,
+  is_search_campaign?: any | null,
+  catalog_enabled?: any | null,
+  catalog_type?: any | null,
+  customer_lifecycle_strategy?: any | null,
+  excluded_audience_ids?: any[] | null | null,
+  campaign_name?: any | null,
+  special_industries?: any[] | null | null,
+  budget_optimize_on?: any | null,
+  budget_mode?: any | null,
+  budget_auto_adjust_strategy?: any | null,
+  budget?: any | null,
+  current_budget?: any | null,
+  scale_budget_setting?: {
+    increase_budget?: any | null,
+    target_cpa?: any | null
+  } | null | null,
+  operation_status?: any | null,
+  secondary_status?: any | null,
+  smart_plus_adgroup_mode?: any | null,
+  postback_window_mode?: any | null,
+  po_number?: any | null,
+  is_promotional_campaign?: any | null,
+  rta_id?: any | null,
+  rta_bid_enabled?: any | null,
+  rta_product_selection_enabled?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAd
+
+`smartPlus.getAd`
+
+Use this endpoint to retrieve Upgraded Smart+ Ads within an ad account. Important This endpoint only returns creatives that you have explicitly selected. Automatically added creatives are not included in the response. Permission scope: Ads Management &gt; Ad &gt; Read Ads.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.smartPlus.getAd({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `fields` | `string[]` | No | Fields that you want to get. When not specified, all fields are returned by default. For allowed fields, see the fields under `list` and fields under `ad_configuration` in the Response section excluding `advertiser_id` and `smart_plus_ad_id`, which are returned by default. |
+| `include_effective_status` | `boolean` | No | Whether to include the parameter `effective_status` in the response. Supported values: `true`, `false`. Default value: `false`. |
+| `filtering` | `object` | No | Filtering conditions. Example: `filtering={"objective_type":"APP_PROMOTION"}` |
+| `page` | `number` | No | Current page number. Value range: ≥ 1. Default value: 1. |
+| `page_size` | `number` | No | Page size. Value range: 1-100. Default value: 10. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  campaign_ids?: string[],
+  adgroup_ids?: string[],
+  smart_plus_ad_ids?: string[],
+  effective_statuses?: string[],
+  primary_status?: string,
+  secondary_status?: string,
+  objective_type?: string,
+  sales_destination?: string,
+  optimization_goal?: string,
+  creation_filter_start_time?: string,
+  creation_filter_end_time?: string,
+  modified_after?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      advertiser_id?: any | null,
+      campaign_id?: any | null,
+      campaign_name?: any | null,
+      adgroup_id?: any | null,
+      adgroup_name?: any | null,
+      smart_plus_ad_id?: any | null,
+      ad_name?: any | null,
+      operation_status?: any | null,
+      effective_status?: any | null,
+      secondary_status?: any | null,
+      create_time?: any | null,
+      modify_time?: any | null,
+      creative_list?: (
+        {
+          ad_material_id?: any | null,
+          smart_plus_creative_id?: any | null,
+          material_operation_status?: any | null,
+          creative_info?: {
+            ad_format?: any | null,
+            material_name?: any | null,
+            video_info?: {
+              video_id?: any | null,
+              file_name?: any | null
+            } | null | null,
+            thumbnail_mode?: any | null,
+            image_info?: (
+              {
+                web_uri?: any | null
+              } | null
+            )[] | null | null,
+            music_info?: {
+              music_id?: any | null
+            } | null | null,
+            aigc_disclosure_type?: any | null,
+            tiktok_item_id?: any | null,
+            identity_type?: any | null,
+            identity_id?: any | null,
+            identity_authorized_bc_id?: any | null,
+            media_tag?: any | null
+          } | null | null
+        } | null
+      )[] | null | null,
+      playable_list?: (
+        {
+          playable_url?: any | null
+        } | null
+      )[] | null | null,
+      ad_text_list?: (
+        {
+          ad_text?: any | null
+        } | null
+      )[] | null | null,
+      auto_message_list?: (
+        {
+          auto_message_id?: any | null
+        } | null
+      )[] | null | null,
+      call_to_action_list?: (
+        {
+          call_to_action?: any | null
+        } | null
+      )[] | null | null,
+      interactive_add_on_list?: (
+        {
+          card_id?: any | null
+        } | null
+      )[] | null | null,
+      end_card_list?: (
+        {
+          end_card_id?: any | null
+        } | null
+      )[] | null | null,
+      page_list?: (
+        {
+          page_id?: any | null
+        } | null
+      )[] | null | null,
+      landing_page_url_list?: (
+        {
+          landing_page_url?: any | null
+        } | null
+      )[] | null | null,
+      custom_product_page_list?: (
+        {
+          custom_product_page_url?: any | null
+        } | null
+      )[] | null | null,
+      deeplink_list?: (
+        {
+          deeplink?: any | null,
+          deeplink_type?: any | null
+        } | null
+      )[] | null | null,
+      multi_dest_list?: (
+        {
+          dest_type?: any | null,
+          landing_page_url?: any | null,
+          page_id?: any | null,
+          auto_message_id?: any | null
+        } | null
+      )[] | null | null,
+      disclaimer?: {
+        disclaimer_type?: any | null,
+        disclaimer_text?: {
+          text?: any | null
+        } | null | null,
+        disclaimer_clickable_texts?: (
+          {
+            text?: any | null,
+            url?: any | null
+          } | null
+        )[] | null | null
+      } | null | null,
+      ad_configuration?: {
+        identity_type?: any | null,
+        identity_id?: any | null,
+        identity_authorized_bc_id?: any | null,
+        dark_post_status?: any | null,
+        product_specific_type?: any | null,
+        product_set_id?: any | null,
+        product_ids?: any[] | null | null,
+        sku_ids?: any[] | null | null,
+        catalog_creative_toggle?: any | null,
+        catalog_creative_info?: {
+          catalog_media_settings?: any[] | null | null,
+          catalog_template_video_id?: any | null,
+          catalog_carousel_settings?: any[] | null | null
+        } | null | null,
+        creative_auto_add_toggle?: any | null,
+        auto_add_rule?: {
+          own_content_auto_add_toggle?: any | null,
+          creator_content_auto_add_toggle?: any | null,
+          aigc_auto_add_toggle?: any | null
+        } | null | null,
+        creative_reco_config?: {
+          filters?: (
+            {
+              filter_metric?: any | null,
+              filter_type?: any | null,
+              in_field_values?: any[] | null | null,
+              range_lower?: any | null,
+              range_upper?: any | null,
+              identity_additional_info?: (
+                {
+                  identity_id?: any | null,
+                  identity_type?: any | null,
+                  identity_authorized_bc_id?: any | null
+                } | null
+              )[] | null | null
+            } | null
+          )[] | null | null
+        } | null | null,
+        creative_auto_enhancement_strategy_list?: any[] | null | null,
+        deeplink_utm_params?: (
+          {
+            key?: any | null,
+            value?: any | null
+          } | null
+        )[] | null | null,
+        end_card_cta?: any | null,
+        product_display_field_list?: any[] | null | null,
+        auto_disclaimer_types?: any[] | null | null,
+        utm_params?: (
+          {
+            key?: any | null,
+            value?: any | null
+          } | null
+        )[] | null | null,
+        fallback_type?: any | null,
+        product_info?: {
+          product_titles?: any[] | null | null,
+          product_image_list?: (
+            {
+              web_uri?: any | null
+            } | null
+          )[] | null | null,
+          selling_points?: any[] | null | null,
+          catalog_tag_list?: any[] | null | null,
+          product_card_type?: any[] | null | null,
+          promo_info_list?: (
+            {
+              discount_type?: any | null,
+              discount_value?: any | null,
+              discount_currency?: any | null,
+              promo_code?: any | null,
+              minimum_purchase_type?: any | null,
+              minimum_purchase_value?: any | null,
+              minimum_purchase_currency?: any | null,
+              valid_start_time?: any | null,
+              valid_end_time?: any | null
+            } | null
+          )[] | null | null
+        } | null | null,
+        product_info_enabled?: any | null,
+        call_to_action_id?: any | null,
+        phone_info?: {
+          phone_region_code?: any | null,
+          phone_region_calling_code?: any | null,
+          phone_number?: any | null
+        } | null | null,
+        tracking_info?: {
+          viewability_postbid_partner?: any | null,
+          viewability_vast_url?: any | null,
+          brand_safety_postbid_partner?: any | null,
+          brand_safety_vast_url?: any | null,
+          impression_tracking_url?: any | null,
+          click_tracking_url?: any | null,
+          tracking_app_id?: any | null,
+          tracking_pixel_id?: any | null,
+          tracking_offline_event_set_ids?: any[] | null | null,
+          tracking_message_event_set_id?: any | null,
+          app_tracking_info_list?: (
+            {
+              app_type?: any | null,
+              app_id?: any | null,
+              impression_tracking_url?: any | null,
+              click_tracking_url?: any | null
+            } | null
+          )[] | null | null
+        } | null | null
+      } | null | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAdgroup
+
+`smartPlus.getAdgroup`
+
+Use this endpoint to retrieve Upgraded Smart+ Ad Groups within an ad account. Permission scope: Ads Management &gt; Ad Group &gt; Read Ad Groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.smartPlus.getAdgroup({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `fields` | `string[]` | No | Fields that you want to get. When this field is not specified, all fields are returned by default. For allowed fields, see the fields under `list` in the Response section. |
+| `include_effective_status` | `boolean` | No | Whether to include the parameter `effective_status` in the response. Supported values: `true`, `false`. Default value: `false`. |
+| `filtering` | `object` | No | Filtering conditions. Example: `filtering={"objective_type":"APP_PROMOTION"}` |
+| `page` | `number` | No | Current page number. Default value: 1. Value range: ≥ 1. |
+| `page_size` | `number` | No | Page size. Default value: 10. Value range: 1-1,000. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  campaign_ids?: string[],
+  adgroup_ids?: string[],
+  adgroup_name?: string,
+  effective_statuses?: string[],
+  primary_status?: string,
+  secondary_status?: string,
+  objective_type?: string,
+  sales_destination?: string,
+  promotion_type?: string,
+  optimization_goal?: string,
+  modified_after?: string,
+  creation_filter_start_time?: string,
+  creation_filter_end_time?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      advertiser_id?: any | null,
+      campaign_id?: any | null,
+      campaign_name?: any | null,
+      adgroup_id?: any | null,
+      adgroup_name?: any | null,
+      operation_status?: any | null,
+      effective_status?: any | null,
+      secondary_status?: any | null,
+      catalog_id?: any | null,
+      catalog_authorized_bc_id?: any | null,
+      product_source?: any | null,
+      promotion_type?: any | null,
+      optimization_locations?: (
+        {
+          promotion_type?: any | null,
+          promotion_target_type?: any | null,
+          optimization_event?: any | null
+        } | null
+      )[] | null | null,
+      promotion_website_type?: any | null,
+      promotion_target_type?: any | null,
+      optimization_goal?: any | null,
+      app_id?: any | null,
+      gaming_ad_compliance_agreement?: any | null,
+      pixel_id?: any | null,
+      app_config?: (
+        {
+          app_id?: any | null
+        } | null
+      )[] | null | null,
+      minis_id?: any | null,
+      optimization_event?: any | null,
+      custom_conversion_id?: any | null,
+      deep_funnel_optimization_status?: any | null,
+      deep_funnel_event_source?: any | null,
+      deep_funnel_event_source_id?: any | null,
+      deep_funnel_optimization_event?: any | null,
+      app_attribution_source?: any | null,
+      app_data_source?: any | null,
+      identity_id?: any | null,
+      identity_type?: any | null,
+      identity_authorized_bc_id?: any | null,
+      native_series_id?: any | null,
+      drama_selling_setting?: {
+        distribution_link?: any | null,
+        type?: any | null
+      } | null | null,
+      messaging_app_type?: any | null,
+      zalo_id_type?: any | null,
+      messaging_app_account_id?: any | null,
+      message_event_set_id?: any | null,
+      phone_info?: {
+        phone_region_code?: any | null,
+        phone_region_calling_code?: any | null,
+        phone_number?: any | null
+      } | null | null,
+      bid_type?: any | null,
+      bid_price?: any | null,
+      conversion_bid_price?: any | null,
+      deep_bid_type?: any | null,
+      roas_bid?: any | null,
+      value_rule_set_id?: any | null,
+      incentive_offer_type?: any | null,
+      vbo_window?: any | null,
+      click_attribution_window?: any | null,
+      engaged_view_attribution_window?: any | null,
+      view_attribution_window?: any | null,
+      attribution_event_count?: any | null,
+      billing_event?: any | null,
+      pacing?: any | null,
+      automated_keywords_enabled?: any | null,
+      search_keywords?: (
+        {
+          keyword?: any | null,
+          match_type?: any | null,
+          audit_status?: any | null,
+          reject_info?: (
+            {
+              forbidden_location?: any | null,
+              reject_reasons?: (
+                {
+                  reason?: any | null
+                } | null
+              )[] | null | null
+            } | null
+          )[] | null | null
+        } | null
+      )[] | null | null,
+      budget_mode?: any | null,
+      budget_auto_adjust_strategy?: any | null,
+      budget?: any | null,
+      current_budget?: any | null,
+      scale_budget_setting?: {
+        increase_budget?: any | null,
+        target_cpa?: any | null
+      } | null | null,
+      min_budget?: any | null,
+      schedule_type?: any | null,
+      schedule_start_time?: any | null,
+      schedule_end_time?: any | null,
+      movie_premiere_date?: any | null,
+      dayparting?: any | null,
+      targeting_optimization_mode?: any | null,
+      suggestion_audience_enabled?: any | null,
+      targeting_spec?: {
+        app_targeting_type?: any | null,
+        location_ids?: any[] | null | null,
+        zipcode_ids?: any[] | null | null,
+        spc_audience_age?: any | null,
+        languages?: any[] | null | null,
+        operating_systems?: any[] | null | null,
+        excluded_audience_ids?: any[] | null | null,
+        age_groups?: any[] | null | null,
+        gender?: any | null,
+        audience_ids?: any[] | null | null,
+        shopping_ads_retargeting_type?: any | null,
+        shopping_ads_retargeting_actions_days?: any | null,
+        included_custom_actions?: (
+          {
+            code?: any | null,
+            days?: any | null
+          } | null
+        )[] | null | null,
+        excluded_custom_actions?: (
+          {
+            code?: any | null,
+            days?: any | null
+          } | null
+        )[] | null | null,
+        shopping_ads_retargeting_custom_audience_relation?: any | null,
+        included_pangle_audience_package_ids?: any[] | null | null,
+        excluded_pangle_audience_package_ids?: any[] | null | null,
+        interest_category_ids?: any[] | null | null,
+        interest_keyword_ids?: any[] | null | null,
+        purchase_intention_keyword_ids?: any[] | null | null,
+        actions?: (
+          {
+            action_scene?: any | null,
+            action_period?: any | null,
+            video_user_actions?: any[] | null | null,
+            action_category_ids?: any[] | null | null
+          } | null
+        )[] | null | null,
+        smart_interest_behavior_enabled?: any | null,
+        smart_audience_enabled?: any | null,
+        spending_power?: any | null,
+        household_income?: any[] | null | null,
+        min_android_version?: any | null,
+        min_ios_version?: any | null,
+        device_model_ids?: any[] | null | null,
+        network_types?: any[] | null | null,
+        carrier_ids?: any[] | null | null,
+        isp_ids?: any[] | null | null,
+        device_price_ranges?: any[] | null | null,
+        saved_audience_id?: any | null,
+        blocked_pangle_app_ids?: any[] | null | null,
+        brand_safety_type?: any | null,
+        category_exclusion_ids?: any[] | null | null
+      } | null | null,
+      is_hfss?: any | null,
+      is_lhf_compliance?: any | null,
+      placement_type?: any[] | null | null,
+      placements?: any[] | null | null,
+      tiktok_subplacements?: any[] | null | null,
+      search_result_enabled?: any | null,
+      organic_comment_disabled?: any | null,
+      comment_disabled?: any | null,
+      share_disabled?: any | null,
+      video_download_disabled?: any | null,
+      skip_learning_phase?: any | null,
+      create_time?: any | null,
+      modify_time?: any | null,
+      compensation_activity?: any | null,
+      smb_compensation_conversion?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAdReviewInfo
+
+`smartPlus.getAdReviewInfo`
+
+Use this endpoint to retrieve the review results of Upgraded Smart+ Ads, including creatives within the ads. An ad needs to be approved before it can be delivered, and it may get rejected due to various reasons, such as incorrect placement or targeting selections. Permission scope: Ads Management &gt; Ad &gt; Read Ads.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.smartPlus.getAdReviewInfo({
+	advertiser_id: '7012345678901234567',
+	smart_plus_ad_ids: ['7012345678901230000'],
+	extra_info_setting: { include_reject_info: true, include_violation_frame: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `smart_plus_ad_ids` | `string[]` | Yes | A list of Ad IDs. Max size: 100. To obtain ad IDs, use /smart_plus/ad/get/. |
+| `lang` | `string` | No | The code of the language for the returned `reasons`,`suggestion`, and `specification` within the `reject_info` object array. For enum values, see List of values for `lang` . Default value: `en`. |
+| `extra_info_setting` | `object` | No | Additional settings. |
+
+<AccordionGroup>
+<Accordion title="extra_info_setting full type">
+
+```text
+{
+  include_reject_info?: boolean,
+  include_violation_frame?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  smart_plus_ad_review_infos?: (
+    {
+      smart_plus_ad_id?: any | null,
+      review_status?: any | null,
+      passed_locations?: any[] | null | null,
+      appeal_status?: any | null,
+      appeal_reject_reasons?: any[] | null | null,
+      reject_info?: (
+        {
+          reasons?: any[] | null | null,
+          suggestion?: any | null,
+          forbidden_ages?: any[] | null | null,
+          forbidden_locations?: any[] | null | null,
+          forbidden_placements?: any[] | null | null,
+          content_info?: {
+            content_type?: any | null,
+            text_content?: any | null,
+            image_content?: {
+              image_id?: any | null
+            } | null | null,
+            video_content?: {
+              video_id?: any | null
+            } | null | null,
+            carousel_music_info?: {
+              music_id?: any | null
+            } | null | null
+          } | null | null,
+          violation_frames?: (
+            {
+              type?: any | null,
+              video_id?: any | null,
+              web_url_list?: any[] | null | null,
+              violation_frame_material_type?: any | null
+            } | null
+          )[] | null | null,
+          specification?: any | null,
+          video_violation_frames?: (
+            {
+              web_url?: any | null,
+              hover_periods?: any[] | null | null,
+              thumbnail_periods?: any[] | null | null
+            } | null
+          )[] | null | null
+        } | null
+      )[] | null | null
+    } | null
+  )[] | null | null,
+  material_review_infos?: (
+    {
+      ad_material_id?: any | null,
+      smart_plus_ad_id?: any | null,
+      review_status?: any | null,
+      passed_locations?: any[] | null | null,
+      reject_info?: (
+        {
+          reasons?: any[] | null | null,
+          suggestion?: any | null,
+          forbidden_ages?: any[] | null | null,
+          forbidden_locations?: any[] | null | null,
+          forbidden_placements?: any[] | null | null,
+          content_info?: {
+            content_type?: any | null,
+            text_content?: any | null,
+            image_content?: {
+              image_id?: any | null
+            } | null | null,
+            video_content?: {
+              video_id?: any | null
+            } | null | null,
+            carousel_music_info?: {
+              music_id?: any | null
+            } | null | null
+          } | null | null,
+          violation_frames?: (
+            {
+              type?: any | null,
+              video_id?: any | null,
+              web_url_list?: any[] | null | null,
+              violation_frame_material_type?: any | null
+            } | null
+          )[] | null | null,
+          specification?: any | null,
+          video_violation_frames?: (
+            {
+              web_url?: any | null,
+              hover_periods?: any[] | null | null,
+              thumbnail_periods?: any[] | null | null
+            } | null
+          )[] | null | null
+        } | null
+      )[] | null | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCampaign
+
+`smartPlus.getCampaign`
+
+Use this endpoint to retrieve Upgraded Smart+ Campaigns within an ad account. Permission scope: Ads Management &gt; Read Campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.smartPlus.getCampaign({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `fields` | `string[]` | No | Fields that you want to get. When not specified, all fields are returned by default. For allowed fields, see the fields under `list` in the Response section. |
+| `page` | `number` | No | Current page number. Default value: 1. Value range: ≥ 1. |
+| `page_size` | `number` | No | Page size. Default value: 10. Value range: 1-1,000. |
+| `include_effective_status` | `boolean` | No | Whether to include the parameter `effective_status` in the response. Supported values: `true`, `false`. Default value: `false`. |
+| `filtering` | `object` | No | Filtering conditions. Example: `filtering={"objective_type":"APP_PROMOTION"}` |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  campaign_ids?: string[],
+  campaign_name?: string,
+  creative_campaign_type?: string[],
+  effective_statuses?: string[],
+  primary_status?: string,
+  secondary_status?: string,
+  objective_type?: string,
+  sales_destination?: string,
+  creation_filter_start_time?: string,
+  creation_filter_end_time?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      advertiser_id?: any | null,
+      campaign_id?: any | null,
+      create_time?: any | null,
+      modify_time?: any | null,
+      objective_type?: any | null,
+      app_promotion_type?: any | null,
+      sales_destination?: any | null,
+      campaign_type?: any | null,
+      app_id?: any | null,
+      gaming_ad_compliance_agreement?: any | null,
+      is_advanced_dedicated_campaign?: any | null,
+      disable_skan_campaign?: any | null,
+      bid_align_type?: any | null,
+      campaign_app_profile_page_state?: any | null,
+      is_search_campaign?: any | null,
+      catalog_enabled?: any | null,
+      catalog_type?: any | null,
+      customer_lifecycle_strategy?: any | null,
+      excluded_audience_ids?: any[] | null | null,
+      campaign_name?: any | null,
+      special_industries?: any[] | null | null,
+      budget_optimize_on?: any | null,
+      budget_mode?: any | null,
+      budget_auto_adjust_strategy?: any | null,
+      budget?: any | null,
+      current_budget?: any | null,
+      scale_budget_setting?: {
+        increase_budget?: any | null,
+        target_cpa?: any | null
+      } | null | null,
+      operation_status?: any | null,
+      effective_status?: any | null,
+      secondary_status?: any | null,
+      smart_plus_adgroup_mode?: any | null,
+      postback_window_mode?: any | null,
+      po_number?: any | null,
+      is_promotional_campaign?: any | null,
+      rta_id?: any | null,
+      rta_bid_enabled?: any | null,
+      rta_product_selection_enabled?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMaterialReportBreakdown
+
+`smartPlus.getMaterialReportBreakdown`
+
+Use this endpoint to retrieve an Upgraded Smart+ Creative Breakdown Report, a breakdown of the reporting data on creatives within Upgraded Smart+ Ads. Upgraded Smart+ Creative Breakdown Reports support breakdown by time range (hour, day, week, or month). Permission scope: Reporting &gt; Upgraded Smart+ Report.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.smartPlus.getMaterialReportBreakdown({
+	advertiser_id: '7012345678901234567',
+	dimensions: ['campaign_id', 'stat_time_day'],
+	start_date: '2026-12-01',
+	end_date: '2026-12-07',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `dimensions` | `string[]` | Yes | Dimension grouping conditions. For example, `["main_material_id","stat_time_day"]` indicates that both `main_material_id` and `stat_time_day` are grouped. To learn about available dimensions and supported dimension groupings, see Supported dimensions. |
+| `metrics` | `string[]` | No | Metrics to query. Default value: `["spend", "impressions"]`. Note that the amount of currency metrics is based on the currency of the ad account (`advertiser_id`). To learn about the supported metrics at the ad level, see Supported ad-level metrics for Upgraded Smart+ Creative Reports. |
+| `filtering` | `object` | No | Filtering conditions. |
+| `start_date` | `string` | Yes | Query start date (closed interval) in the format of `YYYY-MM-DD`. The date is based on the ad account time zone. |
+| `end_date` | `string` | Yes | Query end date (closed interval) in the format of `YYYY-MM-DD`. The date is based on the ad account time zone. Note : - The time difference between `start_date` and `end_date` must be equal to or less than 365 days. |
+| `sort_field` | `string` | No | Sorting field. Default sorting field: `spend`. All supported metrics (excluding attribute metrics) support sorting. |
+| `sort_type` | `string` | No | Sorting order. Enum values: `ASC` (ascending), `DESC`(descending). Default value: `DESC`. |
+| `page` | `number` | No | Current page number. Value range: ≥1. Default value: 1. |
+| `page_size` | `number` | No | Page size. Value range: 1-100. Default value: 10. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  campaign_ids?: string[],
+  adgroup_ids?: string[],
+  smart_plus_ad_ids?: string[],
+  main_material_types?: string[],
+  main_material_ids?: string[],
+  ad_text_entity_ids?: string[],
+  call_to_action_entity_ids?: string[],
+  interactive_add_on_entity_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      dimensions?: {
+        main_material_id?: any | null,
+        main_material_type?: any | null,
+        ad_text_entity_id?: any | null,
+        ad_text_entity_type?: any | null,
+        call_to_action_entity_id?: any | null,
+        call_to_action_entity_type?: any | null,
+        interactive_add_on_entity_id?: any | null,
+        interactive_add_on_entity_type?: any | null
+      } | null | null,
+      metrics?: {
+        multi_name?: any | null,
+        main_material_name?: any | null,
+        ad_text?: any | null,
+        call_to_action?: any | null,
+        interactive_add_on_name?: any | null,
+        interactive_add_on_id?: any | null
+      } | null | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMaterialReportOverview
+
+`smartPlus.getMaterialReportOverview`
+
+Use this endpoint to retrieve an Upgraded Smart+ Creative Overview Report, an overview of the reporting data on creatives within Upgraded Smart+ Ads. Upgraded Smart+ Creative Overview Reports doesn't support breakdown by time range (hour, day, week, or month). Permission scope: Reporting &gt; Upgraded Smart+ Report.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.smartPlus.getMaterialReportOverview({
+	advertiser_id: '7012345678901234567',
+	dimensions: ['campaign_id', 'stat_time_day'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `dimensions` | `string[]` | Yes | Dimension grouping conditions. For example, `["campaign_id", "main_material_id"]` indicates that both `campaign_id` and `main_material_id` are grouped. To learn about available dimensions and supported dimension groupings, see Supported dimensions. |
+| `metrics` | `string[]` | No | Metrics to query. Default value: `["spend", "impressions"]`. Note that the amount of currency metrics is based on the currency of the ad account (`advertiser_id`). To learn about the supported metrics at the ad level, see Supported ad-level metrics for Upgraded Smart+ Creative Reports. |
+| `filtering` | `object` | No | Filtering conditions. |
+| `query_lifetime` | `boolean` | No | Whether to request lifetime metrics. Supported values: `true`, `false`. Default value: `false`. If you set `query_lifetime` to `true`, the parameters `start_date` and `end_date` will be ignored. |
+| `start_date` | `string` | No | Required when `query_lifetime` is `false` or not specified. Query start date (closed interval) in the format of `YYYY-MM-DD`. The date is based on the ad account time zone. |
+| `end_date` | `string` | No | Required when `query_lifetime` is `false` or not specified. Query end date (closed interval) in the format of `YYYY-MM-DD`. The date is based on the ad account time zone. Note : The time difference between `start_date` and `end_date` must be equal to or less than 365 days. |
+| `sort_field` | `string` | No | Sorting field. Default sorting field: `spend`. All supported metrics (excluding attribute metrics) support sorting. |
+| `sort_type` | `string` | No | Sorting order. Enum values: `ASC` (ascending), `DESC`(descending). Default value: `DESC`. |
+| `page` | `number` | No | Current page number. Value range: ≥1. Default value: 1. |
+| `page_size` | `number` | No | Page size. Value range: 1-100. Default value: 10. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  campaign_ids?: string[],
+  adgroup_ids?: string[],
+  smart_plus_ad_ids?: string[],
+  main_material_types?: string[],
+  main_material_ids?: string[],
+  ad_text_entity_ids?: string[],
+  call_to_action_entity_ids?: string[],
+  interactive_add_on_entity_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      dimensions?: {
+        advertiser_id?: any | null,
+        campaign_id?: any | null,
+        adgroup_id?: any | null,
+        smart_plus_ad_id?: any | null,
+        main_material_id?: any | null,
+        main_material_type?: any | null,
+        ad_text_entity_id?: any | null,
+        ad_text_entity_type?: any | null,
+        call_to_action_entity_id?: any | null,
+        call_to_action_entity_type?: any | null,
+        interactive_add_on_entity_id?: any | null,
+        interactive_add_on_entity_type?: any | null
+      } | null | null,
+      metrics?: {
+        ad_material_id?: any | null,
+        main_material_name?: any | null,
+        ad_text?: any | null,
+        call_to_action?: any | null,
+        interactive_add_on_name?: any | null,
+        interactive_add_on_id?: any | null,
+        material_primary_status?: any | null,
+        material_second_status_list?: any[] | null | null,
+        operation_status?: any | null
+      } | null | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMaterialReviewInfo
+
+`smartPlus.getMaterialReviewInfo`
+
+Use this endpoint to retrieve the review results of creatives within Upgraded Smart+ Ads. A creative needs to be approved before it can be delivered, and it may get rejected due to various reasons, such as incorrect placement or targeting selections. Permission scope: Ads Management &gt; Ad &gt; Read Ads.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.smartPlus.getMaterialReviewInfo({
+	advertiser_id: '7012345678901234567',
+	ad_material_ids: ['7012345678901230000'],
+	extra_info_setting: { include_reject_info: true, include_violation_frame: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `ad_material_ids` | `string[]` | Yes | A list of ad material IDs for creatives to operate on. An ad material ID is an ad-specific material ID generated when a particular creative is used in an ad. This ID differs from the creative ID you receive when uploading the creative to your ad account’s Creative Library. Max size: 100. |
+| `lang` | `string` | No | The code of the language for the returned `reasons`,`suggestion`, and `specification` within the `reject_info` object array. For enum values, see List of values for `lang` . Default value: `en`. |
+| `extra_info_setting` | `object` | No | Additional settings. |
+
+<AccordionGroup>
+<Accordion title="extra_info_setting full type">
+
+```text
+{
+  include_reject_info?: boolean,
+  include_violation_frame?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  material_review_infos?: (
+    {
+      ad_material_id?: any | null,
+      smart_plus_ad_id?: any | null,
+      passed_locations?: any[] | null | null,
+      review_status?: any | null,
+      reject_info?: (
+        {
+          reasons?: any[] | null | null,
+          suggestion?: any | null,
+          forbidden_ages?: any[] | null | null,
+          forbidden_locations?: any[] | null | null,
+          forbidden_placements?: any[] | null | null,
+          content_info?: {
+            content_type?: any | null,
+            text_content?: any | null,
+            image_content?: {
+              image_id?: any | null
+            } | null | null,
+            video_content?: {
+              video_id?: any | null
+            } | null | null,
+            carousel_music_info?: {
+              music_id?: any | null
+            } | null | null
+          } | null | null,
+          violation_frames?: (
+            {
+              type?: any | null,
+              video_id?: any | null,
+              web_url_list?: any[] | null | null,
+              violation_frame_material_type?: any | null
+            } | null
+          )[] | null | null,
+          specification?: any | null,
+          video_violation_frames?: (
+            {
+              web_url?: any | null,
+              hover_periods?: any[] | null | null,
+              thumbnail_periods?: any[] | null | null
+            } | null
+          )[] | null | null
+        } | null
+      )[] | null | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewAd
+
+`smartPlus.previewAd`
+
+Use this endpoint to preview an Upgraded Smart+ Ad that you want to create or an existing Upgraded Smart+ Ad. Permission scope: Creative Management &gt; Creative tool.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.smartPlus.previewAd({
+	advertiser_id: '7012345678901234567',
+	preview_type: 'ADS_CREATION',
+	creative_list: [{
+		creative_info: {},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `preview_type` | `string` | Yes | Preview type. Enum value: - `ADS_CREATION`: Preview an ad by ad creation parameters. |
+| `catalog_enabled` | `boolean` | No | Whether to use catalog in the campaign. Supported values: `true`, `false`. |
+| `catalog_id` | `string` | No | Required when `catalog_enabled` is `true`. The ID of the catalog to use in the ad group. To retrieve the catalogs within your Business Center, use /catalog/get/. |
+| `catalog_authorized_bc_id` | `string` | No | Required when `catalog_enabled` is `true`. The ID of the Business Center that the catalog (`catalog_id`) belongs to. |
+| `creative_list` | `object[]` | Yes | A list of creatives. Size range: 1- 31. |
+| `ad_text_list` | `object[]` | No | Required when `tiktok_item_id` is not specified. List of ad texts. Ad texts are shown to your audience as part of your ad creatives, to deliver the message you intend to communicate to them. Max size: 5. |
+| `call_to_action_list` | `object[]` | No | Call-to-action list. Max size: 3. Note : - This field is not supported for Upgraded Smart+ Lead Generation Campaigns. - The preview link will only display the first call-to-action in this list. - `call_to_action_list` and `call_to_action_id` cannot be set at the same time. |
+| `interactive_add_on_list` | `object[]` | No | A list of interactive add-on creative portfolio IDs. Size range: 0-1. |
+| `disclaimer` | `object` | No | Valid only when the following conditions are both met: - The TikTok placement is included. You can use any of the following configurations: - Automatic Placement : Leave `placement_type` and `placements` unspecified. |
+| `ad_configuration` | `object` | No | Additional configurations. |
+
+<AccordionGroup>
+<Accordion title="creative_list full type">
+
+```text
+{
+  creative_info: {
+    video_info?: {
+      video_id?: string
+    },
+    image_info?: {
+      web_uri?: string
+    }[],
+    music_info?: {
+      music_id?: string
+    },
+    tiktok_item_id?: string,
+    identity_type?: string,
+    identity_id?: string,
+    identity_authorized_bc_id?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="ad_text_list full type">
+
+```text
+{
+  ad_text?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="call_to_action_list full type">
+
+```text
+{
+  call_to_action?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="interactive_add_on_list full type">
+
+```text
+{
+  card_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="disclaimer full type">
+
+```text
+{
+  disclaimer_type?: string,
+  disclaimer_text?: {
+    text?: string
+  },
+  disclaimer_clickable_texts?: {
+    text?: string,
+    url?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="ad_configuration full type">
+
+```text
+{
+  identity_type?: string,
+  identity_id?: string,
+  identity_authorized_bc_id?: string,
+  product_specific_type?: string,
+  product_set_id?: string,
+  product_ids?: string[],
+  product_info?: {
+    catalog_tag_list?: string[]
+  },
+  catalog_creative_toggle?: boolean,
+  catalog_creative_info?: {
+    catalog_media_settings?: string[],
+    catalog_template_video_id?: string
+  },
+  call_to_action_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  preview_link?: any | null,
+  iframe?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAd
+
+`smartPlus.updateAd`
+
+Use this endpoint to update an Upgraded Smart+ Ad. This endpoint supports incremental updates. Important Creating non-Spark Ads using Custom Identities in ad groups that deliver to Automatic Placement or Select Placement when TikTok is included is no longer supported for existing ad accounts. Permission scope: Ads Management &gt; Ad &gt; Create and Update Ads.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.smartPlus.updateAd({ advertiser_id: '7012345678901234567', smart_plus_ad_id: '7012345678901230000', ad_name: 'Trail gear spring push' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `smart_plus_ad_id` | `string` | Yes | Ad ID. To obtain ad IDs, use /smart_plus/ad/get/. |
+| `ad_name` | `string` | No | Ad name. Length limit: 512 and cannot contain emojis. Each word in Chinese or Japanese counts as two characters, while each letter in English counts as one character. |
+| `creative_list` | `object[]` | No | A list of creatives. Size range: 1-50. Note : The `creative_list` parameter uses a full-replacement update mode, meaning your request completely overwrites the existing list. |
+| `playable_list` | `object[]` | No | Valid only in any of the following scenarios: - Scenario 1: - At the campaign level, `objective_type` is `APP_PROMOTION`. - At the ad group level, the placement is not Global Apple Bundle-only (with `placement_type` as `PLACEMENT_TYPE_NORMAL` and `placements` as `["PLACEMENT_GLOBAL_APP_BUNDLE"]`) . |
+| `ad_text_list` | `object[]` | No | List of ad texts. Ad texts are shown to your audience as part of your ad creatives, to deliver the message you intend to communicate to them. Max size: 5. |
+| `call_to_action_list` | `object[]` | No | Call-to-action list. Max size: 3. Whether this field is supported varies by ad type. Refer to the Upgraded Smart+ Campaign Use Case Guide to see the exact scenarios where this field is supported. |
+| `interactive_add_on_list` | `object[]` | No | A list of interactive add-on (creative portfolio) IDs. Size range: 0-1. |
+| `end_card_list` | `object[]` | No | A list of end cards. An end card is an interactive card at the end of your ad to encourage audiences to take action. Size range: 1–10. To learn about the scenarios where you can use this setting, see Use end cards in TikTok Ad Network ads. |
+| `page_list` | `object[]` | No | A list of pages. Size range: 0-3. |
+| `landing_page_url_list` | `object[]` | No | Landing page URL list. Size range: 0-1. |
+| `custom_product_page_list` | `object[]` | No | Valid only when the following conditions are all met: - At the campaign level: - `objective_type` is `APP_PROMOTION`. - `app_promotion_type` is `APP_RETARGETING`. - `is_search_campaign` is `false`. - At the ad group level: - An iOS app is specified via `app_id`. |
+| `deeplink_list` | `object[]` | No | A list of deeplinks. Size range: 0-1. |
+| `multi_dest_list` | `object[]` | No | Valid only when `promotion_type` is `LEAD_GENERATION_MULTI_DESTINATION` is specified at the ad group level. A list of destinations for the Lead Generation ad. |
+| `disclaimer` | `object` | No | Valid only when the following conditions are both met: - At the campaign level, `objective_type` is `APP_PROMOTION`, `WEB_CONVERSIONS`, or `objective_type` is `LEAD_GENERATION` and `catalog_enabled` is `false` or not specified. - At the ad group level, the TikTok placement is included. |
+| `ad_configuration` | `object` | No | Additional configurations. |
+
+<AccordionGroup>
+<Accordion title="creative_list full type">
+
+```text
+{
+  ad_material_id?: string,
+  creative_info?: {
+    ad_format?: string,
+    material_name?: string,
+    video_info?: {
+      video_id?: string,
+      file_name?: string
+    },
+    thumbnail_mode?: string,
+    image_info?: {
+      web_uri?: string
+    }[],
+    music_info?: {
+      music_id?: string
+    },
+    aigc_disclosure_type?: string,
+    tiktok_item_id?: string,
+    identity_type?: string,
+    identity_id?: string,
+    identity_authorized_bc_id?: string,
+    media_tag?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="playable_list full type">
+
+```text
+{
+  playable_url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="ad_text_list full type">
+
+```text
+{
+  ad_text?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="call_to_action_list full type">
+
+```text
+{
+  call_to_action?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="interactive_add_on_list full type">
+
+```text
+{
+  card_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="end_card_list full type">
+
+```text
+{
+  end_card_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="page_list full type">
+
+```text
+{
+  page_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="landing_page_url_list full type">
+
+```text
+{
+  landing_page_url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_product_page_list full type">
+
+```text
+{
+  custom_product_page_url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="deeplink_list full type">
+
+```text
+{
+  deeplink?: string,
+  deeplink_type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="multi_dest_list full type">
+
+```text
+{
+  dest_type?: string,
+  landing_page_url?: string,
+  page_id?: string,
+  auto_message_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="disclaimer full type">
+
+```text
+{
+  disclaimer_type?: string,
+  disclaimer_text?: {
+    text?: string
+  },
+  disclaimer_clickable_texts?: {
+    text?: string,
+    url?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="ad_configuration full type">
+
+```text
+{
+  identity_type?: string,
+  identity_id?: string,
+  identity_authorized_bc_id?: string,
+  dark_post_status?: string,
+  product_specific_type?: string,
+  product_set_id?: string,
+  product_ids?: string[],
+  sku_ids?: string[],
+  catalog_creative_toggle?: boolean,
+  catalog_creative_info?: {
+    catalog_media_settings?: string[],
+    catalog_template_video_id?: string,
+    catalog_carousel_settings?: string[]
+  },
+  creative_auto_add_toggle?: boolean,
+  auto_add_rule?: {
+    own_content_auto_add_toggle?: string,
+    creator_content_auto_add_toggle?: string,
+    aigc_auto_add_toggle?: string
+  },
+  creative_reco_config?: {
+    filters?: {
+      filter_metric?: string,
+      filter_type?: string,
+      in_field_values?: string[],
+      range_lower?: string,
+      range_upper?: string,
+      identity_additional_list?: {
+        identity_id?: string,
+        identity_type?: string,
+        identity_authorized_bc_id?: string
+      }[]
+    }[]
+  },
+  creative_auto_enhancement_strategy_list?: string[],
+  deeplink_utm_params?: {
+    key?: string,
+    value?: string
+  }[],
+  end_card_cta?: string,
+  auto_disclaimer_types?: string[],
+  utm_params?: {
+    key?: string,
+    value?: string
+  }[],
+  product_info?: {
+    product_titles?: string[],
+    product_image_list?: {
+      web_uri?: string
+    }[],
+    selling_points?: string[],
+    catalog_tag_list?: string[],
+    product_card_type?: string[],
+    promo_info_list?: {
+      discount_type?: string,
+      discount_value?: number,
+      discount_currency?: string,
+      promo_code?: string,
+      minimum_purchase_type?: string,
+      minimum_purchase_value?: number,
+      minimum_purchase_currency?: string,
+      valid_start_time?: string,
+      valid_end_time?: string
+    }[]
+  },
+  product_info_enabled?: string,
+  call_to_action_id?: string,
+  tracking_info?: {
+    viewability_postbid_partner?: string,
+    viewability_vast_url?: string,
+    brand_safety_postbid_partner?: string,
+    brand_safety_vast_url?: string,
+    impression_tracking_url?: string,
+    click_tracking_url?: string,
+    tracking_app_id?: string,
+    tracking_pixel_id?: string,
+    tracking_offline_event_set_ids?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  advertiser_id?: any | null,
+  campaign_id?: any | null,
+  campaign_name?: any | null,
+  adgroup_id?: any | null,
+  adgroup_name?: any | null,
+  smart_plus_ad_id?: any | null,
+  ad_name?: any | null,
+  operation_status?: any | null,
+  secondary_status?: any | null,
+  create_time?: any | null,
+  modify_time?: any | null,
+  creative_list?: (
+    {
+      ad_material_id?: any | null,
+      smart_plus_creative_id?: any | null,
+      material_operation_status?: any | null,
+      creative_info?: {
+        ad_format?: any | null,
+        material_name?: any | null,
+        video_info?: {
+          video_id?: any | null,
+          file_name?: any | null
+        } | null | null,
+        thumbnail_mode?: any | null,
+        image_info?: (
+          {
+            web_uri?: any | null
+          } | null
+        )[] | null | null,
+        music_info?: {
+          music_id?: any | null
+        } | null | null,
+        aigc_disclosure_type?: any | null,
+        tiktok_item_id?: any | null,
+        identity_type?: any | null,
+        identity_id?: any | null,
+        identity_authorized_bc_id?: any | null,
+        media_tag?: any | null
+      } | null | null
+    } | null
+  )[] | null | null,
+  playable_list?: (
+    {
+      playable_url?: any | null
+    } | null
+  )[] | null | null,
+  ad_text_list?: (
+    {
+      ad_text?: any | null
+    } | null
+  )[] | null | null,
+  auto_message_list?: (
+    {
+      auto_message_id?: any | null
+    } | null
+  )[] | null | null,
+  call_to_action_list?: (
+    {
+      call_to_action?: any | null
+    } | null
+  )[] | null | null,
+  interactive_add_on_list?: (
+    {
+      card_id?: any | null
+    } | null
+  )[] | null | null,
+  end_card_list?: (
+    {
+      end_card_id?: any | null
+    } | null
+  )[] | null | null,
+  page_list?: (
+    {
+      page_id?: any | null
+    } | null
+  )[] | null | null,
+  landing_page_url_list?: (
+    {
+      landing_page_url?: any | null
+    } | null
+  )[] | null | null,
+  custom_product_page_list?: (
+    {
+      custom_product_page_url?: any | null
+    } | null
+  )[] | null | null,
+  deeplink_list?: (
+    {
+      deeplink?: any | null,
+      deeplink_type?: any | null
+    } | null
+  )[] | null | null,
+  multi_dest_list?: (
+    {
+      dest_type?: any | null,
+      landing_page_url?: any | null,
+      page_id?: any | null,
+      auto_message_id?: any | null
+    } | null
+  )[] | null | null,
+  disclaimer?: {
+    disclaimer_type?: any | null,
+    disclaimer_text?: {
+      text?: any | null
+    } | null | null,
+    disclaimer_clickable_texts?: (
+      {
+        text?: any | null,
+        url?: any | null
+      } | null
+    )[] | null | null
+  } | null | null,
+  ad_configuration?: {
+    identity_type?: any | null,
+    identity_id?: any | null,
+    identity_authorized_bc_id?: any | null,
+    dark_post_status?: any | null,
+    product_specific_type?: any | null,
+    product_set_id?: any | null,
+    product_ids?: any[] | null | null,
+    sku_ids?: any[] | null | null,
+    catalog_creative_toggle?: any | null,
+    catalog_creative_info?: {
+      catalog_media_settings?: any[] | null | null,
+      catalog_template_video_id?: any | null,
+      catalog_carousel_settings?: any[] | null | null
+    } | null | null,
+    creative_auto_add_toggle?: any | null,
+    auto_add_rule?: {
+      own_content_auto_add_toggle?: any | null,
+      creator_content_auto_add_toggle?: any | null,
+      aigc_auto_add_toggle?: any | null
+    } | null | null,
+    creative_reco_config?: {
+      filters?: (
+        {
+          filter_metric?: any | null,
+          filter_type?: any | null,
+          in_field_values?: any[] | null | null,
+          range_lower?: any | null,
+          range_upper?: any | null,
+          identity_additional_info?: (
+            {
+              identity_id?: any | null,
+              identity_type?: any | null,
+              identity_authorized_bc_id?: any | null
+            } | null
+          )[] | null | null
+        } | null
+      )[] | null | null
+    } | null | null,
+    creative_auto_enhancement_strategy_list?: any[] | null | null,
+    deeplink_utm_params?: (
+      {
+        key?: any | null,
+        value?: any | null
+      } | null
+    )[] | null | null,
+    end_card_cta?: any | null,
+    product_display_field_list?: any[] | null | null,
+    auto_disclaimer_types?: any[] | null | null,
+    utm_params?: (
+      {
+        key?: any | null,
+        value?: any | null
+      } | null
+    )[] | null | null,
+    fallback_type?: any | null,
+    product_info?: {
+      product_titles?: any[] | null | null,
+      product_image_list?: (
+        {
+          web_uri?: any | null
+        } | null
+      )[] | null | null,
+      selling_points?: any[] | null | null,
+      catalog_tag_list?: any[] | null | null,
+      product_card_type?: any[] | null | null,
+      promo_info_list?: (
+        {
+          discount_type?: any | null,
+          discount_value?: any | null,
+          discount_currency?: any | null,
+          promo_code?: any | null,
+          minimum_purchase_type?: any | null,
+          minimum_purchase_value?: any | null,
+          minimum_purchase_currency?: any | null,
+          valid_start_time?: any | null,
+          valid_end_time?: any | null
+        } | null
+      )[] | null | null
+    } | null | null,
+    product_info_enabled?: any | null,
+    call_to_action_id?: any | null,
+    phone_info?: {
+      phone_region_code?: any | null,
+      phone_region_calling_code?: any | null,
+      phone_number?: any | null
+    } | null | null,
+    tracking_info?: {
+      viewability_postbid_partner?: any | null,
+      viewability_vast_url?: any | null,
+      brand_safety_postbid_partner?: any | null,
+      brand_safety_vast_url?: any | null,
+      impression_tracking_url?: any | null,
+      click_tracking_url?: any | null,
+      tracking_app_id?: any | null,
+      tracking_pixel_id?: any | null,
+      tracking_offline_event_set_ids?: any[] | null | null,
+      tracking_message_event_set_id?: any | null,
+      app_tracking_info_list?: (
+        {
+          app_type?: any | null,
+          app_id?: any | null,
+          impression_tracking_url?: any | null,
+          click_tracking_url?: any | null
+        } | null
+      )[] | null | null
+    } | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  page?: any | null,
+  page_size?: any | null,
+  total_number?: any | null,
+  total_page?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAdgroup
+
+`smartPlus.updateAdgroup`
+
+Use this endpoint to update an Upgraded Smart+ Ad Group. This endpoint supports incremental updates. Permission scope: Ads Management &gt; Ad Group &gt; Create and Update Ad Groups.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.smartPlus.updateAdgroup({ advertiser_id: '7012345678901234567', adgroup_id: '1790123456789345', adgroup_name: 'Trail gear spring push - US 18-34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `adgroup_id` | `string` | Yes | Ad group ID. To obtain ad group IDs, use /smart_plus/adgroup/get/. |
+| `adgroup_name` | `string` | No | Ad group name. Length limit: 512 characters. Emoji is not supported. |
+| `bid_price` | `number` | No | Valid when the following conditions are met: - `optimization_goal` is `CLICK`. - `bid_type` is `BID_TYPE_CUSTOM`. The target cost per click. The system will aim to get the most results while keeping the average cost per result around or lower than the specified amount. |
+| `conversion_bid_price` | `number` | No | Valid when the following conditions are met: - `optimization_goal` is `CONVERT`, `TRAFFIC_LANDING_PAGE_VIEW`, `INSTALL`, or `IN_APP_EVENT`. - `bid_type` is `BID_TYPE_CUSTOM`. The target cost per conversion or cost per landing page view. |
+| `roas_bid` | `number` | No | Valid when `deep_bid_type` is `VO_MIN_ROAS`. Target ROAS for Value-Based Optimization. Value range: 0.01-1,000. |
+| `value_rule_set_id` | `string` | No | ID of the value rule set to associate with the ad group. Value rules let you adjust bids. For example, bid more for iOS users. You'll likely get more outcomes, but overall cost per result may increase. - To retrieve existing rule sets within an ad account, use /smart_plus/value_rule_set/get/. |
+| `automated_keywords_enabled` | `boolean` | No | Valid only when at the campaign level `is_search_campaign` is `true`. Whether to enable automated keywords and let the system find relevant keywords to expand reach and improve results. Supported values: `true`, `false`. |
+| `search_keywords` | `object[]` | No | Valid only when at the campaign level `is_search_campaign` is `true`. A list of search keywords, that is, words or phrases that are used to match your ads with the terms people are searching for. Max size: 1,000. |
+| `organic_comment_disabled` | `boolean` | No | Valid only in any of the following scenarios: - Scenario 1: `placement_type` is `PLACEMENT_TYPE_AUTOMATIC`. - Scenario 2: `placement_type` is `PLACEMENT_TYPE_NORMAL` and `placements` includes `PLACEMENT_TIKTOK`. Whether to disallow organic comments. |
+| `comment_disabled` | `boolean` | No | Whether to disallow comments on your ads on TikTok. Ad comments are from people who interacted with your content after seeing it through paid ad delivery. Let your audience comment on your ads, and use /comment/post/ to reply to comments or /comment/status/update/ to hide comments. |
+| `share_disabled` | `boolean` | No | Whether to disable sharing of the ad to third-party platforms. Supported values: `true`, `false`. |
+| `schedule_type` | `string` | No | Schedule type. Enum values: - `SCHEDULE_FROM_NOW`: To run the ad group continuously after the scheduled start time. - `SCHEDULE_START_END`: To run the ad group between the scheduled start time and end time. |
+| `schedule_start_time` | `string` | No | Schedule start time, in the format of `YYYY-MM-DD HH:MM:SS` (UTC+0). The start time can be up to 12 hours earlier than the current time, but cannot be later than `2028-01-01 00:00:00`. |
+| `schedule_end_time` | `string` | No | Valid when `schedule_type` is `SCHEDULE_START_END`. Schedule end time, in the format of `YYYY-MM-DD HH:MM:SS` (UTC+0). The end time cannot be later than `2038-01-01 00:00:00`. |
+| `dayparting` | `string` | No | Ad delivery arrangement, in the format of a string that consists of 48 x 7 characters. Each character is mapped to a 30-minute timeframe from Monday to Sunday. Each character can be set to either 0 or 1. |
+| `is_hfss` | `boolean` | No | Valid only when `targeting_optimization_mode` is `MANUAL`. Whether the promoted content is HFSS (High Fat, Salt, Sugar) Product/Brand. If your ad is promoting or prominently featuring a product/brand classed as high in fat, salt or sugar, set this field to `true`. |
+| `is_lhf_compliance` | `boolean` | No | When the targeting locations include locations in the UK and `is_hfss` is `true`, this field is required and must be set to `true`. Whether the promoted content complies with LHF (Less Healthy Foods) regulations. |
+| `targeting_optimization_mode` | `string` | No | Audience targeting optimization mode. - `AUTOMATIC`: Automatic targeting. You can use automatic targeting to leverage real-time data and machine learning to target audiences most likely to engage with your ads. |
+| `suggestion_audience_enabled` | `boolean` | No | Valid only when `targeting_optimization_mode` is `AUTOMATIC`. Whether to enable audience suggestions. Audience suggestions guide automatic targeting by specifying additional audience settings. These serve as suggestions only, and delivery to those audiences is not guaranteed. |
+| `targeting_spec` | `object` | No | Targeting settings. |
+| `budget_auto_adjust_strategy` | `string` | No | The ad group budget strategy for custom ad group budget. Enum values: - `AUTO_BUDGET_INCREASE`: To enable Goal-based budget increase. Allow your budget to automatically increase when your ads are performing well and target CPA, Day 0 target ROAS, and budget requirements are met. |
+| `budget_mode` | `string` | No | Ad group budget mode. Enum values: - `BUDGET_MODE_DYNAMIC_DAILY_BUDGET`: Dynamic daily budget. It is the average daily budget over a week. Daily costs will not exceed 125% of the average daily budget. Weekly costs will not exceed the average daily budget * 7. - `BUDGET_MODE_DAY`: Daily budget. |
+| `budget` | `number` | No | Fixed ad group budget or initial ad group budget. - When `budget_auto_adjust_strategy` is `UNSET`, this field represents your fixed ad group budget. - When `budget_auto_adjust_strategy` is `AUTO_BUDGET_INCREASE`, this field represents your initial ad group budget. |
+| `scale_budget_setting` | `object` | No | Valid when `budget_auto_adjust_strategy` is `SCALE_BUDGET`. Safe budget increase settings. When you enable safe budget increase settings, your daily budget is increased from the initial daily budget (`budget`) only when we stay within your target cost per result according to your `scale_budget_setti... |
+
+<AccordionGroup>
+<Accordion title="search_keywords full type">
+
+```text
+{
+  keyword?: string,
+  match_type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="targeting_spec full type">
+
+```text
+{
+  location_ids?: string[],
+  zipcode_ids?: string[],
+  spc_audience_age?: string,
+  languages?: string[],
+  operating_systems?: string[],
+  excluded_audience_ids?: string[],
+  age_groups?: string[],
+  gender?: string,
+  audience_ids?: string[],
+  shopping_ads_retargeting_type?: string,
+  shopping_ads_retargeting_actions_days?: number,
+  included_custom_actions?: {
+    code?: string,
+    days?: number
+  }[],
+  excluded_custom_actions?: {
+    code?: string,
+    days?: number
+  }[],
+  shopping_ads_retargeting_custom_audience_relation?: string,
+  interest_category_ids?: string[],
+  interest_keyword_ids?: string[],
+  purchase_intention_keyword_ids?: string[],
+  actions?: {
+    action_scene?: string,
+    action_period?: number,
+    video_user_actions?: string[],
+    action_category_ids?: string[]
+  }[],
+  smart_interest_behavior_enabled?: boolean,
+  smart_audience_enabled?: boolean,
+  spending_power?: string,
+  household_income?: string[],
+  min_android_version?: string,
+  min_ios_version?: string,
+  device_model_ids?: string[],
+  network_types?: string[],
+  carrier_ids?: string[],
+  isp_ids?: string[],
+  device_price_ranges?: number[],
+  saved_audience_id?: string,
+  blocked_pangle_app_ids?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="scale_budget_setting full type">
+
+```text
+{
+  target_cpa?: number,
+  increase_budget?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  advertiser_id?: any | null,
+  campaign_id?: any | null,
+  campaign_name?: any | null,
+  adgroup_id?: any | null,
+  adgroup_name?: any | null,
+  operation_status?: any | null,
+  secondary_status?: any | null,
+  catalog_id?: any | null,
+  catalog_authorized_bc_id?: any | null,
+  product_source?: any | null,
+  promotion_type?: any | null,
+  optimization_locations?: (
+    {
+      promotion_type?: any | null,
+      promotion_target_type?: any | null,
+      optimization_event?: any | null
+    } | null
+  )[] | null | null,
+  promotion_website_type?: any | null,
+  promotion_target_type?: any | null,
+  optimization_goal?: any | null,
+  app_id?: any | null,
+  gaming_ad_compliance_agreement?: any | null,
+  pixel_id?: any | null,
+  app_config?: (
+    {
+      app_id?: any | null
+    } | null
+  )[] | null | null,
+  minis_id?: any | null,
+  optimization_event?: any | null,
+  custom_conversion_id?: any | null,
+  deep_funnel_optimization_status?: any | null,
+  deep_funnel_event_source?: any | null,
+  deep_funnel_event_source_id?: any | null,
+  deep_funnel_optimization_event?: any | null,
+  app_attribution_source?: any | null,
+  app_data_source?: any | null,
+  identity_id?: any | null,
+  identity_type?: any | null,
+  identity_authorized_bc_id?: any | null,
+  native_series_id?: any | null,
+  drama_selling_setting?: {
+    distribution_link?: any | null,
+    type?: any | null
+  } | null | null,
+  messaging_app_type?: any | null,
+  zalo_id_type?: any | null,
+  messaging_app_account_id?: any | null,
+  message_event_set_id?: any | null,
+  phone_info?: {
+    phone_region_code?: any | null,
+    phone_region_calling_code?: any | null,
+    phone_number?: any | null
+  } | null | null,
+  bid_type?: any | null,
+  bid_price?: any | null,
+  conversion_bid_price?: any | null,
+  deep_bid_type?: any | null,
+  roas_bid?: any | null,
+  value_rule_set_id?: any | null,
+  incentive_offer_type?: any | null,
+  vbo_window?: any | null,
+  click_attribution_window?: any | null,
+  engaged_view_attribution_window?: any | null,
+  view_attribution_window?: any | null,
+  attribution_event_count?: any | null,
+  billing_event?: any | null,
+  pacing?: any | null,
+  automated_keywords_enabled?: any | null,
+  search_keywords?: (
+    {
+      keyword?: any | null,
+      match_type?: any | null,
+      audit_status?: any | null,
+      reject_info?: (
+        {
+          forbidden_location?: any | null,
+          reject_reasons?: (
+            {
+              reason?: any | null
+            } | null
+          )[] | null | null
+        } | null
+      )[] | null | null
+    } | null
+  )[] | null | null,
+  budget_mode?: any | null,
+  budget_auto_adjust_strategy?: any | null,
+  budget?: any | null,
+  current_budget?: any | null,
+  scale_budget_setting?: {
+    increase_budget?: any | null,
+    target_cpa?: any | null
+  } | null | null,
+  min_budget?: any | null,
+  schedule_type?: any | null,
+  schedule_start_time?: any | null,
+  schedule_end_time?: any | null,
+  movie_premiere_date?: any | null,
+  dayparting?: any | null,
+  targeting_optimization_mode?: any | null,
+  suggestion_audience_enabled?: any | null,
+  targeting_spec?: {
+    app_targeting_type?: any | null,
+    location_ids?: any[] | null | null,
+    zipcode_ids?: any[] | null | null,
+    spc_audience_age?: any | null,
+    languages?: any[] | null | null,
+    operating_systems?: any[] | null | null,
+    excluded_audience_ids?: any[] | null | null,
+    age_groups?: any[] | null | null,
+    gender?: any | null,
+    audience_ids?: any[] | null | null,
+    shopping_ads_retargeting_type?: any | null,
+    shopping_ads_retargeting_actions_days?: any | null,
+    included_custom_actions?: (
+      {
+        code?: any | null,
+        days?: any | null
+      } | null
+    )[] | null | null,
+    excluded_custom_actions?: (
+      {
+        code?: any | null,
+        days?: any | null
+      } | null
+    )[] | null | null,
+    shopping_ads_retargeting_custom_audience_relation?: any | null,
+    included_pangle_audience_package_ids?: any[] | null | null,
+    excluded_pangle_audience_package_ids?: any[] | null | null,
+    interest_category_ids?: any[] | null | null,
+    interest_keyword_ids?: any[] | null | null,
+    purchase_intention_keyword_ids?: any[] | null | null,
+    actions?: (
+      {
+        action_scene?: any | null,
+        action_period?: any | null,
+        video_user_actions?: any[] | null | null,
+        action_category_ids?: any[] | null | null
+      } | null
+    )[] | null | null,
+    smart_interest_behavior_enabled?: any | null,
+    smart_audience_enabled?: any | null,
+    spending_power?: any | null,
+    household_income?: any[] | null | null,
+    min_android_version?: any | null,
+    min_ios_version?: any | null,
+    device_model_ids?: any[] | null | null,
+    network_types?: any[] | null | null,
+    carrier_ids?: any[] | null | null,
+    isp_ids?: any[] | null | null,
+    device_price_ranges?: any[] | null | null,
+    saved_audience_id?: any | null,
+    blocked_pangle_app_ids?: any[] | null | null,
+    brand_safety_type?: any | null,
+    category_exclusion_ids?: any[] | null | null
+  } | null | null,
+  is_hfss?: any | null,
+  is_lhf_compliance?: any | null,
+  placement_type?: any[] | null | null,
+  placements?: any[] | null | null,
+  tiktok_subplacements?: any[] | null | null,
+  search_result_enabled?: any | null,
+  organic_comment_disabled?: any | null,
+  comment_disabled?: any | null,
+  share_disabled?: any | null,
+  video_download_disabled?: any | null,
+  skip_learning_phase?: any | null,
+  create_time?: any | null,
+  modify_time?: any | null,
+  compensation_activity?: any | null,
+  smb_compensation_conversion?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAdgroupBudget
+
+`smartPlus.updateAdgroupBudget`
+
+Use this endpoint to update the budgets of Upgraded Smart+ Ad Groups. Permission scope: Ads Management &gt; Ad Group &gt; Create and Update Ad Groups.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.smartPlus.updateAdgroupBudget({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `budget` | `object[]` | No | Either `budget` or `scheduled_budget` has to be set. - To update the budgets of one or more ad groups, specify `budget`. - To set a scheduled budget change to the budgets of one or more ad groups, specify `scheduled_budget`. |
+| `scheduled_budget` | `object[]` | No | Either `budget` or `scheduled_budget` has to be set. - To update the budgets of one or more ad groups, specify `budget`. - To set a scheduled budget change to the budgets of one or more ad groups, specify `scheduled_budget`. |
+
+<AccordionGroup>
+<Accordion title="budget full type">
+
+```text
+{
+  adgroup_id?: string,
+  budget?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="scheduled_budget full type">
+
+```text
+{
+  adgroup_id?: string,
+  scheduled_budget?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAdgroupStatus
+
+`smartPlus.updateAdgroupStatus`
+
+Use this endpoint to enable, pause, or delete Upgraded Smart+ Ad Groups. Permission scope: Ads Management &gt; Ad Group &gt; Create and Update Ad Groups.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.smartPlus.updateAdgroupStatus({
+	advertiser_id: '7012345678901234567',
+	adgroup_ids: ['1790123456789345', '1790123456789345'],
+	operation_status: 'DISABLE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `adgroup_ids` | `string[]` | Yes | The IDs of the ad groups to operate on. Size range: 1-20. To obtain ad group IDs, use /smart_plus/adgroup/get/. |
+| `operation_status` | `string` | Yes | The operation to perform on the ad groups. Enum values: `DISABLE` (pause), `ENABLE` (enable), `DELETE` (delete). Note : The status of deleted ad groups or ad groups in deleted campaigns cannot be modified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  adgroup_list?: (
+    {
+      adgroup_id?: any | null,
+      status?: any | null
+    } | null
+  )[] | null | null,
+  error_list?: (
+    {
+      adgroup_id?: any | null,
+      error_message?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAdMaterialStatus
+
+`smartPlus.updateAdMaterialStatus`
+
+Use this endpoint to disable or enable one or more creatives in an Upgraded Smart+ Ad. Permission scope: Ads Management &gt; Ad &gt; Create and Update Ads.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.smartPlus.updateAdMaterialStatus({
+	advertiser_id: '7012345678901234567',
+	smart_plus_ad_id: '7012345678901230000',
+	ad_material_ids: ['7012345678901230000'],
+	operation_status: 'DISABLE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `smart_plus_ad_id` | `string` | Yes | Ad ID. To obtain ad IDs, use /smart_plus/ad/get/. |
+| `ad_material_ids` | `string[]` | Yes | A list of ad material IDs for creatives to operate on. An ad material ID is an ad-specific material ID generated when a particular creative is used in an ad. This ID differs from the creative ID you receive when uploading the creative to your ad account’s Creative Library. |
+| `operation_status` | `string` | Yes | The operation to perform on the creatives. Enum values: `DISABLE` (pause), `ENABLE` (enable). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  smart_plus_ad_id?: any[] | null | null,
+  ad_material_ids?: any[] | null | null,
+  material_status?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAdStatus
+
+`smartPlus.updateAdStatus`
+
+Use this endpoint to enable, pause, or delete Upgraded Smart+ Ads. Permission scope: Ads Management &gt; Ad &gt; Create and Update Ads.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.smartPlus.updateAdStatus({
+	advertiser_id: '7012345678901234567',
+	smart_plus_ad_ids: ['7012345678901230000'],
+	operation_status: 'DISABLE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `smart_plus_ad_ids` | `string[]` | Yes | A list of ad IDs. Max size: 20. To obtain ad IDs, use /smart_plus/ad/get/. |
+| `operation_status` | `string` | Yes | The operation to perform on the ads. Enum values: `DISABLE` (pause), `ENABLE` (enable), `DELETE` (delete). Note : The status of deleted ads or ads in deleted campaigns or ad groups cannot be modified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  smart_plus_ad_ids?: any[] | null | null,
+  status?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCampaign
+
+`smartPlus.updateCampaign`
+
+Use this endpoint to update an Upgraded Smart+ Campaign. This endpoint supports incremental updates. Permission scope: Ads Management &gt; Create and Update Campaigns.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.smartPlus.updateCampaign({ advertiser_id: '7012345678901234567', campaign_id: '1790123456789012', campaign_name: 'Trail gear spring push' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `campaign_id` | `string` | Yes | Campaign ID. To obtain campaign IDs, use /smart_plus/campaign/get/. |
+| `campaign_name` | `string` | No | Campaign name. Length limit: 512 characters. Emoji is not supported. Each word in Chinese or Japanese counts as two characters, while each letter in English counts as one character. |
+| `is_promotional_campaign` | `boolean` | No | Valid in the following scenario: - `objective_type` is `APP_PROMOTION` and `app_promotion_type` is `APP_INSTALL`. Whether to use promotion campaign settings. |
+| `budget_auto_adjust_strategy` | `string` | No | The campaign budget strategy for automatic daily campaign budget. Enum values: - `AUTO_BUDGET_INCREASE`: To enable Goal-based budget increase. Allow your budget to automatically increase when your ads are performing well and target CPA, Day 0 target ROAS, and budget requirements are met. |
+| `budget_mode` | `string` | No | Valid when `budget_optimize_on` is `true` or not specified. Campaign budget mode. Enum values: - `BUDGET_MODE_DYNAMIC_DAILY_BUDGET`: Dynamic daily budget. It is the average daily budget over a week. Daily costs will not exceed 125% of the average daily budget. |
+| `budget` | `number` | No | Fixed campaign budget or initial campaign budget. - When `budget_auto_adjust_strategy` is `UNSET`, this field represents your fixed campaign budget. - When `budget_auto_adjust_strategy` is `AUTO_BUDGET_INCREASE`, this field represents your initial campaign budget. |
+| `scale_budget_setting` | `object` | No | Required when `budget_auto_adjust_strategy` is `SCALE_BUDGET`. Safe budget increase settings. When you enable safe budget increase settings, your daily budget is increased from the initial daily budget (`budget`) only when we stay within your target cost per result according to your `scale_budget_se... |
+| `excluded_audience_ids` | `string[]` | No | Valid when `customer_lifecycle_strategy` is `ACQUIRE_NEW_CUSTOMERS`. A list of existing audience IDs for you to exclude. You need to specify at least one audience ID. |
+| `po_number` | `string` | No | PO (purchase order) number. PO numbers are useful for invoice tracking and reconciliation. Learn more about PO numbers on monthly invoices. |
+
+<AccordionGroup>
+<Accordion title="scale_budget_setting full type">
+
+```text
+{
+  target_cpa?: number,
+  increase_budget?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  advertiser_id?: any | null,
+  campaign_id?: any | null,
+  create_time?: any | null,
+  modify_time?: any | null,
+  objective_type?: any | null,
+  app_promotion_type?: any | null,
+  sales_destination?: any | null,
+  campaign_type?: any | null,
+  app_id?: any | null,
+  gaming_ad_compliance_agreement?: any | null,
+  is_advanced_dedicated_campaign?: any | null,
+  disable_skan_campaign?: any | null,
+  bid_align_type?: any | null,
+  campaign_app_profile_page_state?: any | null,
+  is_search_campaign?: any | null,
+  catalog_enabled?: any | null,
+  catalog_type?: any | null,
+  customer_lifecycle_strategy?: any | null,
+  excluded_audience_ids?: any[] | null | null,
+  campaign_name?: any | null,
+  special_industries?: any[] | null | null,
+  budget_optimize_on?: any | null,
+  budget_mode?: any | null,
+  budget_auto_adjust_strategy?: any | null,
+  budget?: any | null,
+  current_budget?: any | null,
+  scale_budget_setting?: {
+    increase_budget?: any | null,
+    target_cpa?: any | null
+  } | null | null,
+  operation_status?: any | null,
+  secondary_status?: any | null,
+  smart_plus_adgroup_mode?: any | null,
+  postback_window_mode?: any | null,
+  po_number?: any | null,
+  is_promotional_campaign?: any | null,
+  rta_id?: any | null,
+  rta_bid_enabled?: any | null,
+  rta_product_selection_enabled?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCampaignStatus
+
+`smartPlus.updateCampaignStatus`
+
+Use this endpoint to enable, pause, or delete Upgraded Smart+ Campaigns. Permission scope: Ads Management &gt; Create and Update Campaigns.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.smartPlus.updateCampaignStatus({
+	advertiser_id: '7012345678901234567',
+	campaign_ids: ['7012345678901230000'],
+	operation_status: 'DISABLE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `campaign_ids` | `string[]` | Yes | The IDs of the campaigns to operate on. To obtain campaign IDs, use /smart_plus/campaign/get/. Size range: 1-20. |
+| `operation_status` | `string` | Yes | The operation to perform on the campaigns. Enum values: `DELETE` (delete),` DISABLE` (pause), `ENABLE` (enable). Note : - The status of deleted campaigns cannot be modified. - You can change the `operation_status` of a campaign from `DISABLE` to `ENABLE` only if you have remaining campaign quota. |
+| `postback_window_mode` | `string` | No | Valid only when the following conditions are all met: - The campaigns (`campaign_ids`) are Dedicated Campaigns (`campaign_type` is `IOS14_CAMPAIGN`). - You specify `operation_status` as `DISABLE` at the same time in the request. - `postback_window_mode` has not been configured for the campaign. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  campaign_list?: (
+    {
+      campaign_id?: any | null,
+      status?: any | null,
+      postback_window_mode?: any | null
+    } | null
+  )[] | null | null,
+  error_list?: (
+    {
+      campaign_id?: any | null,
+      error_message?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

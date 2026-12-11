@@ -1,0 +1,925 @@
+---
+title: "Auth0 API: Resource Servers"
+sidebarTitle: "Resource Servers"
+description: "Auth0 API reference for Resource Servers: 6 `auth0.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Auth0 API reference](/plugins/auth0/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`resourceServers.create`
+
+Create a resource server.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.resourceServers.create({ identifier: 'https://mycompany.org/api' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Friendly name for this resource server. Can not contain `<` or `>` characters. |
+| `identifier` | `string` | Yes | Unique identifier for the API used as the audience parameter on authorization calls. Can not be changed once set. |
+| `scopes` | `object[]` | No | List of permissions (scopes) that this API uses. |
+| `signing_alg` | `HS256 \| RS256 \| RS512 \| PS256` | No | Algorithm used to sign JWTs. Can be `HS256` (default) or `RS256`. `PS256` available via addon. |
+| `signing_secret` | `string` | No | Secret used to sign tokens when using symmetric algorithms (HS256). |
+| `allow_offline_access` | `boolean` | No | Whether refresh tokens can be issued for this API (true) or not (false). |
+| `allow_online_access` | `boolean` | No | Whether Online Refresh Tokens can be issued for this API (true) or not (false). |
+| `allow_online_access_with_ephemeral_sessions` | `boolean` | No | Whether Online Refresh Tokens can be issued even when sessions are configured as ephemeral (true) or not (false). |
+| `token_lifetime` | `number` | No | Expiration value (in seconds) for access tokens issued for this API from the token endpoint. |
+| `token_lifetime_for_anonymous_access_tokens` | `number \| null` | No | Expiration value (in seconds) for anonymous-session access tokens issued for this API. |
+| `token_dialect` | `access_token \| access_token_authz \| rfc9068_profile \| rfc9068_profile_authz` | No | Dialect of issued access token. `access_token` is a JWT containing standard Auth0 claims; `rfc9068_profile` is a JWT conforming to the IETF JWT Access Token Profile. `access_token_authz` and `rfc9068_profile_authz` additionally include RBAC permissions claims. |
+| `skip_consent_for_verifiable_first_party_clients` | `boolean` | No | Whether to skip user consent for applications flagged as first party (true) or not (false). |
+| `enforce_policies` | `boolean` | No | Whether to enforce authorization policies (true) or to ignore them (false). |
+| `access_token` | `object \| null` | No | Custom configuration for access tokens |
+| `token_encryption` | `object \| null` | No | — |
+| `consent_policy` | `transactional-authorization-with-mfa \| null` | No | — |
+| `require_consent_non_repudiation` | `boolean` | No | When true, the resource server requires every consent approval to be digitally signed, so the approver cannot later deny a consent they granted. When false, consent decisions do not need a signature. Defaults to false. A configured value is still returned even after the related entitlement is disabled. |
+| `authorization_details` | `any[] \| null` | No | — |
+| `proof_of_possession` | `object \| null` | No | Proof-of-Possession configuration for access tokens |
+| `subject_type_authorization` | `object` | No | Defines application access permission for a resource server |
+| `authorization_policy` | `object \| null` | No | Authorization policy for the resource server. |
+| `agent_subject_claims` | `off \| auth0-v1` | No | Controls whether access tokens issued for this API include agent subject claims. With &lt;code&gt;auth0-v1&lt;/code&gt;, access tokens include additional claims that identify whether the subject is a &lt;code&gt;user&lt;/code&gt;, &lt;code&gt;service&lt;/code&gt;, or &lt;code&gt;ai_agent&lt;/code&gt;. The &lt;code&gt;sub&lt;/code&gt; claim can reference an agent ID, and the &lt;code&gt;@clients&lt;/code&gt; suffix is no longer appended to client IDs. With &lt;code&gt;off&lt;/code&gt;, these claims are not included and the &lt;code&gt;@clients&lt;/code&gt; suffix is still appended. When not set, the API behaves as &lt;code&gt;off&lt;/code&gt;. |
+| `use_for_personal_agent_protocol` | `boolean` | No | Whether this resource server is used for the Personal Agent Protocol. |
+| `type` | `universal_commerce_protocol_server \| model_context_protocol_server \| null` | No | The type of the resource server. |
+
+<AccordionGroup>
+<Accordion title="scopes full type">
+
+```text
+{
+  value: string,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="access_token full type">
+
+```text
+{
+  claims_mapping?: {
+    custom_claims?: {
+      name: string,
+      expression: string
+    }[]
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="token_encryption full type">
+
+```text
+{
+  format: compact-nested-jwe,
+  encryption_key: {
+    name?: string,
+    alg: RSA-OAEP-256 | RSA-OAEP-384 | RSA-OAEP-512,
+    kid?: string,
+    pem: string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="proof_of_possession full type">
+
+```text
+{
+  mechanism: mtls | dpop,
+  required: boolean,
+  required_for?: public_clients | all_clients
+} | null
+```
+</Accordion>
+
+<Accordion title="subject_type_authorization full type">
+
+```text
+{
+  user?: {
+    policy?: allow_all | deny_all | require_client_grant
+  },
+  client?: {
+    policy?: deny_all | require_client_grant
+  },
+  anonymous_user?: {
+    policy?: deny_all | require_client_grant
+  }
+}
+```
+</Accordion>
+
+<Accordion title="authorization_policy full type">
+
+```text
+{
+  policy_id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the API (resource server). |
+| `name` | `string \| null` | No | Friendly name for this resource server. Can not contain `<` or `>` characters. |
+| `is_system` | `boolean \| null` | No | Whether this is an Auth0 system API (true) or a custom API (false). |
+| `identifier` | `string \| null` | No | Unique identifier for the API used as the audience parameter on authorization calls. Can not be changed once set. |
+| `scopes` | `object[] \| null` | No | List of permissions (scopes) that this API uses. |
+| `signing_alg` | `string \| null` | No | Algorithm used to sign JWTs. Can be `HS256` (default) or `RS256`. `PS256` available via addon. |
+| `signing_secret` | `string \| null` | No | Secret used to sign tokens when using symmetric algorithms (HS256). |
+| `allow_offline_access` | `boolean \| null` | No | Whether refresh tokens can be issued for this API (true) or not (false). |
+| `allow_online_access` | `boolean \| null` | No | Whether Online Refresh Tokens can be issued for this API (true) or not (false). |
+| `allow_online_access_with_ephemeral_sessions` | `boolean \| null` | No | Whether Online Refresh Tokens can be issued even when sessions are configured as ephemeral (true) or not (false). |
+| `skip_consent_for_verifiable_first_party_clients` | `boolean \| null` | No | Whether to skip user consent for applications flagged as first party (true) or not (false). |
+| `token_lifetime` | `number \| null` | No | Expiration value (in seconds) for access tokens issued for this API from the token endpoint. |
+| `token_lifetime_for_web` | `number \| null` | No | Expiration value (in seconds) for access tokens issued for this API via Implicit or Hybrid Flows. Cannot be greater than the `token_lifetime` value. |
+| `enforce_policies` | `boolean \| null` | No | Whether authorization polices are enforced (true) or unenforced (false). |
+| `token_lifetime_for_anonymous_access_tokens` | `number \| null` | No | Expiration value (in seconds) for anonymous-session access tokens issued for this API. |
+| `token_dialect` | `string \| null` | No | Dialect of access tokens that should be issued. `access_token` is a JWT containing standard Auth0 claims; `rfc9068_profile` is a JWT conforming to the IETF JWT Access Token Profile. `access_token_authz` and `rfc9068_profile_authz` additionally include RBAC permissions claims. |
+| `access_token` | `object \| null` | No | Custom configuration for access tokens |
+| `token_encryption` | `object \| null` | No | — |
+| `consent_policy` | `string \| null \| null` | No | — |
+| `require_consent_non_repudiation` | `boolean \| null` | No | When true, the resource server requires every consent approval to be digitally signed, so the approver cannot later deny a consent they granted. When false, consent decisions do not need a signature. Defaults to false. A configured value is still returned even after the related entitlement is disabled. |
+| `authorization_details` | `any[] \| null \| null` | No | — |
+| `proof_of_possession` | `object \| null` | No | Proof-of-Possession configuration for access tokens |
+| `subject_type_authorization` | `object \| null` | No | Defines application access permission for a resource server |
+| `authorization_policy` | `object \| null` | No | Authorization policy for the resource server. |
+| `client_id` | `string \| null` | No | The client ID of the client that this resource server is linked to |
+| `agent_subject_claims` | `string \| null` | No | Controls whether access tokens issued for this API include agent subject claims. With &lt;code&gt;auth0-v1&lt;/code&gt;, access tokens include additional claims that identify whether the subject is a &lt;code&gt;user&lt;/code&gt;, &lt;code&gt;service&lt;/code&gt;, or &lt;code&gt;ai_agent&lt;/code&gt;. The &lt;code&gt;sub&lt;/code&gt; claim can reference an agent ID, and the &lt;code&gt;@clients&lt;/code&gt; suffix is no longer appended to client IDs. With &lt;code&gt;off&lt;/code&gt;, these claims are not included and the &lt;code&gt;@clients&lt;/code&gt; suffix is still appended. When not set, the API behaves as &lt;code&gt;off&lt;/code&gt;. |
+| `use_for_personal_agent_protocol` | `boolean \| null` | No | Whether this resource server is used for the Personal Agent Protocol. |
+| `type` | `string \| null \| null` | No | The type of the resource server. |
+
+<AccordionGroup>
+<Accordion title="scopes full type">
+
+```text
+{
+  value?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="access_token full type">
+
+```text
+{
+  claims_mapping?: {
+    custom_claims?: {
+      name?: string | null,
+      expression?: string | null
+    }[] | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="token_encryption full type">
+
+```text
+{
+  format?: string | null,
+  encryption_key?: {
+    name?: string | null,
+    alg?: string | null,
+    kid?: string | null,
+    pem?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="proof_of_possession full type">
+
+```text
+{
+  mechanism?: string | null,
+  required?: boolean | null,
+  required_for?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="subject_type_authorization full type">
+
+```text
+{
+  user?: {
+    policy?: string | null
+  } | null,
+  client?: {
+    policy?: string | null
+  } | null,
+  anonymous_user?: {
+    policy?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authorization_policy full type">
+
+```text
+{
+  policy_id?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`resourceServers.delete`
+
+Delete a resource server.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.resourceServers.delete({ id: 'https://mycompany.org/api' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID or the audience of the resource server to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`resourceServers.get`
+
+Get a resource server.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.resourceServers.get({ id: 'https://mycompany.org/api' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID or audience of the resource server to retrieve. |
+| `include_fields` | `boolean` | No | Whether specified fields are to be included (true) or excluded (false). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the API (resource server). |
+| `name` | `string \| null` | No | Friendly name for this resource server. Can not contain `<` or `>` characters. |
+| `is_system` | `boolean \| null` | No | Whether this is an Auth0 system API (true) or a custom API (false). |
+| `identifier` | `string \| null` | No | Unique identifier for the API used as the audience parameter on authorization calls. Can not be changed once set. |
+| `scopes` | `object[] \| null` | No | List of permissions (scopes) that this API uses. |
+| `signing_alg` | `string \| null` | No | Algorithm used to sign JWTs. Can be `HS256` (default) or `RS256`. `PS256` available via addon. |
+| `signing_secret` | `string \| null` | No | Secret used to sign tokens when using symmetric algorithms (HS256). |
+| `allow_offline_access` | `boolean \| null` | No | Whether refresh tokens can be issued for this API (true) or not (false). |
+| `allow_online_access` | `boolean \| null` | No | Whether Online Refresh Tokens can be issued for this API (true) or not (false). |
+| `allow_online_access_with_ephemeral_sessions` | `boolean \| null` | No | Whether Online Refresh Tokens can be issued even when sessions are configured as ephemeral (true) or not (false). |
+| `skip_consent_for_verifiable_first_party_clients` | `boolean \| null` | No | Whether to skip user consent for applications flagged as first party (true) or not (false). |
+| `token_lifetime` | `number \| null` | No | Expiration value (in seconds) for access tokens issued for this API from the token endpoint. |
+| `token_lifetime_for_web` | `number \| null` | No | Expiration value (in seconds) for access tokens issued for this API via Implicit or Hybrid Flows. Cannot be greater than the `token_lifetime` value. |
+| `enforce_policies` | `boolean \| null` | No | Whether authorization polices are enforced (true) or unenforced (false). |
+| `token_lifetime_for_anonymous_access_tokens` | `number \| null` | No | Expiration value (in seconds) for anonymous-session access tokens issued for this API. |
+| `token_dialect` | `string \| null` | No | Dialect of access tokens that should be issued. `access_token` is a JWT containing standard Auth0 claims; `rfc9068_profile` is a JWT conforming to the IETF JWT Access Token Profile. `access_token_authz` and `rfc9068_profile_authz` additionally include RBAC permissions claims. |
+| `access_token` | `object \| null` | No | Custom configuration for access tokens |
+| `token_encryption` | `object \| null` | No | — |
+| `consent_policy` | `string \| null \| null` | No | — |
+| `require_consent_non_repudiation` | `boolean \| null` | No | When true, the resource server requires every consent approval to be digitally signed, so the approver cannot later deny a consent they granted. When false, consent decisions do not need a signature. Defaults to false. A configured value is still returned even after the related entitlement is disabled. |
+| `authorization_details` | `any[] \| null \| null` | No | — |
+| `proof_of_possession` | `object \| null` | No | Proof-of-Possession configuration for access tokens |
+| `subject_type_authorization` | `object \| null` | No | Defines application access permission for a resource server |
+| `authorization_policy` | `object \| null` | No | Authorization policy for the resource server. |
+| `client_id` | `string \| null` | No | The client ID of the client that this resource server is linked to |
+| `agent_subject_claims` | `string \| null` | No | Controls whether access tokens issued for this API include agent subject claims. With &lt;code&gt;auth0-v1&lt;/code&gt;, access tokens include additional claims that identify whether the subject is a &lt;code&gt;user&lt;/code&gt;, &lt;code&gt;service&lt;/code&gt;, or &lt;code&gt;ai_agent&lt;/code&gt;. The &lt;code&gt;sub&lt;/code&gt; claim can reference an agent ID, and the &lt;code&gt;@clients&lt;/code&gt; suffix is no longer appended to client IDs. With &lt;code&gt;off&lt;/code&gt;, these claims are not included and the &lt;code&gt;@clients&lt;/code&gt; suffix is still appended. When not set, the API behaves as &lt;code&gt;off&lt;/code&gt;. |
+| `use_for_personal_agent_protocol` | `boolean \| null` | No | Whether this resource server is used for the Personal Agent Protocol. |
+| `type` | `string \| null \| null` | No | The type of the resource server. |
+
+<AccordionGroup>
+<Accordion title="scopes full type">
+
+```text
+{
+  value?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="access_token full type">
+
+```text
+{
+  claims_mapping?: {
+    custom_claims?: {
+      name?: string | null,
+      expression?: string | null
+    }[] | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="token_encryption full type">
+
+```text
+{
+  format?: string | null,
+  encryption_key?: {
+    name?: string | null,
+    alg?: string | null,
+    kid?: string | null,
+    pem?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="proof_of_possession full type">
+
+```text
+{
+  mechanism?: string | null,
+  required?: boolean | null,
+  required_for?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="subject_type_authorization full type">
+
+```text
+{
+  user?: {
+    policy?: string | null
+  } | null,
+  client?: {
+    policy?: string | null
+  } | null,
+  anonymous_user?: {
+    policy?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authorization_policy full type">
+
+```text
+{
+  policy_id?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`resourceServers.list`
+
+Get resource servers.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.resourceServers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifiers` | `string[]` | No | An optional filter on the resource server identifier. Must be URL encoded and may be specified multiple times (max 10).&lt;br /&gt;&lt;b&gt;e.g.&lt;/b&gt; &lt;i&gt;../resource-servers?identifiers=id1&identifiers=id2&lt;/i&gt; |
+| `page` | `number` | No | Page index of the results to return. First page is 0. |
+| `per_page` | `number` | No | Number of results per page. |
+| `include_totals` | `boolean` | No | Return results inside an object that contains the total result count (true) or as a direct array of results (false, default). |
+| `include_fields` | `boolean` | No | Whether specified fields are to be included (true) or excluded (false). |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  is_system?: boolean | null,
+  identifier?: string | null,
+  scopes?: {
+    value?: string | null,
+    description?: string | null
+  }[] | null,
+  signing_alg?: string | null,
+  signing_secret?: string | null,
+  allow_offline_access?: boolean | null,
+  allow_online_access?: boolean | null,
+  allow_online_access_with_ephemeral_sessions?: boolean | null,
+  skip_consent_for_verifiable_first_party_clients?: boolean | null,
+  token_lifetime?: number | null,
+  token_lifetime_for_web?: number | null,
+  enforce_policies?: boolean | null,
+  token_lifetime_for_anonymous_access_tokens?: number | null,
+  token_dialect?: string | null,
+  access_token?: {
+    claims_mapping?: {
+      custom_claims?: {
+        name?: string | null,
+        expression?: string | null
+      }[] | null
+    } | null
+  } | null | null,
+  token_encryption?: {
+    format?: string | null,
+    encryption_key?: {
+      name?: string | null,
+      alg?: string | null,
+      kid?: string | null,
+      pem?: string | null
+    } | null
+  } | null | null,
+  consent_policy?: string | null | null,
+  require_consent_non_repudiation?: boolean | null,
+  authorization_details?: any[] | null | null,
+  proof_of_possession?: {
+    mechanism?: string | null,
+    required?: boolean | null,
+    required_for?: string | null
+  } | null | null,
+  subject_type_authorization?: {
+    user?: {
+      policy?: string | null
+    } | null,
+    client?: {
+      policy?: string | null
+    } | null,
+    anonymous_user?: {
+      policy?: string | null
+    } | null
+  } | null,
+  authorization_policy?: {
+    policy_id?: string | null
+  } | null | null,
+  client_id?: string | null,
+  agent_subject_claims?: string | null,
+  use_for_personal_agent_protocol?: boolean | null,
+  type?: string | null | null
+}[] | {
+  start?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  resource_servers?: {
+    id?: string | null,
+    name?: string | null,
+    is_system?: boolean | null,
+    identifier?: string | null,
+    scopes?: {
+      value?: string | null,
+      description?: string | null
+    }[] | null,
+    signing_alg?: string | null,
+    signing_secret?: string | null,
+    allow_offline_access?: boolean | null,
+    allow_online_access?: boolean | null,
+    allow_online_access_with_ephemeral_sessions?: boolean | null,
+    skip_consent_for_verifiable_first_party_clients?: boolean | null,
+    token_lifetime?: number | null,
+    token_lifetime_for_web?: number | null,
+    enforce_policies?: boolean | null,
+    token_lifetime_for_anonymous_access_tokens?: number | null,
+    token_dialect?: string | null,
+    access_token?: {
+      claims_mapping?: {
+        custom_claims?: {
+          name?: string | null,
+          expression?: string | null
+        }[] | null
+      } | null
+    } | null | null,
+    token_encryption?: {
+      format?: string | null,
+      encryption_key?: {
+        name?: string | null,
+        alg?: string | null,
+        kid?: string | null,
+        pem?: string | null
+      } | null
+    } | null | null,
+    consent_policy?: string | null | null,
+    require_consent_non_repudiation?: boolean | null,
+    authorization_details?: any[] | null | null,
+    proof_of_possession?: {
+      mechanism?: string | null,
+      required?: boolean | null,
+      required_for?: string | null
+    } | null | null,
+    subject_type_authorization?: {
+      user?: {
+        policy?: string | null
+      } | null,
+      client?: {
+        policy?: string | null
+      } | null,
+      anonymous_user?: {
+        policy?: string | null
+      } | null
+    } | null,
+    authorization_policy?: {
+      policy_id?: string | null
+    } | null | null,
+    client_id?: string | null,
+    agent_subject_claims?: string | null,
+    use_for_personal_agent_protocol?: boolean | null,
+    type?: string | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`resourceServers.search`
+
+Search resource servers. Early access. Requires the feature to be enabled on the tenant.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.resourceServers.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Filter expression in SCIM or Lucene syntax (depending on parser parameter). SCIM examples: `name eq "My API"`, `identifier sw "https://"`. SCIM operators: eq, ne, sw, ew, co, pr, gt, ge, lt, le, and, or. &lt;br /&gt;&lt;br /&gt;&lt;b&gt;Supported Fields&lt;/b&gt;:&lt;ul&gt;&lt;li&gt;&lt;i&gt;id&lt;/i&gt; - Filter by resource server ID&lt;/li&gt;&lt;li&gt;&lt;i&gt;identifier&lt;/i&gt; - Filter by resource server identifier&lt;/li&gt;&lt;li&gt;&lt;i&gt;name&lt;/i&gt; - Filter by resource server name&lt;/li&gt;&lt;li&gt;&lt;i&gt;updated_at&lt;/i&gt; - Filter by last update date&lt;/li&gt;&lt;/ul&gt;Maximum 5 filter operations per query. Results are eventually consistent and may not reflect recent updates. |
+| `parser` | `scim \| lucene` | No | Query parser to use for the filter expression. Use "scim" for SCIM filter syntax or "lucene" for Lucene query syntax (default). |
+| `fields` | `string` | No | Comma-separated list of fields to include or exclude in the response. Works with the include_fields parameter to control projection mode. |
+| `include_fields` | `boolean` | No | Controls field projection mode. Set to true to include only fields specified in the fields parameter. Set to false to exclude fields specified in the fields parameter. Defaults to true if not specified. |
+| `take` | `number` | No | Maximum number of results to return per page (1-100). Defaults to 50. |
+| `from` | `string` | No | Cursor for the next page of results. Use the value from the next field in the previous response. |
+| `sort` | `identifier \| name \| updated_at` | No | Field name to sort results by in ascending order only. Defaults to insertion order (oldest first) if not provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_servers` | `object[] \| null` | No | Array of resource server objects matching the search criteria. |
+| `next` | `string \| null` | No | Cursor for retrieving the next page of results. Omitted if there are no more results. |
+
+<AccordionGroup>
+<Accordion title="resource_servers full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  is_system?: boolean | null,
+  identifier?: string | null,
+  scopes?: {
+    value?: string | null,
+    description?: string | null
+  }[] | null,
+  signing_alg?: string | null,
+  allow_offline_access?: boolean | null,
+  allow_online_access?: boolean | null,
+  allow_online_access_with_ephemeral_sessions?: boolean | null,
+  skip_consent_for_verifiable_first_party_clients?: boolean | null,
+  token_lifetime?: number | null,
+  token_lifetime_for_web?: number | null,
+  enforce_policies?: boolean | null,
+  token_lifetime_for_anonymous_access_tokens?: number | null,
+  token_dialect?: string | null,
+  access_token?: {
+    claims_mapping?: {
+      custom_claims?: {
+        name?: string | null,
+        expression?: string | null
+      }[] | null
+    } | null
+  } | null | null,
+  token_encryption?: {
+    format?: string | null,
+    encryption_key?: {
+      name?: string | null,
+      alg?: string | null,
+      kid?: string | null,
+      pem?: string | null
+    } | null
+  } | null | null,
+  consent_policy?: string | null | null,
+  require_consent_non_repudiation?: boolean | null,
+  authorization_details?: any[] | null | null,
+  proof_of_possession?: {
+    mechanism?: string | null,
+    required?: boolean | null,
+    required_for?: string | null
+  } | null | null,
+  subject_type_authorization?: {
+    user?: {
+      policy?: string | null
+    } | null,
+    client?: {
+      policy?: string | null
+    } | null,
+    anonymous_user?: {
+      policy?: string | null
+    } | null
+  } | null,
+  authorization_policy?: {
+    policy_id?: string | null
+  } | null | null,
+  client_id?: string | null,
+  agent_subject_claims?: string | null,
+  use_for_personal_agent_protocol?: boolean | null,
+  type?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`resourceServers.update`
+
+Update a resource server.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.resourceServers.update({ id: 'https://mycompany.org/api' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID or audience of the resource server to update. |
+| `name` | `string` | No | Friendly name for this resource server. Can not contain `<` or `>` characters. |
+| `scopes` | `object[]` | No | List of permissions (scopes) that this API uses. |
+| `signing_alg` | `HS256 \| RS256 \| RS512 \| PS256` | No | Algorithm used to sign JWTs. Can be `HS256` (default) or `RS256`. `PS256` available via addon. |
+| `signing_secret` | `string` | No | Secret used to sign tokens when using symmetric algorithms (HS256). |
+| `skip_consent_for_verifiable_first_party_clients` | `boolean` | No | Whether to skip user consent for applications flagged as first party (true) or not (false). |
+| `allow_offline_access` | `boolean` | No | Whether refresh tokens can be issued for this API (true) or not (false). |
+| `allow_online_access` | `boolean` | No | Whether Online Refresh Tokens can be issued for this API (true) or not (false). |
+| `allow_online_access_with_ephemeral_sessions` | `boolean` | No | Whether Online Refresh Tokens can be issued even when sessions are configured as ephemeral (true) or not (false). |
+| `token_lifetime` | `number` | No | Expiration value (in seconds) for access tokens issued for this API from the token endpoint. |
+| `token_lifetime_for_anonymous_access_tokens` | `number \| null` | No | Expiration value (in seconds) for anonymous-session access tokens issued for this API. |
+| `token_dialect` | `access_token \| access_token_authz \| rfc9068_profile \| rfc9068_profile_authz` | No | Dialect of issued access token. `access_token` is a JWT containing standard Auth0 claims; `rfc9068_profile` is a JWT conforming to the IETF JWT Access Token Profile. `access_token_authz` and `rfc9068_profile_authz` additionally include RBAC permissions claims. |
+| `enforce_policies` | `boolean` | No | Whether authorization policies are enforced (true) or not enforced (false). |
+| `access_token` | `object \| null` | No | Custom configuration for access tokens |
+| `token_encryption` | `object \| null` | No | — |
+| `consent_policy` | `transactional-authorization-with-mfa \| null` | No | — |
+| `require_consent_non_repudiation` | `boolean` | No | When true, the resource server requires every consent approval to be digitally signed, so the approver cannot later deny a consent they granted. When false, consent decisions do not need a signature. Defaults to false. A configured value is still returned even after the related entitlement is disabled. |
+| `authorization_details` | `any[] \| null` | No | — |
+| `proof_of_possession` | `object \| null` | No | Proof-of-Possession configuration for access tokens |
+| `subject_type_authorization` | `object` | No | Defines application access permission for a resource server |
+| `authorization_policy` | `object \| null` | No | Authorization policy for the resource server. |
+| `agent_subject_claims` | `off \| auth0-v1` | No | Controls whether access tokens issued for this API include agent subject claims. With &lt;code&gt;auth0-v1&lt;/code&gt;, access tokens include additional claims that identify whether the subject is a &lt;code&gt;user&lt;/code&gt;, &lt;code&gt;service&lt;/code&gt;, or &lt;code&gt;ai_agent&lt;/code&gt;. The &lt;code&gt;sub&lt;/code&gt; claim can reference an agent ID, and the &lt;code&gt;@clients&lt;/code&gt; suffix is no longer appended to client IDs. With &lt;code&gt;off&lt;/code&gt;, these claims are not included and the &lt;code&gt;@clients&lt;/code&gt; suffix is still appended. When not set, the API behaves as &lt;code&gt;off&lt;/code&gt;. |
+| `use_for_personal_agent_protocol` | `boolean` | No | Whether this resource server is used for the Personal Agent Protocol. |
+| `type` | `universal_commerce_protocol_server \| model_context_protocol_server \| null` | No | The type of the resource server. |
+
+<AccordionGroup>
+<Accordion title="scopes full type">
+
+```text
+{
+  value: string,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="access_token full type">
+
+```text
+{
+  claims_mapping?: {
+    custom_claims?: {
+      name: string,
+      expression: string
+    }[]
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="token_encryption full type">
+
+```text
+{
+  format: compact-nested-jwe,
+  encryption_key: {
+    name?: string,
+    alg: RSA-OAEP-256 | RSA-OAEP-384 | RSA-OAEP-512,
+    kid?: string,
+    pem: string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="proof_of_possession full type">
+
+```text
+{
+  mechanism: mtls | dpop,
+  required: boolean,
+  required_for?: public_clients | all_clients
+} | null
+```
+</Accordion>
+
+<Accordion title="subject_type_authorization full type">
+
+```text
+{
+  user?: {
+    policy?: allow_all | deny_all | require_client_grant
+  },
+  client?: {
+    policy?: deny_all | require_client_grant
+  },
+  anonymous_user?: {
+    policy?: deny_all | require_client_grant
+  }
+}
+```
+</Accordion>
+
+<Accordion title="authorization_policy full type">
+
+```text
+{
+  policy_id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the API (resource server). |
+| `name` | `string \| null` | No | Friendly name for this resource server. Can not contain `<` or `>` characters. |
+| `is_system` | `boolean \| null` | No | Whether this is an Auth0 system API (true) or a custom API (false). |
+| `identifier` | `string \| null` | No | Unique identifier for the API used as the audience parameter on authorization calls. Can not be changed once set. |
+| `scopes` | `object[] \| null` | No | List of permissions (scopes) that this API uses. |
+| `signing_alg` | `string \| null` | No | Algorithm used to sign JWTs. Can be `HS256` (default) or `RS256`. `PS256` available via addon. |
+| `signing_secret` | `string \| null` | No | Secret used to sign tokens when using symmetric algorithms (HS256). |
+| `allow_offline_access` | `boolean \| null` | No | Whether refresh tokens can be issued for this API (true) or not (false). |
+| `allow_online_access` | `boolean \| null` | No | Whether Online Refresh Tokens can be issued for this API (true) or not (false). |
+| `allow_online_access_with_ephemeral_sessions` | `boolean \| null` | No | Whether Online Refresh Tokens can be issued even when sessions are configured as ephemeral (true) or not (false). |
+| `skip_consent_for_verifiable_first_party_clients` | `boolean \| null` | No | Whether to skip user consent for applications flagged as first party (true) or not (false). |
+| `token_lifetime` | `number \| null` | No | Expiration value (in seconds) for access tokens issued for this API from the token endpoint. |
+| `token_lifetime_for_web` | `number \| null` | No | Expiration value (in seconds) for access tokens issued for this API via Implicit or Hybrid Flows. Cannot be greater than the `token_lifetime` value. |
+| `enforce_policies` | `boolean \| null` | No | Whether authorization polices are enforced (true) or unenforced (false). |
+| `token_lifetime_for_anonymous_access_tokens` | `number \| null` | No | Expiration value (in seconds) for anonymous-session access tokens issued for this API. |
+| `token_dialect` | `string \| null` | No | Dialect of access tokens that should be issued. `access_token` is a JWT containing standard Auth0 claims; `rfc9068_profile` is a JWT conforming to the IETF JWT Access Token Profile. `access_token_authz` and `rfc9068_profile_authz` additionally include RBAC permissions claims. |
+| `access_token` | `object \| null` | No | Custom configuration for access tokens |
+| `token_encryption` | `object \| null` | No | — |
+| `consent_policy` | `string \| null \| null` | No | — |
+| `require_consent_non_repudiation` | `boolean \| null` | No | When true, the resource server requires every consent approval to be digitally signed, so the approver cannot later deny a consent they granted. When false, consent decisions do not need a signature. Defaults to false. A configured value is still returned even after the related entitlement is disabled. |
+| `authorization_details` | `any[] \| null \| null` | No | — |
+| `proof_of_possession` | `object \| null` | No | Proof-of-Possession configuration for access tokens |
+| `subject_type_authorization` | `object \| null` | No | Defines application access permission for a resource server |
+| `authorization_policy` | `object \| null` | No | Authorization policy for the resource server. |
+| `client_id` | `string \| null` | No | The client ID of the client that this resource server is linked to |
+| `agent_subject_claims` | `string \| null` | No | Controls whether access tokens issued for this API include agent subject claims. With &lt;code&gt;auth0-v1&lt;/code&gt;, access tokens include additional claims that identify whether the subject is a &lt;code&gt;user&lt;/code&gt;, &lt;code&gt;service&lt;/code&gt;, or &lt;code&gt;ai_agent&lt;/code&gt;. The &lt;code&gt;sub&lt;/code&gt; claim can reference an agent ID, and the &lt;code&gt;@clients&lt;/code&gt; suffix is no longer appended to client IDs. With &lt;code&gt;off&lt;/code&gt;, these claims are not included and the &lt;code&gt;@clients&lt;/code&gt; suffix is still appended. When not set, the API behaves as &lt;code&gt;off&lt;/code&gt;. |
+| `use_for_personal_agent_protocol` | `boolean \| null` | No | Whether this resource server is used for the Personal Agent Protocol. |
+| `type` | `string \| null \| null` | No | The type of the resource server. |
+
+<AccordionGroup>
+<Accordion title="scopes full type">
+
+```text
+{
+  value?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="access_token full type">
+
+```text
+{
+  claims_mapping?: {
+    custom_claims?: {
+      name?: string | null,
+      expression?: string | null
+    }[] | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="token_encryption full type">
+
+```text
+{
+  format?: string | null,
+  encryption_key?: {
+    name?: string | null,
+    alg?: string | null,
+    kid?: string | null,
+    pem?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="proof_of_possession full type">
+
+```text
+{
+  mechanism?: string | null,
+  required?: boolean | null,
+  required_for?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="subject_type_authorization full type">
+
+```text
+{
+  user?: {
+    policy?: string | null
+  } | null,
+  client?: {
+    policy?: string | null
+  } | null,
+  anonymous_user?: {
+    policy?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authorization_policy full type">
+
+```text
+{
+  policy_id?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

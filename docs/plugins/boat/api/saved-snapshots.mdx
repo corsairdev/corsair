@@ -1,0 +1,368 @@
+---
+title: "Boat API: Saved Snapshots"
+sidebarTitle: "Saved Snapshots"
+description: "Boat API reference for Saved Snapshots: 7 `boat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Boat API reference](/plugins/boat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`savedSnapshots.delete`
+
+Remove a saved snapshot. Remove a saved snapshot and release its storage (boat snapshot rm &lt;name&gt; in the CLI). Sandboxes already deployed from it are unaffected. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.boat.api.savedSnapshots.delete({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string & string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`savedSnapshots.get`
+
+Get a saved snapshot. (GET /saved-snapshots/&#123;name&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.boat.api.savedSnapshots.get({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string & string \| null` | No | — |
+| `snapshot` | `object \| null` | No | A saved snapshot: a frozen copy of a sandbox's disk at one moment, saved under a name you pick. Independent of the source sandbox's later life: the sandbox can change, stop, or be deleted and the saved snapshot still deploys. Saved snapshots never expire; re-saving a name replaces its artifact. |
+
+<AccordionGroup>
+<Accordion title="snapshot full type">
+
+```text
+{
+  name?: string | null,
+  status?: string | null,
+  error?: string | null,
+  sourceSandboxId?: string | null,
+  snapshotId?: string | null,
+  type?: string | null,
+  sizeBytes?: number | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`savedSnapshots.list`
+
+List saved snapshots. List your saved snapshots, newest first. An unknown query parameter is refused with 400 invalid_query, which names it.
+
+**Risk:** `read`
+
+```ts
+await corsair.boat.api.savedSnapshots.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | No | Billing wallet for this request: an organization you belong to, by id (`team_…`) or by name as `GET /orgs` lists it (case-insensitive), or `personal`. Omitted, the account's active wallet applies (`PATCH /orgs/active`; personal until set). Two organizations sharing the name answer `409 ambiguous_org` and need the id. Sandboxes and snapshots stay creator-private. On `/environments` routes, only this query parameter selects the organization's shared environments; the `X-Boat-Org` header and the active wallet do not apply there. Members read them, owners and admins change them. |
+| `name` | `string` | No | Keep the saved snapshot with exactly this name. |
+| `namePrefix` | `string` | No | Keep saved snapshots whose name starts with this text, for example `ci-`. The match is literal. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string & string \| null` | No | — |
+| `snapshots` | `object[] \| null` | No | — |
+| `allowance` | `object \| null` | No | What the request's wallet (your active organization, `?org=`, or personal) pays for saved snapshots. The plan includes some; each one above costs $0.056 a day from the wallet. An organization's count includes every member's names billed to it. |
+
+<AccordionGroup>
+<Accordion title="snapshots full type">
+
+```text
+{
+  name?: string | null,
+  status?: string | null,
+  error?: string | null,
+  sourceSandboxId?: string | null,
+  snapshotId?: string | null,
+  type?: string | null,
+  sizeBytes?: number | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="allowance full type">
+
+```text
+{
+  org?: string | null | null,
+  orgName?: string | null | null,
+  included?: number | null,
+  free?: number | null,
+  used?: number | null,
+  extra?: number | null,
+  extraMonthlyDollars?: number | null,
+  extraDailyDollars?: number | null,
+  pricePerExtraMonthlyDollars?: number | null,
+  pricePerExtraDailyDollars?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## save
+
+`savedSnapshots.save`
+
+Save a saved snapshot. Freeze a sandbox's current state under a name (boat snapshot &lt;id&gt; &lt;name&gt; in the CLI). Answers 202 immediately with the snapshot in saving; a running sandbox takes a fresh capture first, which can run minutes. Poll GET /saved-snapshots/&#123;name&#125; until the status settles at ready or failed. Snapshots past the plan allowance bill monthly. The free trial refuses it: 403 (live 11-28).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.boat.api.savedSnapshots.save({ sandboxId: 'bx_23456789', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | The sandbox whose current state to freeze. |
+| `name` | `string` | Yes | Name to save under. 1-63 lowercase letters, digits, or dashes, starting with a letter or digit. Reusing one of your existing names replaces that snapshot's artifact. `latest`, `tree`, `pull`, `rm`, `save`, `current`, `self`, and `new` are reserved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string & string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `snapshot` | `object \| null` | No | A saved snapshot: a frozen copy of a sandbox's disk at one moment, saved under a name you pick. Independent of the source sandbox's later life: the sandbox can change, stop, or be deleted and the saved snapshot still deploys. Saved snapshots never expire; re-saving a name replaces its artifact. |
+
+<AccordionGroup>
+<Accordion title="snapshot full type">
+
+```text
+{
+  name?: string | null,
+  status?: string | null,
+  error?: string | null,
+  sourceSandboxId?: string | null,
+  snapshotId?: string | null,
+  type?: string | null,
+  sizeBytes?: number | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## shares.create
+
+`savedSnapshots.shares.create`
+
+Share a saved snapshot. Make a secret code that lets any Boat account create a sandbox from this saved snapshot (boat snapshot share &lt;name&gt; in the CLI). The response shows the code once; Boat stores only a hash. Re-saving the name changes what the code deploys. Removing the name removes its codes. Mints a share code anyone with it can use to start a sandbox from the snapshot.
+
+**Risk:** `write`
+
+```ts
+await corsair.boat.api.savedSnapshots.shares.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string & string \| null` | No | — |
+| `name` | `string \| null` | No | The named snapshot the code deploys. |
+| `shareCode` | `string \| null` | No | The share code, for example `bsh_...`. Boat shows it only in this response. Store it now; you cannot get it again. |
+| `share` | `object \| null` | No | A share code for a named snapshot. Any Boat account that holds the code can create a sandbox from the snapshot. Boat stores only a hash of the code. The full code is in the create response only. |
+
+<AccordionGroup>
+<Accordion title="share full type">
+
+```text
+{
+  id?: string | null,
+  codePrefix?: string | null,
+  status?: string | null,
+  useCount?: number | null,
+  lastUsedAt?: string | null | null,
+  revokedAt?: string | null | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## shares.list
+
+`savedSnapshots.shares.list`
+
+List share codes of a saved snapshot. List the share codes of a saved snapshot, active and revoked (boat snapshot shares &lt;name&gt; in the CLI). The full codes are not returned. Needs snapshot.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.boat.api.savedSnapshots.shares.list({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string & string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `shares` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shares full type">
+
+```text
+{
+  id?: string | null,
+  codePrefix?: string | null,
+  status?: string | null,
+  useCount?: number | null,
+  lastUsedAt?: string | null | null,
+  revokedAt?: string | null | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## shares.revoke
+
+`savedSnapshots.shares.revoke`
+
+Revoke a share code. Revoke a share code (boat snapshot unshare &lt;name&gt; &lt;share-id&gt; in the CLI). The code stops creating new sandboxes. Sandboxes already created from it keep their own copy. Needs snapshot.write. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.boat.api.savedSnapshots.shares.revoke({ name: 'example', shareId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `shareId` | `string` | Yes | Share id, for example `shr_...`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string & string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `share` | `object \| null` | No | A share code for a named snapshot. Any Boat account that holds the code can create a sandbox from the snapshot. Boat stores only a hash of the code. The full code is in the create response only. |
+
+<AccordionGroup>
+<Accordion title="share full type">
+
+```text
+{
+  id?: string | null,
+  codePrefix?: string | null,
+  status?: string | null,
+  useCount?: number | null,
+  lastUsedAt?: string | null | null,
+  revokedAt?: string | null | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

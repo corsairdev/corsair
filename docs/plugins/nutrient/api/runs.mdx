@@ -1,0 +1,562 @@
+---
+title: "Nutrient API: Runs"
+sidebarTitle: "Runs"
+description: "Nutrient API reference for Runs: 6 `nutrient.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Nutrient API reference](/plugins/nutrient/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`runs.cancel`
+
+Cancel a run submitted through one of the `/async` routes. A `queued` run is canceled before it executes. A `running` run is marked `canceled` and whatever the engine returns for it is discarded; nothing is charged for a canceled run. Canceling a run that is already `canceled` answers `200` with the run again, so retrying a cancel is safe. A run that already reached `done` or `error` cannot be canceled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.runs.cancel({ runId: '7KPS63DPSPWCZ3P71283K6N8DF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | Public identifier of the stored processing run. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Public run identifier. |
+| `operation` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Lifecycle status of a run. - `idle`: created but not started. - `queued`: accepted and stored, waiting for a worker to execute it. - `running`: being executed. - `done`: finished with a result. - `error`: finished with an error. - `canceled`: canceled before it finished; any result was discarded. |
+| `label` | `string \| null \| null` | No | Human-readable run label. |
+| `fileName` | `string \| null \| null` | No | Original input file name when known. |
+| `createdAt` | `string \| null \| null` | No | ISO 8601 timestamp or `null`. |
+| `expiresAt` | `string \| null \| null` | No | ISO 8601 timestamp or `null`. |
+| `instructions` | `object \| null` | No | Stored request instructions. |
+| `metadata` | `object \| null` | No | Public run metadata such as file name and metrics. |
+| `metrics` | `object \| null` | No | Public processing metrics stored with the run. |
+| `usage` | `object \| null` | No | Charged cost for a completed run, without a current balance or component breakdown. Empty for uncharged runs and run list items. |
+| `shared` | `boolean \| null` | No | Whether the run has an active public share link. |
+| `shareUrl` | `string \| null \| null` | No | The run's active public share link; null when the run is not shared. |
+| `surface` | `string \| null` | No | — |
+| `evaluation` | `object \| null` | No | For a run produced by executing an evaluation set, the set, evaluation run, and item it belongs to; absent or null for every other run. |
+| `assets` | `object[] \| null` | No | Public input and output assets available for download. |
+| `error` | `object \| null` | No | Public processing error details for failed runs: `status`, the `requestId`, and `details.source`. The internal failure code and message are not returned. For a run submitted asynchronously, `status` and `details.source` tell the outcomes apart. `402` with source `billing` means the run finished but the charge failed: nothing was charged and the result is withheld. Any other error means the run did not produce a result and nothing was charged, whether the pipeline failed, the run was interrupted by a restart more often than it is retried, or it could not be started. Submitting it again is safe, under a new `Idempotency-Key`: a failed run keeps its key until it is deleted, so the same key replays the failed run. |
+| `progress` | `object \| null` | No | Where a `running` run is, as its worker last reported it. Present only while the run is `running`; absent on queued and settled runs. A run whose engine reports no progress has no `processing` frame: it goes from `preparing` to `storing` when the pipeline returns a result, and stays `preparing` until it settles otherwise. The run's outcome is always its `status`, never this field. The page counters and `percent` are only meaningful in the `processing` phase: the `preparing` and `storing` frames carry `percent: null`, `pagesTotal: null`, and zero counters. For queued Split runs, `creating_outputs` retains the last observed engine percentage and page counters while split PDFs and their ZIP are created, if an engine snapshot supplied `stage`. Those figures do not measure output creation. If no engine snapshot is received, the run goes from `preparing` to `storing` without `stage`. Initial `preparing` frames omit `stage` regardless of what the engine will later report. A present null stage means no public work stage is known. |
+
+<AccordionGroup>
+<Accordion title="instructions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="evaluation full type">
+
+```text
+{
+  setId?: string | null,
+  runId?: string | null,
+  itemId?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="assets full type">
+
+```text
+{
+  direction?: string | null,
+  key?: string | null,
+  contentType?: string | null | null,
+  byteSize?: number | null | null,
+  downloadUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  phase?: string | null,
+  stage?: string | null | null,
+  percent?: number | null | null,
+  pagesTotal?: number | null | null,
+  pagesStarted?: number | null,
+  pagesCompleted?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`runs.delete`
+
+Hide a stored processing run from future reads. For runs with delete-retention storage, the backing stored files are also purged. A `queued` or `running` run cannot be deleted: cancel it first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.runs.delete({ runId: '7KPS63DPSPWCZ3P71283K6N8DF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | Public identifier of the stored processing run. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Nutrient accepted the call; it answered with no body. |
+
+
+
+---
+
+## downloadAsset
+
+`runs.downloadAsset`
+
+Download a stored processing asset by run and asset ID as a file.
+
+**Risk:** `read`
+
+```ts
+await corsair.nutrient.api.runs.downloadAsset({ runId: '7KPS63DPSPWCZ3P71283K6N8DF', assetKey: 'output.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | Public identifier of the stored processing run. |
+| `assetKey` | `string` | Yes | Public asset key from the run's `assets[].key` field, for example `input` or `result`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`runs.get`
+
+Retrieve the customer-facing detail representation for a stored processing run. Internal-only assets, such as raw backend diagnostics, are never returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.nutrient.api.runs.get({ runId: '7KPS63DPSPWCZ3P71283K6N8DF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runId` | `string` | Yes | Public identifier of the stored processing run. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Public run identifier. |
+| `operation` | `string \| null` | No | — |
+| `status` | `string \| null` | No | Lifecycle status of a run. - `idle`: created but not started. - `queued`: accepted and stored, waiting for a worker to execute it. - `running`: being executed. - `done`: finished with a result. - `error`: finished with an error. - `canceled`: canceled before it finished; any result was discarded. |
+| `label` | `string \| null \| null` | No | Human-readable run label. |
+| `fileName` | `string \| null \| null` | No | Original input file name when known. |
+| `createdAt` | `string \| null \| null` | No | ISO 8601 timestamp or `null`. |
+| `expiresAt` | `string \| null \| null` | No | ISO 8601 timestamp or `null`. |
+| `instructions` | `object \| null` | No | Stored request instructions. |
+| `metadata` | `object \| null` | No | Public run metadata such as file name and metrics. |
+| `metrics` | `object \| null` | No | Public processing metrics stored with the run. |
+| `usage` | `object \| null` | No | Charged cost for a completed run, without a current balance or component breakdown. Empty for uncharged runs and run list items. |
+| `shared` | `boolean \| null` | No | Whether the run has an active public share link. |
+| `shareUrl` | `string \| null \| null` | No | The run's active public share link; null when the run is not shared. |
+| `surface` | `string \| null` | No | — |
+| `evaluation` | `object \| null` | No | For a run produced by executing an evaluation set, the set, evaluation run, and item it belongs to; absent or null for every other run. |
+| `assets` | `object[] \| null` | No | Public input and output assets available for download. |
+| `error` | `object \| null` | No | Public processing error details for failed runs: `status`, the `requestId`, and `details.source`. The internal failure code and message are not returned. For a run submitted asynchronously, `status` and `details.source` tell the outcomes apart. `402` with source `billing` means the run finished but the charge failed: nothing was charged and the result is withheld. Any other error means the run did not produce a result and nothing was charged, whether the pipeline failed, the run was interrupted by a restart more often than it is retried, or it could not be started. Submitting it again is safe, under a new `Idempotency-Key`: a failed run keeps its key until it is deleted, so the same key replays the failed run. |
+| `progress` | `object \| null` | No | Where a `running` run is, as its worker last reported it. Present only while the run is `running`; absent on queued and settled runs. A run whose engine reports no progress has no `processing` frame: it goes from `preparing` to `storing` when the pipeline returns a result, and stays `preparing` until it settles otherwise. The run's outcome is always its `status`, never this field. The page counters and `percent` are only meaningful in the `processing` phase: the `preparing` and `storing` frames carry `percent: null`, `pagesTotal: null`, and zero counters. For queued Split runs, `creating_outputs` retains the last observed engine percentage and page counters while split PDFs and their ZIP are created, if an engine snapshot supplied `stage`. Those figures do not measure output creation. If no engine snapshot is received, the run goes from `preparing` to `storing` without `stage`. Initial `preparing` frames omit `stage` regardless of what the engine will later report. A present null stage means no public work stage is known. |
+
+<AccordionGroup>
+<Accordion title="instructions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="evaluation full type">
+
+```text
+{
+  setId?: string | null,
+  runId?: string | null,
+  itemId?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="assets full type">
+
+```text
+{
+  direction?: string | null,
+  key?: string | null,
+  contentType?: string | null | null,
+  byteSize?: number | null | null,
+  downloadUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  phase?: string | null,
+  stage?: string | null | null,
+  percent?: number | null | null,
+  pagesTotal?: number | null | null,
+  pagesStarted?: number | null,
+  pagesCompleted?: number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`runs.list`
+
+List stored Data Extraction processing runs for the authenticated tenant, newest first. Runs are stored by every `/async` request and batch document, by synchronous parse or extract with `storeRun: true`, by synchronous classify or split that references a `processor` with `storeRun: true`, by split with `zip` or `both` output, and by the Studio (filter with `surface`). In-flight runs (`queued`, `running`) and `canceled` runs are included unless a `status` or `ui_status` filter excludes them.
+
+**Risk:** `read`
+
+```ts
+await corsair.nutrient.api.runs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operation` | `extraction_parse \| extraction_extract \| extraction_classify \| extraction_split \| (extraction_parse \| extraction_extract \| extraction_classify \| extraction_split)[]` | No | — |
+| `surface` | `api \| studio \| evaluation \| (api \| studio \| evaluation)[]` | No | — |
+| `status` | `idle \| queued \| running \| done \| error \| canceled \| (idle \| queued \| running \| done \| error \| canceled)[]` | No | — |
+| `ui_status` | `processed \| error \| (processed \| error)[]` | No | — |
+| `mode` | `text \| structure \| understand \| agentic \| auto \| (text \| structure \| understand \| agentic \| auto)[]` | No | — |
+| `query` | `string` | No | Case-insensitive search across stored `metadata.fileName`, run `label`, and public run ID. Blank strings are ignored. |
+| `search` | `string` | No | Alias for `query`. |
+| `order` | `created_at_desc \| created_at_asc \| file_name_asc \| file_name_desc \| processing_time_asc \| processing_time_desc` | No | Public run-list ordering. `file_name_*` orders case-insensitively by `metadata.fileName`, then `label`, then public run ID. `processing_time_*` orders numerically by `metadata.metrics.processingTimeMs`; runs without processing-time metrics sort last in both directions. |
+| `cursor` | `string` | No | Opaque pagination cursor returned by a previous list response. Works with all supported filters, search terms, and ordering options. |
+| `page_size` | `number` | No | Maximum number of runs to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  operation?: string | null,
+  status?: string | null,
+  label?: string | null | null,
+  fileName?: string | null | null,
+  createdAt?: string | null | null,
+  expiresAt?: string | null | null,
+  instructions?: {
+  } | null,
+  metadata?: {
+  } | null,
+  metrics?: {
+  } | null,
+  usage?: {
+  } | null,
+  shared?: boolean | null,
+  shareUrl?: string | null | null,
+  surface?: string | null,
+  evaluation?: {
+    setId?: string | null,
+    runId?: string | null,
+    itemId?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor?: string | null | null,
+  prev_cursor?: string | null | null,
+  next_run_count?: number | null,
+  prev_run_count?: number | null,
+  total_run_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`runs.query`
+
+Filter up to 25 stored Extract runs by their extracted values and add up the values of the runs that match. Every run in `runIds` must be a finished (`done`) Extract run of your workspace that keeps its result. The query reads the stored results only: it runs no extraction and costs no credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.nutrient.api.runs.query({
+	runIds: ['7KPS63DPSPWCZ3P71283K6N8DF', '7KPS63FHRKJQBDJECYHWV86T1Y'],
+	filters: [{ path: '/currency', op: 'eq', value: 'USD' }, {
+		path: '/total',
+		op: 'gt',
+		value: { $decimal: '50' },
+	}],
+	aggregates: [{
+		name: 'total',
+		op: 'sum',
+		path: '/total',
+		currencyPath: '/currency',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object[]` | No | — |
+| `aggregates` | `object[]` | No | — |
+| `runIds` | `string[]` | Yes | The runs to query. A repeated ID counts once. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  path: string,
+  op: eq | neq | in | gt | gte | lt | lte | contains | isNull | isMissing,
+  value?: number | string | {
+    $decimal: string
+  } | boolean | (number | string | {
+    $decimal: string
+  } | boolean | null)[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="aggregates full type">
+
+```text
+{
+  name: string,
+  op: count | sum | avg | min | max,
+  path?: string,
+  currencyPath?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| null` | No | Every run of the batch, or every distinct run in `runIds`. |
+| `eligibleCount` | `number \| null` | No | The runs whose stored results were read. |
+| `matchedCount` | `number \| null` | No | The runs that passed every filter. |
+| `omissions` | `object \| null` | No | How many runs of a batch could not be read, by reason. Zero for a `runIds` query. |
+| `revisionReceipt` | `string \| null` | No | A SHA-256 hash of the run and result revision pairs the query read. |
+| `fields` | `object[] \| null` | No | — |
+| `matches` | `object[] \| null` | No | — |
+| `aggregates` | `object \| null` | No | One entry per requested aggregate, keyed by its `name`. |
+
+<AccordionGroup>
+<Accordion title="omissions full type">
+
+```text
+{
+  failed?: number | null,
+  canceled?: number | null,
+  expired?: number | null,
+  deleted?: number | null,
+  storageDeleted?: number | null,
+  missingResult?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  path?: string | null,
+  types?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="matches full type">
+
+```text
+{
+  runId?: string | null,
+  fileName?: string | null | null,
+  revision?: string | null,
+  createdAt?: string | null | null,
+  data?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="aggregates full type">
+
+```text
+Record<string, {
+  op?: string | null,
+  path?: string | null,
+  value?: string | number | null | null,
+  valueCount?: number | null,
+  skippedCount?: number | null,
+  currency?: string | null,
+  exact?: {
+    sum?: string | null,
+    count?: number | null
+  } | null,
+  rounding?: {
+    scale?: number | null,
+    mode?: string | null
+  } | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

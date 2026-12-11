@@ -1,0 +1,2238 @@
+---
+title: "Microsoft Fabric API: Playbooks"
+sidebarTitle: "Playbooks"
+description: "Microsoft Fabric API reference for Playbooks: 25 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addSectionRoleAssignment
+
+`playbooks.addSectionRoleAssignment`
+
+Adds a direct section role assignment (preview). Adds one direct role assignment for a user, security group, service principal, or managed identity.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.playbooks.addSectionRoleAssignment({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	playbookId: '5b218778-e7a5-4d73-8187-f10824047715',
+	sectionPath: 'Contoso/Sales',
+	principal: { id: '8e5a1b2c-1234-4d5e-9f01-2a3b4c5d6e7f', type: 'User' },
+	role: 'User',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `playbookId` | `string` | Yes | The Playbook identifier. |
+| `sectionPath` | `string` | Yes | The complete logical section path rooted at the Playbook display name. The value can contain slash-separated segments and matches to the end of the route. |
+| `principal` | `object` | Yes | Represents an identity or a Microsoft Entra group. |
+| `role` | `User \| Curator` | Yes | The role held on a section. Additional section roles may be added over time. User: Grants access to the section without curation rights; Curator: Grants access and the ability to configure the section and its descendants. |
+
+<AccordionGroup>
+<Accordion title="principal full type">
+
+```text
+{
+  id: string,
+  displayName?: any,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User,
+  userDetails?: any
+} | {
+  id: string,
+  displayName?: any,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal,
+  servicePrincipalDetails?: any
+} | {
+  id: string,
+  displayName?: any,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& Group,
+  groupDetails?: {
+    groupType?: Unknown | SecurityGroup | DistributionList
+  }
+} | {
+  id: string,
+  displayName?: any,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipalProfile,
+  servicePrincipalProfileDetails?: {
+    parentPrincipal?: {
+      id: string,
+      displayName?: any,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& User,
+      userDetails?: any
+    } | {
+      id: string,
+      displayName?: any,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipal,
+      servicePrincipalDetails?: any
+    } | {
+      id: string,
+      displayName?: any,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& Group,
+      groupDetails?: {
+        groupType?: Unknown | SecurityGroup | DistributionList
+      }
+    } | {
+      id: string,
+      displayName?: any,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& ServicePrincipalProfile,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: (recursive)
+      }
+    } | {
+      id: string,
+      displayName?: any,
+      type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& EntireTenant
+    }
+  }
+} | {
+  id: string,
+  displayName?: any,
+  type: (User | ServicePrincipal | Group | ServicePrincipalProfile | EntireTenant)& EntireTenant
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  principal?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  role?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`playbooks.create`
+
+Creates a Playbook in the specified workspace (preview). Creates an empty Playbook when no definition is supplied. When a definition is supplied, the complete desired section hierarchy is created.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.playbooks.create({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', displayName: 'Institutional Knowledge Playbook', description: 'Organizes approved institutional knowledge for the research organization.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `displayName` | `string` | Yes | The Playbook display name. |
+| `description` | `string` | No | The Playbook description. Maximum length is 256 characters. |
+| `folderId` | `string` | No | The folder identifier. If not specified or null, the Playbook is created in the workspace root. |
+| `definition` | `object` | No | The Playbook public definition object. Refer to this article for more details on the structure of the Playbook definition. |
+| `sensitivityLabelSettings` | `object` | No | The sensitivity label settings. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: PlaybookV1,
+  parts: {
+    path: string,
+    payload: string,
+    payloadType: InlineBase64
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sensitivityLabelSettings full type">
+
+```text
+{
+  labelId: string,
+  sensitivityLabelApplyStrategy?: ApplyOrFail | Ignore
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createOrUpdateContext
+
+`playbooks.createOrUpdateContext`
+
+Creates or replaces a context (preview). Creates the context, or replaces an existing context entirely. The section and group must already exist. Uploaded Markdown and plain text are stored as ZIP packages, and every read returns the stored package.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.playbooks.createOrUpdateContext({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	playbookId: '7e528b21-3d0f-4b79-9451-b7f67905e35d',
+	path: 'Contoso/Sales/_context/Pricing/discount-policy.md',
+	summary: 'Discount approval thresholds for enterprise deals.',
+	content: { type: 'text/markdown', data: 'IyBEaXNjb3VudCBwb2xpY3kK' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `playbookId` | `string` | Yes | The Playbook identifier. |
+| `path` | `string` | Yes | The complete logical path to the context, rooted at the Playbook display name. It includes the section, context root, group, and context name, is case-sensitive, and can contain slash-separated segments. |
+| `summary` | `string` | Yes | What the context holds, in the caller's words. It must not be empty or whitespace only, and it can contain at most 2,048 bytes in UTF-8. It is stored and returned exactly as supplied. |
+| `content` | `object` | No | Uploaded or stored context content. |
+| `reference` | `object` | No | A polymorphic reference to an external knowledge source. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type: application/zip | text/markdown | text/plain,
+  data: string
+}
+```
+</Accordion>
+
+<Accordion title="reference full type">
+
+```text
+{
+  sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
+  itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& Report,
+  locator?: string,
+  identifiers: {
+    workspaceId: string,
+    itemId: string
+  }
+} | {
+  sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
+  itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& SemanticModel,
+  locator?: string,
+  identifiers: {
+    workspaceId: string,
+    itemId: string
+  }
+} | {
+  sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
+  itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& DataAgent,
+  locator?: string,
+  identifiers: {
+    workspaceId: string,
+    itemId: string
+  }
+} | {
+  sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
+  itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& Ontology,
+  locator?: string,
+  identifiers: {
+    workspaceId: string,
+    itemId: string
+  }
+} | {
+  sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
+  itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& Person,
+  locator?: string,
+  identifiers: {
+    personId: string
+  }
+} | {
+  sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
+  itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& Mail,
+  locator?: string,
+  identifiers: {
+    itemId: string
+  }
+} | {
+  sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
+  itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& Meeting,
+  locator?: string,
+  identifiers: {
+    organizerAddress: string,
+    iCalUId: string,
+    isSeries?: boolean
+  }
+} | {
+  sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
+  itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& Chat,
+  locator?: string,
+  identifiers: {
+    chatId: string
+  }
+} | {
+  sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
+  itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& Channel,
+  locator?: string,
+  identifiers: {
+    teamId: string,
+    channelId: string
+  }
+} | {
+  sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
+  itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& File,
+  locator?: string,
+  identifiers: {
+    itemId: string,
+    fileExtension?: string
+  }
+} | {
+  sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
+  itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& Site,
+  locator?: string,
+  identifiers: {
+    siteId: string
+  }
+} | {
+  sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
+  itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& KnowledgeBase,
+  locator?: string,
+  identifiers: {
+    foundryIQService: string,
+    knowledgeBaseName: string,
+    api-version: string
+  }
+} | {
+  sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
+  itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& ConnectorItem,
+  locator?: string,
+  identifiers: {
+    pluginName: string
+  }
+} | {
+  sourceType: FabricIQ | WorkIQ | FoundryIQ | ConnectorIQ | WebIQ,
+  itemType: (Report | SemanticModel | DataAgent | Ontology | Person | Mail | Meeting | Chat | Channel | File | Site | KnowledgeBase | ConnectorItem | WebIQItem)& WebIQItem,
+  locator?: string,
+  identifiers: {
+    url: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createOrUpdateGroup
+
+`playbooks.createOrUpdateGroup`
+
+Creates, updates, or renames a group (preview). Creates or replaces a group when `x-ms-rename-source` is omitted. Renames a group when the header is supplied.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.playbooks.createOrUpdateGroup({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	playbookId: '5b218778-e7a5-4d73-8187-f10824047715',
+	path: 'Contoso/Sales/_context/Pricing',
+	description: 'Pricing playbook group.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `playbookId` | `string` | Yes | The Playbook identifier. |
+| `path` | `string` | Yes | The complete logical path rooted at the Playbook display name. The value can contain slash-separated segments and matches to the end of the route. |
+| `x-ms-rename-source` | `string` | No | The current complete logical path in rename mode. The value is ASCII percent-encoded, includes the root, and uses literal `/` separators. |
+| `description` | `string` | No | The description. Omitting this property resets the description to an empty string. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createOrUpdateSection
+
+`playbooks.createOrUpdateSection`
+
+Creates, updates, or renames a section (preview). Creates or replaces a section when `x-ms-rename-source` is omitted. Renames a section within its current parent when the header is supplied.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.playbooks.createOrUpdateSection({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	playbookId: '5b218778-e7a5-4d73-8187-f10824047715',
+	path: 'Contoso/Sales',
+	description: 'Regional sales intelligence.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `playbookId` | `string` | Yes | The Playbook identifier. |
+| `path` | `string` | Yes | The complete logical path rooted at the Playbook display name. The value can contain slash-separated segments and matches to the end of the route. |
+| `x-ms-rename-source` | `string` | No | The current complete logical path in rename mode. The value is ASCII percent-encoded, includes the root, and uses literal `/` separators. |
+| `description` | `string` | No | The description. Omitting this property resets the description to an empty string. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`playbooks.delete`
+
+Deletes the specified Playbook (preview).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.playbooks.delete({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', playbookId: '7e528b21-3d0f-4b79-9451-b7f67905e35d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `playbookId` | `string` | Yes | The Playbook identifier. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteContext
+
+`playbooks.deleteContext`
+
+Deletes a context (preview). Deletes the context. The section and group remain unchanged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.playbooks.deleteContext({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', playbookId: '7e528b21-3d0f-4b79-9451-b7f67905e35d', path: 'Contoso/Sales/_context/Pricing/escalation-note.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `playbookId` | `string` | Yes | The Playbook identifier. |
+| `path` | `string` | Yes | The complete logical path to the context, rooted at the Playbook display name. It includes the section, context root, group, and context name, is case-sensitive, and can contain slash-separated segments. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteGroup
+
+`playbooks.deleteGroup`
+
+Deletes a group (preview). Deletes the group. By default, the group must be empty. When `recursive` is `true`, the group and every context it holds are deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.playbooks.deleteGroup({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	playbookId: '5b218778-e7a5-4d73-8187-f10824047715',
+	path: 'Contoso/Sales/_context/Pricing',
+	recursive: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `playbookId` | `string` | Yes | The Playbook identifier. |
+| `path` | `string` | Yes | The complete logical path rooted at the Playbook display name. The value can contain slash-separated segments and matches to the end of the route. |
+| `recursive` | `boolean` | No | Whether to delete the resource and everything beneath it. The default value is `false`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteSection
+
+`playbooks.deleteSection`
+
+Deletes a section (preview). Deletes the section. By default, the section must contain no child section or stored context. When `recursive` is `true`, the section and everything beneath it are deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.playbooks.deleteSection({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	playbookId: '5b218778-e7a5-4d73-8187-f10824047715',
+	path: 'Contoso/Sales',
+	recursive: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `playbookId` | `string` | Yes | The Playbook identifier. |
+| `path` | `string` | Yes | The complete logical path rooted at the Playbook display name. The value can contain slash-separated segments and matches to the end of the route. |
+| `recursive` | `boolean` | No | Whether to delete the resource and everything beneath it. The default value is `false`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteSectionRoleAssignment
+
+`playbooks.deleteSectionRoleAssignment`
+
+Deletes a direct section role assignment (preview). Removes the direct role assignment for the specified principal.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.playbooks.deleteSectionRoleAssignment({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	playbookId: '5b218778-e7a5-4d73-8187-f10824047715',
+	sectionPath: 'Contoso/Sales',
+	principalId: '8e5a1b2c-1234-4d5e-9f01-2a3b4c5d6e7f',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `playbookId` | `string` | Yes | The Playbook identifier. |
+| `sectionPath` | `string` | Yes | The complete logical section path rooted at the Playbook display name. The value can contain slash-separated segments and matches to the end of the route. |
+| `principalId` | `string` | Yes | The principal identifier. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`playbooks.get`
+
+Gets the specified Playbook (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.playbooks.get({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', playbookId: '7e528b21-3d0f-4b79-9451-b7f67905e35d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `playbookId` | `string` | Yes | The Playbook identifier. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getContext
+
+`playbooks.getContext`
+
+Gets a context (preview). Returns the context. `include=content` adds the stored ZIP package for an uploaded-content context. Reference and summary-only contexts omit content.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.playbooks.getContext({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	playbookId: '7e528b21-3d0f-4b79-9451-b7f67905e35d',
+	path: 'Contoso/Sales/_context/Pricing/deal-desk-skill.md',
+	include: ['content'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `playbookId` | `string` | Yes | The Playbook identifier. |
+| `path` | `string` | Yes | The complete logical path to the context, rooted at the Playbook display name. It includes the section, context root, group, and context name, is case-sensitive, and can contain slash-separated segments. |
+| `include` | `content[]` | No | The optional context properties to include. The value `content` includes stored uploaded content. Additional values may be added over time. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  summary?: string | null,
+  reference?: {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      workspaceId?: string | null,
+      itemId?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      workspaceId?: string | null,
+      itemId?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      workspaceId?: string | null,
+      itemId?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      workspaceId?: string | null,
+      itemId?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      personId?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      itemId?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      organizerAddress?: string | null,
+      iCalUId?: string | null,
+      isSeries?: boolean | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      chatId?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      teamId?: string | null,
+      channelId?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      itemId?: string | null,
+      fileExtension?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      siteId?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      foundryIQService?: string | null,
+      knowledgeBaseName?: string | null,
+      api-version?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      pluginName?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      url?: string | null
+    } | null
+  } | null,
+  content?: {
+    type?: string | null,
+    data?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getContextContent
+
+`playbooks.getContextContent`
+
+Downloads context content (preview). Downloads the stored ZIP package for an uploaded-content context. A reference or summary-only context has no downloadable content.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.playbooks.getContextContent({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', playbookId: '7e528b21-3d0f-4b79-9451-b7f67905e35d', path: 'Contoso/Sales/_context/Pricing/deal-desk-skill.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `playbookId` | `string` | Yes | The Playbook identifier. |
+| `path` | `string` | Yes | The complete logical path to the context, rooted at the Playbook display name. It includes the section, context root, group, and context name, is case-sensitive, and can contain slash-separated segments. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDefinition
+
+`playbooks.getDefinition`
+
+Gets the specified Playbook public definition (preview). Returns the complete current section hierarchy in the `PlaybookV1.json` definition part.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.playbooks.getDefinition({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', playbookId: '7e528b21-3d0f-4b79-9451-b7f67905e35d', format: 'PlaybookV1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `playbookId` | `string` | Yes | The Playbook identifier. |
+| `format` | `PlaybookV1` | No | The requested definition format. The only supported value is `PlaybookV1`; if omitted, `PlaybookV1` is returned. Additional formats may be added over time. PlaybookV1: Playbook version 1 definition format. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  definition?: {
+    format?: string | null,
+    parts?: {
+      path?: string | null,
+      payload?: string | null,
+      payloadType?: string | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getGroup
+
+`playbooks.getGroup`
+
+Gets a group (preview). Gets the group description and the contexts it holds. Pagination is not currently active, so the continuation properties are omitted.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.playbooks.getGroup({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', playbookId: '5b218778-e7a5-4d73-8187-f10824047715', path: 'Contoso/Sales/_context/Pricing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `playbookId` | `string` | Yes | The Playbook identifier. |
+| `path` | `string` | Yes | The complete logical path rooted at the Playbook display name. The value can contain slash-separated segments and matches to the end of the route. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  description?: string | null,
+  children?: {
+    continuationToken?: string | null,
+    continuationUri?: string | null,
+    value?: {
+      type?: string | null,
+      path?: string | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSection
+
+`playbooks.getSection`
+
+Gets a section (preview). Gets the section description and its immediate children. The context root is always the first child.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.playbooks.getSection({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', playbookId: '5b218778-e7a5-4d73-8187-f10824047715', path: 'Contoso/Sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `playbookId` | `string` | Yes | The Playbook identifier. |
+| `path` | `string` | Yes | The complete logical path rooted at the Playbook display name. The value can contain slash-separated segments and matches to the end of the route. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  description?: string | null,
+  children?: {
+    continuationToken?: string | null,
+    continuationUri?: string | null,
+    value?: {
+      type?: string | null,
+      path?: string | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getUserPreference
+
+`playbooks.getUserPreference`
+
+Gets the user preference (preview). Returns the calling identity's resolved preference for the Playbook after applying defaults and certification policy.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.playbooks.getUserPreference({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', playbookId: '7e528b21-3d0f-4b79-9451-b7f67905e35d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `playbookId` | `string` | Yes | The Playbook identifier. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  active?: boolean | null,
+  lockState?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`playbooks.list`
+
+Lists Playbooks in the specified workspace (preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.playbooks.list({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', recursive: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `recursive` | `boolean` | No | Whether to include items in nested folders. The default value is `true`; when `false`, only items directly in the selected folder are listed. |
+| `rootFolderId` | `string` | No | The folder used as the listing root. If not specified, the workspace is used as the root. |
+| `continuationToken` | `string` | No | A token for retrieving the next page of results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    id?: string | null,
+    logicalId?: string | null,
+    displayName?: string | null,
+    description?: string | null,
+    type?: string | null,
+    workspaceId?: string | null,
+    folderId?: string | null,
+    tags?: {
+      id?: string | null,
+      displayName?: string | null
+    }[] | null,
+    defaultIdentity?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null,
+    sensitivityLabel?: {
+      id?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listGroups
+
+`playbooks.listGroups`
+
+Lists groups in a section (preview). Lists every group in the section's group order. Pagination is not currently active, so the continuation properties are omitted.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.playbooks.listGroups({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', playbookId: '5b218778-e7a5-4d73-8187-f10824047715', path: 'Contoso/Sales/_context' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `playbookId` | `string` | Yes | The Playbook identifier. |
+| `path` | `string` | Yes | The complete logical path rooted at the Playbook display name. The value can contain slash-separated segments and matches to the end of the route. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  children?: {
+    continuationToken?: string | null,
+    continuationUri?: string | null,
+    value?: {
+      type?: string | null,
+      path?: string | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSectionRoleAssignments
+
+`playbooks.listSectionRoleAssignments`
+
+Lists direct section role assignments (preview). Lists role assignments made directly on the section. Inherited access is not returned. Pagination is not currently active, so the continuation properties are omitted.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.playbooks.listSectionRoleAssignments({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', playbookId: '5b218778-e7a5-4d73-8187-f10824047715', sectionPath: 'Contoso/Sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `playbookId` | `string` | Yes | The Playbook identifier. |
+| `sectionPath` | `string` | Yes | The complete logical section path rooted at the Playbook display name. The value can contain slash-separated segments and matches to the end of the route. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  continuationToken?: string | null,
+  continuationUri?: string | null,
+  value?: {
+    principal?: {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      userDetails?: {
+        userPrincipalName?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalDetails?: {
+        aadAppId?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      groupDetails?: {
+        groupType?: string | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null,
+      servicePrincipalProfileDetails?: {
+        parentPrincipal?: {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          userDetails?: {
+            userPrincipalName?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalDetails?: {
+            aadAppId?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          groupDetails?: {
+            groupType?: string | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null,
+          servicePrincipalProfileDetails?: {
+            parentPrincipal?: (recursive) | null
+          } | null
+        } | {
+          id?: string | null,
+          displayName?: string | null,
+          type?: string & string | null
+        } | null
+      } | null
+    } | {
+      id?: string | null,
+      displayName?: string | null,
+      type?: string & string | null
+    } | null,
+    role?: string | null
+  }[] | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`playbooks.update`
+
+Updates the specified Playbook (preview). Updates standard mutable item metadata. Omitted fields remain unchanged.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.playbooks.update({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	playbookId: '7e528b21-3d0f-4b79-9451-b7f67905e35d',
+	displayName: 'Research Knowledge Playbook',
+	description: 'Organizes approved institutional knowledge for research teams.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `playbookId` | `string` | Yes | The Playbook identifier. |
+| `displayName` | `string` | No | The Playbook display name. Because it is the root segment of every section and content-group path, a new value that would place an existing path or stored descendant beyond the OneLake storage path limits is rejected. |
+| `description` | `string` | No | The Playbook description. Maximum length is 256 characters. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  logicalId?: string | null,
+  displayName?: string | null,
+  description?: string | null,
+  type?: string | null,
+  workspaceId?: string | null,
+  folderId?: string | null,
+  tags?: {
+    id?: string | null,
+    displayName?: string | null
+  }[] | null,
+  defaultIdentity?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  sensitivityLabel?: {
+    id?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateContext
+
+`playbooks.updateContext`
+
+Updates a context's summary (preview). Replaces the context's summary. Its uploaded content or external reference is unchanged.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.playbooks.updateContext({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	playbookId: '7e528b21-3d0f-4b79-9451-b7f67905e35d',
+	path: 'Contoso/Sales/_context/Pricing/revenue-model.md',
+	summary: 'Booked and forecast revenue by segment for the FY26 planning and reforecast cycles.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `playbookId` | `string` | Yes | The Playbook identifier. |
+| `path` | `string` | Yes | The complete logical path to the context, rooted at the Playbook display name. It includes the section, context root, group, and context name, is case-sensitive, and can contain slash-separated segments. |
+| `summary` | `string` | Yes | The replacement summary. It must not be empty or whitespace only, and it can contain at most 2,048 bytes in UTF-8. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  summary?: string | null,
+  reference?: {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      workspaceId?: string | null,
+      itemId?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      workspaceId?: string | null,
+      itemId?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      workspaceId?: string | null,
+      itemId?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      workspaceId?: string | null,
+      itemId?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      personId?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      itemId?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      organizerAddress?: string | null,
+      iCalUId?: string | null,
+      isSeries?: boolean | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      chatId?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      teamId?: string | null,
+      channelId?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      itemId?: string | null,
+      fileExtension?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      siteId?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      foundryIQService?: string | null,
+      knowledgeBaseName?: string | null,
+      api-version?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      pluginName?: string | null
+    } | null
+  } | {
+    sourceType?: string | null,
+    itemType?: string & string | null,
+    locator?: string | null,
+    identifiers?: {
+      url?: string | null
+    } | null
+  } | null,
+  content?: {
+    type?: string | null,
+    data?: string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateDefinition
+
+`playbooks.updateDefinition`
+
+Updates the specified Playbook public definition (preview). Reconciles the Playbook to the complete desired section hierarchy in the supplied definition. Sections omitted from the definition and the content under them are removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.playbooks.updateDefinition({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	playbookId: '7e528b21-3d0f-4b79-9451-b7f67905e35d',
+	updateMetadata: false,
+	definition: {
+		format: 'PlaybookV1',
+		parts: [{ path: 'PlaybookV1.json', payload: 'eyJzZWN0aW9ucyI6W119', payloadType: 'InlineBase64' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `playbookId` | `string` | Yes | The Playbook identifier. |
+| `updateMetadata` | `boolean` | No | Whether to update the item's standard metadata when a `.platform` part is included. This parameter does not affect the section hierarchy. |
+| `definition` | `object` | Yes | The Playbook public definition object. Refer to this article for more details on the structure of the Playbook definition. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  format?: PlaybookV1,
+  parts: {
+    path: string,
+    payload: string,
+    payloadType: InlineBase64
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSectionRoleAssignment
+
+`playbooks.updateSectionRoleAssignment`
+
+Updates a direct section role assignment (preview). Changes the role held by a principal that already has a direct assignment on the section.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.playbooks.updateSectionRoleAssignment({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229',
+	playbookId: '5b218778-e7a5-4d73-8187-f10824047715',
+	sectionPath: 'Contoso/Sales',
+	principalId: '8e5a1b2c-1234-4d5e-9f01-2a3b4c5d6e7f',
+	role: 'Curator',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `playbookId` | `string` | Yes | The Playbook identifier. |
+| `sectionPath` | `string` | Yes | The complete logical section path rooted at the Playbook display name. The value can contain slash-separated segments and matches to the end of the route. |
+| `principalId` | `string` | Yes | The principal identifier. |
+| `role` | `User \| Curator` | Yes | The role held on a section. Additional section roles may be added over time. User: Grants access to the section without curation rights; Curator: Grants access and the ability to configure the section and its descendants. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  principal?: {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    userDetails?: {
+      userPrincipalName?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalDetails?: {
+      aadAppId?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    groupDetails?: {
+      groupType?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null,
+    servicePrincipalProfileDetails?: {
+      parentPrincipal?: {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        userDetails?: {
+          userPrincipalName?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalDetails?: {
+          aadAppId?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        groupDetails?: {
+          groupType?: string | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null,
+        servicePrincipalProfileDetails?: {
+          parentPrincipal?: (recursive) | null
+        } | null
+      } | {
+        id?: string | null,
+        displayName?: string | null,
+        type?: string & string | null
+      } | null
+    } | null
+  } | {
+    id?: string | null,
+    displayName?: string | null,
+    type?: string & string | null
+  } | null,
+  role?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateUserPreference
+
+`playbooks.updateUserPreference`
+
+Updates the user preference (preview). Sets the calling identity's own preference and returns the resolved state after applying the change. Applying the same value repeatedly is idempotent. A certification policy can lock the preference.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftfabric.api.playbooks.updateUserPreference({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff229', playbookId: '7e528b21-3d0f-4b79-9451-b7f67905e35d', active: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace identifier. |
+| `playbookId` | `string` | Yes | The Playbook identifier. |
+| `active` | `boolean` | Yes | The desired state. `true` includes the Playbook in the caller's agent-query context; `false` excludes it. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  active?: boolean | null,
+  lockState?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

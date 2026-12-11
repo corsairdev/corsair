@@ -1,0 +1,867 @@
+---
+title: "Omnisend API: Contacts"
+sidebarTitle: "Contacts"
+description: "Omnisend API reference for Contacts: 7 `omnisend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Omnisend API reference](/plugins/omnisend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTags
+
+`contacts.addTags`
+
+Queue tags onto up to 250 contacts by id, email or phone, or every contact in a segment; the route answers 202 and the tags appear shortly after.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.contacts.addTags({
+	emails: ['ada@example.com'],
+	tags: ['vip'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactIDs` | `string[]` | No | Contact IDs to add tags to |
+| `emails` | `string[]` | No | Emails of contacts to add tags to |
+| `phones` | `string[]` | No | Phone numbers of contacts to add tags to, in E.164 format |
+| `segmentID` | `string` | No | Segment ID whose contacts get the tags |
+| `tags` | `string[]` | Yes | Tags to add |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Omnisend accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Read one contact by id, with its identifiers and consents.
+
+**Risk:** `read`
+
+```ts
+await corsair.omnisend.api.contacts.get({ id: '6650a1b2c3d4e5f6a7b8c9d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Contact ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null` | No | Contact Street, house number, apartment number |
+| `birthdate` | `string \| null` | No | Contact birthdate in YYYY-MM-DD format |
+| `city` | `string \| null` | No | Contact city |
+| `consents` | `object[] \| null` | No | Consent records per channel, sorted by collection date (read-only) |
+| `country` | `string \| null` | No | Contact country name |
+| `countryCode` | `string \| null` | No | ISO 3166-1 alpha-2 country code |
+| `createdAt` | `string \| null` | No | Contact creation timestamp (read-only) |
+| `customProperties` | `object \| null` | No | Custom contact properties defined for the brand |
+| `email` | `string \| null` | No | Primary email address derived from the email identifier (read-only) |
+| `firstName` | `string \| null` | No | Contact first name |
+| `gender` | `string \| null` | No | Contact gender |
+| `id` | `string \| null` | No | Contact unique identifier (read-only) |
+| `identifiers` | `object[] \| null` | No | Contact identifiers with channel subscription details |
+| `lastName` | `string \| null` | No | Contact last name |
+| `optIns` | `object[] \| null` | No | Opt-in history per channel, sorted by date (read-only) |
+| `phone` | `string[] \| null` | No | Phone numbers derived from phone identifiers (read-only) |
+| `postalCode` | `string \| null` | No | Contact postal or ZIP code |
+| `segments` | `string[] \| null` | No | IDs of segments the contact belongs to (read-only) |
+| `state` | `string \| null` | No | State or province name |
+| `status` | `string \| null` | No | Email channel subscription status derived from the primary email identifier (read-only) |
+| `statuses` | `object[] \| null` | No | Most recent subscription status per channel, sorted by date (read-only) |
+| `tags` | `string[] \| null` | No | Labels assigned to the contact |
+| `trackingConsents` | `object \| null` | No | Contact-level tracking consents (read-only) |
+| `updatedAt` | `string \| null` | No | Contact last updated timestamp (read-only) |
+
+<AccordionGroup>
+<Accordion title="consents full type">
+
+```text
+{
+  channel?: string | null,
+  createdAt?: string | null,
+  ip?: string | null,
+  source?: string | null,
+  userAgent?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customProperties full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="identifiers full type">
+
+```text
+{
+  channels?: Record<string, {
+    status?: string | null,
+    statusChangedAt?: string | null
+  }> | null,
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="optIns full type">
+
+```text
+{
+  channel?: string | null,
+  optInAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="statuses full type">
+
+```text
+{
+  channel?: string | null,
+  status?: string | null,
+  statusChangedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="trackingConsents full type">
+
+```text
+{
+  emailOpen?: {
+    status?: string | null,
+    statusDate?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+Page the brand contacts, filtered by email, phone, status, segment or tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.omnisend.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of items per page. Range: 1-250. Default: 100 |
+| `after` | `string` | No | Opaque cursor for fetching the next page (from paging.cursors.after) |
+| `before` | `string` | No | Opaque cursor for fetching the previous page (from paging.cursors.before) |
+| `sort` | `createdAt \| updatedAt` | No | Sort field. Default: createdAt |
+| `direction` | `asc \| desc` | No | Sort direction. Default: desc |
+| `email` | `string` | No | Filter by email address |
+| `phone` | `string` | No | Filter by phone number |
+| `status` | `subscribed \| unsubscribed \| nonSubscribed` | No | Contact subscription status filter. Cannot be combined with tag |
+| `segmentID` | `string` | No | Filter by segment ID |
+| `tag` | `string` | No | Filter by tag. Cannot be combined with status |
+| `updatedAtFrom` | `string` | No | Filter contacts updated at or after this RFC3339 timestamp. Cannot be combined with email, phone, status, segmentID, or tag |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[] \| null` | No | List of contact resources |
+| `paging` | `object \| null` | No | Pagination metadata |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  address?: string | null,
+  birthdate?: string | null,
+  city?: string | null,
+  consents?: {
+    channel?: string | null,
+    createdAt?: string | null,
+    ip?: string | null,
+    source?: string | null,
+    userAgent?: string | null
+  }[] | null,
+  country?: string | null,
+  countryCode?: string | null,
+  createdAt?: string | null,
+  customProperties?: {
+  } | null,
+  email?: string | null,
+  firstName?: string | null,
+  gender?: string | null,
+  id?: string | null,
+  identifiers?: {
+    channels?: Record<string, {
+      status?: string | null,
+      statusChangedAt?: string | null
+    }> | null,
+    id?: string | null,
+    type?: string | null
+  }[] | null,
+  lastName?: string | null,
+  optIns?: {
+    channel?: string | null,
+    optInAt?: string | null
+  }[] | null,
+  phone?: string[] | null,
+  postalCode?: string | null,
+  segments?: string[] | null,
+  state?: string | null,
+  status?: string | null,
+  statuses?: {
+    channel?: string | null,
+    status?: string | null,
+    statusChangedAt?: string | null
+  }[] | null,
+  tags?: string[] | null,
+  trackingConsents?: {
+    emailOpen?: {
+      status?: string | null,
+      statusDate?: string | null
+    } | null
+  } | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    after?: string | null | null,
+    before?: string | null | null
+  } | null,
+  hasMore?: boolean | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeTags
+
+`contacts.removeTags`
+
+Queue tag removal for up to 250 contacts by id, email or phone, or every contact in a segment; the route answers 202 and the tags disappear shortly after.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.omnisend.api.contacts.removeTags({
+	emails: ['ada@example.com'],
+	tags: ['vip'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactIDs` | `string[]` | No | Contact IDs to remove tags from |
+| `emails` | `string[]` | No | Emails of contacts to remove tags from |
+| `phones` | `string[]` | No | Phone numbers of contacts to remove tags from, in E.164 format |
+| `segmentID` | `string` | No | Segment ID whose contacts lose the tags |
+| `tags` | `string[]` | Yes | Tags to remove |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Omnisend accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`contacts.update`
+
+Change a contact by id; sent tags replace the existing ones, so removing one tag means sending the rest.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.contacts.update({ id: '6650a1b2c3d4e5f6a7b8c9d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Contact ID |
+| `address` | `string` | No | Street, house number, apartment number. |
+| `birthdate` | `string` | No | Contact birthdate in YYYY-MM-DD format |
+| `city` | `string` | No | City |
+| `country` | `string` | No | Country name. Used to derive ISO country code when countryCode is not provided |
+| `countryCode` | `string` | No | ISO 3166-1 alpha-2 country code. Takes priority over country when both are provided |
+| `createdAt` | `string` | No | Contact creation timestamp. If provided, stored as "externalCreated" custom property |
+| `customProperties` | `object` | No | You can add your own custom properties. Read more in https://api-docs.omnisend.com/reference/contacts#custom-properties |
+| `firstName` | `string` | No | Contact first name |
+| `gender` | `m \| f` | No | Contact gender. m - male, f - female |
+| `identifiers` | `object[]` | No | Contact identifiers (email and/or phone) |
+| `lastName` | `string` | No | Contact last name |
+| `postalCode` | `string` | No | Postal or zip code |
+| `state` | `string` | No | State or region |
+| `tags` | `string[]` | No | Labels assigned to the contact. When creating a contact, it is strongly advised to include a source tag, e.g. "source: shopify". |
+| `trackingConsents` | `object` | No | Contact-level tracking consents |
+
+<AccordionGroup>
+<Accordion title="customProperties full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="identifiers full type">
+
+```text
+{
+  channels?: Record<string, {
+    status: subscribed | nonSubscribed | unsubscribed,
+    statusChangedAt?: string
+  }>,
+  consent?: {
+    createdAt?: string,
+    ip?: string,
+    source?: string,
+    userAgent?: string
+  },
+  id: string,
+  sendWelcomeMessage?: boolean,
+  source?: string,
+  type: email | phone
+}[]
+```
+</Accordion>
+
+<Accordion title="trackingConsents full type">
+
+```text
+{
+  emailOpen?: {
+    status: given | declined,
+    statusDate?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null` | No | Contact Street, house number, apartment number |
+| `birthdate` | `string \| null` | No | Contact birthdate in YYYY-MM-DD format |
+| `city` | `string \| null` | No | Contact city |
+| `consents` | `object[] \| null` | No | Consent records per channel, sorted by collection date (read-only) |
+| `country` | `string \| null` | No | Contact country name |
+| `countryCode` | `string \| null` | No | ISO 3166-1 alpha-2 country code |
+| `createdAt` | `string \| null` | No | Contact creation timestamp (read-only) |
+| `customProperties` | `object \| null` | No | Custom contact properties defined for the brand |
+| `email` | `string \| null` | No | Primary email address derived from the email identifier (read-only) |
+| `firstName` | `string \| null` | No | Contact first name |
+| `gender` | `string \| null` | No | Contact gender |
+| `id` | `string \| null` | No | Contact unique identifier (read-only) |
+| `identifiers` | `object[] \| null` | No | Contact identifiers with channel subscription details |
+| `lastName` | `string \| null` | No | Contact last name |
+| `optIns` | `object[] \| null` | No | Opt-in history per channel, sorted by date (read-only) |
+| `phone` | `string[] \| null` | No | Phone numbers derived from phone identifiers (read-only) |
+| `postalCode` | `string \| null` | No | Contact postal or ZIP code |
+| `segments` | `string[] \| null` | No | IDs of segments the contact belongs to (read-only) |
+| `state` | `string \| null` | No | State or province name |
+| `status` | `string \| null` | No | Email channel subscription status derived from the primary email identifier (read-only) |
+| `statuses` | `object[] \| null` | No | Most recent subscription status per channel, sorted by date (read-only) |
+| `tags` | `string[] \| null` | No | Labels assigned to the contact |
+| `trackingConsents` | `object \| null` | No | Contact-level tracking consents (read-only) |
+| `updatedAt` | `string \| null` | No | Contact last updated timestamp (read-only) |
+
+<AccordionGroup>
+<Accordion title="consents full type">
+
+```text
+{
+  channel?: string | null,
+  createdAt?: string | null,
+  ip?: string | null,
+  source?: string | null,
+  userAgent?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customProperties full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="identifiers full type">
+
+```text
+{
+  channels?: Record<string, {
+    status?: string | null,
+    statusChangedAt?: string | null
+  }> | null,
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="optIns full type">
+
+```text
+{
+  channel?: string | null,
+  optInAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="statuses full type">
+
+```text
+{
+  channel?: string | null,
+  status?: string | null,
+  statusChangedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="trackingConsents full type">
+
+```text
+{
+  emailOpen?: {
+    status?: string | null,
+    statusDate?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateByEmail
+
+`contacts.updateByEmail`
+
+Change the contact an email address matches; sent tags replace the existing ones.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.contacts.updateByEmail({ email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Contact email address |
+| `address` | `string` | No | Street, house number, apartment number. |
+| `birthdate` | `string` | No | Contact birthdate in YYYY-MM-DD format |
+| `city` | `string` | No | City |
+| `country` | `string` | No | Country name. Used to derive ISO country code when countryCode is not provided |
+| `countryCode` | `string` | No | ISO 3166-1 alpha-2 country code. Takes priority over country when both are provided |
+| `createdAt` | `string` | No | Contact creation timestamp. If provided, stored as "externalCreated" custom property |
+| `customProperties` | `object` | No | You can add your own custom properties. Read more in https://api-docs.omnisend.com/reference/contacts#custom-properties |
+| `firstName` | `string` | No | Contact first name |
+| `gender` | `m \| f` | No | Contact gender. m - male, f - female |
+| `identifiers` | `object[]` | No | Contact identifiers (email and/or phone) |
+| `lastName` | `string` | No | Contact last name |
+| `postalCode` | `string` | No | Postal or zip code |
+| `state` | `string` | No | State or region |
+| `tags` | `string[]` | No | Labels assigned to the contact. When creating a contact, it is strongly advised to include a source tag, e.g. "source: shopify". |
+| `trackingConsents` | `object` | No | Contact-level tracking consents |
+
+<AccordionGroup>
+<Accordion title="customProperties full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="identifiers full type">
+
+```text
+{
+  channels?: Record<string, {
+    status: subscribed | nonSubscribed | unsubscribed,
+    statusChangedAt?: string
+  }>,
+  consent?: {
+    createdAt?: string,
+    ip?: string,
+    source?: string,
+    userAgent?: string
+  },
+  id: string,
+  sendWelcomeMessage?: boolean,
+  source?: string,
+  type: email | phone
+}[]
+```
+</Accordion>
+
+<Accordion title="trackingConsents full type">
+
+```text
+{
+  emailOpen?: {
+    status: given | declined,
+    statusDate?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null` | No | Contact Street, house number, apartment number |
+| `birthdate` | `string \| null` | No | Contact birthdate in YYYY-MM-DD format |
+| `city` | `string \| null` | No | Contact city |
+| `consents` | `object[] \| null` | No | Consent records per channel, sorted by collection date (read-only) |
+| `country` | `string \| null` | No | Contact country name |
+| `countryCode` | `string \| null` | No | ISO 3166-1 alpha-2 country code |
+| `createdAt` | `string \| null` | No | Contact creation timestamp (read-only) |
+| `customProperties` | `object \| null` | No | Custom contact properties defined for the brand |
+| `email` | `string \| null` | No | Primary email address derived from the email identifier (read-only) |
+| `firstName` | `string \| null` | No | Contact first name |
+| `gender` | `string \| null` | No | Contact gender |
+| `id` | `string \| null` | No | Contact unique identifier (read-only) |
+| `identifiers` | `object[] \| null` | No | Contact identifiers with channel subscription details |
+| `lastName` | `string \| null` | No | Contact last name |
+| `optIns` | `object[] \| null` | No | Opt-in history per channel, sorted by date (read-only) |
+| `phone` | `string[] \| null` | No | Phone numbers derived from phone identifiers (read-only) |
+| `postalCode` | `string \| null` | No | Contact postal or ZIP code |
+| `segments` | `string[] \| null` | No | IDs of segments the contact belongs to (read-only) |
+| `state` | `string \| null` | No | State or province name |
+| `status` | `string \| null` | No | Email channel subscription status derived from the primary email identifier (read-only) |
+| `statuses` | `object[] \| null` | No | Most recent subscription status per channel, sorted by date (read-only) |
+| `tags` | `string[] \| null` | No | Labels assigned to the contact |
+| `trackingConsents` | `object \| null` | No | Contact-level tracking consents (read-only) |
+| `updatedAt` | `string \| null` | No | Contact last updated timestamp (read-only) |
+
+<AccordionGroup>
+<Accordion title="consents full type">
+
+```text
+{
+  channel?: string | null,
+  createdAt?: string | null,
+  ip?: string | null,
+  source?: string | null,
+  userAgent?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customProperties full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="identifiers full type">
+
+```text
+{
+  channels?: Record<string, {
+    status?: string | null,
+    statusChangedAt?: string | null
+  }> | null,
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="optIns full type">
+
+```text
+{
+  channel?: string | null,
+  optInAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="statuses full type">
+
+```text
+{
+  channel?: string | null,
+  status?: string | null,
+  statusChangedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="trackingConsents full type">
+
+```text
+{
+  emailOpen?: {
+    status?: string | null,
+    statusDate?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsert
+
+`contacts.upsert`
+
+Create a contact, or update the one an identifier already matches; sent tags replace the existing ones.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.contacts.upsert({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string` | No | Street, house number, apartment number. |
+| `birthdate` | `string` | No | Contact birthdate in YYYY-MM-DD format |
+| `city` | `string` | No | City |
+| `country` | `string` | No | Country name. Used to derive ISO country code when countryCode is not provided |
+| `countryCode` | `string` | No | ISO 3166-1 alpha-2 country code. Takes priority over country when both are provided |
+| `createdAt` | `string` | No | Contact creation timestamp. If provided, stored as "externalCreated" custom property |
+| `customProperties` | `object` | No | You can add your own custom properties. Read more in https://api-docs.omnisend.com/reference/contacts#custom-properties |
+| `firstName` | `string` | No | Contact first name |
+| `gender` | `m \| f` | No | Contact gender. m - male, f - female |
+| `identifiers` | `object[]` | No | Contact identifiers (email and/or phone) |
+| `lastName` | `string` | No | Contact last name |
+| `postalCode` | `string` | No | Postal or zip code |
+| `state` | `string` | No | State or region |
+| `tags` | `string[]` | No | Labels assigned to the contact. When creating a contact, it is strongly advised to include a source tag, e.g. "source: shopify". |
+| `trackingConsents` | `object` | No | Contact-level tracking consents |
+
+<AccordionGroup>
+<Accordion title="customProperties full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="identifiers full type">
+
+```text
+{
+  channels?: Record<string, {
+    status: subscribed | nonSubscribed | unsubscribed,
+    statusChangedAt?: string
+  }>,
+  consent?: {
+    createdAt?: string,
+    ip?: string,
+    source?: string,
+    userAgent?: string
+  },
+  id: string,
+  sendWelcomeMessage?: boolean,
+  source?: string,
+  type: email | phone
+}[]
+```
+</Accordion>
+
+<Accordion title="trackingConsents full type">
+
+```text
+{
+  emailOpen?: {
+    status: given | declined,
+    statusDate?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null` | No | Contact Street, house number, apartment number |
+| `birthdate` | `string \| null` | No | Contact birthdate in YYYY-MM-DD format |
+| `city` | `string \| null` | No | Contact city |
+| `consents` | `object[] \| null` | No | Consent records per channel, sorted by collection date (read-only) |
+| `country` | `string \| null` | No | Contact country name |
+| `countryCode` | `string \| null` | No | ISO 3166-1 alpha-2 country code |
+| `createdAt` | `string \| null` | No | Contact creation timestamp (read-only) |
+| `customProperties` | `object \| null` | No | Custom contact properties defined for the brand |
+| `email` | `string \| null` | No | Primary email address derived from the email identifier (read-only) |
+| `firstName` | `string \| null` | No | Contact first name |
+| `gender` | `string \| null` | No | Contact gender |
+| `id` | `string \| null` | No | Contact unique identifier (read-only) |
+| `identifiers` | `object[] \| null` | No | Contact identifiers with channel subscription details |
+| `lastName` | `string \| null` | No | Contact last name |
+| `optIns` | `object[] \| null` | No | Opt-in history per channel, sorted by date (read-only) |
+| `phone` | `string[] \| null` | No | Phone numbers derived from phone identifiers (read-only) |
+| `postalCode` | `string \| null` | No | Contact postal or ZIP code |
+| `segments` | `string[] \| null` | No | IDs of segments the contact belongs to (read-only) |
+| `state` | `string \| null` | No | State or province name |
+| `status` | `string \| null` | No | Email channel subscription status derived from the primary email identifier (read-only) |
+| `statuses` | `object[] \| null` | No | Most recent subscription status per channel, sorted by date (read-only) |
+| `tags` | `string[] \| null` | No | Labels assigned to the contact |
+| `trackingConsents` | `object \| null` | No | Contact-level tracking consents (read-only) |
+| `updatedAt` | `string \| null` | No | Contact last updated timestamp (read-only) |
+
+<AccordionGroup>
+<Accordion title="consents full type">
+
+```text
+{
+  channel?: string | null,
+  createdAt?: string | null,
+  ip?: string | null,
+  source?: string | null,
+  userAgent?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customProperties full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="identifiers full type">
+
+```text
+{
+  channels?: Record<string, {
+    status?: string | null,
+    statusChangedAt?: string | null
+  }> | null,
+  id?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="optIns full type">
+
+```text
+{
+  channel?: string | null,
+  optInAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="statuses full type">
+
+```text
+{
+  channel?: string | null,
+  status?: string | null,
+  statusChangedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="trackingConsents full type">
+
+```text
+{
+  emailOpen?: {
+    status?: string | null,
+    statusDate?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

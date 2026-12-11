@@ -1,0 +1,697 @@
+---
+title: "Constant Contact API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "Constant Contact API reference for Campaigns: 11 `constantcontact.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Constant Contact API reference](/plugins/constantcontact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`campaigns.create`
+
+POST (Create) a New Email Campaign.
+
+**Risk:** `write`
+
+```ts
+await corsair.constantcontact.api.campaigns.create({
+	email_campaign_activities: [{
+		format_type: 1,
+		from_email: 'ada@example.com',
+		from_name: 'Jake Dodge',
+		html_content: '<html><body>[[trackingImage]] <a href="http://www.constantcontact.com">Visit ConstantContact.com!</a> </body></html>',
+		reply_to_email: 'ada@example.com',
+		subject: 'Informed Daily Digest',
+	}],
+	name: 'Facebook',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The unique and descriptive name that you specify for the email campaign. |
+| `email_campaign_activities` | `object[]` | Yes | The content of the email campaign as an array that contains a single email campaign activity object. |
+
+<AccordionGroup>
+<Accordion title="email_campaign_activities full type">
+
+```text
+{
+  format_type: number,
+  from_name: string,
+  from_email: string,
+  reply_to_email: string,
+  subject: string,
+  preheader?: string,
+  html_content: string,
+  external_source_type?: string,
+  external_source_url?: string,
+  physical_address_in_footer?: {
+    address_line1: string,
+    address_line2?: string,
+    address_line3?: string,
+    address_optional?: string,
+    city?: string,
+    country_code: string,
+    organization_name: string,
+    postal_code?: string,
+    state_code?: string,
+    state_non_us_name?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_activities` | `object[] \| null` | No | Lists the role and unique activity ID of each campaign activity that is associated with an Email Campaign. |
+| `campaign_id` | `string \| null` | No | The unique ID used to identify the email campaign (UUID format). |
+| `created_at` | `string \| null` | No | The system generated date and time that this email campaign was created. This string is readonly and is in ISO-8601 format. |
+| `current_status` | `string \| null` | No | The current status of the email campaign. Valid values are: &lt;ul&gt; &lt;li&gt;Draft — An email campaign that you have created but have not sent to contacts.&lt;/li&gt; &lt;li&gt;Scheduled — An email campaign that you have scheduled for Constant Contact to send to contacts.&lt;/li&gt; &lt;li&gt;Executing — An email campaign that Constant Contact is currently sending to contacts. Email campaign activities are only in this status briefly.&lt;/li&gt; &lt;li&gt;Done — An email campaign that you successfully sent to contacts.&lt;/li&gt; &lt;li&gt;Error — An email campaign activity that encountered an error.&lt;/li&gt; &lt;li&gt;Removed — An email campaign that a user deleted. Users can view and restore deleted emails through the UI.&lt;/li&gt; &lt;/ul&gt; |
+| `name` | `string \| null` | No | The descriptive name the user provides to identify this campaign. Campaign names must be unique for each account ID. |
+| `type` | `string \| null` | No | Identifies the type of campaign that you select when creating the campaign. Newsletter and Custom Code email campaigns are the primary types. |
+| `type_code` | `number \| null` | No | The code used to identify the email campaign `type`. &lt;ul&gt; &lt;li&gt; 1 (Default) &lt;/li&gt; &lt;li&gt; 2 (Bulk Email) &lt;/li&gt; &lt;li&gt; 10 (Newsletter) &lt;/li&gt; &lt;li&gt; 11 (Announcement) &lt;/li&gt; &lt;li&gt; 12 (Product/Service News) &lt;/li&gt; &lt;li&gt; 14 (Business Letter) &lt;/li&gt; &lt;li&gt; 15 (Card) &lt;/li&gt; &lt;li&gt; 16 (Press release)&lt;/li&gt; &lt;li&gt; 17 (Flyer) &lt;/li&gt; &lt;li&gt; 18 (Feedback Request) &lt;/li&gt; &lt;li&gt; 19 (Ratings and Reviews) &lt;/li&gt; &lt;li&gt; 20 (Event Announcement) &lt;/li&gt; &lt;li&gt; 21 (Simple Coupon) &lt;/li&gt; &lt;li&gt; 22 (Sale Promotion) &lt;/li&gt; &lt;li&gt; 23 (Product Promotion) &lt;/li&gt; &lt;li&gt; 24 (Membership Drive) &lt;/li&gt; &lt;li&gt; 25 (Fundraiser) &lt;/li&gt; &lt;li&gt; 26 (Custom Code Email)&lt;/li&gt; &lt;li&gt; 57 (A/B Test)&lt;/li&gt; &lt;/ul&gt; |
+| `updated_at` | `string \| null` | No | The system generated date and time showing when the campaign was last updated. This string is read only and is in ISO-8601 format. |
+
+<AccordionGroup>
+<Accordion title="campaign_activities full type">
+
+```text
+{
+  campaign_activity_id?: string | null,
+  role?: string | null,
+  document_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`campaigns.delete`
+
+DELETE an Email Campaign.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.constantcontact.api.campaigns.delete({ campaign_id: '05cf4d60-56ea-4023-bf49-b35e56a9c7b5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | The unique ID for the email campaign you are deleting. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ConstantContact accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteNonOpenerResend
+
+`campaigns.deleteNonOpenerResend`
+
+DELETE a Resend to Non Openers Activity.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.constantcontact.api.campaigns.deleteNonOpenerResend({ campaign_activity_id: '31bb0c22-1c72-4841-9d2c-8bd41ed526bc', resend_request_id: 'DRAFT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_activity_id` | `string` | Yes | The unique ID for the primary email campaign activity. |
+| `resend_request_id` | `string` | Yes | The unique ID associated with the resend for the email campaign activity (for example: `389093`). If the email campaign activity is currently in draft status, specify `DRAFT` as the ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ConstantContact accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`campaigns.get`
+
+GET Details About a Single Email Campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.constantcontact.api.campaigns.get({ campaign_id: '05cf4d60-56ea-4023-bf49-b35e56a9c7b5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | The ID (UUID format) that uniquely identifies this email campaign. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_activities` | `object[] \| null` | No | Lists the role and unique activity ID of each campaign activity that is associated with an Email Campaign. |
+| `campaign_id` | `string \| null` | No | The unique ID used to identify the email campaign (UUID format). |
+| `created_at` | `string \| null` | No | The system generated date and time that this email campaign was created. This string is readonly and is in ISO-8601 format. |
+| `current_status` | `string \| null` | No | The current status of the email campaign. Valid values are: &lt;ul&gt; &lt;li&gt;Draft — An email campaign that you have created but have not sent to contacts.&lt;/li&gt; &lt;li&gt;Scheduled — An email campaign that you have scheduled for Constant Contact to send to contacts.&lt;/li&gt; &lt;li&gt;Executing — An email campaign that Constant Contact is currently sending to contacts. Email campaign activities are only in this status briefly.&lt;/li&gt; &lt;li&gt;Done — An email campaign that you successfully sent to contacts.&lt;/li&gt; &lt;li&gt;Error — An email campaign activity that encountered an error.&lt;/li&gt; &lt;li&gt;Removed — An email campaign that a user deleted. Users can view and restore deleted emails through the UI.&lt;/li&gt; &lt;/ul&gt; |
+| `name` | `string \| null` | No | The descriptive name the user provides to identify this campaign. Campaign names must be unique for each account ID. |
+| `type` | `string \| null` | No | Identifies the type of campaign that you select when creating the campaign. Newsletter and Custom Code email campaigns are the primary types. |
+| `type_code` | `number \| null` | No | The code used to identify the email campaign `type`. &lt;ul&gt; &lt;li&gt; 1 (Default) &lt;/li&gt; &lt;li&gt; 2 (Bulk Email) &lt;/li&gt; &lt;li&gt; 10 (Newsletter) &lt;/li&gt; &lt;li&gt; 11 (Announcement) &lt;/li&gt; &lt;li&gt; 12 (Product/Service News) &lt;/li&gt; &lt;li&gt; 14 (Business Letter) &lt;/li&gt; &lt;li&gt; 15 (Card) &lt;/li&gt; &lt;li&gt; 16 (Press release)&lt;/li&gt; &lt;li&gt; 17 (Flyer) &lt;/li&gt; &lt;li&gt; 18 (Feedback Request) &lt;/li&gt; &lt;li&gt; 19 (Ratings and Reviews) &lt;/li&gt; &lt;li&gt; 20 (Event Announcement) &lt;/li&gt; &lt;li&gt; 21 (Simple Coupon) &lt;/li&gt; &lt;li&gt; 22 (Sale Promotion) &lt;/li&gt; &lt;li&gt; 23 (Product Promotion) &lt;/li&gt; &lt;li&gt; 24 (Membership Drive) &lt;/li&gt; &lt;li&gt; 25 (Fundraiser) &lt;/li&gt; &lt;li&gt; 26 (Custom Code Email)&lt;/li&gt; &lt;li&gt; 57 (A/B Test)&lt;/li&gt; &lt;/ul&gt; |
+| `updated_at` | `string \| null` | No | The system generated date and time showing when the campaign was last updated. This string is read only and is in ISO-8601 format. |
+
+<AccordionGroup>
+<Accordion title="campaign_activities full type">
+
+```text
+{
+  campaign_activity_id?: string | null,
+  role?: string | null,
+  document_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getActivity
+
+`campaigns.getActivity`
+
+GET a Single Email Campaign Activity.
+
+**Risk:** `read`
+
+```ts
+await corsair.constantcontact.api.campaigns.getActivity({ campaign_activity_id: '31bb0c22-1c72-4841-9d2c-8bd41ed526bc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_activity_id` | `string` | Yes | The unique ID for an email campaign activity. |
+| `include` | `(physical_address_in_footer \| permalink_url \| html_content \| document_properties)[]` | No | Use the `include` query parameter to enter a comma separated list of additional email campaign activity properties for the V3 API to return. Valid values are `physical_address_in_footer`, `permalink_url`, `html_content`, and `document_properties`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_activity_id` | `string \| null` | No | Identifies a campaign activity in the V3 API. |
+| `campaign_id` | `string \| null` | No | Identifies a campaign in the V3 API. |
+| `role` | `string \| null` | No | The purpose of the individual campaign activity in the larger email campaign effort. Valid values are: &lt;ul&gt; &lt;li&gt;primary_email — The main email marketing campaign that you send to contacts. The &lt;code&gt;primary_email&lt;/code&gt; contains the complete email content.&lt;/li&gt; &lt;li&gt;permalink — A permanent link to a web accessible version of the &lt;code&gt;primary_email&lt;/code&gt; content without any personalized email information. For example, permalinks do not contain any of the contact details that you add to the &lt;code&gt;primary_email&lt;/code&gt; email content. &lt;/li&gt; &lt;li&gt;resend — An email campaign that you resend to contacts that did not open the email campaign.&lt;/li&gt; &lt;/ul&gt; Constant Contact creates a &lt;code&gt;primary_email&lt;/code&gt; and a &lt;code&gt;permalink&lt;/code&gt; role campaign activity when you create an email campaign. |
+| `contact_list_ids` | `string[] \| null` | No | The contacts that Constant Contact sends the email campaign activity to as an array of contact &lt;code&gt;list_id&lt;/code&gt; values. You cannot use contact lists and segments at the same time in an email campaign activity. |
+| `segment_ids` | `number[] \| null` | No | The contacts that Constant Contact sends the email campaign activity to as an array containing a single &lt;code&gt;segment_id&lt;/code&gt; value. Only &lt;code&gt;format_type&lt;/code&gt; 3, 4, and 5 email campaign activities support segments. You cannot use contact lists and segments at the same time in an email campaign activity. |
+| `current_status` | `string \| null` | No | The current status of the email campaign activity. Valid values are: &lt;ul&gt; &lt;li&gt;DRAFT — An email campaign activity that you have created but have not sent to contacts.&lt;/li&gt; &lt;li&gt;SCHEDULED — An email campaign activity that you have scheduled for Constant Contact to send to contacts.&lt;/li&gt; &lt;li&gt;EXECUTING — An email campaign activity Constant Contact is currently sending to contacts. Email campaign activities are only in this status briefly.&lt;/li&gt; &lt;li&gt;DONE — An email campaign activity that you successfully sent to contacts.&lt;/li&gt; &lt;li&gt;ERROR — An email campaign activity that encountered an error.&lt;/li&gt; &lt;li&gt;REMOVED — An email campaign that a user deleted. Users can view and restore deleted emails through the UI.&lt;/li&gt; &lt;/ul&gt; |
+| `format_type` | `number \| null` | No | Identifies the type of email format. Valid values are: &lt;ul&gt; &lt;li&gt;1 - A legacy custom code email created using the V2 API, the V3 API, or the legacy UI HTML editor.&lt;/li&gt; &lt;li&gt;2 - An email created using the second generation email editor UI.&lt;/li&gt; &lt;li&gt;3 - An email created using the third generation email editor UI. This email editor features an improved drag and drop UI and mobile responsiveness.&lt;/li&gt; &lt;li&gt;4 - An email created using the fourth generation email editor UI.&lt;/li&gt; &lt;li&gt;5 - A custom code email created using the V3 API or the new UI HTML editor.&lt;/li&gt; &lt;/ul&gt; |
+| `from_email` | `string \| null` | No | The email "From Email" field for the email campaign activity. You must use a confirmed Constant Contact account email address. Make a GET call to &lt;code&gt;/account/emails&lt;/code&gt; to return a collection of account emails and their confirmation status. |
+| `from_name` | `string \| null` | No | The email "From Name" field for the email campaign activity. |
+| `reply_to_email` | `string \| null` | No | The email "Reply To Email" field for the email campaign activity. You must use a confirmed Constant Contact account email address. Make a GET call to &lt;code&gt;/account/emails&lt;/code&gt; to return a collection of account emails and their confirmation status. |
+| `subject` | `string \| null` | No | The email "Subject" field for the email campaign activity. |
+| `html_content` | `string \| null` | No | The HTML or XHTML content for the email campaign activity. Only &lt;code&gt;format_type&lt;/code&gt; 1 and 5 (legacy custom code emails or modern custom code emails) can contain &lt;code&gt;html_content&lt;/code&gt;. |
+| `permalink_url` | `string \| null` | No | The permanent link to a web accessible version of the email campaign content without any personalized email information. The permalink URL becomes accessible after you send an email campaign to contacts. |
+| `preheader` | `string \| null` | No | The email preheader for the email campaign activity. Only &lt;code&gt;format_type&lt;/code&gt; 3, 4, and 5 email campaign activities use the preheader property. |
+| `physical_address_in_footer` | `object \| null` | No | — |
+| `document_id` | `string \| null` | No | Identifies the email document used in an email editor (format_type 4) email campaign. |
+| `external_source_type` | `string \| null` | No | Identifies the source of the campaign if it was created by a platform external to Constant Contact. |
+| `external_source_url` | `string \| null` | No | URL of the source asset in the external platform. |
+| `document_properties` | `object \| null` | No | An object that contains optional properties for legacy format type emails (&lt;code&gt;format_type&lt;/code&gt; 1 and 2). If you attempt to add a property that does apply to the email &lt;code&gt;format_type&lt;/code&gt;, the API will ignore the property. |
+
+<AccordionGroup>
+<Accordion title="physical_address_in_footer full type">
+
+```text
+{
+  address_line1?: string | null,
+  address_line2?: string | null,
+  address_line3?: string | null,
+  address_optional?: string | null,
+  city?: string | null,
+  country_code?: string | null,
+  country_name?: string | null,
+  organization_name?: string | null,
+  postal_code?: string | null,
+  state_code?: string | null,
+  state_name?: string | null,
+  state_non_us_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document_properties full type">
+
+```text
+{
+  style_content?: string | null,
+  letter_format?: string | null,
+  greeting_salutation?: string | null,
+  greeting_name_type?: string | null,
+  greeting_secondary?: string | null,
+  subscribe_link_enabled?: string | null,
+  subscribe_link_name?: string | null,
+  text_content?: string | null,
+  permission_reminder_enabled?: string | null,
+  permission_reminder?: string | null,
+  view_as_webpage_enabled?: string | null,
+  view_as_webpage_text?: string | null,
+  view_as_webpage_link_name?: string | null,
+  forward_email_link_enabled?: string | null,
+  forward_email_link_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLegacyIdMappings
+
+`campaigns.getLegacyIdMappings`
+
+GET a Collection of V2 and V3 API Email Campaign Identifiers.
+
+**Risk:** `read`
+
+```ts
+await corsair.constantcontact.api.campaigns.getLegacyIdMappings({
+	v2_email_campaign_ids: ['ada@example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `v2_email_campaign_ids` | `string[]` | Yes | Comma separated list of V2 API `campaignId` values. You can enter up to 50 V2 `campaignId` values in each request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `xrefs` | `object[] \| null` | No | An array of objects that contain a &lt;code&gt;v2_email_campaign_id&lt;/code&gt; cross-referenced with a V3 &lt;code&gt;campaign_id&lt;/code&gt; and a V3 &lt;code&gt;campaign_activity_id&lt;/code&gt; value. |
+
+<AccordionGroup>
+<Accordion title="xrefs full type">
+
+```text
+{
+  v2_email_campaign_id?: string | null,
+  campaign_id?: string | null,
+  campaign_activity_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+GET a Collection of Email Campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.constantcontact.api.campaigns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Specifies the number of campaigns to display on each page of output that is returned (from return 1 - 500). The default returns 50 campaigns per page. |
+| `before_date` | `string` | No | Use to return email campaigns with `updated_at` timestamps that are before a specific date and time (in ISO-8601 format). Use with the `after_date` query parameter to get email campaigns sent within a specific date range. |
+| `after_date` | `string` | No | Use to return email campaigns with last `updated_at` timestamps that are after a specific date and time (in ISO-8601 format). Use with the `before_date` query parameter to get email campaigns sent within a specific date range. |
+| `cursor` | `string` | No | Opaque cursor from the response's next link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `campaigns` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  next?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="campaigns full type">
+
+```text
+{
+  campaign_id?: string | null,
+  created_at?: string | null,
+  current_status?: string | null,
+  name?: string | null,
+  type?: string | null,
+  type_code?: number | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNonOpenerResends
+
+`campaigns.listNonOpenerResends`
+
+GET Details for a Resend to Non-openers Campaign Activity.
+
+**Risk:** `read`
+
+```ts
+await corsair.constantcontact.api.campaigns.listNonOpenerResends({ campaign_activity_id: '31bb0c22-1c72-4841-9d2c-8bd41ed526bc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_activity_id` | `string` | Yes | The unique ID for the primary email campaign activity. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  resend_subject?: string | null,
+  delay_days?: number | null,
+  delay_minutes?: number | null,
+  resend_date?: string | null,
+  resend_request_id?: string | null,
+  resend_status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rename
+
+`campaigns.rename`
+
+PATCH (Update) an Email Campaign Name.
+
+**Risk:** `write`
+
+```ts
+await corsair.constantcontact.api.campaigns.rename({ campaign_id: '05cf4d60-56ea-4023-bf49-b35e56a9c7b5', name: 'Facebook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | The unique identifier for an email campaign. |
+| `name` | `string` | Yes | The updated email campaign name. The email campaign name must be unique. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_activities` | `object[] \| null` | No | Lists the role and unique activity ID of each campaign activity that is associated with an Email Campaign. |
+| `campaign_id` | `string \| null` | No | The unique ID used to identify the email campaign (UUID format). |
+| `created_at` | `string \| null` | No | The system generated date and time that this email campaign was created. This string is readonly and is in ISO-8601 format. |
+| `current_status` | `string \| null` | No | The current status of the email campaign. Valid values are: &lt;ul&gt; &lt;li&gt;Draft — An email campaign that you have created but have not sent to contacts.&lt;/li&gt; &lt;li&gt;Scheduled — An email campaign that you have scheduled for Constant Contact to send to contacts.&lt;/li&gt; &lt;li&gt;Executing — An email campaign that Constant Contact is currently sending to contacts. Email campaign activities are only in this status briefly.&lt;/li&gt; &lt;li&gt;Done — An email campaign that you successfully sent to contacts.&lt;/li&gt; &lt;li&gt;Error — An email campaign activity that encountered an error.&lt;/li&gt; &lt;li&gt;Removed — An email campaign that a user deleted. Users can view and restore deleted emails through the UI.&lt;/li&gt; &lt;/ul&gt; |
+| `name` | `string \| null` | No | The descriptive name the user provides to identify this campaign. Campaign names must be unique for each account ID. |
+| `type` | `string \| null` | No | Identifies the type of campaign that you select when creating the campaign. Newsletter and Custom Code email campaigns are the primary types. |
+| `type_code` | `number \| null` | No | The code used to identify the email campaign `type`. &lt;ul&gt; &lt;li&gt; 1 (Default) &lt;/li&gt; &lt;li&gt; 2 (Bulk Email) &lt;/li&gt; &lt;li&gt; 10 (Newsletter) &lt;/li&gt; &lt;li&gt; 11 (Announcement) &lt;/li&gt; &lt;li&gt; 12 (Product/Service News) &lt;/li&gt; &lt;li&gt; 14 (Business Letter) &lt;/li&gt; &lt;li&gt; 15 (Card) &lt;/li&gt; &lt;li&gt; 16 (Press release)&lt;/li&gt; &lt;li&gt; 17 (Flyer) &lt;/li&gt; &lt;li&gt; 18 (Feedback Request) &lt;/li&gt; &lt;li&gt; 19 (Ratings and Reviews) &lt;/li&gt; &lt;li&gt; 20 (Event Announcement) &lt;/li&gt; &lt;li&gt; 21 (Simple Coupon) &lt;/li&gt; &lt;li&gt; 22 (Sale Promotion) &lt;/li&gt; &lt;li&gt; 23 (Product Promotion) &lt;/li&gt; &lt;li&gt; 24 (Membership Drive) &lt;/li&gt; &lt;li&gt; 25 (Fundraiser) &lt;/li&gt; &lt;li&gt; 26 (Custom Code Email)&lt;/li&gt; &lt;li&gt; 57 (A/B Test)&lt;/li&gt; &lt;/ul&gt; |
+| `updated_at` | `string \| null` | No | The system generated date and time showing when the campaign was last updated. This string is read only and is in ISO-8601 format. |
+
+<AccordionGroup>
+<Accordion title="campaign_activities full type">
+
+```text
+{
+  campaign_activity_id?: string | null,
+  role?: string | null,
+  document_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## scheduleNonOpenerResend
+
+`campaigns.scheduleNonOpenerResend`
+
+POST a Resend to Non-openers Campaign Activity.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.constantcontact.api.campaigns.scheduleNonOpenerResend({ campaign_activity_id: '31bb0c22-1c72-4841-9d2c-8bd41ed526bc', resend_subject: 'Our Big Sale is Coming Soon!' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_activity_id` | `string` | Yes | The unique ID for the primary email campaign activity. |
+| `resend_subject` | `string` | Yes | The subject line used when resending the email campaign activity. |
+| `delay_days` | `number` | No | The number of days to wait before Constant Contact resends the email. Valid values include &lt;code&gt;1&lt;/code&gt; to &lt;code&gt;10&lt;/code&gt; days. This property is mutually exclusive with &lt;code&gt;delay_minutes&lt;/code&gt;. This value is only returned in the response results if the resend activity was created with &lt;code&gt;delay_days&lt;/code&gt; or the &lt;code&gt;delay_minutes&lt;/code&gt; equal to an exact day value. |
+| `delay_minutes` | `number` | No | The number of minutes to wait before Constant Contact resends the email campaign activity. There are 1,440 minutes in a day. Valid values includes a minimum of &lt;code&gt;720&lt;/code&gt; (12 hours) and a maximum of &lt;code&gt;14,400&lt;/code&gt; minutes (10 days). This property is mutually exclusive with &lt;code&gt;delay_days&lt;/code&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resend_subject` | `string \| null` | No | The subject line for the resend email. |
+| `delay_days` | `number \| null` | No | The number of days to wait before Constant Contact resends the email. Valid values include &lt;code&gt;1&lt;/code&gt; to &lt;code&gt;10&lt;/code&gt; days. This property is mutually exclusive with &lt;code&gt;delay_minutes&lt;/code&gt;. This value is only returned in the response results if the resend activity was created with &lt;code&gt;delay_days&lt;/code&gt; or the &lt;code&gt;delay_minutes&lt;/code&gt; equal to an exact day value. |
+| `delay_minutes` | `number \| null` | No | The number of minutes to wait before Constant Contact resends the email. There are 1,440 minutes in a day. Valid values includes a minimum of &lt;code&gt;720&lt;/code&gt; (12 hours) and a maximum of &lt;code&gt;14,400&lt;/code&gt; minutes (10 days). This property is mutually exclusive with &lt;code&gt;delay_days&lt;/code&gt;. |
+| `resend_date` | `string \| null` | No | The system generated ISO-8601 format date and time that Constant Contact resent the email to non-openers. |
+| `resend_request_id` | `string \| null` | No | For scheduled or sent resend to non-opener emails, this property is a unique identifier for the resend. For draft email campaign resend activities, the value of this property is &lt;code&gt;DRAFT&lt;/code&gt;. |
+
+
+
+---
+
+## updateActivity
+
+`campaigns.updateActivity`
+
+PUT (Update) An Email Campaign Activity.
+
+**Risk:** `write`
+
+```ts
+await corsair.constantcontact.api.campaigns.updateActivity({
+	campaign_activity_id: '31bb0c22-1c72-4841-9d2c-8bd41ed526bc',
+	from_email: 'ada@example.com',
+	from_name: 'Jake Dodge',
+	reply_to_email: 'ada@example.com',
+	subject: 'Informed Daily Digest',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_activity_id` | `string` | Yes | The unique ID for the email campaign activity you are updating. |
+| `contact_list_ids` | `string[]` | No | The contacts that Constant Contact sends the email campaign activity to as an array of contact &lt;code&gt;list_id&lt;/code&gt; values. You cannot use contact lists and segments at the same time in an email campaign activity. |
+| `segment_ids` | `number[]` | No | The contacts that Constant Contact sends the email campaign activity to as an array containing a single &lt;code&gt;segment_id&lt;/code&gt; value. Only &lt;code&gt;format_type&lt;/code&gt; 3, 4, and 5 email campaign activities support segments. You cannot use contact lists and segments at the same time in an email campaign activity. |
+| `from_email` | `string` | Yes | The email "From Email" field for the email campaign activity. You must use a confirmed Constant Contact account email address. Make a GET call to &lt;code&gt;/account/emails&lt;/code&gt; to return a collection of account emails and their confirmation status. |
+| `from_name` | `string` | Yes | The email "From Name" field for the email campaign activity. |
+| `reply_to_email` | `string` | Yes | The email "Reply To Email" field for the email campaign activity. You must use a confirmed Constant Contact account email address. Make a GET call to &lt;code&gt;/account/emails&lt;/code&gt; to return a collection of account emails and their confirmation status. |
+| `subject` | `string` | Yes | The email "Subject" field for the email campaign activity. |
+| `html_content` | `string` | No | The HTML or XHTML content for the email campaign activity. Only &lt;code&gt;format_type&lt;/code&gt; 1 and 5 (legacy custom code emails or modern custom code emails) can contain &lt;code&gt;html_content&lt;/code&gt;. |
+| `preheader` | `string` | No | The email preheader for the email campaign activity. Only &lt;code&gt;format_type&lt;/code&gt; 3, 4, and 5 email campaign activities use the preheader property. |
+| `physical_address_in_footer` | `object` | No | — |
+| `document_id` | `string` | No | Identifies the email document used in an email editor (format_type 4) email campaign. |
+| `external_source_type` | `string` | No | Identifies the source of the campaign if it was created by a platform external to Constant Contact. |
+| `external_source_url` | `string` | No | URL of the source asset in the external platform. |
+| `document_properties` | `object` | No | An object that contains optional properties for legacy format type emails (&lt;code&gt;format_type&lt;/code&gt; 1 and 2). If you attempt to add a property that does apply to the email &lt;code&gt;format_type&lt;/code&gt;, the API will ignore the property. |
+
+<AccordionGroup>
+<Accordion title="physical_address_in_footer full type">
+
+```text
+{
+  address_line1: string,
+  address_line2?: string,
+  address_line3?: string,
+  address_optional?: string,
+  city?: string,
+  country_code: string,
+  organization_name: string,
+  postal_code?: string,
+  state_code?: string,
+  state_non_us_name?: string
+}
+```
+</Accordion>
+
+<Accordion title="document_properties full type">
+
+```text
+{
+  style_content?: string,
+  greeting_salutation?: string,
+  greeting_name_type?: string,
+  greeting_secondary?: string,
+  subscribe_link_enabled?: string,
+  subscribe_link_name?: string,
+  text_content?: string,
+  permission_reminder_enabled?: string,
+  permission_reminder?: string,
+  view_as_webpage_enabled?: string,
+  view_as_webpage_text?: string,
+  view_as_webpage_link_name?: string,
+  forward_email_link_enabled?: string,
+  forward_email_link_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_activity_id` | `string \| null` | No | Identifies a campaign activity in the V3 API. |
+| `campaign_id` | `string \| null` | No | Identifies a campaign in the V3 API. |
+| `role` | `string \| null` | No | The purpose of the individual campaign activity in the larger email campaign effort. Valid values are: &lt;ul&gt; &lt;li&gt;primary_email — The main email marketing campaign that you send to contacts. The &lt;code&gt;primary_email&lt;/code&gt; contains the complete email content.&lt;/li&gt; &lt;li&gt;permalink — A permanent link to a web accessible version of the &lt;code&gt;primary_email&lt;/code&gt; content without any personalized email information. For example, permalinks do not contain any of the contact details that you add to the &lt;code&gt;primary_email&lt;/code&gt; email content. &lt;/li&gt; &lt;li&gt;resend — An email campaign that you resend to contacts that did not open the email campaign.&lt;/li&gt; &lt;/ul&gt; Constant Contact creates a &lt;code&gt;primary_email&lt;/code&gt; and a &lt;code&gt;permalink&lt;/code&gt; role campaign activity when you create an email campaign. |
+| `contact_list_ids` | `string[] \| null` | No | The contacts that Constant Contact sends the email campaign activity to as an array of contact &lt;code&gt;list_id&lt;/code&gt; values. You cannot use contact lists and segments at the same time in an email campaign activity. |
+| `segment_ids` | `number[] \| null` | No | The contacts that Constant Contact sends the email campaign activity to as an array containing a single &lt;code&gt;segment_id&lt;/code&gt; value. Only &lt;code&gt;format_type&lt;/code&gt; 3, 4, and 5 email campaign activities support segments. You cannot use contact lists and segments at the same time in an email campaign activity. |
+| `current_status` | `string \| null` | No | The current status of the email campaign activity. Valid values are: &lt;ul&gt; &lt;li&gt;DRAFT — An email campaign activity that you have created but have not sent to contacts.&lt;/li&gt; &lt;li&gt;SCHEDULED — An email campaign activity that you have scheduled for Constant Contact to send to contacts.&lt;/li&gt; &lt;li&gt;EXECUTING — An email campaign activity Constant Contact is currently sending to contacts. Email campaign activities are only in this status briefly.&lt;/li&gt; &lt;li&gt;DONE — An email campaign activity that you successfully sent to contacts.&lt;/li&gt; &lt;li&gt;ERROR — An email campaign activity that encountered an error.&lt;/li&gt; &lt;li&gt;REMOVED — An email campaign that a user deleted. Users can view and restore deleted emails through the UI.&lt;/li&gt; &lt;/ul&gt; |
+| `format_type` | `number \| null` | No | Identifies the type of email format. Valid values are: &lt;ul&gt; &lt;li&gt;1 - A legacy custom code email created using the V2 API, the V3 API, or the legacy UI HTML editor.&lt;/li&gt; &lt;li&gt;2 - An email created using the second generation email editor UI.&lt;/li&gt; &lt;li&gt;3 - An email created using the third generation email editor UI. This email editor features an improved drag and drop UI and mobile responsiveness.&lt;/li&gt; &lt;li&gt;4 - An email created using the fourth generation email editor UI.&lt;/li&gt; &lt;li&gt;5 - A custom code email created using the V3 API or the new UI HTML editor.&lt;/li&gt; &lt;/ul&gt; |
+| `from_email` | `string \| null` | No | The email "From Email" field for the email campaign activity. You must use a confirmed Constant Contact account email address. Make a GET call to &lt;code&gt;/account/emails&lt;/code&gt; to return a collection of account emails and their confirmation status. |
+| `from_name` | `string \| null` | No | The email "From Name" field for the email campaign activity. |
+| `reply_to_email` | `string \| null` | No | The email "Reply To Email" field for the email campaign activity. You must use a confirmed Constant Contact account email address. Make a GET call to &lt;code&gt;/account/emails&lt;/code&gt; to return a collection of account emails and their confirmation status. |
+| `subject` | `string \| null` | No | The email "Subject" field for the email campaign activity. |
+| `html_content` | `string \| null` | No | The HTML or XHTML content for the email campaign activity. Only &lt;code&gt;format_type&lt;/code&gt; 1 and 5 (legacy custom code emails or modern custom code emails) can contain &lt;code&gt;html_content&lt;/code&gt;. |
+| `permalink_url` | `string \| null` | No | The permanent link to a web accessible version of the email campaign content without any personalized email information. The permalink URL becomes accessible after you send an email campaign to contacts. |
+| `preheader` | `string \| null` | No | The email preheader for the email campaign activity. Only &lt;code&gt;format_type&lt;/code&gt; 3, 4, and 5 email campaign activities use the preheader property. |
+| `physical_address_in_footer` | `object \| null` | No | — |
+| `document_id` | `string \| null` | No | Identifies the email document used in an email editor (format_type 4) email campaign. |
+| `external_source_type` | `string \| null` | No | Identifies the source of the campaign if it was created by a platform external to Constant Contact. |
+| `external_source_url` | `string \| null` | No | URL of the source asset in the external platform. |
+| `document_properties` | `object \| null` | No | An object that contains optional properties for legacy format type emails (&lt;code&gt;format_type&lt;/code&gt; 1 and 2). If you attempt to add a property that does apply to the email &lt;code&gt;format_type&lt;/code&gt;, the API will ignore the property. |
+
+<AccordionGroup>
+<Accordion title="physical_address_in_footer full type">
+
+```text
+{
+  address_line1?: string | null,
+  address_line2?: string | null,
+  address_line3?: string | null,
+  address_optional?: string | null,
+  city?: string | null,
+  country_code?: string | null,
+  country_name?: string | null,
+  organization_name?: string | null,
+  postal_code?: string | null,
+  state_code?: string | null,
+  state_name?: string | null,
+  state_non_us_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document_properties full type">
+
+```text
+{
+  style_content?: string | null,
+  letter_format?: string | null,
+  greeting_salutation?: string | null,
+  greeting_name_type?: string | null,
+  greeting_secondary?: string | null,
+  subscribe_link_enabled?: string | null,
+  subscribe_link_name?: string | null,
+  text_content?: string | null,
+  permission_reminder_enabled?: string | null,
+  permission_reminder?: string | null,
+  view_as_webpage_enabled?: string | null,
+  view_as_webpage_text?: string | null,
+  view_as_webpage_link_name?: string | null,
+  forward_email_link_enabled?: string | null,
+  forward_email_link_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

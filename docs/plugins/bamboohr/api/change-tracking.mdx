@@ -1,0 +1,99 @@
+---
+title: "BambooHR API: Change Tracking"
+sidebarTitle: "Change Tracking"
+description: "BambooHR API reference for Change Tracking: 2 `bamboohr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BambooHR API reference](/plugins/bamboohr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getChangedEmployeeIds
+
+`changeTracking.getChangedEmployeeIds`
+
+Returns a list of employee IDs that have changed since the given timestamp. This allows for efficient syncing of employee data — rather than downloading all employees, only those that have changed are returned. A change in ANY individual field in the employee record, as well as any change to the employment status, job info, or compensation tables, will cause that employee to be returned. Each entry includes the employee ID, the type of change (Inserted, Updated, or Deleted), and the last-changed timestamp. OAuth Scopes: public.integration, public.user
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.changeTracking.getChangedEmployeeIds({ since: '2025-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `string` | Yes | ISO 8601 timestamp (URL-encoded). Only employees changed since this timestamp will be returned. |
+| `type` | `inserted \| updated \| deleted \| all` | No | Filter by change type. If omitted, all change types are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latest` | `string \| null` | No | The latest last-changed timestamp among the returned employees. |
+| `employees` | `object \| null` | No | Map of employee IDs to change metadata for each changed employee. |
+
+<AccordionGroup>
+<Accordion title="employees full type">
+
+```text
+Record<string, {
+  id?: string | null,
+  action?: string | null,
+  lastChanged?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getChangedEmployeeTableData
+
+`changeTracking.getChangedEmployeeTableData`
+
+Returns table data for employees that have changed since the given timestamp. This is an optimization to avoid downloading all table data for all employees. It operates on an employee-last-changed-timestamp, which means that a change in ANY field in the employee record will cause ALL of that employee's table rows to show up via this API. The response includes the table rows grouped by employee ID with their last-changed timestamps. OAuth Scopes: employee, employee:assets, employee:compensation, employee:custom_fields, employee:custom_fields_encrypted, employee:education, employee:emergency_contacts, employee:job, sensitive_employee:creditcards
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.changeTracking.getChangedEmployeeTableData({ table: 'employmentStatus', since: '2025-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | The API name of an employee table. Standard table names: `jobInfo`, `compensation`, `employmentStatus`, `contacts`, `emergencyContacts`, `dependents`, `earnings`, `bonus`, `commission`, `benefit_class`, `employeeVisas`, `employeeEducation`, `employeePassports`, `employeeDriverLicenses`, `employeeCertifications`, `employeeStockOptions`, `employeeAssets`, `employeeCreditCards`, `employeeCovidTests`, `employeeCovidVaccinations`, `employeeCovidVaccinationExemptions`, `employeeCovidExposures`, `employeeEquityGrants`, `employeeProjectPayRates`. Custom company-defined tables also accepted — they use a numeric suffix (e.g., `custom1`, `custom42`). Use the `list-tabular-fields` tool (GET /api/v1/meta/tables) to discover custom table names for a specific company. |
+| `since` | `string` | Yes | ISO 8601 timestamp (URL-encoded). Only employees changed since this timestamp will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string \| null` | No | The requested table name. |
+| `employees` | `object \| null` | No | Map of employee IDs to changed table data for that employee. |
+
+<AccordionGroup>
+<Accordion title="employees full type">
+
+```text
+Record<string, {
+  lastChanged?: string | null,
+  rows?: Record<string, string | number | boolean | number | (string | number | boolean | number | null)[] | null>[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,138 @@
+---
+title: "Zoho Sheet API: Merge"
+sidebarTitle: "Merge"
+description: "Zoho Sheet API reference for Merge: 2 `zohosheet.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Sheet API reference](/plugins/zohosheet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## andEmailAsAttachment
+
+`merge.andEmailAsAttachment`
+
+Merge and email as attachment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohosheet.api.merge.andEmailAsAttachment({ resource_id: 'aaaaabbbbbccccdddddeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+| `merge_data` | `object[]` | No | Array of data objects. Each object corresponds to one email with merged document. Keys in the object must match merge field names in the template. Keys can contain any data type (string, number, boolean, etc.). |
+| `email_settings` | `object` | No | Configuration for email and output document. Specifies email details, attachment naming, and output format. |
+
+<AccordionGroup>
+<Accordion title="merge_data full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="email_settings full type">
+
+```text
+{
+  subject?: string,
+  message?: string,
+  recipient_email?: string,
+  attachment_name?: string,
+  output_format?: xlsx | pdf
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `method` | `string \| null` | No | — |
+| `mergejob_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## andSave
+
+`merge.andSave`
+
+Merge and save.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosheet.api.merge.andSave({ resource_id: 'aaaaabbbbbccccdddddeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resource_id` | `string` | Yes | The resource id of the workbook |
+| `synchronous` | `boolean` | No | Optional parameter. Default value is false. If set true, the merge will be completed before the response is returned. The response will contain the details (file_url, file_rid, file_name) of the newly created workbooks. Synchronous merge is limited to a maximum of 3 records. |
+| `merge_data` | `object[]` | No | Array of data objects. Each object corresponds to one merged document. Keys in the object must match merge field names in the template. Keys can contain any data type (string, number, boolean, etc.). |
+| `output_settings` | `object` | No | Configuration for the output document(s). Controls the output filename and location. |
+
+<AccordionGroup>
+<Accordion title="merge_data full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="output_settings full type">
+
+```text
+{
+  doc_name?: string,
+  folder_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `method` | `string \| null` | No | — |
+| `mergejob_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | "merge_initiated" when the merge runs asynchronously, "success" when synchronous is true. |
+| `mergejob_details` | `object[] \| null` | No | Returned only when synchronous is true. Contains the result of each merged record. |
+
+<AccordionGroup>
+<Accordion title="mergejob_details full type">
+
+```text
+{
+  record_index?: number | null,
+  status?: number | null,
+  file_url?: string | null,
+  file_rid?: string | null,
+  file_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

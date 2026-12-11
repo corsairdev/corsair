@@ -1,0 +1,83 @@
+---
+title: "Braze API: Transactional"
+sidebarTitle: "Transactional"
+description: "Braze API reference for Transactional: 1 `braze.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Braze API reference](/plugins/braze/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## send
+
+`transactional.send`
+
+Send transactional emails using API-triggered delivery.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braze.api.transactional.send({
+	campaign_id: '159e6c66-f93f-5e46-8ef2-63a5375d3c97',
+	recipient: { external_user_id: 'customer-1042' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | ID of the campaign |
+| `external_send_id` | `string` | No | A Base64 compatible string. Validated against the following regex: `/^[a-zA-Z0-9-_+\\/=]+$/` This optional field lets you pass a custom identifier for this send, which is included in events sent from the Transactional HTTP event postback. When passed, this identifier is also used as a deduplication key, which Braze stores for 24 hours. Passing the same identifier in another request does not result in a new instance of a send by Braze for 24 hours. |
+| `trigger_properties` | `object` | No | See [trigger properties](&#123;&#123;site.baseurl&#125;&#125;/api/objects_filters/trigger_properties_object/). Personalization key-value pairs that apply to the user in this request. |
+| `recipient` | `object` | Yes | The user you are targeting this message to. Can contain `attributes` and a single `external_user_id` or `user_alias`. Note that if you provide an external user ID that doesn't already exist in Braze, passing any fields to the `attributes` object creates this user profile in Braze and sends this message to the newly created user. If you send multiple requests to the same user with different data in the `attributes` object, `first_name`, `last_name`, and `email` attributes are updated synchronously and templated into your message. Custom attributes don't have this same protection, so proceed with caution when updating a user through this API and passing different custom attribute values in quick succession. |
+
+<AccordionGroup>
+<Accordion title="trigger_properties full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="recipient full type">
+
+```text
+{
+  user_alias?: {
+    alias_name: string,
+    alias_label: string
+  },
+  external_user_id?: string,
+  attributes?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispatch_id` | `string \| null` | No | A randomly generated unique identifier for this send, used to look up its status at the message status endpoint. |
+| `status` | `string \| null` | No | The current status of the message. |
+| `metadata` | `object \| null` | No | The metadata associated with this send, such as `received_at`, `enqueued_at`, `campaign_api_id`, and `external_send_id`. Fields appear as the send progresses. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

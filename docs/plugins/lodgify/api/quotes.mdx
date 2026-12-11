@@ -1,0 +1,272 @@
+---
+title: "Lodgify API: Quotes"
+sidebarTitle: "Quotes"
+description: "Lodgify API reference for Quotes: 2 `lodgify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lodgify API reference](/plugins/lodgify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## calculate
+
+`quotes.calculate`
+
+Calculate quote and pricing for a stay
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.quotes.calculate({
+	propertyId: 101,
+	arrival: '2026-06-01T00:00:00Z',
+	departure: '2026-06-05T00:00:00Z',
+	roomTypes: [{
+		id: 201,
+		guest_breakdown: { adults: 2 },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `number` | Yes | — |
+| `arrival` | `string` | Yes | — |
+| `departure` | `string` | Yes | — |
+| `roomTypes` | `object[]` | Yes | — |
+| `addOns` | `object[]` | No | — |
+| `promotionCode` | `string` | No | — |
+
+Uses v2 `GET /quote/{propertyId}`. Room and add-on lists are encoded as zero-indexed bracket query fields; at least one room type is required.
+
+<AccordionGroup>
+<Accordion title="roomTypes full type">
+
+```text
+{
+  id: number,
+  guest_breakdown: {
+    adults?: number,
+    children?: number,
+    infants?: number,
+    pets?: number
+  },
+  people?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="addOns full type">
+
+```text
+{
+  id: number,
+  units?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  total_including_vat?: number | null,
+  total_excluding_vat?: number | null,
+  total_vat?: number | null,
+  property_id?: number,
+  date_arrival?: string,
+  date_departure?: string,
+  currency_code?: string | null,
+  room_types?: {
+    room_type_id?: number,
+    name?: string | null,
+    people?: number,
+    price_types?: {
+      type?: RoomRate | Promotion | Fee | AddOn | Tax | Other,
+      is_negative?: boolean,
+      description?: string | null,
+      prices?: {
+        uid?: string | null,
+        description?: string | null,
+        amount?: number,
+        fee_type?: Cleaning | Miscellaneous | DamageProtectionInsurance | ManagementFee | ServiceFee | Wood | DrinkingWater | WaterCraftMooring | WaterCraft | Water | Vehicle | FoodUtensils | UtensilsCleaning | Transportation | Tour | Toiletries | Spa | Resort | Rent | Parking | Phone | OnSitePaymentMethod | Oil | LinensBed | LinensBath | Linens | Laundry | Labor | Internet | TravelInsurance | HotTub | HighChair | Heating | Gas | Gardening | Food | Equipment | Electricity | Concierge | PoolHeating | Pool | Class | BabyBed | PropertyAssociation | AirConditioning | AdditionalBed | PetFee | ServiceCharge | GratuityFee | DamageWaiver | Community,
+        room_rate_type?: Stay | ShortStayPremium
+      }[] | null,
+      subtotal?: number
+    }[] | null,
+    subtotal?: number
+  }[] | null,
+  add_ons?: {
+    add_on_id?: number,
+    name?: string | null,
+    units?: number | null,
+    amount?: number
+  }[] | null,
+  other_items?: {
+    type?: string | null,
+    description?: string | null,
+    amount?: number
+  }[] | null,
+  add_ons_subtotal?: number,
+  rate_policy_user_id?: number | null,
+  scheduled_payments?: {
+    type?: string | null,
+    date_due?: string | null,
+    amount?: number,
+    is_current?: boolean,
+    status?: string | null
+  }[] | null,
+  scheduled_damage_protection?: {
+    type?: string | null,
+    date_due?: string | null,
+    amount?: number,
+    is_current?: boolean,
+    status?: string | null
+  }[] | null,
+  security_deposit?: number,
+  total_scheduled_payments?: number,
+  total_to_collect_manually?: number,
+  amount_gross?: number,
+  rental_agreement?: string | null,
+  cancellation_policy_text?: string | null,
+  security_deposit_text?: string | null,
+  is_verification?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## calculateV1
+
+`quotes.calculateV1`
+
+Calculate stay quotes using the legacy v1 API
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.quotes.calculateV1({
+	propertyId: 101,
+	arrival: '2026-06-01T00:00:00Z',
+	departure: '2026-06-05T00:00:00Z',
+	roomTypes: [{
+		id: 201,
+		guest_breakdown: { adults: 2 },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `number` | Yes | — |
+| `arrival` | `string` | Yes | — |
+| `departure` | `string` | Yes | — |
+| `roomTypes` | `object[]` | Yes | — |
+| `addOns` | `object[]` | No | — |
+| `promotionCode` | `string` | No | — |
+
+Uses v1 `GET /quote/{propertyId}` with the same documented zero-indexed room and add-on query convention. At least one room type is required.
+
+<AccordionGroup>
+<Accordion title="roomTypes full type">
+
+```text
+{
+  id: number,
+  guest_breakdown: {
+    adults?: number,
+    children?: number,
+    infants?: number,
+    pets?: number
+  },
+  people?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="addOns full type">
+
+```text
+{
+  id: number,
+  units?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  rate_type?: {
+    name?: string | null
+  },
+  currency?: string | null,
+  rent?: number,
+  discount?: number,
+  fees?: {
+    type?: Cleaning | Miscellaneous,
+    name?: string | null,
+    value?: number
+  }[] | null,
+  add_ons?: {
+    id?: number,
+    name?: string | null,
+    value?: number,
+    details?: string | null
+  }[] | null,
+  room_type_quotes?: {
+    id?: number,
+    value?: number,
+    details?: {
+      from?: string,
+      to?: string,
+      prices?: {
+        type?: string | null,
+        days?: number,
+        value?: number,
+        is_best?: boolean,
+        inner_price?: string | null
+      }[] | null
+    }[] | null,
+    short_stay_premium?: number,
+    discount?: {
+      description?: string | null,
+      value?: number
+    }
+  }[] | null,
+  taxes?: number,
+  security_deposit?: number,
+  reservation_deposit?: number,
+  total?: number,
+  warnings?: {
+    type?: Unknown | NoRateDefined | MinStayRequired | BookingStatusUnknown | BookingMessageTypeNotAllowed | BookingNoRooms | BookingCannotChangeStatus | EnquiryAlreadyUpgraded | BookingPaymentNotValid | ArrivalNotValid | DepartureNotValid | PropertyNotAvailable | MaxStayExceeded | CaptchaInvalid | StripeError | ValidationError | PaymentError | BookingReadOnly | ArgumentError | NotFound | NotImplemented | NotAuthorized,
+    message?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

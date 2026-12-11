@@ -1,0 +1,1293 @@
+---
+title: "Crowdin API: Glossaries"
+sidebarTitle: "Glossaries"
+description: "Crowdin API reference for Glossaries: 21 `crowdin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Crowdin API reference](/plugins/crowdin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## concepts.delete
+
+`glossaries.concepts.delete`
+
+Delete Concept (DELETE /glossaries/&#123;glossaryId&#125;/concepts/&#123;conceptId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.glossaries.concepts.delete({ glossaryId: 1, conceptId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossaryId` | `number` | Yes | Glossary Identifier. Get via [List Glossaries](#operation/api.glossaries.getMany) |
+| `conceptId` | `number` | Yes | Concept Identifier. Get via [List Concepts](#operation/api.glossaries.concepts.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## concepts.get
+
+`glossaries.concepts.get`
+
+Get Concept (GET /glossaries/&#123;glossaryId&#125;/concepts/&#123;conceptId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.glossaries.concepts.get({ glossaryId: 1, conceptId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossaryId` | `number` | Yes | Glossary Identifier. Get via [List Glossaries](#operation/api.glossaries.getMany) |
+| `conceptId` | `number` | Yes | Concept Identifier. Get via [List Concepts](#operation/api.glossaries.concepts.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webUrl?: string | null,
+  id?: number | null,
+  userId?: number | null,
+  glossaryId?: number | null,
+  subject?: string | null,
+  definition?: string | null,
+  translatable?: boolean | null,
+  note?: string | null,
+  url?: string | null,
+  figure?: string | null,
+  languagesDetails?: {
+    languageId?: string | null | null,
+    userId?: number | null | null,
+    definition?: string | null | null,
+    note?: string | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## concepts.list
+
+`glossaries.concepts.list`
+
+List Concepts (GET /glossaries/&#123;glossaryId&#125;/concepts).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.glossaries.concepts.list({ glossaryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossaryId` | `number` | Yes | Glossary Identifier. Get via [List Glossaries](#operation/api.glossaries.getMany) |
+| `orderBy` | `id \| subject \| definition \| note \| createdAt \| updatedAt` | No | Read more about [sorting rules](#section/Introduction/Sorting) |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    webUrl?: string | null,
+    id?: number | null,
+    userId?: number | null,
+    glossaryId?: number | null,
+    subject?: string | null,
+    definition?: string | null,
+    translatable?: boolean | null,
+    note?: string | null,
+    url?: string | null,
+    figure?: string | null,
+    languagesDetails?: {
+      languageId?: string | null | null,
+      userId?: number | null | null,
+      definition?: string | null | null,
+      note?: string | null | null,
+      createdAt?: string | null,
+      updatedAt?: string | null | null
+    }[] | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## concepts.replace
+
+`glossaries.concepts.replace`
+
+Update Concept (PUT /glossaries/&#123;glossaryId&#125;/concepts/&#123;conceptId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.glossaries.concepts.replace({ glossaryId: 1, conceptId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossaryId` | `number` | Yes | Glossary Identifier. Get via [List Glossaries](#operation/api.glossaries.getMany) |
+| `conceptId` | `number` | Yes | Concept Identifier. Get via [List Concepts](#operation/api.glossaries.concepts.getMany) |
+| `subject` | `string` | No | subject |
+| `definition` | `string` | No | This is a sample definition. |
+| `translatable` | `boolean` | No | — |
+| `note` | `string` | No | Any kind of note, such as a usage note, explanation, or instruction |
+| `url` | `string` | No | Base URL |
+| `figure` | `string` | No | Used for an external cross-reference, such as a URL, or to point to an external graphic file |
+| `languagesDetails` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="languagesDetails full type">
+
+```text
+{
+  languageId: string,
+  definition: string,
+  note?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webUrl?: string | null,
+  id?: number | null,
+  userId?: number | null,
+  glossaryId?: number | null,
+  subject?: string | null,
+  definition?: string | null,
+  translatable?: boolean | null,
+  note?: string | null,
+  url?: string | null,
+  figure?: string | null,
+  languagesDetails?: {
+    languageId?: string | null | null,
+    userId?: number | null | null,
+    definition?: string | null | null,
+    note?: string | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## concordance.create
+
+`glossaries.concordance.create`
+
+Concordance search in Glossaries.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.glossaries.concordance.create({
+	sourceLanguageId: 'en',
+	targetLanguageId: 'de',
+	expressions: ['status = translated'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceLanguageId` | `string` | Yes | Source Language Identifier. Get via [List Supported Languages](#operation/api.languages.getMany) |
+| `targetLanguageId` | `string` | Yes | Target Language Identifier. Get via [List Supported Languages](#operation/api.languages.getMany) |
+| `expressions` | `string[]` | Yes | Expressions to search |
+| `userId` | `number \| null` | No | Owner (user) whose glossaries to search. Only glossaries you own or manage are searched. Defaults to your own account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    glossary?: {
+      id?: number | null,
+      name?: string | null | null
+    } | null,
+    concept?: {
+      id?: number | null,
+      subject?: string | null,
+      definition?: string | null,
+      translatable?: boolean | null,
+      note?: string | null,
+      url?: string | null,
+      figure?: string | null
+    } | null,
+    sourceTerms?: {
+      id?: number | null,
+      userId?: number | null,
+      glossaryId?: number | null,
+      languageId?: string | null,
+      text?: string | null,
+      description?: string | null | null,
+      partOfSpeech?: string | null | null,
+      status?: string | null | null,
+      type?: string | null | null,
+      gender?: string | null | null,
+      note?: string | null | null,
+      url?: string | null | null,
+      conceptId?: number | null,
+      lemma?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      webUrl?: string | null
+    }[] | null,
+    targetTerms?: {
+      id?: number | null,
+      userId?: number | null,
+      glossaryId?: number | null,
+      languageId?: string | null,
+      text?: string | null,
+      description?: string | null | null,
+      partOfSpeech?: string | null | null,
+      status?: string | null | null,
+      type?: string | null | null,
+      gender?: string | null | null,
+      note?: string | null | null,
+      url?: string | null | null,
+      conceptId?: number | null,
+      lemma?: string | null,
+      createdAt?: string | null,
+      updatedAt?: string | null,
+      webUrl?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`glossaries.create`
+
+Add Glossary (POST /glossaries).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.glossaries.create({ name: 'Checkout', languageId: 'fr' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Glossary name |
+| `languageId` | `string` | Yes | Glossary Language Identifier. Get via [List Supported Languages](#operation/api.languages.getMany) |
+| `isShared` | `boolean` | No | Whether glossary should be shared to all projects within the account |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webUrl?: string | null,
+  id?: number | null,
+  name?: string | null | null,
+  userId?: number | null,
+  terms?: number | null,
+  languageId?: string | null,
+  languageIds?: string[] | null,
+  defaultProjectIds?: number[] | null,
+  projectIds?: number[] | null,
+  isShared?: boolean | null,
+  createdAt?: string | null,
+  managerIds?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`glossaries.delete`
+
+Delete Glossary (DELETE /glossaries/&#123;glossaryId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.glossaries.delete({ glossaryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossaryId` | `number` | Yes | Glossary Identifier. Get via [List Glossaries](#operation/api.glossaries.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## exports.create
+
+`glossaries.exports.create`
+
+Export Glossary (POST /glossaries/&#123;glossaryId&#125;/exports).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.glossaries.exports.create({ glossaryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossaryId` | `number` | Yes | Glossary Identifier. Get via [List Glossaries](#operation/api.glossaries.getMany) |
+| `format` | `tbx \| tbx_v3 \| csv \| xlsx` | No | Supported formats: * 'tbx' * 'tbx_v3' * 'csv' * 'xlsx' |
+| `exportType` | `concepts \| terms` | No | Determines whether the export keeps every term of a matching concept (`concepts`, default) * or only the terms that match the active filters (`terms`). |
+| `text` | `string` | No | — |
+| `caseSensitive` | `boolean` | No | __Note:__ Must be used together with `text` |
+| `searchStrict` | `boolean` | No | __Note:__ Must be used together with `text` |
+| `searchFullMatch` | `boolean` | No | __Note:__ Must be used together with `text` |
+| `status` | `PREFERRED \| ADMITTED \| NOT_RECOMMENDED \| OBSOLETE \| DRAFT` | No | __Deprecated:__ use `statuses` instead. Cannot be combined with `statuses`. |
+| `statuses` | `(PREFERRED \| ADMITTED \| NOT_RECOMMENDED \| OBSOLETE \| DRAFT)[]` | No | Filter terms by one or more statuses. |
+| `partOfSpeech` | `NOUN \| VERB \| ADJ \| PRON \| PROPN \| DET \| ADV \| ADP \| CCONJ \| SCONJ \| NUM \| INTJ \| AUX \| PRT \| SYM \| X` | No | __Deprecated:__ use `partsOfSpeech` instead. Cannot be combined with `partsOfSpeech`. |
+| `partsOfSpeech` | `(NOUN \| VERB \| ADJ \| PRON \| PROPN \| DET \| ADV \| ADP \| CCONJ \| SCONJ \| NUM \| INTJ \| AUX \| PRT \| SYM \| X)[]` | No | Filter terms by one or more parts of speech. |
+| `type` | `FULL_FORM \| ACRONYM \| ABBREVIATION \| SHORT_FORM \| PHRASE \| VARIANT` | No | __Deprecated:__ use `types` instead. Cannot be combined with `types`. |
+| `types` | `(FULL_FORM \| ACRONYM \| ABBREVIATION \| SHORT_FORM \| PHRASE \| VARIANT)[]` | No | Filter terms by one or more types. |
+| `gender` | `MASCULINE \| FEMININE \| NEUTER \| COMMON \| OTHER` | No | __Deprecated:__ use `genders` instead. Cannot be combined with `genders`. |
+| `genders` | `(MASCULINE \| FEMININE \| NEUTER \| COMMON \| OTHER)[]` | No | Filter terms by one or more genders. |
+| `authorId` | `number` | No | __Deprecated:__ use `authorIds` instead. Cannot be combined with `authorIds`. |
+| `authorIds` | `number[]` | No | Filter terms by one or more authors. Up to 50 values. |
+| `languageIds` | `string[]` | No | Filter terms by one or more language IDs. Up to 50 values. |
+| `dateFrom` | `string` | No | Export date from in UTC, ISO 8601 |
+| `dateTo` | `string` | No | Export date to in UTC, ISO 8601 |
+| `exportFields` | `(term \| description \| partOfSpeech \| type \| status \| gender \| note \| url \| translatable \| conceptDefinition \| conceptSubject \| conceptNote \| conceptUrl \| conceptFigure)[]` | No | Array fields for export. __Note:__ Used for export CSV or XLSX format only |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class GlossaryExportResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    format?: string | null,
+    exportFields?: string[] | null,
+    text?: string | null,
+    caseSensitive?: boolean | null | null,
+    searchFullMatch?: boolean | null | null,
+    searchStrict?: boolean | null | null,
+    status?: string | null | null,
+    partOfSpeech?: string | null | null,
+    type?: string | null | null,
+    gender?: string | null | null,
+    authorId?: number | null | null,
+    dateFrom?: string | null | null,
+    dateTo?: string | null | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exports.download
+
+`glossaries.exports.download`
+
+Download Glossary (GET /glossaries/&#123;glossaryId&#125;/exports/&#123;exportId&#125;/download).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.glossaries.exports.download({ glossaryId: 1, exportId: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossaryId` | `number` | Yes | Glossary Identifier. Get via [List Glossaries](#operation/api.glossaries.getMany) |
+| `exportId` | `string` | Yes | Export Identifier, consists of 36 characters. Get via [Export Glossary](#operation/api.glossaries.exports.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class DownloadLinkResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  expireIn?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exports.get
+
+`glossaries.exports.get`
+
+Check Glossary Export Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.glossaries.exports.get({ glossaryId: 1, exportId: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossaryId` | `number` | Yes | Glossary Identifier. Get via [List Glossaries](#operation/api.glossaries.getMany) |
+| `exportId` | `string` | Yes | Export Identifier, consists of 36 characters. Get via [Export Glossary](#operation/api.glossaries.exports.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class GlossaryExportResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    format?: string | null,
+    exportFields?: string[] | null,
+    text?: string | null,
+    caseSensitive?: boolean | null | null,
+    searchFullMatch?: boolean | null | null,
+    searchStrict?: boolean | null | null,
+    status?: string | null | null,
+    partOfSpeech?: string | null | null,
+    type?: string | null | null,
+    gender?: string | null | null,
+    authorId?: number | null | null,
+    dateFrom?: string | null | null,
+    dateTo?: string | null | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`glossaries.get`
+
+Get Glossary (GET /glossaries/&#123;glossaryId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.glossaries.get({ glossaryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossaryId` | `number` | Yes | Glossary Identifier. Get via [List Glossaries](#operation/api.glossaries.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webUrl?: string | null,
+  id?: number | null,
+  name?: string | null | null,
+  userId?: number | null,
+  terms?: number | null,
+  languageId?: string | null,
+  languageIds?: string[] | null,
+  defaultProjectIds?: number[] | null,
+  projectIds?: number[] | null,
+  isShared?: boolean | null,
+  createdAt?: string | null,
+  managerIds?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## imports.create
+
+`glossaries.imports.create`
+
+Import Glossary (POST /glossaries/&#123;glossaryId&#125;/imports).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.glossaries.imports.create({ glossaryId: 1, storageId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossaryId` | `number` | Yes | Glossary Identifier. Get via [List Glossaries](#operation/api.glossaries.getMany) |
+| `storageId` | `number` | Yes | Storage Identifier. Get via [List Storages](#operation/api.storages.getMany) Supported file formats: * TBX * CSV * XLS/XLSX |
+| `firstLineContainsHeader` | `boolean` | No | Defines whether file includes first row header that should not be imported __Note:__ Used for upload of CSV or XLS/XLSX files only |
+| `scheme` | `object` | No | Defines data columns mapping. Acceptable value is combination of following constants: * `term_{%language_code%}` – column with terms * `description_{%language_code%}` – column with terms description * `partOfSpeech_{%language_code%}` – column with terms part of speech * `status_{%language_code%}` – column with terms status * `type_{%language_code%}` – column with terms type * `gender_{%language_code%}` – column with terms gender * `url_{%language_code%}` – column with terms url * `note_{%language_code%}` – column with terms note where `%language_code%` – placeholder for your language code * `conceptDefinition` – column with concepts definition * `conceptSubject` – column with concepts subject * `conceptNote` – column with concepts note * `conceptUrl` – column with concepts url * `conceptFigure` – column with concepts figure __Note:__ Used for upload of CSV or XLS/XLSX files only |
+
+<AccordionGroup>
+<Accordion title="scheme full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class GlossaryImportResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    storageId?: number | null,
+    scheme?: {
+      term_en?: number | null,
+      description_en?: number | null
+    } | null,
+    firstLineContainsHeader?: boolean | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## imports.get
+
+`glossaries.imports.get`
+
+Check Glossary Import Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.glossaries.imports.get({ glossaryId: 1, importId: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossaryId` | `number` | Yes | Glossary Identifier. Get via [List Glossaries](#operation/api.glossaries.getMany) |
+| `importId` | `string` | Yes | Import Identifier, consists of 36 characters. Get via [Import Glossary](#operation/api.glossaries.imports.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class GlossaryImportResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    storageId?: number | null,
+    scheme?: {
+      term_en?: number | null,
+      description_en?: number | null
+    } | null,
+    firstLineContainsHeader?: boolean | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`glossaries.list`
+
+List Glossaries (GET /glossaries).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.glossaries.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+| `orderBy` | `id \| name \| userId \| createdAt` | No | Read more about [sorting rules](#section/Introduction/Sorting) |
+| `userId` | `number` | No | List user glossaries |
+| `filter` | `string` | No | Filter glossaries by `name` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    webUrl?: string | null,
+    id?: number | null,
+    name?: string | null | null,
+    userId?: number | null,
+    terms?: number | null,
+    languageId?: string | null,
+    languageIds?: string[] | null,
+    defaultProjectIds?: number[] | null,
+    projectIds?: number[] | null,
+    isShared?: boolean | null,
+    createdAt?: string | null,
+    managerIds?: number[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## terms.create
+
+`glossaries.terms.create`
+
+Add Term (POST /glossaries/&#123;glossaryId&#125;/terms).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.glossaries.terms.create({ glossaryId: 1, languageId: 'fr', text: 'Continue to payment' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossaryId` | `number` | Yes | Glossary Identifier. Get via [List Glossaries](#operation/api.glossaries.getMany) |
+| `languageId` | `string` | Yes | Term Language Identifier. Get via [List Supported Languages](#operation/api.languages.getMany) |
+| `text` | `string` | Yes | Term |
+| `description` | `string` | No | Term description |
+| `partOfSpeech` | `adjective \| adposition \| adverb \| auxiliary \| coordinating conjunction \| determiner \| interjection \| noun \| numeral \| particle \| pronoun \| proper noun \| subordinating conjunction \| verb \| other` | No | Term part of speech |
+| `status` | `preferred \| admitted \| not recommended \| obsolete \| draft` | No | Term status |
+| `type` | `full form \| acronym \| abbreviation \| short form \| phrase \| variant` | No | Term type |
+| `gender` | `masculine \| feminine \| neuter \| other` | No | Gender |
+| `note` | `string` | No | Any kind of note, such as a usage note, explanation, or instruction |
+| `url` | `string` | No | Base URL |
+| `conceptId` | `number` | No | Defines whether to add translation to the existing term. Get `concept_id` via [List Terms](#operation/api.glossaries.terms.getMany) or via [List Concepts](#operation/api.glossaries.concepts.getMany) |
+| `translationOfTermId` | `number` | No | Defines whether to add translation to the existing term. Get `id` via [List Terms](#operation/api.glossaries.terms.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  userId?: number | null,
+  glossaryId?: number | null,
+  languageId?: string | null,
+  text?: string | null,
+  description?: string | null | null,
+  partOfSpeech?: string | null | null,
+  status?: string | null | null,
+  type?: string | null | null,
+  gender?: string | null | null,
+  note?: string | null | null,
+  url?: string | null | null,
+  conceptId?: number | null,
+  lemma?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  webUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## terms.delete
+
+`glossaries.terms.delete`
+
+Delete Term (DELETE /glossaries/&#123;glossaryId&#125;/terms/&#123;termId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.glossaries.terms.delete({ glossaryId: 1, termId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossaryId` | `number` | Yes | Glossary Identifier. Get via [List Glossaries](#operation/api.glossaries.getMany) |
+| `termId` | `number` | Yes | Term Identifier. Get via [List Terms](#operation/api.glossaries.terms.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## terms.deleteMany
+
+`glossaries.terms.deleteMany`
+
+Clear Glossary (DELETE /glossaries/&#123;glossaryId&#125;/terms).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.glossaries.terms.deleteMany({ glossaryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossaryId` | `number` | Yes | Glossary Identifier. Get via [List Glossaries](#operation/api.glossaries.getMany) |
+| `languageId` | `string` | No | Language Identifier. Get via [List Supported Languages](#operation/api.languages.getMany) |
+| `conceptId` | `number` | No | Defines whether to delete specific term along with its translations. Get `conceptId` via [List Terms](#operation/api.glossaries.terms.getMany) or via [List Concepts](#operation/api.glossaries.concepts.getMany) |
+| `translationOfTermId` | `number` | No | Defines whether to delete specific term along with its translations. Get `id` via [List Terms](#operation/api.glossaries.terms.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## terms.get
+
+`glossaries.terms.get`
+
+Get Term (GET /glossaries/&#123;glossaryId&#125;/terms/&#123;termId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.glossaries.terms.get({ glossaryId: 1, termId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossaryId` | `number` | Yes | Glossary Identifier. Get via [List Glossaries](#operation/api.glossaries.getMany) |
+| `termId` | `number` | Yes | Term Identifier. Get via [List Terms](#operation/api.glossaries.terms.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  userId?: number | null,
+  glossaryId?: number | null,
+  languageId?: string | null,
+  text?: string | null,
+  description?: string | null | null,
+  partOfSpeech?: string | null | null,
+  status?: string | null | null,
+  type?: string | null | null,
+  gender?: string | null | null,
+  note?: string | null | null,
+  url?: string | null | null,
+  conceptId?: number | null,
+  lemma?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  webUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## terms.list
+
+`glossaries.terms.list`
+
+List Terms (GET /glossaries/&#123;glossaryId&#125;/terms).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.glossaries.terms.list({ glossaryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossaryId` | `number` | Yes | Glossary Identifier. Get via [List Glossaries](#operation/api.glossaries.getMany) |
+| `orderBy` | `id \| text \| description \| partOfSpeech \| status \| type \| gender \| note \| lemma \| createdAt \| updatedAt` | No | Read more about [sorting rules](#section/Introduction/Sorting) |
+| `userId` | `number` | No | Project Member Identifier. Get via [List Project Members](#operation/api.projects.members.getMany) |
+| `languageId` | `string` | No | Term Language Identifier. Get via [List Supported Languages](#operation/api.languages.getMany) |
+| `conceptId` | `number` | No | Filter terms by `conceptId` __Note:__ Use for terms that have translations. Get via [List Concepts](#operation/api.glossaries.concepts.getMany) |
+| `translationOfTermId` | `number` | No | Filter terms by `termId` __Note:__ Use for terms that have translations |
+| `croql` | `string` | No | Filter strings by [CroQL](https://developer.crowdin.com/croql/) __Note:__ Can be used only with `orderBy`, `offset` and `limit` in same request |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    userId?: number | null,
+    glossaryId?: number | null,
+    languageId?: string | null,
+    text?: string | null,
+    description?: string | null | null,
+    partOfSpeech?: string | null | null,
+    status?: string | null | null,
+    type?: string | null | null,
+    gender?: string | null | null,
+    note?: string | null | null,
+    url?: string | null | null,
+    conceptId?: number | null,
+    lemma?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    webUrl?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## terms.update
+
+`glossaries.terms.update`
+
+Edit Term (PATCH /glossaries/&#123;glossaryId&#125;/terms/&#123;termId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.glossaries.terms.update({ glossaryId: 1, termId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossaryId` | `number` | Yes | Glossary Identifier. Get via [List Glossaries](#operation/api.glossaries.getMany) |
+| `termId` | `number` | Yes | Term Identifier. Get via [List Terms](#operation/api.glossaries.terms.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by [RFC 6902](https://tools.ietf.org/html/rfc6902#section-3) |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | test,
+  path: /text | /description | /partOfSpeech | /status | /type | /gender | /url | /note
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  userId?: number | null,
+  glossaryId?: number | null,
+  languageId?: string | null,
+  text?: string | null,
+  description?: string | null | null,
+  partOfSpeech?: string | null | null,
+  status?: string | null | null,
+  type?: string | null | null,
+  gender?: string | null | null,
+  note?: string | null | null,
+  url?: string | null | null,
+  conceptId?: number | null,
+  lemma?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  webUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`glossaries.update`
+
+Edit Glossary (PATCH /glossaries/&#123;glossaryId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.glossaries.update({ glossaryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `glossaryId` | `number` | Yes | Glossary Identifier. Get via [List Glossaries](#operation/api.glossaries.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | test | remove,
+  path: /name | /languageId | /isShared | /managerIds/{
+    managerId
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webUrl?: string | null,
+  id?: number | null,
+  name?: string | null | null,
+  userId?: number | null,
+  terms?: number | null,
+  languageId?: string | null,
+  languageIds?: string[] | null,
+  defaultProjectIds?: number[] | null,
+  projectIds?: number[] | null,
+  isShared?: boolean | null,
+  createdAt?: string | null,
+  managerIds?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

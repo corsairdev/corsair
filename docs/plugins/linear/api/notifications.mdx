@@ -1,0 +1,1141 @@
+---
+title: "Linear API: Notifications"
+sidebarTitle: "Notifications"
+description: "Linear API reference for Notifications: 12 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`notifications.archive`
+
+Archives one of your notifications, removing it from the active inbox. Other notifications in the same group remain unchanged. Use notificationArchiveAll to archive the group.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.notifications.archive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the notification to archive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object \| null` | No | The resource after the operation, when returned. This can be null when the mutation does not return a resource, including after deletion. Check `success` for the operation's result. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  __typename?: string | null,
+  actor?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  archivedAt?: string | null,
+  botActor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  category?: string | null,
+  createdAt?: string | null,
+  emailedAt?: string | null,
+  externalUserActor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  readAt?: string | null,
+  snoozedUntilAt?: string | null,
+  type?: string | null,
+  unsnoozedAt?: string | null,
+  updatedAt?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## archiveAll
+
+`notifications.archiveAll`
+
+Archives the authenticated user’s active notifications for the selected entity or notification group.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.notifications.archiveAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The entity or notification group whose notifications to change. Supply exactly one identifier. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id?: string | null,
+  initiativeId?: string | null,
+  initiativeUpdateId?: string | null,
+  issueId?: string | null,
+  oauthClientApprovalId?: string | null,
+  projectId?: string | null,
+  projectUpdateId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `notifications` | `object[] \| null` | No | The notifications that were updated by the batch operation. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```text
+{
+  __typename?: string | null,
+  actor?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  archivedAt?: string | null,
+  botActor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  category?: string | null,
+  createdAt?: string | null,
+  emailedAt?: string | null,
+  externalUserActor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  readAt?: string | null,
+  snoozedUntilAt?: string | null,
+  type?: string | null,
+  unsnoozedAt?: string | null,
+  updatedAt?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`notifications.get`
+
+Returns one of the authenticated user’s notifications by UUID, including an archived notification.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.notifications.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the notification to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__typename` | `string \| null` | No | The concrete type. |
+| `actor` | `object \| null` | No | The user that caused the notification. Null if the notification was triggered by a non-user actor such as an integration, external user, or system event. |
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `botActor` | `object \| null` | No | The bot that caused the notification. |
+| `category` | `string \| null` | No | The category of the notification. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `emailedAt` | `string \| null` | No | The time at which an email reminder for this notification was sent to the user. Null if no email reminder has been sent. |
+| `externalUserActor` | `object \| null` | No | The external user that caused the notification. Populated when the notification was triggered by an external user (e.g., a commenter from a connected integration like Slack or GitHub) rather than a Linear workspace member. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `readAt` | `string \| null` | No | The time at which the user marked the notification as read. Null if the notification is unread. |
+| `snoozedUntilAt` | `string \| null` | No | The time until which a notification is snoozed. After this time, the notification reappears in the user's inbox. Null if the notification is not currently snoozed. |
+| `type` | `string \| null` | No | Notification type. Determines the kind of event that triggered this notification and which associated entity fields will be populated. |
+| `unsnoozedAt` | `string \| null` | No | The time at which a notification was unsnoozed. Null if the notification has not been unsnoozed. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+| `user` | `object \| null` | No | The recipient user of this notification. |
+
+<AccordionGroup>
+<Accordion title="actor full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="botActor full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="externalUserActor full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`notifications.list`
+
+Returns individual notifications received by the authenticated user, with optional filters. Related activity can produce several notifications; use inboxNotifications for the grouped inbox view. Returns &#123; nodes, pageInfo &#125;; page with first/after.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.notifications.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. |
+| `before` | `string \| null` | No | Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. |
+| `filter` | `object \| null` | No | Filters returned notifications. |
+| `first` | `number \| null` | No | The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. |
+| `includeArchived` | `boolean \| null` | No | Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. |
+| `last` | `number \| null` | No | The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. |
+| `orderBy` | `createdAt \| updatedAt \| null` | No | Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  and?: Record<string, any>[] | null,
+  archivedAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null,
+  createdAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null,
+  id?: {
+    eq?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    nin?: string[] | null
+  } | null,
+  or?: Record<string, any>[] | null,
+  subscriptionType?: {
+    eq?: customView | customer | cycle | document | initiative | issue | label | oauthClientApproval | project | pullRequest | team | user | workflowDefinition | null,
+    in?: (customView | customer | cycle | document | initiative | issue | label | oauthClientApproval | project | pullRequest | team | user | workflowDefinition)[] | null,
+    neq?: customView | customer | cycle | document | initiative | issue | label | oauthClientApproval | project | pullRequest | team | user | workflowDefinition | null,
+    nin?: (customView | customer | cycle | document | initiative | issue | label | oauthClientApproval | project | pullRequest | team | user | workflowDefinition)[] | null
+  } | null,
+  type?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null,
+  updatedAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | The resources on this page, in the same order as `edges`. Empty when no results match or no more results remain in the requested direction. |
+| `pageInfo` | `object \| null` | No | Cursors and availability of pages before and after this one. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  __typename?: string | null,
+  actor?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  archivedAt?: string | null,
+  botActor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  category?: string | null,
+  createdAt?: string | null,
+  emailedAt?: string | null,
+  externalUserActor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  readAt?: string | null,
+  snoozedUntilAt?: string | null,
+  type?: string | null,
+  unsnoozedAt?: string | null,
+  updatedAt?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInbox
+
+`notifications.listInbox`
+
+The authenticated user’s visible inbox, excluding archived and snoozed notifications. Returns one notification per group of related activity. Returns &#123; nodes, pageInfo &#125;; page with first/after.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.notifications.listInbox({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | The cursor after which to return inbox notification stacks. |
+| `first` | `number \| null` | No | The maximum number of inbox notification stacks to return. Defaults to 50. |
+| `unreadOnly` | `boolean \| null` | No | Whether to return only unread inbox notification stacks. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | The resources on this page, in the same order as `edges`. Empty when no results match or no more results remain in the requested direction. |
+| `pageInfo` | `object \| null` | No | Cursors and availability of pages before and after this one. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  __typename?: string | null,
+  actor?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  archivedAt?: string | null,
+  botActor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  category?: string | null,
+  createdAt?: string | null,
+  emailedAt?: string | null,
+  externalUserActor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  readAt?: string | null,
+  snoozedUntilAt?: string | null,
+  type?: string | null,
+  unsnoozedAt?: string | null,
+  updatedAt?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markReadAll
+
+`notifications.markReadAll`
+
+Marks the authenticated user’s active notifications for the selected entity or notification group as read.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.notifications.markReadAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The entity or notification group whose notifications to change. Supply exactly one identifier. |
+| `readAt` | `string` | Yes | The time when notification was marked as read. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id?: string | null,
+  initiativeId?: string | null,
+  initiativeUpdateId?: string | null,
+  issueId?: string | null,
+  oauthClientApprovalId?: string | null,
+  projectId?: string | null,
+  projectUpdateId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `notifications` | `object[] \| null` | No | The notifications that were updated by the batch operation. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```text
+{
+  __typename?: string | null,
+  actor?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  archivedAt?: string | null,
+  botActor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  category?: string | null,
+  createdAt?: string | null,
+  emailedAt?: string | null,
+  externalUserActor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  readAt?: string | null,
+  snoozedUntilAt?: string | null,
+  type?: string | null,
+  unsnoozedAt?: string | null,
+  updatedAt?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markUnreadAll
+
+`notifications.markUnreadAll`
+
+Marks the authenticated user’s active notifications for the selected entity or notification group as unread.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.notifications.markUnreadAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The entity or notification group whose notifications to change. Supply exactly one identifier. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id?: string | null,
+  initiativeId?: string | null,
+  initiativeUpdateId?: string | null,
+  issueId?: string | null,
+  oauthClientApprovalId?: string | null,
+  projectId?: string | null,
+  projectUpdateId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `notifications` | `object[] \| null` | No | The notifications that were updated by the batch operation. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```text
+{
+  __typename?: string | null,
+  actor?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  archivedAt?: string | null,
+  botActor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  category?: string | null,
+  createdAt?: string | null,
+  emailedAt?: string | null,
+  externalUserActor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  readAt?: string | null,
+  snoozedUntilAt?: string | null,
+  type?: string | null,
+  unsnoozedAt?: string | null,
+  updatedAt?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## snoozeAll
+
+`notifications.snoozeAll`
+
+Snoozes the authenticated user’s active notifications for the selected entity or notification group.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.notifications.snoozeAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The entity or notification group whose notifications to change. Supply exactly one identifier. |
+| `snoozedUntilAt` | `string` | Yes | The time until a notification will be snoozed. After that it will appear in the inbox again. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id?: string | null,
+  initiativeId?: string | null,
+  initiativeUpdateId?: string | null,
+  issueId?: string | null,
+  oauthClientApprovalId?: string | null,
+  projectId?: string | null,
+  projectUpdateId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `notifications` | `object[] \| null` | No | The notifications that were updated by the batch operation. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```text
+{
+  __typename?: string | null,
+  actor?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  archivedAt?: string | null,
+  botActor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  category?: string | null,
+  createdAt?: string | null,
+  emailedAt?: string | null,
+  externalUserActor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  readAt?: string | null,
+  snoozedUntilAt?: string | null,
+  type?: string | null,
+  unsnoozedAt?: string | null,
+  updatedAt?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`notifications.unarchive`
+
+Restores one of your archived notifications. Its read and snooze states are preserved, so a snoozed notification may still be absent from the visible inbox.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.notifications.unarchive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the notification to unarchive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object \| null` | No | The resource after the operation, when returned. This can be null when the mutation does not return a resource, including after deletion. Check `success` for the operation's result. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  __typename?: string | null,
+  actor?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  archivedAt?: string | null,
+  botActor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  category?: string | null,
+  createdAt?: string | null,
+  emailedAt?: string | null,
+  externalUserActor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  readAt?: string | null,
+  snoozedUntilAt?: string | null,
+  type?: string | null,
+  unsnoozedAt?: string | null,
+  updatedAt?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unsnoozeAll
+
+`notifications.unsnoozeAll`
+
+Unsnoozes the authenticated user’s active notifications for the selected entity or notification group.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.notifications.unsnoozeAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The entity or notification group whose notifications to change. Supply exactly one identifier. |
+| `unsnoozedAt` | `string` | Yes | The time when the notification was unsnoozed. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id?: string | null,
+  initiativeId?: string | null,
+  initiativeUpdateId?: string | null,
+  issueId?: string | null,
+  oauthClientApprovalId?: string | null,
+  projectId?: string | null,
+  projectUpdateId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `notifications` | `object[] \| null` | No | The notifications that were updated by the batch operation. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```text
+{
+  __typename?: string | null,
+  actor?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  archivedAt?: string | null,
+  botActor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  category?: string | null,
+  createdAt?: string | null,
+  emailedAt?: string | null,
+  externalUserActor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  readAt?: string | null,
+  snoozedUntilAt?: string | null,
+  type?: string | null,
+  unsnoozedAt?: string | null,
+  updatedAt?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`notifications.update`
+
+Updates one of the authenticated user’s notifications. Related notifications are unchanged.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.notifications.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the notification to update. |
+| `input` | `object` | Yes | A partial notification object to update the notification with. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  initiativeUpdateId?: string | null,
+  projectUpdateId?: string | null,
+  readAt?: string | null,
+  snoozedUntilAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `notification` | `object \| null` | No | The notification that was updated. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="notification full type">
+
+```text
+{
+  __typename?: string | null,
+  actor?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  archivedAt?: string | null,
+  botActor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  category?: string | null,
+  createdAt?: string | null,
+  emailedAt?: string | null,
+  externalUserActor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  readAt?: string | null,
+  snoozedUntilAt?: string | null,
+  type?: string | null,
+  unsnoozedAt?: string | null,
+  updatedAt?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateInbox
+
+`notifications.updateInbox`
+
+Changes read or snooze state for the authenticated user’s group of related inbox notifications. Supply a notification UUID from the group and at least one state change. The response includes the requested notification and all notifications changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.notifications.updateInbox({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the inbox notification to update. |
+| `input` | `object` | Yes | The inbox state changes to apply. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  read?: boolean | null,
+  snoozedUntilAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `notification` | `object \| null` | No | The requested notification after the update. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+| `updatedNotifications` | `object[] \| null` | No | The notifications changed by the stack update. |
+
+<AccordionGroup>
+<Accordion title="notification full type">
+
+```text
+{
+  __typename?: string | null,
+  actor?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  archivedAt?: string | null,
+  botActor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  category?: string | null,
+  createdAt?: string | null,
+  emailedAt?: string | null,
+  externalUserActor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  readAt?: string | null,
+  snoozedUntilAt?: string | null,
+  type?: string | null,
+  unsnoozedAt?: string | null,
+  updatedAt?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedNotifications full type">
+
+```text
+{
+  __typename?: string | null,
+  actor?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null,
+  archivedAt?: string | null,
+  botActor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  category?: string | null,
+  createdAt?: string | null,
+  emailedAt?: string | null,
+  externalUserActor?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  readAt?: string | null,
+  snoozedUntilAt?: string | null,
+  type?: string | null,
+  unsnoozedAt?: string | null,
+  updatedAt?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

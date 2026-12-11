@@ -1,0 +1,97 @@
+---
+title: "Netlify API: Submissions"
+sidebarTitle: "Submissions"
+description: "Netlify API reference for Submissions: 2 `netlify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Netlify API reference](/plugins/netlify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`submissions.delete`
+
+Delete a form submission
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.netlify.api.submissions.delete({ submission_id: '6566a30fc0b7f6005d3a1f30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Netlify accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`submissions.get`
+
+Get a form submission, one page at a time
+
+**Risk:** `read`
+
+```ts
+await corsair.netlify.api.submissions.get({ submission_id: '6566a30fc0b7f6005d3a1f30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `submission_id` | `string` | Yes | — |
+| `query` | `string` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while a page came back full (per_page entries), null once a page comes back shorter. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  number?: number | null,
+  email?: string | null,
+  name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  company?: string | null,
+  summary?: string | null,
+  body?: string | null,
+  data?: {
+  } | null,
+  created_at?: string | null,
+  site_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

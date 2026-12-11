@@ -1,0 +1,1027 @@
+---
+title: "InboxKit API: Mailboxes"
+sidebarTitle: "Mailboxes"
+description: "InboxKit API reference for Mailboxes: 20 `inboxkit.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [InboxKit API reference](/plugins/inboxkit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addSignature
+
+`mailboxes.addSignature`
+
+Add or replace the signature on several mailboxes.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.mailboxes.addSignature({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `mailbox_uids` | `string[]` | Yes | Array of mailbox UIDs to add/update signature for |
+| `signature` | `string` | Yes | HTML signature string to apply to mailboxes |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `results` | `object \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  updated?: (string | null)[] | null,
+  created?: (string | null)[] | null,
+  failed?: {
+    uid?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  total_requested?: number | null,
+  updated_count?: number | null,
+  created_count?: number | null,
+  failed_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## buy
+
+`mailboxes.buy`
+
+SPENDS MONEY. Buy mailboxes on domains already in the workspace, from subscription slots, the wallet, or (Azure) always the wallet. Never repeat after a timeout without checking mailboxes.list first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inboxkit.api.mailboxes.buy({ mailboxes: [{ first_name: 'Jane', last_name: 'Doe', domain_name: 'example.com', username: 'jane', platform: 'GOOGLE' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `mailboxes` | `object[]` | Yes | Mailbox configurations |
+| `use_wallet_balance` | `boolean` | No | Controls the payment method for this purchase. When set to false (default), mailboxes are allocated from your subscription's available mailbox slots at no additional credit cost. |
+| `warmup_addon_enabled` | `boolean` | No | Adds warmup to every mailbox in this request. Default false. |
+
+Spends money, from subscription slots by default, or the wallet with `use_wallet_balance: true`. Azure always uses the wallet. Send all mailboxes in one call, and never repeat after a timeout without checking `mailboxes.list`.
+
+<AccordionGroup>
+<Accordion title="mailboxes full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  profile_picture?: string | null,
+  username: string,
+  platform: GOOGLE | MICROSOFT | AZURE,
+  domain_name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Whether the request encountered an error. |
+| `message` | `string \| null` | No | A human-readable message describing the result. |
+| `mailboxes` | `object[] \| null` | No | List of mailboxes that have been scheduled for provisioning. |
+| `warmup_addon` | `object \| null` | No | Warmup added with this purchase. Returned only when warmup_addon_enabled was true. |
+
+<AccordionGroup>
+<Accordion title="mailboxes full type">
+
+```text
+{
+  uid?: string | null,
+  domain_name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  username?: string | null,
+  platform?: string | null,
+  status?: string | null,
+  renewal_date?: string | null,
+  renewal_cycle?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warmup_addon full type">
+
+```text
+{
+  enabled?: boolean | null,
+  status?: string | null,
+  subscriptions_created?: number | null,
+  skipped?: number | null,
+  price_per_mailbox?: number | null,
+  total_cost?: number | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`mailboxes.cancel`
+
+Schedule mailboxes for cancellation. Billing stops at the next renewal.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.mailboxes.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uids` | `string[]` | Yes | Mailbox UIDs to cancel |
+| `domain_uids` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## changePassword
+
+`mailboxes.changePassword`
+
+Change a mailbox's password. Anything signed in with the old password, such as a sequencer, stops working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.mailboxes.changePassword({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | No | Mailbox UID |
+| `password` | `string` | No | New password |
+
+Anything signed in with the old password, such as a sequencer, stops working until it gets the new one.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## changeUsername
+
+`mailboxes.changeUsername`
+
+Change a mailbox's username, which changes its email address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.mailboxes.changeUsername({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | No | Mailbox UID |
+| `username` | `string` | No | New username |
+
+Changes the mailbox's email address, which can disturb warmup and sequencers using it.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## checkAvailability
+
+`mailboxes.checkAvailability`
+
+Whether a username is free on a domain. Takes no workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.mailboxes.checkAvailability({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | Username to check availability for |
+| `domain` | `string` | Yes | Domain to check username availability for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `available` | `boolean \| null` | No | Whether the username is available |
+
+
+
+---
+
+## deleteSignature
+
+`mailboxes.deleteSignature`
+
+Delete the signature from several mailboxes.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.mailboxes.deleteSignature({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `mailbox_uids` | `string[]` | Yes | Array of mailbox UIDs to delete signatures for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `results` | `object \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  deleted?: (string | null)[] | null,
+  not_found_signature?: (string | null)[] | null,
+  failed?: {
+    uid?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  total_requested?: number | null,
+  deleted_count?: number | null,
+  not_found_signature_count?: number | null,
+  failed_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateTotp
+
+`mailboxes.generateTotp`
+
+A current two-factor code for a mailbox. Keep the result out of logs and shared chats.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.mailboxes.generateTotp({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Mailbox UID |
+
+Returns a working two-factor code.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `totp` | `string \| null` | No | Generated TOTP code |
+| `expires_at` | `number \| null` | No | Timestamp |
+
+
+
+---
+
+## get
+
+`mailboxes.get`
+
+One mailbox by uid.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.mailboxes.get({ uid: '<mailbox uid>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Mailbox UID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `mailbox` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mailbox full type">
+
+```text
+{
+  uid?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  username?: string | null,
+  platform?: string | null,
+  status?: string | null,
+  domain?: string | null,
+  profile_picture?: string | null,
+  sequencers?: {
+    name?: string | null,
+    status?: string | null
+  }[] | null,
+  signature?: string | null,
+  mailbox_reactivation_status?: string | null,
+  domain_name?: string | null,
+  forwarding_email?: string | null,
+  is_admin?: boolean | null,
+  tags?: (string | null)[] | null,
+  mailbox_update_status?: string | null,
+  sequencer_status?: string | null,
+  dns_propagation_status?: string | null,
+  renewal_date?: string | null,
+  renewal_cycle?: string | null,
+  renewal_status?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFailureReason
+
+`mailboxes.getFailureReason`
+
+Why a mailbox failed to set up.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.mailboxes.getFailureReason({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Unique identifier of the mailbox |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | Indicates if there was an error |
+| `message` | `string \| null` | No | Human-readable response message |
+| `data` | `object \| null` | No | Failure reason details |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uid?: string | null,
+  email?: string | null,
+  status?: string | null,
+  is_failed?: boolean | null,
+  failure_message?: string | null,
+  failure_code?: string | null,
+  action_required?: boolean | null,
+  internal_status?: string | null,
+  original_reason?: string | null,
+  inherited_from_admin?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getResetupStatus
+
+`mailboxes.getResetupStatus`
+
+The most recent resetup job for a domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.mailboxes.getResetupStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `domain_uid` | `string` | No | Domain UID. Either `domain_uid` or `domain_name` is required. |
+| `domain_name` | `string` | No | Domain name. Used when domain_uid is not supplied. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `resetup` | `object \| null` | No | Most recent resetup job for the domain. `null` when no resetup has ever been scheduled for it. Sensitive credential fields are stripped from the response. |
+
+<AccordionGroup>
+<Accordion title="resetup full type">
+
+```text
+{
+  uid?: string | null,
+  domain?: string | null,
+  domain_name?: string | null,
+  team?: string | null,
+  workspace?: string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`mailboxes.getStatus`
+
+Status of mailboxes by uid or domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.mailboxes.getStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uids` | `string[]` | No | Mailbox UIDs to check status for |
+| `domain_uids` | `string[]` | No | Check mailbox status by domain uids |
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `mailboxes` | `object[] \| null` | No | Mailboxes with current status |
+| `page` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="mailboxes full type">
+
+```text
+{
+  uid?: string | null,
+  status?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  username?: string | null,
+  platform?: string | null,
+  mailbox_reactivation_status?: string | null,
+  mailbox_update_status?: string | null,
+  sequencer_status?: string | null,
+  dns_propagation_status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`mailboxes.list`
+
+The workspace's mailboxes. Paginated, with filters by keyword, domain, platform, status and uid. Never includes passwords.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.mailboxes.list({ limit: 50, status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `page` | `number` | No | Default 1. |
+| `limit` | `number` | No | Default 10. |
+| `keyword` | `string` | No | — |
+| `domain` | `string` | No | — |
+| `domain_uid` | `string` | No | — |
+| `platform` | `string` | No | — |
+| `status` | `active \| inactive \| scheduled \| scheduled_for_cancellation \| cancelled \| pending \| processing \| waiting_for_dns_propagation \| failed \| deleted \| suspended \| archived \| waiting_for_activation_email \| activation_email_received \| configuring_workspace \| configuring_dns \| configuring_dkim \| configuring_auth \| finalizing_setup \| renewal_failed` | No | — |
+| `uids` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `mailboxes` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | Total number of mailboxes |
+| `pages` | `number \| null` | No | Total number of pages |
+| `current_page` | `number \| null` | No | Current page number |
+| `limit` | `number \| null` | No | Items per page |
+
+<AccordionGroup>
+<Accordion title="mailboxes full type">
+
+```text
+{
+  uid?: string | null,
+  domain_name?: string | null,
+  forwarding_email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  profile_picture?: string | null,
+  username?: string | null,
+  platform?: string | null,
+  status?: string | null,
+  is_admin?: boolean | null,
+  tags?: (string | null)[] | null,
+  sequencers?: (Record<string, any> | null)[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  renewal_date?: string | null,
+  mailbox_update_status?: string | null,
+  sequencer_status?: string | null,
+  dns_propagation_status?: string | null,
+  renewal_cycle?: string | null,
+  renewal_status?: string | null,
+  mailbox_reactivation_status?: string | null,
+  prepaid_until?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reactivate
+
+`mailboxes.reactivate`
+
+CAN SPEND MONEY. Reactivate Microsoft 365 and Azure mailboxes scheduled for cancellation or whose renewal failed. With allow_charge a re-purchase may be charged to the wallet.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.mailboxes.reactivate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uids` | `string[]` | Yes | Mailbox UIDs to reactivate (max 1000) |
+| `allow_charge` | `boolean` | No | Set to `true` to approve an automatic re-purchase when a mailbox's license has expired. Defaults to `false`: those mailboxes wait for your approval instead of being charged. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `batch_id` | `string \| null` | No | Identifier for this request |
+| `results` | `object \| null` | No | — |
+| `allow_charge` | `boolean \| null` | No | Whether automatic re-purchase was approved for this request |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  success?: {
+    uid?: string | null,
+    action?: string | null
+  }[] | null,
+  failed?: {
+    uid?: string | null,
+    error?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reactivateRebuy
+
+`mailboxes.reactivateRebuy`
+
+SPENDS MONEY. Approve the charge for Microsoft 365 and Azure mailboxes paused at needs_rebuy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inboxkit.api.mailboxes.reactivateRebuy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uids` | `string[]` | Yes | UIDs of mailboxes with `mailbox_reactivation_status: needs_rebuy` (max 1000) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `charged` | `number \| null` | No | Credits charged to your wallet |
+| `batch_id` | `string \| null` | No | Identifier for this request |
+| `results` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  success?: {
+    uid?: string | null,
+    action?: string | null
+  }[] | null,
+  failed?: {
+    uid?: string | null,
+    error?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetup
+
+`mailboxes.resetup`
+
+Schedule a renewal-resetup for Google Workspace mailboxes. Mail delivery on the domain is paused for up to 24 hours while it runs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.mailboxes.resetup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `mailbox_uids` | `string[]` | Yes | Mailbox UIDs to resetup (1-2000). The list may span multiple domains; the endpoint groups by domain and creates one resetup job per domain. |
+| `domain_uid` | `string` | No | Optional. When supplied, the entire selection must belong to this domain — a multi-domain selection paired with domain_uid is rejected with 400. |
+
+Mail delivery on the domain is paused for up to 24 hours while this runs. It starts 5 days before the admin mailbox's renewal date, or right away if that's closer.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | Top-level status. One of: 'Resetup scheduled', 'Some resetups scheduled; some domains were skipped', 'No resetups could be scheduled'. |
+| `results` | `object[] \| null` | No | Per-domain outcome. The request groups mailbox_uids by domain and creates one resetup job per domain — each domain is validated independently, so the array can… |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  error?: boolean | null,
+  domain_uid?: string | null,
+  domain_name?: string | null,
+  resetup_uid?: string | null,
+  mailbox_uids_to_reprovision?: (string | null)[] | null,
+  mailbox_uids_to_backup?: (string | null)[] | null,
+  scheduled_run_at?: string | null,
+  deferred?: boolean | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## showCredentials
+
+`mailboxes.showCredentials`
+
+A mailbox's plaintext password, secret and app password, by uid or email. Keep the result out of logs and shared chats.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.mailboxes.showCredentials({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | No | Mailbox UID |
+| `email` | `string` | No | — |
+
+Returns the plaintext password, 2FA secret and app password. The call needs one of `uid` or `email`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `password` | `string \| null` | No | Mailbox password |
+| `secret` | `string \| null` | No | Mailbox secret |
+| `app_password` | `string \| null` | No | App-specific password |
+
+
+
+---
+
+## uncancel
+
+`mailboxes.uncancel`
+
+CAN SPEND MONEY. Undo a scheduled cancellation for Google Workspace mailboxes within the 10-day recovery window, so billing continues.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inboxkit.api.mailboxes.uncancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uids` | `string[]` | Yes | Mailbox UIDs to uncancel (max 1000) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `results` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  success?: {
+    uid?: string | null,
+    action?: string | null
+  }[] | null,
+  failed?: {
+    uid?: string | null,
+    error?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`mailboxes.update`
+
+Update a mailbox's first or last name, profile picture or tags. To change its address, use mailboxes.changeUsername.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.mailboxes.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Mailbox UID |
+| `first_name` | `string` | No | First name |
+| `last_name` | `string` | No | Last name |
+| `profile_picture` | `string` | No | Profile picture URL |
+| `tags` | `string[]` | No | Tags for the mailbox |
+
+InboxKit's API also takes `user_name` here. The plugin leaves it out because it can change a live mailbox's address; use `mailboxes.changeUsername`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## updateProfilePicture
+
+`mailboxes.updateProfilePicture`
+
+Set a mailbox's profile picture from a URL.
+
+**Risk:** `write`
+
+```ts
+await corsair.inboxkit.api.mailboxes.updateProfilePicture({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Which workspace, as a uid from workspaces.list. Leave out to use the plugin's workspaceId option or, failing that, the team's only workspace. |
+| `uid` | `string` | Yes | Mailbox UID |
+| `profile_picture` | `string` | Yes | Profile picture URL |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

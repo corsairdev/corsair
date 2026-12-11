@@ -1,0 +1,1967 @@
+---
+title: "Firebase API: App Check"
+sidebarTitle: "App Check"
+description: "Firebase API reference for App Check: 46 `firebase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Firebase API reference](/plugins/firebase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## apps.appAttestConfig.batchGet
+
+`appCheck.apps.appAttestConfig.batchGet`
+
+Atomically gets the AppAttestConfigs for the specified list of apps
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.appCheck.apps.appAttestConfig.batchGet({
+	parent: 'projects/demo-project',
+	names: ['projects/demo-project/apps/1:1234567890:web:abc123/appAttestConfig'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The parent project name shared by all AppAttestConfigs being retrieved, in the format ``` projects/{project_number} ``` The parent collection in the `name` field of any resource being retrieved must match this field, or the entire batch fails. Format: `projects/<id>`. |
+| `names` | `string[]` | Yes | Required. The relative resource names of the AppAttestConfigs to retrieve, in the format ``` projects/{project_number}/apps/{app_id}/appAttestConfig ``` A maximum of 100 objects can be retrieved in a batch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configs` | `object[] \| null` | No | AppAttestConfigs retrieved. |
+
+<AccordionGroup>
+<Accordion title="configs full type">
+
+```text
+{
+  name?: string | null,
+  tokenTtl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## apps.appAttestConfig.get
+
+`appCheck.apps.appAttestConfig.get`
+
+Gets the AppAttestConfig for the specified app
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.appCheck.apps.appAttestConfig.get({ name: 'projects/demo-project/apps/1:1234567890:web:abc123/appAttestConfig' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The relative resource name of the AppAttestConfig, in the format: ``` projects/{project_number}/apps/{app_id}/appAttestConfig ``` Format: `projects/<id>/apps/<id>/appAttestConfig`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Required. The relative resource name of the App Attest configuration object, in the format: ``` projects/{project_number}/apps/{app_id}/appAttestConfig ``` |
+| `tokenTtl` | `string \| null` | No | Specifies the duration for which App Check tokens exchanged from App Attest artifacts will be valid. If unset, a default value of 1 hour is assumed. Must be between 30 minutes and 7 days, inclusive. |
+
+
+
+---
+
+## apps.appAttestConfig.patch
+
+`appCheck.apps.appAttestConfig.patch`
+
+Updates the AppAttestConfig for the specified app. While this configuration is incomplete or invalid, the app will be unable to exchange AppAttest tokens for App Check tokens
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appCheck.apps.appAttestConfig.patch({ name: 'projects/demo-project/apps/1:1234567890:web:abc123/appAttestConfig', updateMask: 'tokenTtl', tokenTtl: '3600s' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The relative resource name of the App Attest configuration object, in the format: ``` projects/{project_number}/apps/{app_id}/appAttestConfig ``` Format: `projects/<id>/apps/<id>/appAttestConfig`. |
+| `updateMask` | `string` | Yes | Required. A comma-separated list of names of fields in the AppAttestConfig to update. Example: `token_ttl`. |
+| `body_name` | `string` | No | Required. The relative resource name of the App Attest configuration object, in the format: ``` projects/{project_number}/apps/{app_id}/appAttestConfig ``` |
+| `tokenTtl` | `string` | No | Specifies the duration for which App Check tokens exchanged from App Attest artifacts will be valid. If unset, a default value of 1 hour is assumed. Must be between 30 minutes and 7 days, inclusive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Required. The relative resource name of the App Attest configuration object, in the format: ``` projects/{project_number}/apps/{app_id}/appAttestConfig ``` |
+| `tokenTtl` | `string \| null` | No | Specifies the duration for which App Check tokens exchanged from App Attest artifacts will be valid. If unset, a default value of 1 hour is assumed. Must be between 30 minutes and 7 days, inclusive. |
+
+
+
+---
+
+## apps.debugTokens.create
+
+`appCheck.apps.debugTokens.create`
+
+Creates a new DebugToken for the specified app. For security reasons, after the creation operation completes, the `token` field cannot be updated or retrieved, but you can revoke the debug token using DeleteDebugToken
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firebase.api.appCheck.apps.debugTokens.create({ parent: 'projects/demo-project/apps/1:1234567890:web:abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The relative resource name of the parent app in which the specified DebugToken will be created, in the format: ``` projects/{project_number}/apps/{app_id} ``` Format: `projects/<id>/apps/<id>`. |
+| `displayName` | `string` | No | Required. A human readable display name used to identify this debug token. |
+| `name` | `string` | No | Required. The relative resource name of the debug token, in the format: ``` projects/{project_number}/apps/{app_id}/debugTokens/{debug_token_id} ``` |
+| `token` | `string` | No | Required. Input only. Immutable. The secret token itself. Must be provided during creation, and must be a UUID4, case insensitive. This field is immutable once set, and cannot be provided during a UpdateDebugToken request. You can, however, delete this debug token using DeleteDebugToken to revoke it. For security reasons, this field will never be populated in any response. |
+| `etag` | `string` | No | Optional. This checksum is computed by the server based on the value of other fields, and may be sent on update and delete requests to ensure the client has an up-to-date value before proceeding. This etag is strongly validated as defined by RFC 7232. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string \| null` | No | Required. A human readable display name used to identify this debug token. |
+| `name` | `string \| null` | No | Required. The relative resource name of the debug token, in the format: ``` projects/{project_number}/apps/{app_id}/debugTokens/{debug_token_id} ``` |
+| `token` | `string \| null` | No | Required. Input only. Immutable. The secret token itself. Must be provided during creation, and must be a UUID4, case insensitive. This field is immutable once set, and cannot be provided during a UpdateDebugToken request. You can, however, delete this debug token using DeleteDebugToken to revoke it. For security reasons, this field will never be populated in any response. |
+| `etag` | `string \| null` | No | Optional. This checksum is computed by the server based on the value of other fields, and may be sent on update and delete requests to ensure the client has an up-to-date value before proceeding. This etag is strongly validated as defined by RFC 7232. |
+| `updateTime` | `string \| null` | No | Output only. Timestamp when this debug token was most recently updated. |
+
+
+
+---
+
+## apps.debugTokens.delete
+
+`appCheck.apps.debugTokens.delete`
+
+Deletes the specified DebugToken. A deleted debug token cannot be used to exchange for an App Check token
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.appCheck.apps.debugTokens.delete({ name: 'projects/demo-project/apps/1:1234567890:web:abc123/debugTokens/dt-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The relative resource name of the DebugToken to delete, in the format: ``` projects/{project_number}/apps/{app_id}/debugTokens/{debug_token_id} ``` Format: `projects/<id>/apps/<id>/debugTokens/<id>`. |
+| `etag` | `string` | No | Optional. The checksum to be validated against the current DebugToken, to ensure the client has an up-to-date value before proceeding. This checksum is computed by the server based on the values of fields in the DebugToken object, and can be obtained from the DebugToken object received from the last CreateDebugToken, GetDebugToken, ListDebugTokens, or UpdateDebugToken call. This etag is strongly validated as defined by RFC 7232. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## apps.debugTokens.get
+
+`appCheck.apps.debugTokens.get`
+
+Gets the specified DebugToken. For security reasons, the `token` field is never populated in the response
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.appCheck.apps.debugTokens.get({ name: 'projects/demo-project/apps/1:1234567890:web:abc123/debugTokens/dt-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The relative resource name of the debug token, in the format: ``` projects/{project_number}/apps/{app_id}/debugTokens/{debug_token_id} ``` Format: `projects/<id>/apps/<id>/debugTokens/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string \| null` | No | Required. A human readable display name used to identify this debug token. |
+| `name` | `string \| null` | No | Required. The relative resource name of the debug token, in the format: ``` projects/{project_number}/apps/{app_id}/debugTokens/{debug_token_id} ``` |
+| `token` | `string \| null` | No | Required. Input only. Immutable. The secret token itself. Must be provided during creation, and must be a UUID4, case insensitive. This field is immutable once set, and cannot be provided during a UpdateDebugToken request. You can, however, delete this debug token using DeleteDebugToken to revoke it. For security reasons, this field will never be populated in any response. |
+| `etag` | `string \| null` | No | Optional. This checksum is computed by the server based on the value of other fields, and may be sent on update and delete requests to ensure the client has an up-to-date value before proceeding. This etag is strongly validated as defined by RFC 7232. |
+| `updateTime` | `string \| null` | No | Output only. Timestamp when this debug token was most recently updated. |
+
+
+
+---
+
+## apps.debugTokens.list
+
+`appCheck.apps.debugTokens.list`
+
+Lists all DebugTokens for the specified app. For security reasons, the `token` field is never populated in the response (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.appCheck.apps.debugTokens.list({ parent: 'projects/demo-project/apps/1:1234567890:web:abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The relative resource name of the parent app for which to list each associated DebugToken, in the format: ``` projects/{project_number}/apps/{app_id} ``` Format: `projects/<id>/apps/<id>`. |
+| `pageToken` | `string` | No | Token returned from a previous call to ListDebugTokens indicating where in the set of DebugTokens to resume listing. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to ListDebugTokens must match the call that provided the page token; if they do not match, the result is undefined. |
+| `pageSize` | `number` | No | The maximum number of DebugTokens to return in the response. Note that an app can have at most 20 debug tokens. The server may return fewer than this at its own discretion. If no value is specified (or too large a value is specified), the server will impose its own limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `debugTokens` | `object[] \| null` | No | The DebugTokens retrieved. |
+| `nextPageToken` | `string \| null` | No | If the result list is too large to fit in a single response, then a token is returned. If the string is empty or omitted, then this response is the last page of results. This token can be used in a subsequent call to ListDebugTokens to find the next group of DebugTokens. Page tokens are short-lived and should not be persisted. |
+
+<AccordionGroup>
+<Accordion title="debugTokens full type">
+
+```text
+{
+  displayName?: string | null,
+  name?: string | null,
+  token?: string | null,
+  etag?: string | null,
+  updateTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## apps.debugTokens.patch
+
+`appCheck.apps.debugTokens.patch`
+
+Updates the specified DebugToken. For security reasons, the `token` field cannot be updated, nor will it be populated in the response, but you can revoke the debug token using DeleteDebugToken
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appCheck.apps.debugTokens.patch({ name: 'projects/demo-project/apps/1:1234567890:web:abc123/debugTokens/dt-1', updateMask: 'displayName' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The relative resource name of the debug token, in the format: ``` projects/{project_number}/apps/{app_id}/debugTokens/{debug_token_id} ``` Format: `projects/<id>/apps/<id>/debugTokens/<id>`. |
+| `updateMask` | `string` | Yes | Required. A comma-separated list of names of fields in the DebugToken to update. Example: `display_name`. |
+| `displayName` | `string` | No | Required. A human readable display name used to identify this debug token. |
+| `body_name` | `string` | No | Required. The relative resource name of the debug token, in the format: ``` projects/{project_number}/apps/{app_id}/debugTokens/{debug_token_id} ``` |
+| `token` | `string` | No | Required. Input only. Immutable. The secret token itself. Must be provided during creation, and must be a UUID4, case insensitive. This field is immutable once set, and cannot be provided during a UpdateDebugToken request. You can, however, delete this debug token using DeleteDebugToken to revoke it. For security reasons, this field will never be populated in any response. |
+| `etag` | `string` | No | Optional. This checksum is computed by the server based on the value of other fields, and may be sent on update and delete requests to ensure the client has an up-to-date value before proceeding. This etag is strongly validated as defined by RFC 7232. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string \| null` | No | Required. A human readable display name used to identify this debug token. |
+| `name` | `string \| null` | No | Required. The relative resource name of the debug token, in the format: ``` projects/{project_number}/apps/{app_id}/debugTokens/{debug_token_id} ``` |
+| `token` | `string \| null` | No | Required. Input only. Immutable. The secret token itself. Must be provided during creation, and must be a UUID4, case insensitive. This field is immutable once set, and cannot be provided during a UpdateDebugToken request. You can, however, delete this debug token using DeleteDebugToken to revoke it. For security reasons, this field will never be populated in any response. |
+| `etag` | `string \| null` | No | Optional. This checksum is computed by the server based on the value of other fields, and may be sent on update and delete requests to ensure the client has an up-to-date value before proceeding. This etag is strongly validated as defined by RFC 7232. |
+| `updateTime` | `string \| null` | No | Output only. Timestamp when this debug token was most recently updated. |
+
+
+
+---
+
+## apps.deviceCheckConfig.batchGet
+
+`appCheck.apps.deviceCheckConfig.batchGet`
+
+Atomically gets the DeviceCheckConfigs for the specified list of apps. For security reasons, the `private_key` field is never populated in the response
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.appCheck.apps.deviceCheckConfig.batchGet({
+	parent: 'projects/demo-project',
+	names: ['projects/demo-project/apps/1:1234567890:web:abc123/deviceCheckConfig'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `names` | `string[]` | Yes | Required. The relative resource names of the DeviceCheckConfigs to retrieve, in the format ``` projects/{project_number}/apps/{app_id}/deviceCheckConfig ``` A maximum of 100 objects can be retrieved in a batch. |
+| `parent` | `string` | Yes | Required. The parent project name shared by all DeviceCheckConfigs being retrieved, in the format ``` projects/{project_number} ``` The parent collection in the `name` field of any resource being retrieved must match this field, or the entire batch fails. Format: `projects/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configs` | `object[] \| null` | No | DeviceCheckConfigs retrieved. |
+
+<AccordionGroup>
+<Accordion title="configs full type">
+
+```text
+{
+  name?: string | null,
+  keyId?: string | null,
+  tokenTtl?: string | null,
+  privateKeySet?: boolean | null,
+  privateKey?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## apps.deviceCheckConfig.get
+
+`appCheck.apps.deviceCheckConfig.get`
+
+Gets the DeviceCheckConfig for the specified app. For security reasons, the `private_key` field is never populated in the response
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.appCheck.apps.deviceCheckConfig.get({ name: 'projects/demo-project/apps/1:1234567890:web:abc123/deviceCheckConfig' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The relative resource name of the DeviceCheckConfig, in the format: ``` projects/{project_number}/apps/{app_id}/deviceCheckConfig ``` Format: `projects/<id>/apps/<id>/deviceCheckConfig`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Required. The relative resource name of the DeviceCheck configuration object, in the format: ``` projects/{project_number}/apps/{app_id}/deviceCheckConfig ``` |
+| `keyId` | `string \| null` | No | Required. The key identifier of a private key enabled with DeviceCheck, created in your Apple Developer account. |
+| `tokenTtl` | `string \| null` | No | Specifies the duration for which App Check tokens exchanged from DeviceCheck tokens will be valid. If unset, a default value of 1 hour is assumed. Must be between 30 minutes and 7 days, inclusive. |
+| `privateKeySet` | `boolean \| null` | No | Output only. Whether the `private_key` field was previously set. Since we will never return the `private_key` field, this field is the only way to find out whether it was previously set. |
+| `privateKey` | `string \| null` | No | Required. Input only. The contents of the private key (`.p8`) file associated with the key specified by `key_id`. For security reasons, this field will never be populated in any response. |
+
+
+
+---
+
+## apps.deviceCheckConfig.patch
+
+`appCheck.apps.deviceCheckConfig.patch`
+
+Updates the DeviceCheckConfig for the specified app. While this configuration is incomplete or invalid, the app will be unable to exchange DeviceCheck tokens for App Check tokens
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appCheck.apps.deviceCheckConfig.patch({ name: 'projects/demo-project/apps/1:1234567890:web:abc123/deviceCheckConfig', updateMask: 'tokenTtl', tokenTtl: '3600s' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateMask` | `string` | Yes | Required. A comma-separated list of names of fields in the DeviceCheckConfig to update. Example: `key_id,private_key`. |
+| `name` | `string` | Yes | Required. The relative resource name of the DeviceCheck configuration object, in the format: ``` projects/{project_number}/apps/{app_id}/deviceCheckConfig ``` Format: `projects/<id>/apps/<id>/deviceCheckConfig`. |
+| `body_name` | `string` | No | Required. The relative resource name of the DeviceCheck configuration object, in the format: ``` projects/{project_number}/apps/{app_id}/deviceCheckConfig ``` |
+| `keyId` | `string` | No | Required. The key identifier of a private key enabled with DeviceCheck, created in your Apple Developer account. |
+| `tokenTtl` | `string` | No | Specifies the duration for which App Check tokens exchanged from DeviceCheck tokens will be valid. If unset, a default value of 1 hour is assumed. Must be between 30 minutes and 7 days, inclusive. |
+| `privateKey` | `string` | No | Required. Input only. The contents of the private key (`.p8`) file associated with the key specified by `key_id`. For security reasons, this field will never be populated in any response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Required. The relative resource name of the DeviceCheck configuration object, in the format: ``` projects/{project_number}/apps/{app_id}/deviceCheckConfig ``` |
+| `keyId` | `string \| null` | No | Required. The key identifier of a private key enabled with DeviceCheck, created in your Apple Developer account. |
+| `tokenTtl` | `string \| null` | No | Specifies the duration for which App Check tokens exchanged from DeviceCheck tokens will be valid. If unset, a default value of 1 hour is assumed. Must be between 30 minutes and 7 days, inclusive. |
+| `privateKeySet` | `boolean \| null` | No | Output only. Whether the `private_key` field was previously set. Since we will never return the `private_key` field, this field is the only way to find out whether it was previously set. |
+| `privateKey` | `string \| null` | No | Required. Input only. The contents of the private key (`.p8`) file associated with the key specified by `key_id`. For security reasons, this field will never be populated in any response. |
+
+
+
+---
+
+## apps.exchangeAppAttestAssertion
+
+`appCheck.apps.exchangeAppAttestAssertion`
+
+Accepts an App Attest assertion and an artifact previously obtained from ExchangeAppAttestAttestation and verifies those with Apple. If valid, returns an AppCheckToken
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appCheck.apps.exchangeAppAttestAssertion({ app: 'projects/demo-project/apps/1:1234567890:web:abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `string` | Yes | Required. The relative resource name of the iOS app, in the format: ``` projects/{project_number}/apps/{app_id} ``` If necessary, the `project_number` element can be replaced with the project ID of the Firebase project. Learn more about using project identifiers in Google's [AIP 2510](https://google.aip.dev/cloud/2510) standard. Format: `projects/<id>/apps/<id>`. |
+| `challenge` | `string` | No | Required. A one-time challenge returned by an immediately prior call to GenerateAppAttestChallenge. (base64) |
+| `limitedUse` | `boolean` | No | Specifies whether this attestation is for use in a *limited use* (`true`) or *session based* (`false`) context. To enable this attestation to be used with the *replay protection* feature, set this to `true`. The default value is `false`. |
+| `assertion` | `string` | No | Required. The CBOR-encoded assertion returned by the client-side App Attest API. (base64) |
+| `artifact` | `string` | No | Required. The artifact returned by a previous call to ExchangeAppAttestAttestation. (base64) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ttl` | `string \| null` | No | The duration from the time this token is minted until its expiration. This field is intended to ease client-side token management, since the client may have clock skew, but is still able to accurately measure a duration. |
+| `token` | `string \| null` | No | The App Check token. App Check tokens are signed [JWTs](https://www.rfc-editor.org/info/rfc7519/) containing claims that identify the attested app and GCP project. This token is used to access Google services protected by App Check. These tokens can also be [verified by your own custom backends](https://firebase.google.com/docs/app-check/custom-resource-backend) using the Firebase Admin SDK or third-party libraries. |
+
+
+
+---
+
+## apps.exchangeAppAttestAttestation
+
+`appCheck.apps.exchangeAppAttestAttestation`
+
+Accepts an App Attest CBOR attestation and verifies it with Apple using your preconfigured team and bundle IDs. If valid, returns an attestation artifact that can later be exchanged for an AppCheckToken using ExchangeAppAttestAssertion
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appCheck.apps.exchangeAppAttestAttestation({ app: 'projects/demo-project/apps/1:1234567890:web:abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `string` | Yes | Required. The relative resource name of the iOS app, in the format: ``` projects/{project_number}/apps/{app_id} ``` If necessary, the `project_number` element can be replaced with the project ID of the Firebase project. Learn more about using project identifiers in Google's [AIP 2510](https://google.aip.dev/cloud/2510) standard. Format: `projects/<id>/apps/<id>`. |
+| `limitedUse` | `boolean` | No | Specifies whether this attestation is for use in a *limited use* (`true`) or *session based* (`false`) context. To enable this attestation to be used with the *replay protection* feature, set this to `true`. The default value is `false`. |
+| `keyId` | `string` | No | Required. The key ID generated by App Attest for the client app. (base64) |
+| `attestationStatement` | `string` | No | Required. The App Attest statement returned by the client-side App Attest API. This is a base64url encoded CBOR object in the JSON response. (base64) |
+| `challenge` | `string` | No | Required. A one-time challenge returned by an immediately prior call to GenerateAppAttestChallenge. (base64) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `artifact` | `string \| null` | No | An artifact that can be used in future calls to ExchangeAppAttestAssertion. (base64) |
+| `appCheckToken` | `object \| null` | No | Encapsulates an *App Check token*, which are used to access backend services protected by App Check. |
+
+<AccordionGroup>
+<Accordion title="appCheckToken full type">
+
+```text
+{
+  ttl?: string | null,
+  token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## apps.exchangeCustomToken
+
+`appCheck.apps.exchangeCustomToken`
+
+Validates a custom token signed using your project's Admin SDK service account credentials. If valid, returns an AppCheckToken
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appCheck.apps.exchangeCustomToken({ app: 'projects/demo-project/apps/1:1234567890:web:abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `string` | Yes | Required. The relative resource name of the app, in the format: ``` projects/{project_number}/apps/{app_id} ``` If necessary, the `project_number` element can be replaced with the project ID of the Firebase project. Learn more about using project identifiers in Google's [AIP 2510](https://google.aip.dev/cloud/2510) standard. Format: `projects/<id>/apps/<id>`. |
+| `limitedUse` | `boolean` | No | Specifies whether this attestation is for use in a *limited use* (`true`) or *session based* (`false`) context. To enable this attestation to be used with the *replay protection* feature, set this to `true`. The default value is `false`. |
+| `customToken` | `string` | No | Required. A custom token signed using your project's Admin SDK service account credentials. |
+| `jti` | `string` | No | Optional. When `limited_use` is set to `true`, this field specifies the desired `jti` claim (Section 4.1.7 of RFC 7519) in the returned App Check token. *Limited use* App Check tokens with the same `jti` will be counted as the same token for the purposes of replay protection. An error is returned if this field is specified without setting `limited_use` to `true`. The size of this field is limited to 250 bytes. If specified, its length must be at least 16 bytes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ttl` | `string \| null` | No | The duration from the time this token is minted until its expiration. This field is intended to ease client-side token management, since the client may have clock skew, but is still able to accurately measure a duration. |
+| `token` | `string \| null` | No | The App Check token. App Check tokens are signed [JWTs](https://www.rfc-editor.org/info/rfc7519/) containing claims that identify the attested app and GCP project. This token is used to access Google services protected by App Check. These tokens can also be [verified by your own custom backends](https://firebase.google.com/docs/app-check/custom-resource-backend) using the Firebase Admin SDK or third-party libraries. |
+
+
+
+---
+
+## apps.exchangeDebugToken
+
+`appCheck.apps.exchangeDebugToken`
+
+Validates a debug token secret that you have previously created using CreateDebugToken. If valid, returns an AppCheckToken
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firebase.api.appCheck.apps.exchangeDebugToken({ app: 'projects/demo-project/apps/1:1234567890:web:abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `string` | Yes | Required. The relative resource name of the app, in the format: ``` projects/{project_number}/apps/{app_id} ``` If necessary, the `project_number` element can be replaced with the project ID of the Firebase project. Learn more about using project identifiers in Google's [AIP 2510](https://google.aip.dev/cloud/2510) standard. Format: `projects/<id>/apps/<id>`. |
+| `debugToken` | `string` | No | Required. A debug token secret. This string must match a debug token secret previously created using CreateDebugToken. |
+| `limitedUse` | `boolean` | No | Specifies whether this attestation is for use in a *limited use* (`true`) or *session based* (`false`) context. To enable this attestation to be used with the *replay protection* feature, set this to `true`. The default value is `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ttl` | `string \| null` | No | The duration from the time this token is minted until its expiration. This field is intended to ease client-side token management, since the client may have clock skew, but is still able to accurately measure a duration. |
+| `token` | `string \| null` | No | The App Check token. App Check tokens are signed [JWTs](https://www.rfc-editor.org/info/rfc7519/) containing claims that identify the attested app and GCP project. This token is used to access Google services protected by App Check. These tokens can also be [verified by your own custom backends](https://firebase.google.com/docs/app-check/custom-resource-backend) using the Firebase Admin SDK or third-party libraries. |
+
+
+
+---
+
+## apps.exchangeDeviceCheckToken
+
+`appCheck.apps.exchangeDeviceCheckToken`
+
+Accepts a [`device_token`](https://developer.apple.com/documentation/devicecheck/dcdevice) issued by DeviceCheck, and attempts to validate it with Apple. If valid, returns an AppCheckToken
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appCheck.apps.exchangeDeviceCheckToken({ app: 'projects/demo-project/apps/1:1234567890:web:abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `string` | Yes | Required. The relative resource name of the iOS app, in the format: ``` projects/{project_number}/apps/{app_id} ``` If necessary, the `project_number` element can be replaced with the project ID of the Firebase project. Learn more about using project identifiers in Google's [AIP 2510](https://google.aip.dev/cloud/2510) standard. Format: `projects/<id>/apps/<id>`. |
+| `deviceToken` | `string` | No | Required. The `device_token` as returned by Apple's client-side [DeviceCheck API](https://developer.apple.com/documentation/devicecheck/dcdevice). This is the base64 encoded `Data` (Swift) or `NSData` (ObjC) object. |
+| `limitedUse` | `boolean` | No | Specifies whether this attestation is for use in a *limited use* (`true`) or *session based* (`false`) context. To enable this attestation to be used with the *replay protection* feature, set this to `true`. The default value is `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ttl` | `string \| null` | No | The duration from the time this token is minted until its expiration. This field is intended to ease client-side token management, since the client may have clock skew, but is still able to accurately measure a duration. |
+| `token` | `string \| null` | No | The App Check token. App Check tokens are signed [JWTs](https://www.rfc-editor.org/info/rfc7519/) containing claims that identify the attested app and GCP project. This token is used to access Google services protected by App Check. These tokens can also be [verified by your own custom backends](https://firebase.google.com/docs/app-check/custom-resource-backend) using the Firebase Admin SDK or third-party libraries. |
+
+
+
+---
+
+## apps.exchangePlayIntegrityToken
+
+`appCheck.apps.exchangePlayIntegrityToken`
+
+Validates an [integrity verdict response token from Play Integrity](https://developer.android.com/google/play/integrity/verdict#decrypt-verify). If valid, returns an AppCheckToken
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appCheck.apps.exchangePlayIntegrityToken({ app: 'projects/demo-project/apps/1:1234567890:web:abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `string` | Yes | Required. The relative resource name of the Android app, in the format: ``` projects/{project_number}/apps/{app_id} ``` If necessary, the `project_number` element can be replaced with the project ID of the Firebase project. Learn more about using project identifiers in Google's [AIP 2510](https://google.aip.dev/cloud/2510) standard. Format: `projects/<id>/apps/<id>`. |
+| `playIntegrityToken` | `string` | No | Required. The [integrity verdict response token from Play Integrity](https://developer.android.com/google/play/integrity/verdict#decrypt-verify) issued to your app. |
+| `limitedUse` | `boolean` | No | Specifies whether this attestation is for use in a *limited use* (`true`) or *session based* (`false`) context. To enable this attestation to be used with the *replay protection* feature, set this to `true`. The default value is `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ttl` | `string \| null` | No | The duration from the time this token is minted until its expiration. This field is intended to ease client-side token management, since the client may have clock skew, but is still able to accurately measure a duration. |
+| `token` | `string \| null` | No | The App Check token. App Check tokens are signed [JWTs](https://www.rfc-editor.org/info/rfc7519/) containing claims that identify the attested app and GCP project. This token is used to access Google services protected by App Check. These tokens can also be [verified by your own custom backends](https://firebase.google.com/docs/app-check/custom-resource-backend) using the Firebase Admin SDK or third-party libraries. |
+
+
+
+---
+
+## apps.exchangeRecaptchaEnterpriseToken
+
+`appCheck.apps.exchangeRecaptchaEnterpriseToken`
+
+Validates a [reCAPTCHA Enterprise response token](https://cloud.google.com/recaptcha-enterprise/docs/create-assessment#retrieve_token). If valid, returns an AppCheckToken
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appCheck.apps.exchangeRecaptchaEnterpriseToken({ app: 'projects/demo-project/apps/1:1234567890:web:abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `string` | Yes | Required. The relative resource name of the web app, in the format: ``` projects/{project_number}/apps/{app_id} ``` If necessary, the `project_number` element can be replaced with the project ID of the Firebase project. Learn more about using project identifiers in Google's [AIP 2510](https://google.aip.dev/cloud/2510) standard. Format: `projects/<id>/apps/<id>`. |
+| `recaptchaEnterpriseToken` | `string` | No | Required. The reCAPTCHA token as returned by the [reCAPTCHA Enterprise JavaScript API](https://cloud.google.com/recaptcha-enterprise/docs/instrument-web-pages). |
+| `limitedUse` | `boolean` | No | Specifies whether this attestation is for use in a *limited use* (`true`) or *session based* (`false`) context. To enable this attestation to be used with the *replay protection* feature, set this to `true`. The default value is `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ttl` | `string \| null` | No | The duration from the time this token is minted until its expiration. This field is intended to ease client-side token management, since the client may have clock skew, but is still able to accurately measure a duration. |
+| `token` | `string \| null` | No | The App Check token. App Check tokens are signed [JWTs](https://www.rfc-editor.org/info/rfc7519/) containing claims that identify the attested app and GCP project. This token is used to access Google services protected by App Check. These tokens can also be [verified by your own custom backends](https://firebase.google.com/docs/app-check/custom-resource-backend) using the Firebase Admin SDK or third-party libraries. |
+
+
+
+---
+
+## apps.exchangeRecaptchaV3Token
+
+`appCheck.apps.exchangeRecaptchaV3Token`
+
+Validates a [reCAPTCHA v3 response token](https://developers.google.com/recaptcha/docs/v3). If valid, returns an AppCheckToken
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appCheck.apps.exchangeRecaptchaV3Token({ app: 'projects/demo-project/apps/1:1234567890:web:abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `string` | Yes | Required. The relative resource name of the web app, in the format: ``` projects/{project_number}/apps/{app_id} ``` If necessary, the `project_number` element can be replaced with the project ID of the Firebase project. Learn more about using project identifiers in Google's [AIP 2510](https://google.aip.dev/cloud/2510) standard. Format: `projects/<id>/apps/<id>`. |
+| `recaptchaV3Token` | `string` | No | Required. The reCAPTCHA token as returned by the [reCAPTCHA v3 JavaScript API](https://developers.google.com/recaptcha/docs/v3). |
+| `limitedUse` | `boolean` | No | Specifies whether this attestation is for use in a *limited use* (`true`) or *session based* (`false`) context. To enable this attestation to be used with the *replay protection* feature, set this to `true`. The default value is `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ttl` | `string \| null` | No | The duration from the time this token is minted until its expiration. This field is intended to ease client-side token management, since the client may have clock skew, but is still able to accurately measure a duration. |
+| `token` | `string \| null` | No | The App Check token. App Check tokens are signed [JWTs](https://www.rfc-editor.org/info/rfc7519/) containing claims that identify the attested app and GCP project. This token is used to access Google services protected by App Check. These tokens can also be [verified by your own custom backends](https://firebase.google.com/docs/app-check/custom-resource-backend) using the Firebase Admin SDK or third-party libraries. |
+
+
+
+---
+
+## apps.generateAppAttestChallenge
+
+`appCheck.apps.generateAppAttestChallenge`
+
+Generates a challenge that protects the integrity of an immediately following call to ExchangeAppAttestAttestation or ExchangeAppAttestAssertion. A challenge should not be reused for multiple calls
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appCheck.apps.generateAppAttestChallenge({ app: 'projects/demo-project/apps/1:1234567890:web:abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `string` | Yes | Required. The relative resource name of the iOS app, in the format: ``` projects/{project_number}/apps/{app_id} ``` If necessary, the `project_number` element can be replaced with the project ID of the Firebase project. Learn more about using project identifiers in Google's [AIP 2510](https://google.aip.dev/cloud/2510) standard. Format: `projects/<id>/apps/<id>`. |
+| `body` | `object` | No | Request message for the GenerateAppAttestChallenge method. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ttl` | `string \| null` | No | The duration from the time this challenge is minted until its expiration. This field is intended to ease client-side token management, since the client may have clock skew, but is still able to accurately measure a duration. |
+| `challenge` | `string \| null` | No | A one-time use challenge for the client to pass to the App Attest API. (base64) |
+
+
+
+---
+
+## apps.generatePlayIntegrityChallenge
+
+`appCheck.apps.generatePlayIntegrityChallenge`
+
+Generates a challenge that protects the integrity of an immediately following integrity verdict request to the Play Integrity API. The next call to ExchangePlayIntegrityToken using the resulting integrity token will verify the presence and validity of the challenge
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appCheck.apps.generatePlayIntegrityChallenge({ app: 'projects/demo-project/apps/1:1234567890:web:abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `string` | Yes | Required. The relative resource name of the app, in the format: ``` projects/{project_number}/apps/{app_id} ``` If necessary, the `project_number` element can be replaced with the project ID of the Firebase project. Learn more about using project identifiers in Google's [AIP 2510](https://google.aip.dev/cloud/2510) standard. Format: `projects/<id>/apps/<id>`. |
+| `body` | `object` | No | Request message for the GeneratePlayIntegrityChallenge method. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ttl` | `string \| null` | No | The duration from the time this challenge is minted until its expiration. This field is intended to ease client-side token management, since the client may have clock skew, but is still able to accurately measure a duration. |
+| `challenge` | `string \| null` | No | A one-time use [challenge](https://developer.android.com/google/play/integrity/verdict#protect-against-replay-attacks) for the client to pass to the Play Integrity API. |
+
+
+
+---
+
+## apps.mintAppCheckToken
+
+`appCheck.apps.mintAppCheckToken`
+
+Mints a new App Check token for the specified Firebase App. This method is intended to be called from a privileged environment where the caller can be authorized via Cloud IAM; for example, using a service account
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appCheck.apps.mintAppCheckToken({ app: 'projects/demo-project/apps/1:1234567890:web:abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `string` | Yes | Required. The relative resource name of the app, in the format: ``` projects/{project_number}/apps/{app_id} ``` If necessary, the `project_number` element can be replaced with the project ID of the Firebase project. Learn more about using project identifiers in Google's [AIP 2510](https://google.aip.dev/cloud/2510) standard. Format: `projects/<id>/apps/<id>`. |
+| `limitedUseConfig` | `object` | No | Configuration for a limited-use App Check token. |
+| `tokenTtl` | `string` | No | Optional. If specified, the returned App Check token will be a session token, valid for the specified duration. Must be between 30 minutes and 7 days, inclusive. |
+
+<AccordionGroup>
+<Accordion title="limitedUseConfig full type">
+
+```text
+{
+  jti?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| null` | No | The App Check token, used to access backend services protected by App Check. App Check tokens are signed [JWTs](https://tools.ietf.org/html/rfc7519) containing claims that identify the attested app and GCP project. This token is used to access Google services protected by App Check. These tokens can also be [verified by your own custom backends](https://firebase.google.com/docs/app-check/custom-resource-backend) using the Firebase Admin SDK or third-party libraries. |
+| `ttl` | `string \| null` | No | The duration from the time this token is minted until its expiration. This field is intended to ease client-side token management, since the client may have clock skew, but is still able to accurately measure a duration. |
+
+
+
+---
+
+## apps.playIntegrityConfig.batchGet
+
+`appCheck.apps.playIntegrityConfig.batchGet`
+
+Atomically gets the PlayIntegrityConfigs for the specified list of apps
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.appCheck.apps.playIntegrityConfig.batchGet({
+	parent: 'projects/demo-project',
+	names: ['projects/demo-project/apps/1:1234567890:web:abc123/playIntegrityConfig'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `names` | `string[]` | Yes | Required. The relative resource names of the PlayIntegrityConfigs to retrieve, in the format ``` projects/{project_number}/apps/{app_id}/playIntegrityConfig ``` A maximum of 100 objects can be retrieved in a batch. |
+| `parent` | `string` | Yes | Required. The parent project name shared by all PlayIntegrityConfigs being retrieved, in the format ``` projects/{project_number} ``` The parent collection in the `name` field of any resource being retrieved must match this field, or the entire batch fails. Format: `projects/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configs` | `object[] \| null` | No | PlayIntegrityConfigs retrieved. |
+
+<AccordionGroup>
+<Accordion title="configs full type">
+
+```text
+{
+  tokenTtl?: string | null,
+  appIntegrity?: {
+    allowUnrecognizedVersion?: boolean | null
+  } | null,
+  accountDetails?: {
+    requireLicensed?: boolean | null
+  } | null,
+  deviceIntegrity?: {
+    minDeviceRecognitionLevel?: string | null
+  } | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## apps.playIntegrityConfig.get
+
+`appCheck.apps.playIntegrityConfig.get`
+
+Gets the PlayIntegrityConfig for the specified app
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.appCheck.apps.playIntegrityConfig.get({ name: 'projects/demo-project/apps/1:1234567890:web:abc123/playIntegrityConfig' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The relative resource name of the PlayIntegrityConfig, in the format: ``` projects/{project_number}/apps/{app_id}/playIntegrityConfig ``` Format: `projects/<id>/apps/<id>/playIntegrityConfig`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tokenTtl` | `string \| null` | No | Specifies the duration for which App Check tokens exchanged from Play Integrity tokens will be valid. If unset, a default value of 1 hour is assumed. Must be between 30 minutes and 7 days, inclusive. |
+| `appIntegrity` | `object \| null` | No | A settings object specifying application integrity requirements for Android devices running your app. These settings correspond to requirements on the [**application integrity** field](https://developer.android.com/google/play/integrity/verdicts#application-integrity-field) obtained from the Play Integrity API. See the [default responses table](https://developer.android.com/google/play/integrity/setup#default) for a quick summary. The default values for these settings work for most apps, and are recommended. |
+| `accountDetails` | `object \| null` | No | A settings object specifying account requirements for Android devices running your app. These settings correspond to requirements on the [**account details** field](https://developer.android.com/google/play/integrity/verdicts#account-details-field) obtained from the Play Integrity API. See the [default responses table](https://developer.android.com/google/play/integrity/setup#default) for a quick summary. The default values for these settings work for most apps, and are recommended. |
+| `deviceIntegrity` | `object \| null` | No | A settings object specifying device integrity requirements for Android devices running your app. These settings correspond to requirements on the [**device integrity** field](https://developer.android.com/google/play/integrity/verdicts#device-integrity-field) obtained from the Play Integrity API. See the [default responses table](https://developer.android.com/google/play/integrity/setup#default) for a quick summary. |
+| `name` | `string \| null` | No | Required. The relative resource name of the Play Integrity configuration object, in the format: ``` projects/{project_number}/apps/{app_id}/playIntegrityConfig ``` |
+
+<AccordionGroup>
+<Accordion title="appIntegrity full type">
+
+```text
+{
+  allowUnrecognizedVersion?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="accountDetails full type">
+
+```text
+{
+  requireLicensed?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deviceIntegrity full type">
+
+```text
+{
+  minDeviceRecognitionLevel?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## apps.playIntegrityConfig.patch
+
+`appCheck.apps.playIntegrityConfig.patch`
+
+Updates the PlayIntegrityConfig for the specified app. While this configuration is incomplete or invalid, the app will be unable to exchange Play Integrity tokens for App Check tokens
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appCheck.apps.playIntegrityConfig.patch({ name: 'projects/demo-project/apps/1:1234567890:web:abc123/playIntegrityConfig', updateMask: 'tokenTtl', tokenTtl: '3600s' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The relative resource name of the Play Integrity configuration object, in the format: ``` projects/{project_number}/apps/{app_id}/playIntegrityConfig ``` Format: `projects/<id>/apps/<id>/playIntegrityConfig`. |
+| `updateMask` | `string` | Yes | Required. A comma-separated list of names of fields in the PlayIntegrityConfig to update. Example: `token_ttl`. |
+| `tokenTtl` | `string` | No | Specifies the duration for which App Check tokens exchanged from Play Integrity tokens will be valid. If unset, a default value of 1 hour is assumed. Must be between 30 minutes and 7 days, inclusive. |
+| `appIntegrity` | `object` | No | A settings object specifying application integrity requirements for Android devices running your app. These settings correspond to requirements on the [**application integrity** field](https://developer.android.com/google/play/integrity/verdicts#application-integrity-field) obtained from the Play Integrity API. See the [default responses table](https://developer.android.com/google/play/integrity/setup#default) for a quick summary. The default values for these settings work for most apps, and are recommended. |
+| `accountDetails` | `object` | No | A settings object specifying account requirements for Android devices running your app. These settings correspond to requirements on the [**account details** field](https://developer.android.com/google/play/integrity/verdicts#account-details-field) obtained from the Play Integrity API. See the [default responses table](https://developer.android.com/google/play/integrity/setup#default) for a quick summary. The default values for these settings work for most apps, and are recommended. |
+| `deviceIntegrity` | `object` | No | A settings object specifying device integrity requirements for Android devices running your app. These settings correspond to requirements on the [**device integrity** field](https://developer.android.com/google/play/integrity/verdicts#device-integrity-field) obtained from the Play Integrity API. See the [default responses table](https://developer.android.com/google/play/integrity/setup#default) for a quick summary. |
+| `body_name` | `string` | No | Required. The relative resource name of the Play Integrity configuration object, in the format: ``` projects/{project_number}/apps/{app_id}/playIntegrityConfig ``` |
+
+<AccordionGroup>
+<Accordion title="appIntegrity full type">
+
+```text
+{
+  allowUnrecognizedVersion?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="accountDetails full type">
+
+```text
+{
+  requireLicensed?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="deviceIntegrity full type">
+
+```text
+{
+  minDeviceRecognitionLevel?: DEVICE_RECOGNITION_LEVEL_UNSPECIFIED | NO_INTEGRITY | MEETS_BASIC_INTEGRITY | MEETS_DEVICE_INTEGRITY | MEETS_STRONG_INTEGRITY
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tokenTtl` | `string \| null` | No | Specifies the duration for which App Check tokens exchanged from Play Integrity tokens will be valid. If unset, a default value of 1 hour is assumed. Must be between 30 minutes and 7 days, inclusive. |
+| `appIntegrity` | `object \| null` | No | A settings object specifying application integrity requirements for Android devices running your app. These settings correspond to requirements on the [**application integrity** field](https://developer.android.com/google/play/integrity/verdicts#application-integrity-field) obtained from the Play Integrity API. See the [default responses table](https://developer.android.com/google/play/integrity/setup#default) for a quick summary. The default values for these settings work for most apps, and are recommended. |
+| `accountDetails` | `object \| null` | No | A settings object specifying account requirements for Android devices running your app. These settings correspond to requirements on the [**account details** field](https://developer.android.com/google/play/integrity/verdicts#account-details-field) obtained from the Play Integrity API. See the [default responses table](https://developer.android.com/google/play/integrity/setup#default) for a quick summary. The default values for these settings work for most apps, and are recommended. |
+| `deviceIntegrity` | `object \| null` | No | A settings object specifying device integrity requirements for Android devices running your app. These settings correspond to requirements on the [**device integrity** field](https://developer.android.com/google/play/integrity/verdicts#device-integrity-field) obtained from the Play Integrity API. See the [default responses table](https://developer.android.com/google/play/integrity/setup#default) for a quick summary. |
+| `name` | `string \| null` | No | Required. The relative resource name of the Play Integrity configuration object, in the format: ``` projects/{project_number}/apps/{app_id}/playIntegrityConfig ``` |
+
+<AccordionGroup>
+<Accordion title="appIntegrity full type">
+
+```text
+{
+  allowUnrecognizedVersion?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="accountDetails full type">
+
+```text
+{
+  requireLicensed?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deviceIntegrity full type">
+
+```text
+{
+  minDeviceRecognitionLevel?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## apps.recaptchaEnterpriseConfig.batchGet
+
+`appCheck.apps.recaptchaEnterpriseConfig.batchGet`
+
+Atomically gets the RecaptchaEnterpriseConfigs for the specified list of apps
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.appCheck.apps.recaptchaEnterpriseConfig.batchGet({
+	parent: 'projects/demo-project',
+	names: ['projects/demo-project/apps/1:1234567890:web:abc123/recaptchaEnterpriseConfig'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The parent project name shared by all RecaptchaEnterpriseConfigs being retrieved, in the format ``` projects/{project_number} ``` The parent collection in the `name` field of any resource being retrieved must match this field, or the entire batch fails. Format: `projects/<id>`. |
+| `names` | `string[]` | Yes | Required. The relative resource names of the RecaptchaEnterpriseConfigs to retrieve, in the format: ``` projects/{project_number}/apps/{app_id}/recaptchaEnterpriseConfig ``` A maximum of 100 objects can be retrieved in a batch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configs` | `object[] \| null` | No | RecaptchaEnterpriseConfigs retrieved. |
+
+<AccordionGroup>
+<Accordion title="configs full type">
+
+```text
+{
+  riskAnalysis?: {
+    minValidScore?: number | null
+  } | null,
+  siteKey?: string | null,
+  tokenTtl?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## apps.recaptchaEnterpriseConfig.get
+
+`appCheck.apps.recaptchaEnterpriseConfig.get`
+
+Gets the RecaptchaEnterpriseConfig for the specified app
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.appCheck.apps.recaptchaEnterpriseConfig.get({ name: 'projects/demo-project/apps/1:1234567890:web:abc123/recaptchaEnterpriseConfig' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The relative resource name of the RecaptchaEnterpriseConfig, in the format: ``` projects/{project_number}/apps/{app_id}/recaptchaEnterpriseConfig ``` Format: `projects/<id>/apps/<id>/recaptchaEnterpriseConfig`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `riskAnalysis` | `object \| null` | No | A settings object specifying risk tolerance and requirements for your application. These settings correspond to requirements on the [**`riskAnalysis`**](https://cloud.google.com/recaptcha/docs/interpret-assessment-website#interpret_assessment) tuple in the assessment obtained from reCAPTCHA Enterprise. The default values for these settings work for most apps, and are recommended. |
+| `siteKey` | `string \| null` | No | The score-based site key [created in reCAPTCHA Enterprise](https://cloud.google.com/recaptcha-enterprise/docs/create-key#creating_a_site_key) used to [invoke reCAPTCHA and generate the reCAPTCHA tokens](https://cloud.google.com/recaptcha-enterprise/docs/instrument-web-pages) for your application. Important: This is *not* the `site_secret` (as it is in reCAPTCHA v3), but rather your score-based reCAPTCHA Enterprise site key. |
+| `tokenTtl` | `string \| null` | No | Specifies the duration for which App Check tokens exchanged from reCAPTCHA Enterprise tokens will be valid. If unset, a default value of 1 hour is assumed. Must be between 30 minutes and 7 days, inclusive. |
+| `name` | `string \| null` | No | Required. The relative resource name of the reCAPTCHA Enterprise configuration object, in the format: ``` projects/{project_number}/apps/{app_id}/recaptchaEnterpriseConfig ``` |
+
+<AccordionGroup>
+<Accordion title="riskAnalysis full type">
+
+```text
+{
+  minValidScore?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## apps.recaptchaEnterpriseConfig.patch
+
+`appCheck.apps.recaptchaEnterpriseConfig.patch`
+
+Updates the RecaptchaEnterpriseConfig for the specified app. While this configuration is incomplete or invalid, the app will be unable to exchange reCAPTCHA Enterprise tokens for App Check tokens
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appCheck.apps.recaptchaEnterpriseConfig.patch({ name: 'projects/demo-project/apps/1:1234567890:web:abc123/recaptchaEnterpriseConfig', updateMask: 'tokenTtl', tokenTtl: '3600s' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The relative resource name of the reCAPTCHA Enterprise configuration object, in the format: ``` projects/{project_number}/apps/{app_id}/recaptchaEnterpriseConfig ``` Format: `projects/<id>/apps/<id>/recaptchaEnterpriseConfig`. |
+| `updateMask` | `string` | Yes | Required. A comma-separated list of names of fields in the RecaptchaEnterpriseConfig to update. Example: `site_key`. |
+| `riskAnalysis` | `object` | No | A settings object specifying risk tolerance and requirements for your application. These settings correspond to requirements on the [**`riskAnalysis`**](https://cloud.google.com/recaptcha/docs/interpret-assessment-website#interpret_assessment) tuple in the assessment obtained from reCAPTCHA Enterprise. The default values for these settings work for most apps, and are recommended. |
+| `siteKey` | `string` | No | The score-based site key [created in reCAPTCHA Enterprise](https://cloud.google.com/recaptcha-enterprise/docs/create-key#creating_a_site_key) used to [invoke reCAPTCHA and generate the reCAPTCHA tokens](https://cloud.google.com/recaptcha-enterprise/docs/instrument-web-pages) for your application. Important: This is *not* the `site_secret` (as it is in reCAPTCHA v3), but rather your score-based reCAPTCHA Enterprise site key. |
+| `tokenTtl` | `string` | No | Specifies the duration for which App Check tokens exchanged from reCAPTCHA Enterprise tokens will be valid. If unset, a default value of 1 hour is assumed. Must be between 30 minutes and 7 days, inclusive. |
+| `body_name` | `string` | No | Required. The relative resource name of the reCAPTCHA Enterprise configuration object, in the format: ``` projects/{project_number}/apps/{app_id}/recaptchaEnterpriseConfig ``` |
+
+<AccordionGroup>
+<Accordion title="riskAnalysis full type">
+
+```text
+{
+  minValidScore?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `riskAnalysis` | `object \| null` | No | A settings object specifying risk tolerance and requirements for your application. These settings correspond to requirements on the [**`riskAnalysis`**](https://cloud.google.com/recaptcha/docs/interpret-assessment-website#interpret_assessment) tuple in the assessment obtained from reCAPTCHA Enterprise. The default values for these settings work for most apps, and are recommended. |
+| `siteKey` | `string \| null` | No | The score-based site key [created in reCAPTCHA Enterprise](https://cloud.google.com/recaptcha-enterprise/docs/create-key#creating_a_site_key) used to [invoke reCAPTCHA and generate the reCAPTCHA tokens](https://cloud.google.com/recaptcha-enterprise/docs/instrument-web-pages) for your application. Important: This is *not* the `site_secret` (as it is in reCAPTCHA v3), but rather your score-based reCAPTCHA Enterprise site key. |
+| `tokenTtl` | `string \| null` | No | Specifies the duration for which App Check tokens exchanged from reCAPTCHA Enterprise tokens will be valid. If unset, a default value of 1 hour is assumed. Must be between 30 minutes and 7 days, inclusive. |
+| `name` | `string \| null` | No | Required. The relative resource name of the reCAPTCHA Enterprise configuration object, in the format: ``` projects/{project_number}/apps/{app_id}/recaptchaEnterpriseConfig ``` |
+
+<AccordionGroup>
+<Accordion title="riskAnalysis full type">
+
+```text
+{
+  minValidScore?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## apps.recaptchaV3Config.batchGet
+
+`appCheck.apps.recaptchaV3Config.batchGet`
+
+Atomically gets the RecaptchaV3Configs for the specified list of apps. For security reasons, the `site_secret` field is never populated in the response
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.appCheck.apps.recaptchaV3Config.batchGet({
+	parent: 'projects/demo-project',
+	names: ['projects/demo-project/apps/1:1234567890:web:abc123/recaptchaV3Config'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `names` | `string[]` | Yes | Required. The relative resource names of the RecaptchaV3Configs to retrieve, in the format: ``` projects/{project_number}/apps/{app_id}/recaptchaV3Config ``` A maximum of 100 objects can be retrieved in a batch. |
+| `parent` | `string` | Yes | Required. The parent project name shared by all RecaptchaV3Configs being retrieved, in the format ``` projects/{project_number} ``` The parent collection in the `name` field of any resource being retrieved must match this field, or the entire batch fails. Format: `projects/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configs` | `object[] \| null` | No | RecaptchaV3Configs retrieved. |
+
+<AccordionGroup>
+<Accordion title="configs full type">
+
+```text
+{
+  tokenTtl?: string | null,
+  siteSecret?: string | null,
+  siteSecretSet?: boolean | null,
+  minValidScore?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## apps.recaptchaV3Config.get
+
+`appCheck.apps.recaptchaV3Config.get`
+
+Gets the RecaptchaV3Config for the specified app. For security reasons, the `site_secret` field is never populated in the response
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.appCheck.apps.recaptchaV3Config.get({ name: 'projects/demo-project/apps/1:1234567890:web:abc123/recaptchaV3Config' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The relative resource name of the RecaptchaV3Config, in the format: ``` projects/{project_number}/apps/{app_id}/recaptchaV3Config ``` Format: `projects/<id>/apps/<id>/recaptchaV3Config`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tokenTtl` | `string \| null` | No | Specifies the duration for which App Check tokens exchanged from reCAPTCHA tokens will be valid. If unset, a default value of 1 day is assumed. Must be between 30 minutes and 7 days, inclusive. |
+| `siteSecret` | `string \| null` | No | Required. Input only. The site secret used to identify your service for reCAPTCHA v3 verification. For security reasons, this field will never be populated in any response. |
+| `siteSecretSet` | `boolean \| null` | No | Output only. Whether the `site_secret` field was previously set. Since we will never return the `site_secret` field, this field is the only way to find out whether it was previously set. |
+| `minValidScore` | `number \| null` | No | Specifies a minimum score required for a reCAPTCHA token to be considered valid. If its score is greater than or equal to this value, it will be accepted; otherwise, it will be rejected. The value must be between 0.0 and 1.0. The default value is 0.5. |
+| `name` | `string \| null` | No | Required. The relative resource name of the reCAPTCHA v3 configuration object, in the format: ``` projects/{project_number}/apps/{app_id}/recaptchaV3Config ``` |
+
+
+
+---
+
+## apps.recaptchaV3Config.patch
+
+`appCheck.apps.recaptchaV3Config.patch`
+
+Updates the RecaptchaV3Config for the specified app. While this configuration is incomplete or invalid, the app will be unable to exchange reCAPTCHA v3 tokens for App Check tokens
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appCheck.apps.recaptchaV3Config.patch({ name: 'projects/demo-project/apps/1:1234567890:web:abc123/recaptchaV3Config', updateMask: 'tokenTtl', tokenTtl: '3600s' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateMask` | `string` | Yes | Required. A comma-separated list of names of fields in the RecaptchaV3Config to update. Example: `site_secret`. |
+| `name` | `string` | Yes | Required. The relative resource name of the reCAPTCHA v3 configuration object, in the format: ``` projects/{project_number}/apps/{app_id}/recaptchaV3Config ``` Format: `projects/<id>/apps/<id>/recaptchaV3Config`. |
+| `tokenTtl` | `string` | No | Specifies the duration for which App Check tokens exchanged from reCAPTCHA tokens will be valid. If unset, a default value of 1 day is assumed. Must be between 30 minutes and 7 days, inclusive. |
+| `siteSecret` | `string` | No | Required. Input only. The site secret used to identify your service for reCAPTCHA v3 verification. For security reasons, this field will never be populated in any response. |
+| `minValidScore` | `number` | No | Specifies a minimum score required for a reCAPTCHA token to be considered valid. If its score is greater than or equal to this value, it will be accepted; otherwise, it will be rejected. The value must be between 0.0 and 1.0. The default value is 0.5. |
+| `body_name` | `string` | No | Required. The relative resource name of the reCAPTCHA v3 configuration object, in the format: ``` projects/{project_number}/apps/{app_id}/recaptchaV3Config ``` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tokenTtl` | `string \| null` | No | Specifies the duration for which App Check tokens exchanged from reCAPTCHA tokens will be valid. If unset, a default value of 1 day is assumed. Must be between 30 minutes and 7 days, inclusive. |
+| `siteSecret` | `string \| null` | No | Required. Input only. The site secret used to identify your service for reCAPTCHA v3 verification. For security reasons, this field will never be populated in any response. |
+| `siteSecretSet` | `boolean \| null` | No | Output only. Whether the `site_secret` field was previously set. Since we will never return the `site_secret` field, this field is the only way to find out whether it was previously set. |
+| `minValidScore` | `number \| null` | No | Specifies a minimum score required for a reCAPTCHA token to be considered valid. If its score is greater than or equal to this value, it will be accepted; otherwise, it will be rejected. The value must be between 0.0 and 1.0. The default value is 0.5. |
+| `name` | `string \| null` | No | Required. The relative resource name of the reCAPTCHA v3 configuration object, in the format: ``` projects/{project_number}/apps/{app_id}/recaptchaV3Config ``` |
+
+
+
+---
+
+## jwks.get
+
+`appCheck.jwks.get`
+
+Returns a public JWK set as specified by [RFC 7517](https://www.rfc-editor.org/info/rfc7517/) that can be used to verify App Check tokens. Exactly one of the public keys in the returned set will successfully validate any App Check token that is currently valid
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.appCheck.jwks.get({ name: 'jwks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The relative resource name to the public JWK set. Must always be exactly the string `jwks`. Format: `jwks`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keys` | `object[] \| null` | No | The set of public keys. See [section 5.1 of RFC 7517](https://www.rfc-editor.org/info/rfc7517#section-5). |
+
+<AccordionGroup>
+<Accordion title="keys full type">
+
+```text
+{
+  kty?: string | null,
+  n?: string | null,
+  use?: string | null,
+  e?: string | null,
+  alg?: string | null,
+  kid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## oauthClients.exchangeAppAttestAssertion
+
+`appCheck.oauthClients.exchangeAppAttestAssertion`
+
+Accepts an App Attest assertion and an artifact previously obtained from ExchangeAppAttestAttestation and verifies those with Apple. If valid, returns an AppCheckToken
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appCheck.oauthClients.exchangeAppAttestAssertion({ app: 'oauthClients/x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `string` | Yes | Required. The relative resource name of the iOS app, in the format: ``` projects/{project_number}/apps/{app_id} ``` If necessary, the `project_number` element can be replaced with the project ID of the Firebase project. Learn more about using project identifiers in Google's [AIP 2510](https://google.aip.dev/cloud/2510) standard. Format: `oauthClients/<id>`. |
+| `challenge` | `string` | No | Required. A one-time challenge returned by an immediately prior call to GenerateAppAttestChallenge. (base64) |
+| `limitedUse` | `boolean` | No | Specifies whether this attestation is for use in a *limited use* (`true`) or *session based* (`false`) context. To enable this attestation to be used with the *replay protection* feature, set this to `true`. The default value is `false`. |
+| `assertion` | `string` | No | Required. The CBOR-encoded assertion returned by the client-side App Attest API. (base64) |
+| `artifact` | `string` | No | Required. The artifact returned by a previous call to ExchangeAppAttestAttestation. (base64) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ttl` | `string \| null` | No | The duration from the time this token is minted until its expiration. This field is intended to ease client-side token management, since the client may have clock skew, but is still able to accurately measure a duration. |
+| `token` | `string \| null` | No | The App Check token. App Check tokens are signed [JWTs](https://www.rfc-editor.org/info/rfc7519/) containing claims that identify the attested app and GCP project. This token is used to access Google services protected by App Check. These tokens can also be [verified by your own custom backends](https://firebase.google.com/docs/app-check/custom-resource-backend) using the Firebase Admin SDK or third-party libraries. |
+
+
+
+---
+
+## oauthClients.exchangeAppAttestAttestation
+
+`appCheck.oauthClients.exchangeAppAttestAttestation`
+
+Accepts an App Attest CBOR attestation and verifies it with Apple using your preconfigured team and bundle IDs. If valid, returns an attestation artifact that can later be exchanged for an AppCheckToken using ExchangeAppAttestAssertion
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appCheck.oauthClients.exchangeAppAttestAttestation({ app: 'oauthClients/x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `string` | Yes | Required. The relative resource name of the iOS app, in the format: ``` projects/{project_number}/apps/{app_id} ``` If necessary, the `project_number` element can be replaced with the project ID of the Firebase project. Learn more about using project identifiers in Google's [AIP 2510](https://google.aip.dev/cloud/2510) standard. Format: `oauthClients/<id>`. |
+| `limitedUse` | `boolean` | No | Specifies whether this attestation is for use in a *limited use* (`true`) or *session based* (`false`) context. To enable this attestation to be used with the *replay protection* feature, set this to `true`. The default value is `false`. |
+| `keyId` | `string` | No | Required. The key ID generated by App Attest for the client app. (base64) |
+| `attestationStatement` | `string` | No | Required. The App Attest statement returned by the client-side App Attest API. This is a base64url encoded CBOR object in the JSON response. (base64) |
+| `challenge` | `string` | No | Required. A one-time challenge returned by an immediately prior call to GenerateAppAttestChallenge. (base64) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `artifact` | `string \| null` | No | An artifact that can be used in future calls to ExchangeAppAttestAssertion. (base64) |
+| `appCheckToken` | `object \| null` | No | Encapsulates an *App Check token*, which are used to access backend services protected by App Check. |
+
+<AccordionGroup>
+<Accordion title="appCheckToken full type">
+
+```text
+{
+  ttl?: string | null,
+  token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## oauthClients.exchangeDebugToken
+
+`appCheck.oauthClients.exchangeDebugToken`
+
+Validates a debug token secret that you have previously created using CreateDebugToken. If valid, returns an AppCheckToken
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appCheck.oauthClients.exchangeDebugToken({ app: 'oauthClients/x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `string` | Yes | Required. The relative resource name of the app, in the format: ``` projects/{project_number}/apps/{app_id} ``` If necessary, the `project_number` element can be replaced with the project ID of the Firebase project. Learn more about using project identifiers in Google's [AIP 2510](https://google.aip.dev/cloud/2510) standard. Format: `oauthClients/<id>`. |
+| `debugToken` | `string` | No | Required. A debug token secret. This string must match a debug token secret previously created using CreateDebugToken. |
+| `limitedUse` | `boolean` | No | Specifies whether this attestation is for use in a *limited use* (`true`) or *session based* (`false`) context. To enable this attestation to be used with the *replay protection* feature, set this to `true`. The default value is `false`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ttl` | `string \| null` | No | The duration from the time this token is minted until its expiration. This field is intended to ease client-side token management, since the client may have clock skew, but is still able to accurately measure a duration. |
+| `token` | `string \| null` | No | The App Check token. App Check tokens are signed [JWTs](https://www.rfc-editor.org/info/rfc7519/) containing claims that identify the attested app and GCP project. This token is used to access Google services protected by App Check. These tokens can also be [verified by your own custom backends](https://firebase.google.com/docs/app-check/custom-resource-backend) using the Firebase Admin SDK or third-party libraries. |
+
+
+
+---
+
+## oauthClients.generateAppAttestChallenge
+
+`appCheck.oauthClients.generateAppAttestChallenge`
+
+Generates a challenge that protects the integrity of an immediately following call to ExchangeAppAttestAttestation or ExchangeAppAttestAssertion. A challenge should not be reused for multiple calls
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appCheck.oauthClients.generateAppAttestChallenge({ app: 'oauthClients/x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `string` | Yes | Required. The relative resource name of the iOS app, in the format: ``` projects/{project_number}/apps/{app_id} ``` If necessary, the `project_number` element can be replaced with the project ID of the Firebase project. Learn more about using project identifiers in Google's [AIP 2510](https://google.aip.dev/cloud/2510) standard. Format: `oauthClients/<id>`. |
+| `body` | `object` | No | Request message for the GenerateAppAttestChallenge method. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ttl` | `string \| null` | No | The duration from the time this challenge is minted until its expiration. This field is intended to ease client-side token management, since the client may have clock skew, but is still able to accurately measure a duration. |
+| `challenge` | `string \| null` | No | A one-time use challenge for the client to pass to the App Attest API. (base64) |
+
+
+
+---
+
+## services.batchUpdate
+
+`appCheck.services.batchUpdate`
+
+Atomically updates the specified Service configurations
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appCheck.services.batchUpdate({ parent: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The parent project name shared by all Service configurations being updated, in the format ``` projects/{project_number} ``` The parent collection in the `name` field of any resource being updated must match this field, or the entire batch fails. Format: `projects/<id>`. |
+| `updateMask` | `string` | No | Optional. A comma-separated list of names of fields in the Services to update. Example: `display_name`. If the `update_mask` field is set in both this request and any of the UpdateServiceRequest messages, they must match or the entire batch fails and no updates will be committed. |
+| `requests` | `object[]` | No | Required. The request messages specifying the Services to update. A maximum of 100 objects can be updated in a batch. |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  updateMask?: string,
+  service?: {
+    enforcementMode?: OFF | UNENFORCED | ENFORCED,
+    name?: string,
+    etag?: string,
+    replayProtection?: OFF | UNENFORCED | ENFORCED
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `services` | `object[] \| null` | No | Service objects after the updates have been applied. |
+
+<AccordionGroup>
+<Accordion title="services full type">
+
+```text
+{
+  enforcementMode?: string | null,
+  name?: string | null,
+  etag?: string | null,
+  replayProtection?: string | null,
+  updateTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## services.get
+
+`appCheck.services.get`
+
+Gets the Service configuration for the specified service name
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.appCheck.services.get({ name: 'projects/demo-project/services/firestore.googleapis.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The relative resource name of the Service to retrieve, in the format: ``` projects/{project_number}/services/{service_id} ``` Note that the `service_id` element must be a supported service ID. Consult the Service.name field for a list of supported service IDs. Format: `projects/<id>/services/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enforcementMode` | `string \| null` | No | Required. The baseline protection EnforcementMode for this service. |
+| `name` | `string \| null` | No | Required. The relative resource name of the service configuration object, in the format: ``` projects/{project_number}/services/{service_id} ``` Note that the `service_id` element must be a supported service ID. Currently, the following service IDs are supported. |
+| `etag` | `string \| null` | No | Optional. This checksum is computed by the server based on the value of other fields, and may be sent on update and delete requests to ensure the client has an up-to-date value before proceeding. This etag is strongly validated as defined by RFC 7232. |
+| `replayProtection` | `string \| null` | No | Optional. The replay protection EnforcementMode for this service. Note that this field cannot be set to a level higher than that of baseline protection. For example, if the enforcement mode for baseline protection is set to `UNENFORCED`, this field cannot be set to `ENFORCED`. In order to enforce replay protection, you must first enforce App Check's baseline protection. An HTTP 400 error will be returned in this case. By default, this field is set to `OFF`. Setting this field to `UNENFORCED` or `ENFORCED` is considered opting into replay protection. |
+| `updateTime` | `string \| null` | No | Output only. Timestamp when this service configuration object was most recently updated. |
+
+
+
+---
+
+## services.list
+
+`appCheck.services.list`
+
+Lists all Service configurations for the specified project. Only Services which were explicitly configured using UpdateService or BatchUpdateServices will be returned (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.appCheck.services.list({ parent: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The relative resource name of the parent project for which to list each associated Service, in the format: ``` projects/{project_number} ``` Format: `projects/<id>`. |
+| `pageSize` | `number` | No | The maximum number of Services to return in the response. Only explicitly configured services are returned. The server may return fewer than this at its own discretion. If no value is specified (or too large a value is specified), the server will impose its own limit. |
+| `pageToken` | `string` | No | Token returned from a previous call to ListServices indicating where in the set of Services to resume listing. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to ListServices must match the call that provided the page token; if they do not match, the result is undefined. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `services` | `object[] \| null` | No | The Services retrieved. |
+| `nextPageToken` | `string \| null` | No | If the result list is too large to fit in a single response, then a token is returned. If the string is empty or omitted, then this response is the last page of results. This token can be used in a subsequent call to ListServices to find the next group of Services. Page tokens are short-lived and should not be persisted. |
+
+<AccordionGroup>
+<Accordion title="services full type">
+
+```text
+{
+  enforcementMode?: string | null,
+  name?: string | null,
+  etag?: string | null,
+  replayProtection?: string | null,
+  updateTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## services.patch
+
+`appCheck.services.patch`
+
+Updates the specified Service configuration
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appCheck.services.patch({ name: 'projects/demo-project/services/firestore.googleapis.com', updateMask: 'enforcementMode', enforcementMode: 'ENFORCED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The relative resource name of the service configuration object, in the format: ``` projects/{project_number}/services/{service_id} ``` Note that the `service_id` element must be a supported service ID. Currently, the following service IDs are supported. Format: `projects/<id>/services/<id>`. |
+| `updateMask` | `string` | Yes | Required. A comma-separated list of names of fields in the Service to update. Example: `enforcement_mode`. |
+| `enforcementMode` | `OFF \| UNENFORCED \| ENFORCED` | No | Required. The baseline protection EnforcementMode for this service. |
+| `body_name` | `string` | No | Required. The relative resource name of the service configuration object, in the format: ``` projects/{project_number}/services/{service_id} ``` Note that the `service_id` element must be a supported service ID. Currently, the following service IDs are supported. |
+| `etag` | `string` | No | Optional. This checksum is computed by the server based on the value of other fields, and may be sent on update and delete requests to ensure the client has an up-to-date value before proceeding. This etag is strongly validated as defined by RFC 7232. |
+| `replayProtection` | `OFF \| UNENFORCED \| ENFORCED` | No | Optional. The replay protection EnforcementMode for this service. Note that this field cannot be set to a level higher than that of baseline protection. For example, if the enforcement mode for baseline protection is set to `UNENFORCED`, this field cannot be set to `ENFORCED`. In order to enforce replay protection, you must first enforce App Check's baseline protection. An HTTP 400 error will be returned in this case. By default, this field is set to `OFF`. Setting this field to `UNENFORCED` or `ENFORCED` is considered opting into replay protection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enforcementMode` | `string \| null` | No | Required. The baseline protection EnforcementMode for this service. |
+| `name` | `string \| null` | No | Required. The relative resource name of the service configuration object, in the format: ``` projects/{project_number}/services/{service_id} ``` Note that the `service_id` element must be a supported service ID. Currently, the following service IDs are supported. |
+| `etag` | `string \| null` | No | Optional. This checksum is computed by the server based on the value of other fields, and may be sent on update and delete requests to ensure the client has an up-to-date value before proceeding. This etag is strongly validated as defined by RFC 7232. |
+| `replayProtection` | `string \| null` | No | Optional. The replay protection EnforcementMode for this service. Note that this field cannot be set to a level higher than that of baseline protection. For example, if the enforcement mode for baseline protection is set to `UNENFORCED`, this field cannot be set to `ENFORCED`. In order to enforce replay protection, you must first enforce App Check's baseline protection. An HTTP 400 error will be returned in this case. By default, this field is set to `OFF`. Setting this field to `UNENFORCED` or `ENFORCED` is considered opting into replay protection. |
+| `updateTime` | `string \| null` | No | Output only. Timestamp when this service configuration object was most recently updated. |
+
+
+
+---
+
+## services.resourcePolicies.batchUpdate
+
+`appCheck.services.resourcePolicies.batchUpdate`
+
+Atomically updates the specified ResourcePolicy configurations
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appCheck.services.resourcePolicies.batchUpdate({ parent: 'projects/demo-project/services/firestore.googleapis.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The parent service name, in the format ``` projects/{project_number}/services/{service_id} ``` The parent collection in the `name` field of any resource being updated must match this field, or the entire batch fails. Format: `projects/<id>/services/<id>`. |
+| `updateMask` | `string` | No | Optional. A comma-separated list of names of fields in the ResourcePolicy objects to update. Example: `enforcement_mode`. If this field is present, the `update_mask` field in the UpdateResourcePolicyRequest messages must all match this field, or the entire batch fails and no updates will be committed. |
+| `requests` | `object[]` | No | Required. The request messages specifying the ResourcePolicy objects to update. A maximum of 100 objects can be updated in a batch. |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  updateMask?: string,
+  resourcePolicy?: {
+    name?: string,
+    enforcementMode?: OFF | UNENFORCED | ENFORCED,
+    etag?: string,
+    targetResource?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourcePolicies` | `object[] \| null` | No | ResourcePolicy objects after the updates have been applied. |
+
+<AccordionGroup>
+<Accordion title="resourcePolicies full type">
+
+```text
+{
+  name?: string | null,
+  enforcementMode?: string | null,
+  etag?: string | null,
+  updateTime?: string | null,
+  targetResource?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## services.resourcePolicies.create
+
+`appCheck.services.resourcePolicies.create`
+
+Creates the specified ResourcePolicy configuration
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appCheck.services.resourcePolicies.create({ parent: 'projects/demo-project/services/firestore.googleapis.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The relative resource name of the parent Service in which the specified ResourcePolicy will be created, in the format: ``` projects/{project_number}/services/{service_id} ``` Note that the `service_id` element must be a supported service ID. Consult the ResourcePolicy.name field for a list of supported service IDs. Format: `projects/<id>/services/<id>`. |
+| `name` | `string` | No | Required. Identifier. The relative name of the resource policy object, in the format: ``` projects/{project_number}/services/{service_id}/resourcePolicies/{resource_policy_id} ``` Note that the `service_id` element must be a supported service ID. Currently, the following service IDs are supported: * `oauth2.googleapis.com` (Google Identity for iOS) `resource_policy_id` is a system-generated UID. |
+| `enforcementMode` | `OFF \| UNENFORCED \| ENFORCED` | No | Required. The baseline protection EnforcementMode for this resource. This will override the service-level baseline protection EnforcementMode. |
+| `etag` | `string` | No | This checksum is computed by the server based on the value of other fields, and may be sent on update and delete requests to ensure the client has an up-to-date value before proceeding. This etag is strongly validated as defined by RFC 7232. |
+| `targetResource` | `string` | No | Required. Service specific name of the resource object to which this policy applies, in the format: * **iOS OAuth clients** (Google Identity for iOS): `//oauth2.googleapis.com/projects/{project_number}/oauthClients/{oauth_client_id}` Note that the resource must belong to the service specified in the `name` and be from the same project as this policy, but the resource is allowed to be missing at the time of creation of this policy; in that case, we make a best-effort attempt at respecting this policy, but it may not have any effect until the resource is fully created. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Required. Identifier. The relative name of the resource policy object, in the format: ``` projects/{project_number}/services/{service_id}/resourcePolicies/{resource_policy_id} ``` Note that the `service_id` element must be a supported service ID. Currently, the following service IDs are supported: * `oauth2.googleapis.com` (Google Identity for iOS) `resource_policy_id` is a system-generated UID. |
+| `enforcementMode` | `string \| null` | No | Required. The baseline protection EnforcementMode for this resource. This will override the service-level baseline protection EnforcementMode. |
+| `etag` | `string \| null` | No | This checksum is computed by the server based on the value of other fields, and may be sent on update and delete requests to ensure the client has an up-to-date value before proceeding. This etag is strongly validated as defined by RFC 7232. |
+| `updateTime` | `string \| null` | No | Output only. Timestamp when this resource policy configuration object was most recently updated. |
+| `targetResource` | `string \| null` | No | Required. Service specific name of the resource object to which this policy applies, in the format: * **iOS OAuth clients** (Google Identity for iOS): `//oauth2.googleapis.com/projects/{project_number}/oauthClients/{oauth_client_id}` Note that the resource must belong to the service specified in the `name` and be from the same project as this policy, but the resource is allowed to be missing at the time of creation of this policy; in that case, we make a best-effort attempt at respecting this policy, but it may not have any effect until the resource is fully created. |
+
+
+
+---
+
+## services.resourcePolicies.delete
+
+`appCheck.services.resourcePolicies.delete`
+
+Deletes the specified ResourcePolicy configuration
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.appCheck.services.resourcePolicies.delete({ name: 'projects/demo-project/services/firestore.googleapis.com/resourcePolicies/rp-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `etag` | `string` | No | The checksum to be validated against the current ResourcePolicy, to ensure the client has an up-to-date value before proceeding. This checksum is computed by the server based on the values of fields in the ResourcePolicy object, and can be obtained from the ResourcePolicy object received from the last CreateResourcePolicy, GetResourcePolicy, ListResourcePolicies, UpdateResourcePolicy, or BatchUpdateResourcePolicies call. This etag is strongly validated as defined by RFC 7232. |
+| `name` | `string` | Yes | Required. The relative resource name of the ResourcePolicy to delete, in the format: ``` projects/{project_number}/services/{service_id}/resourcePolicies/{resource_policy_id} ``` Format: `projects/<id>/services/<id>/resourcePolicies/<id>`. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## services.resourcePolicies.get
+
+`appCheck.services.resourcePolicies.get`
+
+Gets the requested ResourcePolicy configuration
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.appCheck.services.resourcePolicies.get({ name: 'projects/demo-project/services/firestore.googleapis.com/resourcePolicies/rp-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The relative resource name of the ResourcePolicy to retrieve, in the format: ``` projects/{project_number}/services/{service_id}/resourcePolicies/{resource_policy_id} ``` Note that the `service_id` element must be a supported service ID. Consult the ResourcePolicy.name field for a list of supported service IDs. Format: `projects/<id>/services/<id>/resourcePolicies/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Required. Identifier. The relative name of the resource policy object, in the format: ``` projects/{project_number}/services/{service_id}/resourcePolicies/{resource_policy_id} ``` Note that the `service_id` element must be a supported service ID. Currently, the following service IDs are supported: * `oauth2.googleapis.com` (Google Identity for iOS) `resource_policy_id` is a system-generated UID. |
+| `enforcementMode` | `string \| null` | No | Required. The baseline protection EnforcementMode for this resource. This will override the service-level baseline protection EnforcementMode. |
+| `etag` | `string \| null` | No | This checksum is computed by the server based on the value of other fields, and may be sent on update and delete requests to ensure the client has an up-to-date value before proceeding. This etag is strongly validated as defined by RFC 7232. |
+| `updateTime` | `string \| null` | No | Output only. Timestamp when this resource policy configuration object was most recently updated. |
+| `targetResource` | `string \| null` | No | Required. Service specific name of the resource object to which this policy applies, in the format: * **iOS OAuth clients** (Google Identity for iOS): `//oauth2.googleapis.com/projects/{project_number}/oauthClients/{oauth_client_id}` Note that the resource must belong to the service specified in the `name` and be from the same project as this policy, but the resource is allowed to be missing at the time of creation of this policy; in that case, we make a best-effort attempt at respecting this policy, but it may not have any effect until the resource is fully created. |
+
+
+
+---
+
+## services.resourcePolicies.list
+
+`appCheck.services.resourcePolicies.list`
+
+Lists all ResourcePolicy configurations for the specified project and service (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.appCheck.services.resourcePolicies.list({ parent: 'projects/demo-project/services/firestore.googleapis.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Optional. Filters the results by the specified rule. For the exact syntax of this field, please consult the [AIP-160](https://google.aip.dev/160) standard. Currently, since the only fields in the ResourcePolicy resource are the scalar fields `enforcement_mode` and `target_resource`, this method does not support the traversal operator (`.`) or the has operator (`:`). |
+| `pageSize` | `number` | No | The maximum number of ResourcePolicy objects to return in the response. The server may return fewer than this at its own discretion. If no value is specified (or too large a value is specified), the server will impose its own limit. |
+| `parent` | `string` | Yes | Required. The relative resource name of the parent Service for which to list each associated ResourcePolicy, in the format: ``` projects/{project_number}/services/{service_id} ``` Note that the `service_id` element must be a supported service ID. Consult the ResourcePolicy.name field for a list of supported service IDs. Format: `projects/<id>/services/<id>`. |
+| `pageToken` | `string` | No | Token returned from a previous call to ListResourcePolicies indicating where in the set of ResourcePolicy objects to resume listing. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to ListResourcePolicies must match the call that provided the page token; if they do not match, the result is undefined. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourcePolicies` | `object[] \| null` | No | The ResourcePolicy objects retrieved. |
+| `nextPageToken` | `string \| null` | No | If the result list is too large to fit in a single response, then a token is returned. If the string is empty or omitted, then this response is the last page of results. This token can be used in a subsequent call to ListResourcePolicies to find the next group of ResourcePolicy objects. Page tokens are short-lived and should not be persisted. |
+
+<AccordionGroup>
+<Accordion title="resourcePolicies full type">
+
+```text
+{
+  name?: string | null,
+  enforcementMode?: string | null,
+  etag?: string | null,
+  updateTime?: string | null,
+  targetResource?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## services.resourcePolicies.patch
+
+`appCheck.services.resourcePolicies.patch`
+
+Updates the specified ResourcePolicy configuration
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.appCheck.services.resourcePolicies.patch({ name: 'projects/demo-project/services/oauth2.googleapis.com/resourcePolicies/rp-1', updateMask: 'enforcementMode', enforcementMode: 'UNENFORCED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. Identifier. The relative name of the resource policy object, in the format: ``` projects/{project_number}/services/{service_id}/resourcePolicies/{resource_policy_id} ``` Note that the `service_id` element must be a supported service ID. Currently, the following service IDs are supported: * `oauth2.googleapis.com` (Google Identity for iOS) `resource_policy_id` is a system-generated UID. Format: `projects/<id>/services/<id>/resourcePolicies/<id>`. |
+| `updateMask` | `string` | Yes | Required. A comma-separated list of names of fields in the ResourcePolicy to update. Example: `enforcement_mode`. |
+| `body_name` | `string` | No | Required. Identifier. The relative name of the resource policy object, in the format: ``` projects/{project_number}/services/{service_id}/resourcePolicies/{resource_policy_id} ``` Note that the `service_id` element must be a supported service ID. Currently, the following service IDs are supported: * `oauth2.googleapis.com` (Google Identity for iOS) `resource_policy_id` is a system-generated UID. |
+| `enforcementMode` | `OFF \| UNENFORCED \| ENFORCED` | No | Required. The baseline protection EnforcementMode for this resource. This will override the service-level baseline protection EnforcementMode. |
+| `etag` | `string` | No | This checksum is computed by the server based on the value of other fields, and may be sent on update and delete requests to ensure the client has an up-to-date value before proceeding. This etag is strongly validated as defined by RFC 7232. |
+| `targetResource` | `string` | No | Required. Service specific name of the resource object to which this policy applies, in the format: * **iOS OAuth clients** (Google Identity for iOS): `//oauth2.googleapis.com/projects/{project_number}/oauthClients/{oauth_client_id}` Note that the resource must belong to the service specified in the `name` and be from the same project as this policy, but the resource is allowed to be missing at the time of creation of this policy; in that case, we make a best-effort attempt at respecting this policy, but it may not have any effect until the resource is fully created. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Required. Identifier. The relative name of the resource policy object, in the format: ``` projects/{project_number}/services/{service_id}/resourcePolicies/{resource_policy_id} ``` Note that the `service_id` element must be a supported service ID. Currently, the following service IDs are supported: * `oauth2.googleapis.com` (Google Identity for iOS) `resource_policy_id` is a system-generated UID. |
+| `enforcementMode` | `string \| null` | No | Required. The baseline protection EnforcementMode for this resource. This will override the service-level baseline protection EnforcementMode. |
+| `etag` | `string \| null` | No | This checksum is computed by the server based on the value of other fields, and may be sent on update and delete requests to ensure the client has an up-to-date value before proceeding. This etag is strongly validated as defined by RFC 7232. |
+| `updateTime` | `string \| null` | No | Output only. Timestamp when this resource policy configuration object was most recently updated. |
+| `targetResource` | `string \| null` | No | Required. Service specific name of the resource object to which this policy applies, in the format: * **iOS OAuth clients** (Google Identity for iOS): `//oauth2.googleapis.com/projects/{project_number}/oauthClients/{oauth_client_id}` Note that the resource must belong to the service specified in the `name` and be from the same project as this policy, but the resource is allowed to be missing at the time of creation of this policy; in that case, we make a best-effort attempt at respecting this policy, but it may not have any effect until the resource is fully created. |
+
+
+
+---
+

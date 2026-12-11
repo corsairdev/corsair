@@ -1,0 +1,152 @@
+---
+title: "Maritime API: Usage"
+sidebarTitle: "Usage"
+description: "Maritime API reference for Usage: 3 `maritime.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Maritime API reference](/plugins/maritime/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## daily
+
+`usage.daily`
+
+The account's cost by day: hosting (the usage ledger on a usage plan, allocated under a seat plan, else debits), LLM, minutes
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.usage.daily({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | ISO start (default: to - 30d) |
+| `to` | `string` | No | ISO end (default: now) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `periodStart` | `string \| null` | No | — |
+| `periodEnd` | `string \| null` | No | — |
+| `hostingBasis` | `string \| null` | No | — |
+| `plan` | `string \| null \| null` | No | — |
+| `days` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="days full type">
+
+```text
+{
+  day?: string | null,
+  computeMinutes?: number | null,
+  hostingCostCents?: number | null,
+  llmCostCents?: number | null,
+  totalCostCents?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## report
+
+`usage.report`
+
+Get the usage report for the last 30 days: compute minutes and hosting, LLM and total cost, per agent
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.usage.report({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | ISO start (default: to - 30d) |
+| `to` | `string` | No | ISO end (default: now) |
+| `projectId` | `string` | No | — |
+| `externalUserId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `periodStart` | `string \| null` | No | — |
+| `periodEnd` | `string \| null` | No | — |
+| `hostingBasis` | `string \| null` | No | — |
+| `plan` | `string \| null \| null` | No | — |
+| `computeMinutes` | `number \| null` | No | — |
+| `hostingCostCents` | `number \| null` | No | — |
+| `llmCostCents` | `number \| null` | No | — |
+| `totalCostCents` | `number \| null` | No | — |
+| `agents` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  agentId?: string | null,
+  source?: string | null,
+  agentName?: string | null | null,
+  externalUserId?: string | null | null,
+  projectId?: string | null | null,
+  computeMinutes?: number | null,
+  hostingCostCents?: number | null,
+  slotCostCents?: number | null,
+  addOnCostCents?: number | null,
+  llmCostCents?: number | null,
+  totalCostCents?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sandboxes
+
+`usage.sandboxes`
+
+Lists usage records that overlap ``from`` to ``to``, oldest first
+
+**Risk:** `read`
+
+```ts
+await corsair.maritime.api.usage.sandboxes({ from: '2026-11-01T00:00:00Z', to: '2026-11-27T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | RFC 3339 start of the window. |
+| `to` | `string` | Yes | RFC 3339 end of the window. |
+| `sandbox` | `string` | No | Only this sandbox. |
+| `endUser` | `string` | No | Only this end user. |
+| `limit` | `number` | No | Page size, 1 to 100 (Maritime default 50). |
+| `cursor` | `string` | No | The previous page's nextCursor. |
+
+
+
+**Output:** `any`
+
+
+---
+

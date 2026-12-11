@@ -1,0 +1,2563 @@
+---
+title: "Square API: Payments"
+sidebarTitle: "Payments"
+description: "Square API reference for Payments: 8 `square.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Square API reference](/plugins/square/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`payments.cancel`
+
+Cancels (voids) a payment. You can use this endpoint to cancel a payment with the APPROVED `status`. Moves money. Square takes no idempotency_key here; payments.get shows whether the payment is already canceled before you repeat the call. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.square.api.payments.cancel({ payment_id: '<payment id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_id` | `string` | Yes | The ID of the payment to cancel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `payment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  amount_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  tip_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  total_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  app_fee_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  app_fee_allocations?: Record<string, any>[] | null,
+  approved_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  processing_fee?: {
+    effective_at?: string | null,
+    type?: string | null,
+    amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  }[] | null,
+  refunded_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  status?: string | null,
+  delay_duration?: string | null,
+  delay_action?: string | null,
+  delayed_until?: string | null,
+  source_type?: string | null,
+  card_details?: {
+    status?: string | null,
+    card?: {
+      id?: string | null,
+      card_brand?: string | null,
+      last_4?: string | null,
+      exp_month?: number | null,
+      exp_year?: number | null,
+      cardholder_name?: string | null,
+      billing_address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        address_line_3?: string | null,
+        locality?: string | null,
+        sublocality?: string | null,
+        sublocality_2?: string | null,
+        sublocality_3?: string | null,
+        administrative_district_level_1?: string | null,
+        administrative_district_level_2?: string | null,
+        administrative_district_level_3?: string | null,
+        postal_code?: string | null,
+        country?: string | null,
+        first_name?: string | null,
+        last_name?: string | null
+      } | null,
+      fingerprint?: string | null,
+      customer_id?: string | null,
+      merchant_id?: string | null,
+      reference_id?: string | null,
+      enabled?: boolean | null,
+      card_type?: string | null,
+      prepaid_type?: string | null,
+      bin?: string | null,
+      created_at?: string | null,
+      disabled_at?: string | null,
+      version?: number | null,
+      card_co_brand?: string | null,
+      issuer_alert?: string | null,
+      issuer_alert_at?: string | null,
+      hsa_fsa?: boolean | null
+    } | null,
+    entry_method?: string | null,
+    cvv_status?: string | null,
+    avs_status?: string | null,
+    auth_result_code?: string | null,
+    application_identifier?: string | null,
+    application_name?: string | null,
+    application_cryptogram?: string | null,
+    verification_method?: string | null,
+    verification_results?: string | null,
+    statement_description?: string | null,
+    device_details?: {
+      device_id?: string | null,
+      device_installation_id?: string | null,
+      device_name?: string | null
+    } | null,
+    card_payment_timeline?: {
+      authorized_at?: string | null,
+      captured_at?: string | null,
+      voided_at?: string | null
+    } | null,
+    refund_requires_card_presence?: boolean | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null,
+    applied_card_surcharge_details?: {
+      card_surcharge_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    wallet_type?: string | null
+  } | null,
+  cash_details?: {
+    buyer_supplied_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    change_back_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  } | null,
+  bank_account_details?: {
+    bank_name?: string | null,
+    transfer_type?: string | null,
+    account_ownership_type?: string | null,
+    fingerprint?: string | null,
+    country?: string | null,
+    statement_description?: string | null,
+    ach_details?: {
+      routing_number?: string | null,
+      account_number_suffix?: string | null,
+      account_type?: string | null
+    } | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null
+  } | null,
+  electronic_money_details?: {
+    felica_details?: {
+      terminal_id?: string | null,
+      felica_masked_card_number?: string | null,
+      felica_brand?: string | null
+    } | null
+  } | null,
+  external_details?: {
+    type?: string | null,
+    source?: string | null,
+    source_id?: string | null,
+    source_fee_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  } | null,
+  wallet_details?: {
+    status?: string | null,
+    brand?: string | null,
+    cash_app_details?: {
+      buyer_full_name?: string | null,
+      buyer_country_code?: string | null,
+      buyer_cashtag?: string | null
+    } | null,
+    lightning_details?: {
+      payment_url?: string | null
+    } | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null
+  } | null,
+  buy_now_pay_later_details?: {
+    brand?: string | null,
+    afterpay_details?: {
+      email_address?: string | null
+    } | null,
+    clearpay_details?: {
+      email_address?: string | null
+    } | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null
+  } | null,
+  square_account_details?: {
+    payment_source_token?: string | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null
+  } | null,
+  location_id?: string | null,
+  order_id?: string | null,
+  reference_id?: string | null,
+  customer_id?: string | null,
+  employee_id?: string | null,
+  team_member_id?: string | null,
+  refund_ids?: string[] | null,
+  risk_evaluation?: {
+    created_at?: string | null,
+    risk_level?: string | null
+  } | null,
+  terminal_checkout_id?: string | null,
+  buyer_email_address?: string | null,
+  billing_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    address_line_3?: string | null,
+    locality?: string | null,
+    sublocality?: string | null,
+    sublocality_2?: string | null,
+    sublocality_3?: string | null,
+    administrative_district_level_1?: string | null,
+    administrative_district_level_2?: string | null,
+    administrative_district_level_3?: string | null,
+    postal_code?: string | null,
+    country?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  shipping_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    address_line_3?: string | null,
+    locality?: string | null,
+    sublocality?: string | null,
+    sublocality_2?: string | null,
+    sublocality_3?: string | null,
+    administrative_district_level_1?: string | null,
+    administrative_district_level_2?: string | null,
+    administrative_district_level_3?: string | null,
+    postal_code?: string | null,
+    country?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  note?: string | null,
+  statement_description_identifier?: string | null,
+  capabilities?: string[] | null,
+  receipt_number?: string | null,
+  receipt_url?: string | null,
+  device_details?: {
+    device_id?: string | null,
+    device_installation_id?: string | null,
+    device_name?: string | null
+  } | null,
+  application_details?: {
+    square_product?: string | null,
+    application_id?: string | null
+  } | null,
+  buyer_currency_exchange?: Record<string, any> | null,
+  is_offline_payment?: boolean | null,
+  offline_payment_details?: {
+    client_created_at?: string | null
+  } | null,
+  version_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancelByIdempotencyKey
+
+`payments.cancelByIdempotencyKey`
+
+Voids a payment by the idempotency_key of the payments.create call that made it; use when that call's response was lost. Moves money. Its idempotency_key names the payment to cancel; it does not make this call repeatable. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.square.api.payments.cancelByIdempotencyKey({ idempotency_key: '<key of the payments.create to void>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | Yes | The `idempotency_key` identifying the payment to be canceled. |
+
+The `idempotency_key` here names the payment to cancel (the key of the `payments.create` call that made it). It does not make this call repeatable.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## complete
+
+`payments.complete`
+
+Completes (captures) a payment. By default, payments are set to complete immediately after they are created. Moves money. Square takes no idempotency_key here; payments.get shows whether the payment is already completed before you repeat the call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.square.api.payments.complete({ payment_id: '<payment id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version_token` | `string \| null` | No | Used for optimistic concurrency. This opaque token identifies the current `Payment` version that the caller expects. |
+| `payment_id` | `string` | Yes | The unique ID identifying the payment to be completed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `payment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  amount_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  tip_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  total_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  app_fee_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  app_fee_allocations?: Record<string, any>[] | null,
+  approved_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  processing_fee?: {
+    effective_at?: string | null,
+    type?: string | null,
+    amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  }[] | null,
+  refunded_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  status?: string | null,
+  delay_duration?: string | null,
+  delay_action?: string | null,
+  delayed_until?: string | null,
+  source_type?: string | null,
+  card_details?: {
+    status?: string | null,
+    card?: {
+      id?: string | null,
+      card_brand?: string | null,
+      last_4?: string | null,
+      exp_month?: number | null,
+      exp_year?: number | null,
+      cardholder_name?: string | null,
+      billing_address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        address_line_3?: string | null,
+        locality?: string | null,
+        sublocality?: string | null,
+        sublocality_2?: string | null,
+        sublocality_3?: string | null,
+        administrative_district_level_1?: string | null,
+        administrative_district_level_2?: string | null,
+        administrative_district_level_3?: string | null,
+        postal_code?: string | null,
+        country?: string | null,
+        first_name?: string | null,
+        last_name?: string | null
+      } | null,
+      fingerprint?: string | null,
+      customer_id?: string | null,
+      merchant_id?: string | null,
+      reference_id?: string | null,
+      enabled?: boolean | null,
+      card_type?: string | null,
+      prepaid_type?: string | null,
+      bin?: string | null,
+      created_at?: string | null,
+      disabled_at?: string | null,
+      version?: number | null,
+      card_co_brand?: string | null,
+      issuer_alert?: string | null,
+      issuer_alert_at?: string | null,
+      hsa_fsa?: boolean | null
+    } | null,
+    entry_method?: string | null,
+    cvv_status?: string | null,
+    avs_status?: string | null,
+    auth_result_code?: string | null,
+    application_identifier?: string | null,
+    application_name?: string | null,
+    application_cryptogram?: string | null,
+    verification_method?: string | null,
+    verification_results?: string | null,
+    statement_description?: string | null,
+    device_details?: {
+      device_id?: string | null,
+      device_installation_id?: string | null,
+      device_name?: string | null
+    } | null,
+    card_payment_timeline?: {
+      authorized_at?: string | null,
+      captured_at?: string | null,
+      voided_at?: string | null
+    } | null,
+    refund_requires_card_presence?: boolean | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null,
+    applied_card_surcharge_details?: {
+      card_surcharge_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    wallet_type?: string | null
+  } | null,
+  cash_details?: {
+    buyer_supplied_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    change_back_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  } | null,
+  bank_account_details?: {
+    bank_name?: string | null,
+    transfer_type?: string | null,
+    account_ownership_type?: string | null,
+    fingerprint?: string | null,
+    country?: string | null,
+    statement_description?: string | null,
+    ach_details?: {
+      routing_number?: string | null,
+      account_number_suffix?: string | null,
+      account_type?: string | null
+    } | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null
+  } | null,
+  electronic_money_details?: {
+    felica_details?: {
+      terminal_id?: string | null,
+      felica_masked_card_number?: string | null,
+      felica_brand?: string | null
+    } | null
+  } | null,
+  external_details?: {
+    type?: string | null,
+    source?: string | null,
+    source_id?: string | null,
+    source_fee_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  } | null,
+  wallet_details?: {
+    status?: string | null,
+    brand?: string | null,
+    cash_app_details?: {
+      buyer_full_name?: string | null,
+      buyer_country_code?: string | null,
+      buyer_cashtag?: string | null
+    } | null,
+    lightning_details?: {
+      payment_url?: string | null
+    } | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null
+  } | null,
+  buy_now_pay_later_details?: {
+    brand?: string | null,
+    afterpay_details?: {
+      email_address?: string | null
+    } | null,
+    clearpay_details?: {
+      email_address?: string | null
+    } | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null
+  } | null,
+  square_account_details?: {
+    payment_source_token?: string | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null
+  } | null,
+  location_id?: string | null,
+  order_id?: string | null,
+  reference_id?: string | null,
+  customer_id?: string | null,
+  employee_id?: string | null,
+  team_member_id?: string | null,
+  refund_ids?: string[] | null,
+  risk_evaluation?: {
+    created_at?: string | null,
+    risk_level?: string | null
+  } | null,
+  terminal_checkout_id?: string | null,
+  buyer_email_address?: string | null,
+  billing_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    address_line_3?: string | null,
+    locality?: string | null,
+    sublocality?: string | null,
+    sublocality_2?: string | null,
+    sublocality_3?: string | null,
+    administrative_district_level_1?: string | null,
+    administrative_district_level_2?: string | null,
+    administrative_district_level_3?: string | null,
+    postal_code?: string | null,
+    country?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  shipping_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    address_line_3?: string | null,
+    locality?: string | null,
+    sublocality?: string | null,
+    sublocality_2?: string | null,
+    sublocality_3?: string | null,
+    administrative_district_level_1?: string | null,
+    administrative_district_level_2?: string | null,
+    administrative_district_level_3?: string | null,
+    postal_code?: string | null,
+    country?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  note?: string | null,
+  statement_description_identifier?: string | null,
+  capabilities?: string[] | null,
+  receipt_number?: string | null,
+  receipt_url?: string | null,
+  device_details?: {
+    device_id?: string | null,
+    device_installation_id?: string | null,
+    device_name?: string | null
+  } | null,
+  application_details?: {
+    square_product?: string | null,
+    application_id?: string | null
+  } | null,
+  buyer_currency_exchange?: Record<string, any> | null,
+  is_offline_payment?: boolean | null,
+  offline_payment_details?: {
+    client_created_at?: string | null
+  } | null,
+  version_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`payments.create`
+
+Creates a payment using the provided source. customer_id is required if source_id is a card on file created with the Cards API. Moves money. Pass the same idempotency_key to retry safely.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.square.api.payments.create({
+	source_id: 'cnon:card-nonce-ok',
+	idempotency_key: '<a unique key; reuse it to retry this charge>',
+	amount_money: { amount: 1000, currency: 'USD' },
+	location_id: '<location id>',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_id` | `string` | Yes | The ID for the source of funds for this payment. |
+| `idempotency_key` | `string` | Yes | A unique string that identifies this `CreatePayment` request. Keys can be any valid string but must be unique for every `CreatePayment` request. |
+| `amount_money` | `object` | No | The amount of money to accept for this payment, not including `tip_money`. |
+| `tip_money` | `object` | No | The amount designated as a tip, in addition to `amount_money`. |
+| `app_fee_money` | `object` | No | The amount of money that the developer is taking as a fee for facilitating the payment on behalf of the seller. |
+| `app_fee_allocations` | `Record<string, any>[]` | No | Details pertaining to recipients of the application fee. The sum of the amounts in the app_fee_allocations must equal the app_fee_money amount, if present. |
+| `delay_duration` | `string` | No | The duration of time after the payment's creation when Square automatically either completes or cancels the payment depending on the `delay_action` field value. |
+| `delay_action` | `string` | No | The action to be applied to the payment when the `delay_duration` has elapsed. The action must be CANCEL or COMPLETE. For more information, see Time Threshold. |
+| `autocomplete` | `boolean` | No | If set to `true`, this payment will be completed when possible. |
+| `order_id` | `string` | No | Associates a previously created order with this payment. |
+| `customer_id` | `string` | No | The Customer ID of the customer associated with the payment. |
+| `location_id` | `string` | No | The location ID to associate with the payment. If not specified, the main location is used. |
+| `team_member_id` | `string` | No | An optional TeamMember ID to associate with this payment. |
+| `reference_id` | `string` | No | A user-defined ID to associate with the payment. |
+| `verification_token` | `string` | No | An identifying token generated by payments.verifyBuyer(). |
+| `accept_partial_authorization` | `boolean` | No | If set to `true` and charging a Square Gift Card, a payment might be returned with `amount_money` equal to less than what was requested. |
+| `buyer_email_address` | `string` | No | The buyer's email address. |
+| `buyer_phone_number` | `string` | No | The buyer's phone number. Must follow the following format: 1. A leading + symbol (followed by a country code) 2. |
+| `billing_address` | `object` | No | The buyer's billing address. |
+| `shipping_address` | `object` | No | The buyer's shipping address. |
+| `note` | `string` | No | An optional note to be entered by the developer when creating a payment. |
+| `statement_description_identifier` | `string` | No | Optional additional payment information to include on the customer's card statement as part of the statement description. |
+| `cash_details` | `object` | No | Additional details required when recording a cash payment (`source_id` is CASH). |
+| `external_details` | `object` | No | Additional details required when recording an external payment (`source_id` is EXTERNAL). |
+| `customer_details` | `object` | No | Details about the customer making the payment. |
+| `offline_payment_details` | `object` | No | An optional field for specifying the offline payment details. This is intended for internal 1st-party callers only. |
+
+Pass `source_id` from Square's Web Payments SDK, a card on file (`cards.create`), or in the sandbox the test nonce `cnon:card-nonce-ok`. The payment completes immediately unless you set `autocomplete: false`; finish a delayed one with `payments.complete`.
+
+<AccordionGroup>
+<Accordion title="amount_money full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+}
+```
+</Accordion>
+
+<Accordion title="tip_money full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+}
+```
+</Accordion>
+
+<Accordion title="app_fee_money full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+}
+```
+</Accordion>
+
+<Accordion title="billing_address full type">
+
+```text
+{
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  address_line_3?: string | null,
+  locality?: string | null,
+  sublocality?: string | null,
+  sublocality_2?: string | null,
+  sublocality_3?: string | null,
+  administrative_district_level_1?: string | null,
+  administrative_district_level_2?: string | null,
+  administrative_district_level_3?: string | null,
+  postal_code?: string | null,
+  country?: ZZ | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CU | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IR | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KP | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SV | SX | SY | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
+  first_name?: string | null,
+  last_name?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  address_line_3?: string | null,
+  locality?: string | null,
+  sublocality?: string | null,
+  sublocality_2?: string | null,
+  sublocality_3?: string | null,
+  administrative_district_level_1?: string | null,
+  administrative_district_level_2?: string | null,
+  administrative_district_level_3?: string | null,
+  postal_code?: string | null,
+  country?: ZZ | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CU | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IR | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KP | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SV | SX | SY | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
+  first_name?: string | null,
+  last_name?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="cash_details full type">
+
+```text
+{
+  buyer_supplied_money: {
+    amount?: number | null,
+    currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+  },
+  change_back_money?: {
+    amount?: number | null,
+    currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+  }
+}
+```
+</Accordion>
+
+<Accordion title="external_details full type">
+
+```text
+{
+  type: string,
+  source: string,
+  source_id?: string | null,
+  source_fee_money?: {
+    amount?: number | null,
+    currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+  }
+}
+```
+</Accordion>
+
+<Accordion title="customer_details full type">
+
+```text
+{
+  customer_initiated?: boolean | null,
+  seller_keyed_in?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="offline_payment_details full type">
+
+```text
+{
+  client_created_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `payment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  amount_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  tip_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  total_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  app_fee_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  app_fee_allocations?: Record<string, any>[] | null,
+  approved_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  processing_fee?: {
+    effective_at?: string | null,
+    type?: string | null,
+    amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  }[] | null,
+  refunded_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  status?: string | null,
+  delay_duration?: string | null,
+  delay_action?: string | null,
+  delayed_until?: string | null,
+  source_type?: string | null,
+  card_details?: {
+    status?: string | null,
+    card?: {
+      id?: string | null,
+      card_brand?: string | null,
+      last_4?: string | null,
+      exp_month?: number | null,
+      exp_year?: number | null,
+      cardholder_name?: string | null,
+      billing_address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        address_line_3?: string | null,
+        locality?: string | null,
+        sublocality?: string | null,
+        sublocality_2?: string | null,
+        sublocality_3?: string | null,
+        administrative_district_level_1?: string | null,
+        administrative_district_level_2?: string | null,
+        administrative_district_level_3?: string | null,
+        postal_code?: string | null,
+        country?: string | null,
+        first_name?: string | null,
+        last_name?: string | null
+      } | null,
+      fingerprint?: string | null,
+      customer_id?: string | null,
+      merchant_id?: string | null,
+      reference_id?: string | null,
+      enabled?: boolean | null,
+      card_type?: string | null,
+      prepaid_type?: string | null,
+      bin?: string | null,
+      created_at?: string | null,
+      disabled_at?: string | null,
+      version?: number | null,
+      card_co_brand?: string | null,
+      issuer_alert?: string | null,
+      issuer_alert_at?: string | null,
+      hsa_fsa?: boolean | null
+    } | null,
+    entry_method?: string | null,
+    cvv_status?: string | null,
+    avs_status?: string | null,
+    auth_result_code?: string | null,
+    application_identifier?: string | null,
+    application_name?: string | null,
+    application_cryptogram?: string | null,
+    verification_method?: string | null,
+    verification_results?: string | null,
+    statement_description?: string | null,
+    device_details?: {
+      device_id?: string | null,
+      device_installation_id?: string | null,
+      device_name?: string | null
+    } | null,
+    card_payment_timeline?: {
+      authorized_at?: string | null,
+      captured_at?: string | null,
+      voided_at?: string | null
+    } | null,
+    refund_requires_card_presence?: boolean | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null,
+    applied_card_surcharge_details?: {
+      card_surcharge_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    wallet_type?: string | null
+  } | null,
+  cash_details?: {
+    buyer_supplied_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    change_back_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  } | null,
+  bank_account_details?: {
+    bank_name?: string | null,
+    transfer_type?: string | null,
+    account_ownership_type?: string | null,
+    fingerprint?: string | null,
+    country?: string | null,
+    statement_description?: string | null,
+    ach_details?: {
+      routing_number?: string | null,
+      account_number_suffix?: string | null,
+      account_type?: string | null
+    } | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null
+  } | null,
+  electronic_money_details?: {
+    felica_details?: {
+      terminal_id?: string | null,
+      felica_masked_card_number?: string | null,
+      felica_brand?: string | null
+    } | null
+  } | null,
+  external_details?: {
+    type?: string | null,
+    source?: string | null,
+    source_id?: string | null,
+    source_fee_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  } | null,
+  wallet_details?: {
+    status?: string | null,
+    brand?: string | null,
+    cash_app_details?: {
+      buyer_full_name?: string | null,
+      buyer_country_code?: string | null,
+      buyer_cashtag?: string | null
+    } | null,
+    lightning_details?: {
+      payment_url?: string | null
+    } | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null
+  } | null,
+  buy_now_pay_later_details?: {
+    brand?: string | null,
+    afterpay_details?: {
+      email_address?: string | null
+    } | null,
+    clearpay_details?: {
+      email_address?: string | null
+    } | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null
+  } | null,
+  square_account_details?: {
+    payment_source_token?: string | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null
+  } | null,
+  location_id?: string | null,
+  order_id?: string | null,
+  reference_id?: string | null,
+  customer_id?: string | null,
+  employee_id?: string | null,
+  team_member_id?: string | null,
+  refund_ids?: string[] | null,
+  risk_evaluation?: {
+    created_at?: string | null,
+    risk_level?: string | null
+  } | null,
+  terminal_checkout_id?: string | null,
+  buyer_email_address?: string | null,
+  billing_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    address_line_3?: string | null,
+    locality?: string | null,
+    sublocality?: string | null,
+    sublocality_2?: string | null,
+    sublocality_3?: string | null,
+    administrative_district_level_1?: string | null,
+    administrative_district_level_2?: string | null,
+    administrative_district_level_3?: string | null,
+    postal_code?: string | null,
+    country?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  shipping_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    address_line_3?: string | null,
+    locality?: string | null,
+    sublocality?: string | null,
+    sublocality_2?: string | null,
+    sublocality_3?: string | null,
+    administrative_district_level_1?: string | null,
+    administrative_district_level_2?: string | null,
+    administrative_district_level_3?: string | null,
+    postal_code?: string | null,
+    country?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  note?: string | null,
+  statement_description_identifier?: string | null,
+  capabilities?: string[] | null,
+  receipt_number?: string | null,
+  receipt_url?: string | null,
+  device_details?: {
+    device_id?: string | null,
+    device_installation_id?: string | null,
+    device_name?: string | null
+  } | null,
+  application_details?: {
+    square_product?: string | null,
+    application_id?: string | null
+  } | null,
+  buyer_currency_exchange?: Record<string, any> | null,
+  is_offline_payment?: boolean | null,
+  offline_payment_details?: {
+    client_created_at?: string | null
+  } | null,
+  version_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`payments.get`
+
+Retrieves details for a specific payment.
+
+**Risk:** `read`
+
+```ts
+await corsair.square.api.payments.get({ payment_id: '<payment id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_id` | `string` | Yes | A unique ID for the desired payment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `payment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  amount_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  tip_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  total_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  app_fee_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  app_fee_allocations?: Record<string, any>[] | null,
+  approved_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  processing_fee?: {
+    effective_at?: string | null,
+    type?: string | null,
+    amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  }[] | null,
+  refunded_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  status?: string | null,
+  delay_duration?: string | null,
+  delay_action?: string | null,
+  delayed_until?: string | null,
+  source_type?: string | null,
+  card_details?: {
+    status?: string | null,
+    card?: {
+      id?: string | null,
+      card_brand?: string | null,
+      last_4?: string | null,
+      exp_month?: number | null,
+      exp_year?: number | null,
+      cardholder_name?: string | null,
+      billing_address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        address_line_3?: string | null,
+        locality?: string | null,
+        sublocality?: string | null,
+        sublocality_2?: string | null,
+        sublocality_3?: string | null,
+        administrative_district_level_1?: string | null,
+        administrative_district_level_2?: string | null,
+        administrative_district_level_3?: string | null,
+        postal_code?: string | null,
+        country?: string | null,
+        first_name?: string | null,
+        last_name?: string | null
+      } | null,
+      fingerprint?: string | null,
+      customer_id?: string | null,
+      merchant_id?: string | null,
+      reference_id?: string | null,
+      enabled?: boolean | null,
+      card_type?: string | null,
+      prepaid_type?: string | null,
+      bin?: string | null,
+      created_at?: string | null,
+      disabled_at?: string | null,
+      version?: number | null,
+      card_co_brand?: string | null,
+      issuer_alert?: string | null,
+      issuer_alert_at?: string | null,
+      hsa_fsa?: boolean | null
+    } | null,
+    entry_method?: string | null,
+    cvv_status?: string | null,
+    avs_status?: string | null,
+    auth_result_code?: string | null,
+    application_identifier?: string | null,
+    application_name?: string | null,
+    application_cryptogram?: string | null,
+    verification_method?: string | null,
+    verification_results?: string | null,
+    statement_description?: string | null,
+    device_details?: {
+      device_id?: string | null,
+      device_installation_id?: string | null,
+      device_name?: string | null
+    } | null,
+    card_payment_timeline?: {
+      authorized_at?: string | null,
+      captured_at?: string | null,
+      voided_at?: string | null
+    } | null,
+    refund_requires_card_presence?: boolean | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null,
+    applied_card_surcharge_details?: {
+      card_surcharge_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    wallet_type?: string | null
+  } | null,
+  cash_details?: {
+    buyer_supplied_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    change_back_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  } | null,
+  bank_account_details?: {
+    bank_name?: string | null,
+    transfer_type?: string | null,
+    account_ownership_type?: string | null,
+    fingerprint?: string | null,
+    country?: string | null,
+    statement_description?: string | null,
+    ach_details?: {
+      routing_number?: string | null,
+      account_number_suffix?: string | null,
+      account_type?: string | null
+    } | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null
+  } | null,
+  electronic_money_details?: {
+    felica_details?: {
+      terminal_id?: string | null,
+      felica_masked_card_number?: string | null,
+      felica_brand?: string | null
+    } | null
+  } | null,
+  external_details?: {
+    type?: string | null,
+    source?: string | null,
+    source_id?: string | null,
+    source_fee_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  } | null,
+  wallet_details?: {
+    status?: string | null,
+    brand?: string | null,
+    cash_app_details?: {
+      buyer_full_name?: string | null,
+      buyer_country_code?: string | null,
+      buyer_cashtag?: string | null
+    } | null,
+    lightning_details?: {
+      payment_url?: string | null
+    } | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null
+  } | null,
+  buy_now_pay_later_details?: {
+    brand?: string | null,
+    afterpay_details?: {
+      email_address?: string | null
+    } | null,
+    clearpay_details?: {
+      email_address?: string | null
+    } | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null
+  } | null,
+  square_account_details?: {
+    payment_source_token?: string | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null
+  } | null,
+  location_id?: string | null,
+  order_id?: string | null,
+  reference_id?: string | null,
+  customer_id?: string | null,
+  employee_id?: string | null,
+  team_member_id?: string | null,
+  refund_ids?: string[] | null,
+  risk_evaluation?: {
+    created_at?: string | null,
+    risk_level?: string | null
+  } | null,
+  terminal_checkout_id?: string | null,
+  buyer_email_address?: string | null,
+  billing_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    address_line_3?: string | null,
+    locality?: string | null,
+    sublocality?: string | null,
+    sublocality_2?: string | null,
+    sublocality_3?: string | null,
+    administrative_district_level_1?: string | null,
+    administrative_district_level_2?: string | null,
+    administrative_district_level_3?: string | null,
+    postal_code?: string | null,
+    country?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  shipping_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    address_line_3?: string | null,
+    locality?: string | null,
+    sublocality?: string | null,
+    sublocality_2?: string | null,
+    sublocality_3?: string | null,
+    administrative_district_level_1?: string | null,
+    administrative_district_level_2?: string | null,
+    administrative_district_level_3?: string | null,
+    postal_code?: string | null,
+    country?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  note?: string | null,
+  statement_description_identifier?: string | null,
+  capabilities?: string[] | null,
+  receipt_number?: string | null,
+  receipt_url?: string | null,
+  device_details?: {
+    device_id?: string | null,
+    device_installation_id?: string | null,
+    device_name?: string | null
+  } | null,
+  application_details?: {
+    square_product?: string | null,
+    application_id?: string | null
+  } | null,
+  buyer_currency_exchange?: Record<string, any> | null,
+  is_offline_payment?: boolean | null,
+  offline_payment_details?: {
+    client_created_at?: string | null
+  } | null,
+  version_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payments.list`
+
+Retrieves a list of payments taken by the account making the request.
+
+**Risk:** `read`
+
+```ts
+await corsair.square.api.payments.list({ cursor: '<cursor>', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `begin_time` | `string` | No | Indicates the start of the time range to retrieve payments for, in RFC 3339 format. The range is determined using the `created_at` field for each Payment. Inclusive. |
+| `end_time` | `string` | No | Indicates the end of the time range to retrieve payments for, in RFC 3339 format. The range is determined using the `created_at` field for each Payment. |
+| `sort_order` | `string` | No | The order in which results are listed by `ListPaymentsRequest.sort_field`: - `ASC` - Oldest to newest. - `DESC` - Newest to oldest (default). |
+| `cursor` | `string` | No | A pagination cursor returned by a previous call to this endpoint. Provide this cursor to retrieve the next set of results for the original query. |
+| `location_id` | `string` | No | Limit results to the location supplied. By default, results are returned for the default (main) location associated with the seller. |
+| `total` | `number` | No | The exact amount in the `total_money` for a payment. |
+| `last_4` | `string` | No | The last four digits of a payment card. |
+| `card_brand` | `string` | No | The brand of the payment card (for example, VISA). |
+| `limit` | `number` | No | The maximum number of results to be returned in a single page. It is possible to receive fewer results than the specified limit on a given page. |
+| `is_offline_payment` | `boolean` | No | Whether the payment was taken offline or not. |
+| `offline_begin_time` | `string` | No | Indicates the start of the time range for which to retrieve offline payments, in RFC 3339 format for timestamps. The range is determined using the `offline_payment_details. |
+| `offline_end_time` | `string` | No | Indicates the end of the time range for which to retrieve offline payments, in RFC 3339 format for timestamps. The range is determined using the `offline_payment_details. |
+| `updated_at_begin_time` | `string` | No | Indicates the start of the time range to retrieve payments for, in RFC 3339 format. The range is determined using the `updated_at` field for each Payment. |
+| `updated_at_end_time` | `string` | No | Indicates the end of the time range to retrieve payments for, in RFC 3339 format. The range is determined using the `updated_at` field for each Payment. |
+| `sort_field` | `CREATED_AT \| OFFLINE_CREATED_AT \| UPDATED_AT` | No | The field used to sort results by. The default is `CREATED_AT`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `payments` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  amount_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  tip_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  total_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  app_fee_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  app_fee_allocations?: Record<string, any>[] | null,
+  approved_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  processing_fee?: {
+    effective_at?: string | null,
+    type?: string | null,
+    amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  }[] | null,
+  refunded_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  status?: string | null,
+  delay_duration?: string | null,
+  delay_action?: string | null,
+  delayed_until?: string | null,
+  source_type?: string | null,
+  card_details?: {
+    status?: string | null,
+    card?: {
+      id?: string | null,
+      card_brand?: string | null,
+      last_4?: string | null,
+      exp_month?: number | null,
+      exp_year?: number | null,
+      cardholder_name?: string | null,
+      billing_address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        address_line_3?: string | null,
+        locality?: string | null,
+        sublocality?: string | null,
+        sublocality_2?: string | null,
+        sublocality_3?: string | null,
+        administrative_district_level_1?: string | null,
+        administrative_district_level_2?: string | null,
+        administrative_district_level_3?: string | null,
+        postal_code?: string | null,
+        country?: string | null,
+        first_name?: string | null,
+        last_name?: string | null
+      } | null,
+      fingerprint?: string | null,
+      customer_id?: string | null,
+      merchant_id?: string | null,
+      reference_id?: string | null,
+      enabled?: boolean | null,
+      card_type?: string | null,
+      prepaid_type?: string | null,
+      bin?: string | null,
+      created_at?: string | null,
+      disabled_at?: string | null,
+      version?: number | null,
+      card_co_brand?: string | null,
+      issuer_alert?: string | null,
+      issuer_alert_at?: string | null,
+      hsa_fsa?: boolean | null
+    } | null,
+    entry_method?: string | null,
+    cvv_status?: string | null,
+    avs_status?: string | null,
+    auth_result_code?: string | null,
+    application_identifier?: string | null,
+    application_name?: string | null,
+    application_cryptogram?: string | null,
+    verification_method?: string | null,
+    verification_results?: string | null,
+    statement_description?: string | null,
+    device_details?: {
+      device_id?: string | null,
+      device_installation_id?: string | null,
+      device_name?: string | null
+    } | null,
+    card_payment_timeline?: {
+      authorized_at?: string | null,
+      captured_at?: string | null,
+      voided_at?: string | null
+    } | null,
+    refund_requires_card_presence?: boolean | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null,
+    applied_card_surcharge_details?: {
+      card_surcharge_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    wallet_type?: string | null
+  } | null,
+  cash_details?: {
+    buyer_supplied_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    change_back_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  } | null,
+  bank_account_details?: {
+    bank_name?: string | null,
+    transfer_type?: string | null,
+    account_ownership_type?: string | null,
+    fingerprint?: string | null,
+    country?: string | null,
+    statement_description?: string | null,
+    ach_details?: {
+      routing_number?: string | null,
+      account_number_suffix?: string | null,
+      account_type?: string | null
+    } | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null
+  } | null,
+  electronic_money_details?: {
+    felica_details?: {
+      terminal_id?: string | null,
+      felica_masked_card_number?: string | null,
+      felica_brand?: string | null
+    } | null
+  } | null,
+  external_details?: {
+    type?: string | null,
+    source?: string | null,
+    source_id?: string | null,
+    source_fee_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  } | null,
+  wallet_details?: {
+    status?: string | null,
+    brand?: string | null,
+    cash_app_details?: {
+      buyer_full_name?: string | null,
+      buyer_country_code?: string | null,
+      buyer_cashtag?: string | null
+    } | null,
+    lightning_details?: {
+      payment_url?: string | null
+    } | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null
+  } | null,
+  buy_now_pay_later_details?: {
+    brand?: string | null,
+    afterpay_details?: {
+      email_address?: string | null
+    } | null,
+    clearpay_details?: {
+      email_address?: string | null
+    } | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null
+  } | null,
+  square_account_details?: {
+    payment_source_token?: string | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null
+  } | null,
+  location_id?: string | null,
+  order_id?: string | null,
+  reference_id?: string | null,
+  customer_id?: string | null,
+  employee_id?: string | null,
+  team_member_id?: string | null,
+  refund_ids?: string[] | null,
+  risk_evaluation?: {
+    created_at?: string | null,
+    risk_level?: string | null
+  } | null,
+  terminal_checkout_id?: string | null,
+  buyer_email_address?: string | null,
+  billing_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    address_line_3?: string | null,
+    locality?: string | null,
+    sublocality?: string | null,
+    sublocality_2?: string | null,
+    sublocality_3?: string | null,
+    administrative_district_level_1?: string | null,
+    administrative_district_level_2?: string | null,
+    administrative_district_level_3?: string | null,
+    postal_code?: string | null,
+    country?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  shipping_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    address_line_3?: string | null,
+    locality?: string | null,
+    sublocality?: string | null,
+    sublocality_2?: string | null,
+    sublocality_3?: string | null,
+    administrative_district_level_1?: string | null,
+    administrative_district_level_2?: string | null,
+    administrative_district_level_3?: string | null,
+    postal_code?: string | null,
+    country?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  note?: string | null,
+  statement_description_identifier?: string | null,
+  capabilities?: string[] | null,
+  receipt_number?: string | null,
+  receipt_url?: string | null,
+  device_details?: {
+    device_id?: string | null,
+    device_installation_id?: string | null,
+    device_name?: string | null
+  } | null,
+  application_details?: {
+    square_product?: string | null,
+    application_id?: string | null
+  } | null,
+  buyer_currency_exchange?: Record<string, any> | null,
+  is_offline_payment?: boolean | null,
+  offline_payment_details?: {
+    client_created_at?: string | null
+  } | null,
+  version_token?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refund
+
+`payments.refund`
+
+Refunds a payment. You can refund the entire payment amount or a portion of it. You can use this endpoint to refund a card payment or record a refund of a cash or external payment. customer_id is required if destination_id is a card on file created with the Cards API, and is only allowed when unlinked=true. Moves money. Pass the same idempotency_key to retry safely. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.square.api.payments.refund({
+	idempotency_key: '<a unique key; reuse it to retry this refund>',
+	payment_id: '<payment id>',
+	amount_money: { amount: 500, currency: 'USD' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | Yes | A unique string that identifies this `RefundPayment` request. The key can be any valid string but must be unique for every `RefundPayment` request. |
+| `amount_money` | `object` | Yes | The amount of money to refund. |
+| `app_fee_money` | `object` | No | The amount of money the developer contributes to help cover the refunded amount. |
+| `app_fee_allocations` | `Record<string, any>[] \| null` | No | Details pertaining to contributors to the refund of the application fee. The sum of the amounts in the app_fee_allocations must equal the app_fee_money amount, if present. |
+| `payment_id` | `string \| null` | No | The unique ID of the payment being refunded. Required when unlinked=false, otherwise must not be set. |
+| `destination_id` | `string \| null` | No | The ID indicating where funds will be refunded to. Required for unlinked refunds. For more information, see Process an Unlinked Refund. |
+| `unlinked` | `boolean \| null` | No | Indicates that the refund is not linked to a Square payment. If set to true, `destination_id` and `location_id` must be supplied while `payment_id` must not be provided. |
+| `location_id` | `string \| null` | No | The location ID associated with the unlinked refund. Required for requests specifying `unlinked=true`. Otherwise, if included when `unlinked=false`, will throw an error. |
+| `customer_id` | `string \| null` | No | The Customer ID of the customer associated with the refund. This is required if the `destination_id` refers to a card on file created using the Cards API. |
+| `reason` | `string \| null` | No | A description of the reason for the refund. |
+| `payment_version_token` | `string \| null` | No | Used for optimistic concurrency. This opaque token identifies the current `Payment` version that the caller expects. |
+| `team_member_id` | `string \| null` | No | An optional TeamMember ID to associate with this refund. |
+| `cash_details` | `object` | No | Additional details required when recording an unlinked cash refund (`destination_id` is CASH). |
+| `external_details` | `object` | No | Additional details required when recording an unlinked external refund (`destination_id` is EXTERNAL). |
+
+Pass `payment_id` and `amount_money`. A refund cannot be reversed; use a new `idempotency_key` for a second refund, and the same one to retry the first.
+
+<AccordionGroup>
+<Accordion title="amount_money full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+}
+```
+</Accordion>
+
+<Accordion title="app_fee_money full type">
+
+```text
+{
+  amount?: number | null,
+  currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+}
+```
+</Accordion>
+
+<Accordion title="cash_details full type">
+
+```text
+{
+  seller_supplied_money: {
+    amount?: number | null,
+    currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+  },
+  change_back_money?: {
+    amount?: number | null,
+    currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+  }
+}
+```
+</Accordion>
+
+<Accordion title="external_details full type">
+
+```text
+{
+  type: string,
+  source: string,
+  source_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `refund` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="refund full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  location_id?: string | null,
+  unlinked?: boolean | null,
+  destination_type?: string | null,
+  destination_details?: {
+    card_details?: {
+      card?: {
+        id?: string | null,
+        card_brand?: string | null,
+        last_4?: string | null,
+        exp_month?: number | null,
+        exp_year?: number | null,
+        cardholder_name?: string | null,
+        billing_address?: {
+          address_line_1?: string | null,
+          address_line_2?: string | null,
+          address_line_3?: string | null,
+          locality?: string | null,
+          sublocality?: string | null,
+          sublocality_2?: string | null,
+          sublocality_3?: string | null,
+          administrative_district_level_1?: string | null,
+          administrative_district_level_2?: string | null,
+          administrative_district_level_3?: string | null,
+          postal_code?: string | null,
+          country?: string | null,
+          first_name?: string | null,
+          last_name?: string | null
+        } | null,
+        fingerprint?: string | null,
+        customer_id?: string | null,
+        merchant_id?: string | null,
+        reference_id?: string | null,
+        enabled?: boolean | null,
+        card_type?: string | null,
+        prepaid_type?: string | null,
+        bin?: string | null,
+        created_at?: string | null,
+        disabled_at?: string | null,
+        version?: number | null,
+        card_co_brand?: string | null,
+        issuer_alert?: string | null,
+        issuer_alert_at?: string | null,
+        hsa_fsa?: boolean | null
+      } | null,
+      entry_method?: string | null,
+      auth_result_code?: string | null
+    } | null,
+    cash_details?: {
+      seller_supplied_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null,
+      change_back_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    external_details?: {
+      type?: string | null,
+      source?: string | null,
+      source_id?: string | null
+    } | null
+  } | null,
+  amount_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  app_fee_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  app_fee_allocations?: Record<string, any>[] | null,
+  processing_fee?: {
+    effective_at?: string | null,
+    type?: string | null,
+    amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  }[] | null,
+  payment_id?: string | null,
+  order_id?: string | null,
+  reason?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  team_member_id?: string | null,
+  terminal_refund_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`payments.update`
+
+Updates a payment with the APPROVED status. You can update the `amount_money` and `tip_money` using this endpoint. Moves money. Pass the same idempotency_key to retry safely.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.square.api.payments.update({ payment_id: '<payment id>', idempotency_key: '<idempotency key>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment` | `object` | No | The updated `Payment` object. |
+| `idempotency_key` | `string` | Yes | A unique string that identifies this `UpdatePayment` request. Keys can be any valid string but must be unique for every `UpdatePayment` request. |
+| `payment_id` | `string` | Yes | The ID of the payment to update. |
+
+<AccordionGroup>
+<Accordion title="payment full type">
+
+```text
+{
+  id?: string,
+  created_at?: string,
+  updated_at?: string,
+  amount_money?: {
+    amount?: number | null,
+    currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+  },
+  tip_money?: {
+    amount?: number | null,
+    currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+  },
+  total_money?: {
+    amount?: number | null,
+    currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+  },
+  app_fee_money?: {
+    amount?: number | null,
+    currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+  },
+  app_fee_allocations?: Record<string, any>[] | null,
+  approved_money?: {
+    amount?: number | null,
+    currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+  },
+  processing_fee?: {
+    effective_at?: string | null,
+    type?: string | null,
+    amount_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    }
+  }[],
+  refunded_money?: {
+    amount?: number | null,
+    currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+  },
+  status?: string,
+  delay_duration?: string,
+  delay_action?: string | null,
+  delayed_until?: string,
+  source_type?: string,
+  card_details?: {
+    status?: string,
+    card?: {
+      id?: string,
+      card_brand?: OTHER_BRAND | VISA | MASTERCARD | AMERICAN_EXPRESS | DISCOVER | DISCOVER_DINERS | JCB | CHINA_UNIONPAY | SQUARE_GIFT_CARD | SQUARE_CAPITAL_CARD | INTERAC | EFTPOS | FELICA | EBT | QUICPAY | ID | TRANSPORTATION_IC | CARNET,
+      last_4?: string,
+      exp_month?: number | null,
+      exp_year?: number | null,
+      cardholder_name?: string | null,
+      billing_address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        address_line_3?: string | null,
+        locality?: string | null,
+        sublocality?: string | null,
+        sublocality_2?: string | null,
+        sublocality_3?: string | null,
+        administrative_district_level_1?: string | null,
+        administrative_district_level_2?: string | null,
+        administrative_district_level_3?: string | null,
+        postal_code?: string | null,
+        country?: ZZ | AD | AE | AF | AG | AI | AL | AM | AO | AQ | AR | AS | AT | AU | AW | AX | AZ | BA | BB | BD | BE | BF | BG | BH | BI | BJ | BL | BM | BN | BO | BQ | BR | BS | BT | BV | BW | BY | BZ | CA | CC | CD | CF | CG | CH | CI | CK | CL | CM | CN | CO | CR | CU | CV | CW | CX | CY | CZ | DE | DJ | DK | DM | DO | DZ | EC | EE | EG | EH | ER | ES | ET | FI | FJ | FK | FM | FO | FR | GA | GB | GD | GE | GF | GG | GH | GI | GL | GM | GN | GP | GQ | GR | GS | GT | GU | GW | GY | HK | HM | HN | HR | HT | HU | ID | IE | IL | IM | IN | IO | IQ | IR | IS | IT | JE | JM | JO | JP | KE | KG | KH | KI | KM | KN | KP | KR | KW | KY | KZ | LA | LB | LC | LI | LK | LR | LS | LT | LU | LV | LY | MA | MC | MD | ME | MF | MG | MH | MK | ML | MM | MN | MO | MP | MQ | MR | MS | MT | MU | MV | MW | MX | MY | MZ | NA | NC | NE | NF | NG | NI | NL | NO | NP | NR | NU | NZ | OM | PA | PE | PF | PG | PH | PK | PL | PM | PN | PR | PS | PT | PW | PY | QA | RE | RO | RS | RU | RW | SA | SB | SC | SD | SE | SG | SH | SI | SJ | SK | SL | SM | SN | SO | SR | SS | ST | SV | SX | SY | SZ | TC | TD | TF | TG | TH | TJ | TK | TL | TM | TN | TO | TR | TT | TV | TW | TZ | UA | UG | UM | US | UY | UZ | VA | VC | VE | VG | VI | VN | VU | WF | WS | YE | YT | ZA | ZM | ZW,
+        first_name?: string | null,
+        last_name?: string | null
+      },
+      fingerprint?: string,
+      customer_id?: string | null,
+      merchant_id?: string,
+      reference_id?: string | null,
+      enabled?: boolean,
+      card_type?: UNKNOWN_CARD_TYPE | CREDIT | DEBIT,
+      prepaid_type?: UNKNOWN_PREPAID_TYPE | NOT_PREPAID | PREPAID,
+      bin?: string,
+      created_at?: string,
+      disabled_at?: string,
+      version?: number,
+      card_co_brand?: UNKNOWN | AFTERPAY | CLEARPAY,
+      issuer_alert?: ISSUER_ALERT_CARD_CLOSED,
+      issuer_alert_at?: string,
+      hsa_fsa?: boolean
+    },
+    entry_method?: string,
+    cvv_status?: string,
+    avs_status?: string,
+    auth_result_code?: string,
+    application_identifier?: string,
+    application_name?: string,
+    application_cryptogram?: string,
+    verification_method?: string,
+    verification_results?: string,
+    statement_description?: string,
+    device_details?: {
+      device_id?: string | null,
+      device_installation_id?: string | null,
+      device_name?: string | null
+    },
+    card_payment_timeline?: {
+      authorized_at?: string | null,
+      captured_at?: string | null,
+      voided_at?: string | null
+    },
+    refund_requires_card_presence?: boolean,
+    errors?: {
+      category: API_ERROR | AUTHENTICATION_ERROR | INVALID_REQUEST_ERROR | RATE_LIMIT_ERROR | PAYMENT_METHOD_ERROR | REFUND_ERROR | MERCHANT_SUBSCRIPTION_ERROR | EXTERNAL_VENDOR_ERROR,
+      code: INTERNAL_SERVER_ERROR | UNAUTHORIZED | ACCESS_TOKEN_EXPIRED | ACCESS_TOKEN_REVOKED | CLIENT_DISABLED | FORBIDDEN | INSUFFICIENT_SCOPES | APPLICATION_DISABLED | V1_APPLICATION | V1_ACCESS_TOKEN | CARD_PROCESSING_NOT_ENABLED | MERCHANT_SUBSCRIPTION_NOT_FOUND | BAD_REQUEST | MISSING_REQUIRED_PARAMETER | INCORRECT_TYPE | INVALID_TIME | INVALID_TIME_RANGE | INVALID_VALUE | INVALID_CURSOR | UNKNOWN_QUERY_PARAMETER | CONFLICTING_PARAMETERS | EXPECTED_JSON_BODY | INVALID_SORT_ORDER | VALUE_REGEX_MISMATCH | VALUE_TOO_SHORT | VALUE_TOO_LONG | VALUE_TOO_LOW | VALUE_TOO_HIGH | VALUE_EMPTY | ARRAY_LENGTH_TOO_LONG | ARRAY_LENGTH_TOO_SHORT | ARRAY_EMPTY | EXPECTED_BOOLEAN | EXPECTED_INTEGER | EXPECTED_FLOAT | EXPECTED_STRING | EXPECTED_OBJECT | EXPECTED_ARRAY | EXPECTED_MAP | EXPECTED_BASE64_ENCODED_BYTE_ARRAY | INVALID_ARRAY_VALUE | INVALID_ENUM_VALUE | INVALID_CONTENT_TYPE | INVALID_FORM_VALUE | CUSTOMER_NOT_FOUND | ONE_INSTRUMENT_EXPECTED | NO_FIELDS_SET | TOO_MANY_MAP_ENTRIES | MAP_KEY_LENGTH_TOO_SHORT | MAP_KEY_LENGTH_TOO_LONG | CUSTOMER_MISSING_NAME | CUSTOMER_MISSING_EMAIL | INVALID_PAUSE_LENGTH | INVALID_DATE | UNSUPPORTED_COUNTRY | UNSUPPORTED_CURRENCY | APPLE_TTP_PIN_TOKEN | CARD_EXPIRED | INVALID_EXPIRATION | INVALID_EXPIRATION_YEAR | INVALID_EXPIRATION_DATE | UNSUPPORTED_CARD_BRAND | UNSUPPORTED_ENTRY_METHOD | INVALID_ENCRYPTED_CARD | INVALID_CARD | PAYMENT_AMOUNT_MISMATCH | GENERIC_DECLINE | CVV_FAILURE | ADDRESS_VERIFICATION_FAILURE | INVALID_ACCOUNT | CURRENCY_MISMATCH | INSUFFICIENT_FUNDS | INSUFFICIENT_PERMISSIONS | CARDHOLDER_INSUFFICIENT_PERMISSIONS | INVALID_LOCATION | TRANSACTION_LIMIT | VOICE_FAILURE | PAN_FAILURE | EXPIRATION_FAILURE | CARD_NOT_SUPPORTED | READER_DECLINED | INVALID_PIN | MISSING_PIN | MISSING_ACCOUNT_TYPE | INVALID_POSTAL_CODE | INVALID_FEES | MANUALLY_ENTERED_PAYMENT_NOT_SUPPORTED | PAYMENT_LIMIT_EXCEEDED | GIFT_CARD_AVAILABLE_AMOUNT | ACCOUNT_UNUSABLE | BUYER_REFUSED_PAYMENT | DELAYED_TRANSACTION_EXPIRED | DELAYED_TRANSACTION_CANCELED | DELAYED_TRANSACTION_CAPTURED | DELAYED_TRANSACTION_FAILED | CARD_TOKEN_EXPIRED | CARD_TOKEN_USED | AMOUNT_TOO_HIGH | AMOUNT_TOO_LOW | UNSUPPORTED_INSTRUMENT_TYPE | REFUND_AMOUNT_INVALID | REFUND_ALREADY_PENDING | PAYMENT_NOT_REFUNDABLE | PAYMENT_NOT_REFUNDABLE_DUE_TO_DISPUTE | REFUND_ERROR_PAYMENT_NEEDS_COMPLETION | REFUND_DECLINED | INSUFFICIENT_PERMISSIONS_FOR_REFUND | INVALID_CARD_DATA | SOURCE_USED | SOURCE_EXPIRED | UNSUPPORTED_LOYALTY_REWARD_TIER | LOCATION_MISMATCH | ORDER_UNPAID_NOT_RETURNABLE | PARTIAL_PAYMENT_DELAY_CAPTURE_NOT_SUPPORTED | IDEMPOTENCY_KEY_REUSED | UNEXPECTED_VALUE | SANDBOX_NOT_SUPPORTED | INVALID_EMAIL_ADDRESS | INVALID_PHONE_NUMBER | CHECKOUT_EXPIRED | BAD_CERTIFICATE | INVALID_SQUARE_VERSION_FORMAT | API_VERSION_INCOMPATIBLE | CARD_PRESENCE_REQUIRED | UNSUPPORTED_SOURCE_TYPE | CARD_MISMATCH | PLAID_ERROR | PLAID_ERROR_ITEM_LOGIN_REQUIRED | PLAID_ERROR_RATE_LIMIT | PLAID_ERROR_INVALID_ACCESS_TOKEN | PLAID_ERROR_INVALID_ACCOUNT_ID | PLAID_ERROR_NO_ACCOUNTS | PLAID_ERROR_ITEM_NOT_FOUND | PLAID_ERROR_INSUFFICIENT_CREDENTIALS | PLAID_ERROR_ITEM_NOT_SUPPORTED | PLAID_ERROR_PRODUCT_NOT_READY | PAYMENT_SOURCE_NOT_ENABLED_FOR_TARGET | CARD_DECLINED | VERIFY_CVV_FAILURE | VERIFY_AVS_FAILURE | CARD_DECLINED_CALL_ISSUER | CARD_DECLINED_VERIFICATION_REQUIRED | BAD_EXPIRATION | CHIP_INSERTION_REQUIRED | ALLOWABLE_PIN_TRIES_EXCEEDED | RESERVATION_DECLINED | UNKNOWN_BODY_PARAMETER | CART_INELIGIBLE_FOR_EBT | NOT_FOUND | APPLE_PAYMENT_PROCESSING_CERTIFICATE_HASH_NOT_FOUND | METHOD_NOT_ALLOWED | NOT_ACCEPTABLE | REQUEST_TIMEOUT | CONFLICT | GONE | REQUEST_ENTITY_TOO_LARGE | UNSUPPORTED_MEDIA_TYPE | UNPROCESSABLE_ENTITY | RATE_LIMITED | NOT_IMPLEMENTED | BAD_GATEWAY | SERVICE_UNAVAILABLE | TEMPORARY_ERROR | GATEWAY_TIMEOUT,
+      detail?: string,
+      field?: string
+    }[],
+    applied_card_surcharge_details?: {
+      card_surcharge_money?: {
+        amount?: number | null,
+        currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+      }
+    },
+    wallet_type?: string
+  },
+  cash_details?: {
+    buyer_supplied_money: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    },
+    change_back_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    }
+  },
+  bank_account_details?: {
+    bank_name?: string | null,
+    transfer_type?: string | null,
+    account_ownership_type?: string | null,
+    fingerprint?: string | null,
+    country?: string | null,
+    statement_description?: string | null,
+    ach_details?: {
+      routing_number?: string | null,
+      account_number_suffix?: string | null,
+      account_type?: string | null
+    },
+    errors?: {
+      category: API_ERROR | AUTHENTICATION_ERROR | INVALID_REQUEST_ERROR | RATE_LIMIT_ERROR | PAYMENT_METHOD_ERROR | REFUND_ERROR | MERCHANT_SUBSCRIPTION_ERROR | EXTERNAL_VENDOR_ERROR,
+      code: INTERNAL_SERVER_ERROR | UNAUTHORIZED | ACCESS_TOKEN_EXPIRED | ACCESS_TOKEN_REVOKED | CLIENT_DISABLED | FORBIDDEN | INSUFFICIENT_SCOPES | APPLICATION_DISABLED | V1_APPLICATION | V1_ACCESS_TOKEN | CARD_PROCESSING_NOT_ENABLED | MERCHANT_SUBSCRIPTION_NOT_FOUND | BAD_REQUEST | MISSING_REQUIRED_PARAMETER | INCORRECT_TYPE | INVALID_TIME | INVALID_TIME_RANGE | INVALID_VALUE | INVALID_CURSOR | UNKNOWN_QUERY_PARAMETER | CONFLICTING_PARAMETERS | EXPECTED_JSON_BODY | INVALID_SORT_ORDER | VALUE_REGEX_MISMATCH | VALUE_TOO_SHORT | VALUE_TOO_LONG | VALUE_TOO_LOW | VALUE_TOO_HIGH | VALUE_EMPTY | ARRAY_LENGTH_TOO_LONG | ARRAY_LENGTH_TOO_SHORT | ARRAY_EMPTY | EXPECTED_BOOLEAN | EXPECTED_INTEGER | EXPECTED_FLOAT | EXPECTED_STRING | EXPECTED_OBJECT | EXPECTED_ARRAY | EXPECTED_MAP | EXPECTED_BASE64_ENCODED_BYTE_ARRAY | INVALID_ARRAY_VALUE | INVALID_ENUM_VALUE | INVALID_CONTENT_TYPE | INVALID_FORM_VALUE | CUSTOMER_NOT_FOUND | ONE_INSTRUMENT_EXPECTED | NO_FIELDS_SET | TOO_MANY_MAP_ENTRIES | MAP_KEY_LENGTH_TOO_SHORT | MAP_KEY_LENGTH_TOO_LONG | CUSTOMER_MISSING_NAME | CUSTOMER_MISSING_EMAIL | INVALID_PAUSE_LENGTH | INVALID_DATE | UNSUPPORTED_COUNTRY | UNSUPPORTED_CURRENCY | APPLE_TTP_PIN_TOKEN | CARD_EXPIRED | INVALID_EXPIRATION | INVALID_EXPIRATION_YEAR | INVALID_EXPIRATION_DATE | UNSUPPORTED_CARD_BRAND | UNSUPPORTED_ENTRY_METHOD | INVALID_ENCRYPTED_CARD | INVALID_CARD | PAYMENT_AMOUNT_MISMATCH | GENERIC_DECLINE | CVV_FAILURE | ADDRESS_VERIFICATION_FAILURE | INVALID_ACCOUNT | CURRENCY_MISMATCH | INSUFFICIENT_FUNDS | INSUFFICIENT_PERMISSIONS | CARDHOLDER_INSUFFICIENT_PERMISSIONS | INVALID_LOCATION | TRANSACTION_LIMIT | VOICE_FAILURE | PAN_FAILURE | EXPIRATION_FAILURE | CARD_NOT_SUPPORTED | READER_DECLINED | INVALID_PIN | MISSING_PIN | MISSING_ACCOUNT_TYPE | INVALID_POSTAL_CODE | INVALID_FEES | MANUALLY_ENTERED_PAYMENT_NOT_SUPPORTED | PAYMENT_LIMIT_EXCEEDED | GIFT_CARD_AVAILABLE_AMOUNT | ACCOUNT_UNUSABLE | BUYER_REFUSED_PAYMENT | DELAYED_TRANSACTION_EXPIRED | DELAYED_TRANSACTION_CANCELED | DELAYED_TRANSACTION_CAPTURED | DELAYED_TRANSACTION_FAILED | CARD_TOKEN_EXPIRED | CARD_TOKEN_USED | AMOUNT_TOO_HIGH | AMOUNT_TOO_LOW | UNSUPPORTED_INSTRUMENT_TYPE | REFUND_AMOUNT_INVALID | REFUND_ALREADY_PENDING | PAYMENT_NOT_REFUNDABLE | PAYMENT_NOT_REFUNDABLE_DUE_TO_DISPUTE | REFUND_ERROR_PAYMENT_NEEDS_COMPLETION | REFUND_DECLINED | INSUFFICIENT_PERMISSIONS_FOR_REFUND | INVALID_CARD_DATA | SOURCE_USED | SOURCE_EXPIRED | UNSUPPORTED_LOYALTY_REWARD_TIER | LOCATION_MISMATCH | ORDER_UNPAID_NOT_RETURNABLE | PARTIAL_PAYMENT_DELAY_CAPTURE_NOT_SUPPORTED | IDEMPOTENCY_KEY_REUSED | UNEXPECTED_VALUE | SANDBOX_NOT_SUPPORTED | INVALID_EMAIL_ADDRESS | INVALID_PHONE_NUMBER | CHECKOUT_EXPIRED | BAD_CERTIFICATE | INVALID_SQUARE_VERSION_FORMAT | API_VERSION_INCOMPATIBLE | CARD_PRESENCE_REQUIRED | UNSUPPORTED_SOURCE_TYPE | CARD_MISMATCH | PLAID_ERROR | PLAID_ERROR_ITEM_LOGIN_REQUIRED | PLAID_ERROR_RATE_LIMIT | PLAID_ERROR_INVALID_ACCESS_TOKEN | PLAID_ERROR_INVALID_ACCOUNT_ID | PLAID_ERROR_NO_ACCOUNTS | PLAID_ERROR_ITEM_NOT_FOUND | PLAID_ERROR_INSUFFICIENT_CREDENTIALS | PLAID_ERROR_ITEM_NOT_SUPPORTED | PLAID_ERROR_PRODUCT_NOT_READY | PAYMENT_SOURCE_NOT_ENABLED_FOR_TARGET | CARD_DECLINED | VERIFY_CVV_FAILURE | VERIFY_AVS_FAILURE | CARD_DECLINED_CALL_ISSUER | CARD_DECLINED_VERIFICATION_REQUIRED | BAD_EXPIRATION | CHIP_INSERTION_REQUIRED | ALLOWABLE_PIN_TRIES_EXCEEDED | RESERVATION_DECLINED | UNKNOWN_BODY_PARAMETER | CART_INELIGIBLE_FOR_EBT | NOT_FOUND | APPLE_PAYMENT_PROCESSING_CERTIFICATE_HASH_NOT_FOUND | METHOD_NOT_ALLOWED | NOT_ACCEPTABLE | REQUEST_TIMEOUT | CONFLICT | GONE | REQUEST_ENTITY_TOO_LARGE | UNSUPPORTED_MEDIA_TYPE | UNPROCESSABLE_ENTITY | RATE_LIMITED | NOT_IMPLEMENTED | BAD_GATEWAY | SERVICE_UNAVAILABLE | TEMPORARY_ERROR | GATEWAY_TIMEOUT,
+      detail?: string,
+      field?: string
+    }[] | null
+  },
+  electronic_money_details?: {
+    felica_details?: {
+      terminal_id?: string | null,
+      felica_masked_card_number?: string | null,
+      felica_brand?: UNKNOWN | FELICA_ID | FELICA_TRANSPORTATION | FELICA_QP
+    }
+  },
+  external_details?: {
+    type: string,
+    source: string,
+    source_id?: string | null,
+    source_fee_money?: {
+      amount?: number | null,
+      currency?: UNKNOWN_CURRENCY | AED | AFN | ALL | AMD | ANG | AOA | ARS | AUD | AWG | AZN | BAM | BBD | BDT | BGN | BHD | BIF | BMD | BND | BOB | BOV | BRL | BSD | BTN | BWP | BYR | BZD | CAD | CDF | CHE | CHF | CHW | CLF | CLP | CNY | COP | COU | CRC | CUC | CUP | CVE | CZK | DJF | DKK | DOP | DZD | EGP | ERN | ETB | EUR | FJD | FKP | GBP | GEL | GHS | GIP | GMD | GNF | GTQ | GYD | HKD | HNL | HRK | HTG | HUF | IDR | ILS | INR | IQD | IRR | ISK | JMD | JOD | JPY | KES | KGS | KHR | KMF | KPW | KRW | KWD | KYD | KZT | LAK | LBP | LKR | LRD | LSL | LTL | LVL | LYD | MAD | MDL | MGA | MKD | MMK | MNT | MOP | MRO | MUR | MVR | MWK | MXN | MXV | MYR | MZN | NAD | NGN | NIO | NOK | NPR | NZD | OMR | PAB | PEN | PGK | PHP | PKR | PLN | PYG | QAR | RON | RSD | RUB | RWF | SAR | SBD | SCR | SDG | SEK | SGD | SHP | SLL | SLE | SOS | SRD | SSP | STD | SVC | SYP | SZL | THB | TJS | TMT | TND | TOP | TRY | TTD | TWD | TZS | UAH | UGX | USD | USN | USS | UYI | UYU | UZS | VEF | VND | VUV | WST | XAF | XAG | XAU | XBA | XBB | XBC | XBD | XCD | XDR | XOF | XPD | XPF | XPT | XTS | XXX | YER | ZAR | ZMK | ZMW | BTC | XUS
+    }
+  },
+  wallet_details?: {
+    status?: string | null,
+    brand?: string | null,
+    cash_app_details?: {
+      buyer_full_name?: string | null,
+      buyer_country_code?: string | null,
+      buyer_cashtag?: string
+    },
+    lightning_details?: {
+      payment_url?: string | null
+    },
+    errors?: {
+      category: API_ERROR | AUTHENTICATION_ERROR | INVALID_REQUEST_ERROR | RATE_LIMIT_ERROR | PAYMENT_METHOD_ERROR | REFUND_ERROR | MERCHANT_SUBSCRIPTION_ERROR | EXTERNAL_VENDOR_ERROR,
+      code: INTERNAL_SERVER_ERROR | UNAUTHORIZED | ACCESS_TOKEN_EXPIRED | ACCESS_TOKEN_REVOKED | CLIENT_DISABLED | FORBIDDEN | INSUFFICIENT_SCOPES | APPLICATION_DISABLED | V1_APPLICATION | V1_ACCESS_TOKEN | CARD_PROCESSING_NOT_ENABLED | MERCHANT_SUBSCRIPTION_NOT_FOUND | BAD_REQUEST | MISSING_REQUIRED_PARAMETER | INCORRECT_TYPE | INVALID_TIME | INVALID_TIME_RANGE | INVALID_VALUE | INVALID_CURSOR | UNKNOWN_QUERY_PARAMETER | CONFLICTING_PARAMETERS | EXPECTED_JSON_BODY | INVALID_SORT_ORDER | VALUE_REGEX_MISMATCH | VALUE_TOO_SHORT | VALUE_TOO_LONG | VALUE_TOO_LOW | VALUE_TOO_HIGH | VALUE_EMPTY | ARRAY_LENGTH_TOO_LONG | ARRAY_LENGTH_TOO_SHORT | ARRAY_EMPTY | EXPECTED_BOOLEAN | EXPECTED_INTEGER | EXPECTED_FLOAT | EXPECTED_STRING | EXPECTED_OBJECT | EXPECTED_ARRAY | EXPECTED_MAP | EXPECTED_BASE64_ENCODED_BYTE_ARRAY | INVALID_ARRAY_VALUE | INVALID_ENUM_VALUE | INVALID_CONTENT_TYPE | INVALID_FORM_VALUE | CUSTOMER_NOT_FOUND | ONE_INSTRUMENT_EXPECTED | NO_FIELDS_SET | TOO_MANY_MAP_ENTRIES | MAP_KEY_LENGTH_TOO_SHORT | MAP_KEY_LENGTH_TOO_LONG | CUSTOMER_MISSING_NAME | CUSTOMER_MISSING_EMAIL | INVALID_PAUSE_LENGTH | INVALID_DATE | UNSUPPORTED_COUNTRY | UNSUPPORTED_CURRENCY | APPLE_TTP_PIN_TOKEN | CARD_EXPIRED | INVALID_EXPIRATION | INVALID_EXPIRATION_YEAR | INVALID_EXPIRATION_DATE | UNSUPPORTED_CARD_BRAND | UNSUPPORTED_ENTRY_METHOD | INVALID_ENCRYPTED_CARD | INVALID_CARD | PAYMENT_AMOUNT_MISMATCH | GENERIC_DECLINE | CVV_FAILURE | ADDRESS_VERIFICATION_FAILURE | INVALID_ACCOUNT | CURRENCY_MISMATCH | INSUFFICIENT_FUNDS | INSUFFICIENT_PERMISSIONS | CARDHOLDER_INSUFFICIENT_PERMISSIONS | INVALID_LOCATION | TRANSACTION_LIMIT | VOICE_FAILURE | PAN_FAILURE | EXPIRATION_FAILURE | CARD_NOT_SUPPORTED | READER_DECLINED | INVALID_PIN | MISSING_PIN | MISSING_ACCOUNT_TYPE | INVALID_POSTAL_CODE | INVALID_FEES | MANUALLY_ENTERED_PAYMENT_NOT_SUPPORTED | PAYMENT_LIMIT_EXCEEDED | GIFT_CARD_AVAILABLE_AMOUNT | ACCOUNT_UNUSABLE | BUYER_REFUSED_PAYMENT | DELAYED_TRANSACTION_EXPIRED | DELAYED_TRANSACTION_CANCELED | DELAYED_TRANSACTION_CAPTURED | DELAYED_TRANSACTION_FAILED | CARD_TOKEN_EXPIRED | CARD_TOKEN_USED | AMOUNT_TOO_HIGH | AMOUNT_TOO_LOW | UNSUPPORTED_INSTRUMENT_TYPE | REFUND_AMOUNT_INVALID | REFUND_ALREADY_PENDING | PAYMENT_NOT_REFUNDABLE | PAYMENT_NOT_REFUNDABLE_DUE_TO_DISPUTE | REFUND_ERROR_PAYMENT_NEEDS_COMPLETION | REFUND_DECLINED | INSUFFICIENT_PERMISSIONS_FOR_REFUND | INVALID_CARD_DATA | SOURCE_USED | SOURCE_EXPIRED | UNSUPPORTED_LOYALTY_REWARD_TIER | LOCATION_MISMATCH | ORDER_UNPAID_NOT_RETURNABLE | PARTIAL_PAYMENT_DELAY_CAPTURE_NOT_SUPPORTED | IDEMPOTENCY_KEY_REUSED | UNEXPECTED_VALUE | SANDBOX_NOT_SUPPORTED | INVALID_EMAIL_ADDRESS | INVALID_PHONE_NUMBER | CHECKOUT_EXPIRED | BAD_CERTIFICATE | INVALID_SQUARE_VERSION_FORMAT | API_VERSION_INCOMPATIBLE | CARD_PRESENCE_REQUIRED | UNSUPPORTED_SOURCE_TYPE | CARD_MISMATCH | PLAID_ERROR | PLAID_ERROR_ITEM_LOGIN_REQUIRED | PLAID_ERROR_RATE_LIMIT | PLAID_ERROR_INVALID_ACCESS_TOKEN | PLAID_ERROR_INVALID_ACCOUNT_ID | PLAID_ERROR_NO_ACCOUNTS | PLAID_ERROR_ITEM_NOT_FOUND | PLAID_ERROR_INSUFFICIENT_CREDENTIALS | PLAID_ERROR_ITEM_NOT_SUPPORTED | PLAID_ERROR_PRODUCT_NOT_READY | PAYMENT_SOURCE_NOT_ENABLED_FOR_TARGET | CARD_DECLINED | VERIFY_CVV_FAILURE | VERIFY_AVS_FAILURE | CARD_DECLINED_CALL_ISSUER | CARD_DECLINED_VERIFICATION_REQUIRED | BAD_EXPIRATION | CHIP_INSERTION_REQUIRED | ALLOWABLE_PIN_TRIES_EXCEEDED | RESERVATION_DECLINED | UNKNOWN_BODY_PARAMETER | CART_INELIGIBLE_FOR_EBT | NOT_FOUND | APPLE_PAYMENT_PROCESSING_CERTIFICATE_HASH_NOT_FOUND | METHOD_NOT_ALLOWED | NOT_ACCEPTABLE | REQUEST_TIMEOUT | CONFLICT | GONE | REQUEST_ENTITY_TOO_LARGE | UNSUPPORTED_MEDIA_TYPE | UNPROCESSABLE_ENTITY | RATE_LIMITED | NOT_IMPLEMENTED | BAD_GATEWAY | SERVICE_UNAVAILABLE | TEMPORARY_ERROR | GATEWAY_TIMEOUT,
+      detail?: string,
+      field?: string
+    }[]
+… 91 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `payment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payment full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  amount_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  tip_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  total_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  app_fee_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  app_fee_allocations?: Record<string, any>[] | null,
+  approved_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  processing_fee?: {
+    effective_at?: string | null,
+    type?: string | null,
+    amount_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  }[] | null,
+  refunded_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  status?: string | null,
+  delay_duration?: string | null,
+  delay_action?: string | null,
+  delayed_until?: string | null,
+  source_type?: string | null,
+  card_details?: {
+    status?: string | null,
+    card?: {
+      id?: string | null,
+      card_brand?: string | null,
+      last_4?: string | null,
+      exp_month?: number | null,
+      exp_year?: number | null,
+      cardholder_name?: string | null,
+      billing_address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        address_line_3?: string | null,
+        locality?: string | null,
+        sublocality?: string | null,
+        sublocality_2?: string | null,
+        sublocality_3?: string | null,
+        administrative_district_level_1?: string | null,
+        administrative_district_level_2?: string | null,
+        administrative_district_level_3?: string | null,
+        postal_code?: string | null,
+        country?: string | null,
+        first_name?: string | null,
+        last_name?: string | null
+      } | null,
+      fingerprint?: string | null,
+      customer_id?: string | null,
+      merchant_id?: string | null,
+      reference_id?: string | null,
+      enabled?: boolean | null,
+      card_type?: string | null,
+      prepaid_type?: string | null,
+      bin?: string | null,
+      created_at?: string | null,
+      disabled_at?: string | null,
+      version?: number | null,
+      card_co_brand?: string | null,
+      issuer_alert?: string | null,
+      issuer_alert_at?: string | null,
+      hsa_fsa?: boolean | null
+    } | null,
+    entry_method?: string | null,
+    cvv_status?: string | null,
+    avs_status?: string | null,
+    auth_result_code?: string | null,
+    application_identifier?: string | null,
+    application_name?: string | null,
+    application_cryptogram?: string | null,
+    verification_method?: string | null,
+    verification_results?: string | null,
+    statement_description?: string | null,
+    device_details?: {
+      device_id?: string | null,
+      device_installation_id?: string | null,
+      device_name?: string | null
+    } | null,
+    card_payment_timeline?: {
+      authorized_at?: string | null,
+      captured_at?: string | null,
+      voided_at?: string | null
+    } | null,
+    refund_requires_card_presence?: boolean | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null,
+    applied_card_surcharge_details?: {
+      card_surcharge_money?: {
+        amount?: number | null,
+        currency?: string | null
+      } | null
+    } | null,
+    wallet_type?: string | null
+  } | null,
+  cash_details?: {
+    buyer_supplied_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null,
+    change_back_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  } | null,
+  bank_account_details?: {
+    bank_name?: string | null,
+    transfer_type?: string | null,
+    account_ownership_type?: string | null,
+    fingerprint?: string | null,
+    country?: string | null,
+    statement_description?: string | null,
+    ach_details?: {
+      routing_number?: string | null,
+      account_number_suffix?: string | null,
+      account_type?: string | null
+    } | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null
+  } | null,
+  electronic_money_details?: {
+    felica_details?: {
+      terminal_id?: string | null,
+      felica_masked_card_number?: string | null,
+      felica_brand?: string | null
+    } | null
+  } | null,
+  external_details?: {
+    type?: string | null,
+    source?: string | null,
+    source_id?: string | null,
+    source_fee_money?: {
+      amount?: number | null,
+      currency?: string | null
+    } | null
+  } | null,
+  wallet_details?: {
+    status?: string | null,
+    brand?: string | null,
+    cash_app_details?: {
+      buyer_full_name?: string | null,
+      buyer_country_code?: string | null,
+      buyer_cashtag?: string | null
+    } | null,
+    lightning_details?: {
+      payment_url?: string | null
+    } | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null
+  } | null,
+  buy_now_pay_later_details?: {
+    brand?: string | null,
+    afterpay_details?: {
+      email_address?: string | null
+    } | null,
+    clearpay_details?: {
+      email_address?: string | null
+    } | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null
+  } | null,
+  square_account_details?: {
+    payment_source_token?: string | null,
+    errors?: {
+      category?: string | null,
+      code?: string | null,
+      detail?: string | null,
+      field?: string | null
+    }[] | null
+  } | null,
+  location_id?: string | null,
+  order_id?: string | null,
+  reference_id?: string | null,
+  customer_id?: string | null,
+  employee_id?: string | null,
+  team_member_id?: string | null,
+  refund_ids?: string[] | null,
+  risk_evaluation?: {
+    created_at?: string | null,
+    risk_level?: string | null
+  } | null,
+  terminal_checkout_id?: string | null,
+  buyer_email_address?: string | null,
+  billing_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    address_line_3?: string | null,
+    locality?: string | null,
+    sublocality?: string | null,
+    sublocality_2?: string | null,
+    sublocality_3?: string | null,
+    administrative_district_level_1?: string | null,
+    administrative_district_level_2?: string | null,
+    administrative_district_level_3?: string | null,
+    postal_code?: string | null,
+    country?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  shipping_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    address_line_3?: string | null,
+    locality?: string | null,
+    sublocality?: string | null,
+    sublocality_2?: string | null,
+    sublocality_3?: string | null,
+    administrative_district_level_1?: string | null,
+    administrative_district_level_2?: string | null,
+    administrative_district_level_3?: string | null,
+    postal_code?: string | null,
+    country?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  note?: string | null,
+  statement_description_identifier?: string | null,
+  capabilities?: string[] | null,
+  receipt_number?: string | null,
+  receipt_url?: string | null,
+  device_details?: {
+    device_id?: string | null,
+    device_installation_id?: string | null,
+    device_name?: string | null
+  } | null,
+  application_details?: {
+    square_product?: string | null,
+    application_id?: string | null
+  } | null,
+  buyer_currency_exchange?: Record<string, any> | null,
+  is_offline_payment?: boolean | null,
+  offline_payment_details?: {
+    client_created_at?: string | null
+  } | null,
+  version_token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

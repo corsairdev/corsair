@@ -1,0 +1,115 @@
+---
+title: "Alpaca API: Screener"
+sidebarTitle: "Screener"
+description: "Alpaca API reference for Screener: 2 `alpaca.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Alpaca API reference](/plugins/alpaca/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## mostActives
+
+`screener.mostActives`
+
+Returns the most active stocks by volume or trade count based on real time SIP data. By default, returns the top 10 symbols by volume.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.screener.mostActives({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `by` | `volume \| trades` | No | The metric used for ranking the most active stocks. |
+| `top` | `number` | No | The number of top most active stocks to fetch per day. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `last_updated` | `string \| null` | No | Time when the most actives were last computed. Formatted as a RFC-3339 date-time with nanosecond precision. |
+| `most_actives` | `object[] \| null` | No | List of top N most active symbols. |
+
+<AccordionGroup>
+<Accordion title="most_actives full type">
+
+```text
+{
+  symbol?: string | null,
+  trade_count?: number | null,
+  volume?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## movers
+
+`screener.movers`
+
+Returns the top market movers (gainers and losers) based on real time SIP data. The change for each symbol is calculated from the previous closing price and the latest closing price. For stocks, the endpoint resets at market open. Until then, it shows the previous market day's movers. The data is split-adjusted. Only tradable symbols in exchanges are included. For crypto, the endpoint resets at midnight.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.screener.movers({ market_type: 'stocks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `market_type` | `stocks \| crypto` | Yes | Market type (stocks or crypto). |
+| `top` | `number` | No | Number of top market movers to fetch (gainers and losers). Will return this number of results for each. By default, 10 gainers and 10 losers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gainers` | `object[] \| null` | No | List of top N gainers. |
+| `last_updated` | `string \| null` | No | Time when the movers were last computed. Formatted as a RFC-3339 date-time with nanosecond precision. |
+| `losers` | `object[] \| null` | No | List of top N losers. |
+| `market_type` | `string \| null` | No | Market type (stocks or crypto). |
+
+<AccordionGroup>
+<Accordion title="gainers full type">
+
+```text
+{
+  change?: number | null,
+  percent_change?: number | null,
+  price?: number | null,
+  symbol?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="losers full type">
+
+```text
+{
+  change?: number | null,
+  percent_change?: number | null,
+  price?: number | null,
+  symbol?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

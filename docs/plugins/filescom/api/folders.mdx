@@ -1,0 +1,224 @@
+---
+title: "Files.com API: Folders"
+sidebarTitle: "Folders"
+description: "Files.com API reference for Folders: 2 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`folders.create`
+
+Create Folder (POST /api/rest/v1/folders/&#123;path&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.folders.create({ path: 'Project Alpha/Reports' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | Yes | Path to operate on. |
+| `mkdir_parents` | `boolean` | No | Create parent directories if they do not exist? |
+| `provided_mtime` | `string` | No | User provided modification time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string \| null` | No | File/Folder path |
+| `created_by_id` | `number \| null` | No | User ID of the User who created the file/folder |
+| `created_by_api_key_id` | `number \| null` | No | ID of the API key that created the file/folder |
+| `created_by_as2_incoming_message_id` | `number \| null` | No | ID of the AS2 Incoming Message that created the file/folder |
+| `created_by_automation_id` | `number \| null` | No | ID of the Automation that created the file/folder |
+| `created_by_bundle_registration_id` | `number \| null` | No | ID of the Bundle Registration that created the file/folder |
+| `created_by_inbox_id` | `number \| null` | No | ID of the Inbox that created the file/folder |
+| `created_by_remote_server_id` | `number \| null` | No | ID of the Remote Server that created the file/folder |
+| `created_by_sync_id` | `number \| null` | No | ID of the Sync that created the file/folder |
+| `custom_metadata` | `object \| null` | No | Custom metadata map of keys and values. Limited to 32 keys, 256 characters per key and 1024 characters per value. |
+| `display_name` | `string \| null` | No | File/Folder display name |
+| `type` | `string \| null` | No | Type: `directory` or `file`. |
+| `size` | `number \| null` | No | File/Folder size |
+| `created_at` | `string \| null` | No | File created date/time |
+| `last_modified_by_id` | `number \| null` | No | User ID of the User who last modified the file/folder |
+| `last_modified_by_api_key_id` | `number \| null` | No | ID of the API key that last modified the file/folder |
+| `last_modified_by_automation_id` | `number \| null` | No | ID of the Automation that last modified the file/folder |
+| `last_modified_by_bundle_registration_id` | `number \| null` | No | ID of the Bundle Registration that last modified the file/folder |
+| `last_modified_by_remote_server_id` | `number \| null` | No | ID of the Remote Server that last modified the file/folder |
+| `last_modified_by_sync_id` | `number \| null` | No | ID of the Sync that last modified the file/folder |
+| `mtime` | `string \| null` | No | File last modified date/time, according to the server. This is the timestamp of the last Files.com operation of the file, regardless of what modified timestamp was sent. |
+| `provided_mtime` | `string \| null` | No | File last modified date/time, according to the client who set it. Files.com allows desktop, FTP, SFTP, and WebDAV clients to set modified at times. This allows Desktop&lt;-&gt;Cloud syncing to preserve modified at times. |
+| `crc32` | `string \| null` | No | File CRC32 checksum. This is sometimes delayed, so if you get a blank response, wait and try again. |
+| `md5` | `string \| null` | No | File MD5 checksum. This is sometimes delayed, so if you get a blank response, wait and try again. |
+| `sha1` | `string \| null` | No | File SHA1 checksum. This is sometimes delayed, so if you get a blank response, wait and try again. |
+| `sha256` | `string \| null` | No | File SHA256 checksum. This is sometimes delayed, so if you get a blank response, wait and try again. |
+| `mime_type` | `string \| null` | No | MIME Type. This is determined by the filename extension and is not stored separately internally. |
+| `region` | `string \| null` | No | Region location |
+| `permissions` | `string \| null` | No | A short string representing the current user's permissions. Can be `r` (Read),`w` (Write),`d` (Delete), `l` (List) or any combination |
+| `subfolders_locked?` | `boolean \| null` | No | Are subfolders locked and unable to be modified? |
+| `is_locked` | `boolean \| null` | No | Is this folder locked and unable to be modified? |
+| `download_uri` | `string \| null` | No | Link to download file. Provided only in response to a download request. |
+| `direct_connection_info` | `object \| null` | No | Optional direct connection information for direct Agent transfer attempts |
+| `priority_color` | `string \| null` | No | Bookmark/priority color of file/folder |
+| `preview_id` | `number \| null` | No | File preview ID |
+| `preview` | `object \| null` | No | File preview |
+
+<AccordionGroup>
+<Accordion title="custom_metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="direct_connection_info full type">
+
+```text
+{
+  version?: number | null,
+  server_name?: string | null,
+  addresses?: string[] | null,
+  direct_uri?: string | null,
+  ca_pem?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="preview full type">
+
+```text
+{
+  id?: number | null,
+  status?: string | null,
+  download_uri?: string | null,
+  type?: string | null,
+  size?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`folders.list`
+
+List Folders by Path.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.folders.list({ path: 'Project Alpha/Reports' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `string` | No | Path to operate on. |
+| `cursor` | `string` | No | Send cursor to resume an existing list from the point at which you left off. Get a cursor from an existing list via the X-Files-Cursor-Next header or the X-Files-Cursor-Prev header. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `preview_size` | `string` | No | Request a preview size. Can be `small` (default), `large`, `xlarge`, or `pdf`. |
+| `sort_by` | `object` | No | Search by field and direction. Valid fields are `path`, `size`, `modified_at_datetime`, `provided_modified_at`. Valid directions are `asc` and `desc`. Defaults to `{"path":"asc"}`. |
+| `search` | `string` | No | If specified, will search the folders/files list by name. Ignores text before last `/`. This is the same API used by the search bar in the web UI when running 'Search This Folder'. Search results are a best effort, not real time, and not guaranteed to perfectly match the latest folder listing. Results may be truncated if more than 1,000 possible matches exist. This field should only be used for ad-hoc (human) searching, and not as part of an automated process. |
+| `search_custom_metadata_key` | `string` | No | If provided, the search string in `search` will search for files where this custom metadata key matches the value sent in `search`. Set this to `*` to allow any metadata key to match the value sent in `search`. |
+| `search_all` | `boolean` | No | Search entire site? If true, we will search the entire site. Do not provide a path when using this parameter. The search term must contain at least 3 characters after replacing `*` with spaces and trimming leading and trailing whitespace. This is the same API used by the search bar in the web UI when running 'Search All Files'. Search results are a best effort, not real time, and not guaranteed to match every file. This field should only be used for ad-hoc (human) searching, and not as part of an automated process. |
+| `with_previews` | `boolean` | No | Include file previews? |
+| `with_priority_color` | `boolean` | No | Include file priority color information? |
+| `type` | `string` | No | Type of objects to return. Can be `folder` or `file`. |
+| `modified_at_datetime` | `string` | No | If provided, will only return files/folders modified after this time. Can be used only in combination with `type` filter. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  path?: string | null,
+  created_by_id?: number | null,
+  created_by_api_key_id?: number | null,
+  created_by_as2_incoming_message_id?: number | null,
+  created_by_automation_id?: number | null,
+  created_by_bundle_registration_id?: number | null,
+  created_by_inbox_id?: number | null,
+  created_by_remote_server_id?: number | null,
+  created_by_sync_id?: number | null,
+  custom_metadata?: {
+  } | null,
+  display_name?: string | null,
+  type?: string | null,
+  size?: number | null,
+  created_at?: string | null,
+  last_modified_by_id?: number | null,
+  last_modified_by_api_key_id?: number | null,
+  last_modified_by_automation_id?: number | null,
+  last_modified_by_bundle_registration_id?: number | null,
+  last_modified_by_remote_server_id?: number | null,
+  last_modified_by_sync_id?: number | null,
+  mtime?: string | null,
+  provided_mtime?: string | null,
+  crc32?: string | null,
+  md5?: string | null,
+  sha1?: string | null,
+  sha256?: string | null,
+  mime_type?: string | null,
+  region?: string | null,
+  permissions?: string | null,
+  subfolders_locked??: boolean | null,
+  is_locked?: boolean | null,
+  download_uri?: string | null,
+  direct_connection_info?: {
+    version?: number | null,
+    server_name?: string | null,
+    addresses?: string[] | null,
+    direct_uri?: string | null,
+    ca_pem?: string | null
+  } | null,
+  priority_color?: string | null,
+  preview_id?: number | null,
+  preview?: {
+    id?: number | null,
+    status?: string | null,
+    download_uri?: string | null,
+    type?: string | null,
+    size?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

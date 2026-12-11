@@ -1,0 +1,94 @@
+---
+title: "Greenhouse API: Job Boards"
+sidebarTitle: "Job Boards"
+description: "Greenhouse API reference for Job Boards: 1 `greenhouse.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`jobBoards.list`
+
+Lists job boards, the internal or external destinations an organization publishes job posts to. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:job_boards:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.jobBoards.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `fields` | `(about \| company_name \| conclusion \| created_at \| id \| internal \| introduction \| status \| updated_at \| url_token)[]` | No | Comma separated list of fields to return |
+| `internal` | `boolean` | No | Restrict results by audience. Pass `true` to return only the organization's internal job board, or `false` to return external (public-facing) boards. Omit to return both. |
+| `live` | `boolean` | No | Restrict results by publication state. Pass `true` to return only boards currently published at `https://job-boards.greenhouse.io/{url_token}`, or `false` to return draft (unpublished) boards. Omit to return both. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  company_name?: string | null | null,
+  url_token?: string | null | null,
+  internal?: boolean | null,
+  status?: string | null,
+  about?: string | null | null,
+  introduction?: string | null | null,
+  conclusion?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

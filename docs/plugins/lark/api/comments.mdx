@@ -1,0 +1,405 @@
+---
+title: "Lark API: Comments"
+sidebarTitle: "Comments"
+description: "Lark API reference for Comments: 5 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`comments.create`
+
+Add a Global Comment. Adds a global comment to Docs. The comment is shown to everyone with access, and the people it mentions are notified. Scopes (any one): `docs:doc`, `docs:doc:readonly`, `drive:drive`, `drive:drive:readonly` (or 2 more). Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.comments.create({
+	file_type: 'doc',
+	file_token: 'doccnGp4UK1UskrOEJwBXd3****',
+	reply_list: {
+		replies: [{
+			content: {
+				elements: [{
+					type: 'text_run',
+					text_run: { text: 'comment text' },
+					docs_link: { url: 'https://example.larksuite.com/docs/doccnHh7U87HOFpii5u5Gabcef' },
+					person: { user_id: 'ou_cc19b2bfb93f8a44db4b4d6eababcef' },
+				}],
+			},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_type` | `doc \| docx` | Yes | Type of the document Values: `doc`: Doc; `docx`: New Doc |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `file_token` | `string` | Yes | Token of the document |
+| `reply_list` | `object` | No | List of replies in the comment |
+
+<AccordionGroup>
+<Accordion title="reply_list full type">
+
+```text
+{
+  replies: {
+    content: {
+      elements: {
+        type: text_run | docs_link | person,
+        text_run?: {
+          text: string
+        },
+        docs_link?: {
+          url: string
+        },
+        person?: {
+          user_id: string
+        }
+      }[]
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_id` | `string \| null` | No | Comment ID. This field can be left empty when you create a comment. If this field is specified, the comment is deemed as a reply to an existing comment. |
+| `user_id` | `string \| null` | No | User ID |
+| `create_time` | `number \| null` | No | Creation time |
+| `update_time` | `number \| null` | No | Last update |
+| `is_solved` | `boolean \| null` | No | Specifies whether the comment is solved. |
+| `solved_time` | `number \| null` | No | Time when the comment is solved |
+| `solver_user_id` | `string \| null` | No | User ID of the comment solver |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `is_whole` | `boolean \| null` | No | Whether it is a full text comment |
+| `quote` | `string \| null` | No | The quote of document |
+| `reply_list` | `object \| null` | No | List of replies in the comment |
+
+<AccordionGroup>
+<Accordion title="reply_list full type">
+
+```text
+{
+  replies?: {
+    content?: {
+      elements?: {
+        type?: string | null,
+        text_run?: {
+          text?: string | null
+        } | null,
+        docs_link?: {
+          url?: string | null
+        } | null,
+        person?: {
+          user_id?: string | null
+        } | null
+      }[] | null
+    } | null,
+    reply_id?: string | null,
+    user_id?: string | null,
+    create_time?: number | null,
+    update_time?: number | null,
+    extra?: {
+      image_list?: string[] | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`comments.get`
+
+Get a Global Comment. Obtains a specified comment in Docs. Scopes (any one): `docs:doc`, `docs:doc:readonly`, `drive:drive`, `drive:drive:readonly` (or 2 more). Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.comments.get({ file_type: 'doc', file_token: 'doccnHh7U87HOFpii5u5G*****', comment_id: '6916106822734578184' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_type` | `doc \| sheet \| file \| docx` | Yes | Type of the document Values: `doc`: Doc; `sheet`: Sheet; `file`: File; `docx`: New Doc |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `file_token` | `string` | Yes | Token of the document |
+| `comment_id` | `string` | Yes | Comment ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_id` | `string \| null` | No | Comment ID. This field can be left empty when you create a comment. If this field is specified, the comment is deemed as a reply to an existing comment. |
+| `user_id` | `string \| null` | No | User ID |
+| `create_time` | `number \| null` | No | Creation time |
+| `update_time` | `number \| null` | No | Last update |
+| `is_solved` | `boolean \| null` | No | Specifies whether the comment is solved. |
+| `solved_time` | `number \| null` | No | Time when the comment is solved |
+| `solver_user_id` | `string \| null` | No | User ID of the comment solver |
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `is_whole` | `boolean \| null` | No | Whether it is a full text comment |
+| `quote` | `string \| null` | No | The quote of document |
+| `reply_list` | `object \| null` | No | List of replies in the comment |
+
+<AccordionGroup>
+<Accordion title="reply_list full type">
+
+```text
+{
+  replies?: {
+    reply_id?: string | null,
+    user_id?: string | null,
+    create_time?: number | null,
+    update_time?: number | null,
+    content?: {
+      elements?: {
+        type?: string | null,
+        text_run?: {
+          text?: string | null
+        } | null,
+        docs_link?: {
+          url?: string | null
+        } | null,
+        person?: {
+          user_id?: string | null
+        } | null
+      }[] | null
+    } | null,
+    extra?: {
+      image_list?: string[] | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMany
+
+`comments.getMany`
+
+Batch Query Comments. This interface is used to query comments based on the ID list. Scopes (any one): `docs:document.comment:read`, `drive:drive`, `drive:drive:readonly`. Rate limit: 100 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.comments.getMany({
+	file_type: 'docx',
+	file_token: 'doxbcdl03Vsxhm7Qmnj110abcef',
+	comment_ids: ['1654857036541812356'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_type` | `doc \| sheet \| file \| docx` | Yes | Document type Values: `doc`: doc sheet docx file; `sheet`: Form; `file`: File; `docx`: New version of documentation |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `file_token` | `string` | Yes | Document token |
+| `comment_ids` | `string[]` | Yes | Comment ID list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Comment replies |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  comment_id?: string | null,
+  user_id?: string | null,
+  create_time?: number | null,
+  update_time?: number | null,
+  is_solved?: boolean | null,
+  solved_time?: number | null,
+  solver_user_id?: string | null,
+  has_more?: boolean | null,
+  page_token?: string | null,
+  is_whole?: boolean | null,
+  quote?: string | null,
+  reply_list?: {
+    replies?: {
+      reply_id?: string | null,
+      user_id?: string | null,
+      create_time?: number | null,
+      update_time?: number | null,
+      content?: {
+        elements?: {
+          type?: string | null,
+          text_run?: {
+            text?: string | null
+          } | null,
+          docs_link?: {
+            url?: string | null
+          } | null,
+          person?: {
+            user_id?: string | null
+          } | null
+        }[] | null
+      } | null,
+      extra?: {
+        image_list?: string[] | null
+      } | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`comments.list`
+
+Get Document Comments in Pages. Obtain comments in the cloud document based on the document token. Scopes (any one): `docs:doc`, `docs:doc:readonly`, `drive:drive`, `drive:drive:readonly` (or 2 more). Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.comments.list({ file_type: 'doc', file_token: 'doccnHh7U87HOFpii5u5Gabcef' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_type` | `doc \| sheet \| file \| docx` | Yes | Type of the document Values: `doc`: Doc; `sheet`: Sheet; `file`: File in My Space; `docx`: Upgraded Docs |
+| `is_whole` | `boolean` | No | Whether whole comment |
+| `is_solved` | `boolean` | No | Specifies whether the comment is solved. This field is optional. |
+| `page_token` | `string` | No | Page identifier. It is not filled in the first request, indicating traversal from the beginning; when there will be more groups, the new page_token will be returned at the same time, and the next traversal can use the page_token to get more groups |
+| `page_size` | `number` | No | — |
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `file_token` | `string` | Yes | Token of the document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Whether the response body has more parameters |
+| `page_token` | `string \| null` | No | Page identifier, when has_more is true, a new page_token will also be returned. Otherwise, page_token will not be returned |
+| `items` | `object[] \| null` | No | Comment list |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  comment_id?: string | null,
+  user_id?: string | null,
+  create_time?: number | null,
+  update_time?: number | null,
+  is_solved?: boolean | null,
+  solved_time?: number | null,
+  solver_user_id?: string | null,
+  has_more?: boolean | null,
+  page_token?: string | null,
+  is_whole?: boolean | null,
+  quote?: string | null,
+  reply_list?: {
+    replies?: {
+      content?: {
+        elements?: {
+          type?: string | null,
+          text_run?: {
+            text?: string | null
+          } | null,
+          docs_link?: {
+            url?: string | null
+          } | null,
+          person?: {
+            user_id?: string | null
+          } | null
+        }[] | null
+      } | null,
+      reply_id?: string | null,
+      user_id?: string | null,
+      create_time?: number | null,
+      update_time?: number | null,
+      extra?: {
+        image_list?: string[] | null
+      } | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resolve
+
+`comments.resolve`
+
+Solve or Restore a Comment. Solves or restores a comment on a document in Docs. Scopes (any one): `docs:doc`, `docs:doc:readonly`, `drive:drive`, `drive:drive:readonly` (or 2 more). Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.comments.resolve({
+	file_type: 'doc',
+	file_token: 'doccnGp4UK1UskrOEJwBXd3****',
+	comment_id: '6916106822734578184',
+	is_solved: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_type` | `doc \| sheet \| file \| docx` | Yes | Type of the document Values: `doc`: Doc; `sheet`: Sheet; `file`: File; `docx`: New Doc |
+| `file_token` | `string` | Yes | Token of the document |
+| `comment_id` | `string` | Yes | Comment ID |
+| `is_solved` | `boolean` | Yes | Icon that indicates whether the comment is solved. |
+
+
+
+**Output:** _empty object_
+
+
+---
+

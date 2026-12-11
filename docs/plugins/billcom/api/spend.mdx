@@ -1,0 +1,3594 @@
+---
+title: "BILL API: Spend"
+sidebarTitle: "Spend"
+description: "BILL API reference for Spend: 59 `billcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BILL API reference](/plugins/billcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## budgetMembers.delete
+
+`spend.budgetMembers.delete`
+
+Delete a user member from an existing budget.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.spend.budgetMembers.delete({ budgetId: 'a3c1e5f7-2b4d-4f6a-8c0e-1d3f5a7b9c2e', userId: '00601QZKWRXTLPJM8s1e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budgetId` | `string` | Yes | BILL-generated ID or UUID of the budget |
+| `userId` | `string` | Yes | BILL-generated ID or UUID of the user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BILL accepted the call; it answered with no body. |
+
+
+
+---
+
+## budgetMembers.get
+
+`spend.budgetMembers.get`
+
+Get details about a user member assigned to an existing budget.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.spend.budgetMembers.get({ budgetId: 'a3c1e5f7-2b4d-4f6a-8c0e-1d3f5a7b9c2e', userId: '00601QZKWRXTLPJM8s1e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budgetId` | `string` | Yes | BILL-generated ID or UUID of the budget |
+| `userId` | `string` | Yes | BILL-generated ID or UUID of the user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| null` | No | BILL-generated ID of the user |
+| `userUuid` | `string \| null` | No | BILL-generated UUID of the user |
+| `spent` | `number \| null` | No | Total amount spent by the user in the current budget period |
+| `limit` | `number \| null` | No | Funds assigned to the user in the current budget period |
+| `recurringLimit` | `number \| null` | No | Funds assigned to the user in all future budget periods |
+| `recurring` | `boolean \| null` | No | Set as `true` if the user receives the `recurringLimit` funds in all future budget periods. |
+| `budgetRole` | `string \| null` | No | Budget user role |
+| `name` | `string \| null` | No | User display name |
+| `retired` | `boolean \| null` | No | Set as `true` if the budget member is retired |
+| `shareBudgetFunds` | `boolean \| null` | No | Set as `true` if all the budget funds are shared with the user |
+
+
+
+---
+
+## budgetMembers.list
+
+`spend.budgetMembers.list`
+
+Get a list of user members assigned to an existing budget.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.spend.budgetMembers.list({ budgetId: 'a3c1e5f7-2b4d-4f6a-8c0e-1d3f5a7b9c2e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budgetId` | `string` | Yes | BILL-generated ID or UUID of the budget |
+| `max` | `number \| null` | No | Maximum number of results |
+| `nextPage` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set this field as the `nextPage` value for navigation. |
+| `prevPage` | `string \| null` | No | Previous page of results. Set this field as the `prevPage` value for navigation. |
+| `sort` | `string \| null` | No | Field name and sort order. You can set only one sort field. The format is `sort={field}:{sort_order}`. The sortable fields are: - `name` - `spent` |
+| `filters` | `string \| null` | No | Field name, operator, and value. You can set multiple filters. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. Example: `filters=retired:eq:true` The filterable fields are: - `retired` - `true` or `false`. Operators: `eq`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | Next page token |
+| `prevPage` | `string \| null` | No | Previous page token |
+| `results` | `object[] \| null` | No | Results |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  userId?: string | null,
+  userUuid?: string | null,
+  spent?: number | null,
+  limit?: number | null,
+  recurringLimit?: number | null,
+  recurring?: boolean | null,
+  budgetRole?: string | null,
+  name?: string | null,
+  retired?: boolean | null,
+  shareBudgetFunds?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## budgetMembers.upsert
+
+`spend.budgetMembers.upsert`
+
+Add a new user member to an existing budget. You can also update details about an existing user member assigned to the budget.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.spend.budgetMembers.upsert({
+	budgetId: 'a3c1e5f7-2b4d-4f6a-8c0e-1d3f5a7b9c2e',
+	userId: '00601QZKWRXTLPJM8s1e',
+	limit: 50,
+	recurringLimit: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budgetId` | `string` | Yes | BILL-generated ID or UUID of the budget |
+| `userId` | `string` | Yes | BILL-generated ID or UUID of the user |
+| `limit` | `number` | No | Funds assigned to the user in the current budget period. **Note**: This field is required with `shareBudgetFunds` is set as `false`. |
+| `recurringLimit` | `number` | No | Funds assigned to the user in all future budget periods. **Note**: This field is required when `shareBudgetFunds` is set as `false`. |
+| `role` | `MEMBER \| OWNER \| OBSERVER` | No | Budget user role |
+| `shareBudgetFunds` | `boolean` | No | Set as `true` to share all the budget funds with the user. **Note**: You cannot set this field as `true` when either `limit` or `recurringLimit` is set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| null` | No | BILL-generated ID of the user |
+| `userUuid` | `string \| null` | No | BILL-generated UUID of the user |
+| `spent` | `number \| null` | No | Total amount spent by the user in the current budget period |
+| `limit` | `number \| null` | No | Funds assigned to the user in the current budget period |
+| `recurringLimit` | `number \| null` | No | Funds assigned to the user in all future budget periods |
+| `recurring` | `boolean \| null` | No | Set as `true` if the user receives the `recurringLimit` funds in all future budget periods. |
+| `budgetRole` | `string \| null` | No | Budget user role |
+| `name` | `string \| null` | No | User display name |
+| `retired` | `boolean \| null` | No | Set as `true` if the budget member is retired |
+| `shareBudgetFunds` | `boolean \| null` | No | Set as `true` if all the budget funds are shared with the user |
+
+
+
+---
+
+## budgetMembers.upsertMany
+
+`spend.budgetMembers.upsertMany`
+
+Update details about multiple user members assigned to an existing budget.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.spend.budgetMembers.upsertMany({
+	budgetId: 'a3c1e5f7-2b4d-4f6a-8c0e-1d3f5a7b9c2e',
+	members: [{
+		userId: '7c9e2f4a-1b3d-4e5f-8a6b-9c0d1e2f3a4b',
+		limit: 200,
+		recurringLimit: 200,
+		role: 'OWNER',
+		shareBudgetFunds: true,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budgetId` | `string` | Yes | BILL-generated ID or UUID of the budget |
+| `members` | `object[]` | Yes | List of budget member updates |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  userId: string,
+  limit?: number,
+  recurringLimit?: number,
+  role?: MEMBER | OWNER | OBSERVER,
+  shareBudgetFunds?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request, e.g. "SUCCESS" |
+
+
+
+---
+
+## budgets.create
+
+`spend.budgets.create`
+
+Create a new budget for a company. BILL guide "Budgets and Users": https://developer.bill.com/docs/budgets-and-users.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.spend.budgets.create({
+	name: 'Team travel',
+	owners: ['7c9e2f4a-1b3d-4e5f-8a6b-9c0d1e2f3a4b'],
+	recurringInterval: 'MONTHLY',
+	limit: 200,
+	recurringLimit: 200,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Budget name |
+| `description` | `string` | No | Budget description |
+| `owners` | `string[]` | Yes | List of BILL-generated user IDs or UUIDs of budget owners. You must specify at least one budget owner. |
+| `members` | `string[]` | No | List of BILL-generated user IDs or UUIDs of budget members |
+| `observers` | `string[]` | No | List of BILL-generated user IDs or UUIDs of budget observers |
+| `expirationDate` | `string \| null` | No | Budget expiration date. This value is in the `yyyy-MM-dd` format. |
+| `recurringInterval` | `NONE \| DAILY \| WEEKLY \| MONTHLY \| QUARTERLY \| YEARLY` | Yes | Interval after which the budget is reset. By default, BILL uses the timezone of the company's billing address to reset a budget at 12 AM. * `NONE`: Never * `DAILY`: Each day at 12 AM * `WEEKLY`: Each Monday at 12 AM * `MONTHLY`: On the 1st of every month at 12 AM * `QUARTERLY`: Once every 3 months, on the 1st of the month at 12 AM. Set the first month with `recurMonth`. * `YEARLY`: Once every year, on the 1st of the month at 12 AM. Set the month with `recurMonth`. |
+| `recurMonth` | `number` | No | The month in which the budget will recur. Set this field only when `recurringInterval` is set as `QUARTERLY` or `YEARLY`. The default value is the current month. |
+| `timezone` | `string` | No | Timezone in which the budget funds are reset. The default value is the timezone of the company's billing address. Set this field in the `US/{time_zone}` format. For example, `US/Pacific` or `US/Mountain`. |
+| `autoAddUsers` | `boolean` | No | Set as `true` to automatically add all new users to this budget |
+| `maxTxSize` | `number` | No | Maximum transaction size in the budget. Any single transaction for an amount greater than `maxTxSize` will be declined. |
+| `carryOver` | `boolean` | No | Set as `true` for any budget funds assigned to users and vendor cards to carry over from one budget period to the next. The budget period is set with `recurringInterval`. |
+| `parentBudgetId` | `string` | No | BILL-generated ID or UUID of the parent budget. Set this field if this budget is a child budget. |
+| `budgetGroup` | `boolean` | No | Set as `true` if this budget is a budget group. A budget group can be set as a parent of other budgets. |
+| `limitlessOverspend` | `boolean` | No | Set as `true` for enabling spend amounts over the budget limit. **Note**: You cannot set this field as `true` for budgets with `recurringInterval` set as `DAILY` or `WEEKLY`. |
+| `limit` | `number` | No | Spend limit for the initial budget period. **Note**: This field is required unless `limitlessOverspend` is set as `true`. |
+| `limitlessGoal` | `number` | No | Spend goal for a limitless budget. **Note**: You can set this field when `limitlessOverspend` is set as `true`. |
+| `recurringLimit` | `number` | No | Spend limit for all future budget periods. **Note**: This field is required when `recurringInterval` is set as any value other than `NONE`. |
+| `overspendBuffer` | `number` | No | Spend amount allowed above the budget limit before transactions are declined. **Note**: You cannot set this field when `limitlessOverspend` is set as `true` or for budgets with `recurringInterval` as `DAILY` or `WEEKLY`. |
+| `shareFunds` | `DO_NOT_SHARE \| SHARE_MANUALLY` | No | Rule for how the budget funds are shared with budget members. The default value is `SHARE_MANUALLY`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the budget |
+| `uuid` | `string \| null` | No | BILL-generated UUID of the budget |
+| `name` | `string \| null` | No | Budget name |
+| `description` | `string \| null` | No | Budget description |
+| `retired` | `boolean \| null` | No | Set as `true` if the budget is retired |
+| `startDate` | `string \| null` | No | Budget start date |
+| `expirationDate` | `string \| null` | No | Budget expiration date |
+| `recurringInterval` | `string \| null` | No | Interval after which the budget is reset. By default, BILL uses the timezone of the company's billing address to reset a budget at 12 AM. * `NONE`: Never * `DAILY`: Each day at 12 AM * `WEEKLY`: Each Monday at 12 AM * `MONTHLY`: On the 1st of every month at 12 AM * `QUARTERLY`: Once every 3 months, on the 1st of the month at 12 AM. Set the first month with `recurMonth`. * `YEARLY`: Once every year, on the 1st of the month at 12 AM. Set the month with `recurMonth`. |
+| `timezone` | `string \| null` | No | Timezone in which the budget funds are reset |
+| `autoAddUsers` | `boolean \| null` | No | Set as `true` to automatically add all new users to this budget |
+| `receiptRequired` | `boolean \| null` | No | Set as `true` if a receipt is required for transactions in the budget |
+| `maxTxSize` | `number \| null` | No | Maximum transaction size in the budget. Any single transaction for an amount greater than `maxTxSize` will be declined. |
+| `carryOver` | `boolean \| null` | No | Set as `true` for any budget funds assigned to users and vendor cards to carry over from one budget period to the next. The budget period is set with `recurringInterval`. |
+| `default` | `boolean \| null` | No | Set as `true` if the current budget is set as the default budget for the company |
+| `parentBudgetId` | `string \| null` | No | BILL-generated ID of the parent budget |
+| `parentBudgetUuid` | `string \| null` | No | BILL-generated UUID of the parent budget |
+| `budgetGroup` | `boolean \| null` | No | Set as `true` if this budget is a budget group. A budget group can be set as a parent of other budgets. |
+| `shareFunds` | `string \| null` | No | Rule for how the budget funds are shared with budget members. The default value is `SHARE_MANUALLY`. |
+| `recurringLimit` | `number \| null` | No | Spend limit for all future budget periods |
+| `limitlessOverspend` | `boolean \| null` | No | Set as `true` for enabling spend amounts over the budget limit |
+| `limitlessGoal` | `number \| null` | No | Spend goal for a limitless budget |
+| `currentPeriod` | `object \| null` | No | Current budget period information |
+
+<AccordionGroup>
+<Accordion title="currentPeriod full type">
+
+```text
+{
+  startDate?: string | null,
+  endDate?: string | null,
+  limit?: number | null,
+  overspendBuffer?: number | null,
+  assigned?: number | null,
+  spent?: {
+    cleared?: number | null,
+    pending?: number | null,
+    total?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## budgets.delete
+
+`spend.budgets.delete`
+
+Delete an existing budget. A deleted budget cannot be restored. The deleted budget is not available in the list of budgets. **Note**: * While you cannot restore a deleted budget with the API, you can unretire budgets in the BILL web app and mobile app. An unretired budget is active and is available for use. * A one-time budget can be unretired at any time. A `recurringInterval` budget can be unretired within one interval. For example, if a `MONTHLY` budget is retired in January, you can unretire it in February. You cannot unretire this budget in March or any later month.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.billcom.api.spend.budgets.delete({ budgetId: 'a3c1e5f7-2b4d-4f6a-8c0e-1d3f5a7b9c2e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budgetId` | `string` | Yes | BILL-generated ID or UUID of the budget |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BILL accepted the call; it answered with no body. |
+
+
+
+---
+
+## budgets.get
+
+`spend.budgets.get`
+
+Get details about an existing budget.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.spend.budgets.get({ budgetId: 'a3c1e5f7-2b4d-4f6a-8c0e-1d3f5a7b9c2e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budgetId` | `string` | Yes | BILL-generated ID or UUID of the budget |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the budget |
+| `uuid` | `string \| null` | No | BILL-generated UUID of the budget |
+| `name` | `string \| null` | No | Budget name |
+| `description` | `string \| null` | No | Budget description |
+| `retired` | `boolean \| null` | No | Set as `true` if the budget is retired |
+| `startDate` | `string \| null` | No | Budget start date |
+| `expirationDate` | `string \| null` | No | Budget expiration date |
+| `recurringInterval` | `string \| null` | No | Interval after which the budget is reset. By default, BILL uses the timezone of the company's billing address to reset a budget at 12 AM. * `NONE`: Never * `DAILY`: Each day at 12 AM * `WEEKLY`: Each Monday at 12 AM * `MONTHLY`: On the 1st of every month at 12 AM * `QUARTERLY`: Once every 3 months, on the 1st of the month at 12 AM. Set the first month with `recurMonth`. * `YEARLY`: Once every year, on the 1st of the month at 12 AM. Set the month with `recurMonth`. |
+| `timezone` | `string \| null` | No | Timezone in which the budget funds are reset |
+| `autoAddUsers` | `boolean \| null` | No | Set as `true` to automatically add all new users to this budget |
+| `receiptRequired` | `boolean \| null` | No | Set as `true` if a receipt is required for transactions in the budget |
+| `maxTxSize` | `number \| null` | No | Maximum transaction size in the budget. Any single transaction for an amount greater than `maxTxSize` will be declined. |
+| `carryOver` | `boolean \| null` | No | Set as `true` for any budget funds assigned to users and vendor cards to carry over from one budget period to the next. The budget period is set with `recurringInterval`. |
+| `default` | `boolean \| null` | No | Set as `true` if the current budget is set as the default budget for the company |
+| `parentBudgetId` | `string \| null` | No | BILL-generated ID of the parent budget |
+| `parentBudgetUuid` | `string \| null` | No | BILL-generated UUID of the parent budget |
+| `budgetGroup` | `boolean \| null` | No | Set as `true` if this budget is a budget group. A budget group can be set as a parent of other budgets. |
+| `shareFunds` | `string \| null` | No | Rule for how the budget funds are shared with budget members. The default value is `SHARE_MANUALLY`. |
+| `recurringLimit` | `number \| null` | No | Spend limit for all future budget periods |
+| `limitlessOverspend` | `boolean \| null` | No | Set as `true` for enabling spend amounts over the budget limit |
+| `limitlessGoal` | `number \| null` | No | Spend goal for a limitless budget |
+| `currentPeriod` | `object \| null` | No | Current budget period information |
+
+<AccordionGroup>
+<Accordion title="currentPeriod full type">
+
+```text
+{
+  startDate?: string | null,
+  endDate?: string | null,
+  limit?: number | null,
+  overspendBuffer?: number | null,
+  assigned?: number | null,
+  spent?: {
+    cleared?: number | null,
+    pending?: number | null,
+    total?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## budgets.list
+
+`spend.budgets.list`
+
+Get a list of budget objects.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.spend.budgets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set this field as the `nextPage` value for navigation. |
+| `prevPage` | `string \| null` | No | Previous page of results. Set this field as the `prevPage` value for navigation. |
+| `max` | `number \| null` | No | Maximum number of results |
+| `sort` | `string \| null` | No | Field name and sort order. You can set only one sort field. The format is `sort={field}:{sort_order}`. The sortable fields are: - `name` - `assigned` - `limit` - `spent` |
+| `filters` | `string \| null` | No | Field name, operator, and value. You can set multiple filters. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. Example: `filters=isBudgetGroup:eq:false,budgetIds:in:"abc,def"` The filterable fields are: - `isBudgetGroup` - `true` or `false`. Operators: `eq`. - `budgetIds` - List of string IDs or UUIDs. Operators: `eq`, `in`. - `parentBudgetId` - String ID or UUID. Operators: `eq`. - `name` - String. Operators: `eq`, `sw`. - `retired` - `true` or `false`. Operators: `eq`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | Next page token |
+| `prevPage` | `string \| null` | No | Previous page token |
+| `results` | `object[] \| null` | No | Results |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  name?: string | null,
+  description?: string | null,
+  retired?: boolean | null,
+  startDate?: string | null,
+  expirationDate?: string | null,
+  recurringInterval?: string | null,
+  timezone?: string | null,
+  autoAddUsers?: boolean | null,
+  receiptRequired?: boolean | null,
+  maxTxSize?: number | null,
+  carryOver?: boolean | null,
+  default?: boolean | null,
+  parentBudgetId?: string | null,
+  parentBudgetUuid?: string | null,
+  budgetGroup?: boolean | null,
+  shareFunds?: string | null,
+  recurringLimit?: number | null,
+  limitlessOverspend?: boolean | null,
+  limitlessGoal?: number | null,
+  currentPeriod?: {
+    startDate?: string | null,
+    endDate?: string | null,
+    limit?: number | null,
+    overspendBuffer?: number | null,
+    assigned?: number | null,
+    spent?: {
+      cleared?: number | null,
+      pending?: number | null,
+      total?: number | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## budgets.update
+
+`spend.budgets.update`
+
+Update details about an existing budget.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.spend.budgets.update({ budgetId: 'a3c1e5f7-2b4d-4f6a-8c0e-1d3f5a7b9c2e', limit: 300 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budgetId` | `string` | Yes | BILL-generated ID or UUID of the budget |
+| `name` | `string` | No | Budget name |
+| `description` | `string` | No | Budget description |
+| `expirationDate` | `string \| null` | No | Budget expiration date. This value is in the `yyyy-MM-dd` format. |
+| `recurringInterval` | `NONE \| DAILY \| WEEKLY \| MONTHLY \| QUARTERLY \| YEARLY` | No | Interval after which the budget is reset. By default, BILL uses the timezone of the company's billing address to reset a budget at 12 AM. * `NONE`: Never * `DAILY`: Each day at 12 AM * `WEEKLY`: Each Monday at 12 AM * `MONTHLY`: On the 1st of every month at 12 AM * `QUARTERLY`: Once every 3 months, on the 1st of the month at 12 AM. Set the first month with `recurMonth`. * `YEARLY`: Once every year, on the 1st of the month at 12 AM. Set the month with `recurMonth`. |
+| `recurMonth` | `number` | No | The month in which the budget will recur. Set this field only when `recurringInterval` is set as `QUARTERLY` or `YEARLY`. The default value is the current month. |
+| `timezone` | `string` | No | Timezone in which the budget funds are reset. The default value is the timezone of the company's billing address. Set this field in the `US/{time_zone}` format. For example, `US/Pacific` or `US/Mountain`. |
+| `autoAddUsers` | `boolean` | No | Set as `true` to automatically add all new users to this budget |
+| `maxTxSize` | `number` | No | Maximum transaction size in the budget. Any single transaction for an amount greater than `maxTxSize` will be declined. |
+| `carryOver` | `boolean` | No | Set as `true` for any budget funds assigned to users and vendor cards to carry over from one budget period to the next. The budget period is set with `recurringInterval`. |
+| `limitlessOverspend` | `boolean` | No | Set as `true` for enabling spend amounts over the budget limit. **Note**: You cannot set this field as `true` for budgets with `recurringInterval` set as `DAILY` or `WEEKLY`. |
+| `limit` | `number` | No | Spend limit for the initial budget period. **Note**: This field is required unless `limitlessOverspend` is set as `true`. |
+| `limitlessGoal` | `number` | No | Spend goal for a limitless budget. **Note**: You can set this field when `limitlessOverspend` is set as `true`. |
+| `recurringLimit` | `number` | No | Spend limit for all future budget periods. **Note**: This field is required when `recurringInterval` is set as any value other than `NONE`. |
+| `overspendBuffer` | `number` | No | Spend amount allowed above the budget limit before transactions are declined. **Note**: You cannot set this field when `limitlessOverspend` is set as `true` or for budgets with `recurringInterval` as `DAILY` or `WEEKLY`. |
+| `shareFunds` | `DO_NOT_SHARE \| SHARE_MANUALLY` | No | Rule for how the budget funds are shared with budget members. The default value is `SHARE_MANUALLY`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the budget |
+| `uuid` | `string \| null` | No | BILL-generated UUID of the budget |
+| `name` | `string \| null` | No | Budget name |
+| `description` | `string \| null` | No | Budget description |
+| `retired` | `boolean \| null` | No | Set as `true` if the budget is retired |
+| `startDate` | `string \| null` | No | Budget start date |
+| `expirationDate` | `string \| null` | No | Budget expiration date |
+| `recurringInterval` | `string \| null` | No | Interval after which the budget is reset. By default, BILL uses the timezone of the company's billing address to reset a budget at 12 AM. * `NONE`: Never * `DAILY`: Each day at 12 AM * `WEEKLY`: Each Monday at 12 AM * `MONTHLY`: On the 1st of every month at 12 AM * `QUARTERLY`: Once every 3 months, on the 1st of the month at 12 AM. Set the first month with `recurMonth`. * `YEARLY`: Once every year, on the 1st of the month at 12 AM. Set the month with `recurMonth`. |
+| `timezone` | `string \| null` | No | Timezone in which the budget funds are reset |
+| `autoAddUsers` | `boolean \| null` | No | Set as `true` to automatically add all new users to this budget |
+| `receiptRequired` | `boolean \| null` | No | Set as `true` if a receipt is required for transactions in the budget |
+| `maxTxSize` | `number \| null` | No | Maximum transaction size in the budget. Any single transaction for an amount greater than `maxTxSize` will be declined. |
+| `carryOver` | `boolean \| null` | No | Set as `true` for any budget funds assigned to users and vendor cards to carry over from one budget period to the next. The budget period is set with `recurringInterval`. |
+| `default` | `boolean \| null` | No | Set as `true` if the current budget is set as the default budget for the company |
+| `parentBudgetId` | `string \| null` | No | BILL-generated ID of the parent budget |
+| `parentBudgetUuid` | `string \| null` | No | BILL-generated UUID of the parent budget |
+| `budgetGroup` | `boolean \| null` | No | Set as `true` if this budget is a budget group. A budget group can be set as a parent of other budgets. |
+| `shareFunds` | `string \| null` | No | Rule for how the budget funds are shared with budget members. The default value is `SHARE_MANUALLY`. |
+| `recurringLimit` | `number \| null` | No | Spend limit for all future budget periods |
+| `limitlessOverspend` | `boolean \| null` | No | Set as `true` for enabling spend amounts over the budget limit |
+| `limitlessGoal` | `number \| null` | No | Spend goal for a limitless budget |
+| `currentPeriod` | `object \| null` | No | Current budget period information |
+
+<AccordionGroup>
+<Accordion title="currentPeriod full type">
+
+```text
+{
+  startDate?: string | null,
+  endDate?: string | null,
+  limit?: number | null,
+  overspendBuffer?: number | null,
+  assigned?: number | null,
+  spent?: {
+    cleared?: number | null,
+    pending?: number | null,
+    total?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cardPayments.list
+
+`spend.cardPayments.list`
+
+Get a list of payments made towards your card balance. The payments are for your company, which is determined by your authentication. Card payments are not linked to individual transactions.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.spend.cardPayments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number \| null` | No | Maximum number of results |
+| `nextPage` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set this field as the `nextPage` value for navigation. |
+| `prevPage` | `string \| null` | No | Previous page of results. Set this field as the `prevPage` value for navigation. |
+| `filters` | `string \| null` | No | Field name, operator, and value. You can set multiple filters. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. Example: `filters=status:eq:POSTED,submittedDate:gte:2025-01-31` The filterable fields are: - `status` - `PENDING`, `POSTED`, `RETURNED`. Operators: `eq`. - `submittedDate` - Date in `yyyy-MM-dd` format (UTC). Operators: `gte`, `lte`. `submittedDate:gte:2025-01-31` returns payments submitted from 2025-01-31 onward, and `submittedDate:lte:2025-03-01` returns payments submitted up to and including 2025-03-01. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | Next page token |
+| `prevPage` | `string \| null` | No | Previous page token |
+| `results` | `object[] \| null` | No | Results |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  submittedDate?: string | null,
+  postedDate?: string | null,
+  amount?: number | null,
+  method?: string | null,
+  accountNumber?: string | null,
+  network?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cards.create
+
+`spend.cards.create`
+
+Create a new vendor card. BILL guide "Vendor cards": https://developer.bill.com/docs/virtual-cards.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.spend.cards.create({
+	budgetId: 'a3c1e5f7-2b4d-4f6a-8c0e-1d3f5a7b9c2e',
+	limit: 100,
+	name: 'Software subscriptions',
+	userId: '7c9e2f4a-1b3d-4e5f-8a6b-9c0d1e2f3a4b',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Card name |
+| `userId` | `string` | Yes | BILL-generated ID or UUID of the user linked with the card |
+| `budgetId` | `string` | Yes | BILL-generated ID or UUID of the budget linked with the card |
+| `limit` | `number \| null` | No | Card spend limit for the current budget period |
+| `recurringLimit` | `number \| null` | No | Card spend limit for all future budget periods |
+| `expirationDate` | `string \| null` | No | User-generated expiration date. The value is in the `yyyy-MM-dd` format. BILL automatically closes the card account on this date. **Note**: Use the `validThru` value in the response as the expiration date in a card payment. Do not use the `expirationDate` value for this operation. |
+| `shareBudgetFunds` | `boolean \| null` | No | Set as `true` to share all the budget funds with the card. This option enables the card user to spend from unallocated budget funds when the allocation is empty. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the card |
+| `uuid` | `string \| null` | No | BILL-generated UUID of the card |
+| `name` | `string \| null` | No | Card name |
+| `userId` | `string \| null` | No | BILL-generated ID of the user linked with the card |
+| `userUuid` | `string \| null` | No | BILL-generated UUID of the user linked with the card |
+| `budgetId` | `string \| null` | No | BILL-generated ID of the budget linked with the card |
+| `budgetUuid` | `string \| null` | No | BILL-generated UUID of the budget linked with the card |
+| `lastFour` | `string \| null` | No | Last four digits of the card number |
+| `validThru` | `string \| null` | No | BILL-generated card expiration date. The value is in the `MM/YY` format. **Note**: Use the `validThru` value as the expiration date in a card payment. Do not use the `expirationDate` value for this operation. |
+| `expirationDate` | `string \| null` | No | User-generated card expiration date. This value is in the `yyyy-MM-dd` format. BILL automatically closes the card account on this date. **Note**: Use the `validThru` value as the expiration date in a card payment. Do not use the `expirationDate` value for this operation. |
+| `status` | `string \| null` | No | Card status. |
+| `deletedReason` | `string \| null` | No | Delete card reason. This field is available in the response only when `status` is `DELETED`. |
+| `type` | `string \| null` | No | Card type. |
+| `shareBudgetFunds` | `boolean \| null` | No | Set as `true` to share all the budget funds with the card. This option enables the card user to spend from unallocated budget funds when the allocation is empty. |
+| `recurring` | `boolean \| null` | No | Set as `true` to renew the card funds in the next budget period |
+| `recurringLimit` | `number \| null` | No | Card spend limit for the all future budget periods |
+| `currentPeriod` | `object \| null` | No | Current budget period information about the card |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="currentPeriod full type">
+
+```text
+{
+  limit?: number | null,
+  spent?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cards.delete
+
+`spend.cards.delete`
+
+Delete an existing vendor card. A deleted card cannot be restored. The deleted card is not available in the list of cards.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.billcom.api.spend.cards.delete({ cardId: 'b4d2f6a8-3c5e-4a7b-9d1f-2e4a6b8c0d3f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | BILL-generated ID or UUID of the card |
+| `reason` | `CANCELLED \| LOST \| STOLEN \| MISPLACED \| null` | No | Delete card reason |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BILL accepted the call; it answered with no body. |
+
+
+
+---
+
+## cards.freeze
+
+`spend.cards.freeze`
+
+Freeze an existing vendor card. You can freeze virtual cards and physical cards. A frozen card cannot be used for payments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.spend.cards.freeze({ cardId: 'b4d2f6a8-3c5e-4a7b-9d1f-2e4a6b8c0d3f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | BILL-generated ID or UUID of the card |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the card |
+| `uuid` | `string \| null` | No | BILL-generated UUID of the card |
+| `name` | `string \| null` | No | Card name |
+| `userId` | `string \| null` | No | BILL-generated ID of the user linked with the card |
+| `userUuid` | `string \| null` | No | BILL-generated UUID of the user linked with the card |
+| `budgetId` | `string \| null` | No | BILL-generated ID of the budget linked with the card |
+| `budgetUuid` | `string \| null` | No | BILL-generated UUID of the budget linked with the card |
+| `lastFour` | `string \| null` | No | Last four digits of the card number |
+| `validThru` | `string \| null` | No | BILL-generated card expiration date. The value is in the `MM/YY` format. **Note**: Use the `validThru` value as the expiration date in a card payment. Do not use the `expirationDate` value for this operation. |
+| `expirationDate` | `string \| null` | No | User-generated card expiration date. This value is in the `yyyy-MM-dd` format. BILL automatically closes the card account on this date. **Note**: Use the `validThru` value as the expiration date in a card payment. Do not use the `expirationDate` value for this operation. |
+| `status` | `string \| null` | No | Card status. |
+| `deletedReason` | `string \| null` | No | Delete card reason. This field is available in the response only when `status` is `DELETED`. |
+| `type` | `string \| null` | No | Card type. |
+| `shareBudgetFunds` | `boolean \| null` | No | Set as `true` to share all the budget funds with the card. This option enables the card user to spend from unallocated budget funds when the allocation is empty. |
+| `recurring` | `boolean \| null` | No | Set as `true` to renew the card funds in the next budget period |
+| `recurringLimit` | `number \| null` | No | Card spend limit for the all future budget periods |
+| `currentPeriod` | `object \| null` | No | Current budget period information about the card |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="currentPeriod full type">
+
+```text
+{
+  limit?: number | null,
+  spent?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cards.get
+
+`spend.cards.get`
+
+Get details about an existing vendor card.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.spend.cards.get({ cardId: 'b4d2f6a8-3c5e-4a7b-9d1f-2e4a6b8c0d3f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | BILL-generated ID or UUID of the card |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the card |
+| `uuid` | `string \| null` | No | BILL-generated UUID of the card |
+| `name` | `string \| null` | No | Card name |
+| `userId` | `string \| null` | No | BILL-generated ID of the user linked with the card |
+| `userUuid` | `string \| null` | No | BILL-generated UUID of the user linked with the card |
+| `budgetId` | `string \| null` | No | BILL-generated ID of the budget linked with the card |
+| `budgetUuid` | `string \| null` | No | BILL-generated UUID of the budget linked with the card |
+| `lastFour` | `string \| null` | No | Last four digits of the card number |
+| `validThru` | `string \| null` | No | BILL-generated card expiration date. The value is in the `MM/YY` format. **Note**: Use the `validThru` value as the expiration date in a card payment. Do not use the `expirationDate` value for this operation. |
+| `expirationDate` | `string \| null` | No | User-generated card expiration date. This value is in the `yyyy-MM-dd` format. BILL automatically closes the card account on this date. **Note**: Use the `validThru` value as the expiration date in a card payment. Do not use the `expirationDate` value for this operation. |
+| `status` | `string \| null` | No | Card status. |
+| `deletedReason` | `string \| null` | No | Delete card reason. This field is available in the response only when `status` is `DELETED`. |
+| `type` | `string \| null` | No | Card type. |
+| `shareBudgetFunds` | `boolean \| null` | No | Set as `true` to share all the budget funds with the card. This option enables the card user to spend from unallocated budget funds when the allocation is empty. |
+| `recurring` | `boolean \| null` | No | Set as `true` to renew the card funds in the next budget period |
+| `recurringLimit` | `number \| null` | No | Card spend limit for the all future budget periods |
+| `currentPeriod` | `object \| null` | No | Current budget period information about the card |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="currentPeriod full type">
+
+```text
+{
+  limit?: number | null,
+  spent?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cards.getPanToken
+
+`spend.cards.getPanToken`
+
+Get a JWT token for a vendor card. The JWT token for a card contains all the information required for retrieving details about the card (16-digit PAN, CVV, and expiration date). The JWT token lifespan is 5 minutes. You can decode the JWT token to get PAN details with `POST https://app-dev-bdc-stg.divvy.co/de/rest/pan`. **Note**: Use `POST https://api.divvy.co/de/rest/pan` in the production environment. The token reveals the full card number and CVV in BILL's card display, so the call needs approval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.spend.cards.getPanToken({ cardId: 'b4d2f6a8-3c5e-4a7b-9d1f-2e4a6b8c0d3f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | BILL-generated ID or UUID of the card |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| null` | No | PAN JWT token |
+
+
+
+---
+
+## cards.list
+
+`spend.cards.list`
+
+Get a list of card objects.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.spend.cards.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set this field as the `nextPage` value for navigation. |
+| `prevPage` | `string \| null` | No | Previous page of results. Set this field as the `prevPage` value for navigation. |
+| `max` | `number \| null` | No | Maximum number of results |
+| `sort` | `string \| null` | No | Field name and sort order. You can set only one sort field. The format is `sort={field}:{sort_order}`. The sortable fields are: - `name` - `lastFour` - `status` |
+| `filters` | `string \| null` | No | Field name, operator, and value. You can set multiple filters. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. Example: `filters=status:eq:ACTIVATED,budgetIds:in:"abc,def"` The filterable fields are: - `status` - `ACTIVATED`, `NOT_ACTIVATED`, `FROZEN`, `DELETED`. Operators: `eq`. - `budgetIds` - List of string IDs or UUIDs. Operators: `eq`, `in`. - `cardIds` - List of string IDs or UUIDs. Operators: `eq`, `in`. - `userIds` - List of string IDs or UUIDs. Operators: `eq`, `in`. - `types` - `PHYSICAL`, `VIRTUAL_MEMBER`, `VIRTUAL_VENDOR`. Operators: `eq`, `in`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | Next page token |
+| `prevPage` | `string \| null` | No | Previous page token |
+| `results` | `object[] \| null` | No | Results |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  name?: string | null,
+  userId?: string | null,
+  userUuid?: string | null,
+  budgetId?: string | null,
+  budgetUuid?: string | null,
+  lastFour?: string | null,
+  validThru?: string | null,
+  expirationDate?: string | null,
+  status?: string | null,
+  deletedReason?: string | null,
+  type?: string | null,
+  shareBudgetFunds?: boolean | null,
+  recurring?: boolean | null,
+  recurringLimit?: number | null,
+  currentPeriod?: {
+    limit?: number | null,
+    spent?: number | null
+  } | null,
+  createdTime?: string | null,
+  updatedTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cards.unfreeze
+
+`spend.cards.unfreeze`
+
+Unfreeze an existing vendor card. You can unfreeze virtual cards and physical cards.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.spend.cards.unfreeze({ cardId: 'b4d2f6a8-3c5e-4a7b-9d1f-2e4a6b8c0d3f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | BILL-generated ID or UUID of the card |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the card |
+| `uuid` | `string \| null` | No | BILL-generated UUID of the card |
+| `name` | `string \| null` | No | Card name |
+| `userId` | `string \| null` | No | BILL-generated ID of the user linked with the card |
+| `userUuid` | `string \| null` | No | BILL-generated UUID of the user linked with the card |
+| `budgetId` | `string \| null` | No | BILL-generated ID of the budget linked with the card |
+| `budgetUuid` | `string \| null` | No | BILL-generated UUID of the budget linked with the card |
+| `lastFour` | `string \| null` | No | Last four digits of the card number |
+| `validThru` | `string \| null` | No | BILL-generated card expiration date. The value is in the `MM/YY` format. **Note**: Use the `validThru` value as the expiration date in a card payment. Do not use the `expirationDate` value for this operation. |
+| `expirationDate` | `string \| null` | No | User-generated card expiration date. This value is in the `yyyy-MM-dd` format. BILL automatically closes the card account on this date. **Note**: Use the `validThru` value as the expiration date in a card payment. Do not use the `expirationDate` value for this operation. |
+| `status` | `string \| null` | No | Card status. |
+| `deletedReason` | `string \| null` | No | Delete card reason. This field is available in the response only when `status` is `DELETED`. |
+| `type` | `string \| null` | No | Card type. |
+| `shareBudgetFunds` | `boolean \| null` | No | Set as `true` to share all the budget funds with the card. This option enables the card user to spend from unallocated budget funds when the allocation is empty. |
+| `recurring` | `boolean \| null` | No | Set as `true` to renew the card funds in the next budget period |
+| `recurringLimit` | `number \| null` | No | Card spend limit for the all future budget periods |
+| `currentPeriod` | `object \| null` | No | Current budget period information about the card |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="currentPeriod full type">
+
+```text
+{
+  limit?: number | null,
+  spent?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cards.update
+
+`spend.cards.update`
+
+Update details about an existing vendor card.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.spend.cards.update({ cardId: 'b4d2f6a8-3c5e-4a7b-9d1f-2e4a6b8c0d3f', name: 'Office supplies card', recurringLimit: 500 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | BILL-generated ID or UUID of the card |
+| `name` | `string \| null` | No | Card name |
+| `budgetId` | `string \| null` | No | BILL-generated ID or UUID of the budget linked with the card |
+| `availableFunds` | `number \| null` | No | Card spend limit for the current budget period |
+| `recurringLimit` | `number \| null` | No | Card spend limit for all future budget periods |
+| `expirationDate` | `string \| null` | No | User-generated expiration date. The value is in the `yyyy-MM-dd` format. BILL automatically closes the card account on this date. To remove the card expiration date, set this field as `null`. **Note**: Use the `validThru` value in the response as the expiration date in a card payment. Do not use the `expirationDate` value for this operation. |
+| `shareBudgetFunds` | `boolean \| null` | No | Set as `true` to share all the budget funds with the card. This option enables the card user to spend from unallocated budget funds when the allocation is empty. |
+| `recurring` | `boolean \| null` | No | Card policy for recurring budget periods. * `true`: Renew the card funds in the next budget period * `false`: Card is available only for the current budget period If you do not set this field, the card will retain its current policy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the card |
+| `uuid` | `string \| null` | No | BILL-generated UUID of the card |
+| `name` | `string \| null` | No | Card name |
+| `userId` | `string \| null` | No | BILL-generated ID of the user linked with the card |
+| `userUuid` | `string \| null` | No | BILL-generated UUID of the user linked with the card |
+| `budgetId` | `string \| null` | No | BILL-generated ID of the budget linked with the card |
+| `budgetUuid` | `string \| null` | No | BILL-generated UUID of the budget linked with the card |
+| `lastFour` | `string \| null` | No | Last four digits of the card number |
+| `validThru` | `string \| null` | No | BILL-generated card expiration date. The value is in the `MM/YY` format. **Note**: Use the `validThru` value as the expiration date in a card payment. Do not use the `expirationDate` value for this operation. |
+| `expirationDate` | `string \| null` | No | User-generated card expiration date. This value is in the `yyyy-MM-dd` format. BILL automatically closes the card account on this date. **Note**: Use the `validThru` value as the expiration date in a card payment. Do not use the `expirationDate` value for this operation. |
+| `status` | `string \| null` | No | Card status. |
+| `deletedReason` | `string \| null` | No | Delete card reason. This field is available in the response only when `status` is `DELETED`. |
+| `type` | `string \| null` | No | Card type. |
+| `shareBudgetFunds` | `boolean \| null` | No | Set as `true` to share all the budget funds with the card. This option enables the card user to spend from unallocated budget funds when the allocation is empty. |
+| `recurring` | `boolean \| null` | No | Set as `true` to renew the card funds in the next budget period |
+| `recurringLimit` | `number \| null` | No | Card spend limit for the all future budget periods |
+| `currentPeriod` | `object \| null` | No | Current budget period information about the card |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+
+<AccordionGroup>
+<Accordion title="currentPeriod full type">
+
+```text
+{
+  limit?: number | null,
+  spent?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## creditInfo.get
+
+`spend.creditInfo.get`
+
+Get the credit information of the current user's company. The response includes the total credit limit and, for each active card network program, the balance, the credit limit, and the available credit limit. All amounts are in dollars.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.spend.creditInfo.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCreditLimit` | `number \| null` | No | Total credit limit of the company, in dollars. `0.00` if not set. |
+| `creditInfo` | `object[] \| null` | No | Credit information for each active card network program |
+
+<AccordionGroup>
+<Accordion title="creditInfo full type">
+
+```text
+{
+  network?: string | null,
+  balance?: number | null,
+  creditLimit?: number | null,
+  availableCreditLimit?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customFieldRules.create
+
+`spend.customFieldRules.create`
+
+Create a new custom field rule. A rule matches only when all of its `conditions` match, and an empty list of conditions matches everything. When a rule matches, the custom fields in `visibilityEntries` are shown, and required if the entry is set as required.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.spend.customFieldRules.create({
+	type: 'VISIBILITY',
+	conditions: [{
+		conditionType: 'BUDGET',
+		operator: 'IS_ONE_OF',
+		values: ['a3c1e5f7-2b4d-4f6a-8c0e-1d3f5a7b9c2e'],
+	}, {
+		conditionType: 'TRANSACTION_AMOUNT',
+		operator: 'IS_GREATER_THAN_OR_EQUAL_TO',
+		values: ['100.00'],
+	}],
+	visibilityEntries: [{ customFieldId: '4f7c2d1e-9b3a-4e6f-8a2d-5c1b7e9f3a20', required: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `VISIBILITY \| FILTER` | Yes | Custom field rule type. * `VISIBILITY`: Shows the custom fields in `visibilityEntries` when the rule matches. * `FILTER`: Not supported yet. A request with this type is rejected. |
+| `conditions` | `object[]` | Yes | Conditions of the rule. The rule matches only when all conditions match. An empty list matches everything. |
+| `visibilityEntries` | `object[]` | No | Custom fields that the rule shows. Required, and must have at least one entry, for `VISIBILITY` rules. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  conditionType: TRANSACTION_AMOUNT | BUDGET | CUSTOM_FIELD | CUSTOM_LIMIT_CARD,
+  operator: IS | IS_NOT | IS_ONE_OF | IS_NOT_ONE_OF | IS_GREATER_THAN_OR_EQUAL_TO | IS_LESS_THAN_OR_EQUAL_TO,
+  values: string[],
+  customFieldId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="visibilityEntries full type">
+
+```text
+{
+  customFieldId: string,
+  required?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | BILL-generated UUID of the custom field rule |
+| `type` | `string \| null` | No | Custom field rule type. * `VISIBILITY`: Shows the custom fields in `visibilityEntries` when the rule matches. |
+| `conditions` | `object[] \| null` | No | Conditions of the rule. The rule matches only when all conditions match. An empty list matches everything. |
+| `visibilityEntries` | `object[] \| null` | No | Custom fields that the rule shows |
+| `createdTime` | `string \| null` | No | Created date and time |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  conditionType?: string | null,
+  operator?: string | null,
+  values?: string[] | null,
+  customFieldId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="visibilityEntries full type">
+
+```text
+{
+  customFieldId?: string | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customFieldRules.delete
+
+`spend.customFieldRules.delete`
+
+Delete an existing custom field rule. A deleted custom field rule cannot be restored. The deleted custom field rule is not available in the list of custom field rules.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.billcom.api.spend.customFieldRules.delete({ ruleId: 'f8b6d0e2-7a9c-4e1f-9b5d-6c8e0f2a4b7d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleId` | `string` | Yes | Short UUID (`ttr_...`), BILL-generated ID, or bare UUID of the custom field rule |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BILL accepted the call; it answered with no body. |
+
+
+
+---
+
+## customFieldRules.get
+
+`spend.customFieldRules.get`
+
+Get details about an existing custom field rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.spend.customFieldRules.get({ ruleId: 'f8b6d0e2-7a9c-4e1f-9b5d-6c8e0f2a4b7d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleId` | `string` | Yes | BILL-generated UUID of the custom field rule |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | BILL-generated UUID of the custom field rule |
+| `type` | `string \| null` | No | Custom field rule type. * `VISIBILITY`: Shows the custom fields in `visibilityEntries` when the rule matches. |
+| `conditions` | `object[] \| null` | No | Conditions of the rule. The rule matches only when all conditions match. An empty list matches everything. |
+| `visibilityEntries` | `object[] \| null` | No | Custom fields that the rule shows |
+| `createdTime` | `string \| null` | No | Created date and time |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  conditionType?: string | null,
+  operator?: string | null,
+  values?: string[] | null,
+  customFieldId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="visibilityEntries full type">
+
+```text
+{
+  customFieldId?: string | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customFieldRules.list
+
+`spend.customFieldRules.list`
+
+Get a list of custom field rule objects. A custom field rule decides which custom fields are shown, and which are required, when its conditions match.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.spend.customFieldRules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number \| null` | No | Maximum number of results |
+| `nextPage` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set this field as the `nextPage` value for navigation. |
+| `prevPage` | `string \| null` | No | Previous page of results. Set this field as the `prevPage` value for navigation. |
+| `filters` | `string \| null` | No | Field name, operator, and value. You can set multiple filters. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. Example: `filters=type:eq:VISIBILITY` The filterable fields are: - `type` - `VISIBILITY`. Operators: `eq`. Only `VISIBILITY` rules are supported. - `customFieldId` - BILL-generated ID or UUID of a custom field. Operators: `eq`, `in`. Returns the rules that use the custom field in a condition or in a visibility entry. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | Next page token |
+| `prevPage` | `string \| null` | No | Previous page token |
+| `results` | `object[] \| null` | No | Results |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  uuid?: string | null,
+  type?: string | null,
+  conditions?: {
+    conditionType?: string | null,
+    operator?: string | null,
+    values?: string[] | null,
+    customFieldId?: string | null
+  }[] | null,
+  visibilityEntries?: {
+    customFieldId?: string | null,
+    required?: boolean | null
+  }[] | null,
+  createdTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customFieldRules.update
+
+`spend.customFieldRules.update`
+
+Update details about an existing custom field rule. When you set `conditions` or `visibilityEntries`, the list replaces the current list in full. A list that you leave out stays as it is.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.spend.customFieldRules.update({
+	ruleId: 'f8b6d0e2-7a9c-4e1f-9b5d-6c8e0f2a4b7d',
+	conditions: [{
+		conditionType: 'TRANSACTION_AMOUNT',
+		operator: 'IS_GREATER_THAN_OR_EQUAL_TO',
+		values: ['250.00'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleId` | `string` | Yes | Short UUID (`ttr_...`), BILL-generated ID, or bare UUID of the custom field rule |
+| `conditions` | `object[]` | No | Conditions of the rule. When set, the list replaces all current conditions of the rule. An empty list matches everything. |
+| `visibilityEntries` | `object[]` | No | Custom fields that the rule shows. When set, the list replaces all current entries of the rule and must have at least one entry. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  conditionType: TRANSACTION_AMOUNT | BUDGET | CUSTOM_FIELD | CUSTOM_LIMIT_CARD,
+  operator: IS | IS_NOT | IS_ONE_OF | IS_NOT_ONE_OF | IS_GREATER_THAN_OR_EQUAL_TO | IS_LESS_THAN_OR_EQUAL_TO,
+  values: string[],
+  customFieldId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="visibilityEntries full type">
+
+```text
+{
+  customFieldId: string,
+  required?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null` | No | BILL-generated UUID of the custom field rule |
+| `type` | `string \| null` | No | Custom field rule type. * `VISIBILITY`: Shows the custom fields in `visibilityEntries` when the rule matches. |
+| `conditions` | `object[] \| null` | No | Conditions of the rule. The rule matches only when all conditions match. An empty list matches everything. |
+| `visibilityEntries` | `object[] \| null` | No | Custom fields that the rule shows |
+| `createdTime` | `string \| null` | No | Created date and time |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  conditionType?: string | null,
+  operator?: string | null,
+  values?: string[] | null,
+  customFieldId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="visibilityEntries full type">
+
+```text
+{
+  customFieldId?: string | null,
+  required?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customFields.create
+
+`spend.customFields.create`
+
+Create a new custom field. BILL guide "Transactions": https://developer.bill.com/docs/transaction-management.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.spend.customFields.create({
+	name: 'Project code',
+	allowCustomValues: false,
+	values: ['Travel', 'Food'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Custom field name |
+| `description` | `string` | No | Custom field description |
+| `multiSelect` | `boolean` | No | Set as `true` if the custom field can have multiple selected values |
+| `allowCustomValues` | `boolean` | Yes | Set as `true` if the custom field can have custom values |
+| `minimumAmountForRequirement` | `number` | No | **Deprecated.** Minimum transaction amount where the custom field is required. Use a custom field rule with a `TRANSACTION_AMOUNT` condition and the `IS_GREATER_THAN_OR_EQUAL_TO` operator instead (`POST /v3/spend/custom-field-rules`). |
+| `required` | `boolean` | No | **Deprecated.** Set as `true` if the custom field is required for all budgets. The default value is `false`. Set `required: true` on the `visibilityEntries` entry of a custom field rule instead (`POST /v3/spend/custom-field-rules`). |
+| `global` | `boolean` | No | **Deprecated.** Set as `true` if the custom field applies to all budgets. The default value is `false`. Create a custom field rule with `type` set as `VISIBILITY` and an empty `conditions` list instead (`POST /v3/spend/custom-field-rules`). |
+| `values` | `string[]` | No | List of custom field values |
+| `selectedBudgetIds` | `string[]` | No | **Deprecated.** List of budgets where the custom field is available. Set the budget ID or UUID values. Create a custom field rule with a `BUDGET` condition and the `IS_ONE_OF` operator instead (`POST /v3/spend/custom-field-rules`). |
+| `requiredBudgetIds` | `string[]` | No | **Deprecated.** List of budgets where the custom field is required. Set the budget ID or UUID values. Create a custom field rule with a `BUDGET` condition and set `required: true` on its `visibilityEntries` entry instead (`POST /v3/spend/custom-field-rules`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the custom field |
+| `uuid` | `string \| null` | No | BILL-generated UUID of the custom field |
+| `name` | `string \| null` | No | Custom field name |
+| `description` | `string \| null` | No | Custom field description |
+| `type` | `string \| null` | No | Custom field type. n* `CUSTOM_SELECTOR`: Select one value from the list (or multiple values when `multiSelect` is true) * `NOTE`: Write a per-transaction custom note. **Note**: Currently, BILL does not support creating additional custom fields with `type` set as `NOTE`. |
+| `multiSelect` | `boolean \| null` | No | Set as `true` if the custom field can have multiple selected values |
+| `allowCustomValues` | `boolean \| null` | No | Set as `true` if the custom field can have custom values |
+| `minimumAmountForRequirement` | `number \| null` | No | **Deprecated.** Minimum transaction amount where the custom field is required. Read the `TRANSACTION_AMOUNT` condition of the custom field rules instead (`GET /v3/spend/custom-field-rules`). |
+| `required` | `boolean \| null` | No | **Deprecated.** Set as `true` if the custom field is required for all budgets. The default value is `false`. Read `visibilityEntries[].required` of the custom field rules instead (`GET /v3/spend/custom-field-rules`). |
+| `global` | `boolean \| null` | No | **Deprecated.** Set as `true` if the custom field applies to all budgets. The default value is `false`. The custom field is global only if a custom field rule with an empty `conditions` list includes it (`GET /v3/spend/custom-field-rules?filters=customFieldId:eq:{customFieldId}`). |
+| `retired` | `boolean \| null` | No | Set as `true` if the custom field is retired |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `selectedBudgetIds` | `string[] \| null` | No | **Deprecated.** List of BILL-generated ID values of budgets where the custom field is available. Use `selectedBudgetUuids` for the UUID form, and read the `BUDGET` conditions of the custom field rules instead (`GET /v3/spend/custom-field-rules`). |
+| `selectedBudgetUuids` | `string[] \| null` | No | **Deprecated.** List of BILL-generated UUID values of budgets where the custom field is available. Read the `BUDGET` conditions of the custom field rules instead. |
+| `requiredBudgetIds` | `string[] \| null` | No | **Deprecated.** List of BILL-generated ID values of budgets where the custom field is required. Use `requiredBudgetUuids` for the UUID form, and read the custom field rules instead (`GET /v3/spend/custom-field-rules`). |
+| `requiredBudgetUuids` | `string[] \| null` | No | **Deprecated.** List of BILL-generated UUID values of budgets where the custom field is required. Read the custom field rules instead. |
+
+
+
+---
+
+## customFields.delete
+
+`spend.customFields.delete`
+
+Delete an existing custom field. A deleted custom field cannot be restored. The deleted custom field is not available in the list of custom fields.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.billcom.api.spend.customFields.delete({ customFieldId: '4f7c2d1e-9b3a-4e6f-8a2d-5c1b7e9f3a20' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customFieldId` | `string` | Yes | BILL-generated ID or UUID of the custom field |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BILL accepted the call; it answered with no body. |
+
+
+
+---
+
+## customFields.get
+
+`spend.customFields.get`
+
+Get details about an existing custom field.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.spend.customFields.get({ customFieldId: '4f7c2d1e-9b3a-4e6f-8a2d-5c1b7e9f3a20' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customFieldId` | `string` | Yes | BILL-generated ID or UUID of the custom field |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the custom field |
+| `uuid` | `string \| null` | No | BILL-generated UUID of the custom field |
+| `name` | `string \| null` | No | Custom field name |
+| `description` | `string \| null` | No | Custom field description |
+| `type` | `string \| null` | No | Custom field type. n* `CUSTOM_SELECTOR`: Select one value from the list (or multiple values when `multiSelect` is true) * `NOTE`: Write a per-transaction custom note. **Note**: Currently, BILL does not support creating additional custom fields with `type` set as `NOTE`. |
+| `multiSelect` | `boolean \| null` | No | Set as `true` if the custom field can have multiple selected values |
+| `allowCustomValues` | `boolean \| null` | No | Set as `true` if the custom field can have custom values |
+| `minimumAmountForRequirement` | `number \| null` | No | **Deprecated.** Minimum transaction amount where the custom field is required. Read the `TRANSACTION_AMOUNT` condition of the custom field rules instead (`GET /v3/spend/custom-field-rules`). |
+| `required` | `boolean \| null` | No | **Deprecated.** Set as `true` if the custom field is required for all budgets. The default value is `false`. Read `visibilityEntries[].required` of the custom field rules instead (`GET /v3/spend/custom-field-rules`). |
+| `global` | `boolean \| null` | No | **Deprecated.** Set as `true` if the custom field applies to all budgets. The default value is `false`. The custom field is global only if a custom field rule with an empty `conditions` list includes it (`GET /v3/spend/custom-field-rules?filters=customFieldId:eq:{customFieldId}`). |
+| `retired` | `boolean \| null` | No | Set as `true` if the custom field is retired |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `selectedBudgetIds` | `string[] \| null` | No | **Deprecated.** List of BILL-generated ID values of budgets where the custom field is available. Use `selectedBudgetUuids` for the UUID form, and read the `BUDGET` conditions of the custom field rules instead (`GET /v3/spend/custom-field-rules`). |
+| `selectedBudgetUuids` | `string[] \| null` | No | **Deprecated.** List of BILL-generated UUID values of budgets where the custom field is available. Read the `BUDGET` conditions of the custom field rules instead. |
+| `requiredBudgetIds` | `string[] \| null` | No | **Deprecated.** List of BILL-generated ID values of budgets where the custom field is required. Use `requiredBudgetUuids` for the UUID form, and read the custom field rules instead (`GET /v3/spend/custom-field-rules`). |
+| `requiredBudgetUuids` | `string[] \| null` | No | **Deprecated.** List of BILL-generated UUID values of budgets where the custom field is required. Read the custom field rules instead. |
+
+
+
+---
+
+## customFields.list
+
+`spend.customFields.list`
+
+Get a list of custom field objects.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.spend.customFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number \| null` | No | Maximum number of results |
+| `nextPage` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set this field as the `nextPage` value for navigation. |
+| `prevPage` | `string \| null` | No | Previous page of results. Set this field as the `prevPage` value for navigation. |
+| `sort` | `string \| null` | No | Field name and sort order. You can set only one sort field. The format is `sort={field}:{sort_order}`. The sortable fields are: - `name` - `createdTime` |
+| `filters` | `string \| null` | No | Field name, operator, and value. You can set multiple filters. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. Example: `filters=name:sw:Ad,retired:eq:false` The filterable fields are: - `name` - String. Operators: `eq`, `sw`. - `retired` - `true` or `false`. Operators: `eq`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | Next page token |
+| `prevPage` | `string \| null` | No | Previous page token |
+| `results` | `object[] \| null` | No | Results |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  name?: string | null,
+  description?: string | null,
+  type?: string | null,
+  multiSelect?: boolean | null,
+  allowCustomValues?: boolean | null,
+  minimumAmountForRequirement?: number | null,
+  required?: boolean | null,
+  global?: boolean | null,
+  retired?: boolean | null,
+  createdTime?: string | null,
+  selectedBudgetIds?: string[] | null,
+  selectedBudgetUuids?: string[] | null,
+  requiredBudgetIds?: string[] | null,
+  requiredBudgetUuids?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customFields.update
+
+`spend.customFields.update`
+
+Update details about an existing custom field.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.spend.customFields.update({ customFieldId: '4f7c2d1e-9b3a-4e6f-8a2d-5c1b7e9f3a20', description: 'Engineering team offsite 2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customFieldId` | `string` | Yes | BILL-generated ID or UUID of the custom field |
+| `minimumAmountForRequirement` | `number \| null` | No | **Deprecated.** Minimum transaction amount where the custom field is required. Use a custom field rule with a `TRANSACTION_AMOUNT` condition and the `IS_GREATER_THAN_OR_EQUAL_TO` operator instead (`PATCH /v3/spend/custom-field-rules/{ruleId}`). |
+| `name` | `string \| null` | No | Custom field name |
+| `description` | `string \| null` | No | Custom field description |
+| `allowCustomValues` | `boolean \| null` | No | Set as `true` if the custom field can have custom values |
+| `required` | `boolean \| null` | No | **Deprecated.** Set as `true` if the custom field is required for all budgets. The default value is `false`. Set `required: true` on the `visibilityEntries` entry of a custom field rule instead (`PATCH /v3/spend/custom-field-rules/{ruleId}`). |
+| `global` | `boolean \| null` | No | **Deprecated.** Set as `true` if the custom field applies to all budgets. The default value is `false`. Setting it to `false` without `selectedBudgetIds` and `requiredBudgetIds` removes all budgets from the custom field. Leave it out to keep the current budgets. Use a custom field rule with `type` set as `VISIBILITY` and an empty `conditions` list instead (`POST /v3/spend/custom-field-rules`). |
+| `selectedBudgetIds` | `string[]` | No | **Deprecated.** List of budgets where the custom field is available. Set the budget ID or UUID values. Use a custom field rule with a `BUDGET` condition and the `IS_ONE_OF` operator instead (`PATCH /v3/spend/custom-field-rules/{ruleId}`). |
+| `requiredBudgetIds` | `string[]` | No | **Deprecated.** List of budgets where the custom field is required. Set the budget ID or UUID values. Use a custom field rule with a `BUDGET` condition and set `required: true` on its `visibilityEntries` entry instead (`PATCH /v3/spend/custom-field-rules/{ruleId}`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the custom field |
+| `uuid` | `string \| null` | No | BILL-generated UUID of the custom field |
+| `name` | `string \| null` | No | Custom field name |
+| `description` | `string \| null` | No | Custom field description |
+| `type` | `string \| null` | No | Custom field type. n* `CUSTOM_SELECTOR`: Select one value from the list (or multiple values when `multiSelect` is true) * `NOTE`: Write a per-transaction custom note. **Note**: Currently, BILL does not support creating additional custom fields with `type` set as `NOTE`. |
+| `multiSelect` | `boolean \| null` | No | Set as `true` if the custom field can have multiple selected values |
+| `allowCustomValues` | `boolean \| null` | No | Set as `true` if the custom field can have custom values |
+| `minimumAmountForRequirement` | `number \| null` | No | **Deprecated.** Minimum transaction amount where the custom field is required. Read the `TRANSACTION_AMOUNT` condition of the custom field rules instead (`GET /v3/spend/custom-field-rules`). |
+| `required` | `boolean \| null` | No | **Deprecated.** Set as `true` if the custom field is required for all budgets. The default value is `false`. Read `visibilityEntries[].required` of the custom field rules instead (`GET /v3/spend/custom-field-rules`). |
+| `global` | `boolean \| null` | No | **Deprecated.** Set as `true` if the custom field applies to all budgets. The default value is `false`. The custom field is global only if a custom field rule with an empty `conditions` list includes it (`GET /v3/spend/custom-field-rules?filters=customFieldId:eq:{customFieldId}`). |
+| `retired` | `boolean \| null` | No | Set as `true` if the custom field is retired |
+| `createdTime` | `string \| null` | No | Created date and time |
+| `selectedBudgetIds` | `string[] \| null` | No | **Deprecated.** List of BILL-generated ID values of budgets where the custom field is available. Use `selectedBudgetUuids` for the UUID form, and read the `BUDGET` conditions of the custom field rules instead (`GET /v3/spend/custom-field-rules`). |
+| `selectedBudgetUuids` | `string[] \| null` | No | **Deprecated.** List of BILL-generated UUID values of budgets where the custom field is available. Read the `BUDGET` conditions of the custom field rules instead. |
+| `requiredBudgetIds` | `string[] \| null` | No | **Deprecated.** List of BILL-generated ID values of budgets where the custom field is required. Use `requiredBudgetUuids` for the UUID form, and read the custom field rules instead (`GET /v3/spend/custom-field-rules`). |
+| `requiredBudgetUuids` | `string[] \| null` | No | **Deprecated.** List of BILL-generated UUID values of budgets where the custom field is required. Read the custom field rules instead. |
+
+
+
+---
+
+## customFieldValues.create
+
+`spend.customFieldValues.create`
+
+Create a new value for an existing custom field.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.spend.customFieldValues.create({
+	customFieldId: '4f7c2d1e-9b3a-4e6f-8a2d-5c1b7e9f3a20',
+	values: ['Travel', 'Food', 'Entertainment'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customFieldId` | `string` | Yes | BILL-generated ID or UUID of the custom field |
+| `values` | `string[]` | Yes | List of custom field values |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  value?: string | null,
+  deleted?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## customFieldValues.deleteMany
+
+`spend.customFieldValues.deleteMany`
+
+Delete an existing custom field value. A deleted value cannot be restored. The deleted value is not available in the list of custom field values. In addition, the deleted value cannot be assigned to current or future transactions. The deleted value will continue to be assigned to past transactions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.billcom.api.spend.customFieldValues.deleteMany({
+	customFieldId: '4f7c2d1e-9b3a-4e6f-8a2d-5c1b7e9f3a20',
+	customFieldValueIds: ['c5e3a7b9-4d6f-4b8c-8e2a-3f5b7c9d1e4a'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customFieldId` | `string` | Yes | BILL-generated ID or UUID of the custom field |
+| `customFieldValueIds` | `string[]` | Yes | List of custom field value IDs or UUIDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BILL accepted the call; it answered with no body. |
+
+
+
+---
+
+## customFieldValues.get
+
+`spend.customFieldValues.get`
+
+Get details about an existing custom field value.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.spend.customFieldValues.get({ customFieldId: '4f7c2d1e-9b3a-4e6f-8a2d-5c1b7e9f3a20', customFieldValueId: 'c5e3a7b9-4d6f-4b8c-8e2a-3f5b7c9d1e4a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customFieldId` | `string` | Yes | BILL-generated ID or UUID of the custom field |
+| `customFieldValueId` | `string` | Yes | BILL-generated ID or UUID of the custom field value |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the custom field value |
+| `uuid` | `string \| null` | No | BILL-generated UUID of the custom field value |
+| `value` | `string \| null` | No | Custom field value |
+| `deleted` | `boolean \| null` | No | Set as `true` if the custom field value is retired |
+
+
+
+---
+
+## customFieldValues.list
+
+`spend.customFieldValues.list`
+
+Get a list of custom field value objects.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.spend.customFieldValues.list({ customFieldId: '4f7c2d1e-9b3a-4e6f-8a2d-5c1b7e9f3a20' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number \| null` | No | Maximum number of results |
+| `nextPage` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set this field as the `nextPage` value for navigation. |
+| `prevPage` | `string \| null` | No | Previous page of results. Set this field as the `prevPage` value for navigation. |
+| `filters` | `string \| null` | No | Field name, operator, and value. You can set multiple filters. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. Example: `filters=name:sw:Ad` The filterable fields are: - `name` - String. Operators: `eq`, `sw`. - `retired` - `true` or `false`. Operators: `eq`. The default value is `false`. |
+| `customFieldId` | `string` | Yes | BILL-generated ID or UUID of the custom field |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | Next page token |
+| `prevPage` | `string \| null` | No | Previous page token |
+| `results` | `object[] \| null` | No | Results |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  value?: string | null,
+  deleted?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reimbursements.addReceipt
+
+`spend.reimbursements.addReceipt`
+
+Add a receipt to an existing reimbursement. In the request, use the same upload url that you used to upload the receipt image. See Create a reimbursement upload URL to learn about creating a reimbursement image upload URL.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.spend.reimbursements.addReceipt({ reimbursementId: 'e7a5c9d1-6f8b-4d0e-8a4c-5b7d9e1f3a6c', url: 'https://bill-se-receipts.s3.amazonaws.com/uploads/receipt-1042.png', filename: 'receipt-1042.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reimbursementId` | `string` | Yes | BILL-generated ID or UUID of the reimbursement |
+| `url` | `string` | Yes | Uploaded receipt URL |
+| `filename` | `string` | Yes | Receipt file name |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  filename?: string | null,
+  uuid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reimbursements.approveOrDeny
+
+`spend.reimbursements.approveOrDeny`
+
+Approve or deny a reimbursement request. BILL guide "Reimbursements": https://developer.bill.com/docs/reimbursements.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.spend.reimbursements.approveOrDeny({ reimbursementId: 'e7a5c9d1-6f8b-4d0e-8a4c-5b7d9e1f3a6c', action: 'APPROVE', note: 'Team lunch expense approved' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reimbursementId` | `string` | Yes | BILL-generated ID or UUID of the reimbursement |
+| `action` | `APPROVE \| DENY` | Yes | Reimbursement action. Set this field as `APPROVE` or `DENY`. |
+| `note` | `string` | No | Reimbursement action note |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the reimbursement |
+| `uuid` | `string \| null` | No | BILL-generated UUID of the reimbursement |
+| `amount` | `number \| null` | No | Reimbursement amount |
+| `fulfillmentType` | `string \| null` | No | Reimbursement fulfillment type. |
+| `fundRequestAmount` | `number \| null` | No | Amount that must be added to the user funds for the user to have enough funds for this reimbursement |
+| `fundRequestBudgetAmount` | `number \| null` | No | Amount that must be added to the budget for the user to have enough funds for this reimbursement |
+| `merchantName` | `string \| null` | No | Merchant name for the expense |
+| `note` | `string \| null` | No | Reimbursement note. Use this field to describe the business purpose for the expense. |
+| `submittedTime` | `string \| null` | No | Reimbursement request submission date and time |
+| `occurredDate` | `string \| null` | No | Expense created date. The value is in the `yyyy-MM-dd` format. |
+| `retired` | `boolean \| null` | No | This field is set as `true` if the reimbursement has been deleted |
+| `status` | `string \| null` | No | Reimbursement status. |
+| `type` | `string \| null` | No | Reimbursement type. |
+| `batchId` | `string \| null` | No | ACH batch ID. You can use `batchId` to identify the set of reimbursements bundled together when funds are withdrawn from the company bank account. Reimbursements with the same `batchId` are withdrawn at the same time. |
+| `batchAmount` | `number \| null` | No | ACH batch amount |
+| `statusHistory` | `object[] \| null` | No | Reimbursement approval status history |
+| `budgetId` | `string \| null` | No | BILL-generated ID of the budget to be used for the reimbursement |
+| `budgetUuid` | `string \| null` | No | BILL-generated UUID of the budget to be used for the reimbursement |
+| `userId` | `string \| null` | No | BILL-generated ID of the user to be reimbursed |
+| `userUuid` | `string \| null` | No | BILL-generated UUID of the user to be reimbursed |
+| `receipts` | `object[] \| null` | No | List of reimbursement receipts |
+| `customFields` | `object[] \| null` | No | List of reimbursement custom fields and values |
+
+<AccordionGroup>
+<Accordion title="statusHistory full type">
+
+```text
+{
+  actorId?: string | null,
+  actorRole?: string | null,
+  occurredTime?: string | null,
+  note?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="receipts full type">
+
+```text
+{
+  filename?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  name?: string | null,
+  note?: string | null,
+  isRequired?: boolean | null,
+  selectedValues?: {
+    id?: string | null,
+    uuid?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reimbursements.create
+
+`spend.reimbursements.create`
+
+Create a new reimbursement. BILL guide "Reimbursements": https://developer.bill.com/docs/reimbursements.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.spend.reimbursements.create({
+	budgetId: 'a3c1e5f7-2b4d-4f6a-8c0e-1d3f5a7b9c2e',
+	userId: '7c9e2f4a-1b3d-4e5f-8a6b-9c0d1e2f3a4b',
+	occurredDate: '2026-12-25',
+	note: 'Team lunch',
+	merchantName: 'Jasmine Thai',
+	amount: 50,
+	receipts: [{ url: 'https://bill-se-receipts.s3.amazonaws.com/uploads/receipt-1042.png', filename: 'receipt-1042.png' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | BILL-generated ID of the user to be reimbursed |
+| `budgetId` | `string` | Yes | BILL-generated ID of the budget to be used for the reimbursement |
+| `amount` | `number` | Yes | Reimbursement amount |
+| `note` | `string` | Yes | Reimbursement note. Use this field to describe the business purpose for the expense. |
+| `merchantName` | `string` | Yes | Merchant name for the expense |
+| `occurredDate` | `string` | Yes | Expense created date. The value is in the `yyyy-MM-dd` format. |
+| `receipts` | `object[]` | Yes | List of reimbursement receipts |
+| `customFields` | `object[]` | No | List of reimbursement custom fields and values |
+
+<AccordionGroup>
+<Accordion title="receipts full type">
+
+```text
+{
+  url: string,
+  filename: string
+}[]
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldId: string,
+  selectedValues?: string[],
+  note?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the reimbursement |
+| `uuid` | `string \| null` | No | BILL-generated UUID of the reimbursement |
+| `amount` | `number \| null` | No | Reimbursement amount |
+| `fulfillmentType` | `string \| null` | No | Reimbursement fulfillment type. |
+| `fundRequestAmount` | `number \| null` | No | Amount that must be added to the user funds for the user to have enough funds for this reimbursement |
+| `fundRequestBudgetAmount` | `number \| null` | No | Amount that must be added to the budget for the user to have enough funds for this reimbursement |
+| `merchantName` | `string \| null` | No | Merchant name for the expense |
+| `note` | `string \| null` | No | Reimbursement note. Use this field to describe the business purpose for the expense. |
+| `submittedTime` | `string \| null` | No | Reimbursement request submission date and time |
+| `occurredDate` | `string \| null` | No | Expense created date. The value is in the `yyyy-MM-dd` format. |
+| `retired` | `boolean \| null` | No | This field is set as `true` if the reimbursement has been deleted |
+| `status` | `string \| null` | No | Reimbursement status. |
+| `type` | `string \| null` | No | Reimbursement type. |
+| `batchId` | `string \| null` | No | ACH batch ID. You can use `batchId` to identify the set of reimbursements bundled together when funds are withdrawn from the company bank account. Reimbursements with the same `batchId` are withdrawn at the same time. |
+| `batchAmount` | `number \| null` | No | ACH batch amount |
+| `statusHistory` | `object[] \| null` | No | Reimbursement approval status history |
+| `budgetId` | `string \| null` | No | BILL-generated ID of the budget to be used for the reimbursement |
+| `budgetUuid` | `string \| null` | No | BILL-generated UUID of the budget to be used for the reimbursement |
+| `userId` | `string \| null` | No | BILL-generated ID of the user to be reimbursed |
+| `userUuid` | `string \| null` | No | BILL-generated UUID of the user to be reimbursed |
+| `receipts` | `object[] \| null` | No | List of reimbursement receipts |
+| `customFields` | `object[] \| null` | No | List of reimbursement custom fields and values |
+
+<AccordionGroup>
+<Accordion title="statusHistory full type">
+
+```text
+{
+  actorId?: string | null,
+  actorRole?: string | null,
+  occurredTime?: string | null,
+  note?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="receipts full type">
+
+```text
+{
+  filename?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  name?: string | null,
+  note?: string | null,
+  isRequired?: boolean | null,
+  selectedValues?: {
+    id?: string | null,
+    uuid?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reimbursements.createUploadUrl
+
+`spend.reimbursements.createUploadUrl`
+
+Create a reimbursement image upload URL. From the response, use the upload `url` to upload a receipt image for the reimbursement. For example, upload a JPEG image with `Content-Type: image/jpeg`. To upload a PNG image, set the content type as `image/png`. **Note**: BILL supports JPG and PNG file formats for reimbursement images. BILL guide "Reimbursements": https://developer.bill.com/docs/reimbursements. The `url` is presigned: whoever holds it can upload to that slot, so pass it only to the upload and to addReceipt. Reads leave receipt URLs out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.spend.reimbursements.createUploadUrl({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Pre-signed URL for uploading a receipt |
+
+
+
+---
+
+## reimbursements.delete
+
+`spend.reimbursements.delete`
+
+Delete an existing reimbursement. A deleted reimbursement cannot be restored. The deleted reimbursement is not available in the list of reimbursements.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.billcom.api.spend.reimbursements.delete({ reimbursementId: 'e7a5c9d1-6f8b-4d0e-8a4c-5b7d9e1f3a6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reimbursementId` | `string` | Yes | BILL-generated ID or UUID of the reimbursement |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BILL accepted the call; it answered with no body. |
+
+
+
+---
+
+## reimbursements.deleteReceipt
+
+`spend.reimbursements.deleteReceipt`
+
+Delete a receipt from an existing reimbursement. A deleted receipt cannot be restored. The deleted receipt is not available in the reimbursement details.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.billcom.api.spend.reimbursements.deleteReceipt({ reimbursementId: 'e7a5c9d1-6f8b-4d0e-8a4c-5b7d9e1f3a6c', receiptId: 'd6f4b8c0-5e7a-4c9d-9f3b-4a6c8d0e2f5b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reimbursementId` | `string` | Yes | BILL-generated ID or UUID of the reimbursement |
+| `receiptId` | `string` | Yes | BILL-generated ID or UUID of the reimbursement receipt |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BILL accepted the call; it answered with no body. |
+
+
+
+---
+
+## reimbursements.get
+
+`spend.reimbursements.get`
+
+Get details about an existing reimbursement.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.spend.reimbursements.get({ reimbursementId: 'e7a5c9d1-6f8b-4d0e-8a4c-5b7d9e1f3a6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reimbursementId` | `string` | Yes | BILL-generated ID or UUID of the reimbursement |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the reimbursement |
+| `uuid` | `string \| null` | No | BILL-generated UUID of the reimbursement |
+| `amount` | `number \| null` | No | Reimbursement amount |
+| `fulfillmentType` | `string \| null` | No | Reimbursement fulfillment type. |
+| `fundRequestAmount` | `number \| null` | No | Amount that must be added to the user funds for the user to have enough funds for this reimbursement |
+| `fundRequestBudgetAmount` | `number \| null` | No | Amount that must be added to the budget for the user to have enough funds for this reimbursement |
+| `merchantName` | `string \| null` | No | Merchant name for the expense |
+| `note` | `string \| null` | No | Reimbursement note. Use this field to describe the business purpose for the expense. |
+| `submittedTime` | `string \| null` | No | Reimbursement request submission date and time |
+| `occurredDate` | `string \| null` | No | Expense created date. The value is in the `yyyy-MM-dd` format. |
+| `retired` | `boolean \| null` | No | This field is set as `true` if the reimbursement has been deleted |
+| `status` | `string \| null` | No | Reimbursement status. |
+| `type` | `string \| null` | No | Reimbursement type. |
+| `batchId` | `string \| null` | No | ACH batch ID. You can use `batchId` to identify the set of reimbursements bundled together when funds are withdrawn from the company bank account. Reimbursements with the same `batchId` are withdrawn at the same time. |
+| `batchAmount` | `number \| null` | No | ACH batch amount |
+| `statusHistory` | `object[] \| null` | No | Reimbursement approval status history |
+| `budgetId` | `string \| null` | No | BILL-generated ID of the budget to be used for the reimbursement |
+| `budgetUuid` | `string \| null` | No | BILL-generated UUID of the budget to be used for the reimbursement |
+| `userId` | `string \| null` | No | BILL-generated ID of the user to be reimbursed |
+| `userUuid` | `string \| null` | No | BILL-generated UUID of the user to be reimbursed |
+| `receipts` | `object[] \| null` | No | List of reimbursement receipts |
+| `customFields` | `object[] \| null` | No | List of reimbursement custom fields and values |
+
+<AccordionGroup>
+<Accordion title="statusHistory full type">
+
+```text
+{
+  actorId?: string | null,
+  actorRole?: string | null,
+  occurredTime?: string | null,
+  note?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="receipts full type">
+
+```text
+{
+  filename?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  name?: string | null,
+  note?: string | null,
+  isRequired?: boolean | null,
+  selectedValues?: {
+    id?: string | null,
+    uuid?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reimbursements.list
+
+`spend.reimbursements.list`
+
+Get a list of reimbursement objects.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.spend.reimbursements.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set this field as the `nextPage` value for navigation. |
+| `prevPage` | `string \| null` | No | Previous page of results. Set this field as the `prevPage` value for navigation. |
+| `max` | `number \| null` | No | Maximum number of results |
+| `sort` | `string \| null` | No | Field name and sort order. You can set only one sort field. The format is `sort={field}:{sort_order}`. The sortable fields are: - `submittedTime` - `status` - `amount` - `receiptAddedTime` - `fulfillmentType` - `batchId` - `batchAmount` |
+| `filters` | `string \| null` | No | Field name, operator, and value. You can set multiple filters. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. Example: `budgetIds:in:"abc,def",submittedTime:gte:"2024-10-17T19:36:32.628Z"` The filterable fields are: - `reimbursementIds` - List of string IDs. Operators: `eq`, `in`. - `budgetIds` - List of string IDs. Operators: `eq`, `in`. - `userIds` - List of string IDs. Operators: `eq`, `in`. - `customFieldValueIds` - List of string IDs. Operators: `eq`, `in`. - `type` - `PURCHASE`, `MILEAGE`. Operators: `eq`. - `submittedTime` - DateTime. Operators: `lte`, `gte`. - `retired` - `true` or `false`. Operators: `eq`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | Next page token |
+| `prevPage` | `string \| null` | No | Previous page token |
+| `results` | `object[] \| null` | No | Results |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  amount?: number | null,
+  fulfillmentType?: string | null,
+  fundRequestAmount?: number | null,
+  fundRequestBudgetAmount?: number | null,
+  merchantName?: string | null,
+  note?: string | null,
+  submittedTime?: string | null,
+  occurredDate?: string | null,
+  retired?: boolean | null,
+  status?: string | null,
+  type?: string | null,
+  batchId?: string | null,
+  batchAmount?: number | null,
+  statusHistory?: {
+    actorId?: string | null,
+    actorRole?: string | null,
+    occurredTime?: string | null,
+    note?: string | null,
+    status?: string | null
+  }[] | null,
+  budgetId?: string | null,
+  budgetUuid?: string | null,
+  userId?: string | null,
+  userUuid?: string | null,
+  receipts?: {
+    filename?: string | null,
+    uuid?: string | null
+  }[] | null,
+  customFields?: {
+    id?: string | null,
+    uuid?: string | null,
+    name?: string | null,
+    note?: string | null,
+    isRequired?: boolean | null,
+    selectedValues?: {
+      id?: string | null,
+      uuid?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reimbursements.update
+
+`spend.reimbursements.update`
+
+Update details about an existing reimbursement.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.spend.reimbursements.update({ reimbursementId: 'e7a5c9d1-6f8b-4d0e-8a4c-5b7d9e1f3a6c', occurredDate: '2026-12-26' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reimbursementId` | `string` | Yes | BILL-generated ID or UUID of the reimbursement |
+| `userId` | `string` | No | BILL-generated ID of the user to be reimbursed |
+| `budgetId` | `string` | No | BILL-generated ID of the budget to be used for the reimbursement |
+| `amount` | `number` | No | Reimbursement amount |
+| `note` | `string` | No | Reimbursement note. Use this field to describe the business purpose for the expense. |
+| `merchantName` | `string` | No | Merchant name for the expense |
+| `occurredDate` | `string` | No | Expense created date. The value is in the `yyyy-MM-dd` format. |
+| `customFields` | `object[]` | No | List of reimbursement custom fields and values |
+
+<AccordionGroup>
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldId: string,
+  selectedValues?: string[],
+  note?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the reimbursement |
+| `uuid` | `string \| null` | No | BILL-generated UUID of the reimbursement |
+| `amount` | `number \| null` | No | Reimbursement amount |
+| `fulfillmentType` | `string \| null` | No | Reimbursement fulfillment type. |
+| `fundRequestAmount` | `number \| null` | No | Amount that must be added to the user funds for the user to have enough funds for this reimbursement |
+| `fundRequestBudgetAmount` | `number \| null` | No | Amount that must be added to the budget for the user to have enough funds for this reimbursement |
+| `merchantName` | `string \| null` | No | Merchant name for the expense |
+| `note` | `string \| null` | No | Reimbursement note. Use this field to describe the business purpose for the expense. |
+| `submittedTime` | `string \| null` | No | Reimbursement request submission date and time |
+| `occurredDate` | `string \| null` | No | Expense created date. The value is in the `yyyy-MM-dd` format. |
+| `retired` | `boolean \| null` | No | This field is set as `true` if the reimbursement has been deleted |
+| `status` | `string \| null` | No | Reimbursement status. |
+| `type` | `string \| null` | No | Reimbursement type. |
+| `batchId` | `string \| null` | No | ACH batch ID. You can use `batchId` to identify the set of reimbursements bundled together when funds are withdrawn from the company bank account. Reimbursements with the same `batchId` are withdrawn at the same time. |
+| `batchAmount` | `number \| null` | No | ACH batch amount |
+| `statusHistory` | `object[] \| null` | No | Reimbursement approval status history |
+| `budgetId` | `string \| null` | No | BILL-generated ID of the budget to be used for the reimbursement |
+| `budgetUuid` | `string \| null` | No | BILL-generated UUID of the budget to be used for the reimbursement |
+| `userId` | `string \| null` | No | BILL-generated ID of the user to be reimbursed |
+| `userUuid` | `string \| null` | No | BILL-generated UUID of the user to be reimbursed |
+| `receipts` | `object[] \| null` | No | List of reimbursement receipts |
+| `customFields` | `object[] \| null` | No | List of reimbursement custom fields and values |
+
+<AccordionGroup>
+<Accordion title="statusHistory full type">
+
+```text
+{
+  actorId?: string | null,
+  actorRole?: string | null,
+  occurredTime?: string | null,
+  note?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="receipts full type">
+
+```text
+{
+  filename?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  name?: string | null,
+  note?: string | null,
+  isRequired?: boolean | null,
+  selectedValues?: {
+    id?: string | null,
+    uuid?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transactions.addReceipt
+
+`spend.transactions.addReceipt`
+
+Add a receipt to an existing transaction. In the request, use the same upload `url` that you used to upload the receipt image. See Create a transaction upload URL to learn about creating a transaction image upload URL.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.spend.transactions.addReceipt({ transactionId: 'a9c7e1f3-8b0d-4f2a-8c6e-7d9f1a3b5c8e', url: 'https://bill-se-receipts.s3.amazonaws.com/uploads/receipt-1043.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string` | Yes | BILL-generated ID or UUID of the transaction |
+| `url` | `string` | Yes | Uploaded receipt URL |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  filename?: string | null,
+  uuid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## transactions.answer3dsChallenge
+
+`spend.transactions.answer3dsChallenge`
+
+Accept or reject a transaction 3D Secure (3DS) challenge. When a transaction is created, a 3DS challenge may trigger to verify the identity of the cardholder. Use this endpoint to approve or deny the transaction. The Spend & Expense user must have the `ADMIN` user role to perform this operation. Subscribe to the `spend.three-ds-challenge.created` event to get a webhook notification when a 3DS challenge is triggered for a transaction. See Spend & Expense 3DS challenge notification payload for more information. BILL Help Center "3-D Secure - BILL Spend & Expense": https://help.bill.com/direct/s/article/5955655.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.spend.transactions.answer3dsChallenge({ acsTransactionId: 'a9c7e1f3-8b0d-4f2a-8c6e-7d9f1a3b5c8e', action: 'ACCEPT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acsTransactionId` | `string` | Yes | BILL-generated ID or UUID of the transaction. You receive this transaction ID in the `spend.three-ds-challenge.created` webhook notification. |
+| `action` | `ACCEPT \| REJECT` | Yes | 3D Secure action. Set this field as `ACCEPT` or `REJECT`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the 3D Secure response |
+| `status` | `string \| null` | No | 3D Secure challenge status |
+
+
+
+---
+
+## transactions.createUploadUrl
+
+`spend.transactions.createUploadUrl`
+
+Create a transaction image upload URL. From the response, use the upload `url` to upload a receipt image for the transaction. For example, upload a JPEG image with `Content-Type: image/jpeg`. To upload a PNG image, set the content type as `image/png`. **Note**: BILL supports JPG and PNG file formats for transaction images. BILL guide "Transactions": https://developer.bill.com/docs/transaction-management. The `url` is presigned: whoever holds it can upload to that slot, so pass it only to the upload and to addReceipt. Reads leave receipt URLs out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.spend.transactions.createUploadUrl({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Pre-signed URL for uploading a receipt |
+
+
+
+---
+
+## transactions.deleteReceipt
+
+`spend.transactions.deleteReceipt`
+
+Delete a receipt from an existing transaction. A deleted receipt cannot be restored. The deleted receipt is not available in the transaction details.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.billcom.api.spend.transactions.deleteReceipt({ transactionId: 'a9c7e1f3-8b0d-4f2a-8c6e-7d9f1a3b5c8e', receiptId: 'd6f4b8c0-5e7a-4c9d-9f3b-4a6c8d0e2f5b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string` | Yes | BILL-generated ID or UUID of the transaction |
+| `receiptId` | `string` | Yes | BILL-generated UUID of the transaction receipt |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BILL accepted the call; it answered with no body. |
+
+
+
+---
+
+## transactions.get
+
+`spend.transactions.get`
+
+Get details about an existing transaction. In the response, you get information about transactions, reversals, and refunds. * **Transaction**: For a standard transaction, the `transactionType` is set as `AUTHORIZATION` or `DECLINE`. The status is updated to `CLEAR` once BILL moves the money from the funding account. The `CLEAR` transactions receive a new ID and reference to the original `AUTHORIZATION` transaction via the `originalAuthTransactionUuid` field. * **Reversal**: For a reversal (a cancellation before funds are settled), the `transactionType` remains `AUTHORIZATION`, but the `amount` is typically a negative value.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.spend.transactions.get({ transactionId: 'a9c7e1f3-8b0d-4f2a-8c6e-7d9f1a3b5c8e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string` | Yes | BILL-generated ID or UUID of the transaction |
+| `showCustomFieldIds` | `string \| null` | No | List of BILL-generated IDs or UUIDs of custom fields. Set the IDs or UUIDs as comma-separated values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the transaction |
+| `uuid` | `string \| null` | No | BILL-generated UUID of the transaction |
+| `childTransactionIds` | `string[] \| null` | No | BILL-generated IDs of child transactions associated with the current transaction |
+| `childTransactionUuids` | `string[] \| null` | No | BILL-generated IDs of child transactions associated with the current transaction |
+| `isLocked` | `boolean \| null` | No | Set as `true` if the transaction is locked |
+| `isReconciled` | `boolean \| null` | No | Set as `true` if the transaction is reconciled |
+| `transactionType` | `string \| null` | No | Transaction type. |
+| `parentTransactionId` | `string \| null` | No | BILL-generated ID of the parent transaction. This field is set on child transactions when a parent transaction is split. |
+| `userId` | `string \| null` | No | BILL-generated ID of the user who created the transaction |
+| `userUuid` | `string \| null` | No | BILL-generated UUID of the user who created the transaction |
+| `userName` | `string \| null` | No | Display name of the user who created the transaction |
+| `rawMerchantName` | `string \| null` | No | Raw merchant name for the transaction |
+| `merchantName` | `string \| null` | No | Readable (cleaned) merchant name for the transaction |
+| `budgetId` | `string \| null` | No | BILL-generated ID of the budget linked with the transaction |
+| `budgetUuid` | `string \| null` | No | BILL-generated UUID of the budget linked with the transaction |
+| `budgetName` | `string \| null` | No | Name of the budget linked with the transaction |
+| `parentBudgetUuid` | `string \| null` | No | BILL-generated UUID of the parent budget linked with the transaction |
+| `originalAuthTransactionId` | `string \| null` | No | BILL-generated ID of the originating authorization transaction |
+| `originalAuthTransactionUuid` | `string \| null` | No | BILL-generated UUID of the originating authorization transaction. After a transaction is authorized, it is set as cleared when it is complete. The `originalAuthTransactionUuid` ties the cleared transaction to the authorized transaction. The value is `null` when the transaction is not authorized. |
+| `isCredit` | `boolean \| null` | No | Set as `true` if the transaction is a credit |
+| `currencyData` | `object \| null` | No | Transaction currency information |
+| `receiptRequired` | `boolean \| null` | No | Set as `true` if a receipt is required to complete the transaction |
+| `reviewRequired` | `boolean \| null` | No | Set as `true` if a review is required to complete the transaction |
+| `status` | `string \| null` | No | Transaction status |
+| `occurredTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+| `authorizedTime` | `string \| null` | No | Transaction authorized date and time |
+| `complete` | `boolean \| null` | No | Set as `true` if the transaction has all the required fields completed |
+| `pointsAwarded` | `number \| null` | No | Points awarded for the transaction. This value is `0` until the transaction is cleared. **Note**: Only `ADMIN` users can view any awarded points. |
+| `customFields` | `object[] \| null` | No | Transaction custom fields information |
+| `receipts` | `object[] \| null` | No | List of receipts attached to the transaction |
+| `network` | `string \| null` | No | Transaction network type. |
+| `isParent` | `boolean \| null` | No | Set as `true` if the transaction is the parent of another transaction |
+| `reviews` | `object[] \| null` | No | Transaction review information |
+| `amount` | `number \| null` | No | Transaction amount including fees. When `amount` is negative, the transaction is a reversal or refund. * **Reversal**: For a reversal (cancel before funds are settled), `transactionType` is set as `AUTHORIZATION` and `amount` is a negative value. * **Refund**: For a refund (cancel after funds are settled), `transactionType` is set as `CLEAR` and `amount` is a negative value. |
+| `transactedAmount` | `number \| null` | No | Transaction amount not including fees |
+| `fees` | `number \| null` | No | Sum of transaction fees (including `foreignExchangeFee`) |
+| `foreignExchangeFee` | `number \| null` | No | Foreign exchange fee for the transaction (if any) |
+| `receiptStatus` | `string \| null` | No | Receipt status. |
+| `matchedClearTransactionId` | `string \| null` | No | BILL-generated ID of the cleared transaction. Use this ID to identify the transaction after it is cleared. |
+| `matchedClearTransactionUuid` | `string \| null` | No | BILL-generated UUID of the cleared transaction. Use this ID to identify the transaction after it is cleared. |
+| `accountingIntegrationTransactions` | `object[] \| null` | No | Accounting system integration information |
+| `reviewers` | `object[] \| null` | No | Transaction reviewers information |
+| `cardId` | `string \| null` | No | BILL-generated ID of the card used to make the transaction |
+| `cardUuid` | `string \| null` | No | BILL-generated UUID of the card used to make the transaction |
+| `cardLastFour` | `string \| null` | No | Last four digits of the card number used to make the transaction |
+| `cardType` | `string \| null` | No | Type of the card used to make the transaction |
+| `receiptSyncStatus` | `string \| null` | No | Transaction receipt sync status. |
+| `merchantCategoryCode` | `string \| null` | No | Merchant category code |
+| `declineReason` | `string \| null` | No | Human-readable transaction decline reason. This field is available when `transactionType` is set as `DECLINE`. |
+| `declineInternalReasonCode` | `string \| null` | No | Transaction decline reason code. This field is available when `transactionType` is set as `DECLINE`. |
+| `cardPresent` | `boolean \| null` | No | Set as `true` if a physical card was present for the transaction |
+| `merchantLocation` | `object \| null` | No | Merchant location information for the transaction. This information is available when `cardPresent` is set as `true`. |
+| `disputeStatus` | `string \| null` | No | Dispute status for the transaction. This information is available when the transaction has been disputed. |
+
+<AccordionGroup>
+<Accordion title="currencyData full type">
+
+```text
+{
+  exchangeRate?: number | null,
+  exponent?: number | null,
+  originalCurrencyAmount?: string | null,
+  originalCurrencyCode?: string | null,
+  symbol?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  name?: string | null,
+  note?: string | null,
+  isRequired?: boolean | null,
+  selectedValues?: {
+    id?: string | null,
+    uuid?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="receipts full type">
+
+```text
+{
+  filename?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reviews full type">
+
+```text
+{
+  id?: string | null,
+  isApproved?: boolean | null,
+  note?: string | null,
+  createdTime?: string | null,
+  deletedTime?: string | null,
+  reviewerId?: string | null,
+  reviewerUuid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="accountingIntegrationTransactions full type">
+
+```text
+{
+  id?: string | null,
+  billable?: boolean | null,
+  integrationTxId?: string | null,
+  syncStatus?: string | null,
+  syncMessage?: string | null,
+  integrationType?: string | null,
+  integrationId?: string | null,
+  syncRequestId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reviewers full type">
+
+```text
+{
+  approverType?: string | null,
+  reviewedTime?: string | null,
+  status?: string | null,
+  userId?: string | null,
+  userUuid?: string | null,
+  userName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="merchantLocation full type">
+
+```text
+{
+  city?: string | null,
+  state?: string | null,
+  postalCode?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transactions.list
+
+`spend.transactions.list`
+
+Get a list of transaction objects. In the response, you get information about transactions, reversals, and refunds. * **Transaction**: For a standard transaction, the `transactionType` is set as `AUTHORIZATION` or `DECLINE`. The status is updated to `CLEAR` once BILL moves the money from the funding account. The `CLEAR` transactions receive a new ID and reference to the original `AUTHORIZATION` transaction via the `originalAuthTransactionUuid` field. * **Reversal**: For a reversal (a cancellation before funds are settled), the `transactionType` remains `AUTHORIZATION`, but the `amount` is typically a negative value.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.spend.transactions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `max` | `number \| null` | No | Maximum number of results |
+| `nextPage` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set this field as the `nextPage` value for navigation. |
+| `prevPage` | `string \| null` | No | Previous page of results. Set this field as the `prevPage` value for navigation. |
+| `sort` | `string \| null` | No | Field name and sort order. You can set only one sort field. The format is `sort={field}:{sort_order}`. The sortable fields are: - `amount` - `merchantName` - `occurredTime` |
+| `filters` | `string \| null` | No | Field name, operator, and value. You can set multiple filters. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. Example: `filters=cardId:eq:MyCardID,userId:in:"123,456"` The filterable fields are: - `cardId` - List of string IDs or UUIDs. Operators: `eq`, `in`. - `merchantName` - String. Operators: `eq`. - `userId` - List of string IDs or UUIDs. Operators: `eq`, `in`. - `budgetId` - List of string IDs or UUIDs. Operators: `eq`, `in`. - `fees` - Number with 2 decimal places. Operators: `lte`, `gte`. - `transactionIds` - List of string IDs or UUIDs. Operators: `eq`, `in`. - `customFieldIds` - List of string IDs or UUIDs. Operators: `eq`, `in`. - `customFieldValueIds` - List of string IDs or UUIDs. Operators: `eq`, `in`. **Note**: Use `customFieldIds` and `customFieldValueIds` to filter transactions based on custom fields. Use the `showCustomFieldIds` query parameter to control which custom fields are shown for each transaction. - `receiptStatus` - `VALIDATED`, `NOT_VALIDATED`, `ATTACHED`, `MISSING`, `NOT_REQUIRED`, `NOT_ATTACHED`. Operators: `eq`, `ne`, `in`, `nin`. - `type` - `CLEAR`, `DECLINE`, `AUTHORIZATION`, `OTHER`. Operators: `eq`, `ne`, `in`, `nin`. **Deprecated**: use `transactionType`. - `transactionType` - `CLEAR`, `DECLINE`, `AUTHORIZATION`, `OTHER`. Operators: `eq`, `ne`, `in`, `nin`. - `occurredTime` - DateTime. Operators: `lte`, `gte`. - `authorizedTime` - DateTime. Operators: `lte`, `gte`. - `updatedTime` - DateTime. Operators: `lte`, `gte`. - `isLocked` - `true` or `false`. Operators: `eq`. - `complete` - `true` or `false`. Operators: `eq`. - `amount` - Number with 2 decimal places. Operators: `lte`, `gte`. - `isReviewed` - `true` or `false`. Operators: `eq`. - `syncStatus` - `PENDING`, `SYNCED`, `ERROR`, `MANUAL_SYNCED`, `NOT_SYNCED`. Operators: `eq`, `ne`, `in`, `nin`. |
+| `showCustomFieldIds` | `string \| null` | No | List of BILL-generated IDs of custom fields to be displayed for each transaction. Set the IDs as comma-separated values. By default, all the custom fields are displayed for all transactions. **NOTE**: Use `customFieldIds` and `customFieldValueIds` to filter transactions based on custom fields. |
+| `includeReceipts` | `boolean \| null` | No | Set as `true` to include transaction receipts in the response. By default, receipts are not included in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | Next page token |
+| `prevPage` | `string \| null` | No | Previous page token |
+| `results` | `object[] \| null` | No | Results |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  childTransactionIds?: string[] | null,
+  childTransactionUuids?: string[] | null,
+  isLocked?: boolean | null,
+  isReconciled?: boolean | null,
+  transactionType?: string | null,
+  parentTransactionId?: string | null,
+  userId?: string | null,
+  userUuid?: string | null,
+  userName?: string | null,
+  rawMerchantName?: string | null,
+  merchantName?: string | null,
+  budgetId?: string | null,
+  budgetUuid?: string | null,
+  budgetName?: string | null,
+  parentBudgetUuid?: string | null,
+  originalAuthTransactionId?: string | null,
+  originalAuthTransactionUuid?: string | null,
+  isCredit?: boolean | null,
+  currencyData?: {
+    exchangeRate?: number | null,
+    exponent?: number | null,
+    originalCurrencyAmount?: string | null,
+    originalCurrencyCode?: string | null,
+    symbol?: string | null
+  } | null,
+  receiptRequired?: boolean | null,
+  reviewRequired?: boolean | null,
+  status?: string | null,
+  occurredTime?: string | null,
+  updatedTime?: string | null,
+  authorizedTime?: string | null,
+  complete?: boolean | null,
+  pointsAwarded?: number | null,
+  customFields?: {
+    id?: string | null,
+    uuid?: string | null,
+    name?: string | null,
+    note?: string | null,
+    isRequired?: boolean | null,
+    selectedValues?: {
+      id?: string | null,
+      uuid?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null,
+  receipts?: {
+    filename?: string | null,
+    uuid?: string | null
+  }[] | null,
+  network?: string | null,
+  isParent?: boolean | null,
+  reviews?: {
+    id?: string | null,
+    isApproved?: boolean | null,
+    note?: string | null,
+    createdTime?: string | null,
+    deletedTime?: string | null,
+    reviewerId?: string | null,
+    reviewerUuid?: string | null
+  }[] | null,
+  amount?: number | null,
+  transactedAmount?: number | null,
+  fees?: number | null,
+  foreignExchangeFee?: number | null,
+  receiptStatus?: string | null,
+  matchedClearTransactionId?: string | null,
+  matchedClearTransactionUuid?: string | null,
+  accountingIntegrationTransactions?: {
+    id?: string | null,
+    billable?: boolean | null,
+    integrationTxId?: string | null,
+    syncStatus?: string | null,
+    syncMessage?: string | null,
+    integrationType?: string | null,
+    integrationId?: string | null,
+    syncRequestId?: string | null
+  }[] | null,
+  reviewers?: {
+    approverType?: string | null,
+    reviewedTime?: string | null,
+    status?: string | null,
+    userId?: string | null,
+    userUuid?: string | null,
+    userName?: string | null
+  }[] | null,
+  cardId?: string | null,
+  cardUuid?: string | null,
+  cardLastFour?: string | null,
+  cardType?: string | null,
+  receiptSyncStatus?: string | null,
+  merchantCategoryCode?: string | null,
+  declineReason?: string | null,
+  declineInternalReasonCode?: string | null,
+  cardPresent?: boolean | null,
+  merchantLocation?: {
+    city?: string | null,
+    state?: string | null,
+    postalCode?: string | null,
+    country?: string | null
+  } | null,
+  disputeStatus?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transactions.listCustomFields
+
+`spend.transactions.listCustomFields`
+
+Get a list of custom field objects applied to an existing transaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.spend.transactions.listCustomFields({ transactionId: 'a9c7e1f3-8b0d-4f2a-8c6e-7d9f1a3b5c8e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string` | Yes | BILL-generated ID or UUID of the transaction |
+| `filters` | `string \| null` | No | Field name, operator, and value. You can set multiple filters. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. Example: `filters=customFieldIds:in:"abc,def"` The filterable fields are: - `customFieldIds` - List of string IDs or UUIDs. Operators: `eq`, `in`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Results |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  name?: string | null,
+  note?: string | null,
+  isRequired?: boolean | null,
+  selectedValues?: {
+    id?: string | null,
+    uuid?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transactions.listCustomFieldValues
+
+`spend.transactions.listCustomFieldValues`
+
+Get a list of custom field value objects applied to an existing transaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.spend.transactions.listCustomFieldValues({ transactionId: 'a9c7e1f3-8b0d-4f2a-8c6e-7d9f1a3b5c8e', customFieldId: '4f7c2d1e-9b3a-4e6f-8a2d-5c1b7e9f3a20' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string` | Yes | BILL-generated ID or UUID of the transaction |
+| `customFieldId` | `string` | Yes | BILL-generated ID or UUID of the custom field |
+| `max` | `number \| null` | No | Maximum number of results |
+| `nextPage` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set this field as the `nextPage` value for navigation. |
+| `prevPage` | `string \| null` | No | Previous page of results. Set this field as the `prevPage` value for navigation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | Next page token |
+| `prevPage` | `string \| null` | No | Previous page token |
+| `results` | `object[] \| null` | No | Results |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transactions.update
+
+`spend.transactions.update`
+
+Update the budget for an existing transaction.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.spend.transactions.update({ transactionId: 'a9c7e1f3-8b0d-4f2a-8c6e-7d9f1a3b5c8e', budgetId: 'a3c1e5f7-2b4d-4f6a-8c0e-1d3f5a7b9c2e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string` | Yes | BILL-generated ID or UUID of the transaction |
+| `budgetId` | `string` | Yes | BILL-generated ID or UUID of the budget linked with the transaction |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the transaction |
+| `uuid` | `string \| null` | No | BILL-generated UUID of the transaction |
+| `childTransactionIds` | `string[] \| null` | No | BILL-generated IDs of child transactions associated with the current transaction |
+| `childTransactionUuids` | `string[] \| null` | No | BILL-generated IDs of child transactions associated with the current transaction |
+| `isLocked` | `boolean \| null` | No | Set as `true` if the transaction is locked |
+| `isReconciled` | `boolean \| null` | No | Set as `true` if the transaction is reconciled |
+| `transactionType` | `string \| null` | No | Transaction type. |
+| `parentTransactionId` | `string \| null` | No | BILL-generated ID of the parent transaction. This field is set on child transactions when a parent transaction is split. |
+| `userId` | `string \| null` | No | BILL-generated ID of the user who created the transaction |
+| `userUuid` | `string \| null` | No | BILL-generated UUID of the user who created the transaction |
+| `userName` | `string \| null` | No | Display name of the user who created the transaction |
+| `rawMerchantName` | `string \| null` | No | Raw merchant name for the transaction |
+| `merchantName` | `string \| null` | No | Readable (cleaned) merchant name for the transaction |
+| `budgetId` | `string \| null` | No | BILL-generated ID of the budget linked with the transaction |
+| `budgetUuid` | `string \| null` | No | BILL-generated UUID of the budget linked with the transaction |
+| `budgetName` | `string \| null` | No | Name of the budget linked with the transaction |
+| `parentBudgetUuid` | `string \| null` | No | BILL-generated UUID of the parent budget linked with the transaction |
+| `originalAuthTransactionId` | `string \| null` | No | BILL-generated ID of the originating authorization transaction |
+| `originalAuthTransactionUuid` | `string \| null` | No | BILL-generated UUID of the originating authorization transaction. After a transaction is authorized, it is set as cleared when it is complete. The `originalAuthTransactionUuid` ties the cleared transaction to the authorized transaction. The value is `null` when the transaction is not authorized. |
+| `isCredit` | `boolean \| null` | No | Set as `true` if the transaction is a credit |
+| `currencyData` | `object \| null` | No | Transaction currency information |
+| `receiptRequired` | `boolean \| null` | No | Set as `true` if a receipt is required to complete the transaction |
+| `reviewRequired` | `boolean \| null` | No | Set as `true` if a review is required to complete the transaction |
+| `status` | `string \| null` | No | Transaction status |
+| `occurredTime` | `string \| null` | No | Created date and time |
+| `updatedTime` | `string \| null` | No | Updated date and time |
+| `authorizedTime` | `string \| null` | No | Transaction authorized date and time |
+| `complete` | `boolean \| null` | No | Set as `true` if the transaction has all the required fields completed |
+| `pointsAwarded` | `number \| null` | No | Points awarded for the transaction. This value is `0` until the transaction is cleared. **Note**: Only `ADMIN` users can view any awarded points. |
+| `customFields` | `object[] \| null` | No | Transaction custom fields information |
+| `receipts` | `object[] \| null` | No | List of receipts attached to the transaction |
+| `network` | `string \| null` | No | Transaction network type. |
+| `isParent` | `boolean \| null` | No | Set as `true` if the transaction is the parent of another transaction |
+| `reviews` | `object[] \| null` | No | Transaction review information |
+| `amount` | `number \| null` | No | Transaction amount including fees. When `amount` is negative, the transaction is a reversal or refund. * **Reversal**: For a reversal (cancel before funds are settled), `transactionType` is set as `AUTHORIZATION` and `amount` is a negative value. * **Refund**: For a refund (cancel after funds are settled), `transactionType` is set as `CLEAR` and `amount` is a negative value. |
+| `transactedAmount` | `number \| null` | No | Transaction amount not including fees |
+| `fees` | `number \| null` | No | Sum of transaction fees (including `foreignExchangeFee`) |
+| `foreignExchangeFee` | `number \| null` | No | Foreign exchange fee for the transaction (if any) |
+| `receiptStatus` | `string \| null` | No | Receipt status. |
+| `matchedClearTransactionId` | `string \| null` | No | BILL-generated ID of the cleared transaction. Use this ID to identify the transaction after it is cleared. |
+| `matchedClearTransactionUuid` | `string \| null` | No | BILL-generated UUID of the cleared transaction. Use this ID to identify the transaction after it is cleared. |
+| `accountingIntegrationTransactions` | `object[] \| null` | No | Accounting system integration information |
+| `reviewers` | `object[] \| null` | No | Transaction reviewers information |
+| `cardId` | `string \| null` | No | BILL-generated ID of the card used to make the transaction |
+| `cardUuid` | `string \| null` | No | BILL-generated UUID of the card used to make the transaction |
+| `cardLastFour` | `string \| null` | No | Last four digits of the card number used to make the transaction |
+| `cardType` | `string \| null` | No | Type of the card used to make the transaction |
+| `receiptSyncStatus` | `string \| null` | No | Transaction receipt sync status. |
+| `merchantCategoryCode` | `string \| null` | No | Merchant category code |
+| `declineReason` | `string \| null` | No | Human-readable transaction decline reason. This field is available when `transactionType` is set as `DECLINE`. |
+| `declineInternalReasonCode` | `string \| null` | No | Transaction decline reason code. This field is available when `transactionType` is set as `DECLINE`. |
+| `cardPresent` | `boolean \| null` | No | Set as `true` if a physical card was present for the transaction |
+| `merchantLocation` | `object \| null` | No | Merchant location information for the transaction. This information is available when `cardPresent` is set as `true`. |
+| `disputeStatus` | `string \| null` | No | Dispute status for the transaction. This information is available when the transaction has been disputed. |
+
+<AccordionGroup>
+<Accordion title="currencyData full type">
+
+```text
+{
+  exchangeRate?: number | null,
+  exponent?: number | null,
+  originalCurrencyAmount?: string | null,
+  originalCurrencyCode?: string | null,
+  symbol?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  name?: string | null,
+  note?: string | null,
+  isRequired?: boolean | null,
+  selectedValues?: {
+    id?: string | null,
+    uuid?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="receipts full type">
+
+```text
+{
+  filename?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reviews full type">
+
+```text
+{
+  id?: string | null,
+  isApproved?: boolean | null,
+  note?: string | null,
+  createdTime?: string | null,
+  deletedTime?: string | null,
+  reviewerId?: string | null,
+  reviewerUuid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="accountingIntegrationTransactions full type">
+
+```text
+{
+  id?: string | null,
+  billable?: boolean | null,
+  integrationTxId?: string | null,
+  syncStatus?: string | null,
+  syncMessage?: string | null,
+  integrationType?: string | null,
+  integrationId?: string | null,
+  syncRequestId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reviewers full type">
+
+```text
+{
+  approverType?: string | null,
+  reviewedTime?: string | null,
+  status?: string | null,
+  userId?: string | null,
+  userUuid?: string | null,
+  userName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="merchantLocation full type">
+
+```text
+{
+  city?: string | null,
+  state?: string | null,
+  postalCode?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transactions.updateCustomFields
+
+`spend.transactions.updateCustomFields`
+
+Update details about custom fields and their values applied to an existing transaction. You cannot update custom fields in a locked transaction. When a transaction is locked, `isLocked` is set as `true`. You can get information about your transactions with `GET /v3/spend/transactions` or `GET /v3/spend/transactions/&#123;transactionId&#125;. BILL Help Center "Lock or unlock custom fields for a transaction": https://help.bill.com/direct/s/article/4278891.
+
+**Risk:** `write`
+
+```ts
+await corsair.billcom.api.spend.transactions.updateCustomFields({
+	transactionId: 'a9c7e1f3-8b0d-4f2a-8c6e-7d9f1a3b5c8e',
+	customFields: [{ customFieldId: '4f7c2d1e-9b3a-4e6f-8a2d-5c1b7e9f3a20' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string` | Yes | BILL-generated ID or UUID of the transaction |
+| `customFields` | `object[]` | Yes | List of custom field and value updates |
+
+<AccordionGroup>
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldId: string,
+  selectedValues?: string[],
+  note?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request, e.g. "SUCCESS" |
+
+
+
+---
+
+## users.create
+
+`spend.users.create`
+
+Create a new user. BILL guide "Budgets and Users": https://developer.bill.com/docs/budgets-and-users.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.spend.users.create({
+	email: 'info@happymusicsupplies.org',
+	firstName: 'Clark',
+	lastName: 'Spenderson',
+	role: 'MEMBER',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstName` | `string` | Yes | User first name |
+| `lastName` | `string` | Yes | User last name |
+| `email` | `string` | Yes | User email address |
+| `role` | `ADMIN \| AUDITOR \| BOOKKEEPER \| MEMBER` | Yes | User role. * `ADMIN`: The user manages the account with full access to settings, people, and activity. * `AUDITOR`: The user can view account activity and export activity for use in other systems. * `BOOKKEEPER`: The user helps the `ADMIN` with account management, and has view-only access to activity. * `MEMBER`: The user is able to spend company funds for assigned budgets. |
+| `dateOfBirth` | `string` | No | User date of birth. The value is in the `yyyy-MM-dd` format. |
+| `phoneNumber` | `string` | No | User phone number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the user |
+| `uuid` | `string \| null` | No | BILL-generated UUID of the user |
+| `firstName` | `string \| null` | No | User first name |
+| `lastName` | `string \| null` | No | User last name |
+| `email` | `string \| null` | No | User email address |
+| `receiptEmail` | `string \| null` | No | Receipt categorization email address |
+| `retired` | `boolean \| null` | No | Set as `true` if the user is deleted |
+| `useCompanyMailingAddress` | `boolean \| null` | No | Set as `true` if the company email address is set for the user |
+| `smsOptIn` | `boolean \| null` | No | Set as `true` if SMS notifications are enabled for the user |
+| `hasDateOfBirth` | `boolean \| null` | No | Set as `true` if the user date of birth is set |
+| `role` | `string \| null` | No | User role |
+| `phoneNumber` | `string \| null` | No | User phone number |
+| `createdTime` | `string \| null` | No | User created date and time |
+
+
+
+---
+
+## users.delete
+
+`spend.users.delete`
+
+Delete an existing user.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.billcom.api.spend.users.delete({ userId: '00601QZKWRXTLPJM8s1e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | BILL-generated ID or UUID of the user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BILL accepted the call; it answered with no body. |
+
+
+
+---
+
+## users.get
+
+`spend.users.get`
+
+Get details about an existing user.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.spend.users.get({ userId: '00601QZKWRXTLPJM8s1e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | BILL-generated ID or UUID of the user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the user |
+| `uuid` | `string \| null` | No | BILL-generated UUID of the user |
+| `firstName` | `string \| null` | No | User first name |
+| `lastName` | `string \| null` | No | User last name |
+| `email` | `string \| null` | No | User email address |
+| `receiptEmail` | `string \| null` | No | Receipt categorization email address |
+| `retired` | `boolean \| null` | No | Set as `true` if the user is deleted |
+| `useCompanyMailingAddress` | `boolean \| null` | No | Set as `true` if the company email address is set for the user |
+| `smsOptIn` | `boolean \| null` | No | Set as `true` if SMS notifications are enabled for the user |
+| `hasDateOfBirth` | `boolean \| null` | No | Set as `true` if the user date of birth is set |
+| `role` | `string \| null` | No | User role |
+| `phoneNumber` | `string \| null` | No | User phone number |
+| `createdTime` | `string \| null` | No | User created date and time |
+
+
+
+---
+
+## users.getCurrent
+
+`spend.users.getCurrent`
+
+Get details about the current user. This is the user that generated the Spend & Expense API token.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.spend.users.getCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the user |
+| `uuid` | `string \| null` | No | BILL-generated UUID of the user |
+| `firstName` | `string \| null` | No | User first name |
+| `lastName` | `string \| null` | No | User last name |
+| `email` | `string \| null` | No | User email address |
+| `receiptEmail` | `string \| null` | No | Receipt categorization email address |
+| `retired` | `boolean \| null` | No | Set as `true` if the user is deleted |
+| `useCompanyMailingAddress` | `boolean \| null` | No | Set as `true` if the company email address is set for the user |
+| `smsOptIn` | `boolean \| null` | No | Set as `true` if SMS notifications are enabled for the user |
+| `hasDateOfBirth` | `boolean \| null` | No | Set as `true` if the user date of birth is set |
+| `role` | `string \| null` | No | User role |
+| `phoneNumber` | `string \| null` | No | User phone number |
+| `createdTime` | `string \| null` | No | User created date and time |
+
+
+
+---
+
+## users.list
+
+`spend.users.list`
+
+Get a list of user objects in the current user's company.
+
+**Risk:** `read`
+
+```ts
+await corsair.billcom.api.spend.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | Next page of results. When a list has multiple pages, the `nextPage` and `prevPage` values in the response enable you to navigate between the pages of results. Set this field as the `nextPage` value for navigation. |
+| `prevPage` | `string \| null` | No | Previous page of results. Set this field as the `prevPage` value for navigation. |
+| `max` | `number \| null` | No | Maximum number of results |
+| `filters` | `string \| null` | No | Field name, operator, and value. You can set multiple filters. The format is `filters={field_01}:{op}:{value},{field_02}:{op}:{value}`. Example: `filters=retired:eq:true` The filterable fields are: - `retired` - `true` or `false`. Operators: `eq`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPage` | `string \| null` | No | Next page token |
+| `prevPage` | `string \| null` | No | Previous page token |
+| `results` | `object[] \| null` | No | Results |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  email?: string | null,
+  receiptEmail?: string | null,
+  retired?: boolean | null,
+  useCompanyMailingAddress?: boolean | null,
+  smsOptIn?: boolean | null,
+  hasDateOfBirth?: boolean | null,
+  role?: string | null,
+  phoneNumber?: string | null,
+  createdTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.update
+
+`spend.users.update`
+
+Update details about an existing user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.billcom.api.spend.users.update({ userId: '00601QZKWRXTLPJM8s1e', role: 'ADMIN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | BILL-generated ID or UUID of the user |
+| `firstName` | `string` | No | User first name |
+| `lastName` | `string` | No | User last name |
+| `email` | `string` | No | User email address |
+| `role` | `ADMIN \| AUDITOR \| BOOKKEEPER \| MEMBER` | No | User role. * `ADMIN`: The user manages the account with full access to settings, people, and activity. * `AUDITOR`: The user can view account activity and export activity for use in other systems. * `BOOKKEEPER`: The user helps the `ADMIN` with account management, and has view-only access to activity. * `MEMBER`: The user is able to spend company funds for assigned budgets. |
+| `dateOfBirth` | `string` | No | User date of birth. The value is in the `yyyy-MM-dd` format. |
+| `phoneNumber` | `string` | No | User phone number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | BILL-generated ID of the user |
+| `uuid` | `string \| null` | No | BILL-generated UUID of the user |
+| `firstName` | `string \| null` | No | User first name |
+| `lastName` | `string \| null` | No | User last name |
+| `email` | `string \| null` | No | User email address |
+| `receiptEmail` | `string \| null` | No | Receipt categorization email address |
+| `retired` | `boolean \| null` | No | Set as `true` if the user is deleted |
+| `useCompanyMailingAddress` | `boolean \| null` | No | Set as `true` if the company email address is set for the user |
+| `smsOptIn` | `boolean \| null` | No | Set as `true` if SMS notifications are enabled for the user |
+| `hasDateOfBirth` | `boolean \| null` | No | Set as `true` if the user date of birth is set |
+| `role` | `string \| null` | No | User role |
+| `phoneNumber` | `string \| null` | No | User phone number |
+| `createdTime` | `string \| null` | No | User created date and time |
+
+
+
+---
+

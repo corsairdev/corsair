@@ -1,0 +1,329 @@
+---
+title: "Zoho SalesIQ API: Companies"
+sidebarTitle: "Companies"
+description: "Zoho SalesIQ API reference for Companies: 3 `zohosalesiq.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho SalesIQ API reference](/plugins/zohosalesiq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`companies.create`
+
+Create a new company record with firmographic details.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosalesiq.api.companies.create({ screenname: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `screenname` | `string` | Yes | SalesIQ portal (organization) screen name used to scope requests to a SalesIQ portal. |
+| `email_id` | `string` | No | Email address in standard username@domain format. |
+| `employee_count` | `string` | No | Allowed employee headcount range bucket values for a company. |
+| `country` | `string` | No | Country name or ISO code where the company is headquartered. Free text on create; use ISO code on update (see company_field_update_v3). |
+| `founded_time` | `string` | No | Year the company was founded (e.g. '2005') or a date string. Stored as free text. |
+| `tag_ids` | `string[]` | No | Array of numeric tag IDs (string, 1-19 digits each). Tags must exist before being referenced here; create them via the Tags API. |
+| `address` | `string` | No | Street address line of the company's registered or primary office. |
+| `city` | `string` | No | City where the company's primary office is located. |
+| `company_unique_id` | `string` | No | External unique identifier for the company (e.g. CRM account ID or ERP customer code). Used for cross-system correlation. |
+| `industry` | `object` | No | Structured industry classification object for a company. |
+| `global_page_rank` | `number \| string` | No | Alexa/SimilarWeb global page rank of the company's website. Lower values indicate higher traffic. Used for lead scoring. |
+| `twitter_followers` | `number \| string` | No | Number of Twitter/X followers for the company's official account. Used for social reach scoring. |
+| `zipcode` | `string` | No | Postal/ZIP code of the company's primary office. Alphanumeric with optional hyphens and spaces. Length: 3-10 characters (e.g. 10001, SW1A 1AA, 110001). |
+| `revenue` | `string` | No | Allowed annual revenue bucket values for a company. |
+| `website_url` | `string` | No | Company website URL (e.g. https://www.example.com). Stored as free text; no format validation beyond max length. |
+| `size` | `string` | No | Allowed annual revenue bucket values for a company. |
+| `phone` | `object` | No | Structured phone number object containing dialing code, subscriber number, and optional area code. |
+| `name` | `string` | No | Trading name of the company as it should appear in the People/Companies module. |
+| `is_public` | `boolean` | No | Set to true if the company is publicly listed on a stock exchange. Defaults to false. |
+| `ids` | `string[]` | No | Array of numeric tag IDs (string, 1-19 digits each). Tags must exist before being referenced here; create them via the Tags API. |
+| `state` | `string` | No | State or province of the company's primary office. |
+| `category` | `string` | No | Custom classification label for the company (free text). Can be used to segment companies beyond the standard industry taxonomy. |
+| `status` | `string` | No | Allowed company lifecycle status values. |
+
+<AccordionGroup>
+<Accordion title="industry full type">
+
+```text
+{
+  id?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="phone full type">
+
+```text
+{
+  dialing_code?: string,
+  number?: string,
+  area_code?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The company record. |
+| `url` | `string \| null` | No | The request URL path that was called to produce this response. |
+| `object` | `string \| null` | No | Resource type identifier for the response envelope. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  domain?: string | null,
+  country?: string | null,
+  size?: string | null,
+  status?: string | null,
+  phone?: {
+    is_valid?: boolean | null,
+    e164_format?: string | null,
+    dialing_code?: number | null,
+    number?: string | null,
+    area_code?: string | null
+  } | null,
+  address?: string | null,
+  city?: string | null,
+  state?: string | null,
+  revenue?: string | null,
+  score?: number | null,
+  zipcode?: string | null,
+  id?: string | null,
+  email_id?: string | null,
+  employee_count?: string | null,
+  is_public?: boolean | null,
+  first_visited_time?: string | null,
+  last_visited_time?: string | null,
+  visit_source?: string | null,
+  user_count?: number | null,
+  created_time?: string | null,
+  modified_time?: string | null,
+  total_duration?: number | null,
+  last_visit_source?: string | null,
+  first_visit_source?: string | null,
+  country_code?: string | null,
+  visit_count?: number | null,
+  chat_count?: number | null,
+  no_of_contacts?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`companies.get`
+
+Fetch the complete firmographic profile of a company by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohosalesiq.api.companies.get({ company_id: '4876876000000333001', screenname: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Company ID string (1 to 19 digits). |
+| `screenname` | `string` | Yes | SalesIQ portal (organization) screen name used to scope requests to a SalesIQ portal. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The company record. |
+| `url` | `string \| null` | No | The request URL path that was called to produce this response. |
+| `object` | `string \| null` | No | Resource type identifier for the response envelope. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  domain?: string | null,
+  country?: string | null,
+  size?: string | null,
+  status?: string | null,
+  phone?: {
+    is_valid?: boolean | null,
+    e164_format?: string | null,
+    dialing_code?: number | null,
+    number?: string | null,
+    area_code?: string | null
+  } | null,
+  address?: string | null,
+  city?: string | null,
+  state?: string | null,
+  revenue?: string | null,
+  score?: number | null,
+  zipcode?: string | null,
+  id?: string | null,
+  email_id?: string | null,
+  employee_count?: string | null,
+  is_public?: boolean | null,
+  first_visited_time?: string | null,
+  last_visited_time?: string | null,
+  visit_source?: string | null,
+  user_count?: number | null,
+  created_time?: string | null,
+  modified_time?: string | null,
+  total_duration?: number | null,
+  last_visit_source?: string | null,
+  first_visit_source?: string | null,
+  country_code?: string | null,
+  visit_count?: number | null,
+  chat_count?: number | null,
+  no_of_contacts?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`companies.update`
+
+Update one or more firmographic fields of an existing company.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohosalesiq.api.companies.update({ company_id: '4876876000000333001', screenname: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Company ID string (1 to 19 digits). |
+| `screenname` | `string` | Yes | SalesIQ portal (organization) screen name used to scope requests to a SalesIQ portal. |
+| `email_id` | `string` | No | Email address in standard username@domain format. |
+| `zipcode` | `string` | No | Updated postal/ZIP code. Alphanumeric with optional hyphens and spaces. Length: 3-10 characters. |
+| `country` | `string` | No | Comma-separated list of up to 20 ISO 3166-1 country codes. Each code is either a 2-letter alpha (e.g. US, IN) or a 3-digit numeric (e.g. 840, 356). |
+| `address` | `string` | No | Updated street address of the company's primary office. |
+| `website_url` | `string` | No | Updated company website URL. |
+| `phone` | `object` | No | Structured phone number object containing dialing code, subscriber number, and optional area code. |
+| `city` | `string` | No | Updated city of the company's primary office. |
+| `name` | `string` | No | Updated trading name of the company. |
+| `industry` | `object` | No | Structured industry classification object for a company. |
+| `state` | `string` | No | Updated state or province of the company's primary office. |
+
+<AccordionGroup>
+<Accordion title="phone full type">
+
+```text
+{
+  dialing_code?: string,
+  number?: string,
+  area_code?: string
+}
+```
+</Accordion>
+
+<Accordion title="industry full type">
+
+```text
+{
+  id?: string,
+  type?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The updated company record. |
+| `url` | `string \| null` | No | The request URL path that was called to produce this response. |
+| `object` | `string \| null` | No | Resource type identifier for the response envelope. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  domain?: string | null,
+  country?: string | null,
+  size?: string | null,
+  status?: string | null,
+  phone?: {
+    is_valid?: boolean | null,
+    e164_format?: string | null,
+    dialing_code?: number | null,
+    number?: string | null,
+    area_code?: string | null
+  } | null,
+  address?: string | null,
+  city?: string | null,
+  state?: string | null,
+  revenue?: string | null,
+  score?: number | null,
+  zipcode?: string | null,
+  id?: string | null,
+  email_id?: string | null,
+  employee_count?: string | null,
+  is_public?: boolean | null,
+  first_visited_time?: string | null,
+  last_visited_time?: string | null,
+  visit_source?: string | null,
+  user_count?: number | null,
+  created_time?: string | null,
+  modified_time?: string | null,
+  total_duration?: number | null,
+  last_modified_time?: string | null,
+  last_modified_by?: {
+    email?: string | null,
+    display_name?: string | null,
+    type?: string | null,
+    image_url?: string | null,
+    id?: string | null
+  } | null,
+  last_visit_source?: string | null,
+  first_visit_source?: string | null,
+  country_code?: string | null,
+  visit_count?: number | null,
+  chat_count?: number | null,
+  no_of_contacts?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

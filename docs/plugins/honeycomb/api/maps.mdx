@@ -1,0 +1,120 @@
+---
+title: "Honeycomb API: Maps"
+sidebarTitle: "Maps"
+description: "Honeycomb API reference for Maps: 2 `honeycomb.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Honeycomb API reference](/plugins/honeycomb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## dependenciesRequests.create
+
+`maps.dependenciesRequests.create`
+
+Create a Map Dependency Request.
+
+**Risk:** `write`
+
+```ts
+await corsair.honeycomb.api.maps.dependenciesRequests.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of dependencies to return. Default is 10000, maximum is 64000. |
+| `start_time` | `number` | No | Absolute start time to evaluate dependencies, in seconds since UNIX epoch. Must be &lt;= `end_time` (when `time_range` is not provided). |
+| `end_time` | `number` | No | Absolute end time to evaluate dependencies, in seconds since UNIX epoch. Must be &gt;= `start_time` (when `time_range` is not provided). |
+| `time_range` | `number` | No | Time range in seconds (minimum 1). Can be used with either `start_time` (seconds after `start_time`), `end_time` (seconds before `end_time`), or without either (seconds before now). |
+| `filters` | `object[]` | No | Optional list of service nodes to filter dependencies by. Only dependencies involving these nodes will be returned. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  name: string,
+  type?: service
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | Unique identifier for the Map Dependency Request. |
+| `status` | `string \| null` | No | Status of the Map Dependency Request. |
+
+
+
+---
+
+## dependenciesRequests.get
+
+`maps.dependenciesRequests.get`
+
+Get Map Dependencies.
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.maps.dependenciesRequests.get({ requestId: 'w8ZGxP6Dhw4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | The unique identifier (ID) of a Map Dependencies Request. |
+| `pageAfter` | `string` | No | The string value of the `next` attribute from a previous result page. The cursor value must be empty or omitted for the first request of a cursor-paginated query. |
+| `pageSize` | `number` | No | The number of entries to include per response. Maximum value is 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | Unique identifier for the Map Dependency Request. |
+| `status` | `string \| null` | No | Status of the Map Dependency Request. |
+| `dependencies` | `object[] \| null` | No | Array of service dependencies. Null when status is "pending" or "error". |
+| `links` | `object \| null` | No | Links to iterate through the pages of results. |
+
+<AccordionGroup>
+<Accordion title="dependencies full type">
+
+```text
+{
+  parent_node?: {
+    name?: string | null,
+    type?: string | null
+  } | null,
+  child_node?: {
+    name?: string | null,
+    type?: string | null
+  } | null,
+  call_count?: number | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

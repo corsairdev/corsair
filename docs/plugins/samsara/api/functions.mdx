@@ -1,0 +1,479 @@
+---
+title: "Samsara API: Functions"
+sidebarTitle: "Functions"
+description: "Samsara API reference for Functions: 8 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`functions.create`
+
+Create a Function. Create a new Function with the given name, description, and configuration. The response includes a URL (`uploadPutUrl`) for uploading the function's code package. After uploading, call `POST /functions/{name}/deploy` to make the function runnable. Rate limit: 100 requests/min. Token scope: Write Functions (Functions). Samsara marks this endpoint beta. Needs approval: its answer carries a presigned link Samsara documents as temporary (anyone holding it can open or upload the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.functions.create({
+	config: { handler: 'index.handler' },
+	name: 'my-function',
+	description: 'Processes incoming telemetry data.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `object` | Yes | Configuration for the new Function. |
+| `description` | `string` | No | A description of the Function. |
+| `name` | `string` | Yes | Unique name for the Function. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  handler: string,
+  isScheduleEnabled?: boolean,
+  params?: {
+  },
+  schedule?: {
+    entries: {
+      daysOfWeek: boolean[],
+      timeSinceMidnightMs: number
+    }[],
+    timezone: string
+  },
+  secrets?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Details of a newly created Function, including a URL for uploading the code package. After uploading, call the deploy endpoint to make the function runnable. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  codePackage?: {
+    downloadGetUrl?: string | number | null,
+    status?: string | null
+  } | null,
+  config?: {
+    handler?: string | number | null,
+    isScheduleEnabled?: boolean | null,
+    params?: {
+    } | null,
+    schedule?: {
+      entries?: {
+        daysOfWeek?: boolean[] | null,
+        timeSinceMidnightMs?: number | string | null
+      }[] | null,
+      timezone?: string | number | null
+    } | null,
+    secrets?: {
+    } | null
+  } | null,
+  createdAtTime?: string | number | null,
+  description?: string | number | null,
+  effects?: {
+    nextScheduledAtTime?: string | number | null
+  } | null,
+  lastUpdateTimestampMs?: number | string | null,
+  name?: string | number | null,
+  updatedAtTime?: string | number | null,
+  uploadPutUrl?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`functions.delete`
+
+Delete a Function by name. A Function that is currently configured as an action in a workflow config cannot be deleted. Rate limit: 100 requests/min. Token scope: Write Functions (Functions). Samsara marks this endpoint beta.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.functions.delete({ name: '496780' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the Function to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Samsara accepted the call; it answered with no body. |
+
+
+
+---
+
+## deploy
+
+`functions.deploy`
+
+Deploy a Function. Deploy the uploaded code package for the specified Function, making it runnable. Rate limit: 100 requests/min. Token scope: Write Functions (Functions). Samsara marks this endpoint beta. Needs approval: its action (function) messages people, changes access, controls a vehicle, moves money or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.functions.deploy({ name: '496780' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the Function to deploy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Details of a deployed Function. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`functions.get`
+
+Get a Function. Retrieve the current state of an existing Function, including its configuration, code package status, and a `lastUpdateTimestampMs` value for use in subsequent PATCH requests. Rate limit: 100 requests/min. Token scope: Read Functions (Functions). Samsara marks this endpoint beta. Needs approval: its answer carries a presigned link Samsara documents as temporary (anyone holding it can open or upload the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.functions.get({ name: '496780' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the Function to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Details of a Function. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  codePackage?: {
+    downloadGetUrl?: string | number | null,
+    status?: string | null
+  } | null,
+  config?: {
+    handler?: string | number | null,
+    isScheduleEnabled?: boolean | null,
+    params?: {
+    } | null,
+    schedule?: {
+      entries?: {
+        daysOfWeek?: boolean[] | null,
+        timeSinceMidnightMs?: number | string | null
+      }[] | null,
+      timezone?: string | number | null
+    } | null,
+    secrets?: {
+    } | null
+  } | null,
+  createdAtTime?: string | number | null,
+  description?: string | number | null,
+  effects?: {
+    nextScheduledAtTime?: string | number | null
+  } | null,
+  lastUpdateTimestampMs?: number | string | null,
+  name?: string | number | null,
+  updatedAtTime?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRun
+
+`functions.getRun`
+
+Get a Function run. Retrieve the execution summary for a specific Function run, identified by the correlationId returned from the start run endpoint. Rate limit: 100 requests/min. Token scope: Read Functions (Functions). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.functions.getRun({ name: '496780', correlationId: '140356' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the Function. |
+| `correlationId` | `string` | Yes | The unique correlationId of the Function run, returned by the start run endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Details of a specific Function run. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  completedAtTime?: string | number | null,
+  context?: {
+    requestId?: string | number | null,
+    requestPayload?: any | null,
+    responsePayload?: any | null
+  } | null,
+  correlationId?: string | number | null,
+  name?: string | number | null,
+  startedAtTime?: string | number | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLogs
+
+`functions.listLogs`
+
+Get Function logs. Retrieve paginated log entries for a specific Function within a given time range. Logs are produced during Function executions and can be filtered by text content. Rate limit: 100 requests/min. Token scope: Read Functions (Functions). Samsara marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.functions.listLogs({ startTime: '2026-04-09T10:00:00Z', endTime: '2026-04-09T10:00:00Z', name: '496780' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startTime` | `string` | Yes | Required RFC 3339 timestamp for the beginning of the log time range. |
+| `endTime` | `string` | Yes | Required RFC 3339 timestamp for the end of the log time range. |
+| `after` | `string` | No | If specified, this should be the endCursor value from the previous page of results. When present, this request will return the next page of results that occur immediately after the previous page of results. |
+| `limit` | `number` | No | The maximum number of log entries to return per page. Default is 100. |
+| `filterText` | `string` | No | Optional text to filter log entries. Only logs containing this text will be returned. |
+| `name` | `string` | Yes | The name of the Function whose logs to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of log entries. |
+| `pagination` | `object \| null` | No | Pagination parameters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  log?: string | number | null,
+  loggedAtTime?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startRun
+
+`functions.startRun`
+
+Start a Function run. Start an asynchronous run for the specified Function. This endpoint allows you to override parameters available at runtime. Rate limit: 2 requests/min. Token scope: Write Functions (Functions). Samsara marks this endpoint beta. Needs approval: its action (function) messages people, changes access, controls a vehicle, moves money or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.functions.startRun({
+	name: '496780',
+	paramsOverride: { note: 'Run note' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the Function to run. |
+| `paramsOverride` | `object` | Yes | Parameter overrides for the Function execution. Can be an empty object but must be provided. |
+
+<AccordionGroup>
+<Accordion title="paramsOverride full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response body after successfully starting a Function run. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  correlationId?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`functions.update`
+
+Update a Function. Update an existing Function's description and configuration. The request must include `lastUpdateTimestampMs`, which is the timestamp value obtained from a previous create or get response. The response includes a URL (`uploadPutUrl`) for uploading new code. After uploading, call `POST /functions/{name}/deploy` for the changes to be applied. Rate limit: 100 requests/min. Token scope: Write Functions (Functions). Samsara marks this endpoint beta. Needs approval: its answer carries a presigned link Samsara documents as temporary (anyone holding it can open or upload the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.functions.update({ name: '496780', lastUpdateTimestampMs: 1609459200000, description: 'Processes incoming telemetry data.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the Function to update. |
+| `config` | `object` | No | Configuration fields to update on the Function. All fields are optional; only provided fields are updated. |
+| `description` | `string` | No | A description of the Function. |
+| `lastUpdateTimestampMs` | `number` | Yes | Timestamp of the last known update to this Function, obtained from a create or get response. Required to prevent conflicting updates. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  handler?: string,
+  isScheduleEnabled?: boolean,
+  params?: {
+  },
+  schedule?: {
+    entries: {
+      daysOfWeek: boolean[],
+      timeSinceMidnightMs: number
+    }[],
+    timezone: string
+  },
+  secrets?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Details of an updated Function, including a URL for uploading a new code package. After uploading, call the deploy endpoint for the changes to be applied. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  lastUpdateTimestampMs?: number | string | null,
+  name?: string | number | null,
+  updatedAtTime?: string | number | null,
+  uploadPutUrl?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

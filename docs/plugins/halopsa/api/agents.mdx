@@ -1,0 +1,3685 @@
+---
+title: "HaloPSA API: Agents"
+sidebarTitle: "Agents"
+description: "HaloPSA API reference for Agents: 4 `halopsa.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HaloPSA API reference](/plugins/halopsa/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrUpdate
+
+`agents.createOrUpdate`
+
+Create a new Agent or update an existing one. To create an Agent, send a POST request without an id in the request body. To update an existing Agent, include its id. The request body is always an array, even for a single Agent. Note: When creating an Agent, name is the only required field. When updating, id is the only required field, and any fields omitted from an update retain their current values. roles is replaced in full when sent. Returns the created or updated Agent as a single object, in the same format as GET /api/Agent/&#123;AgentID&#125;, except: - A create response includes roles, default_team_id, isnew (true), and omits teams and departments. - An update response includes _isnew false), roles only when sent and default_team_id only when team is sent. Its teams and departments are not refreshed after a change; use GET for the current values. Pass the array as `records`. It can change an agent's email, roles and permissions, which sets what they can see and do in Halo, and stores their password and integration keys and tokens.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.halopsa.api.agents.createOrUpdate({
+	records: [{
+		name: 'Jamie Patel',
+		firstname: 'Jamie',
+		surname: 'Patel',
+		email: 'jamie.patel@acme-msp.com',
+		team: 'Service Desk',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  sites?: {
+  }[] | null,
+  id?: number,
+  name?: string | null,
+  onlinestatus_actual?: number | null,
+  onlinestatus?: number | null,
+  is_online?: boolean | null,
+  lastonline?: string | null,
+  team?: string | null,
+  isdisabled?: boolean | null,
+  email?: string | null,
+  ad?: string | null,
+  lastlogindate?: string | null,
+  agentphotopath?: string | null,
+  initials?: string | null,
+  firstname?: string | null,
+  surname?: string | null,
+  colour?: string | null,
+  jobtitle?: string | null,
+  sms?: string | null,
+  extensionnumber?: string | null,
+  ticket_count?: number | null,
+  is_agent?: boolean | null,
+  one_client?: number | null,
+  teams?: {
+  }[] | null,
+  departments?: {
+  }[] | null,
+  clients?: {
+  }[] | null,
+  tickettypes?: {
+  }[] | null,
+  qualifications?: {
+  }[] | null,
+  qualification_weighting?: number | null,
+  qualified?: boolean | null,
+  role_list?: string | null,
+  current_action_type?: string | null,
+  current_action_name?: string | null,
+  assettypes?: {
+  }[] | null,
+  googleemail?: string | null,
+  linemanager?: number | null,
+  linemanager_name?: string | null,
+  inboxes?: number | null,
+  exchange_authorized?: boolean | null,
+  exchange_account?: string | null,
+  sentinel_authorized?: boolean | null,
+  licence_type?: number | null,
+  named_licences_in_use?: number | null,
+  concurrent_licences_in_use?: number | null,
+  concurrent_agent_total?: number | null,
+  google_mail_authorized?: boolean | null,
+  inbox_clientid?: string | null,
+  isapiagent?: boolean | null,
+  splashtop_authorized?: boolean | null,
+  gotoresolve_authorized?: boolean | null,
+  top_levels?: {
+  }[] | null,
+  datecreated?: string | null,
+  password?: string | null,
+  lunchbreak?: number | null,
+  agentphotodata?: string | null,
+  pagesize?: number | null,
+  signature?: string | null,
+  default_filter_id_tickets?: number | null,
+  default_filter_name_tickets?: string | null,
+  default_columns_id_tickets?: number | null,
+  default_columns_name_tickets?: string | null,
+  default_view_tickets?: string | null,
+  default_view_tickets_selectedid?: number | null,
+  default_view_tickets_selectedname?: string | null,
+  default_filter_id_opps?: number | null,
+  default_filter_name_opps?: string | null,
+  default_columns_id_opps?: number | null,
+  default_columns_name_opps?: string | null,
+  default_view_opps?: string | null,
+  default_view_opps_selectedid?: number | null,
+  default_view_opps_selectedname?: string | null,
+  default_action_view?: string | null,
+  default_action_display?: number | null,
+  default_feed_view?: string | null,
+  ticket_preview_mode?: number | null,
+  default_ticket_preview_size?: number | null,
+  tree_display_mode?: number | null,
+  halo_tab_pref?: number | null,
+  list_type?: number | null,
+  navmenu_mode?: number | null,
+  default_calendar_view?: string | null,
+  calendar_options?: string | null,
+  search_options?: string | null,
+  newtabpref?: number | null,
+  theme?: string | null,
+  theme_revert?: string | null,
+  language_id?: number | null,
+  language_name?: string | null,
+  app_colour?: string | null,
+  app_colour_type?: number | null,
+  nav_colour?: string | null,
+  nav_colour_type?: number | null,
+  nav_display_mode?: number | null,
+  enablehighcontrast?: boolean | null,
+  actionscreen_display_type?: number | null,
+  homescreenchartid?: number | null,
+  homescreenchartname?: string | null,
+  homescreenchartpublishedid?: string | null,
+  homescreendashboardid?: number | null,
+  homescreendashboardname?: string | null,
+  sidemenudashboardid?: number | null,
+  sidemenudashboardname?: string | null,
+  clientdetails_layout_id?: number | null,
+  clientdetails_layout_name?: string | null,
+  nav_layout_id?: number | null,
+  nav_layout_name?: string | null,
+  sendowneremails?: boolean | null,
+  warnifnoscan?: boolean | null,
+  dontemailmeifiloggedit?: boolean | null,
+  workhour_start?: number | null,
+  workhour_end?: number | null,
+  activedirectory_dn?: string | null,
+  third_party_guid?: string | null,
+  roles?: {
+  }[] | null,
+  add_roles?: {
+  }[] | null,
+  claims?: {
+  }[] | null,
+  department?: string | null,
+  _is_a_departmentmanager?: boolean | null,
+  _is_a_teammanager?: boolean | null,
+  access_control?: {
+  }[] | null,
+  twofactor_enabled?: boolean | null,
+  _isnew?: boolean | null,
+  adconnection?: number | null,
+  useadlogin?: number | null,
+  container_dn?: string | null,
+  notifications?: {
+  }[] | null,
+  notifications_personal?: {
+  }[] | null,
+  emailconfirmed?: boolean | null,
+  accountconfirmed?: boolean | null,
+  isinvite?: boolean | null,
+  is_sales?: boolean | null,
+  _getlogmeinid?: boolean | null,
+  _isimport?: boolean | null,
+  _importtype?: string | null,
+  _importtoken?: string | null,
+  beyondtrust_name?: string | null,
+  azure_roleid?: number | null,
+  customfields?: {
+  }[] | null,
+  chargerates?: {
+  }[] | null,
+  warnifnoscan_integrator?: boolean | null,
+  warnifnoscan_integrator_hours?: number | null,
+  orion_username?: string | null,
+  orion_password?: string | null,
+  ncentral_username?: string | null,
+  soc_username?: string | null,
+  autotaskid?: number | null,
+  oktaid?: string | null,
+  okta_status?: string | null,
+  new_ncentral_key?: string | null,
+  pomincostforapprovaltype?: number | null,
+  pomincostforapproval?: number | null,
+  quotemarginforapprovaltype?: number | null,
+  quotemarginforapproval?: number | null,
+  new_orion_password?: string | null,
+  orion_access?: boolean | null,
+  new_method?: boolean | null,
+  exchange_token_expiry?: string | null,
+  exchange_redirect?: string | null,
+  _getoauthtoken?: boolean | null,
+  oauth_code?: string | null,
+  oauth_code_verifier?: string | null,
+  oauth_redirect?: string | null,
+  oauth_type?: string | null,
+  oauth_state?: string | null,
+  new_access_token?: string | null,
+  new_token_type?: string | null,
+  new_refresh_token?: string | null,
+  _disconnectintegration?: string | null,
+  sentinel_token_expiry?: string | null,
+  sentinel_redirect?: string | null,
+  default_columns_id_assets?: number | null,
+  Oo_name?: string | null,
+  _warning?: string | null,
+  isagentdetails?: boolean | null,
+  excludefromresourcebooking?: boolean | null,
+  delegation_activated?: boolean | null,
+  delegation_timebased?: boolean | null,
+  delegation_start?: string | null,
+  delegation_end?: string | null,
+  delegation_user_id?: number | null,
+  delegation_user_name?: string | null,
+  _reassign_all_accounts_to_agent?: number | null,
+  _kick?: boolean | null,
+  _revoke_tokens?: boolean | null,
+  authenticatorapp_configured?: boolean | null,
+  _revoke_authenticatorapp?: boolean | null,
+  ispasswordreset?: boolean | null,
+  graph_host?: string | null,
+  linked_halo_url?: string | null,
+  holiday_allowance?: number | null,
+  agent_holiday_allowances?: {
+  }[] | null,
+  remaining_holiday_allowance?: number | null,
+  _isbatch?: boolean | null,
+  import_photo?: boolean | null,
+  travelrate?: number | null,
+  github_username?: string | null,
+  _signature_id?: string | null,
+  _signature?: string | null,
+  is_admin?: boolean | null,
+  ac_tickettypes?: {
+  }[] | null,
+  ac_approvals?: {
+  }[] | null,
+  ac_rules?: {
+  }[] | null,
+  ac_cannedtext?: {
+  }[] | null,
+  ac_customfields?: {
+  }[] | null,
+  ac_customtables?: {
+  }[] | null,
+  ac_dashboards?: {
+  }[] | null,
+  ac_workflows?: {
+  }[] | null,
+  ac_roles?: {
+  }[] | null,
+  ac_slas?: {
+  }[] | null,
+  ac_templates?: {
+  }[] | null,
+  ac_outcomes?: {
+  }[] | null,
+  ac_workdays?: {
+  }[] | null,
+  ac_emailtemplates?: {
+  }[] | null,
+  ac_messagegroups?: {
+  }[] | null,
+  ac_reportgroups?: {
+  }[] | null,
+  ac_fieldgroups?: {
+  }[] | null,
+  ac_languagepacks?: {
+  }[] | null,
+  ac_itemgroups?: {
+  }[] | null,
+  ac_reports?: {
+  }[] | null,
+  ac_datasources?: {
+  }[] | null,
+  ac_compositereports?: {
+  }[] | null,
+  ac_cannedtextgroups?: {
+  }[] | null,
+  default_columns_id_clients?: number | null,
+  default_view_clients_selectedname?: string | null,
+  default_view_assets_selectedname?: string | null,
+  _do_reassign01?: boolean | null,
+  check_reassign01?: boolean | null,
+  _do_reassignteam01?: boolean | null,
+  _keep_team_tickets_assigned?: boolean | null,
+  _force?: boolean | null,
+  default_view_customers_selectedid?: number | null,
+  default_view_customers_selectedname?: string | null,
+  default_view_users_selectedid?: number | null,
+  default_view_users_selectedname?: string | null,
+  default_columns_id_contracts?: number | null,
+  default_view_contracts_selectedname?: string | null,
+  default_columns_id_sites?: number | null,
+  default_columns_sites_selectedname?: string | null,
+  default_columns_id_users?: number | null,
+  default_columns_users_selectedname?: string | null,
+  pagerduty_email?: string | null,
+  ac_assettypes?: {
+  }[] | null,
+  ac_assetgroups?: {
+  }[] | null,
+  ac_servicecategories?: {
+  }[] | null,
+  ac_services?: {
+  }[] | null,
+  ac_suppliers?: {
+  }[] | null,
+  ac_suppliercontracts?: {
+  }[] | null,
+  last_modified?: string | null,
+  jira_instance?: number | null,
+  jira_instance_name?: string | null,
+  pref_notification_sound?: number | null,
+  pref_chat_sound?: number | null,
+  default_columns_id_supplier_contracts?: number | null,
+  default_view_supplier_contracts_selectedname?: string | null,
+  default_view_assets?: string | null,
+  default_view_assets_selectedid?: number | null,
+  default_view_assets_selectedid_name?: string | null,
+  matching_value?: string | null,
+  sqlimport_id?: number | null,
+  splashtop_url?: string | null,
+  splashtop_token_expiry?: string | null,
+  default_splashtop_channelname?: string | null,
+  splashtop_channel?: {
+  },
+  ac_chatprofiles?: {
+  }[] | null,
+  ac_faqlists?: {
+  }[] | null,
+  allow_automatic_call_scripts?: boolean | null,
+  gotoresolve_token_expiry?: string | null,
+  ac_devices?: {
+  }[] | null,
+  azure_connectionid?: number | null,
+  allow_presence_notifications?: boolean | null,
+  azure_tenant_id?: string | null,
+  azure_client_id?: string | null,
+  presence_subscription?: {
+  },
+  default_columns_id_supplier?: number | null,
+  default_columns_supplier_selectedname?: string | null,
+  default_view_suppliers_selectedid?: number | null,
+  default_view_suppliers_selectedname?: string | null,
+  linked_user_client_id?: number | null,
+  contractdetails_layout_id?: number | null,
+  contractdetails_layout_name?: string | null,
+  default_action_date_display?: number | null,
+  signature_image?: string | null,
+  exclude_from_automatic_assigning?: boolean | null,
+  userdetails_layout_id?: number | null,
+  userdetails_layout_name?: string | null,
+  guid?: string | null,
+  calendar_options_multi?: {
+  }[] | null,
+  ac_databaselookups?: {
+  }[] | null,
+  default_columns_id_pos?: number | null,
+  default_view_pos_selectedname?: string | null,
+  sitedetails_layout_id?: number | null,
+  sitedetails_layout_name?: string | null,
+  supplierdetails_layout_id?: number | null,
+  supplierdetails_layout_name?: string | null,
+  enable_teams_shifts?: boolean | null,
+  warnif_incomplete_ts?: boolean | null,
+  warnif_incomplete_ts_manager?: boolean | null,
+  incomplete_ts_threshold?: number | null,
+  incomplete_ts_sendtime?: string | null,
+  incomplete_ts_lastcreated?: string | null,
+  new_tab_location?: string | null,
+  ac_notifications?: {
+  }[] | null,
+  load_balance_agent_limits?: {
+  }[] | null,
+  federated_identity_id?: string | null,
+  ac_columnprofiles?: {
+  }[] | null,
+  ac_lists?: {
+  }[] | null,
+  ac_filterprofiles?: {
+  }[] | null,
+  new_ac_agent?: number | null,
+  new_ac_role?: number | null,
+  import_details_id?: number | null,
+  import_mapping_id?: number | null,
+  new_external_link?: {
+  },
+  _match_thirdparty_id?: string | null,
+  _match_additional_id?: string | null,
+  _match_integration_id?: number | null,
+  _match_integration_name?: string | null,
+  default_columns_id_sos?: number | null,
+  default_view_sos_selectedname?: string | null,
+  default_columns_id_quotes?: number | null,
+  default_view_quotes_selectedname?: string | null,
+  default_columns_id_invoices?: number | null,
+  default_view_invoices_selectedname?: string | null,
+  default_columns_id_rinvoices?: number | null,
+  default_view_rinvoices_selectedname?: string | null,
+  ac_webhooks?: {
+  }[] | null,
+  ac_customintegrations?: {
+  }[] | null,
+  ac_azuread?: {
+  }[] | null,
+  ac_pdftemplates?: {
+  }[] | null,
+  ac_assetfields?: {
+  }[] | null,
+  _isclone?: boolean | null,
+  orion_key_vault_secret_name?: string | null,
+  gotoresolve_redirect_uri?: string | null,
+  splashtop_redirect_uri?: string | null,
+  agent_cost_tracking?: {
+  }[] | null,
+  ac_softwareproducts?: {
+  }[] | null,
+  agent_integration_credentials?: {
+  }[] | null,
+  ac_folders?: {
+  }[] | null,
+  ac_qualifications?: {
+  }[] | null,
+  contact_pref1?: number | null,
+  contact_pref2?: number | null,
+  contact_pref3?: number | null,
+  display_name?: string | null,
+  _is_a_teamleader?: boolean | null,
+  ac_custombuttons?: {
+  }[] | null,
+  isagentconfig?: boolean | null,
+  sailpoint_role_association?: string | null,
+  default_columns_id_accounts?: number | null,
+  default_columns_accounts_selectedname?: string | null,
+  default_columns_id_prospects?: number | null,
+  default_columns_prospects_selectedname?: string | null,
+  ac_customtabs?: {
+  }[] | null,
+  extratabs?: {
+  }[] | null,
+  no_cc_when_delegated?: boolean | null,
+  ac_mailboxes?: {
+  }[] | null,
+  ac_approval_rules?: {
+  }[] | null,
+  _disable_extra_matching?: boolean | null,
+  intermedia_number?: string | null,
+  default_columns_id_mc?: number | null,
+  default_view_mc_selectedname?: string | null,
+  ac_dashboardtab?: {
+  }[] | null,
+  add_teams?: {
+  }[] | null,
+  edit_teams?: {
+  }[] | null,
+  delete_teams?: {
+  }[] | null,
+  add_departments?: {
+  }[] | null,
+  edit_departments?: {
+  }[] | null,
+  delete_departments?: {
+  }[] | null,
+  ac_cab?: {
+  }[] | null,
+  integration_role_ids?: number[] | null,
+  prospectdetails_layout_id?: number | null,
+  prospectdetails_layout_name?: string | null,
+  ac_event_rules?: {
+  }[] | null,
+  uname_agentcustomfields?: {
+  }[] | null,
+  ac_activedirectory?: {
+  }[] | null,
+  suppliercontractdetails_layout_id?: number | null,
+  suppliercontractdetails_layout_name?: string | null,
+  purchaseorderdetails_layout_id?: number | null,
+  purchaseorderdetails_layout_name?: string | null,
+  uname_sitecustomfields?: {
+  }[] | null,
+  uname_suppliercustomfields?: {
+  }[] | null,
+  timesheet_delegation_activated?: boolean | null,
+  timesheet_delegation_agent_id?: number | null,
+  timesheet_delegation_agent_name?: string | null,
+  _integrationcheckadmin?: boolean | null,
+  use?: string | null,
+  assetfields?: {
+  }[] | null,
+  unamecustomfields?: {
+  }[] | null,
+  unameappointmenttypes?: {
+  }[] | null,
+  _canupdate?: boolean | null,
+  _canupdate_moreinfo?: boolean | null,
+  logmeinid?: string | null,
+  allowbeyondtrustinvites?: boolean | null,
+  jira_id?: string | null,
+  namewithinactive?: string | null,
+  apptsync?: number | null,
+  okta_id?: string | null,
+  sailpoint_id?: string | null,
+  enableshifts?: boolean | null,
+  sendemailerrors?: boolean | null,
+  uname_usercustomfields?: {
+  }[] | null,
+  can_approve_purchaseorder?: boolean | null,
+  can_approve_quote?: boolean | null,
+  can_approve_invoice?: boolean | null,
+  can_approve_campaign?: boolean | null,
+  default_splashtop_channel?: number | null,
+  workday_id?: number | null,
+  workday_name?: string | null,
+  workday_timezone?: string | null,
+  timezone?: string | null,
+  costprice?: number | null,
+  chargerate?: number | null,
+  pronouns?: string | null,
+  first_role_id?: string | null,
+  in_queried_team?: boolean | null,
+  guid_string?: string | null,
+  timesheet_approver?: number | null,
+  original_timesheet_approver?: number | null,
+  is_member_of_all_departments?: boolean | null,
+  third_party_relational_id?: string | null,
+  default_team_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sites?: {
+  }[] | null | null,
+  id?: number | null,
+  name?: string | null | null,
+  onlinestatus_actual?: number | null | null,
+  onlinestatus?: number | null | null,
+  is_online?: boolean | null | null,
+  lastonline?: string | null | null,
+  team?: string | null | null,
+  isdisabled?: boolean | null | null,
+  email?: string | null | null,
+  ad?: string | null | null,
+  lastlogindate?: string | null | null,
+  agentphotopath?: string | null | null,
+  initials?: string | null | null,
+  firstname?: string | null | null,
+  surname?: string | null | null,
+  colour?: string | null | null,
+  jobtitle?: string | null | null,
+  sms?: string | null | null,
+  extensionnumber?: string | null | null,
+  ticket_count?: number | null | null,
+  is_agent?: boolean | null | null,
+  one_client?: number | null | null,
+  teams?: {
+  }[] | null | null,
+  departments?: {
+  }[] | null | null,
+  clients?: {
+  }[] | null | null,
+  tickettypes?: {
+  }[] | null | null,
+  qualifications?: {
+  }[] | null | null,
+  qualification_weighting?: number | null | null,
+  qualified?: boolean | null | null,
+  role_list?: string | null | null,
+  current_action_type?: string | null | null,
+  current_action_name?: string | null | null,
+  assettypes?: {
+  }[] | null | null,
+  googleemail?: string | null | null,
+  linemanager?: number | null | null,
+  linemanager_name?: string | null | null,
+  inboxes?: number | null | null,
+  exchange_authorized?: boolean | null | null,
+  exchange_account?: string | null | null,
+  sentinel_authorized?: boolean | null | null,
+  licence_type?: number | null | null,
+  named_licences_in_use?: number | null | null,
+  concurrent_licences_in_use?: number | null | null,
+  concurrent_agent_total?: number | null | null,
+  google_mail_authorized?: boolean | null | null,
+  inbox_clientid?: string | null | null,
+  isapiagent?: boolean | null | null,
+  splashtop_authorized?: boolean | null | null,
+  gotoresolve_authorized?: boolean | null | null,
+  top_levels?: {
+  }[] | null | null,
+  datecreated?: string | null | null,
+  lunchbreak?: number | null | null,
+  agentphotodata?: string | null | null,
+  pagesize?: number | null | null,
+  signature?: string | null | null,
+  default_filter_id_tickets?: number | null | null,
+  default_filter_name_tickets?: string | null | null,
+  default_columns_id_tickets?: number | null | null,
+  default_columns_name_tickets?: string | null | null,
+  default_view_tickets?: string | null | null,
+  default_view_tickets_selectedid?: number | null | null,
+  default_view_tickets_selectedname?: string | null | null,
+  default_filter_id_opps?: number | null | null,
+  default_filter_name_opps?: string | null | null,
+  default_columns_id_opps?: number | null | null,
+  default_columns_name_opps?: string | null | null,
+  default_view_opps?: string | null | null,
+  default_view_opps_selectedid?: number | null | null,
+  default_view_opps_selectedname?: string | null | null,
+  default_action_view?: string | null | null,
+  default_action_display?: number | null | null,
+  default_feed_view?: string | null | null,
+  ticket_preview_mode?: number | null | null,
+  default_ticket_preview_size?: number | null | null,
+  tree_display_mode?: number | null | null,
+  halo_tab_pref?: number | null | null,
+  list_type?: number | null | null,
+  navmenu_mode?: number | null | null,
+  default_calendar_view?: string | null | null,
+  calendar_options?: string | null | null,
+  search_options?: string | null | null,
+  newtabpref?: number | null | null,
+  theme?: string | null | null,
+  theme_revert?: string | null | null,
+  language_id?: number | null | null,
+  language_name?: string | null | null,
+  app_colour?: string | null | null,
+  app_colour_type?: number | null | null,
+  nav_colour?: string | null | null,
+  nav_colour_type?: number | null | null,
+  nav_display_mode?: number | null | null,
+  enablehighcontrast?: boolean | null | null,
+  actionscreen_display_type?: number | null | null,
+  homescreenchartid?: number | null | null,
+  homescreenchartname?: string | null | null,
+  homescreenchartpublishedid?: string | null | null,
+  homescreendashboardid?: number | null | null,
+  homescreendashboardname?: string | null | null,
+  sidemenudashboardid?: number | null | null,
+  sidemenudashboardname?: string | null | null,
+  clientdetails_layout_id?: number | null | null,
+  clientdetails_layout_name?: string | null | null,
+  nav_layout_id?: number | null | null,
+  nav_layout_name?: string | null | null,
+  sendowneremails?: boolean | null | null,
+  warnifnoscan?: boolean | null | null,
+  dontemailmeifiloggedit?: boolean | null | null,
+  workhour_start?: number | null | null,
+  workhour_end?: number | null | null,
+  activedirectory_dn?: string | null | null,
+  third_party_guid?: string | null | null,
+  roles?: {
+  }[] | null | null,
+  add_roles?: {
+  }[] | null | null,
+  claims?: {
+  }[] | null | null,
+  department?: string | null | null,
+  _is_a_departmentmanager?: boolean | null | null,
+  _is_a_teammanager?: boolean | null | null,
+  access_control?: {
+  }[] | null | null,
+  twofactor_enabled?: boolean | null | null,
+  _isnew?: boolean | null | null,
+  adconnection?: number | null | null,
+  useadlogin?: number | null | null,
+  container_dn?: string | null | null,
+  notifications?: {
+  }[] | null | null,
+  notifications_personal?: {
+  }[] | null | null,
+  emailconfirmed?: boolean | null | null,
+  accountconfirmed?: boolean | null | null,
+  isinvite?: boolean | null | null,
+  is_sales?: boolean | null | null,
+  _getlogmeinid?: boolean | null | null,
+  _isimport?: boolean | null | null,
+  _importtype?: string | null | null,
+  beyondtrust_name?: string | null | null,
+  azure_roleid?: number | null | null,
+  customfields?: {
+  }[] | null | null,
+  chargerates?: {
+  }[] | null | null,
+  warnifnoscan_integrator?: boolean | null | null,
+  warnifnoscan_integrator_hours?: number | null | null,
+  orion_username?: string | null | null,
+  ncentral_username?: string | null | null,
+  soc_username?: string | null | null,
+  autotaskid?: number | null | null,
+  oktaid?: string | null | null,
+  okta_status?: string | null | null,
+  pomincostforapprovaltype?: number | null | null,
+  pomincostforapproval?: number | null | null,
+  quotemarginforapprovaltype?: number | null | null,
+  quotemarginforapproval?: number | null | null,
+  orion_access?: boolean | null | null,
+  new_method?: boolean | null | null,
+  exchange_token_expiry?: string | null | null,
+  exchange_redirect?: string | null | null,
+  _getoauthtoken?: boolean | null | null,
+  oauth_redirect?: string | null | null,
+  oauth_type?: string | null | null,
+  oauth_state?: string | null | null,
+  new_token_type?: string | null | null,
+  _disconnectintegration?: string | null | null,
+  sentinel_token_expiry?: string | null | null,
+  sentinel_redirect?: string | null | null,
+  default_columns_id_assets?: number | null | null,
+  Oo_name?: string | null | null,
+  _warning?: string | null | null,
+  isagentdetails?: boolean | null | null,
+  excludefromresourcebooking?: boolean | null | null,
+  delegation_activated?: boolean | null | null,
+  delegation_timebased?: boolean | null | null,
+  delegation_start?: string | null | null,
+  delegation_end?: string | null | null,
+  delegation_user_id?: number | null | null,
+  delegation_user_name?: string | null | null,
+  _reassign_all_accounts_to_agent?: number | null | null,
+  _kick?: boolean | null | null,
+  _revoke_tokens?: boolean | null | null,
+  authenticatorapp_configured?: boolean | null | null,
+  _revoke_authenticatorapp?: boolean | null | null,
+  ispasswordreset?: boolean | null | null,
+  graph_host?: string | null | null,
+  linked_halo_url?: string | null | null,
+  holiday_allowance?: number | null | null,
+  agent_holiday_allowances?: {
+  }[] | null | null,
+  remaining_holiday_allowance?: number | null | null,
+  _isbatch?: boolean | null | null,
+  import_photo?: boolean | null | null,
+  travelrate?: number | null | null,
+  github_username?: string | null | null,
+  _signature_id?: string | null | null,
+  _signature?: string | null | null,
+  is_admin?: boolean | null | null,
+  ac_tickettypes?: {
+  }[] | null | null,
+  ac_approvals?: {
+  }[] | null | null,
+  ac_rules?: {
+  }[] | null | null,
+  ac_cannedtext?: {
+  }[] | null | null,
+  ac_customfields?: {
+  }[] | null | null,
+  ac_customtables?: {
+  }[] | null | null,
+  ac_dashboards?: {
+  }[] | null | null,
+  ac_workflows?: {
+  }[] | null | null,
+  ac_roles?: {
+  }[] | null | null,
+  ac_slas?: {
+  }[] | null | null,
+  ac_templates?: {
+  }[] | null | null,
+  ac_outcomes?: {
+  }[] | null | null,
+  ac_workdays?: {
+  }[] | null | null,
+  ac_emailtemplates?: {
+  }[] | null | null,
+  ac_messagegroups?: {
+  }[] | null | null,
+  ac_reportgroups?: {
+  }[] | null | null,
+  ac_fieldgroups?: {
+  }[] | null | null,
+  ac_languagepacks?: {
+  }[] | null | null,
+  ac_itemgroups?: {
+  }[] | null | null,
+  ac_reports?: {
+  }[] | null | null,
+  ac_datasources?: {
+  }[] | null | null,
+  ac_compositereports?: {
+  }[] | null | null,
+  ac_cannedtextgroups?: {
+  }[] | null | null,
+  default_columns_id_clients?: number | null | null,
+  default_view_clients_selectedname?: string | null | null,
+  default_view_assets_selectedname?: string | null | null,
+  _do_reassign01?: boolean | null | null,
+  check_reassign01?: boolean | null | null,
+  _do_reassignteam01?: boolean | null | null,
+  _keep_team_tickets_assigned?: boolean | null | null,
+  _force?: boolean | null | null,
+  default_view_customers_selectedid?: number | null | null,
+  default_view_customers_selectedname?: string | null | null,
+  default_view_users_selectedid?: number | null | null,
+  default_view_users_selectedname?: string | null | null,
+  default_columns_id_contracts?: number | null | null,
+  default_view_contracts_selectedname?: string | null | null,
+  default_columns_id_sites?: number | null | null,
+  default_columns_sites_selectedname?: string | null | null,
+  default_columns_id_users?: number | null | null,
+  default_columns_users_selectedname?: string | null | null,
+  pagerduty_email?: string | null | null,
+  ac_assettypes?: {
+  }[] | null | null,
+  ac_assetgroups?: {
+  }[] | null | null,
+  ac_servicecategories?: {
+  }[] | null | null,
+  ac_services?: {
+  }[] | null | null,
+  ac_suppliers?: {
+  }[] | null | null,
+  ac_suppliercontracts?: {
+  }[] | null | null,
+  last_modified?: string | null | null,
+  jira_instance?: number | null | null,
+  jira_instance_name?: string | null | null,
+  pref_notification_sound?: number | null | null,
+  pref_chat_sound?: number | null | null,
+  default_columns_id_supplier_contracts?: number | null | null,
+  default_view_supplier_contracts_selectedname?: string | null | null,
+  default_view_assets?: string | null | null,
+  default_view_assets_selectedid?: number | null | null,
+  default_view_assets_selectedid_name?: string | null | null,
+  matching_value?: string | null | null,
+  sqlimport_id?: number | null | null,
+  splashtop_url?: string | null | null,
+  splashtop_token_expiry?: string | null | null,
+  default_splashtop_channelname?: string | null | null,
+  splashtop_channel?: {
+  } | null,
+  ac_chatprofiles?: {
+  }[] | null | null,
+  ac_faqlists?: {
+  }[] | null | null,
+  allow_automatic_call_scripts?: boolean | null | null,
+  gotoresolve_token_expiry?: string | null | null,
+  ac_devices?: {
+  }[] | null | null,
+  azure_connectionid?: number | null | null,
+  allow_presence_notifications?: boolean | null | null,
+  azure_tenant_id?: string | null | null,
+  azure_client_id?: string | null | null,
+  presence_subscription?: {
+  } | null,
+  default_columns_id_supplier?: number | null | null,
+  default_columns_supplier_selectedname?: string | null | null,
+  default_view_suppliers_selectedid?: number | null | null,
+  default_view_suppliers_selectedname?: string | null | null,
+  linked_user_client_id?: number | null | null,
+  contractdetails_layout_id?: number | null | null,
+  contractdetails_layout_name?: string | null | null,
+  default_action_date_display?: number | null | null,
+  signature_image?: string | null | null,
+  exclude_from_automatic_assigning?: boolean | null | null,
+  userdetails_layout_id?: number | null | null,
+  userdetails_layout_name?: string | null | null,
+  guid?: string | null | null,
+  calendar_options_multi?: {
+  }[] | null | null,
+  ac_databaselookups?: {
+  }[] | null | null,
+  default_columns_id_pos?: number | null | null,
+  default_view_pos_selectedname?: string | null | null,
+  sitedetails_layout_id?: number | null | null,
+  sitedetails_layout_name?: string | null | null,
+  supplierdetails_layout_id?: number | null | null,
+  supplierdetails_layout_name?: string | null | null,
+  enable_teams_shifts?: boolean | null | null,
+  warnif_incomplete_ts?: boolean | null | null,
+  warnif_incomplete_ts_manager?: boolean | null | null,
+  incomplete_ts_threshold?: number | null | null,
+  incomplete_ts_sendtime?: string | null | null,
+  incomplete_ts_lastcreated?: string | null | null,
+  new_tab_location?: string | null | null,
+  ac_notifications?: {
+  }[] | null | null,
+  load_balance_agent_limits?: {
+  }[] | null | null,
+  federated_identity_id?: string | null | null,
+  ac_columnprofiles?: {
+  }[] | null | null,
+  ac_lists?: {
+  }[] | null | null,
+  ac_filterprofiles?: {
+  }[] | null | null,
+  new_ac_agent?: number | null | null,
+  new_ac_role?: number | null | null,
+  import_details_id?: number | null | null,
+  import_mapping_id?: number | null | null,
+  new_external_link?: {
+  } | null,
+  _match_thirdparty_id?: string | null | null,
+  _match_additional_id?: string | null | null,
+  _match_integration_id?: number | null | null,
+  _match_integration_name?: string | null | null,
+  default_columns_id_sos?: number | null | null,
+  default_view_sos_selectedname?: string | null | null,
+  default_columns_id_quotes?: number | null | null,
+  default_view_quotes_selectedname?: string | null | null,
+  default_columns_id_invoices?: number | null | null,
+  default_view_invoices_selectedname?: string | null | null,
+  default_columns_id_rinvoices?: number | null | null,
+  default_view_rinvoices_selectedname?: string | null | null,
+  ac_webhooks?: {
+  }[] | null | null,
+  ac_customintegrations?: {
+  }[] | null | null,
+  ac_azuread?: {
+  }[] | null | null,
+  ac_pdftemplates?: {
+  }[] | null | null,
+  ac_assetfields?: {
+  }[] | null | null,
+  _isclone?: boolean | null | null,
+  orion_key_vault_secret_name?: string | null | null,
+  gotoresolve_redirect_uri?: string | null | null,
+  splashtop_redirect_uri?: string | null | null,
+  agent_cost_tracking?: {
+  }[] | null | null,
+  ac_softwareproducts?: {
+  }[] | null | null,
+  ac_folders?: {
+  }[] | null | null,
+  ac_qualifications?: {
+  }[] | null | null,
+  contact_pref1?: number | null | null,
+  contact_pref2?: number | null | null,
+  contact_pref3?: number | null | null,
+  display_name?: string | null | null,
+  _is_a_teamleader?: boolean | null | null,
+  ac_custombuttons?: {
+  }[] | null | null,
+  isagentconfig?: boolean | null | null,
+  sailpoint_role_association?: string | null | null,
+  default_columns_id_accounts?: number | null | null,
+  default_columns_accounts_selectedname?: string | null | null,
+  default_columns_id_prospects?: number | null | null,
+  default_columns_prospects_selectedname?: string | null | null,
+  ac_customtabs?: {
+  }[] | null | null,
+  extratabs?: {
+  }[] | null | null,
+  no_cc_when_delegated?: boolean | null | null,
+  ac_mailboxes?: {
+  }[] | null | null,
+  ac_approval_rules?: {
+  }[] | null | null,
+  _disable_extra_matching?: boolean | null | null,
+  intermedia_number?: string | null | null,
+  default_columns_id_mc?: number | null | null,
+  default_view_mc_selectedname?: string | null | null,
+  ac_dashboardtab?: {
+  }[] | null | null,
+  add_teams?: {
+  }[] | null | null,
+  edit_teams?: {
+  }[] | null | null,
+  delete_teams?: {
+  }[] | null | null,
+  add_departments?: {
+  }[] | null | null,
+  edit_departments?: {
+  }[] | null | null,
+  delete_departments?: {
+  }[] | null | null,
+  ac_cab?: {
+  }[] | null | null,
+  integration_role_ids?: number[] | null | null,
+  prospectdetails_layout_id?: number | null | null,
+  prospectdetails_layout_name?: string | null | null,
+  ac_event_rules?: {
+  }[] | null | null,
+  uname_agentcustomfields?: {
+  }[] | null | null,
+  ac_activedirectory?: {
+  }[] | null | null,
+  suppliercontractdetails_layout_id?: number | null | null,
+  suppliercontractdetails_layout_name?: string | null | null,
+  purchaseorderdetails_layout_id?: number | null | null,
+  purchaseorderdetails_layout_name?: string | null | null,
+  uname_sitecustomfields?: {
+  }[] | null | null,
+  uname_suppliercustomfields?: {
+  }[] | null | null,
+  timesheet_delegation_activated?: boolean | null | null,
+  timesheet_delegation_agent_id?: number | null | null,
+  timesheet_delegation_agent_name?: string | null | null,
+  _integrationcheckadmin?: boolean | null | null,
+  use?: string | null | null,
+  assetfields?: {
+  }[] | null | null,
+  unamecustomfields?: {
+  }[] | null | null,
+  unameappointmenttypes?: {
+  }[] | null | null,
+  _canupdate?: boolean | null | null,
+  _canupdate_moreinfo?: boolean | null | null,
+  logmeinid?: string | null | null,
+  allowbeyondtrustinvites?: boolean | null | null,
+  jira_id?: string | null | null,
+  namewithinactive?: string | null | null,
+  apptsync?: number | null | null,
+  okta_id?: string | null | null,
+  sailpoint_id?: string | null | null,
+  enableshifts?: boolean | null | null,
+  sendemailerrors?: boolean | null | null,
+  uname_usercustomfields?: {
+  }[] | null | null,
+  can_approve_purchaseorder?: boolean | null | null,
+  can_approve_quote?: boolean | null | null,
+  can_approve_invoice?: boolean | null | null,
+  can_approve_campaign?: boolean | null | null,
+  default_splashtop_channel?: number | null | null,
+  workday_id?: number | null | null,
+  workday_name?: string | null | null,
+  workday_timezone?: string | null | null,
+  timezone?: string | null | null,
+  costprice?: number | null | null,
+  chargerate?: number | null | null,
+  pronouns?: string | null | null,
+  first_role_id?: string | null | null,
+  in_queried_team?: boolean | null | null,
+  guid_string?: string | null | null,
+  timesheet_approver?: number | null | null,
+  original_timesheet_approver?: number | null | null,
+  is_member_of_all_departments?: boolean | null | null,
+  third_party_relational_id?: string | null | null,
+  default_team_id?: number | null | null
+} | {
+  sites?: {
+  }[] | null | null,
+  id?: number | null,
+  name?: string | null | null,
+  onlinestatus_actual?: number | null | null,
+  onlinestatus?: number | null | null,
+  is_online?: boolean | null | null,
+  lastonline?: string | null | null,
+  team?: string | null | null,
+  isdisabled?: boolean | null | null,
+  email?: string | null | null,
+  ad?: string | null | null,
+  lastlogindate?: string | null | null,
+  agentphotopath?: string | null | null,
+  initials?: string | null | null,
+  firstname?: string | null | null,
+  surname?: string | null | null,
+  colour?: string | null | null,
+  jobtitle?: string | null | null,
+  sms?: string | null | null,
+  extensionnumber?: string | null | null,
+  ticket_count?: number | null | null,
+  is_agent?: boolean | null | null,
+  one_client?: number | null | null,
+  teams?: {
+  }[] | null | null,
+  departments?: {
+  }[] | null | null,
+  clients?: {
+  }[] | null | null,
+  tickettypes?: {
+  }[] | null | null,
+  qualifications?: {
+  }[] | null | null,
+  qualification_weighting?: number | null | null,
+  qualified?: boolean | null | null,
+  role_list?: string | null | null,
+  current_action_type?: string | null | null,
+  current_action_name?: string | null | null,
+  assettypes?: {
+  }[] | null | null,
+  googleemail?: string | null | null,
+  linemanager?: number | null | null,
+  linemanager_name?: string | null | null,
+  inboxes?: number | null | null,
+  exchange_authorized?: boolean | null | null,
+  exchange_account?: string | null | null,
+  sentinel_authorized?: boolean | null | null,
+  licence_type?: number | null | null,
+  named_licences_in_use?: number | null | null,
+  concurrent_licences_in_use?: number | null | null,
+  concurrent_agent_total?: number | null | null,
+  google_mail_authorized?: boolean | null | null,
+  inbox_clientid?: string | null | null,
+  isapiagent?: boolean | null | null,
+  splashtop_authorized?: boolean | null | null,
+  gotoresolve_authorized?: boolean | null | null,
+  top_levels?: {
+  }[] | null | null,
+  datecreated?: string | null | null,
+  lunchbreak?: number | null | null,
+  agentphotodata?: string | null | null,
+  pagesize?: number | null | null,
+  signature?: string | null | null,
+  default_filter_id_tickets?: number | null | null,
+  default_filter_name_tickets?: string | null | null,
+  default_columns_id_tickets?: number | null | null,
+  default_columns_name_tickets?: string | null | null,
+  default_view_tickets?: string | null | null,
+  default_view_tickets_selectedid?: number | null | null,
+  default_view_tickets_selectedname?: string | null | null,
+  default_filter_id_opps?: number | null | null,
+  default_filter_name_opps?: string | null | null,
+  default_columns_id_opps?: number | null | null,
+  default_columns_name_opps?: string | null | null,
+  default_view_opps?: string | null | null,
+  default_view_opps_selectedid?: number | null | null,
+  default_view_opps_selectedname?: string | null | null,
+  default_action_view?: string | null | null,
+  default_action_display?: number | null | null,
+  default_feed_view?: string | null | null,
+  ticket_preview_mode?: number | null | null,
+  default_ticket_preview_size?: number | null | null,
+  tree_display_mode?: number | null | null,
+  halo_tab_pref?: number | null | null,
+  list_type?: number | null | null,
+  navmenu_mode?: number | null | null,
+  default_calendar_view?: string | null | null,
+  calendar_options?: string | null | null,
+  search_options?: string | null | null,
+  newtabpref?: number | null | null,
+  theme?: string | null | null,
+  theme_revert?: string | null | null,
+  language_id?: number | null | null,
+  language_name?: string | null | null,
+  app_colour?: string | null | null,
+  app_colour_type?: number | null | null,
+  nav_colour?: string | null | null,
+  nav_colour_type?: number | null | null,
+  nav_display_mode?: number | null | null,
+  enablehighcontrast?: boolean | null | null,
+  actionscreen_display_type?: number | null | null,
+  homescreenchartid?: number | null | null,
+  homescreenchartname?: string | null | null,
+  homescreenchartpublishedid?: string | null | null,
+  homescreendashboardid?: number | null | null,
+  homescreendashboardname?: string | null | null,
+  sidemenudashboardid?: number | null | null,
+  sidemenudashboardname?: string | null | null,
+  clientdetails_layout_id?: number | null | null,
+  clientdetails_layout_name?: string | null | null,
+  nav_layout_id?: number | null | null,
+  nav_layout_name?: string | null | null,
+  sendowneremails?: boolean | null | null,
+  warnifnoscan?: boolean | null | null,
+  dontemailmeifiloggedit?: boolean | null | null,
+  workhour_start?: number | null | null,
+  workhour_end?: number | null | null,
+  activedirectory_dn?: string | null | null,
+  third_party_guid?: string | null | null,
+  roles?: {
+  }[] | null | null,
+  add_roles?: {
+  }[] | null | null,
+  claims?: {
+  }[] | null | null,
+  department?: string | null | null,
+  _is_a_departmentmanager?: boolean | null | null,
+  _is_a_teammanager?: boolean | null | null,
+  access_control?: {
+  }[] | null | null,
+  twofactor_enabled?: boolean | null | null,
+  _isnew?: boolean | null | null,
+  adconnection?: number | null | null,
+  useadlogin?: number | null | null,
+  container_dn?: string | null | null,
+  notifications?: {
+  }[] | null | null,
+  notifications_personal?: {
+  }[] | null | null,
+  emailconfirmed?: boolean | null | null,
+  accountconfirmed?: boolean | null | null,
+  isinvite?: boolean | null | null,
+  is_sales?: boolean | null | null,
+  _getlogmeinid?: boolean | null | null,
+  _isimport?: boolean | null | null,
+  _importtype?: string | null | null,
+  beyondtrust_name?: string | null | null,
+  azure_roleid?: number | null | null,
+  customfields?: {
+  }[] | null | null,
+  chargerates?: {
+  }[] | null | null,
+  warnifnoscan_integrator?: boolean | null | null,
+  warnifnoscan_integrator_hours?: number | null | null,
+  orion_username?: string | null | null,
+  ncentral_username?: string | null | null,
+  soc_username?: string | null | null,
+  autotaskid?: number | null | null,
+  oktaid?: string | null | null,
+  okta_status?: string | null | null,
+  pomincostforapprovaltype?: number | null | null,
+  pomincostforapproval?: number | null | null,
+  quotemarginforapprovaltype?: number | null | null,
+  quotemarginforapproval?: number | null | null,
+  orion_access?: boolean | null | null,
+  new_method?: boolean | null | null,
+  exchange_token_expiry?: string | null | null,
+  exchange_redirect?: string | null | null,
+  _getoauthtoken?: boolean | null | null,
+  oauth_redirect?: string | null | null,
+  oauth_type?: string | null | null,
+  oauth_state?: string | null | null,
+  new_token_type?: string | null | null,
+  _disconnectintegration?: string | null | null,
+  sentinel_token_expiry?: string | null | null,
+  sentinel_redirect?: string | null | null,
+  default_columns_id_assets?: number | null | null,
+  Oo_name?: string | null | null,
+  _warning?: string | null | null,
+  isagentdetails?: boolean | null | null,
+  excludefromresourcebooking?: boolean | null | null,
+  delegation_activated?: boolean | null | null,
+  delegation_timebased?: boolean | null | null,
+  delegation_start?: string | null | null,
+  delegation_end?: string | null | null,
+  delegation_user_id?: number | null | null,
+  delegation_user_name?: string | null | null,
+  _reassign_all_accounts_to_agent?: number | null | null,
+  _kick?: boolean | null | null,
+  _revoke_tokens?: boolean | null | null,
+  authenticatorapp_configured?: boolean | null | null,
+  _revoke_authenticatorapp?: boolean | null | null,
+  ispasswordreset?: boolean | null | null,
+  graph_host?: string | null | null,
+  linked_halo_url?: string | null | null,
+  holiday_allowance?: number | null | null,
+  agent_holiday_allowances?: {
+  }[] | null | null,
+  remaining_holiday_allowance?: number | null | null,
+  _isbatch?: boolean | null | null,
+  import_photo?: boolean | null | null,
+  travelrate?: number | null | null,
+  github_username?: string | null | null,
+  _signature_id?: string | null | null,
+  _signature?: string | null | null,
+  is_admin?: boolean | null | null,
+  ac_tickettypes?: {
+  }[] | null | null,
+  ac_approvals?: {
+  }[] | null | null,
+  ac_rules?: {
+  }[] | null | null,
+  ac_cannedtext?: {
+  }[] | null | null,
+  ac_customfields?: {
+  }[] | null | null,
+  ac_customtables?: {
+  }[] | null | null,
+  ac_dashboards?: {
+  }[] | null | null,
+  ac_workflows?: {
+  }[] | null | null,
+  ac_roles?: {
+  }[] | null | null,
+  ac_slas?: {
+  }[] | null | null,
+  ac_templates?: {
+  }[] | null | null,
+  ac_outcomes?: {
+  }[] | null | null,
+  ac_workdays?: {
+  }[] | null | null,
+  ac_emailtemplates?: {
+  }[] | null | null,
+  ac_messagegroups?: {
+  }[] | null | null,
+  ac_reportgroups?: {
+  }[] | null | null,
+  ac_fieldgroups?: {
+  }[] | null | null,
+  ac_languagepacks?: {
+  }[] | null | null,
+  ac_itemgroups?: {
+  }[] | null | null,
+  ac_reports?: {
+  }[] | null | null,
+  ac_datasources?: {
+  }[] | null | null,
+  ac_compositereports?: {
+  }[] | null | null,
+  ac_cannedtextgroups?: {
+  }[] | null | null,
+  default_columns_id_clients?: number | null | null,
+  default_view_clients_selectedname?: string | null | null,
+  default_view_assets_selectedname?: string | null | null,
+  _do_reassign01?: boolean | null | null,
+  check_reassign01?: boolean | null | null,
+  _do_reassignteam01?: boolean | null | null,
+  _keep_team_tickets_assigned?: boolean | null | null,
+  _force?: boolean | null | null,
+  default_view_customers_selectedid?: number | null | null,
+  default_view_customers_selectedname?: string | null | null,
+  default_view_users_selectedid?: number | null | null,
+  default_view_users_selectedname?: string | null | null,
+  default_columns_id_contracts?: number | null | null,
+  default_view_contracts_selectedname?: string | null | null,
+  default_columns_id_sites?: number | null | null,
+  default_columns_sites_selectedname?: string | null | null,
+  default_columns_id_users?: number | null | null,
+  default_columns_users_selectedname?: string | null | null,
+  pagerduty_email?: string | null | null,
+  ac_assettypes?: {
+  }[] | null | null,
+  ac_assetgroups?: {
+  }[] | null | null,
+  ac_servicecategories?: {
+  }[] | null | null,
+  ac_services?: {
+  }[] | null | null,
+  ac_suppliers?: {
+  }[] | null | null,
+  ac_suppliercontracts?: {
+  }[] | null | null,
+  last_modified?: string | null | null,
+  jira_instance?: number | null | null,
+  jira_instance_name?: string | null | null,
+  pref_notification_sound?: number | null | null,
+  pref_chat_sound?: number | null | null,
+  default_columns_id_supplier_contracts?: number | null | null,
+  default_view_supplier_contracts_selectedname?: string | null | null,
+  default_view_assets?: string | null | null,
+  default_view_assets_selectedid?: number | null | null,
+  default_view_assets_selectedid_name?: string | null | null,
+  matching_value?: string | null | null,
+  sqlimport_id?: number | null | null,
+  splashtop_url?: string | null | null,
+  splashtop_token_expiry?: string | null | null,
+  default_splashtop_channelname?: string | null | null,
+  splashtop_channel?: {
+  } | null,
+  ac_chatprofiles?: {
+  }[] | null | null,
+  ac_faqlists?: {
+  }[] | null | null,
+  allow_automatic_call_scripts?: boolean | null | null,
+  gotoresolve_token_expiry?: string | null | null,
+  ac_devices?: {
+  }[] | null | null,
+  azure_connectionid?: number | null | null,
+  allow_presence_notifications?: boolean | null | null,
+  azure_tenant_id?: string | null | null,
+  azure_client_id?: string | null | null,
+  presence_subscription?: {
+  } | null,
+  default_columns_id_supplier?: number | null | null,
+  default_columns_supplier_selectedname?: string | null | null,
+… 183 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`agents.delete`
+
+Delete a specific Agent in Halo. Use this endpoint to delete one specific Agent from Halo by appending that Agent’s ID to the request URL. Note: Assigned Tickets do not prevent an Agent from being deleted; they are reassigned to the Unassigned Agent (ID 1), not deleted. Reassign Tickets to another Agent before deleting if a specific Agent should take them. If successful, returns 200 OK and the Agent as it was before deletion, in the same format as GET /api/Agent/&#123;id&#125;. No field confirms the deletion; a subsequent GET for the Agent returns 404 Not Found. Note: Deleting an Agent that does not exist returns 400 Bad Request, not 404 Not Found.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.halopsa.api.agents.delete({ id: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Halo ID of the Agent being deleted |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sites?: {
+  }[] | null | null,
+  id?: number | null,
+  name?: string | null | null,
+  onlinestatus_actual?: number | null | null,
+  onlinestatus?: number | null | null,
+  is_online?: boolean | null | null,
+  lastonline?: string | null | null,
+  team?: string | null | null,
+  isdisabled?: boolean | null | null,
+  email?: string | null | null,
+  ad?: string | null | null,
+  lastlogindate?: string | null | null,
+  agentphotopath?: string | null | null,
+  initials?: string | null | null,
+  firstname?: string | null | null,
+  surname?: string | null | null,
+  colour?: string | null | null,
+  jobtitle?: string | null | null,
+  sms?: string | null | null,
+  extensionnumber?: string | null | null,
+  ticket_count?: number | null | null,
+  is_agent?: boolean | null | null,
+  one_client?: number | null | null,
+  teams?: {
+  }[] | null | null,
+  departments?: {
+  }[] | null | null,
+  clients?: {
+  }[] | null | null,
+  tickettypes?: {
+  }[] | null | null,
+  qualifications?: {
+  }[] | null | null,
+  qualification_weighting?: number | null | null,
+  qualified?: boolean | null | null,
+  role_list?: string | null | null,
+  current_action_type?: string | null | null,
+  current_action_name?: string | null | null,
+  assettypes?: {
+  }[] | null | null,
+  googleemail?: string | null | null,
+  linemanager?: number | null | null,
+  linemanager_name?: string | null | null,
+  inboxes?: number | null | null,
+  exchange_authorized?: boolean | null | null,
+  exchange_account?: string | null | null,
+  sentinel_authorized?: boolean | null | null,
+  licence_type?: number | null | null,
+  named_licences_in_use?: number | null | null,
+  concurrent_licences_in_use?: number | null | null,
+  concurrent_agent_total?: number | null | null,
+  google_mail_authorized?: boolean | null | null,
+  inbox_clientid?: string | null | null,
+  isapiagent?: boolean | null | null,
+  splashtop_authorized?: boolean | null | null,
+  gotoresolve_authorized?: boolean | null | null,
+  top_levels?: {
+  }[] | null | null,
+  datecreated?: string | null | null,
+  lunchbreak?: number | null | null,
+  agentphotodata?: string | null | null,
+  pagesize?: number | null | null,
+  signature?: string | null | null,
+  default_filter_id_tickets?: number | null | null,
+  default_filter_name_tickets?: string | null | null,
+  default_columns_id_tickets?: number | null | null,
+  default_columns_name_tickets?: string | null | null,
+  default_view_tickets?: string | null | null,
+  default_view_tickets_selectedid?: number | null | null,
+  default_view_tickets_selectedname?: string | null | null,
+  default_filter_id_opps?: number | null | null,
+  default_filter_name_opps?: string | null | null,
+  default_columns_id_opps?: number | null | null,
+  default_columns_name_opps?: string | null | null,
+  default_view_opps?: string | null | null,
+  default_view_opps_selectedid?: number | null | null,
+  default_view_opps_selectedname?: string | null | null,
+  default_action_view?: string | null | null,
+  default_action_display?: number | null | null,
+  default_feed_view?: string | null | null,
+  ticket_preview_mode?: number | null | null,
+  default_ticket_preview_size?: number | null | null,
+  tree_display_mode?: number | null | null,
+  halo_tab_pref?: number | null | null,
+  list_type?: number | null | null,
+  navmenu_mode?: number | null | null,
+  default_calendar_view?: string | null | null,
+  calendar_options?: string | null | null,
+  search_options?: string | null | null,
+  newtabpref?: number | null | null,
+  theme?: string | null | null,
+  theme_revert?: string | null | null,
+  language_id?: number | null | null,
+  language_name?: string | null | null,
+  app_colour?: string | null | null,
+  app_colour_type?: number | null | null,
+  nav_colour?: string | null | null,
+  nav_colour_type?: number | null | null,
+  nav_display_mode?: number | null | null,
+  enablehighcontrast?: boolean | null | null,
+  actionscreen_display_type?: number | null | null,
+  homescreenchartid?: number | null | null,
+  homescreenchartname?: string | null | null,
+  homescreenchartpublishedid?: string | null | null,
+  homescreendashboardid?: number | null | null,
+  homescreendashboardname?: string | null | null,
+  sidemenudashboardid?: number | null | null,
+  sidemenudashboardname?: string | null | null,
+  clientdetails_layout_id?: number | null | null,
+  clientdetails_layout_name?: string | null | null,
+  nav_layout_id?: number | null | null,
+  nav_layout_name?: string | null | null,
+  sendowneremails?: boolean | null | null,
+  warnifnoscan?: boolean | null | null,
+  dontemailmeifiloggedit?: boolean | null | null,
+  workhour_start?: number | null | null,
+  workhour_end?: number | null | null,
+  activedirectory_dn?: string | null | null,
+  third_party_guid?: string | null | null,
+  roles?: {
+  }[] | null | null,
+  add_roles?: {
+  }[] | null | null,
+  claims?: {
+  }[] | null | null,
+  department?: string | null | null,
+  _is_a_departmentmanager?: boolean | null | null,
+  _is_a_teammanager?: boolean | null | null,
+  access_control?: {
+  }[] | null | null,
+  twofactor_enabled?: boolean | null | null,
+  _isnew?: boolean | null | null,
+  adconnection?: number | null | null,
+  useadlogin?: number | null | null,
+  container_dn?: string | null | null,
+  notifications?: {
+  }[] | null | null,
+  notifications_personal?: {
+  }[] | null | null,
+  emailconfirmed?: boolean | null | null,
+  accountconfirmed?: boolean | null | null,
+  isinvite?: boolean | null | null,
+  is_sales?: boolean | null | null,
+  _getlogmeinid?: boolean | null | null,
+  _isimport?: boolean | null | null,
+  _importtype?: string | null | null,
+  beyondtrust_name?: string | null | null,
+  azure_roleid?: number | null | null,
+  customfields?: {
+  }[] | null | null,
+  chargerates?: {
+  }[] | null | null,
+  warnifnoscan_integrator?: boolean | null | null,
+  warnifnoscan_integrator_hours?: number | null | null,
+  orion_username?: string | null | null,
+  ncentral_username?: string | null | null,
+  soc_username?: string | null | null,
+  autotaskid?: number | null | null,
+  oktaid?: string | null | null,
+  okta_status?: string | null | null,
+  pomincostforapprovaltype?: number | null | null,
+  pomincostforapproval?: number | null | null,
+  quotemarginforapprovaltype?: number | null | null,
+  quotemarginforapproval?: number | null | null,
+  orion_access?: boolean | null | null,
+  new_method?: boolean | null | null,
+  exchange_token_expiry?: string | null | null,
+  exchange_redirect?: string | null | null,
+  _getoauthtoken?: boolean | null | null,
+  oauth_redirect?: string | null | null,
+  oauth_type?: string | null | null,
+  oauth_state?: string | null | null,
+  new_token_type?: string | null | null,
+  _disconnectintegration?: string | null | null,
+  sentinel_token_expiry?: string | null | null,
+  sentinel_redirect?: string | null | null,
+  default_columns_id_assets?: number | null | null,
+  Oo_name?: string | null | null,
+  _warning?: string | null | null,
+  isagentdetails?: boolean | null | null,
+  excludefromresourcebooking?: boolean | null | null,
+  delegation_activated?: boolean | null | null,
+  delegation_timebased?: boolean | null | null,
+  delegation_start?: string | null | null,
+  delegation_end?: string | null | null,
+  delegation_user_id?: number | null | null,
+  delegation_user_name?: string | null | null,
+  _reassign_all_accounts_to_agent?: number | null | null,
+  _kick?: boolean | null | null,
+  _revoke_tokens?: boolean | null | null,
+  authenticatorapp_configured?: boolean | null | null,
+  _revoke_authenticatorapp?: boolean | null | null,
+  ispasswordreset?: boolean | null | null,
+  graph_host?: string | null | null,
+  linked_halo_url?: string | null | null,
+  holiday_allowance?: number | null | null,
+  agent_holiday_allowances?: {
+  }[] | null | null,
+  remaining_holiday_allowance?: number | null | null,
+  _isbatch?: boolean | null | null,
+  import_photo?: boolean | null | null,
+  travelrate?: number | null | null,
+  github_username?: string | null | null,
+  _signature_id?: string | null | null,
+  _signature?: string | null | null,
+  is_admin?: boolean | null | null,
+  ac_tickettypes?: {
+  }[] | null | null,
+  ac_approvals?: {
+  }[] | null | null,
+  ac_rules?: {
+  }[] | null | null,
+  ac_cannedtext?: {
+  }[] | null | null,
+  ac_customfields?: {
+  }[] | null | null,
+  ac_customtables?: {
+  }[] | null | null,
+  ac_dashboards?: {
+  }[] | null | null,
+  ac_workflows?: {
+  }[] | null | null,
+  ac_roles?: {
+  }[] | null | null,
+  ac_slas?: {
+  }[] | null | null,
+  ac_templates?: {
+  }[] | null | null,
+  ac_outcomes?: {
+  }[] | null | null,
+  ac_workdays?: {
+  }[] | null | null,
+  ac_emailtemplates?: {
+  }[] | null | null,
+  ac_messagegroups?: {
+  }[] | null | null,
+  ac_reportgroups?: {
+  }[] | null | null,
+  ac_fieldgroups?: {
+  }[] | null | null,
+  ac_languagepacks?: {
+  }[] | null | null,
+  ac_itemgroups?: {
+  }[] | null | null,
+  ac_reports?: {
+  }[] | null | null,
+  ac_datasources?: {
+  }[] | null | null,
+  ac_compositereports?: {
+  }[] | null | null,
+  ac_cannedtextgroups?: {
+  }[] | null | null,
+  default_columns_id_clients?: number | null | null,
+  default_view_clients_selectedname?: string | null | null,
+  default_view_assets_selectedname?: string | null | null,
+  _do_reassign01?: boolean | null | null,
+  check_reassign01?: boolean | null | null,
+  _do_reassignteam01?: boolean | null | null,
+  _keep_team_tickets_assigned?: boolean | null | null,
+  _force?: boolean | null | null,
+  default_view_customers_selectedid?: number | null | null,
+  default_view_customers_selectedname?: string | null | null,
+  default_view_users_selectedid?: number | null | null,
+  default_view_users_selectedname?: string | null | null,
+  default_columns_id_contracts?: number | null | null,
+  default_view_contracts_selectedname?: string | null | null,
+  default_columns_id_sites?: number | null | null,
+  default_columns_sites_selectedname?: string | null | null,
+  default_columns_id_users?: number | null | null,
+  default_columns_users_selectedname?: string | null | null,
+  pagerduty_email?: string | null | null,
+  ac_assettypes?: {
+  }[] | null | null,
+  ac_assetgroups?: {
+  }[] | null | null,
+  ac_servicecategories?: {
+  }[] | null | null,
+  ac_services?: {
+  }[] | null | null,
+  ac_suppliers?: {
+  }[] | null | null,
+  ac_suppliercontracts?: {
+  }[] | null | null,
+  last_modified?: string | null | null,
+  jira_instance?: number | null | null,
+  jira_instance_name?: string | null | null,
+  pref_notification_sound?: number | null | null,
+  pref_chat_sound?: number | null | null,
+  default_columns_id_supplier_contracts?: number | null | null,
+  default_view_supplier_contracts_selectedname?: string | null | null,
+  default_view_assets?: string | null | null,
+  default_view_assets_selectedid?: number | null | null,
+  default_view_assets_selectedid_name?: string | null | null,
+  matching_value?: string | null | null,
+  sqlimport_id?: number | null | null,
+  splashtop_url?: string | null | null,
+  splashtop_token_expiry?: string | null | null,
+  default_splashtop_channelname?: string | null | null,
+  splashtop_channel?: {
+  } | null,
+  ac_chatprofiles?: {
+  }[] | null | null,
+  ac_faqlists?: {
+  }[] | null | null,
+  allow_automatic_call_scripts?: boolean | null | null,
+  gotoresolve_token_expiry?: string | null | null,
+  ac_devices?: {
+  }[] | null | null,
+  azure_connectionid?: number | null | null,
+  allow_presence_notifications?: boolean | null | null,
+  azure_tenant_id?: string | null | null,
+  azure_client_id?: string | null | null,
+  presence_subscription?: {
+  } | null,
+  default_columns_id_supplier?: number | null | null,
+  default_columns_supplier_selectedname?: string | null | null,
+  default_view_suppliers_selectedid?: number | null | null,
+  default_view_suppliers_selectedname?: string | null | null,
+  linked_user_client_id?: number | null | null,
+  contractdetails_layout_id?: number | null | null,
+  contractdetails_layout_name?: string | null | null,
+  default_action_date_display?: number | null | null,
+  signature_image?: string | null | null,
+  exclude_from_automatic_assigning?: boolean | null | null,
+  userdetails_layout_id?: number | null | null,
+  userdetails_layout_name?: string | null | null,
+  guid?: string | null | null,
+  calendar_options_multi?: {
+  }[] | null | null,
+  ac_databaselookups?: {
+  }[] | null | null,
+  default_columns_id_pos?: number | null | null,
+  default_view_pos_selectedname?: string | null | null,
+  sitedetails_layout_id?: number | null | null,
+  sitedetails_layout_name?: string | null | null,
+  supplierdetails_layout_id?: number | null | null,
+  supplierdetails_layout_name?: string | null | null,
+  enable_teams_shifts?: boolean | null | null,
+  warnif_incomplete_ts?: boolean | null | null,
+  warnif_incomplete_ts_manager?: boolean | null | null,
+  incomplete_ts_threshold?: number | null | null,
+  incomplete_ts_sendtime?: string | null | null,
+  incomplete_ts_lastcreated?: string | null | null,
+  new_tab_location?: string | null | null,
+  ac_notifications?: {
+  }[] | null | null,
+  load_balance_agent_limits?: {
+  }[] | null | null,
+  federated_identity_id?: string | null | null,
+  ac_columnprofiles?: {
+  }[] | null | null,
+  ac_lists?: {
+  }[] | null | null,
+  ac_filterprofiles?: {
+  }[] | null | null,
+  new_ac_agent?: number | null | null,
+  new_ac_role?: number | null | null,
+  import_details_id?: number | null | null,
+  import_mapping_id?: number | null | null,
+  new_external_link?: {
+  } | null,
+  _match_thirdparty_id?: string | null | null,
+  _match_additional_id?: string | null | null,
+  _match_integration_id?: number | null | null,
+  _match_integration_name?: string | null | null,
+  default_columns_id_sos?: number | null | null,
+  default_view_sos_selectedname?: string | null | null,
+  default_columns_id_quotes?: number | null | null,
+  default_view_quotes_selectedname?: string | null | null,
+  default_columns_id_invoices?: number | null | null,
+  default_view_invoices_selectedname?: string | null | null,
+  default_columns_id_rinvoices?: number | null | null,
+  default_view_rinvoices_selectedname?: string | null | null,
+  ac_webhooks?: {
+  }[] | null | null,
+  ac_customintegrations?: {
+  }[] | null | null,
+  ac_azuread?: {
+  }[] | null | null,
+  ac_pdftemplates?: {
+  }[] | null | null,
+  ac_assetfields?: {
+  }[] | null | null,
+  _isclone?: boolean | null | null,
+  orion_key_vault_secret_name?: string | null | null,
+  gotoresolve_redirect_uri?: string | null | null,
+  splashtop_redirect_uri?: string | null | null,
+  agent_cost_tracking?: {
+  }[] | null | null,
+  ac_softwareproducts?: {
+  }[] | null | null,
+  ac_folders?: {
+  }[] | null | null,
+  ac_qualifications?: {
+  }[] | null | null,
+  contact_pref1?: number | null | null,
+  contact_pref2?: number | null | null,
+  contact_pref3?: number | null | null,
+  display_name?: string | null | null,
+  _is_a_teamleader?: boolean | null | null,
+  ac_custombuttons?: {
+  }[] | null | null,
+  isagentconfig?: boolean | null | null,
+  sailpoint_role_association?: string | null | null,
+  default_columns_id_accounts?: number | null | null,
+  default_columns_accounts_selectedname?: string | null | null,
+  default_columns_id_prospects?: number | null | null,
+  default_columns_prospects_selectedname?: string | null | null,
+  ac_customtabs?: {
+  }[] | null | null,
+  extratabs?: {
+  }[] | null | null,
+  no_cc_when_delegated?: boolean | null | null,
+  ac_mailboxes?: {
+  }[] | null | null,
+  ac_approval_rules?: {
+  }[] | null | null,
+  _disable_extra_matching?: boolean | null | null,
+  intermedia_number?: string | null | null,
+  default_columns_id_mc?: number | null | null,
+  default_view_mc_selectedname?: string | null | null,
+  ac_dashboardtab?: {
+  }[] | null | null,
+  add_teams?: {
+  }[] | null | null,
+  edit_teams?: {
+  }[] | null | null,
+  delete_teams?: {
+  }[] | null | null,
+  add_departments?: {
+  }[] | null | null,
+  edit_departments?: {
+  }[] | null | null,
+  delete_departments?: {
+  }[] | null | null,
+  ac_cab?: {
+  }[] | null | null,
+  integration_role_ids?: number[] | null | null,
+  prospectdetails_layout_id?: number | null | null,
+  prospectdetails_layout_name?: string | null | null,
+  ac_event_rules?: {
+  }[] | null | null,
+  uname_agentcustomfields?: {
+  }[] | null | null,
+  ac_activedirectory?: {
+  }[] | null | null,
+  suppliercontractdetails_layout_id?: number | null | null,
+  suppliercontractdetails_layout_name?: string | null | null,
+  purchaseorderdetails_layout_id?: number | null | null,
+  purchaseorderdetails_layout_name?: string | null | null,
+  uname_sitecustomfields?: {
+  }[] | null | null,
+  uname_suppliercustomfields?: {
+  }[] | null | null,
+  timesheet_delegation_activated?: boolean | null | null,
+  timesheet_delegation_agent_id?: number | null | null,
+  timesheet_delegation_agent_name?: string | null | null,
+  _integrationcheckadmin?: boolean | null | null,
+  use?: string | null | null,
+  assetfields?: {
+  }[] | null | null,
+  unamecustomfields?: {
+  }[] | null | null,
+  unameappointmenttypes?: {
+  }[] | null | null,
+  _canupdate?: boolean | null | null,
+  _canupdate_moreinfo?: boolean | null | null,
+  logmeinid?: string | null | null,
+  allowbeyondtrustinvites?: boolean | null | null,
+  jira_id?: string | null | null,
+  namewithinactive?: string | null | null,
+  apptsync?: number | null | null,
+  okta_id?: string | null | null,
+  sailpoint_id?: string | null | null,
+  enableshifts?: boolean | null | null,
+  sendemailerrors?: boolean | null | null,
+  uname_usercustomfields?: {
+  }[] | null | null,
+  can_approve_purchaseorder?: boolean | null | null,
+  can_approve_quote?: boolean | null | null,
+  can_approve_invoice?: boolean | null | null,
+  can_approve_campaign?: boolean | null | null,
+  default_splashtop_channel?: number | null | null,
+  workday_id?: number | null | null,
+  workday_name?: string | null | null,
+  workday_timezone?: string | null | null,
+  timezone?: string | null | null,
+  costprice?: number | null | null,
+  chargerate?: number | null | null,
+  pronouns?: string | null | null,
+  first_role_id?: string | null | null,
+  in_queried_team?: boolean | null | null,
+  guid_string?: string | null | null,
+  timesheet_approver?: number | null | null,
+  original_timesheet_approver?: number | null | null,
+  is_member_of_all_departments?: boolean | null | null,
+  third_party_relational_id?: string | null | null,
+  default_team_id?: number | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`agents.get`
+
+Retrieve all information on an Agent in Halo. Use this endpoint to retrieve all information on one specific Agent in Halo by appending that Agent’s ID to the request URL. Note: Disabled Agents are also returned, with isdisabled set to true.
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.agents.get({ id: 1042 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Halo ID of the Agent being retrieved |
+| `clientidoverride` | `string` | No | — |
+| `get_htmldesigner_signature` | `boolean` | No | — |
+| `getholidayallowance` | `boolean` | No | — |
+| `includedetails` | `boolean` | No | Whether to return additional data not returned by default, such as roles (`roles`), notification preferences (`notifications`) and name fields for linked records |
+| `isagentconfig` | `boolean` | No | — |
+| `loadcache` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sites` | `object[] \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null \| null` | No | — |
+| `onlinestatus_actual` | `number \| null \| null` | No | — |
+| `onlinestatus` | `number \| null \| null` | No | — |
+| `is_online` | `boolean \| null \| null` | No | — |
+| `lastonline` | `string \| null \| null` | No | — |
+| `team` | `string \| null \| null` | No | — |
+| `isdisabled` | `boolean \| null \| null` | No | — |
+| `email` | `string \| null \| null` | No | — |
+| `ad` | `string \| null \| null` | No | — |
+| `lastlogindate` | `string \| null \| null` | No | — |
+| `agentphotopath` | `string \| null \| null` | No | — |
+| `initials` | `string \| null \| null` | No | — |
+| `firstname` | `string \| null \| null` | No | — |
+| `surname` | `string \| null \| null` | No | — |
+| `colour` | `string \| null \| null` | No | — |
+| `jobtitle` | `string \| null \| null` | No | — |
+| `sms` | `string \| null \| null` | No | — |
+| `extensionnumber` | `string \| null \| null` | No | — |
+| `ticket_count` | `number \| null \| null` | No | — |
+| `is_agent` | `boolean \| null \| null` | No | — |
+| `one_client` | `number \| null \| null` | No | — |
+| `teams` | `object[] \| null` | No | — |
+| `departments` | `object[] \| null` | No | — |
+| `clients` | `object[] \| null` | No | — |
+| `tickettypes` | `object[] \| null` | No | — |
+| `qualifications` | `object[] \| null` | No | — |
+| `qualification_weighting` | `number \| null \| null` | No | — |
+| `qualified` | `boolean \| null \| null` | No | — |
+| `role_list` | `string \| null \| null` | No | — |
+| `current_action_type` | `string \| null \| null` | No | — |
+| `current_action_name` | `string \| null \| null` | No | — |
+| `assettypes` | `object[] \| null` | No | — |
+| `googleemail` | `string \| null \| null` | No | — |
+| `linemanager` | `number \| null \| null` | No | — |
+| `linemanager_name` | `string \| null \| null` | No | — |
+| `inboxes` | `number \| null \| null` | No | — |
+| `exchange_authorized` | `boolean \| null \| null` | No | — |
+| `exchange_account` | `string \| null \| null` | No | — |
+| `sentinel_authorized` | `boolean \| null \| null` | No | — |
+| `licence_type` | `number \| null \| null` | No | — |
+| `named_licences_in_use` | `number \| null \| null` | No | — |
+| `concurrent_licences_in_use` | `number \| null \| null` | No | — |
+| `concurrent_agent_total` | `number \| null \| null` | No | — |
+| `google_mail_authorized` | `boolean \| null \| null` | No | — |
+| `inbox_clientid` | `string \| null \| null` | No | — |
+| `isapiagent` | `boolean \| null \| null` | No | — |
+| `splashtop_authorized` | `boolean \| null \| null` | No | — |
+| `gotoresolve_authorized` | `boolean \| null \| null` | No | — |
+| `top_levels` | `object[] \| null` | No | — |
+| `datecreated` | `string \| null \| null` | No | — |
+| `lunchbreak` | `number \| null \| null` | No | — |
+| `agentphotodata` | `string \| null \| null` | No | — |
+| `pagesize` | `number \| null \| null` | No | — |
+| `signature` | `string \| null \| null` | No | — |
+| `default_filter_id_tickets` | `number \| null \| null` | No | — |
+| `default_filter_name_tickets` | `string \| null \| null` | No | — |
+| `default_columns_id_tickets` | `number \| null \| null` | No | — |
+| `default_columns_name_tickets` | `string \| null \| null` | No | — |
+| `default_view_tickets` | `string \| null \| null` | No | — |
+| `default_view_tickets_selectedid` | `number \| null \| null` | No | — |
+| `default_view_tickets_selectedname` | `string \| null \| null` | No | — |
+| `default_filter_id_opps` | `number \| null \| null` | No | — |
+| `default_filter_name_opps` | `string \| null \| null` | No | — |
+| `default_columns_id_opps` | `number \| null \| null` | No | — |
+| `default_columns_name_opps` | `string \| null \| null` | No | — |
+| `default_view_opps` | `string \| null \| null` | No | — |
+| `default_view_opps_selectedid` | `number \| null \| null` | No | — |
+| `default_view_opps_selectedname` | `string \| null \| null` | No | — |
+| `default_action_view` | `string \| null \| null` | No | — |
+| `default_action_display` | `number \| null \| null` | No | — |
+| `default_feed_view` | `string \| null \| null` | No | — |
+| `ticket_preview_mode` | `number \| null \| null` | No | — |
+| `default_ticket_preview_size` | `number \| null \| null` | No | — |
+| `tree_display_mode` | `number \| null \| null` | No | — |
+| `halo_tab_pref` | `number \| null \| null` | No | — |
+| `list_type` | `number \| null \| null` | No | — |
+| `navmenu_mode` | `number \| null \| null` | No | — |
+| `default_calendar_view` | `string \| null \| null` | No | — |
+| `calendar_options` | `string \| null \| null` | No | — |
+| `search_options` | `string \| null \| null` | No | — |
+| `newtabpref` | `number \| null \| null` | No | — |
+| `theme` | `string \| null \| null` | No | — |
+| `theme_revert` | `string \| null \| null` | No | — |
+| `language_id` | `number \| null \| null` | No | — |
+| `language_name` | `string \| null \| null` | No | — |
+| `app_colour` | `string \| null \| null` | No | — |
+| `app_colour_type` | `number \| null \| null` | No | — |
+| `nav_colour` | `string \| null \| null` | No | — |
+| `nav_colour_type` | `number \| null \| null` | No | — |
+| `nav_display_mode` | `number \| null \| null` | No | — |
+| `enablehighcontrast` | `boolean \| null \| null` | No | — |
+| `actionscreen_display_type` | `number \| null \| null` | No | — |
+| `homescreenchartid` | `number \| null \| null` | No | — |
+| `homescreenchartname` | `string \| null \| null` | No | — |
+| `homescreenchartpublishedid` | `string \| null \| null` | No | — |
+| `homescreendashboardid` | `number \| null \| null` | No | — |
+| `homescreendashboardname` | `string \| null \| null` | No | — |
+| `sidemenudashboardid` | `number \| null \| null` | No | — |
+| `sidemenudashboardname` | `string \| null \| null` | No | — |
+| `clientdetails_layout_id` | `number \| null \| null` | No | — |
+| `clientdetails_layout_name` | `string \| null \| null` | No | — |
+| `nav_layout_id` | `number \| null \| null` | No | — |
+| `nav_layout_name` | `string \| null \| null` | No | — |
+| `sendowneremails` | `boolean \| null \| null` | No | — |
+| `warnifnoscan` | `boolean \| null \| null` | No | — |
+| `dontemailmeifiloggedit` | `boolean \| null \| null` | No | — |
+| `workhour_start` | `number \| null \| null` | No | — |
+| `workhour_end` | `number \| null \| null` | No | — |
+| `activedirectory_dn` | `string \| null \| null` | No | — |
+| `third_party_guid` | `string \| null \| null` | No | — |
+| `roles` | `object[] \| null` | No | — |
+| `add_roles` | `object[] \| null` | No | — |
+| `claims` | `object[] \| null` | No | — |
+| `department` | `string \| null \| null` | No | — |
+| `_is_a_departmentmanager` | `boolean \| null \| null` | No | — |
+| `_is_a_teammanager` | `boolean \| null \| null` | No | — |
+| `access_control` | `object[] \| null` | No | — |
+| `twofactor_enabled` | `boolean \| null \| null` | No | — |
+| `_isnew` | `boolean \| null \| null` | No | — |
+| `adconnection` | `number \| null \| null` | No | — |
+| `useadlogin` | `number \| null \| null` | No | — |
+| `container_dn` | `string \| null \| null` | No | — |
+| `notifications` | `object[] \| null` | No | — |
+| `notifications_personal` | `object[] \| null` | No | — |
+| `emailconfirmed` | `boolean \| null \| null` | No | — |
+| `accountconfirmed` | `boolean \| null \| null` | No | — |
+| `isinvite` | `boolean \| null \| null` | No | — |
+| `is_sales` | `boolean \| null \| null` | No | — |
+| `_getlogmeinid` | `boolean \| null \| null` | No | — |
+| `_isimport` | `boolean \| null \| null` | No | — |
+| `_importtype` | `string \| null \| null` | No | — |
+| `beyondtrust_name` | `string \| null \| null` | No | — |
+| `azure_roleid` | `number \| null \| null` | No | — |
+| `customfields` | `object[] \| null` | No | — |
+| `chargerates` | `object[] \| null` | No | — |
+| `warnifnoscan_integrator` | `boolean \| null \| null` | No | — |
+| `warnifnoscan_integrator_hours` | `number \| null \| null` | No | — |
+| `orion_username` | `string \| null \| null` | No | — |
+| `ncentral_username` | `string \| null \| null` | No | — |
+| `soc_username` | `string \| null \| null` | No | — |
+| `autotaskid` | `number \| null \| null` | No | — |
+| `oktaid` | `string \| null \| null` | No | — |
+| `okta_status` | `string \| null \| null` | No | — |
+| `pomincostforapprovaltype` | `number \| null \| null` | No | — |
+| `pomincostforapproval` | `number \| null \| null` | No | — |
+| `quotemarginforapprovaltype` | `number \| null \| null` | No | — |
+| `quotemarginforapproval` | `number \| null \| null` | No | — |
+| `orion_access` | `boolean \| null \| null` | No | — |
+| `new_method` | `boolean \| null \| null` | No | — |
+| `exchange_token_expiry` | `string \| null \| null` | No | — |
+| `exchange_redirect` | `string \| null \| null` | No | — |
+| `_getoauthtoken` | `boolean \| null \| null` | No | — |
+| `oauth_redirect` | `string \| null \| null` | No | — |
+| `oauth_type` | `string \| null \| null` | No | — |
+| `oauth_state` | `string \| null \| null` | No | — |
+| `new_token_type` | `string \| null \| null` | No | — |
+| `_disconnectintegration` | `string \| null \| null` | No | — |
+| `sentinel_token_expiry` | `string \| null \| null` | No | — |
+| `sentinel_redirect` | `string \| null \| null` | No | — |
+| `default_columns_id_assets` | `number \| null \| null` | No | — |
+| `Oo_name` | `string \| null \| null` | No | — |
+| `_warning` | `string \| null \| null` | No | — |
+| `isagentdetails` | `boolean \| null \| null` | No | — |
+| `excludefromresourcebooking` | `boolean \| null \| null` | No | — |
+| `delegation_activated` | `boolean \| null \| null` | No | — |
+| `delegation_timebased` | `boolean \| null \| null` | No | — |
+| `delegation_start` | `string \| null \| null` | No | — |
+| `delegation_end` | `string \| null \| null` | No | — |
+| `delegation_user_id` | `number \| null \| null` | No | — |
+| `delegation_user_name` | `string \| null \| null` | No | — |
+| `_reassign_all_accounts_to_agent` | `number \| null \| null` | No | — |
+| `_kick` | `boolean \| null \| null` | No | — |
+| `_revoke_tokens` | `boolean \| null \| null` | No | — |
+| `authenticatorapp_configured` | `boolean \| null \| null` | No | — |
+| `_revoke_authenticatorapp` | `boolean \| null \| null` | No | — |
+| `ispasswordreset` | `boolean \| null \| null` | No | — |
+| `graph_host` | `string \| null \| null` | No | — |
+| `linked_halo_url` | `string \| null \| null` | No | — |
+| `holiday_allowance` | `number \| null \| null` | No | — |
+| `agent_holiday_allowances` | `object[] \| null` | No | — |
+| `remaining_holiday_allowance` | `number \| null \| null` | No | — |
+| `_isbatch` | `boolean \| null \| null` | No | — |
+| `import_photo` | `boolean \| null \| null` | No | — |
+| `travelrate` | `number \| null \| null` | No | — |
+| `github_username` | `string \| null \| null` | No | — |
+| `_signature_id` | `string \| null \| null` | No | — |
+| `_signature` | `string \| null \| null` | No | — |
+| `is_admin` | `boolean \| null \| null` | No | — |
+| `ac_tickettypes` | `object[] \| null` | No | — |
+| `ac_approvals` | `object[] \| null` | No | — |
+| `ac_rules` | `object[] \| null` | No | — |
+| `ac_cannedtext` | `object[] \| null` | No | — |
+| `ac_customfields` | `object[] \| null` | No | — |
+| `ac_customtables` | `object[] \| null` | No | — |
+| `ac_dashboards` | `object[] \| null` | No | — |
+| `ac_workflows` | `object[] \| null` | No | — |
+| `ac_roles` | `object[] \| null` | No | — |
+| `ac_slas` | `object[] \| null` | No | — |
+| `ac_templates` | `object[] \| null` | No | — |
+| `ac_outcomes` | `object[] \| null` | No | — |
+| `ac_workdays` | `object[] \| null` | No | — |
+| `ac_emailtemplates` | `object[] \| null` | No | — |
+| `ac_messagegroups` | `object[] \| null` | No | — |
+| `ac_reportgroups` | `object[] \| null` | No | — |
+| `ac_fieldgroups` | `object[] \| null` | No | — |
+| `ac_languagepacks` | `object[] \| null` | No | — |
+| `ac_itemgroups` | `object[] \| null` | No | — |
+| `ac_reports` | `object[] \| null` | No | — |
+| `ac_datasources` | `object[] \| null` | No | — |
+| `ac_compositereports` | `object[] \| null` | No | — |
+| `ac_cannedtextgroups` | `object[] \| null` | No | — |
+| `default_columns_id_clients` | `number \| null \| null` | No | — |
+| `default_view_clients_selectedname` | `string \| null \| null` | No | — |
+| `default_view_assets_selectedname` | `string \| null \| null` | No | — |
+| `_do_reassign01` | `boolean \| null \| null` | No | — |
+| `check_reassign01` | `boolean \| null \| null` | No | — |
+| `_do_reassignteam01` | `boolean \| null \| null` | No | — |
+| `_keep_team_tickets_assigned` | `boolean \| null \| null` | No | — |
+| `_force` | `boolean \| null \| null` | No | — |
+| `default_view_customers_selectedid` | `number \| null \| null` | No | — |
+| `default_view_customers_selectedname` | `string \| null \| null` | No | — |
+| `default_view_users_selectedid` | `number \| null \| null` | No | — |
+| `default_view_users_selectedname` | `string \| null \| null` | No | — |
+| `default_columns_id_contracts` | `number \| null \| null` | No | — |
+| `default_view_contracts_selectedname` | `string \| null \| null` | No | — |
+| `default_columns_id_sites` | `number \| null \| null` | No | — |
+| `default_columns_sites_selectedname` | `string \| null \| null` | No | — |
+| `default_columns_id_users` | `number \| null \| null` | No | — |
+| `default_columns_users_selectedname` | `string \| null \| null` | No | — |
+| `pagerduty_email` | `string \| null \| null` | No | — |
+| `ac_assettypes` | `object[] \| null` | No | — |
+| `ac_assetgroups` | `object[] \| null` | No | — |
+| `ac_servicecategories` | `object[] \| null` | No | — |
+| `ac_services` | `object[] \| null` | No | — |
+| `ac_suppliers` | `object[] \| null` | No | — |
+| `ac_suppliercontracts` | `object[] \| null` | No | — |
+| `last_modified` | `string \| null \| null` | No | — |
+| `jira_instance` | `number \| null \| null` | No | — |
+| `jira_instance_name` | `string \| null \| null` | No | — |
+| `pref_notification_sound` | `number \| null \| null` | No | — |
+| `pref_chat_sound` | `number \| null \| null` | No | — |
+| `default_columns_id_supplier_contracts` | `number \| null \| null` | No | — |
+| `default_view_supplier_contracts_selectedname` | `string \| null \| null` | No | — |
+| `default_view_assets` | `string \| null \| null` | No | — |
+| `default_view_assets_selectedid` | `number \| null \| null` | No | — |
+| `default_view_assets_selectedid_name` | `string \| null \| null` | No | — |
+| `matching_value` | `string \| null \| null` | No | — |
+| `sqlimport_id` | `number \| null \| null` | No | — |
+| `splashtop_url` | `string \| null \| null` | No | — |
+| `splashtop_token_expiry` | `string \| null \| null` | No | — |
+| `default_splashtop_channelname` | `string \| null \| null` | No | — |
+| `splashtop_channel` | `object \| null` | No | A nested KeyPair2 record. |
+| `ac_chatprofiles` | `object[] \| null` | No | — |
+| `ac_faqlists` | `object[] \| null` | No | — |
+| `allow_automatic_call_scripts` | `boolean \| null \| null` | No | — |
+| `gotoresolve_token_expiry` | `string \| null \| null` | No | — |
+| `ac_devices` | `object[] \| null` | No | — |
+| `azure_connectionid` | `number \| null \| null` | No | — |
+| `allow_presence_notifications` | `boolean \| null \| null` | No | — |
+| `azure_tenant_id` | `string \| null \| null` | No | — |
+| `azure_client_id` | `string \| null \| null` | No | — |
+| `presence_subscription` | `object \| null` | No | A nested UnamePresenceSubscription record. |
+| `default_columns_id_supplier` | `number \| null \| null` | No | — |
+| `default_columns_supplier_selectedname` | `string \| null \| null` | No | — |
+| `default_view_suppliers_selectedid` | `number \| null \| null` | No | — |
+| `default_view_suppliers_selectedname` | `string \| null \| null` | No | — |
+| `linked_user_client_id` | `number \| null \| null` | No | — |
+| `contractdetails_layout_id` | `number \| null \| null` | No | — |
+| `contractdetails_layout_name` | `string \| null \| null` | No | — |
+| `default_action_date_display` | `number \| null \| null` | No | — |
+| `signature_image` | `string \| null \| null` | No | — |
+| `exclude_from_automatic_assigning` | `boolean \| null \| null` | No | — |
+| `userdetails_layout_id` | `number \| null \| null` | No | — |
+| `userdetails_layout_name` | `string \| null \| null` | No | — |
+| `guid` | `string \| null \| null` | No | — |
+| `calendar_options_multi` | `object[] \| null` | No | — |
+| `ac_databaselookups` | `object[] \| null` | No | — |
+| `default_columns_id_pos` | `number \| null \| null` | No | — |
+| `default_view_pos_selectedname` | `string \| null \| null` | No | — |
+| `sitedetails_layout_id` | `number \| null \| null` | No | — |
+| `sitedetails_layout_name` | `string \| null \| null` | No | — |
+| `supplierdetails_layout_id` | `number \| null \| null` | No | — |
+| `supplierdetails_layout_name` | `string \| null \| null` | No | — |
+| `enable_teams_shifts` | `boolean \| null \| null` | No | — |
+| `warnif_incomplete_ts` | `boolean \| null \| null` | No | — |
+| `warnif_incomplete_ts_manager` | `boolean \| null \| null` | No | — |
+| `incomplete_ts_threshold` | `number \| null \| null` | No | — |
+| `incomplete_ts_sendtime` | `string \| null \| null` | No | — |
+| `incomplete_ts_lastcreated` | `string \| null \| null` | No | — |
+| `new_tab_location` | `string \| null \| null` | No | — |
+| `ac_notifications` | `object[] \| null` | No | — |
+| `load_balance_agent_limits` | `object[] \| null` | No | — |
+| `federated_identity_id` | `string \| null \| null` | No | — |
+| `ac_columnprofiles` | `object[] \| null` | No | — |
+| `ac_lists` | `object[] \| null` | No | — |
+| `ac_filterprofiles` | `object[] \| null` | No | — |
+| `new_ac_agent` | `number \| null \| null` | No | — |
+| `new_ac_role` | `number \| null \| null` | No | — |
+| `import_details_id` | `number \| null \| null` | No | — |
+| `import_mapping_id` | `number \| null \| null` | No | — |
+| `new_external_link` | `object \| null` | No | A nested ExternalLink_List record. |
+| `_match_thirdparty_id` | `string \| null \| null` | No | — |
+| `_match_additional_id` | `string \| null \| null` | No | — |
+| `_match_integration_id` | `number \| null \| null` | No | — |
+| `_match_integration_name` | `string \| null \| null` | No | — |
+| `default_columns_id_sos` | `number \| null \| null` | No | — |
+| `default_view_sos_selectedname` | `string \| null \| null` | No | — |
+| `default_columns_id_quotes` | `number \| null \| null` | No | — |
+| `default_view_quotes_selectedname` | `string \| null \| null` | No | — |
+| `default_columns_id_invoices` | `number \| null \| null` | No | — |
+| `default_view_invoices_selectedname` | `string \| null \| null` | No | — |
+| `default_columns_id_rinvoices` | `number \| null \| null` | No | — |
+| `default_view_rinvoices_selectedname` | `string \| null \| null` | No | — |
+| `ac_webhooks` | `object[] \| null` | No | — |
+| `ac_customintegrations` | `object[] \| null` | No | — |
+| `ac_azuread` | `object[] \| null` | No | — |
+| `ac_pdftemplates` | `object[] \| null` | No | — |
+| `ac_assetfields` | `object[] \| null` | No | — |
+| `_isclone` | `boolean \| null \| null` | No | — |
+| `orion_key_vault_secret_name` | `string \| null \| null` | No | — |
+| `gotoresolve_redirect_uri` | `string \| null \| null` | No | — |
+| `splashtop_redirect_uri` | `string \| null \| null` | No | — |
+| `agent_cost_tracking` | `object[] \| null` | No | — |
+| `ac_softwareproducts` | `object[] \| null` | No | — |
+| `ac_folders` | `object[] \| null` | No | — |
+| `ac_qualifications` | `object[] \| null` | No | — |
+| `contact_pref1` | `number \| null \| null` | No | — |
+| `contact_pref2` | `number \| null \| null` | No | — |
+| `contact_pref3` | `number \| null \| null` | No | — |
+| `display_name` | `string \| null \| null` | No | — |
+| `_is_a_teamleader` | `boolean \| null \| null` | No | — |
+| `ac_custombuttons` | `object[] \| null` | No | — |
+| `isagentconfig` | `boolean \| null \| null` | No | — |
+| `sailpoint_role_association` | `string \| null \| null` | No | — |
+| `default_columns_id_accounts` | `number \| null \| null` | No | — |
+| `default_columns_accounts_selectedname` | `string \| null \| null` | No | — |
+| `default_columns_id_prospects` | `number \| null \| null` | No | — |
+| `default_columns_prospects_selectedname` | `string \| null \| null` | No | — |
+| `ac_customtabs` | `object[] \| null` | No | — |
+| `extratabs` | `object[] \| null` | No | — |
+| `no_cc_when_delegated` | `boolean \| null \| null` | No | — |
+| `ac_mailboxes` | `object[] \| null` | No | — |
+| `ac_approval_rules` | `object[] \| null` | No | — |
+| `_disable_extra_matching` | `boolean \| null \| null` | No | — |
+| `intermedia_number` | `string \| null \| null` | No | — |
+| `default_columns_id_mc` | `number \| null \| null` | No | — |
+| `default_view_mc_selectedname` | `string \| null \| null` | No | — |
+| `ac_dashboardtab` | `object[] \| null` | No | — |
+| `add_teams` | `object[] \| null` | No | — |
+| `edit_teams` | `object[] \| null` | No | — |
+| `delete_teams` | `object[] \| null` | No | — |
+| `add_departments` | `object[] \| null` | No | — |
+| `edit_departments` | `object[] \| null` | No | — |
+| `delete_departments` | `object[] \| null` | No | — |
+| `ac_cab` | `object[] \| null` | No | — |
+| `integration_role_ids` | `number[] \| null \| null` | No | — |
+| `prospectdetails_layout_id` | `number \| null \| null` | No | — |
+| `prospectdetails_layout_name` | `string \| null \| null` | No | — |
+| `ac_event_rules` | `object[] \| null` | No | — |
+| `uname_agentcustomfields` | `object[] \| null` | No | — |
+| `ac_activedirectory` | `object[] \| null` | No | — |
+| `suppliercontractdetails_layout_id` | `number \| null \| null` | No | — |
+| `suppliercontractdetails_layout_name` | `string \| null \| null` | No | — |
+| `purchaseorderdetails_layout_id` | `number \| null \| null` | No | — |
+| `purchaseorderdetails_layout_name` | `string \| null \| null` | No | — |
+| `uname_sitecustomfields` | `object[] \| null` | No | — |
+| `uname_suppliercustomfields` | `object[] \| null` | No | — |
+| `timesheet_delegation_activated` | `boolean \| null \| null` | No | — |
+| `timesheet_delegation_agent_id` | `number \| null \| null` | No | — |
+| `timesheet_delegation_agent_name` | `string \| null \| null` | No | — |
+| `_integrationcheckadmin` | `boolean \| null \| null` | No | — |
+| `use` | `string \| null \| null` | No | — |
+| `assetfields` | `object[] \| null` | No | — |
+| `unamecustomfields` | `object[] \| null` | No | — |
+| `unameappointmenttypes` | `object[] \| null` | No | — |
+| `_canupdate` | `boolean \| null \| null` | No | — |
+| `_canupdate_moreinfo` | `boolean \| null \| null` | No | — |
+| `logmeinid` | `string \| null \| null` | No | — |
+| `allowbeyondtrustinvites` | `boolean \| null \| null` | No | — |
+| `jira_id` | `string \| null \| null` | No | — |
+| `namewithinactive` | `string \| null \| null` | No | — |
+| `apptsync` | `number \| null \| null` | No | — |
+| `okta_id` | `string \| null \| null` | No | — |
+| `sailpoint_id` | `string \| null \| null` | No | — |
+| `enableshifts` | `boolean \| null \| null` | No | — |
+| `sendemailerrors` | `boolean \| null \| null` | No | — |
+| `uname_usercustomfields` | `object[] \| null` | No | — |
+| `can_approve_purchaseorder` | `boolean \| null \| null` | No | — |
+| `can_approve_quote` | `boolean \| null \| null` | No | — |
+| `can_approve_invoice` | `boolean \| null \| null` | No | — |
+| `can_approve_campaign` | `boolean \| null \| null` | No | — |
+| `default_splashtop_channel` | `number \| null \| null` | No | — |
+| `workday_id` | `number \| null \| null` | No | — |
+| `workday_name` | `string \| null \| null` | No | — |
+| `workday_timezone` | `string \| null \| null` | No | — |
+| `timezone` | `string \| null \| null` | No | — |
+| `costprice` | `number \| null \| null` | No | — |
+| `chargerate` | `number \| null \| null` | No | — |
+| `pronouns` | `string \| null \| null` | No | — |
+| `first_role_id` | `string \| null \| null` | No | — |
+| `in_queried_team` | `boolean \| null \| null` | No | — |
+| `guid_string` | `string \| null \| null` | No | — |
+| `timesheet_approver` | `number \| null \| null` | No | — |
+| `original_timesheet_approver` | `number \| null \| null` | No | — |
+| `is_member_of_all_departments` | `boolean \| null \| null` | No | — |
+| `third_party_relational_id` | `string \| null \| null` | No | — |
+| `default_team_id` | `number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sites full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="departments full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="clients full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="tickettypes full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="qualifications full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="assettypes full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="top_levels full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="add_roles full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="claims full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="access_control full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="notifications full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="notifications_personal full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="customfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="chargerates full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="agent_holiday_allowances full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_tickettypes full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_approvals full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_rules full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_cannedtext full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_customfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_customtables full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_dashboards full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_workflows full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_roles full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_slas full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_templates full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_outcomes full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_workdays full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_emailtemplates full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_messagegroups full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_reportgroups full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_fieldgroups full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_languagepacks full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_itemgroups full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_reports full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_datasources full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_compositereports full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_cannedtextgroups full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_assettypes full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_assetgroups full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_servicecategories full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_services full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_suppliers full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_suppliercontracts full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="splashtop_channel full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="ac_chatprofiles full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_faqlists full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_devices full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="presence_subscription full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="calendar_options_multi full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_databaselookups full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_notifications full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="load_balance_agent_limits full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_columnprofiles full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_lists full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_filterprofiles full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="new_external_link full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="ac_webhooks full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_customintegrations full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_azuread full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_pdftemplates full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_assetfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="agent_cost_tracking full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_softwareproducts full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_folders full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_qualifications full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_custombuttons full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_customtabs full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="extratabs full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_mailboxes full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_approval_rules full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_dashboardtab full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="add_teams full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="edit_teams full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="delete_teams full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="add_departments full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="edit_departments full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="delete_departments full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_cab full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_event_rules full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="uname_agentcustomfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ac_activedirectory full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="uname_sitecustomfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="uname_suppliercustomfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="assetfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="unamecustomfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="unameappointmenttypes full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="uname_usercustomfields full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`agents.list`
+
+Retrieve a list of Agents in Halo. Use this endpoint to retrieve a list of Agents in Halo. Note: By default, the response is an array of all enabled Agents, with no record_count and no fixed sort order. To paginate, send showall, pageinate, page_size and page_no together. The response is then an object with page_no, page_size, record_count (the total number of Agents) and a results array, sorted by ID. The response includes Halo’s default Unassigned Agent (ID 1). Disabled Agents are excluded by default.
+
+**Risk:** `read`
+
+```ts
+await corsair.halopsa.api.agents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activeinactive` | `string` | No | (string) Takes two comma separated values, the first sets includeactive and the second sets includeinactive. |
+| `appointmentscreen` | `boolean` | No | — |
+| `basic_fields_only` | `boolean` | No | Whether to return a reduced set of fields for each Agent |
+| `can_edit_only` | `boolean` | No | (bool) Filter on Agents that you have permission to edit. |
+| `client_id` | `number` | No | (int) Filters by Agents belonging to a particular client. |
+| `clientidoverride` | `string` | No | — |
+| `department_id` | `number` | No | Halo ID of a Department; Returns only Agents in that Department; Unassigned is included by default |
+| `departments` | `string` | No | (string) Filter on Agents that belong to a department, comma separated. |
+| `domain` | `string` | No | (string) Filter on Agent permissions - values: 'opps' - 'prjs' - 'reqs'. |
+| `exchangecalendars` | `boolean` | No | (bool) Filters on Agents that have exchange calendars synced. |
+| `exclude_membership_info` | `boolean` | No | Removes team and department membership information from the response. |
+| `excludeAgent` | `number` | No | (int) Exclude agent with id. |
+| `forcequalmatch` | `boolean` | No | — |
+| `include_membership_info` | `boolean` | No | Always include team and department membership information in the response. |
+| `includeapiagents` | `boolean` | No | — |
+| `includedisabled` | `string` | No | Whether to include disabled Agents in the response; Disabled Agents are excluded by default |
+| `includeenabled` | `string` | No | Whether to include enabled Agents in the response; Set to `false` to exclude them |
+| `includenamedcount` | `boolean` | No | (bool) Include the count of the number of Agents in the response. |
+| `includeroles` | `boolean` | No | Whether to return the Agent's Roles (`role_list`) |
+| `includestatus` | `boolean` | No | Whether to return the Agent's online status (`onlinestatus` and `is_online`) |
+| `includeunassigned` | `string` | No | Whether to include the Unassigned Agent in the response; Included by default |
+| `is_agent_cache` | `boolean` | No | Special behaviour for Agent app Agent Cache build. |
+| `integration_type` | `string` | No | (string) Filter on Agents that belong to an integration - Possible values are 'okta'. |
+| `linemanagedonly` | `boolean` | No | (bool) Filters on Agents that have a line manager. |
+| `linkingagents` | `boolean` | No | — |
+| `loadcache` | `boolean` | No | — |
+| `onlinestatuses` | `string` | No | (string) Filter on Agents that have a certain online status, comma separated. |
+| `order` | `string` | No | — |
+| `order2` | `string` | No | — |
+| `order3` | `string` | No | — |
+| `order4` | `string` | No | — |
+| `order5` | `string` | No | — |
+| `orderdesc` | `boolean` | No | — |
+| `orderdesc2` | `boolean` | No | — |
+| `orderdesc3` | `boolean` | No | — |
+| `orderdesc4` | `boolean` | No | — |
+| `orderdesc5` | `boolean` | No | — |
+| `page_no` | `number` | No | Page number to return; Must be sent with `showall`, `pageinate` and `page_size` |
+| `page_size` | `number` | No | Number of records to return per page; Must be sent with `showall`, `pageinate` and `page_no` |
+| `pageinate` | `boolean` | No | Whether to return the response in pages; Must be sent with `showall`, `page_size` and `page_no` |
+| `qualifications` | `string` | No | (string) Filter by Agents with a certain qualifications - comma separated. |
+| `reassign` | `boolean` | No | (bool) Filters on Agents that can assign to Agents in sections that agent is not a member of. |
+| `remoteagents` | `boolean` | No | (bool) Filters on Agent invite permissions - if the field rlmiallowothertechinvites is false it will match to your agent id. |
+| `remoteagenttype` | `string` | No | (string) Filters on Agent invite permissions - if remoteagent is true and the field rlmiallowothertechinvites is true - values: 'beyondtrust' and 'logmein'. |
+| `role` | `string` | No | Name of a Role; Returns only Agents with that Role; Unassigned is not included by default |
+| `search` | `string` | No | Returns Agents matching the search text |
+| `shiftagentsonly` | `boolean` | No | — |
+| `showall` | `boolean` | No | Must be `true` for pagination to take effect; Must be sent with `pageinate`, `page_size` and `page_no`, otherwise a paginated request returns an empty `results` array |
+| `showcounts` | `boolean` | No | Whether to return the number of Tickets currently assigned to each Agent (`ticket_count`) |
+| `team` | `string` | No | (string) Filter by Agents within a particular team. |
+| `team_id` | `number` | No | Halo ID of a Team; Returns only Agents in that Team; Unassigned is included by default |
+| `teams` | `string` | No | (string) Filter on Agents that belong to a team, comma separated. |
+| `thisAgentOnly` | `boolean` | No | (bool) Only include your agent in the response. |
+| `ticketarea_id` | `number` | No | (int) Only for showcounts - ticket area filter. |
+| `tickettype_id` | `number` | No | (int) Filters by Agents that have access to particluar ticket types. |
+| `view_id` | `number` | No | (int) Only for showcounts - ticket view filter. |
+| `withemail` | `boolean` | No | (bool) Filters on Agents that have an email. |
+| `includeapiagent` | `boolean` | No | Whether to include API-only Agents in the response; Also returns `isapiagent` for each Agent |
+| `advanced_search` | `string` | No | See the Advanced Search guide |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sites?: {
+  }[] | null | null,
+  id?: number | null,
+  name?: string | null | null,
+  onlinestatus_actual?: number | null | null,
+  onlinestatus?: number | null | null,
+  is_online?: boolean | null | null,
+  lastonline?: string | null | null,
+  team?: string | null | null,
+  isdisabled?: boolean | null | null,
+  email?: string | null | null,
+  ad?: string | null | null,
+  lastlogindate?: string | null | null,
+  agentphotopath?: string | null | null,
+  initials?: string | null | null,
+  firstname?: string | null | null,
+  surname?: string | null | null,
+  colour?: string | null | null,
+  jobtitle?: string | null | null,
+  sms?: string | null | null,
+  extensionnumber?: string | null | null,
+  ticket_count?: number | null | null,
+  is_agent?: boolean | null | null,
+  one_client?: number | null | null,
+  teams?: {
+  }[] | null | null,
+  departments?: {
+  }[] | null | null,
+  clients?: {
+  }[] | null | null,
+  tickettypes?: {
+  }[] | null | null,
+  qualifications?: {
+  }[] | null | null,
+  qualification_weighting?: number | null | null,
+  qualified?: boolean | null | null,
+  role_list?: string | null | null,
+  current_action_type?: string | null | null,
+  current_action_name?: string | null | null,
+  assettypes?: {
+  }[] | null | null,
+  googleemail?: string | null | null,
+  linemanager?: number | null | null,
+  linemanager_name?: string | null | null,
+  inboxes?: number | null | null,
+  exchange_authorized?: boolean | null | null,
+  exchange_account?: string | null | null,
+  sentinel_authorized?: boolean | null | null,
+  licence_type?: number | null | null,
+  named_licences_in_use?: number | null | null,
+  concurrent_licences_in_use?: number | null | null,
+  concurrent_agent_total?: number | null | null,
+  google_mail_authorized?: boolean | null | null,
+  inbox_clientid?: string | null | null,
+  isapiagent?: boolean | null | null,
+  splashtop_authorized?: boolean | null | null,
+  gotoresolve_authorized?: boolean | null | null,
+  top_levels?: {
+  }[] | null | null,
+  datecreated?: string | null | null,
+  lunchbreak?: number | null | null,
+  agentphotodata?: string | null | null,
+  pagesize?: number | null | null,
+  signature?: string | null | null,
+  default_filter_id_tickets?: number | null | null,
+  default_filter_name_tickets?: string | null | null,
+  default_columns_id_tickets?: number | null | null,
+  default_columns_name_tickets?: string | null | null,
+  default_view_tickets?: string | null | null,
+  default_view_tickets_selectedid?: number | null | null,
+  default_view_tickets_selectedname?: string | null | null,
+  default_filter_id_opps?: number | null | null,
+  default_filter_name_opps?: string | null | null,
+  default_columns_id_opps?: number | null | null,
+  default_columns_name_opps?: string | null | null,
+  default_view_opps?: string | null | null,
+  default_view_opps_selectedid?: number | null | null,
+  default_view_opps_selectedname?: string | null | null,
+  default_action_view?: string | null | null,
+  default_action_display?: number | null | null,
+  default_feed_view?: string | null | null,
+  ticket_preview_mode?: number | null | null,
+  default_ticket_preview_size?: number | null | null,
+  tree_display_mode?: number | null | null,
+  halo_tab_pref?: number | null | null,
+  list_type?: number | null | null,
+  navmenu_mode?: number | null | null,
+  default_calendar_view?: string | null | null,
+  calendar_options?: string | null | null,
+  search_options?: string | null | null,
+  newtabpref?: number | null | null,
+  theme?: string | null | null,
+  theme_revert?: string | null | null,
+  language_id?: number | null | null,
+  language_name?: string | null | null,
+  app_colour?: string | null | null,
+  app_colour_type?: number | null | null,
+  nav_colour?: string | null | null,
+  nav_colour_type?: number | null | null,
+  nav_display_mode?: number | null | null,
+  enablehighcontrast?: boolean | null | null,
+  actionscreen_display_type?: number | null | null,
+  homescreenchartid?: number | null | null,
+  homescreenchartname?: string | null | null,
+  homescreenchartpublishedid?: string | null | null,
+  homescreendashboardid?: number | null | null,
+  homescreendashboardname?: string | null | null,
+  sidemenudashboardid?: number | null | null,
+  sidemenudashboardname?: string | null | null,
+  clientdetails_layout_id?: number | null | null,
+  clientdetails_layout_name?: string | null | null,
+  nav_layout_id?: number | null | null,
+  nav_layout_name?: string | null | null,
+  sendowneremails?: boolean | null | null,
+  warnifnoscan?: boolean | null | null,
+  dontemailmeifiloggedit?: boolean | null | null,
+  workhour_start?: number | null | null,
+  workhour_end?: number | null | null,
+  activedirectory_dn?: string | null | null,
+  third_party_guid?: string | null | null,
+  roles?: {
+  }[] | null | null,
+  add_roles?: {
+  }[] | null | null,
+  claims?: {
+  }[] | null | null,
+  department?: string | null | null,
+  _is_a_departmentmanager?: boolean | null | null,
+  _is_a_teammanager?: boolean | null | null,
+  access_control?: {
+  }[] | null | null,
+  twofactor_enabled?: boolean | null | null,
+  _isnew?: boolean | null | null,
+  adconnection?: number | null | null,
+  useadlogin?: number | null | null,
+  container_dn?: string | null | null,
+  notifications?: {
+  }[] | null | null,
+  notifications_personal?: {
+  }[] | null | null,
+  emailconfirmed?: boolean | null | null,
+  accountconfirmed?: boolean | null | null,
+  isinvite?: boolean | null | null,
+  is_sales?: boolean | null | null,
+  _getlogmeinid?: boolean | null | null,
+  _isimport?: boolean | null | null,
+  _importtype?: string | null | null,
+  beyondtrust_name?: string | null | null,
+  azure_roleid?: number | null | null,
+  customfields?: {
+  }[] | null | null,
+  chargerates?: {
+  }[] | null | null,
+  warnifnoscan_integrator?: boolean | null | null,
+  warnifnoscan_integrator_hours?: number | null | null,
+  orion_username?: string | null | null,
+  ncentral_username?: string | null | null,
+  soc_username?: string | null | null,
+  autotaskid?: number | null | null,
+  oktaid?: string | null | null,
+  okta_status?: string | null | null,
+  pomincostforapprovaltype?: number | null | null,
+  pomincostforapproval?: number | null | null,
+  quotemarginforapprovaltype?: number | null | null,
+  quotemarginforapproval?: number | null | null,
+  orion_access?: boolean | null | null,
+  new_method?: boolean | null | null,
+  exchange_token_expiry?: string | null | null,
+  exchange_redirect?: string | null | null,
+  _getoauthtoken?: boolean | null | null,
+  oauth_redirect?: string | null | null,
+  oauth_type?: string | null | null,
+  oauth_state?: string | null | null,
+  new_token_type?: string | null | null,
+  _disconnectintegration?: string | null | null,
+  sentinel_token_expiry?: string | null | null,
+  sentinel_redirect?: string | null | null,
+  default_columns_id_assets?: number | null | null,
+  Oo_name?: string | null | null,
+  _warning?: string | null | null,
+  isagentdetails?: boolean | null | null,
+  excludefromresourcebooking?: boolean | null | null,
+  delegation_activated?: boolean | null | null,
+  delegation_timebased?: boolean | null | null,
+  delegation_start?: string | null | null,
+  delegation_end?: string | null | null,
+  delegation_user_id?: number | null | null,
+  delegation_user_name?: string | null | null,
+  _reassign_all_accounts_to_agent?: number | null | null,
+  _kick?: boolean | null | null,
+  _revoke_tokens?: boolean | null | null,
+  authenticatorapp_configured?: boolean | null | null,
+  _revoke_authenticatorapp?: boolean | null | null,
+  ispasswordreset?: boolean | null | null,
+  graph_host?: string | null | null,
+  linked_halo_url?: string | null | null,
+  holiday_allowance?: number | null | null,
+  agent_holiday_allowances?: {
+  }[] | null | null,
+  remaining_holiday_allowance?: number | null | null,
+  _isbatch?: boolean | null | null,
+  import_photo?: boolean | null | null,
+  travelrate?: number | null | null,
+  github_username?: string | null | null,
+  _signature_id?: string | null | null,
+  _signature?: string | null | null,
+  is_admin?: boolean | null | null,
+  ac_tickettypes?: {
+  }[] | null | null,
+  ac_approvals?: {
+  }[] | null | null,
+  ac_rules?: {
+  }[] | null | null,
+  ac_cannedtext?: {
+  }[] | null | null,
+  ac_customfields?: {
+  }[] | null | null,
+  ac_customtables?: {
+  }[] | null | null,
+  ac_dashboards?: {
+  }[] | null | null,
+  ac_workflows?: {
+  }[] | null | null,
+  ac_roles?: {
+  }[] | null | null,
+  ac_slas?: {
+  }[] | null | null,
+  ac_templates?: {
+  }[] | null | null,
+  ac_outcomes?: {
+  }[] | null | null,
+  ac_workdays?: {
+  }[] | null | null,
+  ac_emailtemplates?: {
+  }[] | null | null,
+  ac_messagegroups?: {
+  }[] | null | null,
+  ac_reportgroups?: {
+  }[] | null | null,
+  ac_fieldgroups?: {
+  }[] | null | null,
+  ac_languagepacks?: {
+  }[] | null | null,
+  ac_itemgroups?: {
+  }[] | null | null,
+  ac_reports?: {
+  }[] | null | null,
+  ac_datasources?: {
+  }[] | null | null,
+  ac_compositereports?: {
+  }[] | null | null,
+  ac_cannedtextgroups?: {
+  }[] | null | null,
+  default_columns_id_clients?: number | null | null,
+  default_view_clients_selectedname?: string | null | null,
+  default_view_assets_selectedname?: string | null | null,
+  _do_reassign01?: boolean | null | null,
+  check_reassign01?: boolean | null | null,
+  _do_reassignteam01?: boolean | null | null,
+  _keep_team_tickets_assigned?: boolean | null | null,
+  _force?: boolean | null | null,
+  default_view_customers_selectedid?: number | null | null,
+  default_view_customers_selectedname?: string | null | null,
+  default_view_users_selectedid?: number | null | null,
+  default_view_users_selectedname?: string | null | null,
+  default_columns_id_contracts?: number | null | null,
+  default_view_contracts_selectedname?: string | null | null,
+  default_columns_id_sites?: number | null | null,
+  default_columns_sites_selectedname?: string | null | null,
+  default_columns_id_users?: number | null | null,
+  default_columns_users_selectedname?: string | null | null,
+  pagerduty_email?: string | null | null,
+  ac_assettypes?: {
+  }[] | null | null,
+  ac_assetgroups?: {
+  }[] | null | null,
+  ac_servicecategories?: {
+  }[] | null | null,
+  ac_services?: {
+  }[] | null | null,
+  ac_suppliers?: {
+  }[] | null | null,
+  ac_suppliercontracts?: {
+  }[] | null | null,
+  last_modified?: string | null | null,
+  jira_instance?: number | null | null,
+  jira_instance_name?: string | null | null,
+  pref_notification_sound?: number | null | null,
+  pref_chat_sound?: number | null | null,
+  default_columns_id_supplier_contracts?: number | null | null,
+  default_view_supplier_contracts_selectedname?: string | null | null,
+  default_view_assets?: string | null | null,
+  default_view_assets_selectedid?: number | null | null,
+  default_view_assets_selectedid_name?: string | null | null,
+  matching_value?: string | null | null,
+  sqlimport_id?: number | null | null,
+  splashtop_url?: string | null | null,
+  splashtop_token_expiry?: string | null | null,
+  default_splashtop_channelname?: string | null | null,
+  splashtop_channel?: {
+  } | null,
+  ac_chatprofiles?: {
+  }[] | null | null,
+  ac_faqlists?: {
+  }[] | null | null,
+  allow_automatic_call_scripts?: boolean | null | null,
+  gotoresolve_token_expiry?: string | null | null,
+  ac_devices?: {
+  }[] | null | null,
+  azure_connectionid?: number | null | null,
+  allow_presence_notifications?: boolean | null | null,
+  azure_tenant_id?: string | null | null,
+  azure_client_id?: string | null | null,
+  presence_subscription?: {
+  } | null,
+  default_columns_id_supplier?: number | null | null,
+  default_columns_supplier_selectedname?: string | null | null,
+  default_view_suppliers_selectedid?: number | null | null,
+  default_view_suppliers_selectedname?: string | null | null,
+  linked_user_client_id?: number | null | null,
+  contractdetails_layout_id?: number | null | null,
+  contractdetails_layout_name?: string | null | null,
+  default_action_date_display?: number | null | null,
+  signature_image?: string | null | null,
+  exclude_from_automatic_assigning?: boolean | null | null,
+  userdetails_layout_id?: number | null | null,
+  userdetails_layout_name?: string | null | null,
+  guid?: string | null | null,
+  calendar_options_multi?: {
+  }[] | null | null,
+  ac_databaselookups?: {
+  }[] | null | null,
+  default_columns_id_pos?: number | null | null,
+  default_view_pos_selectedname?: string | null | null,
+  sitedetails_layout_id?: number | null | null,
+  sitedetails_layout_name?: string | null | null,
+  supplierdetails_layout_id?: number | null | null,
+  supplierdetails_layout_name?: string | null | null,
+  enable_teams_shifts?: boolean | null | null,
+  warnif_incomplete_ts?: boolean | null | null,
+  warnif_incomplete_ts_manager?: boolean | null | null,
+  incomplete_ts_threshold?: number | null | null,
+  incomplete_ts_sendtime?: string | null | null,
+  incomplete_ts_lastcreated?: string | null | null,
+  new_tab_location?: string | null | null,
+  ac_notifications?: {
+  }[] | null | null,
+  load_balance_agent_limits?: {
+  }[] | null | null,
+  federated_identity_id?: string | null | null,
+  ac_columnprofiles?: {
+  }[] | null | null,
+  ac_lists?: {
+  }[] | null | null,
+  ac_filterprofiles?: {
+  }[] | null | null,
+  new_ac_agent?: number | null | null,
+  new_ac_role?: number | null | null,
+  import_details_id?: number | null | null,
+  import_mapping_id?: number | null | null,
+  new_external_link?: {
+  } | null,
+  _match_thirdparty_id?: string | null | null,
+  _match_additional_id?: string | null | null,
+  _match_integration_id?: number | null | null,
+  _match_integration_name?: string | null | null,
+  default_columns_id_sos?: number | null | null,
+  default_view_sos_selectedname?: string | null | null,
+  default_columns_id_quotes?: number | null | null,
+  default_view_quotes_selectedname?: string | null | null,
+  default_columns_id_invoices?: number | null | null,
+  default_view_invoices_selectedname?: string | null | null,
+  default_columns_id_rinvoices?: number | null | null,
+  default_view_rinvoices_selectedname?: string | null | null,
+  ac_webhooks?: {
+  }[] | null | null,
+  ac_customintegrations?: {
+  }[] | null | null,
+  ac_azuread?: {
+  }[] | null | null,
+  ac_pdftemplates?: {
+  }[] | null | null,
+  ac_assetfields?: {
+  }[] | null | null,
+  _isclone?: boolean | null | null,
+  orion_key_vault_secret_name?: string | null | null,
+  gotoresolve_redirect_uri?: string | null | null,
+  splashtop_redirect_uri?: string | null | null,
+  agent_cost_tracking?: {
+  }[] | null | null,
+  ac_softwareproducts?: {
+  }[] | null | null,
+  ac_folders?: {
+  }[] | null | null,
+  ac_qualifications?: {
+  }[] | null | null,
+  contact_pref1?: number | null | null,
+  contact_pref2?: number | null | null,
+  contact_pref3?: number | null | null,
+  display_name?: string | null | null,
+  _is_a_teamleader?: boolean | null | null,
+  ac_custombuttons?: {
+  }[] | null | null,
+  isagentconfig?: boolean | null | null,
+  sailpoint_role_association?: string | null | null,
+  default_columns_id_accounts?: number | null | null,
+  default_columns_accounts_selectedname?: string | null | null,
+  default_columns_id_prospects?: number | null | null,
+  default_columns_prospects_selectedname?: string | null | null,
+  ac_customtabs?: {
+  }[] | null | null,
+  extratabs?: {
+  }[] | null | null,
+  no_cc_when_delegated?: boolean | null | null,
+  ac_mailboxes?: {
+  }[] | null | null,
+  ac_approval_rules?: {
+  }[] | null | null,
+  _disable_extra_matching?: boolean | null | null,
+  intermedia_number?: string | null | null,
+  default_columns_id_mc?: number | null | null,
+  default_view_mc_selectedname?: string | null | null,
+  ac_dashboardtab?: {
+  }[] | null | null,
+  add_teams?: {
+  }[] | null | null,
+  edit_teams?: {
+  }[] | null | null,
+  delete_teams?: {
+  }[] | null | null,
+  add_departments?: {
+  }[] | null | null,
+  edit_departments?: {
+  }[] | null | null,
+  delete_departments?: {
+  }[] | null | null,
+  ac_cab?: {
+  }[] | null | null,
+  integration_role_ids?: number[] | null | null,
+  prospectdetails_layout_id?: number | null | null,
+  prospectdetails_layout_name?: string | null | null,
+  ac_event_rules?: {
+  }[] | null | null,
+  uname_agentcustomfields?: {
+  }[] | null | null,
+  ac_activedirectory?: {
+  }[] | null | null,
+  suppliercontractdetails_layout_id?: number | null | null,
+  suppliercontractdetails_layout_name?: string | null | null,
+  purchaseorderdetails_layout_id?: number | null | null,
+  purchaseorderdetails_layout_name?: string | null | null,
+  uname_sitecustomfields?: {
+  }[] | null | null,
+  uname_suppliercustomfields?: {
+  }[] | null | null,
+  timesheet_delegation_activated?: boolean | null | null,
+  timesheet_delegation_agent_id?: number | null | null,
+  timesheet_delegation_agent_name?: string | null | null,
+  _integrationcheckadmin?: boolean | null | null,
+  use?: string | null | null,
+  assetfields?: {
+  }[] | null | null,
+  unamecustomfields?: {
+  }[] | null | null,
+  unameappointmenttypes?: {
+  }[] | null | null,
+  _canupdate?: boolean | null | null,
+  _canupdate_moreinfo?: boolean | null | null,
+  logmeinid?: string | null | null,
+  allowbeyondtrustinvites?: boolean | null | null,
+  jira_id?: string | null | null,
+  namewithinactive?: string | null | null,
+  apptsync?: number | null | null,
+  okta_id?: string | null | null,
+  sailpoint_id?: string | null | null,
+  enableshifts?: boolean | null | null,
+  sendemailerrors?: boolean | null | null,
+  uname_usercustomfields?: {
+  }[] | null | null,
+  can_approve_purchaseorder?: boolean | null | null,
+  can_approve_quote?: boolean | null | null,
+  can_approve_invoice?: boolean | null | null,
+  can_approve_campaign?: boolean | null | null,
+  default_splashtop_channel?: number | null | null,
+  workday_id?: number | null | null,
+  workday_name?: string | null | null,
+  workday_timezone?: string | null | null,
+  timezone?: string | null | null,
+  costprice?: number | null | null,
+  chargerate?: number | null | null,
+  pronouns?: string | null | null,
+  first_role_id?: string | null | null,
+  in_queried_team?: boolean | null | null,
+  guid_string?: string | null | null,
+  timesheet_approver?: number | null | null,
+  original_timesheet_approver?: number | null | null,
+  is_member_of_all_departments?: boolean | null | null,
+  third_party_relational_id?: string | null | null,
+  default_team_id?: number | null | null
+}[] | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

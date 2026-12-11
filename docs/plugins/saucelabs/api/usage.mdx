@@ -1,0 +1,252 @@
+---
+title: "Sauce Labs API: Usage"
+sidebarTitle: "Usage"
+description: "Sauce Labs API reference for Usage: 4 `saucelabs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sauce Labs API reference](/plugins/saucelabs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getOrgConcurrency
+
+`usage.getOrgConcurrency`
+
+Return information about concurrency usage for organization: - maximum, minimum concurrency for given granularity (monthly, weekly, daily, hourly), - teams' share for the organization maximum concurrency for given granularity (in percentage), - current limits. Concurrency data is broken down by resource types for: - Virtual Cloud: - virtual machines, - mac virtual machines, - mac arm virtual machines, - total virtial machines, combining all resource types. - Real Device Cloud: - private devices, - public devices, - total virtial machines, combining all resource types.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.usage.getOrgConcurrency({ org_id: '5f436681bbfc4d9ca4aef1eba49ea3b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Return results only for the specified org_id. |
+| `source` | `string[]` | No | Return results only for tests run in virtual device cloud or real device cloud. Supported values are: - rdc - Real Device Cloud - vdc - Virtual Device Cloud Default value is: vdc |
+| `granularity` | `string` | No | Return results grouped by given granularity: - hourly - weekly - daily - monthly Default value is: daily |
+| `resource_type` | `string` | No | Return results only for given resource type For Virtual Cloud tests: - virtual_machine - mac_virtual_machine - mac_arm_virtual_machine - android_arm_virtual_machine - total_virtual_machine For Real Device Cloud tests: - private_real_device - public_real_device - total_real_device |
+| `start_date` | `string` | No | The starting date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `end_date` | `string` | No | The ending date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `by_org` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="by_org full type">
+
+```text
+{
+  org_id?: string | null,
+  data?: {
+    time?: string | null,
+    values?: {
+      resource_type?: string | null,
+      concurrency?: {
+        max?: number | null,
+        min?: number | null,
+        max_org_concurrency_team_share?: {
+          team_id?: string | null,
+          pct?: number | null,
+          avg_concurrency?: number | null
+        }[] | null
+      } | null,
+      limits?: {
+        total?: number | null,
+        resource?: number | null,
+        total_original?: number | null,
+        resource_original?: number | null
+      } | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrgVisualUsage
+
+`usage.getOrgVisualUsage`
+
+Return information about visual snapshot usage for organization: - visual snapshot usage by daily granularity.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.usage.getOrgVisualUsage({ org_id: '5f436681bbfc4d9ca4aef1eba49ea3b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Return results only for the specified org_id. |
+| `granularity` | `string` | No | Return results grouped by given granularity: - daily Default value is: daily |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `by_org` | `object \| null` | No | — |
+| `by_team` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="by_org full type">
+
+```text
+{
+  org_id?: string | null,
+  data?: {
+    time?: string | null,
+    usage?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="by_team full type">
+
+```text
+{
+  team_id?: string | null,
+  data?: {
+    time?: string | null,
+    usage?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTeamsConcurrency
+
+`usage.getTeamsConcurrency`
+
+Return information about concurrency usage for teams: - maximum, minimum concurrency for given granularity (monthly, weekly, daily, hourly), - current limits. Concurrency data is broken down by resource types for: - Virtual Cloud: - virtual machines, - mac virtual machines, - mac arm virtual machines, - total virtial machines, combining all resource types. - Real Device Cloud: - private devices, - public devices, - total virtial machines, combining all resource types.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.usage.getTeamsConcurrency({ org_id: '5f436681bbfc4d9ca4aef1eba49ea3b7', team_id: '9d3460738c28491a81d7ea16704a9edd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Return results only for the specified org_id. |
+| `team_id` | `string` | Yes | Return results only for the specified team_id. |
+| `source` | `string[]` | No | Return results only for tests run in virtual device cloud or real device cloud. Supported values are: - rdc - Real Device Cloud - vdc - Virtual Device Cloud Default value is: vdc |
+| `granularity` | `string` | No | Return results grouped by given granularity: - hourly - weekly - daily - monthly Default value is: daily |
+| `resource_type` | `string` | No | Return results only for given resource type For Virtual Cloud tests: - virtual_machine - mac_virtual_machine - mac_arm_virtual_machine - android_arm_virtual_machine - total_virtual_machine For Real Device Cloud tests: - private_real_device - public_real_device - total_real_device |
+| `start_date` | `string` | No | The starting date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `end_date` | `string` | No | The ending date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `by_team` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="by_team full type">
+
+```text
+{
+  team_id?: string | null,
+  data?: {
+    time?: string | null,
+    values?: {
+      resource_type?: string | null,
+      concurrency?: {
+        max?: number | null,
+        min?: number | null,
+        max_org_concurrency_team_share?: {
+          team_id?: string | null,
+          pct?: number | null,
+          avg_concurrency?: number | null
+        }[] | null
+      } | null,
+      limits?: {
+        total?: number | null,
+        resource?: number | null,
+        total_original?: number | null,
+        resource_original?: number | null
+      } | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTeamsVisualUsage
+
+`usage.getTeamsVisualUsage`
+
+Return information about visual snapshot usage for teams: - visual snapshot usage by daily granularity.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.usage.getTeamsVisualUsage({ org_id: '5f436681bbfc4d9ca4aef1eba49ea3b7', team_id: '9d3460738c28491a81d7ea16704a9edd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Return results only for the specified org_id. |
+| `team_id` | `string` | Yes | Return results only for the specified team_id. |
+| `granularity` | `string` | No | Return results grouped by given granularity: - daily Default value is: daily |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `by_team` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="by_team full type">
+
+```text
+{
+  team_id?: string | null,
+  data?: {
+    time?: string | null,
+    usage?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

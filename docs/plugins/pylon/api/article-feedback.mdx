@@ -1,0 +1,82 @@
+---
+title: "Pylon API: Article Feedback"
+sidebarTitle: "Article Feedback"
+description: "Pylon API reference for Article Feedback: 1 `pylon.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Pylon API reference](/plugins/pylon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`articleFeedback.list`
+
+Get article feedback. Returns a paginated list of knowledge base article feedback for the organization. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.articleFeedback.list({ knowledge_base_id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The cursor to use for pagination. |
+| `limit` | `number` | No | The number of feedback submissions to fetch. Defaults to 100. Must be greater than 0 and less than 1000. |
+| `knowledge_base_id` | `string` | No | The ID of the knowledge base to filter by. |
+| `article_id` | `string` | No | The ID of the article to filter by. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `pagination` | `object \| null` | No | Pagination information for list responses. Absent when there are no more results. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  article_id?: string | null,
+  comment?: string | null | null,
+  id?: string | null,
+  knowledge_base_id?: string | null,
+  score?: number | null,
+  submitted_at?: string | null,
+  submitter?: {
+    contact?: {
+      email?: string | null,
+      id?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null
+    } | null
+  } | null | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  has_next_page?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
