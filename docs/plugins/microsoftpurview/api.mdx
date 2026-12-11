@@ -1,0 +1,586 @@
+---
+title: "Microsoft Purview API reference"
+sidebarTitle: "API"
+description: "API reference for Microsoft Purview: every `microsoftpurview.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Audit Queries
+
+### create
+
+`auditQueries.create`
+
+Submit an asynchronous Audit Search query for specified dates and optional workload filters. The submission consumes tenant audit-query quota.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftpurview.api.auditQueries.create({
+	displayName: 'SharePoint audit search',
+	filterStartDateTime: '2026-02-01T00:00:00Z',
+	filterEndDateTime: '2026-02-02T00:00:00Z',
+	serviceFilter: 'SharePoint',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string` | No | — |
+| `filterStartDateTime` | `string` | No | — |
+| `filterEndDateTime` | `string` | No | — |
+| `recordTypeFilters` | `string[]` | No | — |
+| `keywordFilter` | `string` | No | — |
+| `serviceFilter` | `string` | No | — |
+| `operationFilters` | `string[]` | No | — |
+| `userPrincipalNameFilters` | `string[]` | No | — |
+| `ipAddressFilters` | `string[]` | No | — |
+| `objectIdFilters` | `string[]` | No | — |
+| `administrativeUnitIdFilters` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `filterStartDateTime` | `string \| null` | No | — |
+| `filterEndDateTime` | `string \| null` | No | — |
+| `recordTypeFilters` | `string[] \| null` | No | — |
+| `keywordFilter` | `string \| null` | No | — |
+| `serviceFilter` | `string \| null` | No | — |
+| `operationFilters` | `string[] \| null` | No | — |
+| `userPrincipalNameFilters` | `string[] \| null` | No | — |
+| `ipAddressFilters` | `string[] \| null` | No | — |
+| `objectIdFilters` | `string[] \| null` | No | — |
+| `administrativeUnitIdFilters` | `string[] \| null` | No | — |
+
+
+
+---
+
+### get
+
+`auditQueries.get`
+
+Read a submitted Audit Search query by its ID, including its status before retrieving records.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftpurview.api.auditQueries.get({ auditLogQueryId: 'd2117d06-9269-4852-bd06-f3483a3d9e60' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auditLogQueryId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `filterStartDateTime` | `string \| null` | No | — |
+| `filterEndDateTime` | `string \| null` | No | — |
+| `recordTypeFilters` | `string[] \| null` | No | — |
+| `keywordFilter` | `string \| null` | No | — |
+| `serviceFilter` | `string \| null` | No | — |
+| `operationFilters` | `string[] \| null` | No | — |
+| `userPrincipalNameFilters` | `string[] \| null` | No | — |
+| `ipAddressFilters` | `string[] \| null` | No | — |
+| `objectIdFilters` | `string[] \| null` | No | — |
+| `administrativeUnitIdFilters` | `string[] \| null` | No | — |
+
+
+
+---
+
+### list
+
+`auditQueries.list`
+
+List recorded Microsoft Purview Audit Search queries and their status. Continue with nextLink from the previous result.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftpurview.api.auditQueries.list({ top: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `top` | `number` | No | — |
+| `skip` | `number` | No | — |
+| `nextLink` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[] \| null` | No | — |
+| `@odata.nextLink` | `string \| null` | No | — |
+| `@odata.count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  displayName?: string | null,
+  filterStartDateTime?: string | null,
+  filterEndDateTime?: string | null,
+  recordTypeFilters?: string[] | null,
+  keywordFilter?: string | null,
+  serviceFilter?: string | null,
+  operationFilters?: string[] | null,
+  userPrincipalNameFilters?: string[] | null,
+  ipAddressFilters?: string[] | null,
+  objectIdFilters?: string[] | null,
+  administrativeUnitIdFilters?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Audit Records
+
+### list
+
+`auditRecords.list`
+
+Read the records of one audit query. After the query succeeds, continue through its result pages with nextLink.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftpurview.api.auditRecords.list({ auditLogQueryId: 'd2117d06-9269-4852-bd06-f3483a3d9e60', top: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auditLogQueryId` | `string` | Yes | — |
+| `top` | `number` | No | — |
+| `skip` | `number` | No | — |
+| `nextLink` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[] \| null` | No | — |
+| `@odata.nextLink` | `string \| null` | No | — |
+| `@odata.count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  createdDateTime?: string | null,
+  auditLogRecordType?: string | null,
+  operation?: string | null,
+  service?: string | null,
+  auditData?: Record<string, any> | null,
+  userType?: string | null,
+  organizationId?: string | null,
+  objectId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Retention Labels
+
+### create
+
+`retentionLabels.create`
+
+Create a label that controls how Microsoft 365 content is retained and what happens when retention ends.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftpurview.api.retentionLabels.create({
+	displayName: 'Personnel information',
+	actionAfterRetentionPeriod: 'none',
+	behaviorDuringRetentionPeriod: 'retain',
+	retentionTrigger: 'dateLabeled',
+	retentionDuration: { '@odata.type': '#microsoft.graph.security.retentionDurationInDays', days: 1827 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string` | Yes | — |
+| `descriptionForAdmins` | `string` | No | — |
+| `descriptionForUsers` | `string` | No | — |
+| `actionAfterRetentionPeriod` | `none \| delete \| startDispositionReview` | Yes | — |
+| `behaviorDuringRetentionPeriod` | `doNotRetain \| retain \| retainAsRecord \| retainAsRegulatoryRecord` | Yes | — |
+| `retentionTrigger` | `dateLabeled \| dateCreated \| dateModified \| dateOfEvent` | Yes | — |
+| `retentionDuration` | `object` | Yes | — |
+| `defaultRecordBehavior` | `startLocked \| startUnlocked` | No | — |
+| `labelToBeApplied` | `string` | No | — |
+| `dispositionReviewStages` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="retentionDuration full type">
+
+```text
+{
+  @odata.type: #microsoft.graph.security.retentionDurationInDays | #microsoft.graph.security.retentionDurationForever,
+  days?: number
+}
+```
+</Accordion>
+
+<Accordion title="dispositionReviewStages full type">
+
+```text
+{
+  stageNumber?: number,
+  name?: string,
+  reviewersEmailAddresses?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `descriptionForAdmins` | `string \| null` | No | — |
+| `descriptionForUsers` | `string \| null` | No | — |
+| `actionAfterRetentionPeriod` | `string \| null` | No | — |
+| `behaviorDuringRetentionPeriod` | `string \| null` | No | — |
+| `retentionTrigger` | `string \| null` | No | — |
+| `retentionDuration` | `object \| null` | No | — |
+| `defaultRecordBehavior` | `string \| null` | No | — |
+| `labelToBeApplied` | `string \| null` | No | — |
+| `dispositionReviewStages` | `object[] \| null` | No | — |
+| `createdDateTime` | `string \| null` | No | — |
+| `lastModifiedDateTime` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="retentionDuration full type">
+
+```text
+{
+  @odata.type?: string | null,
+  days?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dispositionReviewStages full type">
+
+```text
+{
+  stageNumber?: number | null,
+  name?: string | null,
+  reviewersEmailAddresses?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`retentionLabels.delete`
+
+Remove the specified records-management retention label from the organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftpurview.api.retentionLabels.delete({ retentionLabelId: '9563a605-e827-4324-a5a9-09efddff1e50' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retentionLabelId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MicrosoftPurview accepted the call; it answered with no body. |
+
+
+
+---
+
+### get
+
+`retentionLabels.get`
+
+Read a retention label and optionally expand its defined file plan descriptors or event type.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftpurview.api.retentionLabels.get({ retentionLabelId: '9563a605-e827-4324-a5a9-09efddff1e50' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retentionLabelId` | `string` | Yes | — |
+| `expand` | `retentionEventType \| descriptors` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `descriptionForAdmins` | `string \| null` | No | — |
+| `descriptionForUsers` | `string \| null` | No | — |
+| `actionAfterRetentionPeriod` | `string \| null` | No | — |
+| `behaviorDuringRetentionPeriod` | `string \| null` | No | — |
+| `retentionTrigger` | `string \| null` | No | — |
+| `retentionDuration` | `object \| null` | No | — |
+| `defaultRecordBehavior` | `string \| null` | No | — |
+| `labelToBeApplied` | `string \| null` | No | — |
+| `dispositionReviewStages` | `object[] \| null` | No | — |
+| `createdDateTime` | `string \| null` | No | — |
+| `lastModifiedDateTime` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="retentionDuration full type">
+
+```text
+{
+  @odata.type?: string | null,
+  days?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dispositionReviewStages full type">
+
+```text
+{
+  stageNumber?: number | null,
+  name?: string | null,
+  reviewersEmailAddresses?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`retentionLabels.list`
+
+Read records-management retention labels for the Microsoft 365 organization. Continue through nextLink if present.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftpurview.api.retentionLabels.list({ top: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `top` | `number` | No | — |
+| `skip` | `number` | No | — |
+| `nextLink` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[] \| null` | No | — |
+| `@odata.nextLink` | `string \| null` | No | — |
+| `@odata.count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  descriptionForAdmins?: string | null,
+  descriptionForUsers?: string | null,
+  actionAfterRetentionPeriod?: string | null,
+  behaviorDuringRetentionPeriod?: string | null,
+  retentionTrigger?: string | null,
+  retentionDuration?: {
+    @odata.type?: string | null,
+    days?: number | null
+  } | null,
+  defaultRecordBehavior?: string | null,
+  labelToBeApplied?: string | null,
+  dispositionReviewStages?: {
+    stageNumber?: number | null,
+    name?: string | null,
+    reviewersEmailAddresses?: string[] | null
+  }[] | null,
+  createdDateTime?: string | null,
+  lastModifiedDateTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`retentionLabels.update`
+
+Change a Microsoft 365 retention label. Reduced retention duration or deletion actions can affect existing labeled items.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftpurview.api.retentionLabels.update({ retentionLabelId: '9563a605-e827-4324-a5a9-09efddff1e50', descriptionForAdmins: 'Retention label for personnel records' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retentionLabelId` | `string` | Yes | — |
+| `displayName` | `string` | No | — |
+| `descriptionForAdmins` | `string` | No | — |
+| `descriptionForUsers` | `string` | No | — |
+| `actionAfterRetentionPeriod` | `none \| delete \| startDispositionReview` | No | — |
+| `behaviorDuringRetentionPeriod` | `doNotRetain \| retain \| retainAsRecord \| retainAsRegulatoryRecord` | No | — |
+| `retentionTrigger` | `dateLabeled \| dateCreated \| dateModified \| dateOfEvent` | No | — |
+| `retentionDuration` | `object` | No | — |
+| `defaultRecordBehavior` | `startLocked \| startUnlocked` | No | — |
+| `labelToBeApplied` | `string` | No | — |
+| `dispositionReviewStages` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="retentionDuration full type">
+
+```text
+{
+  @odata.type: #microsoft.graph.security.retentionDurationInDays | #microsoft.graph.security.retentionDurationForever,
+  days?: number
+}
+```
+</Accordion>
+
+<Accordion title="dispositionReviewStages full type">
+
+```text
+{
+  stageNumber?: number,
+  name?: string,
+  reviewersEmailAddresses?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+| `descriptionForAdmins` | `string \| null` | No | — |
+| `descriptionForUsers` | `string \| null` | No | — |
+| `actionAfterRetentionPeriod` | `string \| null` | No | — |
+| `behaviorDuringRetentionPeriod` | `string \| null` | No | — |
+| `retentionTrigger` | `string \| null` | No | — |
+| `retentionDuration` | `object \| null` | No | — |
+| `defaultRecordBehavior` | `string \| null` | No | — |
+| `labelToBeApplied` | `string \| null` | No | — |
+| `dispositionReviewStages` | `object[] \| null` | No | — |
+| `createdDateTime` | `string \| null` | No | — |
+| `lastModifiedDateTime` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="retentionDuration full type">
+
+```text
+{
+  @odata.type?: string | null,
+  days?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dispositionReviewStages full type">
+
+```text
+{
+  stageNumber?: number | null,
+  name?: string | null,
+  reviewersEmailAddresses?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
