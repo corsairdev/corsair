@@ -1,0 +1,468 @@
+---
+title: "Deputy API: Access Roles"
+sidebarTitle: "Access Roles"
+description: "Deputy API reference for Access Roles: 8 `deputy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deputy API reference](/plugins/deputy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`accessRoles.create`
+
+Create an access role (a permission set employees can be given): its name, who it reports to and whether it requires two-factor sign-in.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.accessRoles.create({ name: 'Shift lead', reportsTo: 4, require2fa: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `reportsTo` | `number` | No | — |
+| `alsoReportsTo` | `number[]` | No | — |
+| `require2fa` | `boolean` | No | — |
+| `privilegesFrom` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `role` | `object \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  ranking?: number | null,
+  require2fa?: boolean | null,
+  reportsTo?: number | null,
+  alsoReportsTo?: number[] | null,
+  employeeCount?: number | null,
+  permissionCount?: number | null,
+  privilegeNames?: string[] | null,
+  lastUpdatedAt?: string | null,
+  operations?: {
+    view?: boolean | null,
+    edit?: boolean | null,
+    delete?: boolean | null,
+    duplicate?: boolean | null,
+    viewHistory?: boolean | null
+  } | null,
+  acceptsReportees?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`accessRoles.delete`
+
+Delete an access role by id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.accessRoles.delete({ roleId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`accessRoles.get`
+
+Get one access role by id, with its privileges and reporting lines.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.accessRoles.get({ roleId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `role` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  ranking?: number | null,
+  require2fa?: boolean | null,
+  reportsTo?: number | null,
+  alsoReportsTo?: number[] | null,
+  employeeCount?: number | null,
+  permissionCount?: number | null,
+  privilegeNames?: string[] | null,
+  lastUpdatedAt?: string | null,
+  operations?: {
+    view?: boolean | null,
+    edit?: boolean | null,
+    delete?: boolean | null,
+    duplicate?: boolean | null,
+    viewHistory?: boolean | null
+  } | null,
+  acceptsReportees?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPrivilegeHierarchy
+
+`accessRoles.getPrivilegeHierarchy`
+
+Get privilege hierarchy.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.accessRoles.getPrivilegeHierarchy({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `privilegeCategories` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="privilegeCategories full type">
+
+```text
+{
+  title?: string | null,
+  description?: string | null,
+  groups?: {
+    title?: string | null,
+    description?: string | null,
+    privileges?: {
+      collection?: {
+        title?: string | null,
+        privileges?: {
+          collection?: {
+            title?: string | null,
+            privileges?: (recursive)[] | null
+          } | null,
+          privilege?: {
+            name?: string | null,
+            title?: string | null,
+            description?: string | null,
+            callouts?: string[] | null,
+            dependencies?: {
+              privilege?: string | null,
+              when?: {
+                privilege?: string | null,
+                is?: boolean | null
+              } | null
+            }[] | null
+          } | null
+        }[] | null
+      } | null,
+      privilege?: {
+        name?: string | null,
+        title?: string | null,
+        description?: string | null,
+        callouts?: string[] | null,
+        dependencies?: {
+          privilege?: string | null,
+          when?: {
+            privilege?: string | null,
+            is?: boolean | null
+          } | null
+        }[] | null
+      } | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accessRoles.list`
+
+List all available roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.accessRoles.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `roles` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  ranking?: number | null,
+  require2fa?: boolean | null,
+  reportsTo?: number | null,
+  alsoReportsTo?: number[] | null,
+  employeeCount?: number | null,
+  permissionCount?: number | null,
+  privilegeNames?: string[] | null,
+  lastUpdatedAt?: string | null,
+  operations?: {
+    view?: boolean | null,
+    edit?: boolean | null,
+    delete?: boolean | null,
+    duplicate?: boolean | null,
+    viewHistory?: boolean | null
+  } | null,
+  acceptsReportees?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEmployees
+
+`accessRoles.listEmployees`
+
+Get team members by role.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.accessRoles.listEmployees({ roleId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string` | Yes | Role ID |
+| `displayName` | `string` | No | Optional search by display name. |
+| `limit` | `number` | No | Optional limit for pagination (default: 20, limit: 100). |
+| `offset` | `number` | No | Optional offset for pagination (default: 0). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `employees` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="employees full type">
+
+```text
+{
+  id?: string | null,
+  displayName?: string | null,
+  primaryLocation?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHistory
+
+`accessRoles.listHistory`
+
+List employee role history.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.accessRoles.listHistory({ roleId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `changes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="changes full type">
+
+```text
+{
+  changedAt?: string | null,
+  changedBy?: {
+    id?: string | null,
+    displayName?: string | null,
+    primaryLocation?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  fieldName?: string | null,
+  values?: {
+    title?: string | null,
+    oldValue?: string | null,
+    newValue?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`accessRoles.update`
+
+Update an access role by id: its name, reporting lines, privileges or two-factor requirement. It changes the privileges of everyone who holds the role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.accessRoles.update({ roleId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `number` | Yes | Role ID (required) |
+| `name` | `string` | No | — |
+| `reportsTo` | `number` | No | — |
+| `alsoReportsTo` | `number[]` | No | — |
+| `require2fa` | `boolean` | No | — |
+| `privileges` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `role` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  ranking?: number | null,
+  require2fa?: boolean | null,
+  reportsTo?: number | null,
+  alsoReportsTo?: number[] | null,
+  employeeCount?: number | null,
+  permissionCount?: number | null,
+  privilegeNames?: string[] | null,
+  lastUpdatedAt?: string | null,
+  operations?: {
+    view?: boolean | null,
+    edit?: boolean | null,
+    delete?: boolean | null,
+    duplicate?: boolean | null,
+    viewHistory?: boolean | null
+  } | null,
+  acceptsReportees?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

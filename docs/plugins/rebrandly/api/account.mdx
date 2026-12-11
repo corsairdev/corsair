@@ -1,0 +1,306 @@
+---
+title: "Rebrandly API: Account"
+sidebarTitle: "Account"
+description: "Rebrandly API reference for Account: 8 `rebrandly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Rebrandly API reference](/plugins/rebrandly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countAppKeys
+
+`account.countAppKeys`
+
+Count all app keys for the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.account.countAppKeys({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`account.get`
+
+Get current authenticated user's account details.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Account public ID |
+| `email` | `string \| null` | No | — |
+| `fullName` | `string \| null` | No | — |
+| `avatarUrl` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  plan?: {
+  } | null,
+  limits?: {
+  } | null,
+  billing?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBillingData
+
+`account.getBillingData`
+
+Get the billing data (address, tax info) for the current account. Feature: If `extra.hide_financials` feature is enabled, this returns 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.account.getBillingData({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerName` | `string \| null` | No | Customer/Company name (2-128 characters) |
+| `country` | `string \| null` | No | Country code (ISO 2-letter) |
+| `taxCountry` | `string \| null` | No | Tax country code if different from country |
+| `address` | `string \| null` | No | Street address (2-256 characters) |
+| `addressLine2` | `string \| null` | No | Additional address line |
+| `city` | `string \| null` | No | City name (2-90 characters) |
+| `state` | `string \| null` | No | State/Province (1-60 characters) |
+| `postalCode` | `string \| null` | No | Postal/ZIP code (max 20 characters) |
+| `regCode` | `string \| null` | No | Tax registration code (VAT number, etc.) |
+| `phoneNumber` | `string \| null` | No | Phone number (3-22 characters) |
+
+
+
+---
+
+## getStats
+
+`account.getStats`
+
+Get account statistics (currently returns empty object - reserved for future use).
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.account.getStats({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## listAppKeys
+
+`account.listAppKeys`
+
+List all app keys (credentials) for the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.account.listAppKeys({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results (default 25, max 25) |
+| `orderBy` | `string` | No | Field to sort by |
+| `orderDir` | `asc \| desc` | No | Sort direction |
+| `last` | `string` | No | Cursor for pagination (last item ID from previous page) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  apiKey?: string | null,
+  scopes?: string[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFeatures
+
+`account.listFeatures`
+
+Get all features available to the account (profile features, standard features, and addon features).
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.account.listFeatures({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revoked` | `boolean` | No | Filter by revoked status |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  config?: {
+  } | null,
+  revoked?: boolean | null,
+  isAddon?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSubscriptions
+
+`account.listSubscriptions`
+
+Get the subscription history (profile changes) for the current account.
+
+**Risk:** `read`
+
+```ts
+await corsair.rebrandly.api.account.listSubscriptions({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  planName?: string | null,
+  startDate?: string | null,
+  endDate?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateBillingData
+
+`account.updateBillingData`
+
+Update billing data for the account. Changes the billing address and tax details on the account's invoices.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rebrandly.api.account.updateBillingData({
+	customerName: 'Contoso Ltd',
+	country: 'US',
+	address: '1 Microsoft Way',
+	city: 'Redmond',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerName` | `string` | Yes | Customer/Company name (2-128 characters) |
+| `country` | `string` | Yes | Country code (ISO 2-letter) |
+| `taxCountry` | `string` | No | Tax country code if different from country |
+| `address` | `string` | Yes | Street address (2-256 characters) |
+| `addressLine2` | `string` | No | Additional address line |
+| `city` | `string` | Yes | City name (2-90 characters) |
+| `state` | `string` | No | State/Province (1-60 characters) |
+| `postalCode` | `string` | No | Postal/ZIP code (max 20 characters) |
+| `regCode` | `string` | No | Tax registration code (VAT number, etc.) |
+| `phoneNumber` | `string` | No | Phone number (3-22 characters) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerName` | `string \| null` | No | Customer/Company name (2-128 characters) |
+| `country` | `string \| null` | No | Country code (ISO 2-letter) |
+| `taxCountry` | `string \| null` | No | Tax country code if different from country |
+| `address` | `string \| null` | No | Street address (2-256 characters) |
+| `addressLine2` | `string \| null` | No | Additional address line |
+| `city` | `string \| null` | No | City name (2-90 characters) |
+| `state` | `string \| null` | No | State/Province (1-60 characters) |
+| `postalCode` | `string \| null` | No | Postal/ZIP code (max 20 characters) |
+| `regCode` | `string \| null` | No | Tax registration code (VAT number, etc.) |
+| `phoneNumber` | `string \| null` | No | Phone number (3-22 characters) |
+
+
+
+---
+

@@ -1,0 +1,309 @@
+---
+title: "EODHD API: Exchanges"
+sidebarTitle: "Exchanges"
+description: "EODHD API reference for Exchanges: 6 `eodhd.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [EODHD API reference](/plugins/eodhd/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDetails
+
+`exchanges.getDetails`
+
+Retrieve details for a specific exchange.
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.exchanges.getDetails({ EXCHANGE_CODE: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EXCHANGE_CODE` | `string` | Yes | Exchange code for which details are to be retrieved (e.g., 'US' for the USA exchange). |
+| `from` | `string` | No | Start date for holiday data (YYYY-MM-DD). Defaults to 6 months before the current date. |
+| `to` | `string` | No | End date for holiday data (YYYY-MM-DD). Defaults to 6 months after the current date. |
+| `format_version` | `number` | No | Response format version. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string \| null` | No | — |
+| `Code` | `string \| null` | No | — |
+| `OperatingMIC` | `string \| null` | No | — |
+| `Country` | `string \| null` | No | — |
+| `Currency` | `string \| null` | No | — |
+| `Timezone` | `string \| null` | No | — |
+| `ExchangeHolidays` | `object[] \| null` | No | — |
+| `ExchangeEarlyCloseDays` | `object[] \| null` | No | — |
+| `isOpen` | `boolean \| null` | No | — |
+| `TradingHours` | `object \| null` | No | — |
+| `ActiveTickers` | `number \| null` | No | — |
+| `PreviousDayUpdatedTickers` | `number \| null` | No | — |
+| `UpdatedTickers` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ExchangeHolidays full type">
+
+```text
+{
+  Holiday?: string | null,
+  Date?: string | null,
+  Type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ExchangeEarlyCloseDays full type">
+
+```text
+{
+  Date?: string | null,
+  CloseTime?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="TradingHours full type">
+
+```text
+{
+  Open?: string | null,
+  Close?: string | null,
+  OpenUTC?: string | null,
+  CloseUTC?: string | null,
+  WorkingDays?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getIdMapping
+
+`exchanges.getIdMapping`
+
+Map between financial identifiers.
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.exchanges.getIdMapping({ filterSymbol: 'AAPL', pageLimit: 2, pageOffset: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filterSymbol` | `string` | No | Filter by ticker symbol (e.g., 'AAPL'). |
+| `filterEx` | `string` | No | Filter by exchange code (e.g., 'US'). |
+| `filterIsin` | `string` | No | Filter by ISIN code (e.g., 'US0378331005'). |
+| `filterFigi` | `string` | No | Filter by FIGI identifier. |
+| `filterLei` | `string` | No | Filter by LEI code. |
+| `filterCusip` | `string` | No | Filter by CUSIP identifier. |
+| `filterCik` | `string` | No | Filter by CIK number. |
+| `pageLimit` | `number` | No | Number of records per page. |
+| `pageOffset` | `number` | No | Pagination offset. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Code?: string | null,
+  Exchange?: string | null,
+  Name?: string | null,
+  ISIN?: string | null,
+  FIGI?: string | null,
+  LEI?: string | null,
+  CUSIP?: string | null,
+  CIK?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMarketDetails
+
+`exchanges.getMarketDetails`
+
+Get exchange details and trading hours (v2).
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.exchanges.getMarketDetails({ code: 'US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | Exchange code (case-insensitive). Use /v2/exchange-details to get the list of supported codes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `any[] \| null` | No | Reserved for future use. |
+| `links` | `any[] \| null` | No | Reserved for future use. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  Name?: string | null,
+  Code?: string | null,
+  Timezone?: string | null,
+  TradingHours?: {
+    Open?: string | null,
+    Close?: string | null,
+    WorkingDays?: string | null,
+    PreMarketOpen?: string | null,
+    PreMarketClose?: string | null,
+    AfterHoursOpen?: string | null,
+    AfterHoursClose?: string | null,
+    LunchBreakStart?: string | null,
+    LunchBreakEnd?: string | null
+  } | null,
+  ExchangeHolidays?: Record<string, {
+    Holiday?: string | null,
+    Type?: string | null,
+    EarlyClose?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`exchanges.list`
+
+List supported exchanges.
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.exchanges.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Name?: string | null,
+  Code?: string | null,
+  OperatingMIC?: string | null | null,
+  Country?: string | null,
+  Currency?: string | null,
+  CountryISO2?: string | null,
+  CountryISO3?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMarketDetails
+
+`exchanges.listMarketDetails`
+
+List available exchanges (v2).
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.exchanges.listMarketDetails({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string[] \| null` | No | Array of supported exchange codes. |
+
+
+
+---
+
+## listSymbols
+
+`exchanges.listSymbols`
+
+Retrieve the list of tickers for a specific exchange.
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.exchanges.listSymbols({ exchangeCode: 'US', type: 'stock' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exchangeCode` | `string` | Yes | Exchange code, e.g., 'PSE' for the Philippines Stock Exchange or 'US' for combined US exchanges. |
+| `delisted` | `0 \| 1` | No | Include delisted (inactive) tickers. Set to '1' to include. |
+| `type` | `common_stock \| preferred_stock \| stock \| etf \| fund` | No | Filter by ticker type. Options: 'common_stock', 'preferred_stock', 'stock', 'etf', 'fund'. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Code?: string | null,
+  Name?: string | null,
+  Country?: string | null,
+  Exchange?: string | null,
+  Currency?: string | null,
+  Type?: string | null,
+  Isin?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

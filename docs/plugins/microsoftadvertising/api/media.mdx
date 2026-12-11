@@ -1,0 +1,1429 @@
+---
+title: "Microsoft Advertising API: Media"
+sidebarTitle: "Media"
+description: "Microsoft Advertising API reference for Media: 16 `microsoftadvertising.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Advertising API reference](/plugins/microsoftadvertising/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`media.add`
+
+Adds the specified media to an account's asset library. Depending on the type of Media, you can then add the media to one or more ImageAdExtension or ResponsiveAd objects. For image media, set AdvertiserAILabel to declare whether the asset contains AI-generated content and request a visible AI watermark where supported. To update the declaration for an existing image, use UpdateMedia. For more information, see AI transparency.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftadvertising.api.media.add({
+	AccountId: '180512345',
+	Media: [{
+		Type: 'Image',
+		MediaType: 'Image',
+		Data: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+		Text: 'Trail shoe on a muddy forest path',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `AccountId` | `string \| null` | No | The identifier of the account that owns the asset library. |
+| `Media` | `object[] \| null` | No | An array of *Media* to add to the account's asset library. You can add a maximum of 10 media in a single call. |
+
+<AccordionGroup>
+<Accordion title="Media full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    MediaType?: string | null,
+    Type?: Image | null,
+    Text?: string | null,
+    AdvertiserAILabel?: NotSupportedForGivenRevision | AIWithVisibleWatermark | AIContent | NoAIContent | null,
+    Data?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MediaIds` | `string[] \| null \| null` | No | — |
+
+
+
+---
+
+## addHtml5
+
+`media.addHtml5`
+
+Adds array of HTML5 assets to a specified campaign.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftadvertising.api.media.addHtml5({
+	HTML5Assets: [{
+		Name: 'spring-trail-banner.zip',
+		Url: 'https://www.contoso.com/creatives/spring-trail-banner.zip',
+		DestinationUrl: 'https://www.contoso.com/trail-running-shoes',
+		Width: 300,
+		Height: 250,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `HTML5Assets` | `object[] \| null` | No | Array of HTML5 assets to add to the specified campaign. |
+
+<AccordionGroup>
+<Accordion title="HTML5Assets full type">
+
+```text
+(
+  {
+    Name?: string | null,
+    Url?: string | null,
+    Text?: string | null,
+    DestinationUrl?: string | null,
+    ThumbnailUrl?: string | null,
+    Width?: number | null,
+    Height?: number | null,
+    Status?: string | null,
+    CreatedDateTimeInUTC?: string | null,
+    ModifiedDateTimeInUTC?: string | null,
+    FailureCode?: string | null,
+    Id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HTML5AssetIds` | `string[] \| null \| null` | No | — |
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addVideos
+
+`media.addVideos`
+
+Adds one or more videos to an account. Set AdvertiserAILabel to declare whether a video contains AI-generated content and request a visible AI watermark where supported. Do not set SystemAIDetectionSignal; it is read-only. For more information, see AI transparency.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftadvertising.api.media.addVideos({
+	Videos: [{ SourceUrl: 'https://www.contoso.com/creatives/trail-shoes-15s.mp4', Description: 'Trail shoes - 15 second spot' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `Videos` | `object[] \| null` | No | The list of videos to add to the account. The maximum size of the list is 100 items per service request. |
+
+<AccordionGroup>
+<Accordion title="Videos full type">
+
+```text
+(
+  {
+    Description?: string | null,
+    ThumbnailUrl?: string | null,
+    SourceUrl?: string | null,
+    Url?: string | null,
+    AspectRatio?: string | null,
+    DurationInMilliseconds?: number | null,
+    Status?: string | null,
+    CreatedDateTimeInUTC?: string | null,
+    ModifiedDateTimeInUTC?: string | null,
+    FailureCode?: string | null,
+    AdvertiserAILabel?: NotSupportedForGivenRevision | AIWithVisibleWatermark | AIContent | NoAIContent | null,
+    SystemAIDetectionSignal?: NotSupportedForGivenRevision | MicrosoftAIGenerated | AISignatureDetected | NoSignalDetected | null,
+    Id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `VideoIds` | `string[] \| null \| null` | No | — |
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteHtml5
+
+`media.deleteHtml5`
+
+Deletes array of HTML5 assets from a specified campaign.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.media.deleteHtml5({
+	HTML5AssetIds: ['723907024'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `HTML5AssetIds` | `string[] \| null` | No | Array of HTML5 asset IDs to delete from the specified campaign. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`media.deleteMany`
+
+Deletes the specified media from an account's media library.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.media.deleteMany({
+	AccountId: '180512345',
+	MediaIds: ['773456120'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `AccountId` | `string \| null` | No | The identifier of the account that owns the media library. |
+| `MediaIds` | `string[] \| null` | No | A maximum of 100 media identifiers to delete from the account's media library. You cannot delete media that is associated or assigned to an ImageAdExtension or ResponsiveAd object. Otherwise this operation will return the 4024 CampaignServiceMediaIsAssociated error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteManyVideos
+
+`media.deleteManyVideos`
+
+Deletes one or more videos from the account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.media.deleteManyVideos({
+	VideoIds: ['700491382'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `VideoIds` | `string[] \| null` | No | The identifiers of videos to delete. The maximum size of the list is 100 items per service request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSupportedClipchampAudio
+
+`media.getSupportedClipchampAudio`
+
+Gets the specified supported clip champ audio.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.media.getSupportedClipchampAudio({
+	AudioFilter: {
+		Categories: ['Upbeat'],
+		AudioNames: ['Upbeat acoustic'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `AudioFilter` | `object \| null` | No | The criteria to use to filter the supported audio tracks. |
+
+<AccordionGroup>
+<Accordion title="AudioFilter full type">
+
+```text
+{
+  Categories?: string[] | null,
+  AudioNames?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  Audio?: (
+    {
+      Category?: string | null | null,
+      AudioName?: string | null | null,
+      Url?: string | null | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssociations
+
+`media.listAssociations`
+
+Gets the media associations of the specified entity type from an account's media library.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.media.listAssociations({
+	MediaIds: ['773456120'],
+	MediaEnabledEntities: 'ImageAdExtension',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `MediaIds` | `string[] \| null` | No | The identifiers of the media to get corresponding entity associations. You can specify a maximum of 100 media identifiers in a single call. |
+| `MediaEnabledEntities` | `string \| null` | No | Filters the results to only return media associations with the specified type of media enabled entity. The only supported media filter for this operation is ImageAdExtension. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartialErrors` | `object[] \| null` | No | — |
+| `MediaAssociations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="MediaAssociations full type">
+
+```text
+(
+  {
+    MediaId?: string | null | null,
+    MediaEnabledEntity?: string | null | null,
+    EntityId?: string | null | null
+  }[] | {
+    MediaId?: string | null | null,
+    MediaEnabledEntity?: string | null | null,
+    EntityId?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listClipchampTemplates
+
+`media.listClipchampTemplates`
+
+Gets the specified clip champ templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.media.listClipchampTemplates({
+	Mock: true,
+	MaxAdsCount: 10,
+	TemplateFilter: {
+		Themes: ['Outdoor'],
+		AspectRatios: ['16:9'],
+		TemplateIds: ['409358034'],
+		Durations: [10],
+	},
+	Locale: 'en-US',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `Mock` | `boolean \| null` | No | Determines whether to return mock template data. |
+| `MaxAdsCount` | `number \| null` | No | The maximum number of video templates to return. |
+| `TemplateFilter` | `object \| null` | No | The criteria to use to filter the video templates. |
+| `Locale` | `string \| null` | No | The locale of the video templates to return. |
+
+<AccordionGroup>
+<Accordion title="TemplateFilter full type">
+
+```text
+{
+  Themes?: string[] | null,
+  AspectRatios?: string[] | null,
+  TemplateIds?: string[] | null,
+  Durations?: number[] | null,
+  MaxMediaAssetCount?: number | null,
+  MaxTextAssetCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Templates` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Templates full type">
+
+```text
+(
+  {
+    TemplateId?: string | null | null,
+    TemplateName?: string | null | null,
+    TemplateDescription?: string | null | null,
+    Duration?: number | null | null,
+    AspectRatio?: string | null | null,
+    Themes?: string[] | null | null,
+    NumberOfImages?: number | null | null,
+    NumberOfText?: number | null | null,
+    NumberOfLogos?: number | null | null,
+    TemplateThumbnailUrl?: string | null | null,
+    TemplatePreviewUrl?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHtml5ByIds
+
+`media.listHtml5ByIds`
+
+Retrieve HTML5 assets by their IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.media.listHtml5ByIds({
+	HTML5AssetIds: ['723907024'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `HTML5AssetIds` | `string[] \| null` | No | An array of the HTML5 asset IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HTML5Assets` | `object[] \| null` | No | — |
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="HTML5Assets full type">
+
+```text
+(
+  {
+    Name?: string | null | null,
+    Url?: string | null | null,
+    Text?: string | null | null,
+    DestinationUrl?: string | null | null,
+    ThumbnailUrl?: string | null | null,
+    Width?: number | null | null,
+    Height?: number | null | null,
+    Status?: string | null | null,
+    CreatedDateTimeInUTC?: string | null | null,
+    ModifiedDateTimeInUTC?: string | null | null,
+    FailureCode?: string | null | null,
+    Id?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMetaDataByAccountId
+
+`media.listMetaDataByAccountId`
+
+Gets the media meta data of the specified entity type from an account's media library.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.media.listMetaDataByAccountId({
+	MediaEnabledEntities: 'ImageAdExtension',
+	PageInfo: { Index: 0, Size: 100 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `MediaEnabledEntities` | `string \| null` | No | Determines the type of media enabled entity to get meta data. Supported values are ImageAdExtension and ResponsiveAd. You may include multiple values as flags. How you specify multiple flags depends on the programming language that you use. |
+| `PageInfo` | `object \| null` | No | Determines the index and size of media meta data results per page. By default if this element is not specified, the defaut page Index is 0 and the default Size is 1,000. |
+| `ReturnAdditionalFields` | `string \| null` | No | The list of additional properties that you want included within each returned auction insight KPI. The additional field values enable you to get the latest features using the current version of the Ad Insight API, and in the next version the corresponding elements will be included by default. |
+
+<AccordionGroup>
+<Accordion title="PageInfo full type">
+
+```text
+{
+  Index?: number | null,
+  Size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MediaMetaData` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="MediaMetaData full type">
+
+```text
+(
+  {
+    Id?: string | null | null,
+    MediaType?: string | null | null,
+    Type?: string | null | null,
+    Representations?: (
+      {
+        Name?: string | null | null,
+        Url?: string | null | null,
+        Type?: string | null | null,
+        Height?: number | null | null,
+        Width?: number | null | null
+      } | {
+        Name?: string | null | null,
+        Url?: string | null | null,
+        Type?: string | null | null
+      } | null
+    )[] | null | null,
+    Text?: string | null | null,
+    AdvertiserAILabel?: string | null | null,
+    SystemAIDetectionSignal?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMetaDataByIds
+
+`media.listMetaDataByIds`
+
+Gets the specified media meta data from an account's media library.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.media.listMetaDataByIds({
+	MediaIds: ['773456120'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `MediaIds` | `string[] \| null` | No | The identifiers of the media to get. You can specify a maximum of 100 media identifiers in a single call. |
+| `ReturnAdditionalFields` | `string \| null` | No | The list of additional properties that you want included within each returned auction insight KPI. The additional field values enable you to get the latest features using the current version of the Ad Insight API, and in the next version the corresponding elements will be included by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MediaMetaData` | `object[] \| null` | No | — |
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="MediaMetaData full type">
+
+```text
+(
+  {
+    Id?: string | null | null,
+    MediaType?: string | null | null,
+    Type?: string | null | null,
+    Representations?: (
+      {
+        Name?: string | null | null,
+        Url?: string | null | null,
+        Type?: string | null | null,
+        Height?: number | null | null,
+        Width?: number | null | null
+      } | {
+        Name?: string | null | null,
+        Url?: string | null | null,
+        Type?: string | null | null
+      } | null
+    )[] | null | null,
+    Text?: string | null | null,
+    AdvertiserAILabel?: string | null | null,
+    SystemAIDetectionSignal?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSupportedFonts
+
+`media.listSupportedFonts`
+
+Lists the fonts a responsive ad of the given `AdSubType` can use for its text.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.media.listSupportedFonts({ AdSubType: 'Video' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `AdSubType` | `string \| null` | No | The ad subtype for which to get supported fonts. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  SupportedFonts?: (
+    {
+      FontFamily?: string | null | null,
+      FontWeights?: string[] | null | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVideosByIds
+
+`media.listVideosByIds`
+
+Gets videos by video identifiers.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.media.listVideosByIds({
+	VideoIds: ['700491382'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `VideoIds` | `string[] \| null` | No | The identifiers of the videos to get. The maximum size of the list is 1,000 items per service request. If this element is not specified, the operation will return all active videos in the account (1,000 results per page). |
+| `PageInfo` | `object \| null` | No | Determines the index and size of video results per page. This request element is optional. If this element is not specified, the defaut page Index is *0* and the default Size is *1,000*. |
+
+<AccordionGroup>
+<Accordion title="PageInfo full type">
+
+```text
+{
+  Index?: number | null,
+  Size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Videos` | `object[] \| null` | No | — |
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Videos full type">
+
+```text
+(
+  {
+    Description?: string | null | null,
+    ThumbnailUrl?: string | null | null,
+    SourceUrl?: string | null | null,
+    Url?: string | null | null,
+    AspectRatio?: string | null | null,
+    DurationInMilliseconds?: number | null | null,
+    Status?: string | null | null,
+    CreatedDateTimeInUTC?: string | null | null,
+    ModifiedDateTimeInUTC?: string | null | null,
+    FailureCode?: string | null | null,
+    AdvertiserAILabel?: string | null | null,
+    SystemAIDetectionSignal?: string | null | null,
+    Id?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`media.update`
+
+Updates advertiser-settable properties of existing image media in an account's asset library. Use this operation to update AdvertiserAILabel for an existing image. After the label has been set, it cannot be cleared. SystemAIDetectionSignal is read-only and cannot be set or modified. The operation supports partial success when multiple media items are submitted. Check *PartialErrors* for items that failed. To update video assets, use UpdateVideos.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.media.update({
+	AccountId: '180512345',
+	Media: [{ Type: 'Image', Id: '244655793' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `AccountId` | `string \| null` | No | The identifier of the account that owns the asset library. |
+| `Media` | `object[] \| null` | No | An array of existing image media to update. For each item, specify the Id of the existing image and the advertiser-settable properties to update, such as AdvertiserAILabel. |
+
+<AccordionGroup>
+<Accordion title="Media full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    MediaType?: string | null,
+    Type?: Image | null,
+    Text?: string | null,
+    AdvertiserAILabel?: NotSupportedForGivenRevision | AIWithVisibleWatermark | AIContent | NoAIContent | null,
+    Data?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateVideos
+
+`media.updateVideos`
+
+Updates the videos within the account. Use AdvertiserAILabel to update the AI-content declaration for an existing video. After the label has been set, it cannot be cleared. Do not set SystemAIDetectionSignal; it is read-only. For more information, see AI transparency.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.media.updateVideos({
+	Videos: [{
+		Description: 'Spring 2027 trail running push',
+		ThumbnailUrl: 'https://www.contoso.com/trail-running-shoes',
+		SourceUrl: 'https://www.contoso.com/trail-running-shoes',
+		Url: 'https://www.contoso.com/trail-running-shoes',
+		AspectRatio: '16:9',
+		DurationInMilliseconds: 10,
+		Status: 'Active',
+		AdvertiserAILabel: 'NotSupportedForGivenRevision',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `Videos` | `object[] \| null` | No | The list of videos that you want to update. The maximum size of the list is 100 items per service request. |
+
+<AccordionGroup>
+<Accordion title="Videos full type">
+
+```text
+(
+  {
+    Description?: string | null,
+    ThumbnailUrl?: string | null,
+    SourceUrl?: string | null,
+    Url?: string | null,
+    AspectRatio?: string | null,
+    DurationInMilliseconds?: number | null,
+    Status?: string | null,
+    CreatedDateTimeInUTC?: string | null,
+    ModifiedDateTimeInUTC?: string | null,
+    FailureCode?: string | null,
+    AdvertiserAILabel?: NotSupportedForGivenRevision | AIWithVisibleWatermark | AIContent | NoAIContent | null,
+    SystemAIDetectionSignal?: NotSupportedForGivenRevision | MicrosoftAIGenerated | AISignatureDetected | NoSignalDetected | null,
+    Id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

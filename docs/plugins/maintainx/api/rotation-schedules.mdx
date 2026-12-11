@@ -1,0 +1,437 @@
+---
+title: "MaintainX API: Rotation Schedules"
+sidebarTitle: "Rotation Schedules"
+description: "MaintainX API reference for Rotation Schedules: 6 `maintainx.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MaintainX API reference](/plugins/maintainx/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`rotationSchedules.create`
+
+Create rotation schedule
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.rotationSchedules.create({
+	body: {
+		name: 'x',
+		startDate: '2024-01-01T00:00:00.000Z',
+		days: [{ dayIndex: 1, dayType: 'WORKING', seconds: 1 }],
+		userIds: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  startDate: string,
+  days: {
+    dayIndex: number,
+    dayType: WORKING | NON_WORKING,
+    seconds: number
+  }[],
+  userIds: number[],
+  isDefault?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Global ID of the rotation schedule. `0` is an alias addressing the organization's current default rotation: its saved default when it has one, otherwise the virtual default it gets until it saves one of its own. Responses always carry the canonical id, so a request against `0` can come back with a different `id`. |
+
+
+
+---
+
+## delete
+
+`rotationSchedules.delete`
+
+Delete rotation schedule
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maintainx.api.rotationSchedules.delete({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`rotationSchedules.get`
+
+Get rotation schedule
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.rotationSchedules.get({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rotationSchedule` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rotationSchedule full type">
+
+```text
+{
+  id: number,
+  organizationId: number,
+  name: string,
+  startDate: string,
+  days: {
+    dayIndex: number,
+    dayType: WORKING | NON_WORKING,
+    seconds: number
+  }[],
+  isDefault: boolean,
+  sourceTemplatePattern?: string | null,
+  assignedUsersCount: number,
+  createdAt?: string,
+  updatedAt?: string | null,
+  archivedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`rotationSchedules.list`
+
+List rotation schedules
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.rotationSchedules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+| `organizationIds` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  cursor?: string,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rotationSchedules` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | The cursor to retrieve the next page of Rotation Schedules. |
+| `nextPageUrl` | `string \| null` | Yes | Path with query parameters that can be used to retrieve the next page of Rotation Schedules. |
+
+<AccordionGroup>
+<Accordion title="rotationSchedules full type">
+
+```text
+{
+  id: number,
+  organizationId: number,
+  name: string,
+  startDate: string,
+  days: {
+    dayIndex: number,
+    dayType: WORKING | NON_WORKING,
+    seconds: number
+  }[],
+  isDefault: boolean,
+  sourceTemplatePattern?: string | null,
+  assignedUsersCount: number,
+  createdAt?: string,
+  updatedAt?: string | null,
+  archivedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssignedUsers
+
+`rotationSchedules.listAssignedUsers`
+
+List rotation schedule assigned users
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.rotationSchedules.listAssignedUsers({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  cursor?: string,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignedusers` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | The cursor to retrieve the next page of Assigned Users. |
+| `nextPageUrl` | `string \| null` | Yes | Path with query parameters that can be used to retrieve the next page of Assigned Users. |
+
+<AccordionGroup>
+<Accordion title="assignedusers full type">
+
+```text
+{
+  id: number,
+  firstName: string,
+  lastName: string,
+  email?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`rotationSchedules.update`
+
+Update rotation schedule
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.rotationSchedules.update({
+	path: { id: 1 },
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  startDate?: string,
+  days?: {
+    dayIndex: number,
+    dayType: WORKING | NON_WORKING,
+    seconds: number
+  }[],
+  users?: {
+    addedIds?: number[],
+    removedIds?: number[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rotationSchedule` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rotationSchedule full type">
+
+```text
+{
+  id: number,
+  organizationId: number,
+  name: string,
+  startDate: string,
+  days: {
+    dayIndex: number,
+    dayType: WORKING | NON_WORKING,
+    seconds: number
+  }[],
+  isDefault: boolean,
+  sourceTemplatePattern?: string | null,
+  assignedUsersCount: number,
+  createdAt?: string,
+  updatedAt?: string | null,
+  archivedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

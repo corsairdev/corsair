@@ -1,0 +1,338 @@
+---
+title: "Okta API: Email Servers"
+sidebarTitle: "Email Servers"
+description: "Okta API reference for Email Servers: 6 `okta.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Okta API reference](/plugins/okta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`emailServers.create`
+
+Create a custom SMTP server.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.emailServers.create({
+	alias: 'CustomServer1 New Alias',
+	authType: 'BASIC_SMTP_AUTH',
+	enabled: true,
+	host: 'smtp.example.com',
+	port: 1,
+	username: 'user@example.com',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alias` | `string` | Yes | Human-readable name for your SMTP server |
+| `authType` | `BASIC_SMTP_AUTH \| OAUTH2_CLIENT_CREDENTIALS \| OAUTH2_JWT_BEARER_GRANT` | Yes | &lt;x-lifecycle-container&gt;&lt;x-lifecycle class="ea"&gt;&lt;/x-lifecycle&gt; &lt;x-lifecycle class="oie"&gt;&lt;/x-lifecycle&gt;&lt;/x-lifecycle-container&gt;The authentication type that's used by your SMTP server |
+| `enabled` | `boolean` | Yes | If `true`, all email traffic is routed through your SMTP server |
+| `host` | `string` | Yes | Hostname or IP address of your SMTP server |
+| `port` | `number` | Yes | Port number of your SMTP server |
+| `username` | `string` | Yes | Username that's used to access your SMTP server |
+| `password` | `string` | No | The password of the user account that's used to sign in to your SMTP server |
+| `clientId` | `string` | No | The client ID that's used to access your SMTP server. This client ID is obtained when you create an OAuth 2.0 app with your email provider. |
+| `clientSecret` | `string` | No | The client secret that's used to access your SMTP server. This client secret is obtained when you create an OAuth 2.0 app with your email provider. |
+| `scopes` | `string[]` | No | List of OAuth 2.0 scopes for your SMTP server. You must provide a scope that allows your email server to send emails. |
+| `tokenEndpoint` | `string` | No | The email provider's specific URL where the OAuth 2.0 app sends its credentials (or signed JWT) to exchange them for an access token |
+| `tokenEndpointAuthMethod` | `CLIENT_SECRET_BASIC \| CLIENT_SECRET_POST` | No | This method determines how your OAuth 2.0 app sends its credentials (`client_id` and `client_secret`) to the provider's server when requesting an access token. |
+| `audience` | `string` | No | The URI of the authorization server that verifies the token. This is typically the token URI of your JWT. |
+| `issuer` | `string` | No | The unique ID of the entity that creates the JWT. This can sometimes be the email address of the user who creates the JWT. Check with your email provider for the correct value. |
+| `keyId` | `string` | No | The ID of the private key that's used to sign the JWT |
+| `privateKey` | `string` | No | The secret RSA key that's used to cryptographically sign the JWT |
+| `signingAlgorithm` | `RS256` | No | The signing algorithm that's used to sign the JWT |
+| `subject` | `string` | No | The email address of the user account that the OAuth 2.0 app impersonates to send emails |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alias` | `string \| null` | No | Human-readable name for your SMTP server |
+| `authType` | `string \| null` | No | &lt;x-lifecycle-container&gt;&lt;x-lifecycle class="ea"&gt;&lt;/x-lifecycle&gt; &lt;x-lifecycle class="oie"&gt;&lt;/x-lifecycle&gt;&lt;/x-lifecycle-container&gt;The authentication type that's used by your SMTP server |
+| `enabled` | `boolean \| null` | No | If `true`, all email traffic is routed through your SMTP server |
+| `host` | `string \| null` | No | Hostname or IP address of your SMTP server |
+| `id` | `string \| null` | No | ID of your SMTP server |
+| `port` | `number \| null` | No | Port number of your SMTP server |
+| `username` | `string \| null` | No | Username that's used to access your SMTP server |
+
+
+
+---
+
+## delete
+
+`emailServers.delete`
+
+Delete an SMTP server configuration.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.okta.api.emailServers.delete({ emailServerId: 'ada@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailServerId` | `string` | Yes | ID of your SMTP server configuration |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`emailServers.get`
+
+Retrieve an SMTP server configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.emailServers.get({ emailServerId: 'ada@northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailServerId` | `string` | Yes | ID of your SMTP server configuration |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  alias?: string | null,
+  authType?: string | null,
+  enabled?: boolean | null,
+  host?: string | null,
+  id?: string | null,
+  port?: number | null,
+  username?: string | null,
+  password?: string | null
+} | {
+  alias?: string | null,
+  authType?: string | null,
+  enabled?: boolean | null,
+  host?: string | null,
+  id?: string | null,
+  port?: number | null,
+  username?: string | null,
+  clientId?: string | null,
+  clientSecret?: string | null,
+  scopes?: string[] | null,
+  tokenEndpoint?: string | null,
+  tokenEndpointAuthMethod?: string | null
+} | {
+  alias?: string | null,
+  authType?: string | null,
+  enabled?: boolean | null,
+  host?: string | null,
+  id?: string | null,
+  port?: number | null,
+  username?: string | null,
+  audience?: string | null,
+  clientId?: string | null,
+  issuer?: string | null,
+  keyId?: string | null,
+  privateKey?: string | null,
+  scopes?: string[] | null,
+  signingAlgorithm?: string | null,
+  subject?: string | null,
+  tokenEndpoint?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`emailServers.list`
+
+List all enrolled SMTP servers.
+
+**Risk:** `read`
+
+```ts
+await corsair.okta.api.emailServers.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email-servers` | `object[] \| null` | No | List of enrolled SMTP servers |
+
+<AccordionGroup>
+<Accordion title="email-servers full type">
+
+```text
+{
+  alias?: string | null,
+  authType?: string | null,
+  enabled?: boolean | null,
+  host?: string | null,
+  id?: string | null,
+  port?: number | null,
+  username?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## test
+
+`emailServers.test`
+
+Test an SMTP server configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.emailServers.test({ emailServerId: 'ada@northwind.test', fromAddress: 'sender@host.com', toAddress: 'receiver@host.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailServerId` | `string` | Yes | ID of your SMTP server configuration |
+| `fromAddress` | `string` | Yes | Email address that sends test emails |
+| `toAddress` | `string` | Yes | Email address that receives test emails |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Okta accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`emailServers.update`
+
+Update an SMTP server configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.okta.api.emailServers.update({ emailServerId: 'ada@northwind.test', authType: 'BASIC_SMTP_AUTH' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emailServerId` | `string` | Yes | ID of your SMTP server configuration |
+| `alias` | `string` | No | Human-readable name for your SMTP server |
+| `authType` | `BASIC_SMTP_AUTH \| OAUTH2_CLIENT_CREDENTIALS \| OAUTH2_JWT_BEARER_GRANT` | Yes | &lt;x-lifecycle-container&gt;&lt;x-lifecycle class="ea"&gt;&lt;/x-lifecycle&gt; &lt;x-lifecycle class="oie"&gt;&lt;/x-lifecycle&gt;&lt;/x-lifecycle-container&gt;The authentication type that's used by your SMTP server |
+| `enabled` | `boolean` | No | If `true`, all email traffic is routed through your SMTP server |
+| `host` | `string` | No | Hostname or IP address of your SMTP server |
+| `port` | `number` | No | Port number of your SMTP server |
+| `username` | `string` | No | Username that's used to access your SMTP server |
+| `password` | `string` | No | The password of the user account that's used to sign in to your SMTP server |
+| `clientId` | `string` | No | The client ID that's used to access your SMTP server. This client ID is obtained when you create an OAuth 2.0 app with your email provider. |
+| `clientSecret` | `string` | No | The client secret that's used to access your SMTP server. This client secret is obtained when you create an OAuth 2.0 app with your email provider. |
+| `scopes` | `string[]` | No | List of OAuth 2.0 scopes for your SMTP server. You must provide a scope that allows your email server to send emails. |
+| `tokenEndpoint` | `string` | No | The email provider's specific URL where the OAuth 2.0 app sends its credentials (or signed JWT) to exchange them for an access token |
+| `tokenEndpointAuthMethod` | `CLIENT_SECRET_BASIC \| CLIENT_SECRET_POST` | No | This method determines how your OAuth 2.0 app sends its credentials (`client_id` and `client_secret`) to the provider's server when requesting an access token |
+| `audience` | `string` | No | The URI of the authorization server that verifies the token. This is typically the token URI of your JWT. |
+| `issuer` | `string` | No | The unique ID of the entity that creates the JWT. This can sometimes be the email address of the user who creates the JWT. Check with your email provider for the correct value. |
+| `keyId` | `string` | No | The ID of the private key that's used to sign the JWT |
+| `privateKey` | `string` | No | The secret RSA key that's used to cryptographically sign the JWT |
+| `signingAlgorithm` | `RS256` | No | The signing algorithm that's used to sign the JWT |
+| `subject` | `string` | No | The email address of the user account that the OAuth 2.0 app impersonates to send emails |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  alias?: string | null,
+  authType?: string | null,
+  enabled?: boolean | null,
+  host?: string | null,
+  id?: string | null,
+  port?: number | null,
+  username?: string | null,
+  password?: string | null
+} | {
+  alias?: string | null,
+  authType?: string | null,
+  enabled?: boolean | null,
+  host?: string | null,
+  id?: string | null,
+  port?: number | null,
+  username?: string | null,
+  clientId?: string | null,
+  clientSecret?: string | null,
+  scopes?: string[] | null,
+  tokenEndpoint?: string | null,
+  tokenEndpointAuthMethod?: string | null
+} | {
+  alias?: string | null,
+  authType?: string | null,
+  enabled?: boolean | null,
+  host?: string | null,
+  id?: string | null,
+  port?: number | null,
+  username?: string | null,
+  audience?: string | null,
+  clientId?: string | null,
+  issuer?: string | null,
+  keyId?: string | null,
+  privateKey?: string | null,
+  scopes?: string[] | null,
+  signingAlgorithm?: string | null,
+  subject?: string | null,
+  tokenEndpoint?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

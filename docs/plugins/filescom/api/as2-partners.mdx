@@ -1,0 +1,346 @@
+---
+title: "Files.com API: As2Partners"
+sidebarTitle: "As2Partners"
+description: "Files.com API reference for As2Partners: 5 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`as2Partners.create`
+
+Create AS2 Partner (POST /api/rest/v1/as2_partners).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.as2Partners.create({ as2_station_id: 1, name: 'Project Alpha', uri: 'https://docs.corsair.dev/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enable_dedicated_ips` | `boolean` | No | If `true`, we will use your site's dedicated IPs for all outbound connections to this AS2 Partner. |
+| `http_auth_username` | `string` | No | Username to send to server for HTTP Authentication. |
+| `http_auth_password` | `string` | No | Password to send to server for HTTP Authentication. |
+| `mdn_validation_level` | `none \| weak \| normal \| strict \| auto` | No | How should Files.com evaluate message transfer success based on a partner's MDN response? This setting does not affect MDN storage; all MDNs received from a partner are always stored. `none`: MDN is stored for informational purposes only, a successful HTTPS transfer is a successful AS2 transfer. `weak`: Inspect the MDN for MIC and Disposition only. `normal`: `weak` plus validate MDN signature matches body, `strict`: `normal` but do not allow signatures from self-signed or incorrectly purposed certificates. `auto`: Automatically set the correct value for this setting based on next mdn received. |
+| `signature_validation_level` | `normal \| none \| auto` | No | Should Files.com require signatures on incoming AS2 messages? `normal`: require that incoming messages are signed with a valid matching signature. `none`: Unsigned incoming messages are allowed. `auto`: A one-time starting state. The next message received is always accepted and switches this to `normal` if it carries a valid signature, or `none` if it does not. |
+| `server_certificate` | `require_match \| allow_any` | No | Should we require that the remote HTTP server have a valid SSL Certificate for HTTPS? (This only applies to Outgoing AS2 message from Files.com to a Partner.) |
+| `default_mime_type` | `string` | No | Default mime type of the file attached to the encrypted message |
+| `additional_http_headers` | `object` | No | Additional HTTP Headers for outgoing message sent to this partner. |
+| `as2_station_id` | `number` | Yes | ID of the AS2 Station associated with this partner. |
+| `name` | `string` | Yes | The partner's formal AS2 name. |
+| `uri` | `string` | Yes | Public URI where we will send the AS2 messages (via HTTP/HTTPS). |
+| `public_certificate` | `string` | No | Public certificate for AS2 Partner. Note: This is the certificate for AS2 message security, not a certificate used for HTTPS authentication. |
+| `pkcs12` | `string` | No | Base64-encoded PKCS#12 (.pfx or .p12) file containing the partner's public certificate. Provide this instead of public_certificate. Any private key in the file is discarded. A public-only file must contain exactly one certificate. |
+| `pkcs12_password` | `string` | No | Password for pkcs12. The file and password are used only for import; the extracted public certificate is stored as PEM. |
+
+<AccordionGroup>
+<Accordion title="additional_http_headers full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ID of the AS2 Partner. |
+| `workspace_id` | `number \| null` | No | ID of the Workspace associated with this AS2 Partner. |
+| `as2_station_id` | `number \| null` | No | ID of the AS2 Station associated with this partner. |
+| `name` | `string \| null` | No | The partner's formal AS2 name. |
+| `uri` | `string \| null` | No | Public URI where we will send the AS2 messages (via HTTP/HTTPS). |
+| `server_certificate` | `string \| null` | No | Should we require that the remote HTTP server have a valid SSL Certificate for HTTPS? (This only applies to Outgoing AS2 message from Files.com to a Partner.) |
+| `http_auth_username` | `string \| null` | No | Username to send to server for HTTP Authentication. |
+| `additional_http_headers` | `object \| null` | No | Additional HTTP Headers for outgoing message sent to this partner. |
+| `default_mime_type` | `string \| null` | No | Default mime type of the file attached to the encrypted message |
+| `mdn_validation_level` | `string \| null` | No | How should Files.com evaluate message transfer success based on a partner's MDN response? This setting does not affect MDN storage; all MDNs received from a partner are always stored. `none`: MDN is stored for informational purposes only, a successful HTTPS transfer is a successful AS2 transfer. `weak`: Inspect the MDN for MIC and Disposition only. `normal`: `weak` plus validate MDN signature matches body, `strict`: `normal` but do not allow signatures from self-signed or incorrectly purposed certificates. `auto`: Automatically set the correct value for this setting based on next mdn received. |
+| `signature_validation_level` | `string \| null` | No | Should Files.com require signatures on incoming AS2 messages? `normal`: require that incoming messages are signed with a valid matching signature. `none`: Unsigned incoming messages are allowed. `auto`: A one-time starting state. The next message received is always accepted and switches this to `normal` if it carries a valid signature, or `none` if it does not. |
+| `enable_dedicated_ips` | `boolean \| null` | No | If `true`, we will use your site's dedicated IPs for all outbound connections to this AS2 Partner. |
+| `hex_public_certificate_serial` | `string \| null` | No | Serial of public certificate used for message security in hex format. |
+| `public_certificate` | `string \| null` | No | Public certificate used for message security. |
+| `public_certificate_md5` | `string \| null` | No | MD5 hash of public certificate used for message security. |
+| `public_certificate_subject` | `string \| null` | No | Subject of public certificate used for message security. |
+| `public_certificate_issuer` | `string \| null` | No | Issuer of public certificate used for message security. |
+| `public_certificate_serial` | `string \| null` | No | Serial of public certificate used for message security. |
+| `public_certificate_not_before` | `string \| null` | No | Not before value of public certificate used for message security. |
+| `public_certificate_not_after` | `string \| null` | No | Not after value of public certificate used for message security. |
+
+<AccordionGroup>
+<Accordion title="additional_http_headers full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`as2Partners.delete`
+
+Delete AS2 Partner (DELETE /api/rest/v1/as2_partners/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.as2Partners.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | As2 Partner ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`as2Partners.get`
+
+Show AS2 Partner (GET /api/rest/v1/as2_partners/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.as2Partners.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | As2 Partner ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ID of the AS2 Partner. |
+| `workspace_id` | `number \| null` | No | ID of the Workspace associated with this AS2 Partner. |
+| `as2_station_id` | `number \| null` | No | ID of the AS2 Station associated with this partner. |
+| `name` | `string \| null` | No | The partner's formal AS2 name. |
+| `uri` | `string \| null` | No | Public URI where we will send the AS2 messages (via HTTP/HTTPS). |
+| `server_certificate` | `string \| null` | No | Should we require that the remote HTTP server have a valid SSL Certificate for HTTPS? (This only applies to Outgoing AS2 message from Files.com to a Partner.) |
+| `http_auth_username` | `string \| null` | No | Username to send to server for HTTP Authentication. |
+| `additional_http_headers` | `object \| null` | No | Additional HTTP Headers for outgoing message sent to this partner. |
+| `default_mime_type` | `string \| null` | No | Default mime type of the file attached to the encrypted message |
+| `mdn_validation_level` | `string \| null` | No | How should Files.com evaluate message transfer success based on a partner's MDN response? This setting does not affect MDN storage; all MDNs received from a partner are always stored. `none`: MDN is stored for informational purposes only, a successful HTTPS transfer is a successful AS2 transfer. `weak`: Inspect the MDN for MIC and Disposition only. `normal`: `weak` plus validate MDN signature matches body, `strict`: `normal` but do not allow signatures from self-signed or incorrectly purposed certificates. `auto`: Automatically set the correct value for this setting based on next mdn received. |
+| `signature_validation_level` | `string \| null` | No | Should Files.com require signatures on incoming AS2 messages? `normal`: require that incoming messages are signed with a valid matching signature. `none`: Unsigned incoming messages are allowed. `auto`: A one-time starting state. The next message received is always accepted and switches this to `normal` if it carries a valid signature, or `none` if it does not. |
+| `enable_dedicated_ips` | `boolean \| null` | No | If `true`, we will use your site's dedicated IPs for all outbound connections to this AS2 Partner. |
+| `hex_public_certificate_serial` | `string \| null` | No | Serial of public certificate used for message security in hex format. |
+| `public_certificate` | `string \| null` | No | Public certificate used for message security. |
+| `public_certificate_md5` | `string \| null` | No | MD5 hash of public certificate used for message security. |
+| `public_certificate_subject` | `string \| null` | No | Subject of public certificate used for message security. |
+| `public_certificate_issuer` | `string \| null` | No | Issuer of public certificate used for message security. |
+| `public_certificate_serial` | `string \| null` | No | Serial of public certificate used for message security. |
+| `public_certificate_not_before` | `string \| null` | No | Not before value of public certificate used for message security. |
+| `public_certificate_not_after` | `string \| null` | No | Not after value of public certificate used for message security. |
+
+<AccordionGroup>
+<Accordion title="additional_http_headers full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`as2Partners.list`
+
+List AS2 Partners (GET /api/rest/v1/as2_partners).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.as2Partners.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `workspace_id`, `as2_station_id` or `name`. |
+| `filter` | `object` | No | If set, return records where the specified field is equal to the supplied value. Valid fields are `as2_station_id` and `workspace_id`. Valid field combinations are `[ workspace_id, as2_station_id ]`. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  workspace_id?: number | null,
+  as2_station_id?: number | null,
+  name?: string | null,
+  uri?: string | null,
+  server_certificate?: string | null,
+  http_auth_username?: string | null,
+  additional_http_headers?: {
+  } | null,
+  default_mime_type?: string | null,
+  mdn_validation_level?: string | null,
+  signature_validation_level?: string | null,
+  enable_dedicated_ips?: boolean | null,
+  hex_public_certificate_serial?: string | null,
+  public_certificate?: string | null,
+  public_certificate_md5?: string | null,
+  public_certificate_subject?: string | null,
+  public_certificate_issuer?: string | null,
+  public_certificate_serial?: string | null,
+  public_certificate_not_before?: string | null,
+  public_certificate_not_after?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`as2Partners.update`
+
+Update AS2 Partner (PATCH /api/rest/v1/as2_partners/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.as2Partners.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | As2 Partner ID. |
+| `enable_dedicated_ips` | `boolean` | No | If `true`, we will use your site's dedicated IPs for all outbound connections to this AS2 Partner. |
+| `http_auth_username` | `string` | No | Username to send to server for HTTP Authentication. |
+| `http_auth_password` | `string` | No | Password to send to server for HTTP Authentication. |
+| `mdn_validation_level` | `none \| weak \| normal \| strict \| auto` | No | How should Files.com evaluate message transfer success based on a partner's MDN response? This setting does not affect MDN storage; all MDNs received from a partner are always stored. `none`: MDN is stored for informational purposes only, a successful HTTPS transfer is a successful AS2 transfer. `weak`: Inspect the MDN for MIC and Disposition only. `normal`: `weak` plus validate MDN signature matches body, `strict`: `normal` but do not allow signatures from self-signed or incorrectly purposed certificates. `auto`: Automatically set the correct value for this setting based on next mdn received. |
+| `signature_validation_level` | `normal \| none \| auto` | No | Should Files.com require signatures on incoming AS2 messages? `normal`: require that incoming messages are signed with a valid matching signature. `none`: Unsigned incoming messages are allowed. `auto`: A one-time starting state. The next message received is always accepted and switches this to `normal` if it carries a valid signature, or `none` if it does not. |
+| `server_certificate` | `require_match \| allow_any` | No | Should we require that the remote HTTP server have a valid SSL Certificate for HTTPS? (This only applies to Outgoing AS2 message from Files.com to a Partner.) |
+| `default_mime_type` | `string` | No | Default mime type of the file attached to the encrypted message |
+| `additional_http_headers` | `object` | No | Additional HTTP Headers for outgoing message sent to this partner. |
+| `name` | `string` | No | The partner's formal AS2 name. |
+| `uri` | `string` | No | Public URI where we will send the AS2 messages (via HTTP/HTTPS). |
+| `public_certificate` | `string` | No | Public certificate for AS2 Partner. Note: This is the certificate for AS2 message security, not a certificate used for HTTPS authentication. |
+| `pkcs12` | `string` | No | Base64-encoded PKCS#12 (.pfx or .p12) file containing the partner's public certificate. Provide this instead of public_certificate. Any private key in the file is discarded. A public-only file must contain exactly one certificate. |
+| `pkcs12_password` | `string` | No | Password for pkcs12. The file and password are used only for import; the extracted public certificate is stored as PEM. |
+
+<AccordionGroup>
+<Accordion title="additional_http_headers full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ID of the AS2 Partner. |
+| `workspace_id` | `number \| null` | No | ID of the Workspace associated with this AS2 Partner. |
+| `as2_station_id` | `number \| null` | No | ID of the AS2 Station associated with this partner. |
+| `name` | `string \| null` | No | The partner's formal AS2 name. |
+| `uri` | `string \| null` | No | Public URI where we will send the AS2 messages (via HTTP/HTTPS). |
+| `server_certificate` | `string \| null` | No | Should we require that the remote HTTP server have a valid SSL Certificate for HTTPS? (This only applies to Outgoing AS2 message from Files.com to a Partner.) |
+| `http_auth_username` | `string \| null` | No | Username to send to server for HTTP Authentication. |
+| `additional_http_headers` | `object \| null` | No | Additional HTTP Headers for outgoing message sent to this partner. |
+| `default_mime_type` | `string \| null` | No | Default mime type of the file attached to the encrypted message |
+| `mdn_validation_level` | `string \| null` | No | How should Files.com evaluate message transfer success based on a partner's MDN response? This setting does not affect MDN storage; all MDNs received from a partner are always stored. `none`: MDN is stored for informational purposes only, a successful HTTPS transfer is a successful AS2 transfer. `weak`: Inspect the MDN for MIC and Disposition only. `normal`: `weak` plus validate MDN signature matches body, `strict`: `normal` but do not allow signatures from self-signed or incorrectly purposed certificates. `auto`: Automatically set the correct value for this setting based on next mdn received. |
+| `signature_validation_level` | `string \| null` | No | Should Files.com require signatures on incoming AS2 messages? `normal`: require that incoming messages are signed with a valid matching signature. `none`: Unsigned incoming messages are allowed. `auto`: A one-time starting state. The next message received is always accepted and switches this to `normal` if it carries a valid signature, or `none` if it does not. |
+| `enable_dedicated_ips` | `boolean \| null` | No | If `true`, we will use your site's dedicated IPs for all outbound connections to this AS2 Partner. |
+| `hex_public_certificate_serial` | `string \| null` | No | Serial of public certificate used for message security in hex format. |
+| `public_certificate` | `string \| null` | No | Public certificate used for message security. |
+| `public_certificate_md5` | `string \| null` | No | MD5 hash of public certificate used for message security. |
+| `public_certificate_subject` | `string \| null` | No | Subject of public certificate used for message security. |
+| `public_certificate_issuer` | `string \| null` | No | Issuer of public certificate used for message security. |
+| `public_certificate_serial` | `string \| null` | No | Serial of public certificate used for message security. |
+| `public_certificate_not_before` | `string \| null` | No | Not before value of public certificate used for message security. |
+| `public_certificate_not_after` | `string \| null` | No | Not after value of public certificate used for message security. |
+
+<AccordionGroup>
+<Accordion title="additional_http_headers full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

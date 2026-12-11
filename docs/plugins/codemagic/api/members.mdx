@@ -1,0 +1,156 @@
+---
+title: "Codemagic API: Members"
+sidebarTitle: "Members"
+description: "Codemagic API reference for Members: 3 `codemagic.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Codemagic API reference](/plugins/codemagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`members.list`
+
+Lists a team's members: role, team roles, app grants, email, name and join date, filtered by user id, role, scope (team or app) or app; pages with page and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.members.list({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+| `id` | `any[] \| null` | No | User IDs to filter by. |
+| `role` | `(owner \| admin \| member \| app_developer \| app_viewer)[] \| null` | No | Roles to filter by. A team role matches members whose highest team role it is. An app role matches members holding only app grants, at least one of them with that role. |
+| `scope` | `team \| app \| null` | No | `team` selects members holding a team role, `app` members holding only app grants. |
+| `app_id` | `any[] \| null` | No | Application IDs of the team. Selects team role holders and members with a grant on any of them. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  role?: string | null,
+  team_roles?: string[] | null,
+  app_grants?: {
+    app_id?: string | null,
+    role?: string | null
+  }[] | null,
+  email?: string | null,
+  name?: string | null | null,
+  avatar_url?: string | null | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`members.remove`
+
+Removes a member from a team; they lose access to its apps and builds.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.members.remove({ user_id: '5e9b2c7d4a1f3e0012d8c6b4', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`members.update`
+
+Changes a member's team role or the apps they can reach (role, or roles with app grants). It changes what that person can read and do in the team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.members.update({
+	user_id: '5e9b2c7d4a1f3e0012d8c6b4',
+	team_id: '5f8a1c2e9b4d3a0012c7e5f1',
+	roles: [{ scope: 'team', role: 'member' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `team_id` | `string` | Yes | — |
+| `role` | `admin \| member` | No | Deprecated, use `roles`. Sets the member's single team role, leaving app grants alone. |
+| `roles` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+(
+  {
+    role: admin | member,
+    scope: team
+  } | {
+    app_id: string,
+    role: app_developer | app_viewer,
+    scope: app
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,701 @@
+---
+title: "SmartRecruiters API: Postings"
+sidebarTitle: "Postings"
+description: "SmartRecruiters API reference for Postings: 6 `smartrecruiters.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SmartRecruiters API reference](/plugins/smartrecruiters/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## apply
+
+`postings.apply`
+
+Create a New Candidate Application. Operation is done on behalf of a candidate – they can access and edit the data, including attachments. It submits an application on the candidate's behalf; SmartRecruiters can send the candidate the company's new-applicant message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.postings.apply({
+	uuid: '9d8c7b6a-5f4e-4d3c-b2a1-0f9e8d7c6b5a',
+	email: 'jane.doe@acme.com',
+	firstName: 'Jane',
+	lastName: 'Doe',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Posting UUID |
+| `firstName` | `string` | Yes | — |
+| `lastName` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `conditionalsIncluded` | `boolean` | No | Specifies whether conditional questions should be returned in the response. 'false' if not specified |
+| `phoneNumber` | `string` | No | — |
+| `location` | `object` | No | — |
+| `web` | `object` | No | — |
+| `tags` | `string[]` | No | — |
+| `education` | `object[]` | No | — |
+| `experience` | `object[]` | No | — |
+| `sourceDetails` | `object` | No | — |
+| `resume` | `object` | No | — |
+| `avatar` | `object` | No | — |
+| `attachments` | `object[]` | No | — |
+| `answers` | `object[]` | No | — |
+| `messageToHiringManager` | `string` | No | — |
+| `consent` | `boolean` | No | — |
+| `consentDecisions` | `Record<string, boolean>` | No | — |
+| `customScopeDecisions` | `Record<string, boolean>` | No | — |
+| `utmTracking` | `object` | No | — |
+| `internal` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  country?: string,
+  countryCode?: string,
+  region?: string,
+  regionCode?: string,
+  city?: string,
+  lat?: number,
+  lng?: number
+}
+```
+</Accordion>
+
+<Accordion title="web full type">
+
+```text
+{
+  skype?: string,
+  linkedIn?: string,
+  facebook?: string,
+  twitter?: string,
+  website?: string
+}
+```
+</Accordion>
+
+<Accordion title="education full type">
+
+```text
+{
+  institution: string,
+  degree: string,
+  major?: string,
+  current?: boolean,
+  startDate?: string,
+  endDate?: string,
+  location?: string,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="experience full type">
+
+```text
+{
+  title: string,
+  company?: string,
+  current?: boolean,
+  startDate: string,
+  endDate?: string,
+  location?: string,
+  description?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="sourceDetails full type">
+
+```text
+{
+  sourceTypeId: string,
+  sourceSubTypeId?: string,
+  sourceId: string
+}
+```
+</Accordion>
+
+<Accordion title="resume full type">
+
+```text
+{
+  fileName: string,
+  mimeType: string,
+  fileContent: string
+}
+```
+</Accordion>
+
+<Accordion title="avatar full type">
+
+```text
+{
+  fileName: string,
+  mimeType: string,
+  fileContent: string
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  fileName: string,
+  mimeType: string,
+  fileContent: string
+}[]
+```
+</Accordion>
+
+<Accordion title="answers full type">
+
+```text
+{
+  id: string,
+  records: {
+    fields?: Record<string, string[]>
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="utmTracking full type">
+
+```text
+{
+  utmSource: string,
+  utmMedium?: string,
+  utmCampaign?: string,
+  utmTerm?: string,
+  utmContent?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `createdOn` | `string \| null` | No | — |
+| `applicationId` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`postings.get`
+
+Get posting by posting id or uuid for given company. Note: In order to update content of a job posting available via the Posting API, you need to re-post the job in SmartRecruiters application. The internal_postings_read OAuth scope is only required when the requested posting is internal.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.postings.get({ companyIdentifier: 'smartrecruiters', postingId: '9d8c7b6a-5f4e-4d3c-b2a1-0f9e8d7c6b5a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acceptLanguage` | `af \| am \| ar \| az \| bg \| bn \| ca \| cs \| cy \| da \| de \| el \| en \| en-GB \| es \| es-MX \| et \| eu \| fa \| fi \| fil \| fr \| fr-CA \| ga \| gl \| gu \| he \| hi \| hr \| hu \| hy \| id \| is \| it \| ja \| ka \| km \| kn \| ko \| lo \| lt \| lv \| ml \| mn \| mr \| ms \| ne \| nl \| no \| pl \| pt \| pt-BR \| ro \| ru \| si \| sk \| sl \| sr \| sv \| sw \| ta \| te \| tr \| uk \| ur \| vi \| zh-CN \| zh-TW \| zu \| en-AU` | No | — |
+| `companyIdentifier` | `string` | Yes | Identifier of a company |
+| `postingId` | `string` | Yes | Posting identifier or uuid |
+| `sourceTypeId` | `string` | No | sourceTypeId can be retrieved using [get /configuration/sources](https://developers.smartrecruiters.com/reference/configurationsourcetypes-1) endpoint. Used together with **sourceId** and **sourceSubTypeId** to add source tracking parameter to **applyUrl**. |
+| `sourceSubTypeId` | `string` | No | sourceSubTypeId can be retrieved using [get /configuration/sources](https://developers.smartrecruiters.com/reference/configurationsourcetypes-1) endpoint. Used together with **sourceId** and **sourceTypeId** to add source tracking parameter to **applyUrl**. |
+| `sourceId` | `string` | No | sourceId can be retrieved using [get /configuration/sources/&#123;sourceType&#125;/values](https://developers.smartrecruiters.com/reference/configurationsourcevaluesall-1) endpoint. Used together with **sourceTypeId** and **sourceSubTypeId** to add source tracking parameter to **applyUrl**. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `uuid` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `jobId` | `string \| null` | No | — |
+| `jobAdId` | `string \| null` | No | — |
+| `defaultJobAd` | `boolean \| null` | No | — |
+| `applyUrl` | `string \| null` | No | — |
+| `postingUrl` | `string \| null` | No | — |
+| `referralUrl` | `string \| null` | No | — |
+| `refNumber` | `string \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `releasedDate` | `string \| null` | No | — |
+| `unpublishOn` | `string \| null` | No | ISO 8601 date-time when this posting is scheduled to be automatically unpublished. Only present for default job ads. Absent if no schedule is set or if the posting is not a default job ad. |
+| `location` | `object \| null` | No | — |
+| `industry` | `object \| null` | No | — |
+| `department` | `object \| null` | No | — |
+| `function` | `object \| null` | No | — |
+| `typeOfEmployment` | `object \| null` | No | — |
+| `experienceLevel` | `object \| null` | No | — |
+| `customField` | `object[] \| null` | No | — |
+| `ref` | `string \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `jobAd` | `object \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `visibility` | `string \| null` | No | — |
+| `compensation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="company full type">
+
+```text
+{
+  identifier?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  country?: string | null,
+  region?: string | null,
+  city?: string | null,
+  remote?: boolean | null,
+  hybrid?: boolean | null,
+  latitude?: string | null,
+  longitude?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="industry full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="department full type">
+
+```text
+{
+  id?: string | number | null,
+  label?: string | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="function full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="typeOfEmployment full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="experienceLevel full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customField full type">
+
+```text
+{
+  fieldId?: string | null,
+  fieldLabel?: string | null,
+  valueId?: string | null,
+  valueLabel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jobAd full type">
+
+```text
+{
+  sections?: {
+    companyDescription?: {
+      title?: string | null,
+      text?: string | null
+    } | null,
+    jobDescription?: {
+      title?: string | null,
+      text?: string | null
+    } | null,
+    qualifications?: {
+      title?: string | null,
+      text?: string | null
+    } | null,
+    additionalInformation?: {
+      title?: string | null,
+      text?: string | null
+    } | null,
+    videos?: {
+      title?: string | null,
+      urls?: string[] | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="compensation full type">
+
+```text
+{
+  min?: number | null | null,
+  max?: number | null | null,
+  currency?: string | null | null,
+  period?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getApplicationStatus
+
+`postings.getApplicationStatus`
+
+Get candidate status.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.postings.getApplicationStatus({ uuid: '9d8c7b6a-5f4e-4d3c-b2a1-0f9e8d7c6b5a', candidateId: 'b4e8c2d1-6f3a-4a9e-8c7b-1e2d3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Posting UUID |
+| `candidateId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## getApplyConfiguration
+
+`postings.getApplyConfiguration`
+
+Get application configuration for posting. Returns application configuration for posting. Configuration contains screening questions, privacy policies and settings. Optionally, conditional questions can be included in the response.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.postings.getApplyConfiguration({ uuid: '9d8c7b6a-5f4e-4d3c-b2a1-0f9e8d7c6b5a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acceptLanguage` | `string` | No | Language for screening questions. By default 'en'. |
+| `uuid` | `string` | Yes | Posting UUID |
+| `conditionalsIncluded` | `boolean` | No | Specifies whether conditional questions should be returned in the response. 'false' if not specified |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `questions` | `object[] \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `privacyPolicies` | `object[] \| null` | No | — |
+| `consentSettings` | `object \| null` | No | — |
+| `aiSettings` | `object \| null` | No | — |
+| `companyImprintUrl` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="questions full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null,
+  repeatable?: boolean | null,
+  fields?: {
+    id?: string | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null,
+    complianceType?: string | null,
+    values?: {
+      id?: string | null,
+      label?: string | null
+    }[] | null
+  }[] | null,
+  aiGenerated?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  avatarUploadAvailable?: boolean | null,
+  conditionals?: {
+    parentQuestionId?: string | null,
+    fieldId?: string | null,
+    valueIds?: string[] | null,
+    conditionalQuestions?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="privacyPolicies full type">
+
+```text
+{
+  url?: string | null,
+  orgName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="consentSettings full type">
+
+```text
+{
+  noPolicyDescription?: string | null,
+  scopes?: {
+    scope?: string | null,
+    required?: boolean | null,
+    label?: string | null,
+    customScopeId?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="aiSettings full type">
+
+```text
+{
+  aiDisclosureLabel?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`postings.list`
+
+Lists active postings published by given company. Return PostingList. The internal_postings_read OAuth scope is only required when the destination query parameter is INTERNAL or INTERNAL_OR_PUBLIC.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.postings.list({ companyIdentifier: 'smartrecruiters' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acceptLanguage` | `af \| am \| ar \| az \| bg \| bn \| ca \| cs \| cy \| da \| de \| el \| en \| en-GB \| es \| es-MX \| et \| eu \| fa \| fi \| fil \| fr \| fr-CA \| ga \| gl \| gu \| he \| hi \| hr \| hu \| hy \| id \| is \| it \| ja \| ka \| km \| kn \| ko \| lo \| lt \| lv \| ml \| mn \| mr \| ms \| ne \| nl \| no \| pl \| pt \| pt-BR \| ro \| ru \| si \| sk \| sl \| sr \| sv \| sw \| ta \| te \| tr \| uk \| ur \| vi \| zh-CN \| zh-TW \| zu \| en-AU` | No | — |
+| `companyIdentifier` | `string` | Yes | Identifier of a company |
+| `q` | `string` | No | full-text search query based on a job title, location |
+| `limit` | `number` | No | number of elements to return. max value is 100 |
+| `offset` | `number` | No | number of elements to skip while processing result |
+| `destination` | `PUBLIC \| INTERNAL \| INTERNAL_OR_PUBLIC` | No | Filter indicating which postings to return: * **PUBLIC**: response will include ONLY public postings * **INTERNAL**: response will include ONLY internal postings * **INTERNAL_OR_PUBLIC**: response will include internal postings or public postings, but not both for a single job. If a job has both types of postings, only internal postings will be returned. NOTE: when selected, all postings, internal and public, will be treated as internal. Among other things, this means that screening questions will not be displayed, and candidates will be marked with the EMPLOYEE label. |
+| `locationType` | `(REMOTE \| HYBRID \| ONSITE \| ANY)[]` | No | Filter indicating which postings to return: * **REMOTE**: response will include ONLY postings with remote location type * **HYBRID**: response will include ONLY postings with hybrid location type * **ONSITE**: response will include ONLY postings with onsite location type * **ANY**: response will include ANY location type |
+| `country` | `string` | No | country code filter (part of the location object) |
+| `region` | `string` | No | region filter (part of the location object) |
+| `city` | `string` | No | city filter (part of the location object) |
+| `department` | `string` | No | department filter (department id) |
+| `jobAdId` | `string` | No | job ad id filter |
+| `language` | `(af \| am \| ar \| az \| bg \| bn \| ca \| cs \| cy \| da \| de \| el \| en \| en-GB \| es \| es-MX \| et \| eu \| fa \| fi \| fil \| fr \| fr-CA \| ga \| gl \| gu \| he \| hi \| hr \| hu \| hy \| id \| is \| it \| ja \| ka \| km \| kn \| ko \| lo \| lt \| lv \| ml \| mn \| mr \| ms \| ne \| nl \| no \| pl \| pt \| pt-BR \| ro \| ru \| si \| sk \| sl \| sr \| sv \| sw \| ta \| te \| tr \| uk \| ur \| vi \| zh-CN \| zh-TW \| zu \| en-AU)[]` | No | Job ad language; accepts 2-letter ISO 639-1 language code; multiple codes can be provided, separated by comma (",") Exceptions to the language code ISO format: * "en-GB" - "English - English (UK)" * "fr-CA" - "French - français (Canada)" * "pt-BR" - "Portugal - português (Brasil)" * "pt-PT" - "Portugal - português (Portugal)" * "zh-TW" - "Chinese (Traditional) - 中文 (香港)" * "zh-CN" - "Chinese (Simplified) - 中文 (简体)" |
+| `releasedAfter` | `string` | No | Released after filter (ISO8601-formatted) Format: yyyy-MM-ddTHH:mm:ss.SSSZZ |
+| `customField` | `Record<string, string>` | No | Filters postings by custom fields. Multiple custom field values can be provided, separated by comma (","). Format: custom_field.CUSTOM_FIELD_ID=CUSTOM_FIELD_VALUE1_ID,CUSTOM_FIELD_VALUE2_ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalFound` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: string | null,
+  uuid?: string | null,
+  name?: string | null,
+  jobAdId?: string | null,
+  defaultJobAd?: boolean | null,
+  refNumber?: string | null,
+  company?: {
+    identifier?: string | null,
+    name?: string | null
+  } | null,
+  releasedDate?: string | null,
+  location?: {
+    country?: string | null,
+    region?: string | null,
+    city?: string | null,
+    remote?: boolean | null,
+    hybrid?: boolean | null,
+    latitude?: string | null,
+    longitude?: string | null
+  } | null,
+  industry?: {
+    id?: string | null,
+    label?: string | null
+  } | null,
+  department?: {
+    id?: string | number | null,
+    label?: string | null,
+    description?: string | null
+  } | null,
+  function?: {
+    id?: string | null,
+    label?: string | null
+  } | null,
+  typeOfEmployment?: {
+    id?: string | null,
+    label?: string | null
+  } | null,
+  experienceLevel?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  customField?: {
+    fieldId?: string | null,
+    fieldLabel?: string | null,
+    valueId?: string | null,
+    valueLabel?: string | null
+  }[] | null,
+  ref?: string | null,
+  creator?: {
+    name?: string | null
+  } | null,
+  language?: {
+    code?: string | null,
+    label?: string | null,
+    labelNative?: string | null
+  } | null,
+  visibility?: string | null,
+  unpublishOn?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDepartments
+
+`postings.listDepartments`
+
+List departments for given company.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.postings.listDepartments({ companyIdentifier: 'smartrecruiters' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acceptLanguage` | `af \| am \| ar \| az \| bg \| bn \| ca \| cs \| cy \| da \| de \| el \| en \| en-GB \| es \| es-MX \| et \| eu \| fa \| fi \| fil \| fr \| fr-CA \| ga \| gl \| gu \| he \| hi \| hr \| hu \| hy \| id \| is \| it \| ja \| ka \| km \| kn \| ko \| lo \| lt \| lv \| ml \| mn \| mr \| ms \| ne \| nl \| no \| pl \| pt \| pt-BR \| ro \| ru \| si \| sk \| sl \| sr \| sv \| sw \| ta \| te \| tr \| uk \| ur \| vi \| zh-CN \| zh-TW \| zu \| en-AU` | No | — |
+| `companyIdentifier` | `string` | Yes | Identifier of a company |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalFound` | `number \| null` | No | — |
+| `content` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  id?: string | number | null,
+  label?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1199 @@
+---
+title: "Bird API: Domains"
+sidebarTitle: "Domains"
+description: "Bird API reference for Domains: 9 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`domains.create`
+
+Create a sending domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.domains.create({ domain: 'northwind.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `domain` | `string` | Yes | The domain you send from: the domain of your `from` addresses. Use a dedicated subdomain (for example, `mail.acme.com`) rather than your registered domain so sending reputation stays separate from other services on the domain. |
+| `return_path` | `object` | No | Return-path (bounce) domain configuration. The return-path domain receives bounce and complaint notifications for mail sent from this domain and is what mailbox providers check for SPF. Provide only the name part; we add the sending domain automatically. |
+| `tracking` | `object` | No | Tracking domain configuration for branded open and click tracking URLs. Provide only the name part; we add the sending domain automatically. A domain created with no tracking configuration defaults to `links`. Tracked links are served over HTTPS after the tracking record verifies. |
+| `dkim` | `object` | No | DKIM signing configuration. |
+| `settings` | `object` | No | Per-domain behavior toggles. Changes apply immediately to new sends. |
+
+<AccordionGroup>
+<Accordion title="return_path full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="tracking full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="dkim full type">
+
+```text
+{
+  mode?: txt | delegated
+}
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  click_tracking?: boolean,
+  open_tracking?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_ip_pool_id` | `string \| null \| null` | No | Default IP pool for this domain in this workspace. Used only when a send omits `ip_pool_id`; an explicit send option takes precedence. The pool must belong to the same organization. Set to `null` to use normal organization routing. |
+| `id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | The sending domain name. Set at creation and immutable. |
+| `vendor` | `string \| null` | No | The DNS provider hosting this domain's nameservers, so you know which provider's dashboard to manage the required DNS records in. Returns `other` when the provider has not been detected or is not recognized. |
+| `status` | `string \| null` | No | Domain ownership verification, proven by the DKIM record. Readiness to send or track is reported separately per capability under `capabilities.*.status`. - `pending`: the DKIM record has not been published yet. - `verified`: the DKIM record is in place; ownership is confirmed. - `failed`: a DKIM record exists but does not match the expected value (for example a stale record from an earlier setup), or a previously verified record was removed. Correct the record to recover. - `temporary_failure`: DNS resolution failed transiently, such as from a timeout or unreachable nameserver. Verification retries automatically; do not change the DNS records unless they are incorrect. - `rejected`: the domain was refused for policy reasons and cannot be used for sending. Contact support if you believe this is an error. |
+| `settings` | `object \| null` | No | Per-domain behavior toggles. Changes apply immediately to new sends. |
+| `next` | `object[] \| null` | No | What to do next about this domain, given the state it is in. Each entry names one action and says why it is worth taking, so you can act on this response without working out the order yourself. Present on reads that compute it: an empty list means there is nothing to do, and the field is absent entirely on responses that do not report next actions. This answers whether you own the domain, which is what `status` reports. What each capability still needs before it can send or receive is reported separately under `capabilities`, so an empty list here does not on its own mean the domain is ready. |
+| `dkim` | `object \| null` | No | Active DKIM signing configuration for the domain. |
+| `capabilities` | `object \| null` | No | — |
+| `receiving` | `object \| null` | No | Receiving state and whether it is managed from another workspace. |
+| `dns_records` | `object[] \| null` | No | The domain's DNS records and their individual verification state, returned in full on both the list and single-domain responses. This is the complete set to publish across DKIM, return-path, DMARC, tracking, and inbound; records for a staged change carry `state: pending`. Inbound MX records are always included as a regional reference, even while receiving is off and `capabilities.inbound.status` is `not_configured`. Their presence alone does not mean receiving is enabled; see `DomainUpdate.inbound`. |
+| `last_checked_at` | `string \| null \| null` | No | When we last checked this domain's DNS records, whether or not the outcome changed. Updated on every verification: your manual refresh and the periodic automatic re-checks alike. `null` if the domain has never been checked. |
+| `verified_at` | `string \| null \| null` | No | When the domain's ownership was confirmed: the moment `status` became `verified` via the DKIM record. Unchanged by later re-checks while it stays verified. `null` if the domain has never been verified. |
+| `created_at` | `string \| null` | No | When the domain was added. |
+| `updated_at` | `string \| null` | No | When the domain's configuration was last changed (such as a settings or return-path change). Verification re-checks do not change this; see `last_checked_at` and `verified_at` for verification timing. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  click_tracking?: boolean | null,
+  open_tracking?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dkim full type">
+
+```text
+{
+  mode?: string | null,
+  selector?: string | null,
+  key_size?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="capabilities full type">
+
+```text
+{
+  sending?: {
+    status?: string | null,
+    domain?: string | null | null,
+    pending?: {
+      domain?: string | null,
+      status?: string | null
+    } | null,
+    reason?: string | null | null
+  } | null,
+  return_path?: {
+    status?: string | null,
+    domain?: string | null | null,
+    pending?: {
+      domain?: string | null,
+      status?: string | null
+    } | null,
+    reason?: string | null | null
+  } | null,
+  dmarc?: {
+    status?: string | null,
+    domain?: string | null | null,
+    pending?: {
+      domain?: string | null,
+      status?: string | null
+    } | null,
+    reason?: string | null | null
+  } | null,
+  tracking?: {
+    status?: string | null,
+    domain?: string | null | null,
+    pending?: {
+      domain?: string | null,
+      status?: string | null
+    } | null,
+    reason?: string | null | null
+  } | null,
+  inbound?: {
+    status?: string | null,
+    domain?: string | null | null,
+    pending?: {
+      domain?: string | null,
+      status?: string | null
+    } | null,
+    reason?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="receiving full type">
+
+```text
+{
+  state?: string | null,
+  managed_elsewhere?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dns_records full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null,
+  host?: string | null,
+  value?: string | null,
+  purpose?: string | null,
+  state?: string | null,
+  optional?: boolean | null,
+  status?: string | null,
+  error?: string | null | null,
+  safe_to_remove?: boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createReleaseTrackingDomain
+
+`domains.createReleaseTrackingDomain`
+
+Release link tracking configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.domains.createReleaseTrackingDomain({ domain_id: 'dom_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_ip_pool_id` | `string \| null \| null` | No | Default IP pool for this domain in this workspace. Used only when a send omits `ip_pool_id`; an explicit send option takes precedence. The pool must belong to the same organization. Set to `null` to use normal organization routing. |
+| `id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | The sending domain name. Set at creation and immutable. |
+| `vendor` | `string \| null` | No | The DNS provider hosting this domain's nameservers, so you know which provider's dashboard to manage the required DNS records in. Returns `other` when the provider has not been detected or is not recognized. |
+| `status` | `string \| null` | No | Domain ownership verification, proven by the DKIM record. Readiness to send or track is reported separately per capability under `capabilities.*.status`. - `pending`: the DKIM record has not been published yet. - `verified`: the DKIM record is in place; ownership is confirmed. - `failed`: a DKIM record exists but does not match the expected value (for example a stale record from an earlier setup), or a previously verified record was removed. Correct the record to recover. - `temporary_failure`: DNS resolution failed transiently, such as from a timeout or unreachable nameserver. Verification retries automatically; do not change the DNS records unless they are incorrect. - `rejected`: the domain was refused for policy reasons and cannot be used for sending. Contact support if you believe this is an error. |
+| `settings` | `object \| null` | No | Per-domain behavior toggles. Changes apply immediately to new sends. |
+| `next` | `object[] \| null` | No | What to do next about this domain, given the state it is in. Each entry names one action and says why it is worth taking, so you can act on this response without working out the order yourself. Present on reads that compute it: an empty list means there is nothing to do, and the field is absent entirely on responses that do not report next actions. This answers whether you own the domain, which is what `status` reports. What each capability still needs before it can send or receive is reported separately under `capabilities`, so an empty list here does not on its own mean the domain is ready. |
+| `dkim` | `object \| null` | No | Active DKIM signing configuration for the domain. |
+| `capabilities` | `object \| null` | No | — |
+| `receiving` | `object \| null` | No | Receiving state and whether it is managed from another workspace. |
+| `dns_records` | `object[] \| null` | No | The domain's DNS records and their individual verification state, returned in full on both the list and single-domain responses. This is the complete set to publish across DKIM, return-path, DMARC, tracking, and inbound; records for a staged change carry `state: pending`. Inbound MX records are always included as a regional reference, even while receiving is off and `capabilities.inbound.status` is `not_configured`. Their presence alone does not mean receiving is enabled; see `DomainUpdate.inbound`. |
+| `last_checked_at` | `string \| null \| null` | No | When we last checked this domain's DNS records, whether or not the outcome changed. Updated on every verification: your manual refresh and the periodic automatic re-checks alike. `null` if the domain has never been checked. |
+| `verified_at` | `string \| null \| null` | No | When the domain's ownership was confirmed: the moment `status` became `verified` via the DKIM record. Unchanged by later re-checks while it stays verified. `null` if the domain has never been verified. |
+| `created_at` | `string \| null` | No | When the domain was added. |
+| `updated_at` | `string \| null` | No | When the domain's configuration was last changed (such as a settings or return-path change). Verification re-checks do not change this; see `last_checked_at` and `verified_at` for verification timing. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  click_tracking?: boolean | null,
+  open_tracking?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dkim full type">
+
+```text
+{
+  mode?: string | null,
+  selector?: string | null,
+  key_size?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="capabilities full type">
+
+```text
+{
+  sending?: {
+    status?: string | null,
+    domain?: string | null | null,
+    pending?: {
+      domain?: string | null,
+      status?: string | null
+    } | null,
+    reason?: string | null | null
+  } | null,
+  return_path?: {
+    status?: string | null,
+    domain?: string | null | null,
+    pending?: {
+      domain?: string | null,
+      status?: string | null
+    } | null,
+    reason?: string | null | null
+  } | null,
+  dmarc?: {
+    status?: string | null,
+    domain?: string | null | null,
+    pending?: {
+      domain?: string | null,
+      status?: string | null
+    } | null,
+    reason?: string | null | null
+  } | null,
+  tracking?: {
+    status?: string | null,
+    domain?: string | null | null,
+    pending?: {
+      domain?: string | null,
+      status?: string | null
+    } | null,
+    reason?: string | null | null
+  } | null,
+  inbound?: {
+    status?: string | null,
+    domain?: string | null | null,
+    pending?: {
+      domain?: string | null,
+      status?: string | null
+    } | null,
+    reason?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="receiving full type">
+
+```text
+{
+  state?: string | null,
+  managed_elsewhere?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dns_records full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null,
+  host?: string | null,
+  value?: string | null,
+  purpose?: string | null,
+  state?: string | null,
+  optional?: boolean | null,
+  status?: string | null,
+  error?: string | null | null,
+  safe_to_remove?: boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createShareDomainDnsRecords
+
+`domains.createShareDomainDnsRecords`
+
+Share a domain's DNS records by email.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.domains.createShareDomainDnsRecords({
+	domain_id: 'dom_01krdgeqcxet5s7t44vh8rt9mg',
+	emails: ['jane.doe@northwind.test'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `emails` | `string[]` | Yes | Email recipients for the domain's current DNS records. The first address is the direct recipient and the rest are copied on the same email; duplicates are ignored. Any invalid address fails the whole request with `422`. |
+| `include_receiving` | `boolean` | No | Adds the MX records that route the domain's incoming email to Bird. They are included only while receiving is enabled for the domain. Bird's MX records use priority 10. Mail goes to the lowest priority number and is split between records with the same number, so check the domain's existing MX records before publishing these. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`domains.delete`
+
+Delete a sending domain.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bird.api.domains.delete({ domain_id: 'dom_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`domains.get`
+
+Get a sending domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.domains.get({ domain_id: 'dom_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_ip_pool_id` | `string \| null \| null` | No | Default IP pool for this domain in this workspace. Used only when a send omits `ip_pool_id`; an explicit send option takes precedence. The pool must belong to the same organization. Set to `null` to use normal organization routing. |
+| `id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | The sending domain name. Set at creation and immutable. |
+| `vendor` | `string \| null` | No | The DNS provider hosting this domain's nameservers, so you know which provider's dashboard to manage the required DNS records in. Returns `other` when the provider has not been detected or is not recognized. |
+| `status` | `string \| null` | No | Domain ownership verification, proven by the DKIM record. Readiness to send or track is reported separately per capability under `capabilities.*.status`. - `pending`: the DKIM record has not been published yet. - `verified`: the DKIM record is in place; ownership is confirmed. - `failed`: a DKIM record exists but does not match the expected value (for example a stale record from an earlier setup), or a previously verified record was removed. Correct the record to recover. - `temporary_failure`: DNS resolution failed transiently, such as from a timeout or unreachable nameserver. Verification retries automatically; do not change the DNS records unless they are incorrect. - `rejected`: the domain was refused for policy reasons and cannot be used for sending. Contact support if you believe this is an error. |
+| `settings` | `object \| null` | No | Per-domain behavior toggles. Changes apply immediately to new sends. |
+| `next` | `object[] \| null` | No | What to do next about this domain, given the state it is in. Each entry names one action and says why it is worth taking, so you can act on this response without working out the order yourself. Present on reads that compute it: an empty list means there is nothing to do, and the field is absent entirely on responses that do not report next actions. This answers whether you own the domain, which is what `status` reports. What each capability still needs before it can send or receive is reported separately under `capabilities`, so an empty list here does not on its own mean the domain is ready. |
+| `dkim` | `object \| null` | No | Active DKIM signing configuration for the domain. |
+| `capabilities` | `object \| null` | No | — |
+| `receiving` | `object \| null` | No | Receiving state and whether it is managed from another workspace. |
+| `dns_records` | `object[] \| null` | No | The domain's DNS records and their individual verification state, returned in full on both the list and single-domain responses. This is the complete set to publish across DKIM, return-path, DMARC, tracking, and inbound; records for a staged change carry `state: pending`. Inbound MX records are always included as a regional reference, even while receiving is off and `capabilities.inbound.status` is `not_configured`. Their presence alone does not mean receiving is enabled; see `DomainUpdate.inbound`. |
+| `last_checked_at` | `string \| null \| null` | No | When we last checked this domain's DNS records, whether or not the outcome changed. Updated on every verification: your manual refresh and the periodic automatic re-checks alike. `null` if the domain has never been checked. |
+| `verified_at` | `string \| null \| null` | No | When the domain's ownership was confirmed: the moment `status` became `verified` via the DKIM record. Unchanged by later re-checks while it stays verified. `null` if the domain has never been verified. |
+| `created_at` | `string \| null` | No | When the domain was added. |
+| `updated_at` | `string \| null` | No | When the domain's configuration was last changed (such as a settings or return-path change). Verification re-checks do not change this; see `last_checked_at` and `verified_at` for verification timing. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  click_tracking?: boolean | null,
+  open_tracking?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dkim full type">
+
+```text
+{
+  mode?: string | null,
+  selector?: string | null,
+  key_size?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="capabilities full type">
+
+```text
+{
+  sending?: {
+    status?: string | null,
+    domain?: string | null | null,
+    pending?: {
+      domain?: string | null,
+      status?: string | null
+    } | null,
+    reason?: string | null | null
+  } | null,
+  return_path?: {
+    status?: string | null,
+    domain?: string | null | null,
+    pending?: {
+      domain?: string | null,
+      status?: string | null
+    } | null,
+    reason?: string | null | null
+  } | null,
+  dmarc?: {
+    status?: string | null,
+    domain?: string | null | null,
+    pending?: {
+      domain?: string | null,
+      status?: string | null
+    } | null,
+    reason?: string | null | null
+  } | null,
+  tracking?: {
+    status?: string | null,
+    domain?: string | null | null,
+    pending?: {
+      domain?: string | null,
+      status?: string | null
+    } | null,
+    reason?: string | null | null
+  } | null,
+  inbound?: {
+    status?: string | null,
+    domain?: string | null | null,
+    pending?: {
+      domain?: string | null,
+      status?: string | null
+    } | null,
+    reason?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="receiving full type">
+
+```text
+{
+  state?: string | null,
+  managed_elsewhere?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dns_records full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null,
+  host?: string | null,
+  value?: string | null,
+  purpose?: string | null,
+  state?: string | null,
+  optional?: boolean | null,
+  status?: string | null,
+  error?: string | null | null,
+  safe_to_remove?: boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`domains.list`
+
+List sending domains.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.domains.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Substring match against the domain name (case-insensitive). |
+| `sort` | `created_at \| name` | No | Field to sort by. Defaults to `created_at`. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `include_total` | `boolean` | No | When true, the response includes a `total` field with the total number of items matching the request's filters across all pages. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of sending domains, newest first by default. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+| `total` | `number \| null \| null` | No | Total number of items matching the request's filters across all pages. Present only when `include_total=true` was passed, and omitted otherwise. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  default_ip_pool_id?: string | null | null,
+  id?: string | null,
+  workspace_id?: string | null,
+  domain?: string | null,
+  vendor?: string | null,
+  status?: string | null,
+  settings?: {
+    click_tracking?: boolean | null,
+    open_tracking?: boolean | null
+  } | null,
+  next?: {
+    kind?: string | null,
+    description?: string | null,
+    operation?: string | null,
+    params?: Record<string, string> | null,
+    url?: string | null
+  }[] | null,
+  dkim?: {
+    mode?: string | null,
+    selector?: string | null,
+    key_size?: number | null
+  } | null,
+  capabilities?: {
+    sending?: {
+      status?: string | null,
+      domain?: string | null | null,
+      pending?: {
+        domain?: string | null,
+        status?: string | null
+      } | null,
+      reason?: string | null | null
+    } | null,
+    return_path?: {
+      status?: string | null,
+      domain?: string | null | null,
+      pending?: {
+        domain?: string | null,
+        status?: string | null
+      } | null,
+      reason?: string | null | null
+    } | null,
+    dmarc?: {
+      status?: string | null,
+      domain?: string | null | null,
+      pending?: {
+        domain?: string | null,
+        status?: string | null
+      } | null,
+      reason?: string | null | null
+    } | null,
+    tracking?: {
+      status?: string | null,
+      domain?: string | null | null,
+      pending?: {
+        domain?: string | null,
+        status?: string | null
+      } | null,
+      reason?: string | null | null
+    } | null,
+    inbound?: {
+      status?: string | null,
+      domain?: string | null | null,
+      pending?: {
+        domain?: string | null,
+        status?: string | null
+      } | null,
+      reason?: string | null | null
+    } | null
+  } | null,
+  receiving?: {
+    state?: string | null,
+    managed_elsewhere?: boolean | null
+  } | null,
+  dns_records?: {
+    type?: string | null,
+    name?: string | null,
+    host?: string | null,
+    value?: string | null,
+    purpose?: string | null,
+    state?: string | null,
+    optional?: boolean | null,
+    status?: string | null,
+    error?: string | null | null,
+    safe_to_remove?: boolean | null | null
+  }[] | null,
+  last_checked_at?: string | null | null,
+  verified_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`domains.listEvents`
+
+List domain events using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.domains.listEvents({ domain_id: 'dom_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+| `sort` | `created_at` | No | Field to sort by. Defaults to `created_at`. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of domain events, newest first by default. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  summary?: string | null,
+  metadata?: {
+  } | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`domains.update`
+
+Update a sending domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.domains.update({ domain_id: 'dom_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `default_ip_pool_id` | `string \| null` | No | Default IP pool for this domain in this workspace. Used only when a send omits `ip_pool_id`; an explicit send option takes precedence. The pool must belong to the same organization. Set to `null` to use normal organization routing. |
+| `settings` | `object` | No | Per-domain behavior toggles. Changes apply immediately to new sends. |
+| `return_path` | `object` | No | Return-path (bounce) domain configuration. The return-path domain receives bounce and complaint notifications for mail sent from this domain and is what mailbox providers check for SPF. Provide only the name part; we add the sending domain automatically. |
+| `tracking` | `object \| null` | No | Set or change the tracking name part, or remove tracking by passing `null`. Removal requires `click_tracking` and `open_tracking` to be disabled first, and returns `409` otherwise. After removal, links in previously sent email keep resolving while the tracking records are reported as `deprecated`. |
+| `dkim` | `object` | No | DKIM signing configuration. |
+| `inbound` | `object` | No | Inbound (receiving) configuration. Enable inbound to receive email addressed to this domain. We return MX records to publish. After they verify, mail to any local-part at this domain is delivered as an inbound message and triggers the `email.received` webhook. Use a dedicated subdomain, such as `inbound.acme.com`, because using your apex domain would capture your corporate mail. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  click_tracking?: boolean,
+  open_tracking?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="return_path full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="tracking full type">
+
+```text
+{
+  name: string
+} | null
+```
+</Accordion>
+
+<Accordion title="dkim full type">
+
+```text
+{
+  mode?: txt | delegated
+}
+```
+</Accordion>
+
+<Accordion title="inbound full type">
+
+```text
+{
+  enabled: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_ip_pool_id` | `string \| null \| null` | No | Default IP pool for this domain in this workspace. Used only when a send omits `ip_pool_id`; an explicit send option takes precedence. The pool must belong to the same organization. Set to `null` to use normal organization routing. |
+| `id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | The sending domain name. Set at creation and immutable. |
+| `vendor` | `string \| null` | No | The DNS provider hosting this domain's nameservers, so you know which provider's dashboard to manage the required DNS records in. Returns `other` when the provider has not been detected or is not recognized. |
+| `status` | `string \| null` | No | Domain ownership verification, proven by the DKIM record. Readiness to send or track is reported separately per capability under `capabilities.*.status`. - `pending`: the DKIM record has not been published yet. - `verified`: the DKIM record is in place; ownership is confirmed. - `failed`: a DKIM record exists but does not match the expected value (for example a stale record from an earlier setup), or a previously verified record was removed. Correct the record to recover. - `temporary_failure`: DNS resolution failed transiently, such as from a timeout or unreachable nameserver. Verification retries automatically; do not change the DNS records unless they are incorrect. - `rejected`: the domain was refused for policy reasons and cannot be used for sending. Contact support if you believe this is an error. |
+| `settings` | `object \| null` | No | Per-domain behavior toggles. Changes apply immediately to new sends. |
+| `next` | `object[] \| null` | No | What to do next about this domain, given the state it is in. Each entry names one action and says why it is worth taking, so you can act on this response without working out the order yourself. Present on reads that compute it: an empty list means there is nothing to do, and the field is absent entirely on responses that do not report next actions. This answers whether you own the domain, which is what `status` reports. What each capability still needs before it can send or receive is reported separately under `capabilities`, so an empty list here does not on its own mean the domain is ready. |
+| `dkim` | `object \| null` | No | Active DKIM signing configuration for the domain. |
+| `capabilities` | `object \| null` | No | — |
+| `receiving` | `object \| null` | No | Receiving state and whether it is managed from another workspace. |
+| `dns_records` | `object[] \| null` | No | The domain's DNS records and their individual verification state, returned in full on both the list and single-domain responses. This is the complete set to publish across DKIM, return-path, DMARC, tracking, and inbound; records for a staged change carry `state: pending`. Inbound MX records are always included as a regional reference, even while receiving is off and `capabilities.inbound.status` is `not_configured`. Their presence alone does not mean receiving is enabled; see `DomainUpdate.inbound`. |
+| `last_checked_at` | `string \| null \| null` | No | When we last checked this domain's DNS records, whether or not the outcome changed. Updated on every verification: your manual refresh and the periodic automatic re-checks alike. `null` if the domain has never been checked. |
+| `verified_at` | `string \| null \| null` | No | When the domain's ownership was confirmed: the moment `status` became `verified` via the DKIM record. Unchanged by later re-checks while it stays verified. `null` if the domain has never been verified. |
+| `created_at` | `string \| null` | No | When the domain was added. |
+| `updated_at` | `string \| null` | No | When the domain's configuration was last changed (such as a settings or return-path change). Verification re-checks do not change this; see `last_checked_at` and `verified_at` for verification timing. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  click_tracking?: boolean | null,
+  open_tracking?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dkim full type">
+
+```text
+{
+  mode?: string | null,
+  selector?: string | null,
+  key_size?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="capabilities full type">
+
+```text
+{
+  sending?: {
+    status?: string | null,
+    domain?: string | null | null,
+    pending?: {
+      domain?: string | null,
+      status?: string | null
+    } | null,
+    reason?: string | null | null
+  } | null,
+  return_path?: {
+    status?: string | null,
+    domain?: string | null | null,
+    pending?: {
+      domain?: string | null,
+      status?: string | null
+    } | null,
+    reason?: string | null | null
+  } | null,
+  dmarc?: {
+    status?: string | null,
+    domain?: string | null | null,
+    pending?: {
+      domain?: string | null,
+      status?: string | null
+    } | null,
+    reason?: string | null | null
+  } | null,
+  tracking?: {
+    status?: string | null,
+    domain?: string | null | null,
+    pending?: {
+      domain?: string | null,
+      status?: string | null
+    } | null,
+    reason?: string | null | null
+  } | null,
+  inbound?: {
+    status?: string | null,
+    domain?: string | null | null,
+    pending?: {
+      domain?: string | null,
+      status?: string | null
+    } | null,
+    reason?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="receiving full type">
+
+```text
+{
+  state?: string | null,
+  managed_elsewhere?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dns_records full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null,
+  host?: string | null,
+  value?: string | null,
+  purpose?: string | null,
+  state?: string | null,
+  optional?: boolean | null,
+  status?: string | null,
+  error?: string | null | null,
+  safe_to_remove?: boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`domains.verify`
+
+Verify a domain using the Bird API.
+
+**Risk:** `write`
+
+```ts
+await corsair.bird.api.domains.verify({ domain_id: 'dom_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_ip_pool_id` | `string \| null \| null` | No | Default IP pool for this domain in this workspace. Used only when a send omits `ip_pool_id`; an explicit send option takes precedence. The pool must belong to the same organization. Set to `null` to use normal organization routing. |
+| `id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | The sending domain name. Set at creation and immutable. |
+| `vendor` | `string \| null` | No | The DNS provider hosting this domain's nameservers, so you know which provider's dashboard to manage the required DNS records in. Returns `other` when the provider has not been detected or is not recognized. |
+| `status` | `string \| null` | No | Domain ownership verification, proven by the DKIM record. Readiness to send or track is reported separately per capability under `capabilities.*.status`. - `pending`: the DKIM record has not been published yet. - `verified`: the DKIM record is in place; ownership is confirmed. - `failed`: a DKIM record exists but does not match the expected value (for example a stale record from an earlier setup), or a previously verified record was removed. Correct the record to recover. - `temporary_failure`: DNS resolution failed transiently, such as from a timeout or unreachable nameserver. Verification retries automatically; do not change the DNS records unless they are incorrect. - `rejected`: the domain was refused for policy reasons and cannot be used for sending. Contact support if you believe this is an error. |
+| `settings` | `object \| null` | No | Per-domain behavior toggles. Changes apply immediately to new sends. |
+| `next` | `object[] \| null` | No | What to do next about this domain, given the state it is in. Each entry names one action and says why it is worth taking, so you can act on this response without working out the order yourself. Present on reads that compute it: an empty list means there is nothing to do, and the field is absent entirely on responses that do not report next actions. This answers whether you own the domain, which is what `status` reports. What each capability still needs before it can send or receive is reported separately under `capabilities`, so an empty list here does not on its own mean the domain is ready. |
+| `dkim` | `object \| null` | No | Active DKIM signing configuration for the domain. |
+| `capabilities` | `object \| null` | No | — |
+| `receiving` | `object \| null` | No | Receiving state and whether it is managed from another workspace. |
+| `dns_records` | `object[] \| null` | No | The domain's DNS records and their individual verification state, returned in full on both the list and single-domain responses. This is the complete set to publish across DKIM, return-path, DMARC, tracking, and inbound; records for a staged change carry `state: pending`. Inbound MX records are always included as a regional reference, even while receiving is off and `capabilities.inbound.status` is `not_configured`. Their presence alone does not mean receiving is enabled; see `DomainUpdate.inbound`. |
+| `last_checked_at` | `string \| null \| null` | No | When we last checked this domain's DNS records, whether or not the outcome changed. Updated on every verification: your manual refresh and the periodic automatic re-checks alike. `null` if the domain has never been checked. |
+| `verified_at` | `string \| null \| null` | No | When the domain's ownership was confirmed: the moment `status` became `verified` via the DKIM record. Unchanged by later re-checks while it stays verified. `null` if the domain has never been verified. |
+| `created_at` | `string \| null` | No | When the domain was added. |
+| `updated_at` | `string \| null` | No | When the domain's configuration was last changed (such as a settings or return-path change). Verification re-checks do not change this; see `last_checked_at` and `verified_at` for verification timing. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  click_tracking?: boolean | null,
+  open_tracking?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dkim full type">
+
+```text
+{
+  mode?: string | null,
+  selector?: string | null,
+  key_size?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="capabilities full type">
+
+```text
+{
+  sending?: {
+    status?: string | null,
+    domain?: string | null | null,
+    pending?: {
+      domain?: string | null,
+      status?: string | null
+    } | null,
+    reason?: string | null | null
+  } | null,
+  return_path?: {
+    status?: string | null,
+    domain?: string | null | null,
+    pending?: {
+      domain?: string | null,
+      status?: string | null
+    } | null,
+    reason?: string | null | null
+  } | null,
+  dmarc?: {
+    status?: string | null,
+    domain?: string | null | null,
+    pending?: {
+      domain?: string | null,
+      status?: string | null
+    } | null,
+    reason?: string | null | null
+  } | null,
+  tracking?: {
+    status?: string | null,
+    domain?: string | null | null,
+    pending?: {
+      domain?: string | null,
+      status?: string | null
+    } | null,
+    reason?: string | null | null
+  } | null,
+  inbound?: {
+    status?: string | null,
+    domain?: string | null | null,
+    pending?: {
+      domain?: string | null,
+      status?: string | null
+    } | null,
+    reason?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="receiving full type">
+
+```text
+{
+  state?: string | null,
+  managed_elsewhere?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dns_records full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null,
+  host?: string | null,
+  value?: string | null,
+  purpose?: string | null,
+  state?: string | null,
+  optional?: boolean | null,
+  status?: string | null,
+  error?: string | null | null,
+  safe_to_remove?: boolean | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

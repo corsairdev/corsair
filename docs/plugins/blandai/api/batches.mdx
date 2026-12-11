@@ -1,0 +1,246 @@
+---
+title: "Bland AI API: Batches"
+sidebarTitle: "Batches"
+description: "Bland AI API reference for Batches: 5 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`batches.create`
+
+Create a new batch of calls using direct input. Dispatches one call per entry in `call_objects`, billed per connected minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.batches.create({
+	global: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `encrypted_key` | `string` | No | Optional encrypted key used for securing batch payloads. Learn more about BYOT [here](https://docs.bland.ai/tutorials/custom-twilio). |
+| `call_objects` | `any[]` | No | A list of individual call objects to include in the batch. Each object follows the same schema as `/v1/calls`. |
+| `global` | `Record<string, any>` | Yes | Global call properties to apply to all `call_objects`, unless overridden per entry. \\ \\ **Required keys:** - Must include at least one of: `"task"` or `"pathway_id"`. \\ \\ **Forbidden keys:** - `"phone_number"` is **not allowed** in the global object. Example: |
+| `description` | `string` | No | A short label for the batch shown in the dashboard. Maximum 60 characters. Defaults to `"Untitled Batch"` if not provided. |
+| `status_webhook` | `string` | No | Optional URL to receive batch status updates. We send a single POST per lifecycle phase and one final POST when the batch completes or fails. Payload is JSON with `batch_id`, `status`, and `timestamp`; final events include `calls_total` / `calls_successful` / `calls_failed` or `code` and `reason` on failure. Your endpoint should respond with 200 within a few seconds; we wait up to 10 seconds per call. See [Status webhook](#status-webhook) below for payload details. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The response includes the `batch_id` of the newly created batch. |
+| `errors` | `any \| null \| null` | No | Always `null` on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  batch_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`batches.get`
+
+Retrieve metadata for a specific batch. This does not include logs, use the logs endpoint for that.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.batches.get({ batch_id: 'f6ef9224-0ec3-43e4-98a1-bb2a8765d110' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string` | Yes | The unique identifier of the batch you want to fetch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Metadata and configuration details of the batch. |
+| `errors` | `any \| null \| null` | No | Always `null` on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  user_id?: string | null,
+  base_prompt?: string | null,
+  created_at?: string | null,
+  call_objects?: {
+    task?: string | null,
+    phone_number?: string | null
+  }[] | null,
+  description?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLogs
+
+`batches.getLogs`
+
+Retrieve logs for a specific batch.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.batches.getLogs({ batch_id: 'f6ef9224-0ec3-43e4-98a1-bb2a8765d110' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string` | Yes | The unique identifier of the batch whose logs you want to fetch. |
+| `take` | `number` | No | Optional. The number of log entries to return. |
+| `skip` | `number` | No | Optional. The number of log entries to skip (used for pagination). |
+| `direction` | `string` | No | Optional. Sort order of logs. &lt;br/&gt;Valid values: `"asc"` or `"desc"` (default is `"desc"`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A list of log entries related to the batch's lifecycle and execution. |
+| `errors` | `any \| null \| null` | No | Always `null` on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  batch_id?: string | null,
+  org_id?: string | null,
+  event_type?: string | null,
+  timestamp?: string | null,
+  payload?: {
+    calls_total?: number | null,
+    calls_failed?: number | null,
+    calls_successful?: number | null,
+    message?: string | null,
+    state_change?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`batches.list`
+
+Retrieve a list of all batches created by your organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.batches.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `take` | `number` | No | Optional. The number of results to return. |
+| `skip` | `number` | No | Optional. The number of results to skip (used for pagination). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A list of batches created by your organization. |
+| `errors` | `any \| null \| null` | No | Always `null` on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  user_id?: string | null,
+  base_prompt?: string | null,
+  created_at?: string | null,
+  call_objects?: {
+    task?: string | null,
+    phone_number?: string | null
+  }[] | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stop
+
+`batches.stop`
+
+Stop a batch that is currently running or scheduled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.batches.stop({ batch_id: 'f6ef9224-0ec3-43e4-98a1-bb2a8765d110' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string` | Yes | The unique identifier of the batch to stop. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `any \| null \| null` | No | Always `null` on success. |
+| `errors` | `any \| null \| null` | No | `null` if the batch was successfully stopped. |
+
+
+
+---
+

@@ -1,0 +1,75 @@
+---
+title: "Rippling API: Custom Fields"
+sidebarTitle: "Custom Fields"
+description: "Rippling API reference for Custom Fields: 1 `rippling.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Rippling API reference](/plugins/rippling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`customFields.list`
+
+A list of custom fields. Rippling scope: custom-fields.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.customFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_by` | `(id \| id asc \| id desc \| created_at \| created_at asc \| created_at desc \| updated_at \| updated_at asc \| updated_at desc)[]` | No | Sorts results by the listed fields. Append `asc` or `desc` to set the direction. When omitted, the endpoint's default ordering applies. |
+| `limit` | `number` | No | The maximum number of results to return. Defaults to 50. Maximum is 100. |
+| `cursor` | `string` | No | The `next_cursor` of the previous page; send the same `filter` and `order_by`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | A list of redacted fields. |
+| `results` | `object[] \| null` | No | — |
+| `next_link` | `string \| null \| null` | No | A link to the next page of responses, or null if there are no more pages. |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  required?: boolean | null | null,
+  type?: string | null | null,
+  options?: string[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

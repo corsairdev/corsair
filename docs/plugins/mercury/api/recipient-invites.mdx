@@ -1,0 +1,199 @@
+---
+title: "Mercury API: Recipient Invites"
+sidebarTitle: "Recipient Invites"
+description: "Mercury API reference for Recipient Invites: 4 `mercury.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mercury API reference](/plugins/mercury/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`recipientInvites.create`
+
+Create a recipient invite. Mercury POST /api/v1/recipients/invites.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mercury.api.recipientInvites.create({
+	contactEmail: 'ada@example.com',
+	paymentMethods: ['ach'],
+	requireTaxDocument: true,
+	sendEmail: true,
+	name: 'Northwind Office Supply',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactEmail` | `string` | Yes | — |
+| `name` | `string \| null` | No | Name the invite is created for. This field is required when 'recipientId' is absent. When 'recipientId' is present, this field is optional and updates the recipient's name to this value. |
+| `notes` | `string \| null` | No | Optional notes shown to the recipient. |
+| `organizationNameOnRequest` | `string \| null` | No | Optional organization name to display on the request. |
+| `paymentMethods` | `(ach \| check \| domesticWire \| internationalWire \| realTimePayment)[]` | Yes | Payment methods the recipient may submit details for. |
+| `recipientId` | `string \| null` | No | ID for a Mercury account. |
+| `requireTaxDocument` | `boolean` | Yes | Whether the recipient must upload a tax document. |
+| `sendEmail` | `boolean` | Yes | When true, sends an Email to the invitee. When false, does not send an email to the invitee. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactEmail` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `expiresAt` | `string \| null \| null` | No | — |
+| `id` | `string \| null` | No | ID for the invite |
+| `name` | `string \| null` | No | Recipient name the invite was created for. |
+| `notes` | `string \| null \| null` | No | Notes shown to the recipient, if any. |
+| `onboardingUrl` | `string \| null` | No | URL where the recipient submits their payment details. |
+| `paymentMethods` | `string[] \| null` | No | Payment methods the recipient may submit details for. |
+| `recipientId` | `string \| null \| null` | No | ID for a Mercury account. |
+| `requireTaxDocument` | `boolean \| null` | No | Whether the recipient must upload a tax document. |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`recipientInvites.delete`
+
+Delete a recipient invite. Mercury DELETE /api/v1/recipients/invites/&#123;inviteId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mercury.api.recipientInvites.delete({ inviteId: '2236dd05-ff15-5678-9f05-2f831db61efc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inviteId` | `string` | Yes | ID for the invite |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mercury accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`recipientInvites.get`
+
+Get recipient invite by ID. Mercury GET /api/v1/recipients/invites/&#123;inviteId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.recipientInvites.get({ inviteId: '2236dd05-ff15-5678-9f05-2f831db61efc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inviteId` | `string` | Yes | ID for the invite |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactEmail` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `expiresAt` | `string \| null \| null` | No | — |
+| `id` | `string \| null` | No | ID for the invite |
+| `name` | `string \| null` | No | Recipient name the invite was created for. |
+| `notes` | `string \| null \| null` | No | Notes shown to the recipient, if any. |
+| `onboardingUrl` | `string \| null` | No | URL where the recipient submits their payment details. |
+| `paymentMethods` | `string[] \| null` | No | Payment methods the recipient may submit details for. |
+| `recipientId` | `string \| null \| null` | No | ID for a Mercury account. |
+| `requireTaxDocument` | `boolean \| null` | No | Whether the recipient must upload a tax document. |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`recipientInvites.list`
+
+List recipient invites. Mercury GET /api/v1/recipients/invites.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.recipientInvites.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `start_after` | `string` | No | The ID of the recipient invite to start the page after (exclusive). When provided, results will begin with the recipient invite immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the recipient invite to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+| `status` | `created \| completed \| expired \| declined` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invites` | `object[] \| null` | No | List of invites in the current page. |
+| `page` | `object \| null` | No | Pagination cursors (inviteId) for navigating to next/previous pages. |
+
+<AccordionGroup>
+<Accordion title="invites full type">
+
+```text
+{
+  contactEmail?: string | null,
+  createdAt?: string | null,
+  expiresAt?: string | null | null,
+  id?: string | null,
+  name?: string | null,
+  notes?: string | null | null,
+  onboardingUrl?: string | null,
+  paymentMethods?: string[] | null,
+  recipientId?: string | null | null,
+  requireTaxDocument?: boolean | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

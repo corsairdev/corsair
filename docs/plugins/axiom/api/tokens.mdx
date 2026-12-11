@@ -1,0 +1,481 @@
+---
+title: "Axiom API: Tokens"
+sidebarTitle: "Tokens"
+description: "Axiom API reference for Tokens: 5 `axiom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Axiom API reference](/plugins/axiom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tokens.create`
+
+Creates an API token and returns its secret `token` value, which you can't retrieve again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axiom.api.tokens.create({ name: 'Checkout service ingest', description: 'Sends checkout events to http-logs', expiresAt: '2027-06-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetCapabilities` | `object` | No | — |
+| `description` | `string` | No | Description of the token |
+| `expiresAt` | `string \| null` | No | Expiration date of the token (ISO 8601 format) |
+| `name` | `string` | Yes | Name of the token |
+| `orgCapabilities` | `object` | No | — |
+| `viewCapabilities` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="datasetCapabilities full type">
+
+```text
+Record<string, {
+  ingest?: create[],
+  query?: read[],
+  share?: (create | read | delete)[],
+  starredQueries?: (create | read | update | delete)[],
+  trim?: update[],
+  vacuum?: update[],
+  virtualFields?: (create | read | update | delete)[]
+}>
+```
+</Accordion>
+
+<Accordion title="orgCapabilities full type">
+
+```text
+{
+  annotations?: (create | read | update | delete)[],
+  apiTokens?: (create | read | update | delete)[],
+  auditLog?: read[],
+  billing?: (read | update)[],
+  dashboards?: (create | read | update | delete)[],
+  datasets?: (create | read | update | delete)[],
+  endpoints?: (create | read | update | delete)[],
+  integrations?: (create | read | update | delete)[],
+  labels?: (create | read | update | delete)[],
+  monitors?: (create | read | update | delete)[],
+  notifiers?: (create | read | update | delete)[],
+  rbac?: (create | read | update | delete)[],
+  sharedAccessKeys?: (read | update)[],
+  users?: (create | read | update | delete)[],
+  views?: (create | read | update | delete)[]
+}
+```
+</Accordion>
+
+<Accordion title="viewCapabilities full type">
+
+```text
+Record<string, {
+  query?: read[],
+  share?: (create | read | delete)[]
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiLastUsed` | `string \| null \| null` | No | When the token was last used on an API other than ingest |
+| `auditIdentity` | `string \| null` | No | Audit identity of the token |
+| `datasetCapabilities` | `object \| null` | No | — |
+| `description` | `string \| null` | No | Description of the token |
+| `expiresAt` | `string \| null \| null` | No | Expiration date of the token (ISO 8601 format) |
+| `id` | `string \| null` | No | ID of the token |
+| `ingestLastUsed` | `string \| null \| null` | No | When the token was last used to ingest |
+| `name` | `string \| null` | No | Name of the token |
+| `orgCapabilities` | `object \| null` | No | — |
+| `samlAuthenticated` | `boolean \| null` | No | — |
+| `viewCapabilities` | `object \| null` | No | — |
+| `token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="datasetCapabilities full type">
+
+```text
+Record<string, {
+  ingest?: string[] | null,
+  query?: string[] | null,
+  share?: string[] | null,
+  starredQueries?: string[] | null,
+  trim?: string[] | null,
+  vacuum?: string[] | null,
+  virtualFields?: string[] | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="orgCapabilities full type">
+
+```text
+{
+  annotations?: string[] | null,
+  apiTokens?: string[] | null,
+  auditLog?: string[] | null,
+  billing?: string[] | null,
+  dashboards?: string[] | null,
+  datasets?: string[] | null,
+  endpoints?: string[] | null,
+  integrations?: string[] | null,
+  labels?: string[] | null,
+  monitors?: string[] | null,
+  notifiers?: string[] | null,
+  rbac?: string[] | null,
+  sharedAccessKeys?: string[] | null,
+  users?: string[] | null,
+  views?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="viewCapabilities full type">
+
+```text
+Record<string, {
+  query?: string[] | null,
+  share?: string[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tokens.delete`
+
+Permanently deletes an API token so it can no longer authenticate requests.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.axiom.api.tokens.delete({ id: 'tok_7Hn3Qe5Wm1Zp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Axiom accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`tokens.get`
+
+Retrieves an active API token by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.tokens.get({ id: 'tok_7Hn3Qe5Wm1Zp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiLastUsed` | `string \| null \| null` | No | When the token was last used on an API other than ingest |
+| `auditIdentity` | `string \| null` | No | Audit identity of the token |
+| `datasetCapabilities` | `object \| null` | No | — |
+| `description` | `string \| null` | No | Description of the token |
+| `expiresAt` | `string \| null \| null` | No | Expiration date of the token (ISO 8601 format) |
+| `id` | `string \| null` | No | ID of the token |
+| `ingestLastUsed` | `string \| null \| null` | No | When the token was last used to ingest |
+| `name` | `string \| null` | No | Name of the token |
+| `orgCapabilities` | `object \| null` | No | — |
+| `samlAuthenticated` | `boolean \| null` | No | — |
+| `viewCapabilities` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="datasetCapabilities full type">
+
+```text
+Record<string, {
+  ingest?: string[] | null,
+  query?: string[] | null,
+  share?: string[] | null,
+  starredQueries?: string[] | null,
+  trim?: string[] | null,
+  vacuum?: string[] | null,
+  virtualFields?: string[] | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="orgCapabilities full type">
+
+```text
+{
+  annotations?: string[] | null,
+  apiTokens?: string[] | null,
+  auditLog?: string[] | null,
+  billing?: string[] | null,
+  dashboards?: string[] | null,
+  datasets?: string[] | null,
+  endpoints?: string[] | null,
+  integrations?: string[] | null,
+  labels?: string[] | null,
+  monitors?: string[] | null,
+  notifiers?: string[] | null,
+  rbac?: string[] | null,
+  sharedAccessKeys?: string[] | null,
+  users?: string[] | null,
+  views?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="viewCapabilities full type">
+
+```text
+Record<string, {
+  query?: string[] | null,
+  share?: string[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tokens.list`
+
+Lists the organization's active API tokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.axiom.api.tokens.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  apiLastUsed?: string | null | null,
+  auditIdentity?: string | null,
+  datasetCapabilities?: Record<string, {
+    ingest?: string[] | null,
+    query?: string[] | null,
+    share?: string[] | null,
+    starredQueries?: string[] | null,
+    trim?: string[] | null,
+    vacuum?: string[] | null,
+    virtualFields?: string[] | null
+  }> | null,
+  description?: string | null,
+  expiresAt?: string | null | null,
+  id?: string | null,
+  ingestLastUsed?: string | null | null,
+  name?: string | null,
+  orgCapabilities?: {
+    annotations?: string[] | null,
+    apiTokens?: string[] | null,
+    auditLog?: string[] | null,
+    billing?: string[] | null,
+    dashboards?: string[] | null,
+    datasets?: string[] | null,
+    endpoints?: string[] | null,
+    integrations?: string[] | null,
+    labels?: string[] | null,
+    monitors?: string[] | null,
+    notifiers?: string[] | null,
+    rbac?: string[] | null,
+    sharedAccessKeys?: string[] | null,
+    users?: string[] | null,
+    views?: string[] | null
+  } | null,
+  samlAuthenticated?: boolean | null,
+  viewCapabilities?: Record<string, {
+    query?: string[] | null,
+    share?: string[] | null
+  }> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## regenerate
+
+`tokens.regenerate`
+
+Creates a new API token with the existing token's capabilities, or with those in `newToken`, and returns its secret value.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axiom.api.tokens.regenerate({ id: 'tok_7Hn3Qe5Wm1Zp', existingTokenExpiresAt: '2027-01-15T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `existingTokenExpiresAt` | `string` | Yes | Expiration date of the existing token (ISO 8601 format) |
+| `newToken` | `object` | No | — |
+| `newTokenExpiresAt` | `string \| null` | No | Expiration date of the new token (ISO 8601 format) |
+
+<AccordionGroup>
+<Accordion title="newToken full type">
+
+```text
+{
+  datasetCapabilities?: Record<string, {
+    ingest?: create[],
+    query?: read[],
+    share?: (create | read | delete)[],
+    starredQueries?: (create | read | update | delete)[],
+    trim?: update[],
+    vacuum?: update[],
+    virtualFields?: (create | read | update | delete)[]
+  }>,
+  description?: string,
+  expiresAt?: string | null,
+  name: string,
+  orgCapabilities?: {
+    annotations?: (create | read | update | delete)[],
+    apiTokens?: (create | read | update | delete)[],
+    auditLog?: read[],
+    billing?: (read | update)[],
+    dashboards?: (create | read | update | delete)[],
+    datasets?: (create | read | update | delete)[],
+    endpoints?: (create | read | update | delete)[],
+    integrations?: (create | read | update | delete)[],
+    labels?: (create | read | update | delete)[],
+    monitors?: (create | read | update | delete)[],
+    notifiers?: (create | read | update | delete)[],
+    rbac?: (create | read | update | delete)[],
+    sharedAccessKeys?: (read | update)[],
+    users?: (create | read | update | delete)[],
+    views?: (create | read | update | delete)[]
+  },
+  viewCapabilities?: Record<string, {
+    query?: read[],
+    share?: (create | read | delete)[]
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiLastUsed` | `string \| null \| null` | No | When the token was last used on an API other than ingest |
+| `auditIdentity` | `string \| null` | No | Audit identity of the token |
+| `datasetCapabilities` | `object \| null` | No | — |
+| `description` | `string \| null` | No | Description of the token |
+| `expiresAt` | `string \| null \| null` | No | Expiration date of the token (ISO 8601 format) |
+| `id` | `string \| null` | No | ID of the token |
+| `ingestLastUsed` | `string \| null \| null` | No | When the token was last used to ingest |
+| `name` | `string \| null` | No | Name of the token |
+| `orgCapabilities` | `object \| null` | No | — |
+| `samlAuthenticated` | `boolean \| null` | No | — |
+| `viewCapabilities` | `object \| null` | No | — |
+| `token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="datasetCapabilities full type">
+
+```text
+Record<string, {
+  ingest?: string[] | null,
+  query?: string[] | null,
+  share?: string[] | null,
+  starredQueries?: string[] | null,
+  trim?: string[] | null,
+  vacuum?: string[] | null,
+  virtualFields?: string[] | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="orgCapabilities full type">
+
+```text
+{
+  annotations?: string[] | null,
+  apiTokens?: string[] | null,
+  auditLog?: string[] | null,
+  billing?: string[] | null,
+  dashboards?: string[] | null,
+  datasets?: string[] | null,
+  endpoints?: string[] | null,
+  integrations?: string[] | null,
+  labels?: string[] | null,
+  monitors?: string[] | null,
+  notifiers?: string[] | null,
+  rbac?: string[] | null,
+  sharedAccessKeys?: string[] | null,
+  users?: string[] | null,
+  views?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="viewCapabilities full type">
+
+```text
+Record<string, {
+  query?: string[] | null,
+  share?: string[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,2936 @@
+---
+title: "Supermemory API: Legacy"
+sidebarTitle: "Legacy"
+description: "Supermemory API reference for Legacy: 41 `supermemory.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Supermemory API reference](/plugins/supermemory/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## connections.configure
+
+`legacy.connections.configure`
+
+Legacy v3/v4 route. Configure connection. Configure resources for a connection (supported providers: GitHub for now)
+
+**Risk:** `write`
+
+```ts
+await corsair.supermemory.api.legacy.connections.configure({
+	connectionId: 'PTzGiUYei7pgzg5buzZHgA',
+	resources: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `resources` | `Record<string, any>[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `webhooksRegistered` | `number \| null` | No | — |
+
+
+
+---
+
+## connections.create
+
+`legacy.connections.create`
+
+Legacy v3/v4 route. Create connection. Initialize connection and get authorization URL. Returns an authorization link the account owner opens to connect the app. Needs the Pro plan (the free plan answers 403).
+
+**Risk:** `write`
+
+```ts
+await corsair.supermemory.api.legacy.connections.create({ provider: 'notion' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `notion \| google-drive \| onedrive \| gmail \| github \| web-crawler \| s3 \| granola` | Yes | — |
+| `containerTag` | `string` | No | — |
+| `containerTags` | `string[]` | No | — |
+| `documentLimit` | `number` | No | — |
+| `metadata` | `Record<string, string \| number \| boolean> \| null` | No | — |
+| `redirectUrl` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authLink` | `string \| null` | No | — |
+| `expiresIn` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `redirectsTo` | `string \| null` | No | — |
+
+
+
+---
+
+## connections.delete
+
+`legacy.connections.delete`
+
+Legacy v3/v4 route. Delete connection by ID. Delete a specific connection by ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.supermemory.api.legacy.connections.delete({ connectionId: 'PTzGiUYei7pgzg5buzZHgA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `deleteDocuments` | `string` | No | Whether to also delete documents imported by this connection. Defaults to true. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  provider?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## connections.deleteByProvider
+
+`legacy.connections.deleteByProvider`
+
+Legacy v3/v4 route. Delete connection for a specific provider and container tags.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.supermemory.api.legacy.connections.deleteByProvider({
+	provider: 'notion',
+	containerTags: ['user_ada'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `notion \| google-drive \| onedrive \| gmail \| github \| web-crawler \| s3 \| granola` | Yes | — |
+| `containerTags` | `string[]` | Yes | Optional comma-separated list of container tags to filter connections by |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  provider?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## connections.documents
+
+`legacy.connections.documents`
+
+Legacy v3/v4 route. List documents indexed for a provider and container tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.legacy.connections.documents({ provider: 'notion' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `notion \| google-drive \| onedrive \| gmail \| github \| web-crawler \| s3 \| granola` | Yes | — |
+| `containerTags` | `string[]` | No | Optional comma-separated list of container tags to filter documents by |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  createdAt?: string | null,
+  id?: string | null | null,
+  status?: string | null,
+  summary?: string | null | null,
+  title?: string | null | null,
+  type?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## connections.get
+
+`legacy.connections.get`
+
+Legacy v3/v4 route. Get connection details with id.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.legacy.connections.get({ connectionId: 'PTzGiUYei7pgzg5buzZHgA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `documentLimit` | `number \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+| `containerTags` | `string[] \| null` | No | — |
+| `lastSyncRun` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lastSyncRun full type">
+
+```text
+{
+  status?: string | null,
+  errorCode?: string | null | null,
+  error?: string | null | null,
+  startedAt?: string | null,
+  completedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connections.getByProvider
+
+`legacy.connections.getByProvider`
+
+Legacy v3/v4 route. Get connection details with provider and container tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.legacy.connections.getByProvider({
+	provider: 'notion',
+	containerTags: ['user_ada'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `notion \| google-drive \| onedrive \| gmail \| github \| web-crawler \| s3 \| granola` | Yes | — |
+| `containerTags` | `string[]` | Yes | Comma-separated list of container tags to filter connection by |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | — |
+| `documentLimit` | `number \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `expiresAt` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `metadata` | `Record<string, any> \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+| `containerTags` | `string[] \| null` | No | — |
+| `lastSyncRun` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lastSyncRun full type">
+
+```text
+{
+  status?: string | null,
+  errorCode?: string | null | null,
+  error?: string | null | null,
+  startedAt?: string | null,
+  completedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connections.list
+
+`legacy.connections.list`
+
+Legacy v3/v4 route. List connections. List all connections.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.legacy.connections.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `containerTags` | `string[]` | No | Optional comma-separated list of container tags to filter documents by |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  createdAt?: string | null,
+  documentLimit?: number | null,
+  email?: string | null,
+  expiresAt?: string | null,
+  id?: string | null,
+  metadata?: Record<string, any> | null,
+  provider?: string | null,
+  containerTags?: string[] | null,
+  lastSyncRun?: {
+    status?: string | null,
+    errorCode?: string | null | null,
+    error?: string | null | null,
+    startedAt?: string | null,
+    completedAt?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## connections.resources
+
+`legacy.connections.resources`
+
+Legacy v3/v4 route. Fetch resources for a connection (supported providers: GitHub for now)
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.legacy.connections.resources({ connectionId: 'PTzGiUYei7pgzg5buzZHgA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `parent_id` | `string` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resources` | `Record<string, any>[] \| null` | No | — |
+| `total_count` | `number \| null` | No | — |
+
+
+
+---
+
+## connections.sync
+
+`legacy.connections.sync`
+
+Legacy v3/v4 route. Sync connection. Initiate a manual sync of connections.
+
+**Risk:** `write`
+
+```ts
+await corsair.supermemory.api.legacy.connections.sync({ provider: 'notion' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `notion \| google-drive \| onedrive \| gmail \| github \| web-crawler \| s3 \| granola` | Yes | — |
+| `containerTags` | `string[]` | No | Optional comma-separated list of container tags to filter connections by |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type Supermemory answered with. |
+
+
+
+---
+
+## containerTags.delete
+
+`legacy.containerTags.delete`
+
+Legacy v3/v4 route. Delete container tag. Delete a container tag and all its documents and memories. Only organization owners and admins can perform this action.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.supermemory.api.legacy.containerTags.delete({ containerTag: 'user_ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `containerTag` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the deletion was successful |
+| `containerTag` | `string \| null` | No | The deleted container tag |
+| `deletedDocumentsCount` | `number \| null` | No | Number of documents deleted |
+| `deletedMemoriesCount` | `number \| null` | No | Number of memories marked as forgotten |
+
+
+
+---
+
+## containerTags.get
+
+`legacy.containerTags.get`
+
+Legacy v3/v4 route. Get container tag settings. Get settings for a container tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.legacy.containerTags.get({ containerTag: 'user_ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `containerTag` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `containerTag` | `string \| null` | No | The container tag identifier |
+| `name` | `string \| null \| null` | No | Display name for this container tag |
+| `entityContext` | `string \| null \| null` | No | Custom context prompt for this container tag. Used to provide additional context when processing documents in this container. |
+| `memoryFilesystemPaths` | `string[] \| null \| null` | No | Per-tag allowlist of filesystem paths that trigger memory generation for mount-ingested documents. Docs whose filepath does not match are ingested as 'superrag' (chunked and searchable, no memory extraction). |
+| `profileBuckets` | `object[] \| null` | No | Container-tag-level buckets added on top of the org buckets (add-only) |
+| `createdAt` | `string \| null` | No | Creation timestamp |
+| `updatedAt` | `string \| null` | No | Last update timestamp |
+
+<AccordionGroup>
+<Accordion title="profileBuckets full type">
+
+```text
+{
+  key?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## containerTags.list
+
+`legacy.containerTags.list`
+
+Legacy v3/v4 route. List all container tags with isNova flag.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.legacy.containerTags.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `containerTags` | `string` | No | Comma-separated container tags to limit the list to |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  containerTag?: string | null,
+  description?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  isExperimental?: boolean | null,
+  emoji?: string | null,
+  visibility?: string | null,
+  isNova?: boolean | null,
+  documentCount?: number | null,
+  memoryCount?: number | null,
+  lastActivityAt?: string | null | null,
+  mergeStatus?: string | null,
+  mergeId?: string | null,
+  mergeTargetTag?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## containerTags.merge
+
+`legacy.containerTags.merge`
+
+Legacy v3/v4 route. Merge container tags. Merge multiple container tags into a target tag. All documents from the source tags will be updated to reference the target tag, and the source tags will be deleted after successful merge.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.supermemory.api.legacy.containerTags.merge({
+	containerTags: ['user_ada'],
+	targetContainerTag: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `containerTags` | `string[]` | Yes | List of container tags to merge (min: 2, max: 2). All documents from these tags will be merged into the target. |
+| `targetContainerTag` | `string` | Yes | The container tag to merge into. Must either be in the containerTags list or a completely new tag that doesn't exist in the org. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the merge job was queued successfully. |
+| `status` | `string \| null` | No | The queued status of the merge job. |
+| `mergeId` | `string \| null` | No | Identifier for the queued merge job. |
+| `targetTag` | `string \| null` | No | The target container tag that documents will be merged into. |
+| `sourceTags` | `string[] \| null` | No | List of source container tags queued for merge. |
+
+
+
+---
+
+## containerTags.mergeStatus
+
+`legacy.containerTags.mergeStatus`
+
+Legacy v3/v4 route. Get container tag merge status. Get queued container tag merge status.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.legacy.containerTags.mergeStatus({ mergeId: 'merge_01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mergeId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `sourceTags` | `string[] \| null` | No | — |
+| `targetTag` | `string \| null` | No | — |
+| `progress` | `object \| null` | No | — |
+| `lastError` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="progress full type">
+
+```text
+{
+  phase?: string | null,
+  currentSourceTag?: string | null,
+  currentKind?: string | null,
+  copiedRows?: number | null,
+  completedSourceTags?: string[] | null,
+  inFlightItems?: number | null,
+  attempt?: number | null,
+  renamedCustomIds?: {
+    documentId?: string | null,
+    from?: string | null,
+    to?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## containerTags.update
+
+`legacy.containerTags.update`
+
+Legacy v3/v4 route. Update container tag settings. Update settings for a container tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.supermemory.api.legacy.containerTags.update({ containerTag: 'user_ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `containerTag` | `string` | Yes | — |
+| `name` | `string` | No | Display name for this container tag. This does not change the container tag identifier. |
+| `entityContext` | `string \| null` | No | Custom context prompt for this container tag. Used to provide additional context when processing documents in this container. Maximum 1500 characters. |
+| `memoryFilesystemPaths` | `string[] \| null` | No | Per-tag allowlist of filesystem paths that trigger memory generation for mount-ingested documents. Docs whose filepath does not match are ingested as 'superrag' (chunked and searchable, no memory extraction). |
+| `profileBuckets` | `object[]` | No | Container-tag-level buckets to set (add-only on top of org buckets). Replaces this tag's own bucket list; cannot override or remove org buckets. |
+
+<AccordionGroup>
+<Accordion title="profileBuckets full type">
+
+```text
+{
+  key: string,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `containerTag` | `string \| null` | No | The container tag identifier |
+| `name` | `string \| null \| null` | No | Display name for this container tag |
+| `entityContext` | `string \| null \| null` | No | Custom context prompt for this container tag. Used to provide additional context when processing documents in this container. |
+| `memoryFilesystemPaths` | `string[] \| null \| null` | No | Per-tag allowlist of filesystem paths that trigger memory generation for mount-ingested documents. Docs whose filepath does not match are ingested as 'superrag' (chunked and searchable, no memory extraction). |
+| `profileBuckets` | `object[] \| null` | No | Container-tag-level buckets added on top of the org buckets (add-only) |
+| `updatedAt` | `string \| null` | No | Last update timestamp |
+
+<AccordionGroup>
+<Accordion title="profileBuckets full type">
+
+```text
+{
+  key?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## conversations.ingest
+
+`legacy.conversations.ingest`
+
+Legacy v3/v4 route. Ingest or update a conversation.
+
+**Risk:** `write`
+
+```ts
+await corsair.supermemory.api.legacy.conversations.ingest({
+	conversationId: 'example',
+	messages: [{ role: 'user', content: 'Ada prefers morning meetings and works in Lisbon.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | — |
+| `messages` | `object[]` | Yes | — |
+| `containerTags` | `string[]` | No | — |
+| `metadata` | `Record<string, string \| number \| boolean>` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  role: user | assistant | system | tool,
+  content: string | (
+    {
+      type: text,
+      text: string
+    } | {
+      type: image_url,
+      imageUrl: {
+        url: string
+      }
+    }
+  )[],
+  name?: string,
+  tool_calls?: any[],
+  tool_call_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the document backing this conversation |
+| `conversationId` | `string \| null` | No | The conversation ID supplied in the request |
+| `status` | `string \| null` | No | Processing status of the document |
+
+
+
+---
+
+## documents.add
+
+`legacy.documents.add`
+
+Legacy v3/v4 route. Add document. Add a document with any content type (text, url, file, etc.) and metadata.
+
+**Risk:** `write`
+
+```ts
+await corsair.supermemory.api.legacy.documents.add({ content: 'Ada prefers morning meetings.', containerTag: 'user_ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string` | Yes | The content to extract and process into a document. This can be a URL to a website, a PDF, an image, or a video. |
+| `containerTag` | `string` | No | Optional tag this document should be containerized by. Max 100 characters, alphanumeric with hyphens, underscores, and dots only. |
+| `containerTags` | `string[]` | No | — |
+| `entityContext` | `string` | No | Optional entity context for this container tag. Max 1500 characters. Used during document processing to guide memory extraction. |
+| `customId` | `string` | No | Optional custom ID of the document. Max 100 characters, alphanumeric with hyphens, underscores, and dots only. |
+| `metadata` | `Record<string, string \| number \| boolean \| string[]>` | No | Optional metadata for the document. |
+| `taskType` | `memory \| superrag` | No | Task type: "memory" (default) for full context layer with SuperRAG built in, "superrag" for managed RAG as a service. |
+| `filepath` | `string` | No | Optional file path for the document. Used by supermemoryfs to store the full path of the file. |
+| `filterByMetadata` | `Record<string, string \| number \| boolean \| string[]>` | No | Optional metadata filter to apply when pulling related memories and profile during ingestion. Only memories matching these filters will be used as context. |
+| `documentDate` | `string` | No | When this document's content is from, as opposed to when it was uploaded. Accepts YYYY-MM-DD or a full ISO 8601 timestamp. Memory extraction resolves relative dates against this instead of the ingestion time, and documents in a batch are processed oldest-first so newer facts correctly supersede older ones. Set this whenever you backfill historical content. |
+| `dreaming` | `instant \| dynamic` | No | Processing mode. "dynamic" (default) groups related documents together so memories form from coherent, logical units rather than one isolated entry at a time. "instant" processes each document on its own right away, and bills one extra operation per document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the document |
+| `status` | `string \| null` | No | Status of the document |
+
+
+
+---
+
+## documents.batchAdd
+
+`legacy.documents.batchAdd`
+
+Legacy v3/v4 route. Batch add documents. Add multiple documents in a single request. Each document can have any content type (text, url, file, etc.) and metadata.
+
+**Risk:** `write`
+
+```ts
+await corsair.supermemory.api.legacy.documents.batchAdd({
+	documents: [{ content: 'Ada prefers morning meetings and works in Lisbon.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `containerTag` | `string` | No | Optional tag this document should be containerized by. This can be an ID for your user, a project ID, or any other identifier you wish to use to group documents. |
+| `containerTags` | `string[]` | No | (DEPRECATED: Use containerTag instead) Optional tags this document should be containerized by. This can be an ID for your user, a project ID, or any other identifier you wish to use to group documents. |
+| `metadata` | `Record<string, string \| number \| boolean \| string[]>` | No | Optional metadata for the document. This is used to store additional information about the document. You can use this to store any additional information you need about the document. Metadata can be filtered through. Keys must be strings and are case sensitive. Values can be strings, numbers, or booleans. You cannot nest objects. |
+| `taskType` | `memory \| superrag` | No | Task type: "memory" (default) for full context layer with SuperRAG built in, "superrag" for managed RAG as a service. |
+| `filepath` | `string` | No | Optional file path for the document (e.g., '/documents/reports/file.pdf'). Used by supermemoryfs to map documents to filesystem paths. |
+| `filterByMetadata` | `Record<string, string \| number \| boolean \| string[]>` | No | Optional metadata filter scoping which existing memories are pulled as context during ingestion. Scalar values match exactly (AND across keys); array values match ANY (OR within key). Only memories whose source documents match this filter are used as context. |
+| `documentDate` | `string` | No | When this document's content is from, as opposed to when it was uploaded. Accepts YYYY-MM-DD or a full ISO 8601 timestamp. Memory extraction resolves relative dates ('yesterday', 'last quarter') against this instead of the ingestion time, and documents in a batch are processed oldest-first so newer facts correctly supersede older ones. Set this whenever you backfill historical content. |
+| `entityContext` | `string` | No | Optional entity context for this container tag. Max 1500 characters. Used during document processing to guide memory extraction. |
+| `dreaming` | `instant \| dynamic` | No | Processing mode. "dynamic" (default) groups related documents together so memories form from coherent, logical units rather than one isolated entry at a time. "instant" processes each document on its own right away, and bills one extra operation per document. |
+| `documents` | `object[] \| string[]` | Yes | — |
+| `content` | `null` | No | — |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  containerTag?: string,
+  containerTags?: string[],
+  content: string,
+  customId?: string,
+  metadata?: Record<string, string | number | boolean | string[]>,
+  taskType?: memory | superrag,
+  filepath?: string,
+  filterByMetadata?: Record<string, string | number | boolean | string[]>,
+  documentDate?: string,
+  entityContext?: string,
+  dreaming?: instant | dynamic
+}[] | string[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Array of results for each document in the batch |
+| `failed` | `number \| null` | No | Count of documents that failed to add |
+| `success` | `number \| null` | No | Count of documents successfully added |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  error?: string | null,
+  details?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## documents.bulkDelete
+
+`legacy.documents.bulkDelete`
+
+Legacy v3/v4 route. Bulk delete documents by IDs or container tags.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.supermemory.api.legacy.documents.bulkDelete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Array of document IDs to delete (max 100 at once) |
+| `containerTags` | `string[]` | No | Array of container tags - all documents in these containers will be deleted |
+| `filepath` | `string` | No | Delete documents matching this filepath. Exact match for full paths, prefix match if ending with / |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the bulk deletion was successful |
+| `deletedCount` | `number \| null` | No | Number of documents successfully deleted |
+| `errors` | `object[] \| null` | No | Array of errors for documents that couldn't be deleted (only applicable when deleting by IDs) |
+| `containerTags` | `string[] \| null` | No | Container tags that were processed (only applicable when deleting by container tags) |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  id?: string | null,
+  error?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## documents.chunks
+
+`legacy.documents.chunks`
+
+Legacy v3/v4 route. Get document chunks. Get all chunks for a document, ordered by position.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.legacy.documents.chunks({ id: 'doc_ada_notes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string \| null` | No | The document ID |
+| `chunks` | `object[] \| null` | No | Ordered list of chunks |
+| `total` | `number \| null` | No | Total number of chunks |
+
+<AccordionGroup>
+<Accordion title="chunks full type">
+
+```text
+{
+  id?: string | null,
+  position?: number | null,
+  content?: string | null,
+  type?: string | null,
+  metadata?: Record<string, any> | null | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## documents.delete
+
+`legacy.documents.delete`
+
+Legacy v3/v4 route. Delete document by ID or customId. Delete a document by ID or customId.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.supermemory.api.legacy.documents.delete({ id: 'doc_ada_notes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Supermemory accepted the call; it answered with no body. |
+
+
+
+---
+
+## documents.fileUrl
+
+`legacy.documents.fileUrl`
+
+Legacy v3/v4 route. Get presigned file URL. Get a fresh presigned URL for a document's file. Returns a time-limited URL (24h) that can be used to download the file.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.legacy.documents.fileUrl({ id: 'doc_ada_notes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## documents.get
+
+`legacy.documents.get`
+
+Legacy v3/v4 route. Get document. Get a document by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.legacy.documents.get({ id: 'doc_ada_notes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `namespace` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string \| null \| null \| null` | No | Optional ID of connection the document was created from. This is useful for identifying the source of the document. |
+| `content` | `string \| null \| null` | No | The content to extract and process into a document. This can be a URL to a website, a PDF, an image, or a video. Plaintext: Any plaintext format URL: A URL to a website, PDF, image, or video We automatically detect the content type from the url's response format. |
+| `containerTags` | `string[] \| null` | No | Optional tags this document should be containerized by. This can be an ID for your user, a project ID, or any other identifier you wish to use to group documents. |
+| `createdAt` | `string \| null` | No | Creation timestamp |
+| `customId` | `string \| null \| null` | No | Optional custom ID of the document. This could be an ID from your database that will uniquely identify this document. |
+| `id` | `string \| null` | No | Unique identifier of the document. |
+| `metadata` | `string \| number \| boolean \| null \| Record<string, any> \| any[] \| null \| null` | No | Optional metadata for the document. This is used to store additional information about the document. You can use this to store any additional information you need about the document. Metadata can be filtered through. Keys must be strings and are case sensitive. Values can be strings, numbers, or booleans. You cannot nest objects. |
+| `ogImage` | `string \| null \| null` | No | — |
+| `raw` | `any \| null \| null` | No | Raw content of the document |
+| `source` | `string \| null \| null` | No | Source of the document |
+| `taskType` | `string \| null` | No | Task type: "memory" (default) for full context layer with SuperRAG built in, "superrag" for managed RAG as a service. |
+| `latestRevision` | `number \| null` | No | — |
+| `activeContentUpdateId` | `string \| null \| null` | No | — |
+| `tombstonedAt` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | Status of the document |
+| `dreamingStatus` | `string \| null` | No | — |
+| `summary` | `string \| null \| null` | No | Summary of the document content |
+| `title` | `string \| null \| null` | No | Title of the document |
+| `type` | `string \| null` | No | Type of the document |
+| `updatedAt` | `string \| null` | No | Last update timestamp |
+| `url` | `string \| null \| null \| null` | No | URL of the document |
+| `filepath` | `string \| null \| null` | No | — |
+| `memories` | `object[] \| null` | No | Memories extracted from this document. Omitted when the document has no memories (e.g. still processing). |
+
+<AccordionGroup>
+<Accordion title="memories full type">
+
+```text
+{
+  id?: string | null,
+  memory?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  isLatest?: boolean | null,
+  isForgotten?: boolean | null,
+  isStatic?: boolean | null,
+  isInference?: boolean | null,
+  version?: number | null,
+  sourceCount?: number | null,
+  metadata?: string | number | boolean | null | Record<string, any> | any[] | null | null,
+  parentMemoryId?: string | null | null,
+  rootMemoryId?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## documents.list
+
+`legacy.documents.list`
+
+Legacy v3/v4 route. List documents. Retrieves a paginated list of documents with their metadata and workflow status.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.legacy.documents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `containerTags` | `string[]` | No | Optional tags this document should be containerized by. This can be an ID for your user, a project ID, or any other identifier you wish to use to group documents. |
+| `filters` | `object` | No | Root query object that must contain either an AND or OR array of filter expressions |
+| `includeContent` | `boolean` | No | Whether to include the content field in the response. Warning: This can make responses significantly larger. |
+| `cursor` | `string` | No | Opaque cursor from a previous response's `pagination.nextCursor`. When present, `page` is ignored and results continue after the last item of the previous page. Filters, sort, order and limit must match the request that produced the cursor. |
+| `limit` | `string \| number` | No | Number of items per page |
+| `order` | `asc \| desc` | No | Sort order |
+| `page` | `string \| number` | No | Page number to fetch |
+| `sort` | `createdAt \| updatedAt` | No | Field to sort by |
+| `filepath` | `string` | No | Filter documents by filepath. Exact match for full paths, prefix match if ending with / |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  OR: (
+    {
+      filterType?: metadata | numeric | array_contains | string_contains,
+      key: string,
+      negate?: boolean | true | false,
+      ignoreCase?: boolean | true | false,
+      numericOperator?:
+    > | < |>= | <= | =, value: string} | {
+      OR: (
+        {
+          filterType?: metadata | numeric | array_contains | string_contains,
+          key: string,
+          negate?: boolean | true | false,
+          ignoreCase?: boolean | true | false,
+          numericOperator?:
+        > | < |>= | <= | =, value: string} | {
+          OR: (recursive)[]
+        } | {
+          AND: (
+            {
+              filterType?: metadata | numeric | array_contains | string_contains,
+              key: string,
+              negate?: boolean | true | false,
+              ignoreCase?: boolean | true | false,
+              numericOperator?:
+            > | < |>= | <= | =, value: string} | {
+              OR: (recursive)[]
+            } | {
+              AND: (recursive)[]
+            }
+          )[]
+        }
+      )[]
+    } | {
+      AND: (
+        {
+          filterType?: metadata | numeric | array_contains | string_contains,
+          key: string,
+          negate?: boolean | true | false,
+          ignoreCase?: boolean | true | false,
+          numericOperator?:
+        > | < |>= | <= | =, value: string} | {
+          OR: (
+            {
+              filterType?: metadata | numeric | array_contains | string_contains,
+              key: string,
+              negate?: boolean | true | false,
+              ignoreCase?: boolean | true | false,
+              numericOperator?:
+            > | < |>= | <= | =, value: string} | {
+              OR: (recursive)[]
+            } | {
+              AND: (recursive)[]
+            }
+          )[]
+        } | {
+          AND: (recursive)[]
+        }
+      )[]
+    }
+  )[]
+} | {
+  AND: (
+    {
+      filterType?: metadata | numeric | array_contains | string_contains,
+      key: string,
+      negate?: boolean | true | false,
+      ignoreCase?: boolean | true | false,
+      numericOperator?:
+    > | < |>= | <= | =, value: string} | {
+      OR: (
+        {
+          filterType?: metadata | numeric | array_contains | string_contains,
+          key: string,
+          negate?: boolean | true | false,
+          ignoreCase?: boolean | true | false,
+          numericOperator?:
+        > | < |>= | <= | =, value: string} | {
+          OR: (recursive)[]
+        } | {
+          AND: (
+            {
+              filterType?: metadata | numeric | array_contains | string_contains,
+              key: string,
+              negate?: boolean | true | false,
+              ignoreCase?: boolean | true | false,
+              numericOperator?:
+            > | < |>= | <= | =, value: string} | {
+              OR: (recursive)[]
+            } | {
+              AND: (recursive)[]
+            }
+          )[]
+        }
+      )[]
+    } | {
+      AND: (
+        {
+          filterType?: metadata | numeric | array_contains | string_contains,
+          key: string,
+          negate?: boolean | true | false,
+          ignoreCase?: boolean | true | false,
+          numericOperator?:
+        > | < |>= | <= | =, value: string} | {
+          OR: (
+            {
+              filterType?: metadata | numeric | array_contains | string_contains,
+              key: string,
+              negate?: boolean | true | false,
+              ignoreCase?: boolean | true | false,
+              numericOperator?:
+            > | < |>= | <= | =, value: string} | {
+              OR: (recursive)[]
+            } | {
+              AND: (recursive)[]
+            }
+          )[]
+        } | {
+          AND: (recursive)[]
+        }
+      )[]
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memories` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="memories full type">
+
+```text
+{
+  connectionId?: string | null | null | null,
+  containerTags?: string[] | null,
+  createdAt?: string | null,
+  customId?: string | null | null,
+  filepath?: string | null | null,
+  id?: string | null,
+  metadata?: string | number | boolean | null | Record<string, any> | any[] | null | null,
+  status?: string | null,
+  summary?: string | null | null,
+  title?: string | null | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  url?: string | null | null | null,
+  content?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  currentPage?: number | null,
+  limit?: number | null,
+  totalItems?: number | null,
+  totalPages?: number | null,
+  hasMore?: boolean | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## documents.listProcessing
+
+`legacy.documents.listProcessing`
+
+Legacy v3/v4 route. Get processing documents. Get documents that are currently being processed. Default view=active is the live in-flight queue. view=pending is every unfinished document with no time cutoff. view=all also includes failed documents, paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.legacy.documents.listProcessing({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `active \| pending \| all` | No | `active` returns in-flight documents updated in the last 4 hours. `pending` returns every document that is not done or failed, with no time cutoff. `all` also includes failed documents, paginated. |
+| `containerTags` | `string` | No | Comma-separated container tags to filter by |
+| `page` | `string \| number` | No | Page number to fetch. Used with `view=all`. |
+| `limit` | `string \| number` | No | Number of items per page. Used with `view=all`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `object[] \| null` | No | — |
+| `totalCount` | `number \| null` | No | Total number of processing documents |
+| `pagination` | `object \| null` | No | Present when `view=all` |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  id?: string | null,
+  customId?: string | null | null,
+  title?: string | null | null,
+  type?: string | null,
+  status?: string | null,
+  summary?: string | null | null,
+  connectionId?: string | null | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  metadata?: string | number | boolean | null | Record<string, any> | any[] | null | null,
+  containerTags?: string[] | null,
+  stuck?: boolean | null,
+  errorCode?: string | null | null,
+  errorMessage?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  currentPage?: number | null,
+  limit?: number | null,
+  totalItems?: number | null,
+  totalPages?: number | null,
+  hasMore?: boolean | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## documents.search
+
+`legacy.documents.search`
+
+Legacy v3/v4 route. Search documents. Search memories with advanced filtering.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.legacy.documents.search({
+	q: 'meeting preferences',
+	containerTags: ['user_ada'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chunkThreshold` | `number` | No | Threshold / sensitivity for chunk selection. 0 is least sensitive (returns most chunks, more results), 1 is most sensitive (returns lesser chunks, accurate results) |
+| `containerTag` | `string` | No | Optional single container tag. Use this or containerTags. |
+| `containerTags` | `string[]` | No | Optional tags this search should be containerized by. This can be an ID for your user, a project ID, or any other identifier you wish to use to filter documents. |
+| `docId` | `string` | No | Optional document ID to search within. You can use this to find chunks in a very large document. |
+| `documentThreshold` | `number` | No | DEPRECATED: This field is no longer used in v3 search. The search now uses chunkThreshold only. This parameter will be ignored. |
+| `filters` | `object` | No | Root query object that must contain either an AND or OR array of filter expressions |
+| `includeFullDocs` | `boolean` | No | If true, include full document in the response. This is helpful if you want a chatbot to know the full context of the document. |
+| `includeSummary` | `boolean` | No | If true, include document summary in the response. This is helpful if you want a chatbot to know the full context of the document. |
+| `limit` | `number` | No | Maximum number of results to return |
+| `onlyMatchingChunks` | `boolean` | No | If true, only return matching chunks without context. Normally, we send the previous and next chunk to provide more context for LLMs. If you only want the matching chunk, set this to true. |
+| `q` | `string` | Yes | Search query string |
+| `rerank` | `boolean` | No | If true, rerank the results based on the query. This is helpful if you want to ensure the most relevant results are returned. |
+| `rewriteQuery` | `boolean` | No | If true, rewrites the query to make it easier to find documents. This increases the latency by about 400ms |
+| `categoriesFilter` | `string[]` | No | DEPRECATED: Optional category filters |
+| `filepath` | `string` | No | Filter search results by filepath. Exact match for full paths, prefix match if ending with / |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  OR: (
+    {
+      filterType?: metadata | numeric | array_contains | string_contains,
+      key: string,
+      negate?: boolean | true | false,
+      ignoreCase?: boolean | true | false,
+      numericOperator?:
+    > | < |>= | <= | =, value: string} | {
+      OR: (
+        {
+          filterType?: metadata | numeric | array_contains | string_contains,
+          key: string,
+          negate?: boolean | true | false,
+          ignoreCase?: boolean | true | false,
+          numericOperator?:
+        > | < |>= | <= | =, value: string} | {
+          OR: (recursive)[]
+        } | {
+          AND: (
+            {
+              filterType?: metadata | numeric | array_contains | string_contains,
+              key: string,
+              negate?: boolean | true | false,
+              ignoreCase?: boolean | true | false,
+              numericOperator?:
+            > | < |>= | <= | =, value: string} | {
+              OR: (recursive)[]
+            } | {
+              AND: (recursive)[]
+            }
+          )[]
+        }
+      )[]
+    } | {
+      AND: (
+        {
+          filterType?: metadata | numeric | array_contains | string_contains,
+          key: string,
+          negate?: boolean | true | false,
+          ignoreCase?: boolean | true | false,
+          numericOperator?:
+        > | < |>= | <= | =, value: string} | {
+          OR: (
+            {
+              filterType?: metadata | numeric | array_contains | string_contains,
+              key: string,
+              negate?: boolean | true | false,
+              ignoreCase?: boolean | true | false,
+              numericOperator?:
+            > | < |>= | <= | =, value: string} | {
+              OR: (recursive)[]
+            } | {
+              AND: (recursive)[]
+            }
+          )[]
+        } | {
+          AND: (recursive)[]
+        }
+      )[]
+    }
+  )[]
+} | {
+  AND: (
+    {
+      filterType?: metadata | numeric | array_contains | string_contains,
+      key: string,
+      negate?: boolean | true | false,
+      ignoreCase?: boolean | true | false,
+      numericOperator?:
+    > | < |>= | <= | =, value: string} | {
+      OR: (
+        {
+          filterType?: metadata | numeric | array_contains | string_contains,
+          key: string,
+          negate?: boolean | true | false,
+          ignoreCase?: boolean | true | false,
+          numericOperator?:
+        > | < |>= | <= | =, value: string} | {
+          OR: (recursive)[]
+        } | {
+          AND: (
+            {
+              filterType?: metadata | numeric | array_contains | string_contains,
+              key: string,
+              negate?: boolean | true | false,
+              ignoreCase?: boolean | true | false,
+              numericOperator?:
+            > | < |>= | <= | =, value: string} | {
+              OR: (recursive)[]
+            } | {
+              AND: (recursive)[]
+            }
+          )[]
+        }
+      )[]
+    } | {
+      AND: (
+        {
+          filterType?: metadata | numeric | array_contains | string_contains,
+          key: string,
+          negate?: boolean | true | false,
+          ignoreCase?: boolean | true | false,
+          numericOperator?:
+        > | < |>= | <= | =, value: string} | {
+          OR: (
+            {
+              filterType?: metadata | numeric | array_contains | string_contains,
+              key: string,
+              negate?: boolean | true | false,
+              ignoreCase?: boolean | true | false,
+              numericOperator?:
+            > | < |>= | <= | =, value: string} | {
+              OR: (recursive)[]
+            } | {
+              AND: (recursive)[]
+            }
+          )[]
+        } | {
+          AND: (recursive)[]
+        }
+      )[]
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `timing` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  chunks?: {
+    content?: string | null,
+    isRelevant?: boolean | null,
+    position?: number | null,
+    score?: number | null
+  }[] | null,
+  createdAt?: string | null,
+  documentId?: string | null,
+  metadata?: Record<string, any> | null | null,
+  score?: number | null,
+  summary?: string | null | null,
+  content?: string | null | null,
+  title?: string | null | null,
+  updatedAt?: string | null,
+  type?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## documents.update
+
+`legacy.documents.update`
+
+Legacy v3/v4 route. Update document. Update a document with any content type (text, url, file, etc.) and metadata.
+
+**Risk:** `write`
+
+```ts
+await corsair.supermemory.api.legacy.documents.update({ id: 'doc_ada_notes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `containerTag` | `string` | No | Optional tag this document should be containerized by. This can be an ID for your user, a project ID, or any other identifier you wish to use to group documents. |
+| `containerTags` | `string[]` | No | (DEPRECATED: Use containerTag instead) Optional tags this document should be containerized by. This can be an ID for your user, a project ID, or any other identifier you wish to use to group documents. |
+| `content` | `string` | No | The content to extract and process into a document. This can be a URL to a website, a PDF, an image, or a video. Plaintext: Any plaintext format URL: A URL to a website, PDF, image, or video We automatically detect the content type from the url's response format. |
+| `customId` | `string` | No | Optional custom ID of the document. This could be an ID from your database that will uniquely identify this document. |
+| `metadata` | `Record<string, string \| number \| boolean \| string[]>` | No | Optional metadata for the document. This is used to store additional information about the document. You can use this to store any additional information you need about the document. Metadata can be filtered through. Keys must be strings and are case sensitive. Values can be strings, numbers, or booleans. You cannot nest objects. |
+| `taskType` | `memory \| superrag` | No | Task type: "memory" (default) for full context layer with SuperRAG built in, "superrag" for managed RAG as a service. |
+| `filepath` | `string` | No | Optional file path for the document (e.g., '/documents/reports/file.pdf'). Used by supermemoryfs to map documents to filesystem paths. |
+| `filterByMetadata` | `Record<string, string \| number \| boolean \| string[]>` | No | Optional metadata filter scoping which existing memories are pulled as context during ingestion. Scalar values match exactly (AND across keys); array values match ANY (OR within key). Only memories whose source documents match this filter are used as context. |
+| `documentDate` | `string` | No | When this document's content is from, as opposed to when it was uploaded. Accepts YYYY-MM-DD or a full ISO 8601 timestamp. Memory extraction resolves relative dates ('yesterday', 'last quarter') against this instead of the ingestion time, and documents in a batch are processed oldest-first so newer facts correctly supersede older ones. Set this whenever you backfill historical content. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the document |
+| `status` | `string \| null` | No | Status of the document |
+
+
+
+---
+
+## documents.uploadFile
+
+`legacy.documents.uploadFile`
+
+Legacy v3/v4 route. Upload a file to be processed.
+
+**Risk:** `write`
+
+```ts
+await corsair.supermemory.api.legacy.documents.uploadFile({
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | File to upload and process |
+| `containerTag` | `string` | No | Optional container tag (e.g., 'user_123'). Use this for a single tag. |
+| `containerTags` | `string` | No | Optional container tags. Can be either a JSON string of an array (e.g., '["user_123", "project_123"]') or a single string (e.g., 'user_123'). Single strings will be automatically converted to an array. |
+| `fileType` | `string` | No | Optional file type override to force specific processing behavior. Valid values: text, pdf, tweet, google_doc, google_slide, google_sheet, image, video, notion_doc, webpage, onedrive |
+| `mimeType` | `string` | No | Required when fileType is 'image' or 'video'. Specifies the exact MIME type to use (e.g., 'image/png', 'image/jpeg', 'video/mp4', 'video/webm') |
+| `metadata` | `string` | No | Optional metadata for the document as a JSON string. This is used to store additional information about the document. Keys must be strings and values can be strings, numbers, or booleans. |
+| `filterByMetadata` | `string` | No | Optional metadata filter as a JSON string. Scopes which existing memories are pulled as context during ingestion. Scalar values match exactly (AND across keys); array values match ANY (OR within key). |
+| `filepath` | `string` | No | Optional file path for the uploaded file (e.g., '/documents/reports/file.pdf'). Used by supermemoryfs to map documents to filesystem paths. |
+| `useAdvancedProcessing` | `string` | No | DEPRECATED: This field is no longer used. Advanced PDF processing is now automatic with our hybrid Mistral OCR + Gemini pipeline. This parameter will be accepted but ignored for backwards compatibility. |
+| `customId` | `string` | No | Optional custom ID of the document. Max 100 characters, alphanumeric with hyphens, underscores, and colons only. |
+| `entityContext` | `string` | No | Optional entity context for this container tag. Max 1500 characters. Used during document processing to guide memory extraction. |
+| `taskType` | `memory \| superrag` | No | Task type: "memory" (default) for full context layer with SuperRAG built in, "superrag" for managed RAG as a service. |
+| `dreaming` | `instant \| dynamic` | No | Processing mode. "dynamic" (default) groups related documents together so memories form from coherent, logical units rather than one isolated entry at a time. "instant" processes each document on its own right away, and bills one extra operation per document. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the document |
+| `status` | `string \| null` | No | Status of the document |
+
+
+
+---
+
+## memories.create
+
+`legacy.memories.create`
+
+Legacy v3/v4 route. Create memories directly, bypassing the document ingestion workflow. Generates embeddings and makes them immediately searchable.
+
+**Risk:** `write`
+
+```ts
+await corsair.supermemory.api.legacy.memories.create({
+	memories: [{ content: 'Ada prefers morning meetings and works in Lisbon.' }],
+	containerTag: 'user_ada',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memories` | `object[]` | Yes | Array of memories to create |
+| `containerTag` | `string` | Yes | The space / container tag these memories belong to. |
+
+<AccordionGroup>
+<Accordion title="memories full type">
+
+```text
+{
+  content: string,
+  isStatic?: boolean,
+  metadata?: Record<string, string | number | boolean | string[]>,
+  forgetAfter?: string | null,
+  forgetReason?: string | null,
+  temporalContext?: {
+    documentDate?: string | null,
+    eventDate?: string[] | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `string \| null \| null` | No | ID of the source document created |
+| `memories` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="memories full type">
+
+```text
+{
+  id?: string | null,
+  memory?: string | null,
+  isStatic?: boolean | null,
+  createdAt?: string | null,
+  forgetAfter?: string | null | null,
+  forgetReason?: string | null | null,
+  metadata?: Record<string, any> | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## memories.forget
+
+`legacy.memories.forget`
+
+Legacy v3/v4 route. Forget a memory. Forget (soft delete) a memory entry. The memory is marked as forgotten but not permanently deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.supermemory.api.legacy.memories.forget({ containerTag: 'user_ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | ID of the memory entry to operate on |
+| `content` | `string` | No | Exact content match of the memory entry to operate on. Use this when you don't have the ID. |
+| `containerTag` | `string` | Yes | Container tag / space identifier. Required to scope the operation. |
+| `reason` | `string` | No | Optional reason for forgetting this memory |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the memory that was forgotten |
+| `forgotten` | `boolean \| null` | No | Indicates the memory was successfully forgotten |
+
+
+
+---
+
+## memories.forgetMatching
+
+`legacy.memories.forgetMatching`
+
+Legacy v3/v4 route. Forget memories matching a prompt/query. Agentic mass-forget. Given a prompt or query, a tool-calling agent searches the container's memories and soft-deletes everything matching the target. Use dryRun to preview first.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.supermemory.api.legacy.memories.forgetMatching({ containerTag: 'user_ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Natural-language instruction ('forget everything about Project Titan') or a bare topic ('Project Titan'). The service searches the container's memories and selects matches to forget. Provide either query or ids. |
+| `ids` | `string[]` | No | Forget exactly these memory ids, with no semantic search. Ids are validated against the containerTag, so unknown or out-of-scope ids are ignored. Provide either query or ids. |
+| `containerTag` | `string` | Yes | Container tag / space the forget operation is scoped to. |
+| `dryRun` | `boolean` | No | When true, returns the memories that WOULD be forgotten without mutating anything. Defaults to false (forgets for real). |
+| `threshold` | `number` | No | Minimum cosine similarity a memory must have to be considered. Lower = wider net. Defaults to 0.5. |
+| `maxForget` | `number` | No | Maximum number of memories this call may forget. Defaults to 100, max 500. |
+| `reason` | `string` | No | Optional reason stored as forgetReason on each memory. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dryRun` | `boolean \| null` | No | Whether this was a preview (no mutation) or a real forget |
+| `count` | `number \| null` | No | Number of memories selected / forgotten |
+| `forgetBatchId` | `string \| null \| null` | No | ID tagged on every memory forgotten in this call (null on dryRun) |
+| `summary` | `string \| null` | No | The agent's one-line summary of what it did |
+| `candidates` | `object[] \| null` | No | On dryRun: the memories that would be forgotten |
+| `forgotten` | `object[] \| null` | No | On apply: the memories that were forgotten |
+
+<AccordionGroup>
+<Accordion title="candidates full type">
+
+```text
+{
+  id?: string | null,
+  memory?: string | null,
+  score?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="forgotten full type">
+
+```text
+{
+  id?: string | null,
+  memory?: string | null,
+  score?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## memories.list
+
+`legacy.memories.list`
+
+Legacy v3/v4 route. List memory entries with history. List all latest memory entries from specified container tags with their update history and source documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.legacy.memories.list({
+	containerTags: ['user_ada'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `containerTags` | `string[]` | Yes | Container tags to filter memory entries. At least one tag is required. |
+| `filters` | `object` | No | Root query object that must contain either an AND or OR array of filter expressions |
+| `cursor` | `string` | No | Opaque cursor from a previous response's `pagination.nextCursor`. When present, `page` is ignored and results continue after the last item of the previous page. Filters, sort, order and limit must match the request that produced the cursor. |
+| `limit` | `string \| number` | No | Number of items per page |
+| `order` | `asc \| desc` | No | Sort order |
+| `page` | `string \| number` | No | Page number to fetch |
+| `sort` | `createdAt \| updatedAt` | No | Field to sort by |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  OR: (
+    {
+      filterType?: metadata | numeric | array_contains | string_contains,
+      key: string,
+      negate?: boolean | true | false,
+      ignoreCase?: boolean | true | false,
+      numericOperator?:
+    > | < |>= | <= | =, value: string} | {
+      OR: (
+        {
+          filterType?: metadata | numeric | array_contains | string_contains,
+          key: string,
+          negate?: boolean | true | false,
+          ignoreCase?: boolean | true | false,
+          numericOperator?:
+        > | < |>= | <= | =, value: string} | {
+          OR: (recursive)[]
+        } | {
+          AND: (
+            {
+              filterType?: metadata | numeric | array_contains | string_contains,
+              key: string,
+              negate?: boolean | true | false,
+              ignoreCase?: boolean | true | false,
+              numericOperator?:
+            > | < |>= | <= | =, value: string} | {
+              OR: (recursive)[]
+            } | {
+              AND: (recursive)[]
+            }
+          )[]
+        }
+      )[]
+    } | {
+      AND: (
+        {
+          filterType?: metadata | numeric | array_contains | string_contains,
+          key: string,
+          negate?: boolean | true | false,
+          ignoreCase?: boolean | true | false,
+          numericOperator?:
+        > | < |>= | <= | =, value: string} | {
+          OR: (
+            {
+              filterType?: metadata | numeric | array_contains | string_contains,
+              key: string,
+              negate?: boolean | true | false,
+              ignoreCase?: boolean | true | false,
+              numericOperator?:
+            > | < |>= | <= | =, value: string} | {
+              OR: (recursive)[]
+            } | {
+              AND: (recursive)[]
+            }
+          )[]
+        } | {
+          AND: (recursive)[]
+        }
+      )[]
+    }
+  )[]
+} | {
+  AND: (
+    {
+      filterType?: metadata | numeric | array_contains | string_contains,
+      key: string,
+      negate?: boolean | true | false,
+      ignoreCase?: boolean | true | false,
+      numericOperator?:
+    > | < |>= | <= | =, value: string} | {
+      OR: (
+        {
+          filterType?: metadata | numeric | array_contains | string_contains,
+          key: string,
+          negate?: boolean | true | false,
+          ignoreCase?: boolean | true | false,
+          numericOperator?:
+        > | < |>= | <= | =, value: string} | {
+          OR: (recursive)[]
+        } | {
+          AND: (
+            {
+              filterType?: metadata | numeric | array_contains | string_contains,
+              key: string,
+              negate?: boolean | true | false,
+              ignoreCase?: boolean | true | false,
+              numericOperator?:
+            > | < |>= | <= | =, value: string} | {
+              OR: (recursive)[]
+            } | {
+              AND: (recursive)[]
+            }
+          )[]
+        }
+      )[]
+    } | {
+      AND: (
+        {
+          filterType?: metadata | numeric | array_contains | string_contains,
+          key: string,
+          negate?: boolean | true | false,
+          ignoreCase?: boolean | true | false,
+          numericOperator?:
+        > | < |>= | <= | =, value: string} | {
+          OR: (
+            {
+              filterType?: metadata | numeric | array_contains | string_contains,
+              key: string,
+              negate?: boolean | true | false,
+              ignoreCase?: boolean | true | false,
+              numericOperator?:
+            > | < |>= | <= | =, value: string} | {
+              OR: (recursive)[]
+            } | {
+              AND: (recursive)[]
+            }
+          )[]
+        } | {
+          AND: (recursive)[]
+        }
+      )[]
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memoryEntries` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="memoryEntries full type">
+
+```text
+{
+  id?: string | null,
+  memory?: string | null,
+  version?: number | null,
+  isLatest?: boolean | null,
+  isForgotten?: boolean | null,
+  isStatic?: boolean | null,
+  isInference?: boolean | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  spaceId?: string | null,
+  orgId?: string | null,
+  sourceCount?: number | null,
+  parentMemoryId?: string | null | null,
+  rootMemoryId?: string | null | null,
+  forgetAfter?: string | null | null,
+  forgetReason?: string | null | null,
+  metadata?: Record<string, any> | null | null,
+  memoryRelations?: Record<string, string> | null | null,
+  temporalContext?: Record<string, any> | null | null,
+  history?: {
+    id?: string | null,
+    memory?: string | null,
+    version?: number | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    parentMemoryId?: string | null | null,
+    rootMemoryId?: string | null | null,
+    isLatest?: boolean | null,
+    isForgotten?: boolean | null
+  }[] | null,
+  documentIds?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  currentPage?: number | null,
+  limit?: number | null,
+  totalItems?: number | null,
+  totalPages?: number | null,
+  hasMore?: boolean | null,
+  nextCursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## memories.search
+
+`legacy.memories.search`
+
+Legacy v3/v4 route. Search memory entries - Low latency for conversational.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.legacy.memories.search({ q: 'meeting preferences', containerTag: 'user_ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `containerTag` | `string` | No | Optional tag this search should be containerized by. This can be an ID for your user, a project ID, or any other identifier you wish to use to filter memories. |
+| `containerTags` | `string[]` | No | Optional tags this search should be containerized by. Search is scoped to memories under these tags. |
+| `threshold` | `number` | No | Threshold / sensitivity for memories selection. 0 is least sensitive (returns most memories, more results), 1 is most sensitive (returns lesser memories, accurate results) |
+| `filters` | `object` | No | Root query object that must contain either an AND or OR array of filter expressions |
+| `include` | `object` | No | — |
+| `limit` | `number` | No | Maximum number of results to return |
+| `q` | `string` | Yes | Search query string |
+| `rerank` | `boolean` | No | If true, rerank the results based on the query. This is helpful if you want to ensure the most relevant results are returned. |
+| `aggregate` | `boolean` | No | If true, aggregates information from multiple memories to create new synthesized memories. The result will be a mix of aggregated and non-aggregated memories, reranked by relevance to the query. Works in conjunction with reranking. |
+| `rewriteQuery` | `boolean` | No | If true, rewrites the query to make it easier to find documents. This increases the latency by about 400ms |
+| `searchMode` | `memories \| hybrid \| documents` | No | Search mode. 'memories' searches only memory entries (default). 'hybrid' searches both memories and document chunks. 'documents' searches only document chunks. |
+| `filepath` | `string` | No | Filter search results by filepath. Exact match for full paths, prefix match if ending with / |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  OR: (
+    {
+      filterType?: metadata | numeric | array_contains | string_contains,
+      key: string,
+      negate?: boolean | true | false,
+      ignoreCase?: boolean | true | false,
+      numericOperator?:
+    > | < |>= | <= | =, value: string} | {
+      OR: (
+        {
+          filterType?: metadata | numeric | array_contains | string_contains,
+          key: string,
+          negate?: boolean | true | false,
+          ignoreCase?: boolean | true | false,
+          numericOperator?:
+        > | < |>= | <= | =, value: string} | {
+          OR: (recursive)[]
+        } | {
+          AND: (
+            {
+              filterType?: metadata | numeric | array_contains | string_contains,
+              key: string,
+              negate?: boolean | true | false,
+              ignoreCase?: boolean | true | false,
+              numericOperator?:
+            > | < |>= | <= | =, value: string} | {
+              OR: (recursive)[]
+            } | {
+              AND: (recursive)[]
+            }
+          )[]
+        }
+      )[]
+    } | {
+      AND: (
+        {
+          filterType?: metadata | numeric | array_contains | string_contains,
+          key: string,
+          negate?: boolean | true | false,
+          ignoreCase?: boolean | true | false,
+          numericOperator?:
+        > | < |>= | <= | =, value: string} | {
+          OR: (
+            {
+              filterType?: metadata | numeric | array_contains | string_contains,
+              key: string,
+              negate?: boolean | true | false,
+              ignoreCase?: boolean | true | false,
+              numericOperator?:
+            > | < |>= | <= | =, value: string} | {
+              OR: (recursive)[]
+            } | {
+              AND: (recursive)[]
+            }
+          )[]
+        } | {
+          AND: (recursive)[]
+        }
+      )[]
+    }
+  )[]
+} | {
+  AND: (
+    {
+      filterType?: metadata | numeric | array_contains | string_contains,
+      key: string,
+      negate?: boolean | true | false,
+      ignoreCase?: boolean | true | false,
+      numericOperator?:
+    > | < |>= | <= | =, value: string} | {
+      OR: (
+        {
+          filterType?: metadata | numeric | array_contains | string_contains,
+          key: string,
+          negate?: boolean | true | false,
+          ignoreCase?: boolean | true | false,
+          numericOperator?:
+        > | < |>= | <= | =, value: string} | {
+          OR: (recursive)[]
+        } | {
+          AND: (
+            {
+              filterType?: metadata | numeric | array_contains | string_contains,
+              key: string,
+              negate?: boolean | true | false,
+              ignoreCase?: boolean | true | false,
+              numericOperator?:
+            > | < |>= | <= | =, value: string} | {
+              OR: (recursive)[]
+            } | {
+              AND: (recursive)[]
+            }
+          )[]
+        }
+      )[]
+    } | {
+      AND: (
+        {
+          filterType?: metadata | numeric | array_contains | string_contains,
+          key: string,
+          negate?: boolean | true | false,
+          ignoreCase?: boolean | true | false,
+          numericOperator?:
+        > | < |>= | <= | =, value: string} | {
+          OR: (
+            {
+              filterType?: metadata | numeric | array_contains | string_contains,
+              key: string,
+              negate?: boolean | true | false,
+              ignoreCase?: boolean | true | false,
+              numericOperator?:
+            > | < |>= | <= | =, value: string} | {
+              OR: (recursive)[]
+            } | {
+              AND: (recursive)[]
+            }
+          )[]
+        } | {
+          AND: (recursive)[]
+        }
+      )[]
+    }
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="include full type">
+
+```text
+{
+  documents?: boolean,
+  summaries?: boolean,
+  relatedMemories?: boolean,
+  forgottenMemories?: boolean,
+  chunks?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Array of matching memory entries and chunks with similarity scores. Contains memory results when searchMode='memories', both memory and chunk results when searchMode='hybrid', or only chunk results when searchMode='documents'. Memory results have 'memory' field, chunk results have 'chunk' field. BACKWARD COMPATIBILITY: When using deprecated include.chunks=true, only memory results are returned with chunks embedded in them (old format). |
+| `timing` | `number \| null` | No | Search execution time in milliseconds |
+| `total` | `number \| null` | No | Total number of results returned |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  memory?: string | null,
+  chunk?: string | null,
+  metadata?: Record<string, any> | null | null,
+  updatedAt?: string | null,
+  similarity?: number | null,
+  filepath?: string | null | null,
+  version?: number | null | null,
+  rootMemoryId?: string | null | null,
+  context?: {
+    parents?: {
+      id?: string | null,
+      relation?: string | null,
+      version?: number | null | null,
+      memory?: string | null,
+      metadata?: Record<string, any> | null | null,
+      updatedAt?: string | null
+    }[] | null,
+    children?: {
+      id?: string | null,
+      relation?: string | null,
+      version?: number | null | null,
+      memory?: string | null,
+      metadata?: Record<string, any> | null | null,
+      updatedAt?: string | null
+    }[] | null,
+    related?: {
+      id?: string | null,
+      relation?: string | null,
+      memory?: string | null,
+      metadata?: Record<string, any> | null | null,
+      updatedAt?: string | null
+    }[] | null
+  } | null,
+  documents?: {
+    id?: string | null,
+    title?: string | null,
+    type?: string | null,
+    metadata?: Record<string, any> | null | null,
+    summary?: string | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  chunks?: {
+    content?: string | null,
+    position?: number | null,
+    documentId?: string | null
+  }[] | null,
+  isAggregated?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## memories.update
+
+`legacy.memories.update`
+
+Legacy v3/v4 route. Update a memory by creating a new version. The original memory is preserved with isLatest=false.
+
+**Risk:** `write`
+
+```ts
+await corsair.supermemory.api.legacy.memories.update({ containerTag: 'user_ada', newContent: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | ID of the memory entry to operate on |
+| `content` | `string` | No | Exact content match of the memory entry to operate on. Use this when you don't have the ID. |
+| `containerTag` | `string` | Yes | Container tag / space identifier. Required to scope the operation. |
+| `newContent` | `string` | Yes | The new content that will replace the existing memory |
+| `metadata` | `Record<string, string \| number \| boolean \| string[]>` | No | Optional metadata. If not provided, inherits from the previous version. |
+| `forgetAfter` | `string \| null` | No | ISO 8601 datetime string. The memory will be auto-forgotten after this time. Pass null to clear an existing expiry. Omit to inherit from the previous version. |
+| `forgetReason` | `string \| null` | No | Optional reason for the scheduled forgetting. Cleared automatically when forgetAfter is set to null. |
+| `temporalContext` | `object` | No | Structured temporal metadata. Merged into the metadata JSON column. If omitted, existing temporalContext is preserved. |
+
+<AccordionGroup>
+<Accordion title="temporalContext full type">
+
+```text
+{
+  documentDate?: string | null,
+  eventDate?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the newly created memory version |
+| `memory` | `string \| null` | No | The content of the new memory version |
+| `version` | `number \| null` | No | Version number of this memory entry |
+| `parentMemoryId` | `string \| null \| null` | No | ID of the memory this version updates |
+| `rootMemoryId` | `string \| null \| null` | No | ID of the first memory in this version chain |
+| `createdAt` | `string \| null` | No | When this memory version was created |
+| `forgetAfter` | `string \| null \| null` | No | When this memory will be auto-forgotten, or null if no expiry |
+| `forgetReason` | `string \| null \| null` | No | Reason for the scheduled forgetting, or null |
+| `metadata` | `Record<string, any> \| null \| null` | No | Arbitrary key-value metadata attached to this memory, or null if none was provided |
+
+
+
+---
+
+## profile.buckets
+
+`legacy.profile.buckets`
+
+Legacy v3/v4 route. Get profile buckets. Returns the effective profile bucket definitions for a given container tag — org-level buckets merged with any container-tag-level additions.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.legacy.profile.buckets({ containerTag: 'user_ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `containerTag` | `string` | Yes | Tag to resolve effective bucket definitions for. Can be a user ID, project ID, or any identifier used to scope memories. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buckets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="buckets full type">
+
+```text
+{
+  key?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## profile.get
+
+`legacy.profile.get`
+
+Legacy v3/v4 route. Get user profile with optional search results.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.legacy.profile.get({ containerTag: 'user_ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Optional search query to include search results in the response |
+| `containerTag` | `string` | Yes | Tag to filter the profile by. This can be an ID for your user, a project ID, or any other identifier you wish to use to filter memories. |
+| `threshold` | `number` | No | Threshold for search results. Only results with a score above this threshold will be included. |
+| `filters` | `object` | No | Root query object that must contain either an AND or OR array of filter expressions |
+| `include` | `(static \| dynamic \| buckets)[]` | No | Profile sections to return. Omit to return all sections. Pass a subset to reduce payload — e.g. ["buckets"] skips static and dynamic entirely. |
+| `buckets` | `string[]` | No | Specific bucket keys to return. Omit to return all configured buckets. Only relevant when "buckets" is included. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  OR: (
+    {
+      filterType?: metadata | numeric | array_contains | string_contains,
+      key: string,
+      negate?: boolean | true | false,
+      ignoreCase?: boolean | true | false,
+      numericOperator?:
+    > | < |>= | <= | =, value: string} | {
+      OR: (
+        {
+          filterType?: metadata | numeric | array_contains | string_contains,
+          key: string,
+          negate?: boolean | true | false,
+          ignoreCase?: boolean | true | false,
+          numericOperator?:
+        > | < |>= | <= | =, value: string} | {
+          OR: (recursive)[]
+        } | {
+          AND: (
+            {
+              filterType?: metadata | numeric | array_contains | string_contains,
+              key: string,
+              negate?: boolean | true | false,
+              ignoreCase?: boolean | true | false,
+              numericOperator?:
+            > | < |>= | <= | =, value: string} | {
+              OR: (recursive)[]
+            } | {
+              AND: (recursive)[]
+            }
+          )[]
+        }
+      )[]
+    } | {
+      AND: (
+        {
+          filterType?: metadata | numeric | array_contains | string_contains,
+          key: string,
+          negate?: boolean | true | false,
+          ignoreCase?: boolean | true | false,
+          numericOperator?:
+        > | < |>= | <= | =, value: string} | {
+          OR: (
+            {
+              filterType?: metadata | numeric | array_contains | string_contains,
+              key: string,
+              negate?: boolean | true | false,
+              ignoreCase?: boolean | true | false,
+              numericOperator?:
+            > | < |>= | <= | =, value: string} | {
+              OR: (recursive)[]
+            } | {
+              AND: (recursive)[]
+            }
+          )[]
+        } | {
+          AND: (recursive)[]
+        }
+      )[]
+    }
+  )[]
+} | {
+  AND: (
+    {
+      filterType?: metadata | numeric | array_contains | string_contains,
+      key: string,
+      negate?: boolean | true | false,
+      ignoreCase?: boolean | true | false,
+      numericOperator?:
+    > | < |>= | <= | =, value: string} | {
+      OR: (
+        {
+          filterType?: metadata | numeric | array_contains | string_contains,
+          key: string,
+          negate?: boolean | true | false,
+          ignoreCase?: boolean | true | false,
+          numericOperator?:
+        > | < |>= | <= | =, value: string} | {
+          OR: (recursive)[]
+        } | {
+          AND: (
+            {
+              filterType?: metadata | numeric | array_contains | string_contains,
+              key: string,
+              negate?: boolean | true | false,
+              ignoreCase?: boolean | true | false,
+              numericOperator?:
+            > | < |>= | <= | =, value: string} | {
+              OR: (recursive)[]
+            } | {
+              AND: (recursive)[]
+            }
+          )[]
+        }
+      )[]
+    } | {
+      AND: (
+        {
+          filterType?: metadata | numeric | array_contains | string_contains,
+          key: string,
+          negate?: boolean | true | false,
+          ignoreCase?: boolean | true | false,
+          numericOperator?:
+        > | < |>= | <= | =, value: string} | {
+          OR: (
+            {
+              filterType?: metadata | numeric | array_contains | string_contains,
+              key: string,
+              negate?: boolean | true | false,
+              ignoreCase?: boolean | true | false,
+              numericOperator?:
+            > | < |>= | <= | =, value: string} | {
+              OR: (recursive)[]
+            } | {
+              AND: (recursive)[]
+            }
+          )[]
+        } | {
+          AND: (recursive)[]
+        }
+      )[]
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile` | `object \| null` | No | — |
+| `searchResults` | `object \| null` | No | Search results if a search query was provided |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  static?: string[] | null,
+  dynamic?: string[] | null,
+  buckets?: Record<string, string[]> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="searchResults full type">
+
+```text
+{
+  results?: {
+    id?: string | null,
+    memory?: string | null,
+    chunk?: string | null,
+    metadata?: Record<string, any> | null | null,
+    updatedAt?: string | null,
+    similarity?: number | null,
+    filepath?: string | null | null,
+    version?: number | null | null,
+    rootMemoryId?: string | null | null,
+    context?: {
+      parents?: {
+        id?: string | null,
+        relation?: string | null,
+        version?: number | null | null,
+        memory?: string | null,
+        metadata?: Record<string, any> | null | null,
+        updatedAt?: string | null
+      }[] | null,
+      children?: {
+        id?: string | null,
+        relation?: string | null,
+        version?: number | null | null,
+        memory?: string | null,
+        metadata?: Record<string, any> | null | null,
+        updatedAt?: string | null
+      }[] | null,
+      related?: {
+        id?: string | null,
+        relation?: string | null,
+        memory?: string | null,
+        metadata?: Record<string, any> | null | null,
+        updatedAt?: string | null
+      }[] | null
+    } | null,
+    documents?: {
+      id?: string | null,
+      title?: string | null,
+      type?: string | null,
+      metadata?: Record<string, any> | null | null,
+      summary?: string | null | null,
+      createdAt?: string | null,
+      updatedAt?: string | null
+    }[] | null,
+    chunks?: {
+      content?: string | null,
+      position?: number | null,
+      documentId?: string | null
+    }[] | null,
+    isAggregated?: boolean | null
+  }[] | null,
+  total?: number | null,
+  timing?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## settings.get
+
+`legacy.settings.get`
+
+Legacy v3/v4 route. Get settings for an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.legacy.settings.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `excludeItems` | `string \| number \| boolean \| null \| Record<string, any> \| any[] \| null \| null` | No | — |
+| `filterPrompt` | `string \| null \| null` | No | — |
+| `googleDriveClientId` | `string \| null \| null` | No | — |
+| `googleDriveClientSecret` | `string \| null \| null` | No | — |
+| `googleDriveCustomKeyEnabled` | `boolean \| null \| null` | No | — |
+| `includeItems` | `string \| number \| boolean \| null \| Record<string, any> \| any[] \| null \| null` | No | — |
+| `notionClientId` | `string \| null \| null` | No | — |
+| `notionClientSecret` | `string \| null \| null` | No | — |
+| `notionCustomKeyEnabled` | `boolean \| null \| null` | No | — |
+| `onedriveClientId` | `string \| null \| null` | No | — |
+| `onedriveClientSecret` | `string \| null \| null` | No | — |
+| `onedriveCustomKeyEnabled` | `boolean \| null \| null` | No | — |
+| `githubClientId` | `string \| null \| null` | No | — |
+| `githubClientSecret` | `string \| null \| null` | No | — |
+| `githubCustomKeyEnabled` | `boolean \| null \| null` | No | — |
+| `shouldLLMFilter` | `boolean \| null \| null` | No | — |
+| `chunkSize` | `number \| null \| null` | No | — |
+| `profileBuckets` | `object[] \| null` | No | Profile bucket definitions |
+
+<AccordionGroup>
+<Accordion title="profileBuckets full type">
+
+```text
+{
+  key?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## settings.reset
+
+`legacy.settings.reset`
+
+Legacy v3/v4 route. Reset organization content: removes documents, memories, spaces (except default project), connections, and org settings. Preserves the org, members, and billing. Deletes every document and memory in the organization; cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.supermemory.api.legacy.settings.reset({ confirmation: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `confirmation` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `deletedConnections` | `number \| null` | No | — |
+| `deletedDocumentBatches` | `number \| null` | No | — |
+| `deletedDocumentsApprox` | `number \| null` | No | — |
+| `deletedMemoryRows` | `number \| null` | No | — |
+| `deletedExtraSpaces` | `number \| null` | No | — |
+| `clearedDefaultSpaceContext` | `boolean \| null` | No | — |
+| `settingsReset` | `boolean \| null` | No | — |
+
+
+
+---
+
+## settings.suggestBuckets
+
+`legacy.settings.suggestBuckets`
+
+Legacy v3/v4 route. Suggest profile bucket definitions based on the organization context prompt. Returns 3–6 bucket suggestions tailored to the use-case described in the prompt.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.legacy.settings.suggestBuckets({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suggestions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="suggestions full type">
+
+```text
+{
+  key?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## settings.update
+
+`legacy.settings.update`
+
+Legacy v3/v4 route. Update settings for an organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.supermemory.api.legacy.settings.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `excludeItems` | `string \| number \| boolean \| null \| Record<string, any> \| any[] \| null` | No | — |
+| `filterPrompt` | `string \| null` | No | — |
+| `googleDriveClientId` | `string \| null` | No | — |
+| `googleDriveClientSecret` | `string \| null` | No | — |
+| `googleDriveCustomKeyEnabled` | `boolean \| null` | No | — |
+| `includeItems` | `string \| number \| boolean \| null \| Record<string, any> \| any[] \| null` | No | — |
+| `notionClientId` | `string \| null` | No | — |
+| `notionClientSecret` | `string \| null` | No | — |
+| `notionCustomKeyEnabled` | `boolean \| null` | No | — |
+| `onedriveClientId` | `string \| null` | No | — |
+| `onedriveClientSecret` | `string \| null` | No | — |
+| `onedriveCustomKeyEnabled` | `boolean \| null` | No | — |
+| `githubClientId` | `string \| null` | No | — |
+| `githubClientSecret` | `string \| null` | No | — |
+| `githubCustomKeyEnabled` | `boolean \| null` | No | — |
+| `shouldLLMFilter` | `boolean \| null` | No | — |
+| `chunkSize` | `number \| null` | No | — |
+| `profileBuckets` | `object[]` | No | Profile bucket definitions |
+
+<AccordionGroup>
+<Accordion title="profileBuckets full type">
+
+```text
+{
+  key: string,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string \| null` | No | — |
+| `orgSlug` | `string \| null` | No | — |
+| `updated` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="updated full type">
+
+```text
+{
+  excludeItems?: string | number | boolean | null | Record<string, any> | any[] | null | null,
+  filterPrompt?: string | null | null,
+  googleDriveClientId?: string | null | null,
+  googleDriveClientSecret?: string | null | null,
+  googleDriveCustomKeyEnabled?: boolean | null | null,
+  includeItems?: string | number | boolean | null | Record<string, any> | any[] | null | null,
+  notionClientId?: string | null | null,
+  notionClientSecret?: string | null | null,
+  notionCustomKeyEnabled?: boolean | null | null,
+  onedriveClientId?: string | null | null,
+  onedriveClientSecret?: string | null | null,
+  onedriveCustomKeyEnabled?: boolean | null | null,
+  githubClientId?: string | null | null,
+  githubClientSecret?: string | null | null,
+  githubCustomKeyEnabled?: boolean | null | null,
+  shouldLLMFilter?: boolean | null | null,
+  chunkSize?: number | null | null,
+  profileBuckets?: {
+    key?: string | null,
+    description?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

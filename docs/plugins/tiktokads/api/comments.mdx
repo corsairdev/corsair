@@ -1,0 +1,496 @@
+---
+title: "TikTok Ads API: Comments"
+sidebarTitle: "Comments"
+description: "TikTok Ads API reference for Comments: 8 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkTask
+
+`comments.checkTask`
+
+Use this endpoint to check the status of a comment export task. When the task completes, you can call /comment/task/download/ to download the exported data. Permission scope: Ad Comments &gt; Ad Comment Management &gt; Read Comments.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.comments.checkTask({ advertiser_id: '7012345678901234567', task_id: '1a69fcf3-9d1f-5885-8e6b-1f5b62840205' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `task_id` | `string` | Yes | Task ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `any \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: any | null,
+  status?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTask
+
+`comments.createTask`
+
+Use this endpoint to create a comment export task. After the task is created, you can use /comment/task/check/ to check the status of the task. When the task completes, you can call /comment/task/download/ to download the exported data. Permission scope: Ad Comments &gt; Ad Comment Management &gt; Read Comments.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.comments.createTask({ advertiser_id: '7012345678901234567', search_field: 'ADGROUP_ID', search_value: '1234567891234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `comment_status` | `string[]` | No | Comment status. Enum values: `ALL`, `PUBLIC`, `HIDDEN`. Default: `["ALL"]` |
+| `comment_type` | `string[]` | No | Comment type. Enum values: `ALL`, `COMMENT`, `REPLY`. Default: `["ALL"]` |
+| `search_field` | `string` | No | Field to search by. Enum values: `ADGROUP_ID` |
+| `search_value` | `string` | No | Value to search |
+| `comment_ids` | `string[]` | No | IDs of the comments that you want to export |
+| `sort_field` | `string` | No | Field to sort by. Enum values: `CREATE_TIME`, `LIKES`, `REPLIES` |
+| `sort_type` | `string` | No | Sorting order. Enum values: `ASC`,`DESC` |
+| `start_time` | `string` | No | Start date of the time range that you want to get results, in the format of `YYYY-MM-DD`. |
+| `end_time` | `string` | No | End date of the time range that you want to get results, in the format of `YYYY-MM-DD`. |
+| `lang` | `string` | No | Language of the headers. Enum values: `EN`, `JA`, `ZH`. Default: `EN`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `any \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`comments.delete`
+
+Use this endpoint to delete a comment. For users who add comments to TikTok ads that are created by users linked to Custom User or TikTok User types of identities (`identity_type` = `CUSTOMIZED_USER` or `TT_USER`), they can delete their own comments. Permission scope: Ad Comments &gt; Ad Comment Management &gt; Write Comments.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.comments.delete({
+	advertiser_id: '7012345678901234567',
+	ad_id: '1790123456789678',
+	tiktok_item_id: '3d875f59-f897-525c-ae02-2c195970f2a7',
+	comment_id: '8b1fe6c3-a77e-5546-bd10-752d904d173e',
+	identity_type: 'CUSTOMIZED_USER',
+	identity_id: 'AUTH_CODE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `ad_id` | `string` | Yes | Ad ID |
+| `tiktok_item_id` | `string` | Yes | TikTok Video ID |
+| `comment_id` | `string` | Yes | ID of the comment you want delete |
+| `identity_type` | `string` | Yes | Type of the identity that are linked to the user. Enum values: `CUSTOMIZED_USER` (Custom User), `TT_USER` (TikTok User). For details about identity types, see Identities. |
+| `identity_id` | `string` | Yes | Identity ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadTask
+
+`comments.downloadTask`
+
+Use this endpoint to download the exported data after an export task completes successfully. The exported data is in CSV, and has the following headers: Content, Likes, Replies, Comment Type, Create Time, Campaign Name, Ad Group Name, Ad Name. If a comment contains mentions of user names, the mentions will be processed as "@user_name" in the exported table. Permission scope: Ad Comments &gt; Ad Comment Management &gt; Read Comments.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.comments.downloadTask({ advertiser_id: '7012345678901234567', task_id: '1a69fcf3-9d1f-5885-8e6b-1f5b62840205' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `task_id` | `string` | Yes | Task ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `any \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  csv?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReference
+
+`comments.getReference`
+
+Use this endpoint to get related comments. For an original comment, you can get the comment itself and all of its replies. For a reply, you can get the reply and its original comment. Permission scope: Ad Comments &gt; Ad Comment Management &gt; Read Comments.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.comments.getReference({ advertiser_id: '7012345678901234567', comment_id: '8b1fe6c3-a77e-5546-bd10-752d904d173e', comment_type: 'ALL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `comment_id` | `string` | Yes | Comment ID. |
+| `comment_type` | `string` | Yes | Comment type. It can be `COMMENT`, which is an original comment, or `REPLY`, which is a reply to an original comment. |
+| `original_comment_id` | `string` | No | ID of the original comment. A value will be returned only when `comment_type` is REPLY`. |
+| `page_size` | `number` | No | Page size. Value range: 1-1000. Default value: `10`. |
+| `page` | `number` | No | Current page number. Value range: ≥ 1. Default value: 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `any \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  comments?: (
+    {
+      comment_id?: any | null,
+      content?: any | null,
+      comment_type?: any | null,
+      comment_status?: any | null,
+      hit_blockedword?: any | null,
+      create_time?: any | null,
+      user_name?: any | null,
+      user_id?: any | null,
+      user_avatar_url?: any | null,
+      tiktok_item_id?: any | null,
+      identity_id?: any | null,
+      identity_type?: any | null,
+      is_pinned?: any | null,
+      can_delete?: any | null,
+      is_auth_ttba?: any | null,
+      is_auth_comment_manage_scope?: any | null,
+      reply_user_info?: {
+      } | null | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`comments.list`
+
+Use this endpoint to get the comments under the video ads of an ad account. You need to specify a search value and the time range for the comments you want to get. This endpoint returns comments for both paid impression ads and Spark Ads. Permission scope: Ad Comments &gt; Ad Comment Management &gt; Read Comments.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.comments.list({
+	advertiser_id: '7012345678901234567',
+	search_field: 'ADGROUP_ID',
+	search_value: '1234567891234567',
+	start_time: '2026-12-01',
+	end_time: '2026-12-07',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `comment_type` | `string[]` | No | Comment type. Enum values: `ALL`, `COMMENT`, `REPLY`. Default value: `["ALL"]` |
+| `search_field` | `string` | Yes | Field to search by. Enum value: - `ADGROUP_ID`: To filter by an ad group ID. |
+| `search_value` | `string` | Yes | Value to search. When `search_field` is `ADGROUP_ID`, specify an ad group ID via this field. - To obtain the list of ad groups within your ad account, use /adgroup/get/. Example: `1234567891234567`. |
+| `sort_field` | `string` | No | Field to sort by. Enum values: `CREATE_TIME`, `LIKES`, `REPLIES`. Default value: `CREATE_TIME`. |
+| `sort_type` | `string` | No | Sorting order. Enum values: `ASC`, `DESC`. Default value: `DESC`. |
+| `start_time` | `string` | Yes | Start date of the time range that you want to get comments, in the format of `YYYY-MM-DD`. |
+| `end_time` | `string` | Yes | End date of the time range that you want to get comments, in the format of `YYYY-MM-DD`. |
+| `page_size` | `number` | No | Page size. Value range: 1-100. Default value: `10`. |
+| `page` | `number` | No | Current page number. Value range: ≥ 1. Default value: 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `any \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  comments?: (
+    {
+      comment_id?: any | null,
+      app?: any | null,
+      content?: any | null,
+      likes?: any | null,
+      replies?: any | null,
+      comment_type?: any | null,
+      original_comment_id?: any | null,
+      comment_status?: any | null,
+      hit_blockedword?: any | null,
+      ad_text?: any | null,
+      create_time?: any | null,
+      campaign_id?: any | null,
+      campaign_name?: any | null,
+      adgroup_id?: any | null,
+      adgroup_name?: any | null,
+      ad_id?: any | null,
+      ad_name?: any | null,
+      tiktok_item_id?: any | null,
+      identity_id?: any | null,
+      identity_type?: any | null,
+      is_pinned?: any | null,
+      can_delete?: any | null,
+      is_auth_ttba?: any | null,
+      is_auth_comment_manage_scope?: any | null,
+      video_play_url?: any | null,
+      video_cover_url?: any | null,
+      user_avatar_url?: any | null,
+      user_name?: any | null,
+      user_id?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## post
+
+`comments.post`
+
+Use this endpoint to reply to a comment. For TikTok ads that are created by users linked to TikTok User or Custom User types of identities (`identity_type` = `TT_USER` or `CUSTOMIZED_USER`), users who are linked to these two types of identities and have comment management permissions can reply to first-level comments under the ads. Permission scope: Ad Comments &gt; Ad Comment Management &gt; Write Comments.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.comments.post({
+	advertiser_id: '7012345678901234567',
+	ad_id: '1790123456789678',
+	tiktok_item_id: '3d875f59-f897-525c-ae02-2c195970f2a7',
+	comment_id: '8b1fe6c3-a77e-5546-bd10-752d904d173e',
+	comment_type: 'ALL',
+	text: 'Spring products are available now.',
+	identity_type: 'CUSTOMIZED_USER',
+	identity_id: 'AUTH_CODE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `ad_id` | `string` | Yes | Ad ID |
+| `tiktok_item_id` | `string` | Yes | TikTok video ID |
+| `comment_id` | `string` | Yes | ID of the comment that you want reply to |
+| `comment_type` | `string` | Yes | Comment type. Currently, only `REPLY` is supported. |
+| `text` | `string` | Yes | Comment text. |
+| `identity_type` | `string` | Yes | Type of the identity that are linked to the user. Enum values: `CUSTOMIZED_USER` (Custom User), `TT_USER` (TikTok User). For details about identity types, see Identities. |
+| `identity_id` | `string` | Yes | Identity ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  comment_id?: any | null,
+  tiktok_item_id?: any | null,
+  text?: any | null,
+  create_time?: any | null,
+  reply_to_comment_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStatus
+
+`comments.updateStatus`
+
+Use this endpoint to change the statuses of a list of comments from public to hidden, or vice versa. Permission scope: Ad Comments &gt; Ad Comment Management &gt; Write Comments.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.comments.updateStatus({
+	advertiser_id: '7012345678901234567',
+	comment_ids: ['7090123456789012345'],
+	operation: 'HIDDEN',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `comment_ids` | `string[]` | Yes | Comment ID |
+| `operation` | `string` | Yes | Operation type. Enum values: `HIDDEN` (change comments to hidden), `PUBLIC` (make comments public). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `any \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

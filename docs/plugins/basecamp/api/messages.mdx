@@ -1,0 +1,982 @@
+---
+title: "Basecamp API: Messages"
+sidebarTitle: "Messages"
+description: "Basecamp API reference for Messages: 14 `basecamp.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Basecamp API reference](/plugins/basecamp/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteMessageType
+
+`messages.deleteMessageType`
+
+Tool to delete a message type from a Basecamp project. Use when removing a custom message category. Permanently removes the specified message type.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.basecamp.api.messages.deleteMessageType({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketId` | `number` | Yes | — |
+| `typeId` | `number` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## getBucketsCategories
+
+`messages.getBucketsCategories`
+
+Tool to retrieve all message types (categories) from a Basecamp project. Use when you need to list all available message categories for organizing messages in a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.basecamp.api.messages.getBucketsCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketId` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name: string,
+  icon: string,
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBucketsMessageBoardsMessages
+
+`messages.getBucketsMessageBoardsMessages`
+
+Tool to retrieve a paginated list of active messages from a message board in a Basecamp project. Use when you need to fetch messages from a specific message board.
+
+**Risk:** `read`
+
+```ts
+await corsair.basecamp.api.messages.getBucketsMessageBoardsMessages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `number` | Yes | — |
+| `sort` | `string` | No | — |
+| `direction` | `string` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  status: string,
+  visible_to_clients: boolean,
+  created_at: string,
+  updated_at: string,
+  title: string | null,
+  inherits_status: boolean,
+  type: string,
+  url: string,
+  app_url: string,
+  bookmark_url?: string,
+  subscription_url?: string,
+  comments_count?: number,
+  comments_url?: string,
+  parent: {
+    id: number,
+    title: string | null,
+    type: string,
+    url: string,
+    app_url: string,
+    bucket?: {
+      id: string | number,
+      name: string | null,
+      type: string | null
+    }
+  },
+  bucket: {
+    id: number,
+    name: string,
+    type: string
+  },
+  creator: {
+    id: number,
+    attachable_sgid?: string,
+    name: string,
+    email_address?: string | null,
+    personable_type?: string,
+    title?: string | null,
+    bio?: string | null,
+    tagline?: string | null,
+    location?: string | null,
+    created_at?: string,
+    updated_at?: string,
+    admin?: boolean,
+    owner?: boolean,
+    client?: boolean,
+    employee?: boolean,
+    time_zone?: string,
+    avatar_url?: string,
+    company?: {
+      id: string | number,
+      name: string | null
+    },
+    can_manage_projects?: boolean,
+    can_manage_people?: boolean,
+    can_ping?: boolean,
+    can_access_timesheet?: boolean,
+    can_access_hill_charts?: boolean
+  },
+  subject: string,
+  content: string | null,
+  content_attachments: {
+    id: string | number,
+    sgid: string | null,
+    filename: string | null,
+    content_type: string | null,
+    byte_size: number | null,
+    download_url: string | null,
+    width?: number | null,
+    height?: number | null,
+    previewable: boolean | null,
+    preview_url: string | null,
+    thumbnail_url: string | null
+  }[],
+  category?: {
+    id: number,
+    name: string,
+    icon: string,
+    created_at: string,
+    updated_at: string
+  },
+  boosts_count?: number,
+  boosts_url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMessage
+
+`messages.getMessage`
+
+Tool to retrieve a specific message by ID from a Basecamp project message board. Use when you need to fetch details of a single message including its content, author, and metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.basecamp.api.messages.getMessage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `status` | `string` | Yes | — |
+| `visible_to_clients` | `boolean` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `title` | `string \| null` | Yes | — |
+| `inherits_status` | `boolean` | Yes | — |
+| `type` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `app_url` | `string` | Yes | — |
+| `bookmark_url` | `string` | No | — |
+| `subscription_url` | `string` | No | — |
+| `comments_count` | `number` | No | — |
+| `comments_url` | `string` | No | — |
+| `parent` | `object` | Yes | — |
+| `bucket` | `object` | Yes | — |
+| `creator` | `object` | Yes | — |
+| `subject` | `string` | Yes | — |
+| `content` | `string \| null` | Yes | — |
+| `content_attachments` | `object[]` | Yes | — |
+| `category` | `object` | No | — |
+| `boosts_count` | `number` | No | — |
+| `boosts_url` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  id: number,
+  title: string | null,
+  type: string,
+  url: string,
+  app_url: string,
+  bucket?: {
+    id: number,
+    name: string,
+    type: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="bucket full type">
+
+```text
+{
+  id: number,
+  name: string,
+  type: string
+}
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  id: number,
+  attachable_sgid?: string,
+  name: string,
+  email_address?: string | null,
+  personable_type?: string,
+  title?: string | null,
+  bio?: string | null,
+  tagline?: string | null,
+  location?: string | null,
+  created_at?: string,
+  updated_at?: string,
+  admin?: boolean,
+  owner?: boolean,
+  client?: boolean,
+  employee?: boolean,
+  time_zone?: string,
+  avatar_url?: string,
+  company?: {
+    id: number,
+    name: string
+  },
+  can_manage_projects?: boolean,
+  can_manage_people?: boolean,
+  can_ping?: boolean,
+  can_access_timesheet?: boolean,
+  can_access_hill_charts?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="content_attachments full type">
+
+```text
+{
+  id: number,
+  sgid: string,
+  filename: string,
+  content_type: string,
+  byte_size: number,
+  download_url: string,
+  width?: number | null,
+  height?: number | null,
+  previewable: boolean,
+  preview_url: string,
+  thumbnail_url: string
+}[]
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id: number,
+  name: string,
+  icon: string,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMessageBoard
+
+`messages.getMessageBoard`
+
+Tool to get the message board for a project. Use when you need to retrieve details about a specific message board including its title, creator, message count, and URLs.
+
+**Risk:** `read`
+
+```ts
+await corsair.basecamp.api.messages.getMessageBoard({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `status` | `string` | Yes | — |
+| `visible_to_clients` | `boolean` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `title` | `string \| null` | Yes | — |
+| `inherits_status` | `boolean` | Yes | — |
+| `type` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `app_url` | `string` | Yes | — |
+| `bookmark_url` | `string` | No | — |
+| `position` | `number \| null` | No | — |
+| `bucket` | `object` | Yes | — |
+| `creator` | `object` | Yes | — |
+| `messages_count` | `number` | No | — |
+| `messages_url` | `string` | No | — |
+| `app_messages_url` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="bucket full type">
+
+```text
+{
+  id: number,
+  name: string,
+  type: string
+}
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  id: number,
+  attachable_sgid?: string,
+  name: string,
+  email_address?: string | null,
+  personable_type?: string,
+  title?: string | null,
+  bio?: string | null,
+  tagline?: string | null,
+  location?: string | null,
+  created_at?: string,
+  updated_at?: string,
+  admin?: boolean,
+  owner?: boolean,
+  client?: boolean,
+  employee?: boolean,
+  time_zone?: string,
+  avatar_url?: string,
+  company?: {
+    id: number,
+    name: string
+  },
+  can_manage_projects?: boolean,
+  can_manage_people?: boolean,
+  can_ping?: boolean,
+  can_access_timesheet?: boolean,
+  can_access_hill_charts?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMessageType
+
+`messages.getMessageType`
+
+Tool to retrieve a specific message type by ID from a Basecamp project. Use when you need details about a specific message type/category.
+
+**Risk:** `read`
+
+```ts
+await corsair.basecamp.api.messages.getMessageType({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketId` | `number` | Yes | — |
+| `typeId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `icon` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---
+
+## listMessageTypes
+
+`messages.listMessageTypes`
+
+Tool to retrieve all message types in a Basecamp project. Use when you need to list all available message types for organizing messages in a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.basecamp.api.messages.listMessageTypes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketId` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  name: string,
+  icon: string,
+  created_at: string,
+  updated_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pinMessage
+
+`messages.pinMessage`
+
+Tool to pin a message to the top of the message board. Use when you need to feature a message prominently at the top of a message board in a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.basecamp.api.messages.pinMessage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `number` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## postBucketsCategories
+
+`messages.postBucketsCategories`
+
+Tool to create a new message type (category) in a Basecamp project. Use when you need to create a custom message category for organizing different types of messages in a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.basecamp.api.messages.postBucketsCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketId` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `icon` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `icon` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---
+
+## postBucketsMessageBoardsMessages
+
+`messages.postBucketsMessageBoardsMessages`
+
+Tool to publish a message to a Basecamp message board within a project. Use when you need to create a new message with optional rich HTML content and subscriptions.
+
+**Risk:** `write`
+
+```ts
+await corsair.basecamp.api.messages.postBucketsMessageBoardsMessages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `number` | Yes | — |
+| `subject` | `string` | Yes | — |
+| `content` | `string \| null` | No | — |
+| `status` | `string` | No | — |
+| `category_id` | `number` | No | — |
+| `subscriptions` | `number[]` | No | — |
+| `visible_to_clients` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `status` | `string` | Yes | — |
+| `visible_to_clients` | `boolean` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `title` | `string \| null` | Yes | — |
+| `inherits_status` | `boolean` | Yes | — |
+| `type` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `app_url` | `string` | Yes | — |
+| `bookmark_url` | `string` | No | — |
+| `subscription_url` | `string` | No | — |
+| `comments_count` | `number` | No | — |
+| `comments_url` | `string` | No | — |
+| `parent` | `object` | Yes | — |
+| `bucket` | `object` | Yes | — |
+| `creator` | `object` | Yes | — |
+| `subject` | `string` | Yes | — |
+| `content` | `string \| null` | Yes | — |
+| `content_attachments` | `object[]` | Yes | — |
+| `category` | `object` | No | — |
+| `boosts_count` | `number` | No | — |
+| `boosts_url` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  id: number,
+  title: string | null,
+  type: string,
+  url: string,
+  app_url: string,
+  bucket?: {
+    id: number,
+    name: string,
+    type: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="bucket full type">
+
+```text
+{
+  id: number,
+  name: string,
+  type: string
+}
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  id: number,
+  attachable_sgid?: string,
+  name: string,
+  email_address?: string | null,
+  personable_type?: string,
+  title?: string | null,
+  bio?: string | null,
+  tagline?: string | null,
+  location?: string | null,
+  created_at?: string,
+  updated_at?: string,
+  admin?: boolean,
+  owner?: boolean,
+  client?: boolean,
+  employee?: boolean,
+  time_zone?: string,
+  avatar_url?: string,
+  company?: {
+    id: number,
+    name: string
+  },
+  can_manage_projects?: boolean,
+  can_manage_people?: boolean,
+  can_ping?: boolean,
+  can_access_timesheet?: boolean,
+  can_access_hill_charts?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="content_attachments full type">
+
+```text
+{
+  id: number,
+  sgid: string,
+  filename: string,
+  content_type: string,
+  byte_size: number,
+  download_url: string,
+  width?: number | null,
+  height?: number | null,
+  previewable: boolean,
+  preview_url: string,
+  thumbnail_url: string
+}[]
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id: number,
+  name: string,
+  icon: string,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putBucketsCategories
+
+`messages.putBucketsCategories`
+
+Tool to update an existing message type (category) in a Basecamp project. Use when you need to modify the name or icon of a message category.
+
+**Risk:** `write`
+
+```ts
+await corsair.basecamp.api.messages.putBucketsCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketId` | `number` | Yes | — |
+| `typeId` | `number` | Yes | — |
+| `name` | `string` | No | — |
+| `icon` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `icon` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---
+
+## putBucketsMessages
+
+`messages.putBucketsMessages`
+
+Tool to update a message's subject, content, or category in a Basecamp project. Use when you need to modify an existing message's title, body text, or categorization.
+
+**Risk:** `write`
+
+```ts
+await corsair.basecamp.api.messages.putBucketsMessages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `number` | Yes | — |
+| `subject` | `string` | No | — |
+| `content` | `string \| null` | No | — |
+| `status` | `string` | No | — |
+| `category_id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `status` | `string` | Yes | — |
+| `visible_to_clients` | `boolean` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `title` | `string \| null` | Yes | — |
+| `inherits_status` | `boolean` | Yes | — |
+| `type` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `app_url` | `string` | Yes | — |
+| `bookmark_url` | `string` | No | — |
+| `subscription_url` | `string` | No | — |
+| `comments_count` | `number` | No | — |
+| `comments_url` | `string` | No | — |
+| `parent` | `object` | Yes | — |
+| `bucket` | `object` | Yes | — |
+| `creator` | `object` | Yes | — |
+| `subject` | `string` | Yes | — |
+| `content` | `string \| null` | Yes | — |
+| `content_attachments` | `object[]` | Yes | — |
+| `category` | `object` | No | — |
+| `boosts_count` | `number` | No | — |
+| `boosts_url` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  id: number,
+  title: string | null,
+  type: string,
+  url: string,
+  app_url: string,
+  bucket?: {
+    id: number,
+    name: string,
+    type: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="bucket full type">
+
+```text
+{
+  id: number,
+  name: string,
+  type: string
+}
+```
+</Accordion>
+
+<Accordion title="creator full type">
+
+```text
+{
+  id: number,
+  attachable_sgid?: string,
+  name: string,
+  email_address?: string | null,
+  personable_type?: string,
+  title?: string | null,
+  bio?: string | null,
+  tagline?: string | null,
+  location?: string | null,
+  created_at?: string,
+  updated_at?: string,
+  admin?: boolean,
+  owner?: boolean,
+  client?: boolean,
+  employee?: boolean,
+  time_zone?: string,
+  avatar_url?: string,
+  company?: {
+    id: number,
+    name: string
+  },
+  can_manage_projects?: boolean,
+  can_manage_people?: boolean,
+  can_ping?: boolean,
+  can_access_timesheet?: boolean,
+  can_access_hill_charts?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="content_attachments full type">
+
+```text
+{
+  id: number,
+  sgid: string,
+  filename: string,
+  content_type: string,
+  byte_size: number,
+  download_url: string,
+  width?: number | null,
+  height?: number | null,
+  previewable: boolean,
+  preview_url: string,
+  thumbnail_url: string
+}[]
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id: number,
+  name: string,
+  icon: string,
+  created_at: string,
+  updated_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unpinMessage
+
+`messages.unpinMessage`
+
+Tool to unpin a message from the message board. Use when you need to remove the pinned status from a message that was previously pinned to the top of a message board.
+
+**Risk:** `write`
+
+```ts
+await corsair.basecamp.api.messages.unpinMessage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `number` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## updateMessageType
+
+`messages.updateMessageType`
+
+Tool to update an existing message type in a Basecamp project. Use when you need to modify the name or icon of a message category.
+
+**Risk:** `write`
+
+```ts
+await corsair.basecamp.api.messages.updateMessageType({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucketId` | `number` | Yes | — |
+| `typeId` | `number` | Yes | — |
+| `name` | `string` | No | — |
+| `icon` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `icon` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+
+
+
+---
+

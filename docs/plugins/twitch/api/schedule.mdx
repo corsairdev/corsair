@@ -1,0 +1,316 @@
+---
+title: "Twitch API: Schedule"
+sidebarTitle: "Schedule"
+description: "Twitch API reference for Schedule: 6 `twitch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Twitch API reference](/plugins/twitch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createSegment
+
+`schedule.createSegment`
+
+Create Channel Stream Schedule Segment through Twitch Helix. See Twitch's authorization rules for channel:manage:schedule.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.schedule.createSegment({
+	broadcaster_id: '12826',
+	start_time: '2027-12-10T18:00:00Z',
+	timezone: 'America/Los_Angeles',
+	duration: 60,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `start_time` | `string` | Yes | — |
+| `timezone` | `string` | Yes | — |
+| `duration` | `number` | Yes | — |
+| `is_recurring` | `boolean` | No | — |
+| `category_id` | `string` | No | — |
+| `title` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  segments?: {
+    id?: string | null,
+    start_time?: string | null,
+    end_time?: string | null,
+    title?: string | null,
+    canceled_until?: string | null,
+    category?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    is_recurring?: boolean | null
+  }[] | null,
+  broadcaster_id?: string | null,
+  broadcaster_name?: string | null,
+  broadcaster_login?: string | null,
+  vacation?: {
+    start_time?: string | null,
+    end_time?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteSegment
+
+`schedule.deleteSegment`
+
+Delete Channel Stream Schedule Segment through Twitch Helix. See Twitch's authorization rules for channel:manage:schedule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitch.api.schedule.deleteSegment({ broadcaster_id: '1000', id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+
+## getCalendar
+
+`schedule.getCalendar`
+
+Get Channel iCalendar through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.schedule.getCalendar({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type Twitch answered with. |
+
+
+
+---
+
+## list
+
+`schedule.list`
+
+Get Channel Stream Schedule through Twitch Helix.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitch.api.schedule.list({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `id` | `string[]` | No | — |
+| `start_time` | `string` | No | — |
+| `utc_offset` | `number` | No | — |
+| `first` | `number` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  segments?: {
+    id?: string | null,
+    start_time?: string | null,
+    end_time?: string | null | null,
+    title?: string | null,
+    canceled_until?: string | null,
+    category?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    is_recurring?: boolean | null
+  }[] | null,
+  broadcaster_id?: string | null,
+  broadcaster_name?: string | null,
+  broadcaster_login?: string | null,
+  vacation?: {
+    start_time?: string | null,
+    end_time?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSegment
+
+`schedule.updateSegment`
+
+Update Channel Stream Schedule Segment through Twitch Helix. See Twitch's authorization rules for channel:manage:schedule.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.schedule.updateSegment({ broadcaster_id: '1000', id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `start_time` | `string` | No | — |
+| `duration` | `number` | No | — |
+| `category_id` | `string` | No | — |
+| `title` | `string` | No | — |
+| `is_canceled` | `boolean` | No | — |
+| `timezone` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  segments?: {
+    id?: string | null,
+    start_time?: string | null,
+    end_time?: string | null,
+    title?: string | null,
+    canceled_until?: string | null,
+    category?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    is_recurring?: boolean | null
+  }[] | null,
+  broadcaster_id?: string | null,
+  broadcaster_name?: string | null,
+  broadcaster_login?: string | null,
+  vacation?: {
+    start_time?: string | null,
+    end_time?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`schedule.updateSettings`
+
+Update Channel Stream Schedule through Twitch Helix. See Twitch's authorization rules for channel:manage:schedule.
+
+**Risk:** `write`
+
+```ts
+await corsair.twitch.api.schedule.updateSettings({ broadcaster_id: '1000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcaster_id` | `string` | Yes | — |
+| `is_vacation_enabled` | `boolean` | No | — |
+| `vacation_start_time` | `string` | No | — |
+| `vacation_end_time` | `string` | No | — |
+| `timezone` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Twitch accepted the call; it answered with no body. |
+
+
+
+---
+

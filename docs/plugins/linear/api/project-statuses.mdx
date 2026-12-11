@@ -1,0 +1,359 @@
+---
+title: "Linear API: Project Statuses"
+sidebarTitle: "Project Statuses"
+description: "Linear API reference for Project Statuses: 6 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`projectStatuses.archive`
+
+Archives a project status. The status must not have any active projects assigned to it and must not be the last status of its type.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.projectStatuses.archive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the project status to archive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object \| null` | No | The resource after the operation, when returned. This can be null when the mutation does not return a resource, including after deletion. Check `success` for the operation's result. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  description?: string | null,
+  id?: string | null,
+  indefinite?: boolean | null,
+  name?: string | null,
+  position?: number | null,
+  type?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`projectStatuses.create`
+
+Creates a new project status.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.projectStatuses.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The ProjectStatus object to create. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  color: string,
+  description?: string | null,
+  id?: string | null,
+  indefinite?: boolean | null,
+  name: string,
+  position: number,
+  type: backlog | canceled | completed | paused | planned | started
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `status` | `object \| null` | No | The project status that was created or updated. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  description?: string | null,
+  id?: string | null,
+  indefinite?: boolean | null,
+  name?: string | null,
+  position?: number | null,
+  type?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`projectStatuses.get`
+
+Returns a single project status by its identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.projectStatuses.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The UUID of the project status. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `color` | `string \| null` | No | The color of the status as a HEX string, used for display in the UI. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `description` | `string \| null` | No | An explanation of when to use the status. Null if none has been set. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `indefinite` | `boolean \| null` | No | Whether projects are expected to remain in this status without a planned end. |
+| `name` | `string \| null` | No | The name of the status. |
+| `position` | `number \| null` | No | The position of the status within its type group in the workspace's project flow. Used for ordering statuses of the same type. |
+| `type` | `string \| null` | No | The lifecycle category: backlog, planned, started, completed, or canceled. The paused value is deprecated. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+
+
+
+---
+
+## list
+
+`projectStatuses.list`
+
+Returns all project statuses in the workspace. Returns &#123; nodes, pageInfo &#125;; page with first/after.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.projectStatuses.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. |
+| `before` | `string \| null` | No | Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. |
+| `first` | `number \| null` | No | The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. |
+| `includeArchived` | `boolean \| null` | No | Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. |
+| `last` | `number \| null` | No | The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. |
+| `orderBy` | `createdAt \| updatedAt \| null` | No | Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | The resources on this page, in the same order as `edges`. Empty when no results match or no more results remain in the requested direction. |
+| `pageInfo` | `object \| null` | No | Cursors and availability of pages before and after this one. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  description?: string | null,
+  id?: string | null,
+  indefinite?: boolean | null,
+  name?: string | null,
+  position?: number | null,
+  type?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`projectStatuses.unarchive`
+
+Unarchives a project status.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.projectStatuses.unarchive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the project status to unarchive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object \| null` | No | The resource after the operation, when returned. This can be null when the mutation does not return a resource, including after deletion. Check `success` for the operation's result. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  description?: string | null,
+  id?: string | null,
+  indefinite?: boolean | null,
+  name?: string | null,
+  position?: number | null,
+  type?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projectStatuses.update`
+
+Updates a project status.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.projectStatuses.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the project status to update. |
+| `input` | `object` | Yes | A partial ProjectStatus object to update the ProjectStatus with. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  color?: string | null,
+  description?: string | null,
+  indefinite?: boolean | null,
+  name?: string | null,
+  position?: number | null,
+  type?: backlog | canceled | completed | paused | planned | started | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `status` | `object \| null` | No | The project status that was created or updated. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  archivedAt?: string | null,
+  color?: string | null,
+  createdAt?: string | null,
+  description?: string | null,
+  id?: string | null,
+  indefinite?: boolean | null,
+  name?: string | null,
+  position?: number | null,
+  type?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,217 @@
+---
+title: "HiBob API: Position"
+sidebarTitle: "Position"
+description: "HiBob API reference for Position: 2 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`position.list`
+
+Returns a list of all fields of object type position.&lt;br/&gt;
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.position.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the field. |
+| `name` | `string \| null` | No | Name of the field. |
+| `description` | `string \| null` | No | Description of the field. |
+| `fieldType` | `object \| null` | No | — |
+| `jsonPath` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fieldType full type">
+
+```text
+{
+  type?: string | null,
+  typeData?: {
+    listId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonPath full type">
+
+```text
+{
+  root?: string | null,
+  rawData?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`position.search`
+
+This endpoint returns a list of company positions filtered by the specified attributes. Note that this endpoint requires body parameters, which is why it is implemented as a POST request. &lt;br /&gt;&lt;br /&gt; &lt;br /&gt;&lt;br /&gt; **&lt;b&gt;Required permissions&lt;/b&gt;** &lt;br /&gt; To access the positions, the service user making the call must have the following permissions: &lt;br /&gt; **Features &gt; Workforce planning &gt; Position management &gt; Manage positions**. &lt;br /&gt;
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.position.search({
+	fields: ['root.firstName'],
+	filters: [{
+		fieldId: 'root.firstName',
+		operator: 'equals',
+		values: ['Engineering'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string[]` | Yes | Array of field IDs to fetch for the positions. A list of the supported field IDs can be found in the '200 response' body detailed below. To find out the field ID of a custom field, use the &lt;a href="https://apidocs.hibob.com/reference/get_metadata-objects-position"&gt;Get all positions fields&lt;/a&gt; metadata endpoint. &lt;br /&gt; The array can contain 1 to 50 field IDs. Any invalid number of fields will get a response of 400 HTTP error.&lt;br /&gt; |
+| `filters` | `object[]` | Yes | An array of filtering conditions. |
+| `includeHumanReadable` | `boolean` | No | Whether to include the additional "humanReadable" entry in the response. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  fieldId: string,
+  operator: string,
+  values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  /position/fte?: {
+    humanReadable?: string | null,
+    value?: number | null
+  } | null,
+  /position/effectiveDate?: {
+    humanReadable?: string | null,
+    value?: string | null
+  } | null,
+  /position/endEffectiveDate?: {
+    humanReadable?: string | null,
+    value?: string | null
+  } | null,
+  /position/employmentType?: {
+    humanReadable?: string | null,
+    value?: string | null
+  } | null,
+  /position/status?: {
+    humanReadable?: string | null,
+    value?: string | null
+  } | null,
+  /position/actualStartDate?: {
+    humanReadable?: string | null,
+    value?: string | null
+  } | null,
+  /position/reason?: {
+    humanReadable?: string | null,
+    value?: string | null
+  } | null,
+  /position/positionType?: {
+    humanReadable?: string | null,
+    value?: string | null
+  } | null,
+  /position/filledBy?: {
+    humanReadable?: string | null,
+    value?: string | null
+  } | null,
+  /position/job?: {
+    humanReadable?: string | null,
+    value?: number | null
+  } | null,
+  /position/jobProfile?: {
+    humanReadable?: string | null,
+    value?: number | null
+  } | null,
+  /position/recruitmentStatus?: {
+    humanReadable?: string | null,
+    value?: string | null
+  } | null,
+  /position/name?: {
+    humanReadable?: string | null,
+    value?: string | null
+  } | null,
+  /position/department?: {
+    humanReadable?: string | null,
+    value?: string | null
+  } | null,
+  /position/site?: {
+    humanReadable?: string | null,
+    value?: number | null
+  } | null,
+  /position/expectedStartDate?: {
+    humanReadable?: string | null,
+    value?: string | null
+  } | null,
+  /position/managerPositionId?: {
+    humanReadable?: string | null,
+    value?: number | null
+  } | null,
+  /position/managerPositionFilledBy?: {
+    humanReadable?: string | null,
+    value?: number | null
+  } | null,
+  /position/hasOpenRequests?: {
+    humanReadable?: string | null,
+    value?: boolean | null
+  } | null,
+  /position/modificationDate?: {
+    humanReadable?: string | null,
+    value?: string | null
+  } | null,
+  /position/id?: {
+    humanReadable?: string | null,
+    value?: number | null
+  } | null,
+  /position/calculatedRecruitmentStatus?: {
+    humanReadable?: string | null,
+    value?: string | null
+  } | null,
+  /position/calculatedExpectedStartDate?: {
+    humanReadable?: string | null,
+    value?: string | null
+  } | null,
+  /position/calculatedActualStartDate?: {
+    humanReadable?: string | null,
+    value?: string | null
+  } | null,
+  /position/budget?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,1155 @@
+---
+title: "Scrapfly API: Scrape"
+sidebarTitle: "Scrape"
+description: "Scrapfly API reference for Scrape: 5 `scrapfly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Scrapfly API reference](/plugins/scrapfly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## classify
+
+`scrape.classify`
+
+Check whether an HTTP response you already have is a block page, and which anti-bot sent it.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.scrape.classify({
+	url: 'https://web-scraping.dev/classify-test/blocked',
+	status_code: 403,
+	headers: { server: 'cloudflare', 'cf-mitigated': 'challenge' },
+	body: '<!DOCTYPE html><html><head><title>Just a moment...</title></head></html>',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The final URL the response came from. |
+| `status_code` | `number` | Yes | The HTTP status of the response. |
+| `headers` | `Record<string, string>` | No | The response headers (server, cf-ray, x-datadome, ...). |
+| `body` | `string` | No | The whole response body as text; send all of it, never a part. |
+| `method` | `string` | No | The HTTP method the caller used. Default: GET. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blocked` | `any \| null` | No | — |
+| `antibot` | `any \| null` | No | — |
+| `cost` | `any \| null` | No | — |
+| `apiCost` | `number \| null \| null` | No | API credits the call spent (the X-Scrapfly-Api-Cost header). |
+| `remainingApiCredit` | `number \| null \| null` | No | API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header). |
+
+
+
+---
+
+## get
+
+`scrape.get`
+
+Scrape a web page with optional JavaScript rendering, proxies, the Unblocker, screenshots and data extraction.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.scrape.get({ url: 'https://web-scraping.dev/product/1', format: 'markdown' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Target URL to scrape. Examples: `https://httpbin.dev/anything?q=test`. |
+| `proxy_pool` | `public_datacenter_pool \| public_residential_pool` | No | Select proxy pool. See proxy dashboard for available pools and pricing. Default: public_datacenter_pool. Examples: `public_datacenter_pool`, `public_residential_pool`. |
+| `country` | `string` | No | Proxy country (ISO 3166-1 alpha-2). Supports lists (`us,gb`) and exclusions (`-gb`). Default: random. Examples: `us`, `us,ca,mx`, `-gb`. |
+| `lang` | `string` | No | Page language (sets `Accept-Language` header). Defaults to proxy location language. Default: proxy location. Examples: `en`, `fr-FR,en`. |
+| `os` | `win11 \| mac \| linux \| android \| ios \| chromeos` | No | Operating System. Cannot be set with custom `User-Agent` header. Examples: `win11`, `mac`, `linux`, `android`. |
+| `browser_brand` | `chrome \| edge \| brave \| opera` | No | Chromium-based browser brand used for fingerprint generation (applies when `render_js=true`). Invalid values are silently dropped and the default applies. Default: chrome. Examples: `chrome`, `edge`, `brave`, `opera`. |
+| `headers` | `Record<string, string>` | No | Headers to send to the target page, as a map of name to value. Sent as `headers[name]=value`. Custom HTTP headers. |
+| `timeout` | `number` | No | Timeout in milliseconds, `150000` (150 seconds) at most. A custom value needs `retry=false`: with `retry=true` (the default) the timeout is fixed at `150000` and any other value is refused. See the timeout documentation. Default: 150000. Examples: `30000`, `120000`. |
+| `retry` | `boolean` | No | Retry on failure (network errors, HTTP 5xx). With `retry=true` the `timeout` is fixed at `150000`: set `retry=false` to choose your own. Default: true. Examples: `true`, `false`. |
+| `format` | `string` | No | Output format: `raw`, `clean_html`, `json`, `markdown`, `axtree`, `text`. Markdown, axtree, and text support `:no_links,no_images,only_content` options. Default: raw. Examples: `raw`, `markdown`, `axtree`, `text`. |
+| `debug` | `boolean` | No | Store API result and take screenshot (if render_js enabled). Enable when contacting support. Default: false. Examples: `true`, `false`. |
+| `correlation_id` | `string` | No | Helper ID for grouping scrapes. Can be filtered in dashboard. Examples: `e3ba784cde0d`. |
+| `tags` | `string[]` | No | Tags for grouping calls in the monitoring dashboard, sent comma-separated (`tags=a,b`). Checked live 2026-12-08: the documented `tags[]=a&tags[]=b` form was ignored and repeated `tags=` keys kept only the first. |
+| `dns` | `boolean` | No | Query and retrieve target DNS information. Default: false. Examples: `true`, `false`. |
+| `ssl` | `boolean` | No | Pull remote SSL certificate and TLS info. Only for `https://` targets. Default: false. Examples: `true`, `false`. |
+| `webhook_name` | `string` | No | Queue request and redirect response to webhook. Create webhooks in dashboard. Examples: `my-webhook-name`. |
+| `extraction_template` | `string` | No | Define extraction template for structured data. Use ephemeral (on-the-fly) or stored template by name. Examples: `ephemeral:base64(json_template)`. |
+| `extraction_prompt` | `string` | No | LLM instruction to extract data or ask questions. Examples: `Summarize this document`. |
+| `extraction_model` | `string` | No | AI auto-extraction for structured data using predefined models. Examples: `product`, `article`, `review_list`. |
+| `unblocker` | `boolean` | No | Enable Unblocker (formerly ASP) to bypass blocks and protection systems. Default: false. Examples: `true`, `false`. |
+| `asp` | `boolean` | No | Previous name of unblocker. Still accepted, nothing to migrate. When both are sent, `asp` wins. Default: false. Examples: `true`, `false`. |
+| `cost_budget` | `number` | No | Maximum cost of one scrape, in API credits. Read only with unblocker enabled (or a `solve_captcha` step in a `js_scenario`), ignored otherwise. Set the minimum needed to pass your target. Examples: `25`, `55`. |
+| `render_js` | `boolean` | No | Enable browser rendering to execute JavaScript and render dynamic content. Default: false. Examples: `true`, `false`. |
+| `rendering_wait` | `number` | No | Delay in milliseconds after page load. Only for HTML pages. Default: 1000. Examples: `1000`, `5000`. |
+| `wait_for_selector` | `string` | No | Wait until CSS/XPath selector or XHR pattern visible. Use `xhr:` prefix for XHR patterns. Examples: `body`, `#content`, `//button`, `xhr:/api/*`. |
+| `js` | `string` | No | JavaScript to run in the page once it loads (needs render_js). Pass the plain code; the plugin base64url-encodes it as the API requires. Example: `return navigator.userAgent`. |
+| `screenshots` | `Record<string, string>` | No | Screenshots to capture, as a map of name to `fullpage` or a CSS selector; needs render_js. Sent as `screenshots[name]=selector`. Example: `{"page": "fullpage", "price": "#price"}`. |
+| `screenshot_flags` | `(load_images \| dark_mode \| block_banners \| high_quality \| print_media_format)[]` | No | Screenshot options, sent comma-separated. |
+| `js_scenario` | `object[]` | No | Browser actions to run in order (needs render_js), as the documented list of steps such as `[{"click": {"selector": "#submit"}}, {"wait": 1000}]`. Pass the list; the plugin sends it as base64url JSON as the API requires. |
+| `geolocation` | `string` | No | Spoof browser geolocation. Format: `latitude,longitude`. Examples: `48.856614,2.3522219`, `40.712784,-74.005941`. |
+| `auto_scroll` | `boolean` | No | Auto-scroll to bottom to trigger lazy-loaded content. Default: false. Examples: `true`, `false`. |
+| `rendering_stage` | `complete \| domcontentloaded` | No | Page load stage to wait for. Use `domcontentloaded` for faster scrapes. Default: complete. Examples: `complete`, `domcontentloaded`. |
+| `cache` | `boolean` | No | Enable caching. Returns cached content if HIT, otherwise scrapes and caches. Default: false. Examples: `true`, `false`. |
+| `cache_ttl` | `number` | No | Cache time-to-live in seconds. Expired cache triggers fresh scrape. Default: 86400. Examples: `60`, `3600`, `86400`. |
+| `cache_clear` | `boolean` | No | Force cache refresh on this request. Default: false. Examples: `true`, `false`. |
+| `session` | `string` | No | Session name to persist cookies, fingerprint, and proxy across scrapes. Letters, digits, hyphen and underscore, max 255 chars (a Cloud Browser session is `cb:` and its id). Examples: `my-session-123`. |
+| `session_sticky_proxy` | `boolean` | No | Best effort to reuse same proxy IP within session, decided by the first request of the session. Default: true. Examples: `true`, `false`. |
+
+<AccordionGroup>
+<Accordion title="js_scenario full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `object \| null` | No | — |
+| `context` | `object \| null` | No | — |
+| `insights` | `any \| null` | No | — |
+| `result` | `object \| null` | No | — |
+| `uuid` | `any \| null` | No | — |
+| `apiCost` | `number \| null \| null` | No | API credits the call spent (the X-Scrapfly-Api-Cost header). |
+| `remainingApiCredit` | `number \| null \| null` | No | API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header). |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  asp?: any | null,
+  auto_scroll?: any | null,
+  body?: any | null,
+  browser_brand?: any | null,
+  cache?: any | null,
+  cache_clear?: any | null,
+  cache_ttl?: any | null,
+  correlation_id?: any | null,
+  cost_budget?: any | null,
+  country?: any | null,
+  debug?: any | null,
+  debug_proxy_rules?: any | null,
+  dns?: any | null,
+  effective_origin?: any | null,
+  env?: any | null,
+  extract?: any | null,
+  extraction_model?: any | null,
+  extraction_model_custom_schema?: any | null,
+  extraction_prompt?: any | null,
+  extraction_template?: any | null,
+  fingerprint_uuid?: any | null,
+  format?: any | null,
+  geolocation?: any | null,
+  headers?: any | null,
+  js?: any | null,
+  js_scenario?: any | null,
+  lang?: any | null,
+  log_eviction_date?: any | null,
+  method?: any | null,
+  origin?: any | null,
+  os?: any | null,
+  prod_mode?: any | null,
+  project?: any | null,
+  project_uuid?: any | null,
+  proxy_pool?: any | null,
+  render_js?: any | null,
+  rendering_stage?: any | null,
+  rendering_wait?: any | null,
+  request_id?: any | null,
+  retry?: any | null,
+  screenshot_flags?: any | null,
+  screenshot_resolution?: any | null,
+  screenshots?: any | null,
+  session?: any | null,
+  session_sticky_proxy?: any | null,
+  ssl?: any | null,
+  tags?: any | null,
+  timeout?: any | null,
+  trace_enabled?: any | null,
+  unblocker?: any | null,
+  url?: any | null,
+  user_uuid?: any | null,
+  uuid?: any | null,
+  vision_deficiency?: any | null,
+  wait_for_selector?: any | null,
+  webhook_name?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+  asp?: any | null,
+  cache?: {
+    entry?: any | null,
+    state?: any | null
+  } | null,
+  cookies?: any | null,
+  cost?: {
+    details?: any | null,
+    total?: any | null
+  } | null,
+  created_at?: any | null,
+  debug?: any | null,
+  env?: any | null,
+  headers?: any | null,
+  is_xml_http_request?: any | null,
+  job?: any | null,
+  lang?: any | null,
+  optimizations?: any | null,
+  os?: {
+    name?: any | null,
+    version?: any | null
+  } | null,
+  project?: any | null,
+  proxy?: {
+    country?: any | null,
+    identity?: any | null,
+    network?: any | null,
+    pool?: any | null
+  } | null,
+  redirects?: any | null,
+  retry?: any | null,
+  schedule?: any | null,
+  session?: any | null,
+  spider?: any | null,
+  throttler?: any | null,
+  uri?: {
+    base_url?: any | null,
+    fragment?: any | null,
+    host?: any | null,
+    params?: any | null,
+    port?: any | null,
+    query?: any | null,
+    root_domain?: any | null,
+    scheme?: any | null
+  } | null,
+  url?: any | null,
+  webhook?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  browser_data?: {
+    attachments?: any | null,
+    javascript_evaluation_result?: any | null,
+    js_scenario?: any | null,
+    local_storage_data?: any | null,
+    local_storage_deletions?: any | null,
+    private_token_data?: any | null,
+    session_storage_data?: any | null,
+    session_storage_deletions?: any | null,
+    websockets?: any | null,
+    xhr_call?: any | null
+  } | null,
+  captcha?: any | null,
+  content?: any | null,
+  content_encoding?: any | null,
+  content_format?: any | null,
+  content_type?: any | null,
+  cookies?: any | null,
+  data?: any | null,
+  dns?: {
+    resolved?: any | null
+  } | null,
+  duration?: any | null,
+  error?: any | null,
+  extracted_data?: any | null,
+  format?: any | null,
+  iframes?: any | null,
+  log_url?: any | null,
+  reason?: any | null,
+  request_headers?: {
+    accept?: any | null,
+    accept-encoding?: any | null,
+    accept-language?: any | null,
+    priority?: any | null,
+    sec-ch-ua?: any | null,
+    sec-ch-ua-mobile?: any | null,
+    sec-ch-ua-platform?: any | null,
+    sec-fetch-dest?: any | null,
+    sec-fetch-mode?: any | null,
+    sec-fetch-site?: any | null,
+    sec-fetch-user?: any | null,
+    upgrade-insecure-requests?: any | null,
+    user-agent?: any | null
+  } | null,
+  response_headers?: {
+    alt-svc?: any | null,
+    content-length?: any | null,
+    content-type?: any | null,
+    date?: any | null,
+    permissions-policy?: any | null,
+    referrer-policy?: any | null,
+    server?: any | null,
+    strict-transport-security?: any | null,
+    x-content-type-options?: any | null,
+    x-xss-protection?: any | null
+  } | null,
+  screenshots?: any | null,
+  size?: any | null,
+  ssl?: any | null,
+  status?: any | null,
+  status_code?: any | null,
+  success?: any | null,
+  url?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## patch
+
+`scrape.patch`
+
+Send a PATCH request to a web page through Scrapfly, forwarding a body to the target.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.scrape.patch({ url: 'https://httpbin.dev/anything', body: 'foo=bar' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Target URL to scrape. Examples: `https://httpbin.dev/anything?q=test`. |
+| `proxy_pool` | `public_datacenter_pool \| public_residential_pool` | No | Select proxy pool. See proxy dashboard for available pools and pricing. Default: public_datacenter_pool. Examples: `public_datacenter_pool`, `public_residential_pool`. |
+| `country` | `string` | No | Proxy country (ISO 3166-1 alpha-2). Supports lists (`us,gb`) and exclusions (`-gb`). Default: random. Examples: `us`, `us,ca,mx`, `-gb`. |
+| `lang` | `string` | No | Page language (sets `Accept-Language` header). Defaults to proxy location language. Default: proxy location. Examples: `en`, `fr-FR,en`. |
+| `os` | `win11 \| mac \| linux \| android \| ios \| chromeos` | No | Operating System. Cannot be set with custom `User-Agent` header. Examples: `win11`, `mac`, `linux`, `android`. |
+| `browser_brand` | `chrome \| edge \| brave \| opera` | No | Chromium-based browser brand used for fingerprint generation (applies when `render_js=true`). Invalid values are silently dropped and the default applies. Default: chrome. Examples: `chrome`, `edge`, `brave`, `opera`. |
+| `headers` | `Record<string, string>` | No | Headers to send to the target page, as a map of name to value. Sent as `headers[name]=value`. Custom HTTP headers. |
+| `timeout` | `number` | No | Timeout in milliseconds, `150000` (150 seconds) at most. A custom value needs `retry=false`: with `retry=true` (the default) the timeout is fixed at `150000` and any other value is refused. See the timeout documentation. Default: 150000. Examples: `30000`, `120000`. |
+| `retry` | `boolean` | No | Retry on failure (network errors, HTTP 5xx). With `retry=true` the `timeout` is fixed at `150000`: set `retry=false` to choose your own. Default here: false, so a forwarded body is not sent to the target twice; pass true to let Scrapfly retry. Examples: `true`, `false`. |
+| `format` | `string` | No | Output format: `raw`, `clean_html`, `json`, `markdown`, `axtree`, `text`. Markdown, axtree, and text support `:no_links,no_images,only_content` options. Default: raw. Examples: `raw`, `markdown`, `axtree`, `text`. |
+| `debug` | `boolean` | No | Store API result and take screenshot (if render_js enabled). Enable when contacting support. Default: false. Examples: `true`, `false`. |
+| `correlation_id` | `string` | No | Helper ID for grouping scrapes. Can be filtered in dashboard. Examples: `e3ba784cde0d`. |
+| `tags` | `string[]` | No | Tags for grouping calls in the monitoring dashboard, sent comma-separated (`tags=a,b`). Checked live 2026-12-08: the documented `tags[]=a&tags[]=b` form was ignored and repeated `tags=` keys kept only the first. |
+| `dns` | `boolean` | No | Query and retrieve target DNS information. Default: false. Examples: `true`, `false`. |
+| `ssl` | `boolean` | No | Pull remote SSL certificate and TLS info. Only for `https://` targets. Default: false. Examples: `true`, `false`. |
+| `webhook_name` | `string` | No | Queue request and redirect response to webhook. Create webhooks in dashboard. Examples: `my-webhook-name`. |
+| `extraction_template` | `string` | No | Define extraction template for structured data. Use ephemeral (on-the-fly) or stored template by name. Examples: `ephemeral:base64(json_template)`. |
+| `extraction_prompt` | `string` | No | LLM instruction to extract data or ask questions. Examples: `Summarize this document`. |
+| `extraction_model` | `string` | No | AI auto-extraction for structured data using predefined models. Examples: `product`, `article`, `review_list`. |
+| `unblocker` | `boolean` | No | Enable Unblocker (formerly ASP) to bypass blocks and protection systems. Default: false. Examples: `true`, `false`. |
+| `asp` | `boolean` | No | Previous name of unblocker. Still accepted, nothing to migrate. When both are sent, `asp` wins. Default: false. Examples: `true`, `false`. |
+| `cost_budget` | `number` | No | Maximum cost of one scrape, in API credits. Read only with unblocker enabled (or a `solve_captcha` step in a `js_scenario`), ignored otherwise. Set the minimum needed to pass your target. Examples: `25`, `55`. |
+| `render_js` | `boolean` | No | Enable browser rendering to execute JavaScript and render dynamic content. Default: false. Examples: `true`, `false`. |
+| `rendering_wait` | `number` | No | Delay in milliseconds after page load. Only for HTML pages. Default: 1000. Examples: `1000`, `5000`. |
+| `wait_for_selector` | `string` | No | Wait until CSS/XPath selector or XHR pattern visible. Use `xhr:` prefix for XHR patterns. Examples: `body`, `#content`, `//button`, `xhr:/api/*`. |
+| `js` | `string` | No | JavaScript to run in the page once it loads (needs render_js). Pass the plain code; the plugin base64url-encodes it as the API requires. Example: `return navigator.userAgent`. |
+| `screenshots` | `Record<string, string>` | No | Screenshots to capture, as a map of name to `fullpage` or a CSS selector; needs render_js. Sent as `screenshots[name]=selector`. Example: `{"page": "fullpage", "price": "#price"}`. |
+| `screenshot_flags` | `(load_images \| dark_mode \| block_banners \| high_quality \| print_media_format)[]` | No | Screenshot options, sent comma-separated. |
+| `js_scenario` | `object[]` | No | Browser actions to run in order (needs render_js), as the documented list of steps such as `[{"click": {"selector": "#submit"}}, {"wait": 1000}]`. Pass the list; the plugin sends it as base64url JSON as the API requires. |
+| `geolocation` | `string` | No | Spoof browser geolocation. Format: `latitude,longitude`. Examples: `48.856614,2.3522219`, `40.712784,-74.005941`. |
+| `auto_scroll` | `boolean` | No | Auto-scroll to bottom to trigger lazy-loaded content. Default: false. Examples: `true`, `false`. |
+| `rendering_stage` | `complete \| domcontentloaded` | No | Page load stage to wait for. Use `domcontentloaded` for faster scrapes. Default: complete. Examples: `complete`, `domcontentloaded`. |
+| `cache` | `boolean` | No | Enable caching. Returns cached content if HIT, otherwise scrapes and caches. Default: false. Examples: `true`, `false`. |
+| `cache_ttl` | `number` | No | Cache time-to-live in seconds. Expired cache triggers fresh scrape. Default: 86400. Examples: `60`, `3600`, `86400`. |
+| `cache_clear` | `boolean` | No | Force cache refresh on this request. Default: false. Examples: `true`, `false`. |
+| `session` | `string` | No | Session name to persist cookies, fingerprint, and proxy across scrapes. Letters, digits, hyphen and underscore, max 255 chars (a Cloud Browser session is `cb:` and its id). Examples: `my-session-123`. |
+| `session_sticky_proxy` | `boolean` | No | Best effort to reuse same proxy IP within session, decided by the first request of the session. Default: true. Examples: `true`, `false`. |
+| `body` | `string` | No | The request body to forward to the target page. |
+| `content_type` | `string` | No | Content type of the forwarded body. Defaults to application/x-www-form-urlencoded. |
+
+<AccordionGroup>
+<Accordion title="js_scenario full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `object \| null` | No | — |
+| `context` | `object \| null` | No | — |
+| `insights` | `any \| null` | No | — |
+| `result` | `object \| null` | No | — |
+| `uuid` | `any \| null` | No | — |
+| `apiCost` | `number \| null \| null` | No | API credits the call spent (the X-Scrapfly-Api-Cost header). |
+| `remainingApiCredit` | `number \| null \| null` | No | API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header). |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  asp?: any | null,
+  auto_scroll?: any | null,
+  body?: any | null,
+  browser_brand?: any | null,
+  cache?: any | null,
+  cache_clear?: any | null,
+  cache_ttl?: any | null,
+  correlation_id?: any | null,
+  cost_budget?: any | null,
+  country?: any | null,
+  debug?: any | null,
+  debug_proxy_rules?: any | null,
+  dns?: any | null,
+  effective_origin?: any | null,
+  env?: any | null,
+  extract?: any | null,
+  extraction_model?: any | null,
+  extraction_model_custom_schema?: any | null,
+  extraction_prompt?: any | null,
+  extraction_template?: any | null,
+  fingerprint_uuid?: any | null,
+  format?: any | null,
+  geolocation?: any | null,
+  headers?: any | null,
+  js?: any | null,
+  js_scenario?: any | null,
+  lang?: any | null,
+  log_eviction_date?: any | null,
+  method?: any | null,
+  origin?: any | null,
+  os?: any | null,
+  prod_mode?: any | null,
+  project?: any | null,
+  project_uuid?: any | null,
+  proxy_pool?: any | null,
+  render_js?: any | null,
+  rendering_stage?: any | null,
+  rendering_wait?: any | null,
+  request_id?: any | null,
+  retry?: any | null,
+  screenshot_flags?: any | null,
+  screenshot_resolution?: any | null,
+  screenshots?: any | null,
+  session?: any | null,
+  session_sticky_proxy?: any | null,
+  ssl?: any | null,
+  tags?: any | null,
+  timeout?: any | null,
+  trace_enabled?: any | null,
+  unblocker?: any | null,
+  url?: any | null,
+  user_uuid?: any | null,
+  uuid?: any | null,
+  vision_deficiency?: any | null,
+  wait_for_selector?: any | null,
+  webhook_name?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+  asp?: any | null,
+  cache?: {
+    entry?: any | null,
+    state?: any | null
+  } | null,
+  cookies?: any | null,
+  cost?: {
+    details?: any | null,
+    total?: any | null
+  } | null,
+  created_at?: any | null,
+  debug?: any | null,
+  env?: any | null,
+  headers?: any | null,
+  is_xml_http_request?: any | null,
+  job?: any | null,
+  lang?: any | null,
+  optimizations?: any | null,
+  os?: {
+    name?: any | null,
+    version?: any | null
+  } | null,
+  project?: any | null,
+  proxy?: {
+    country?: any | null,
+    identity?: any | null,
+    network?: any | null,
+    pool?: any | null
+  } | null,
+  redirects?: any | null,
+  retry?: any | null,
+  schedule?: any | null,
+  session?: any | null,
+  spider?: any | null,
+  throttler?: any | null,
+  uri?: {
+    base_url?: any | null,
+    fragment?: any | null,
+    host?: any | null,
+    params?: any | null,
+    port?: any | null,
+    query?: any | null,
+    root_domain?: any | null,
+    scheme?: any | null
+  } | null,
+  url?: any | null,
+  webhook?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  browser_data?: {
+    attachments?: any | null,
+    javascript_evaluation_result?: any | null,
+    js_scenario?: any | null,
+    local_storage_data?: any | null,
+    local_storage_deletions?: any | null,
+    private_token_data?: any | null,
+    session_storage_data?: any | null,
+    session_storage_deletions?: any | null,
+    websockets?: any | null,
+    xhr_call?: any | null
+  } | null,
+  captcha?: any | null,
+  content?: any | null,
+  content_encoding?: any | null,
+  content_format?: any | null,
+  content_type?: any | null,
+  cookies?: any | null,
+  data?: any | null,
+  dns?: {
+    resolved?: any | null
+  } | null,
+  duration?: any | null,
+  error?: any | null,
+  extracted_data?: any | null,
+  format?: any | null,
+  iframes?: any | null,
+  log_url?: any | null,
+  reason?: any | null,
+  request_headers?: {
+    accept?: any | null,
+    accept-encoding?: any | null,
+    accept-language?: any | null,
+    priority?: any | null,
+    sec-ch-ua?: any | null,
+    sec-ch-ua-mobile?: any | null,
+    sec-ch-ua-platform?: any | null,
+    sec-fetch-dest?: any | null,
+    sec-fetch-mode?: any | null,
+    sec-fetch-site?: any | null,
+    sec-fetch-user?: any | null,
+    upgrade-insecure-requests?: any | null,
+    user-agent?: any | null
+  } | null,
+  response_headers?: {
+    alt-svc?: any | null,
+    content-length?: any | null,
+    content-type?: any | null,
+    date?: any | null,
+    permissions-policy?: any | null,
+    referrer-policy?: any | null,
+    server?: any | null,
+    strict-transport-security?: any | null,
+    x-content-type-options?: any | null,
+    x-xss-protection?: any | null
+  } | null,
+  screenshots?: any | null,
+  size?: any | null,
+  ssl?: any | null,
+  status?: any | null,
+  status_code?: any | null,
+  success?: any | null,
+  url?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## post
+
+`scrape.post`
+
+Send a POST request to a web page through Scrapfly, forwarding a body to the target.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.scrape.post({ url: 'https://httpbin.dev/anything', body: 'foo=bar' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Target URL to scrape. Examples: `https://httpbin.dev/anything?q=test`. |
+| `proxy_pool` | `public_datacenter_pool \| public_residential_pool` | No | Select proxy pool. See proxy dashboard for available pools and pricing. Default: public_datacenter_pool. Examples: `public_datacenter_pool`, `public_residential_pool`. |
+| `country` | `string` | No | Proxy country (ISO 3166-1 alpha-2). Supports lists (`us,gb`) and exclusions (`-gb`). Default: random. Examples: `us`, `us,ca,mx`, `-gb`. |
+| `lang` | `string` | No | Page language (sets `Accept-Language` header). Defaults to proxy location language. Default: proxy location. Examples: `en`, `fr-FR,en`. |
+| `os` | `win11 \| mac \| linux \| android \| ios \| chromeos` | No | Operating System. Cannot be set with custom `User-Agent` header. Examples: `win11`, `mac`, `linux`, `android`. |
+| `browser_brand` | `chrome \| edge \| brave \| opera` | No | Chromium-based browser brand used for fingerprint generation (applies when `render_js=true`). Invalid values are silently dropped and the default applies. Default: chrome. Examples: `chrome`, `edge`, `brave`, `opera`. |
+| `headers` | `Record<string, string>` | No | Headers to send to the target page, as a map of name to value. Sent as `headers[name]=value`. Custom HTTP headers. |
+| `timeout` | `number` | No | Timeout in milliseconds, `150000` (150 seconds) at most. A custom value needs `retry=false`: with `retry=true` (the default) the timeout is fixed at `150000` and any other value is refused. See the timeout documentation. Default: 150000. Examples: `30000`, `120000`. |
+| `retry` | `boolean` | No | Retry on failure (network errors, HTTP 5xx). With `retry=true` the `timeout` is fixed at `150000`: set `retry=false` to choose your own. Default here: false, so a forwarded body is not sent to the target twice; pass true to let Scrapfly retry. Examples: `true`, `false`. |
+| `format` | `string` | No | Output format: `raw`, `clean_html`, `json`, `markdown`, `axtree`, `text`. Markdown, axtree, and text support `:no_links,no_images,only_content` options. Default: raw. Examples: `raw`, `markdown`, `axtree`, `text`. |
+| `debug` | `boolean` | No | Store API result and take screenshot (if render_js enabled). Enable when contacting support. Default: false. Examples: `true`, `false`. |
+| `correlation_id` | `string` | No | Helper ID for grouping scrapes. Can be filtered in dashboard. Examples: `e3ba784cde0d`. |
+| `tags` | `string[]` | No | Tags for grouping calls in the monitoring dashboard, sent comma-separated (`tags=a,b`). Checked live 2026-12-08: the documented `tags[]=a&tags[]=b` form was ignored and repeated `tags=` keys kept only the first. |
+| `dns` | `boolean` | No | Query and retrieve target DNS information. Default: false. Examples: `true`, `false`. |
+| `ssl` | `boolean` | No | Pull remote SSL certificate and TLS info. Only for `https://` targets. Default: false. Examples: `true`, `false`. |
+| `webhook_name` | `string` | No | Queue request and redirect response to webhook. Create webhooks in dashboard. Examples: `my-webhook-name`. |
+| `extraction_template` | `string` | No | Define extraction template for structured data. Use ephemeral (on-the-fly) or stored template by name. Examples: `ephemeral:base64(json_template)`. |
+| `extraction_prompt` | `string` | No | LLM instruction to extract data or ask questions. Examples: `Summarize this document`. |
+| `extraction_model` | `string` | No | AI auto-extraction for structured data using predefined models. Examples: `product`, `article`, `review_list`. |
+| `unblocker` | `boolean` | No | Enable Unblocker (formerly ASP) to bypass blocks and protection systems. Default: false. Examples: `true`, `false`. |
+| `asp` | `boolean` | No | Previous name of unblocker. Still accepted, nothing to migrate. When both are sent, `asp` wins. Default: false. Examples: `true`, `false`. |
+| `cost_budget` | `number` | No | Maximum cost of one scrape, in API credits. Read only with unblocker enabled (or a `solve_captcha` step in a `js_scenario`), ignored otherwise. Set the minimum needed to pass your target. Examples: `25`, `55`. |
+| `render_js` | `boolean` | No | Enable browser rendering to execute JavaScript and render dynamic content. Default: false. Examples: `true`, `false`. |
+| `rendering_wait` | `number` | No | Delay in milliseconds after page load. Only for HTML pages. Default: 1000. Examples: `1000`, `5000`. |
+| `wait_for_selector` | `string` | No | Wait until CSS/XPath selector or XHR pattern visible. Use `xhr:` prefix for XHR patterns. Examples: `body`, `#content`, `//button`, `xhr:/api/*`. |
+| `js` | `string` | No | JavaScript to run in the page once it loads (needs render_js). Pass the plain code; the plugin base64url-encodes it as the API requires. Example: `return navigator.userAgent`. |
+| `screenshots` | `Record<string, string>` | No | Screenshots to capture, as a map of name to `fullpage` or a CSS selector; needs render_js. Sent as `screenshots[name]=selector`. Example: `{"page": "fullpage", "price": "#price"}`. |
+| `screenshot_flags` | `(load_images \| dark_mode \| block_banners \| high_quality \| print_media_format)[]` | No | Screenshot options, sent comma-separated. |
+| `js_scenario` | `object[]` | No | Browser actions to run in order (needs render_js), as the documented list of steps such as `[{"click": {"selector": "#submit"}}, {"wait": 1000}]`. Pass the list; the plugin sends it as base64url JSON as the API requires. |
+| `geolocation` | `string` | No | Spoof browser geolocation. Format: `latitude,longitude`. Examples: `48.856614,2.3522219`, `40.712784,-74.005941`. |
+| `auto_scroll` | `boolean` | No | Auto-scroll to bottom to trigger lazy-loaded content. Default: false. Examples: `true`, `false`. |
+| `rendering_stage` | `complete \| domcontentloaded` | No | Page load stage to wait for. Use `domcontentloaded` for faster scrapes. Default: complete. Examples: `complete`, `domcontentloaded`. |
+| `cache` | `boolean` | No | Enable caching. Returns cached content if HIT, otherwise scrapes and caches. Default: false. Examples: `true`, `false`. |
+| `cache_ttl` | `number` | No | Cache time-to-live in seconds. Expired cache triggers fresh scrape. Default: 86400. Examples: `60`, `3600`, `86400`. |
+| `cache_clear` | `boolean` | No | Force cache refresh on this request. Default: false. Examples: `true`, `false`. |
+| `session` | `string` | No | Session name to persist cookies, fingerprint, and proxy across scrapes. Letters, digits, hyphen and underscore, max 255 chars (a Cloud Browser session is `cb:` and its id). Examples: `my-session-123`. |
+| `session_sticky_proxy` | `boolean` | No | Best effort to reuse same proxy IP within session, decided by the first request of the session. Default: true. Examples: `true`, `false`. |
+| `body` | `string` | No | The request body to forward to the target page. |
+| `content_type` | `string` | No | Content type of the forwarded body. Defaults to application/x-www-form-urlencoded. |
+
+<AccordionGroup>
+<Accordion title="js_scenario full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `object \| null` | No | — |
+| `context` | `object \| null` | No | — |
+| `insights` | `any \| null` | No | — |
+| `result` | `object \| null` | No | — |
+| `uuid` | `any \| null` | No | — |
+| `apiCost` | `number \| null \| null` | No | API credits the call spent (the X-Scrapfly-Api-Cost header). |
+| `remainingApiCredit` | `number \| null \| null` | No | API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header). |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  asp?: any | null,
+  auto_scroll?: any | null,
+  body?: any | null,
+  browser_brand?: any | null,
+  cache?: any | null,
+  cache_clear?: any | null,
+  cache_ttl?: any | null,
+  correlation_id?: any | null,
+  cost_budget?: any | null,
+  country?: any | null,
+  debug?: any | null,
+  debug_proxy_rules?: any | null,
+  dns?: any | null,
+  effective_origin?: any | null,
+  env?: any | null,
+  extract?: any | null,
+  extraction_model?: any | null,
+  extraction_model_custom_schema?: any | null,
+  extraction_prompt?: any | null,
+  extraction_template?: any | null,
+  fingerprint_uuid?: any | null,
+  format?: any | null,
+  geolocation?: any | null,
+  headers?: any | null,
+  js?: any | null,
+  js_scenario?: any | null,
+  lang?: any | null,
+  log_eviction_date?: any | null,
+  method?: any | null,
+  origin?: any | null,
+  os?: any | null,
+  prod_mode?: any | null,
+  project?: any | null,
+  project_uuid?: any | null,
+  proxy_pool?: any | null,
+  render_js?: any | null,
+  rendering_stage?: any | null,
+  rendering_wait?: any | null,
+  request_id?: any | null,
+  retry?: any | null,
+  screenshot_flags?: any | null,
+  screenshot_resolution?: any | null,
+  screenshots?: any | null,
+  session?: any | null,
+  session_sticky_proxy?: any | null,
+  ssl?: any | null,
+  tags?: any | null,
+  timeout?: any | null,
+  trace_enabled?: any | null,
+  unblocker?: any | null,
+  url?: any | null,
+  user_uuid?: any | null,
+  uuid?: any | null,
+  vision_deficiency?: any | null,
+  wait_for_selector?: any | null,
+  webhook_name?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+  asp?: any | null,
+  cache?: {
+    entry?: any | null,
+    state?: any | null
+  } | null,
+  cookies?: any | null,
+  cost?: {
+    details?: any | null,
+    total?: any | null
+  } | null,
+  created_at?: any | null,
+  debug?: any | null,
+  env?: any | null,
+  headers?: any | null,
+  is_xml_http_request?: any | null,
+  job?: any | null,
+  lang?: any | null,
+  optimizations?: any | null,
+  os?: {
+    name?: any | null,
+    version?: any | null
+  } | null,
+  project?: any | null,
+  proxy?: {
+    country?: any | null,
+    identity?: any | null,
+    network?: any | null,
+    pool?: any | null
+  } | null,
+  redirects?: any | null,
+  retry?: any | null,
+  schedule?: any | null,
+  session?: any | null,
+  spider?: any | null,
+  throttler?: any | null,
+  uri?: {
+    base_url?: any | null,
+    fragment?: any | null,
+    host?: any | null,
+    params?: any | null,
+    port?: any | null,
+    query?: any | null,
+    root_domain?: any | null,
+    scheme?: any | null
+  } | null,
+  url?: any | null,
+  webhook?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  browser_data?: {
+    attachments?: any | null,
+    javascript_evaluation_result?: any | null,
+    js_scenario?: any | null,
+    local_storage_data?: any | null,
+    local_storage_deletions?: any | null,
+    private_token_data?: any | null,
+    session_storage_data?: any | null,
+    session_storage_deletions?: any | null,
+    websockets?: any | null,
+    xhr_call?: any | null
+  } | null,
+  captcha?: any | null,
+  content?: any | null,
+  content_encoding?: any | null,
+  content_format?: any | null,
+  content_type?: any | null,
+  cookies?: any | null,
+  data?: any | null,
+  dns?: {
+    resolved?: any | null
+  } | null,
+  duration?: any | null,
+  error?: any | null,
+  extracted_data?: any | null,
+  format?: any | null,
+  iframes?: any | null,
+  log_url?: any | null,
+  reason?: any | null,
+  request_headers?: {
+    accept?: any | null,
+    accept-encoding?: any | null,
+    accept-language?: any | null,
+    priority?: any | null,
+    sec-ch-ua?: any | null,
+    sec-ch-ua-mobile?: any | null,
+    sec-ch-ua-platform?: any | null,
+    sec-fetch-dest?: any | null,
+    sec-fetch-mode?: any | null,
+    sec-fetch-site?: any | null,
+    sec-fetch-user?: any | null,
+    upgrade-insecure-requests?: any | null,
+    user-agent?: any | null
+  } | null,
+  response_headers?: {
+    alt-svc?: any | null,
+    content-length?: any | null,
+    content-type?: any | null,
+    date?: any | null,
+    permissions-policy?: any | null,
+    referrer-policy?: any | null,
+    server?: any | null,
+    strict-transport-security?: any | null,
+    x-content-type-options?: any | null,
+    x-xss-protection?: any | null
+  } | null,
+  screenshots?: any | null,
+  size?: any | null,
+  ssl?: any | null,
+  status?: any | null,
+  status_code?: any | null,
+  success?: any | null,
+  url?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## put
+
+`scrape.put`
+
+Send a PUT request to a web page through Scrapfly, forwarding a body to the target.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.scrape.put({ url: 'https://httpbin.dev/anything', body: 'foo=bar' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Target URL to scrape. Examples: `https://httpbin.dev/anything?q=test`. |
+| `proxy_pool` | `public_datacenter_pool \| public_residential_pool` | No | Select proxy pool. See proxy dashboard for available pools and pricing. Default: public_datacenter_pool. Examples: `public_datacenter_pool`, `public_residential_pool`. |
+| `country` | `string` | No | Proxy country (ISO 3166-1 alpha-2). Supports lists (`us,gb`) and exclusions (`-gb`). Default: random. Examples: `us`, `us,ca,mx`, `-gb`. |
+| `lang` | `string` | No | Page language (sets `Accept-Language` header). Defaults to proxy location language. Default: proxy location. Examples: `en`, `fr-FR,en`. |
+| `os` | `win11 \| mac \| linux \| android \| ios \| chromeos` | No | Operating System. Cannot be set with custom `User-Agent` header. Examples: `win11`, `mac`, `linux`, `android`. |
+| `browser_brand` | `chrome \| edge \| brave \| opera` | No | Chromium-based browser brand used for fingerprint generation (applies when `render_js=true`). Invalid values are silently dropped and the default applies. Default: chrome. Examples: `chrome`, `edge`, `brave`, `opera`. |
+| `headers` | `Record<string, string>` | No | Headers to send to the target page, as a map of name to value. Sent as `headers[name]=value`. Custom HTTP headers. |
+| `timeout` | `number` | No | Timeout in milliseconds, `150000` (150 seconds) at most. A custom value needs `retry=false`: with `retry=true` (the default) the timeout is fixed at `150000` and any other value is refused. See the timeout documentation. Default: 150000. Examples: `30000`, `120000`. |
+| `retry` | `boolean` | No | Retry on failure (network errors, HTTP 5xx). With `retry=true` the `timeout` is fixed at `150000`: set `retry=false` to choose your own. Default here: false, so a forwarded body is not sent to the target twice; pass true to let Scrapfly retry. Examples: `true`, `false`. |
+| `format` | `string` | No | Output format: `raw`, `clean_html`, `json`, `markdown`, `axtree`, `text`. Markdown, axtree, and text support `:no_links,no_images,only_content` options. Default: raw. Examples: `raw`, `markdown`, `axtree`, `text`. |
+| `debug` | `boolean` | No | Store API result and take screenshot (if render_js enabled). Enable when contacting support. Default: false. Examples: `true`, `false`. |
+| `correlation_id` | `string` | No | Helper ID for grouping scrapes. Can be filtered in dashboard. Examples: `e3ba784cde0d`. |
+| `tags` | `string[]` | No | Tags for grouping calls in the monitoring dashboard, sent comma-separated (`tags=a,b`). Checked live 2026-12-08: the documented `tags[]=a&tags[]=b` form was ignored and repeated `tags=` keys kept only the first. |
+| `dns` | `boolean` | No | Query and retrieve target DNS information. Default: false. Examples: `true`, `false`. |
+| `ssl` | `boolean` | No | Pull remote SSL certificate and TLS info. Only for `https://` targets. Default: false. Examples: `true`, `false`. |
+| `webhook_name` | `string` | No | Queue request and redirect response to webhook. Create webhooks in dashboard. Examples: `my-webhook-name`. |
+| `extraction_template` | `string` | No | Define extraction template for structured data. Use ephemeral (on-the-fly) or stored template by name. Examples: `ephemeral:base64(json_template)`. |
+| `extraction_prompt` | `string` | No | LLM instruction to extract data or ask questions. Examples: `Summarize this document`. |
+| `extraction_model` | `string` | No | AI auto-extraction for structured data using predefined models. Examples: `product`, `article`, `review_list`. |
+| `unblocker` | `boolean` | No | Enable Unblocker (formerly ASP) to bypass blocks and protection systems. Default: false. Examples: `true`, `false`. |
+| `asp` | `boolean` | No | Previous name of unblocker. Still accepted, nothing to migrate. When both are sent, `asp` wins. Default: false. Examples: `true`, `false`. |
+| `cost_budget` | `number` | No | Maximum cost of one scrape, in API credits. Read only with unblocker enabled (or a `solve_captcha` step in a `js_scenario`), ignored otherwise. Set the minimum needed to pass your target. Examples: `25`, `55`. |
+| `render_js` | `boolean` | No | Enable browser rendering to execute JavaScript and render dynamic content. Default: false. Examples: `true`, `false`. |
+| `rendering_wait` | `number` | No | Delay in milliseconds after page load. Only for HTML pages. Default: 1000. Examples: `1000`, `5000`. |
+| `wait_for_selector` | `string` | No | Wait until CSS/XPath selector or XHR pattern visible. Use `xhr:` prefix for XHR patterns. Examples: `body`, `#content`, `//button`, `xhr:/api/*`. |
+| `js` | `string` | No | JavaScript to run in the page once it loads (needs render_js). Pass the plain code; the plugin base64url-encodes it as the API requires. Example: `return navigator.userAgent`. |
+| `screenshots` | `Record<string, string>` | No | Screenshots to capture, as a map of name to `fullpage` or a CSS selector; needs render_js. Sent as `screenshots[name]=selector`. Example: `{"page": "fullpage", "price": "#price"}`. |
+| `screenshot_flags` | `(load_images \| dark_mode \| block_banners \| high_quality \| print_media_format)[]` | No | Screenshot options, sent comma-separated. |
+| `js_scenario` | `object[]` | No | Browser actions to run in order (needs render_js), as the documented list of steps such as `[{"click": {"selector": "#submit"}}, {"wait": 1000}]`. Pass the list; the plugin sends it as base64url JSON as the API requires. |
+| `geolocation` | `string` | No | Spoof browser geolocation. Format: `latitude,longitude`. Examples: `48.856614,2.3522219`, `40.712784,-74.005941`. |
+| `auto_scroll` | `boolean` | No | Auto-scroll to bottom to trigger lazy-loaded content. Default: false. Examples: `true`, `false`. |
+| `rendering_stage` | `complete \| domcontentloaded` | No | Page load stage to wait for. Use `domcontentloaded` for faster scrapes. Default: complete. Examples: `complete`, `domcontentloaded`. |
+| `cache` | `boolean` | No | Enable caching. Returns cached content if HIT, otherwise scrapes and caches. Default: false. Examples: `true`, `false`. |
+| `cache_ttl` | `number` | No | Cache time-to-live in seconds. Expired cache triggers fresh scrape. Default: 86400. Examples: `60`, `3600`, `86400`. |
+| `cache_clear` | `boolean` | No | Force cache refresh on this request. Default: false. Examples: `true`, `false`. |
+| `session` | `string` | No | Session name to persist cookies, fingerprint, and proxy across scrapes. Letters, digits, hyphen and underscore, max 255 chars (a Cloud Browser session is `cb:` and its id). Examples: `my-session-123`. |
+| `session_sticky_proxy` | `boolean` | No | Best effort to reuse same proxy IP within session, decided by the first request of the session. Default: true. Examples: `true`, `false`. |
+| `body` | `string` | No | The request body to forward to the target page. |
+| `content_type` | `string` | No | Content type of the forwarded body. Defaults to application/x-www-form-urlencoded. |
+
+<AccordionGroup>
+<Accordion title="js_scenario full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `object \| null` | No | — |
+| `context` | `object \| null` | No | — |
+| `insights` | `any \| null` | No | — |
+| `result` | `object \| null` | No | — |
+| `uuid` | `any \| null` | No | — |
+| `apiCost` | `number \| null \| null` | No | API credits the call spent (the X-Scrapfly-Api-Cost header). |
+| `remainingApiCredit` | `number \| null \| null` | No | API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header). |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  asp?: any | null,
+  auto_scroll?: any | null,
+  body?: any | null,
+  browser_brand?: any | null,
+  cache?: any | null,
+  cache_clear?: any | null,
+  cache_ttl?: any | null,
+  correlation_id?: any | null,
+  cost_budget?: any | null,
+  country?: any | null,
+  debug?: any | null,
+  debug_proxy_rules?: any | null,
+  dns?: any | null,
+  effective_origin?: any | null,
+  env?: any | null,
+  extract?: any | null,
+  extraction_model?: any | null,
+  extraction_model_custom_schema?: any | null,
+  extraction_prompt?: any | null,
+  extraction_template?: any | null,
+  fingerprint_uuid?: any | null,
+  format?: any | null,
+  geolocation?: any | null,
+  headers?: any | null,
+  js?: any | null,
+  js_scenario?: any | null,
+  lang?: any | null,
+  log_eviction_date?: any | null,
+  method?: any | null,
+  origin?: any | null,
+  os?: any | null,
+  prod_mode?: any | null,
+  project?: any | null,
+  project_uuid?: any | null,
+  proxy_pool?: any | null,
+  render_js?: any | null,
+  rendering_stage?: any | null,
+  rendering_wait?: any | null,
+  request_id?: any | null,
+  retry?: any | null,
+  screenshot_flags?: any | null,
+  screenshot_resolution?: any | null,
+  screenshots?: any | null,
+  session?: any | null,
+  session_sticky_proxy?: any | null,
+  ssl?: any | null,
+  tags?: any | null,
+  timeout?: any | null,
+  trace_enabled?: any | null,
+  unblocker?: any | null,
+  url?: any | null,
+  user_uuid?: any | null,
+  uuid?: any | null,
+  vision_deficiency?: any | null,
+  wait_for_selector?: any | null,
+  webhook_name?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+  asp?: any | null,
+  cache?: {
+    entry?: any | null,
+    state?: any | null
+  } | null,
+  cookies?: any | null,
+  cost?: {
+    details?: any | null,
+    total?: any | null
+  } | null,
+  created_at?: any | null,
+  debug?: any | null,
+  env?: any | null,
+  headers?: any | null,
+  is_xml_http_request?: any | null,
+  job?: any | null,
+  lang?: any | null,
+  optimizations?: any | null,
+  os?: {
+    name?: any | null,
+    version?: any | null
+  } | null,
+  project?: any | null,
+  proxy?: {
+    country?: any | null,
+    identity?: any | null,
+    network?: any | null,
+    pool?: any | null
+  } | null,
+  redirects?: any | null,
+  retry?: any | null,
+  schedule?: any | null,
+  session?: any | null,
+  spider?: any | null,
+  throttler?: any | null,
+  uri?: {
+    base_url?: any | null,
+    fragment?: any | null,
+    host?: any | null,
+    params?: any | null,
+    port?: any | null,
+    query?: any | null,
+    root_domain?: any | null,
+    scheme?: any | null
+  } | null,
+  url?: any | null,
+  webhook?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  browser_data?: {
+    attachments?: any | null,
+    javascript_evaluation_result?: any | null,
+    js_scenario?: any | null,
+    local_storage_data?: any | null,
+    local_storage_deletions?: any | null,
+    private_token_data?: any | null,
+    session_storage_data?: any | null,
+    session_storage_deletions?: any | null,
+    websockets?: any | null,
+    xhr_call?: any | null
+  } | null,
+  captcha?: any | null,
+  content?: any | null,
+  content_encoding?: any | null,
+  content_format?: any | null,
+  content_type?: any | null,
+  cookies?: any | null,
+  data?: any | null,
+  dns?: {
+    resolved?: any | null
+  } | null,
+  duration?: any | null,
+  error?: any | null,
+  extracted_data?: any | null,
+  format?: any | null,
+  iframes?: any | null,
+  log_url?: any | null,
+  reason?: any | null,
+  request_headers?: {
+    accept?: any | null,
+    accept-encoding?: any | null,
+    accept-language?: any | null,
+    priority?: any | null,
+    sec-ch-ua?: any | null,
+    sec-ch-ua-mobile?: any | null,
+    sec-ch-ua-platform?: any | null,
+    sec-fetch-dest?: any | null,
+    sec-fetch-mode?: any | null,
+    sec-fetch-site?: any | null,
+    sec-fetch-user?: any | null,
+    upgrade-insecure-requests?: any | null,
+    user-agent?: any | null
+  } | null,
+  response_headers?: {
+    alt-svc?: any | null,
+    content-length?: any | null,
+    content-type?: any | null,
+    date?: any | null,
+    permissions-policy?: any | null,
+    referrer-policy?: any | null,
+    server?: any | null,
+    strict-transport-security?: any | null,
+    x-content-type-options?: any | null,
+    x-xss-protection?: any | null
+  } | null,
+  screenshots?: any | null,
+  size?: any | null,
+  ssl?: any | null,
+  status?: any | null,
+  status_code?: any | null,
+  success?: any | null,
+  url?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

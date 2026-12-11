@@ -1,0 +1,880 @@
+---
+title: "ShipStation API (formerly ShipEngine) API: Batches"
+sidebarTitle: "Batches"
+description: "ShipStation API (formerly ShipEngine) API reference for Batches: 9 `shipengine.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ShipStation API (formerly ShipEngine) API reference](/plugins/shipengine/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addToBatch
+
+`batches.addToBatch`
+
+Add to a Batch
+
+**Risk:** `write`
+
+```ts
+await corsair.shipengine.api.batches.addToBatch({
+	path: { batch_id: 'se-28529731' },
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  batch_id: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  shipment_ids?: string[],
+  rate_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| undefined`
+
+
+---
+
+## createBatch
+
+`batches.createBatch`
+
+Create a batch. Setting process_labels.create_batch_and_process_labels purchases labels and may charge the account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shipengine.api.batches.createBatch({
+	body: { external_batch_id: 'se-28529731' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+The optional process_labels.create_batch_and_process_labels flag processes label purchases as part of batch creation and can incur carrier charges. This endpoint is marked destructive.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  external_batch_id?: string,
+  batch_notes?: string,
+  shipment_ids?: string[],
+  rate_ids?: string[]
+} | {
+  external_batch_id?: string,
+  batch_notes?: string,
+  shipment_ids?: string[],
+  rate_ids?: string[],
+  process_labels?: {
+    create_batch_and_process_labels?: boolean,
+    ship_date?: string,
+    label_layout?: 4x6 | letter | A4 | A6,
+    label_format?: pdf | png | zpl,
+    display_scheme?: label | paperless | label_and_paperless
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label_layout` | `4x6 \| letter \| A4 \| A6` | Yes | — |
+| `label_format` | `pdf \| png \| zpl` | Yes | — |
+| `batch_id` | `string` | Yes | — |
+| `batch_number` | `string` | Yes | — |
+| `external_batch_id` | `string \| null` | Yes | — |
+| `batch_notes` | `string \| null` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `processed_at` | `string \| null` | Yes | — |
+| `errors` | `number` | Yes | — |
+| `process_errors` | `object[]` | Yes | — |
+| `warnings` | `number` | Yes | — |
+| `completed` | `number` | Yes | — |
+| `forms` | `number` | Yes | — |
+| `count` | `number` | Yes | — |
+| `batch_shipments_url` | `object` | Yes | — |
+| `batch_labels_url` | `object` | Yes | — |
+| `batch_errors_url` | `object` | Yes | — |
+| `label_download` | `object` | Yes | — |
+| `form_download` | `object` | Yes | — |
+| `paperless_download` | `object` | Yes | — |
+| `status` | `open \| queued \| processing \| completed \| completed_with_errors \| archived \| notifying \| invalid` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="process_errors full type">
+
+```text
+{
+  error_source: carrier | order_source | shipengine,
+  error_type: account_status | business_rules | validation | security | system | integrations,
+  error_code: auto_fund_not_supported | batch_cannot_be_modified | carrier_conflict | carrier_disconnected | carrier_not_connected | carrier_not_supported | confirmation_not_supported | default_warehouse_cannot_be_deleted | field_conflict | field_value_required | forbidden | identifier_conflict | identifiers_must_match | insufficient_funds | invalid_address | invalid_billing_plan | invalid_field_value | invalid_identifier | invalid_status | invalid_string_length | label_images_not_supported | meter_failure | order_source_not_active | rate_limit_exceeded | refresh_not_supported | request_body_required | return_label_not_supported | settings_not_supported | subscription_inactive | terms_not_accepted | tracking_not_supported | trial_expired | unauthorized | unknown | unspecified | verification_failure | warehouse_conflict | webhook_event_type_conflict | customs_items_required | incompatible_paired_labels | invalid_charge_event | invalid_object | no_rates_returned | file_not_found | shipping_rule_not_found | service_not_determined | funding_source_registration_in_progress | insurance_failure | funding_source_missing_configuration | funding_source_error,
+  message: string,
+  carrier_id?: string,
+  carrier_code?: string,
+  field_name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="batch_shipments_url full type">
+
+```text
+{
+  href?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="batch_labels_url full type">
+
+```text
+{
+  href?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="batch_errors_url full type">
+
+```text
+{
+  href?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="label_download full type">
+
+```text
+{
+  href?: string,
+  pdf?: string,
+  png?: string,
+  zpl?: string
+}
+```
+</Accordion>
+
+<Accordion title="form_download full type">
+
+```text
+{
+  href?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="paperless_download full type">
+
+```text
+{
+  href?: string,
+  instructions?: string | null,
+  handoff_code?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteBatch
+
+`batches.deleteBatch`
+
+Delete Batch By Id
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shipengine.api.batches.deleteBatch({
+	path: { batch_id: 'se-28529731' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+Delete Batch By Id deletes, disconnects, cancels, or otherwise changes an account resource in a way that may be difficult to reverse. Verify the target before calling.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  batch_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| undefined`
+
+
+---
+
+## getBatchByExternalId
+
+`batches.getBatchByExternalId`
+
+Get Batch By External ID
+
+**Risk:** `read`
+
+```ts
+await corsair.shipengine.api.batches.getBatchByExternalId({
+	path: { external_batch_id: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  external_batch_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label_layout` | `4x6 \| letter \| A4 \| A6` | Yes | — |
+| `label_format` | `pdf \| png \| zpl` | Yes | — |
+| `batch_id` | `string` | Yes | — |
+| `batch_number` | `string` | Yes | — |
+| `external_batch_id` | `string \| null` | Yes | — |
+| `batch_notes` | `string \| null` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `processed_at` | `string \| null` | Yes | — |
+| `errors` | `number` | Yes | — |
+| `process_errors` | `object[]` | Yes | — |
+| `warnings` | `number` | Yes | — |
+| `completed` | `number` | Yes | — |
+| `forms` | `number` | Yes | — |
+| `count` | `number` | Yes | — |
+| `batch_shipments_url` | `object` | Yes | — |
+| `batch_labels_url` | `object` | Yes | — |
+| `batch_errors_url` | `object` | Yes | — |
+| `label_download` | `object` | Yes | — |
+| `form_download` | `object` | Yes | — |
+| `paperless_download` | `object` | Yes | — |
+| `status` | `open \| queued \| processing \| completed \| completed_with_errors \| archived \| notifying \| invalid` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="process_errors full type">
+
+```text
+{
+  error_source: carrier | order_source | shipengine,
+  error_type: account_status | business_rules | validation | security | system | integrations,
+  error_code: auto_fund_not_supported | batch_cannot_be_modified | carrier_conflict | carrier_disconnected | carrier_not_connected | carrier_not_supported | confirmation_not_supported | default_warehouse_cannot_be_deleted | field_conflict | field_value_required | forbidden | identifier_conflict | identifiers_must_match | insufficient_funds | invalid_address | invalid_billing_plan | invalid_field_value | invalid_identifier | invalid_status | invalid_string_length | label_images_not_supported | meter_failure | order_source_not_active | rate_limit_exceeded | refresh_not_supported | request_body_required | return_label_not_supported | settings_not_supported | subscription_inactive | terms_not_accepted | tracking_not_supported | trial_expired | unauthorized | unknown | unspecified | verification_failure | warehouse_conflict | webhook_event_type_conflict | customs_items_required | incompatible_paired_labels | invalid_charge_event | invalid_object | no_rates_returned | file_not_found | shipping_rule_not_found | service_not_determined | funding_source_registration_in_progress | insurance_failure | funding_source_missing_configuration | funding_source_error,
+  message: string,
+  carrier_id?: string,
+  carrier_code?: string,
+  field_name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="batch_shipments_url full type">
+
+```text
+{
+  href?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="batch_labels_url full type">
+
+```text
+{
+  href?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="batch_errors_url full type">
+
+```text
+{
+  href?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="label_download full type">
+
+```text
+{
+  href?: string,
+  pdf?: string,
+  png?: string,
+  zpl?: string
+}
+```
+</Accordion>
+
+<Accordion title="form_download full type">
+
+```text
+{
+  href?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="paperless_download full type">
+
+```text
+{
+  href?: string,
+  instructions?: string | null,
+  handoff_code?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBatchById
+
+`batches.getBatchById`
+
+Get Batch By ID
+
+**Risk:** `read`
+
+```ts
+await corsair.shipengine.api.batches.getBatchById({
+	path: { batch_id: 'se-28529731' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  batch_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label_layout` | `4x6 \| letter \| A4 \| A6` | Yes | — |
+| `label_format` | `pdf \| png \| zpl` | Yes | — |
+| `batch_id` | `string` | Yes | — |
+| `batch_number` | `string` | Yes | — |
+| `external_batch_id` | `string \| null` | Yes | — |
+| `batch_notes` | `string \| null` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `processed_at` | `string \| null` | Yes | — |
+| `errors` | `number` | Yes | — |
+| `process_errors` | `object[]` | Yes | — |
+| `warnings` | `number` | Yes | — |
+| `completed` | `number` | Yes | — |
+| `forms` | `number` | Yes | — |
+| `count` | `number` | Yes | — |
+| `batch_shipments_url` | `object` | Yes | — |
+| `batch_labels_url` | `object` | Yes | — |
+| `batch_errors_url` | `object` | Yes | — |
+| `label_download` | `object` | Yes | — |
+| `form_download` | `object` | Yes | — |
+| `paperless_download` | `object` | Yes | — |
+| `status` | `open \| queued \| processing \| completed \| completed_with_errors \| archived \| notifying \| invalid` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="process_errors full type">
+
+```text
+{
+  error_source: carrier | order_source | shipengine,
+  error_type: account_status | business_rules | validation | security | system | integrations,
+  error_code: auto_fund_not_supported | batch_cannot_be_modified | carrier_conflict | carrier_disconnected | carrier_not_connected | carrier_not_supported | confirmation_not_supported | default_warehouse_cannot_be_deleted | field_conflict | field_value_required | forbidden | identifier_conflict | identifiers_must_match | insufficient_funds | invalid_address | invalid_billing_plan | invalid_field_value | invalid_identifier | invalid_status | invalid_string_length | label_images_not_supported | meter_failure | order_source_not_active | rate_limit_exceeded | refresh_not_supported | request_body_required | return_label_not_supported | settings_not_supported | subscription_inactive | terms_not_accepted | tracking_not_supported | trial_expired | unauthorized | unknown | unspecified | verification_failure | warehouse_conflict | webhook_event_type_conflict | customs_items_required | incompatible_paired_labels | invalid_charge_event | invalid_object | no_rates_returned | file_not_found | shipping_rule_not_found | service_not_determined | funding_source_registration_in_progress | insurance_failure | funding_source_missing_configuration | funding_source_error,
+  message: string,
+  carrier_id?: string,
+  carrier_code?: string,
+  field_name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="batch_shipments_url full type">
+
+```text
+{
+  href?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="batch_labels_url full type">
+
+```text
+{
+  href?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="batch_errors_url full type">
+
+```text
+{
+  href?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="label_download full type">
+
+```text
+{
+  href?: string,
+  pdf?: string,
+  png?: string,
+  zpl?: string
+}
+```
+</Accordion>
+
+<Accordion title="form_download full type">
+
+```text
+{
+  href?: string,
+  type?: string
+}
+```
+</Accordion>
+
+<Accordion title="paperless_download full type">
+
+```text
+{
+  href?: string,
+  instructions?: string | null,
+  handoff_code?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBatchErrors
+
+`batches.listBatchErrors`
+
+Get Batch Errors
+
+**Risk:** `read`
+
+```ts
+await corsair.shipengine.api.batches.listBatchErrors({
+	path: { batch_id: 'se-28529731' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  batch_id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  page?: number,
+  pagesize?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[]` | Yes | — |
+| `links` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string,
+  shipment_id?: string,
+  external_shipment_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first: {
+    href: string,
+    type?: string
+  },
+  last: {
+    href: string,
+    type?: string
+  },
+  prev: {
+    href?: string,
+    type?: string
+  },
+  next: {
+    href?: string,
+    type?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBatches
+
+`batches.listBatches`
+
+List Batches
+
+**Risk:** `read`
+
+```ts
+await corsair.shipengine.api.batches.listBatches({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  status?: open | queued | processing | completed | completed_with_errors | archived | notifying | invalid,
+  page?: number,
+  page_size?: number,
+  sort_dir?: asc | desc,
+  batch_number?: string,
+  created_at_start?: string,
+  created_at_end?: string,
+  processed_at_start?: string,
+  processed_at_end?: string,
+  sort_by?: ship_date | processed_at | created_at
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batches` | `object[]` | Yes | — |
+| `total` | `number` | Yes | — |
+| `page` | `number` | Yes | — |
+| `pages` | `number` | Yes | — |
+| `links` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="batches full type">
+
+```text
+{
+  label_layout: 4x6 | letter | A4 | A6,
+  label_format: pdf | png | zpl,
+  batch_id: string,
+  batch_number: string,
+  external_batch_id: string | null,
+  batch_notes: string | null,
+  created_at: string,
+  processed_at: string | null,
+  errors: number,
+  process_errors: {
+    error_source: carrier | order_source | shipengine,
+    error_type: account_status | business_rules | validation | security | system | integrations,
+    error_code: auto_fund_not_supported | batch_cannot_be_modified | carrier_conflict | carrier_disconnected | carrier_not_connected | carrier_not_supported | confirmation_not_supported | default_warehouse_cannot_be_deleted | field_conflict | field_value_required | forbidden | identifier_conflict | identifiers_must_match | insufficient_funds | invalid_address | invalid_billing_plan | invalid_field_value | invalid_identifier | invalid_status | invalid_string_length | label_images_not_supported | meter_failure | order_source_not_active | rate_limit_exceeded | refresh_not_supported | request_body_required | return_label_not_supported | settings_not_supported | subscription_inactive | terms_not_accepted | tracking_not_supported | trial_expired | unauthorized | unknown | unspecified | verification_failure | warehouse_conflict | webhook_event_type_conflict | customs_items_required | incompatible_paired_labels | invalid_charge_event | invalid_object | no_rates_returned | file_not_found | shipping_rule_not_found | service_not_determined | funding_source_registration_in_progress | insurance_failure | funding_source_missing_configuration | funding_source_error,
+    message: string,
+    carrier_id?: string,
+    carrier_code?: string,
+    field_name?: string
+  }[],
+  warnings: number,
+  completed: number,
+  forms: number,
+  count: number,
+  batch_shipments_url: {
+    href?: string,
+    type?: string
+  },
+  batch_labels_url: {
+    href?: string,
+    type?: string
+  },
+  batch_errors_url: {
+    href?: string,
+    type?: string
+  },
+  label_download: {
+    href?: string,
+    pdf?: string,
+    png?: string,
+    zpl?: string
+  },
+  form_download: {
+    href?: string,
+    type?: string
+  },
+  paperless_download: {
+    href?: string,
+    instructions?: string | null,
+    handoff_code?: string | null
+  },
+  status: open | queued | processing | completed | completed_with_errors | archived | notifying | invalid
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first: {
+    href: string,
+    type?: string
+  },
+  last: {
+    href: string,
+    type?: string
+  },
+  prev: {
+    href?: string,
+    type?: string
+  },
+  next: {
+    href?: string,
+    type?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## processBatch
+
+`batches.processBatch`
+
+Process Batch ID Labels
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shipengine.api.batches.processBatch({
+	path: { batch_id: 'se-28529731' },
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+Process Batch ID Labels purchases one or more carrier labels and can incur shipping charges. ShipStation wallet-carrier costs are deducted from the account balance; merchant carrier accounts follow carrier billing terms. Verify the rate before using a production key.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  batch_id: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  ship_date?: string,
+  label_layout?: 4x6 | letter | A4 | A6,
+  label_format?: pdf | png | zpl,
+  display_scheme?: label | paperless | label_and_paperless
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| undefined`
+
+
+---
+
+## removeFromBatch
+
+`batches.removeFromBatch`
+
+Remove From Batch
+
+**Risk:** `write`
+
+```ts
+await corsair.shipengine.api.batches.removeFromBatch({
+	path: { batch_id: 'se-28529731' },
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  batch_id: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  shipment_ids?: string[],
+  rate_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| undefined`
+
+
+---
+

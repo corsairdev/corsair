@@ -1,0 +1,235 @@
+---
+title: "Dify API: Conversations"
+sidebarTitle: "Conversations"
+description: "Dify API reference for Conversations: 5 `dify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dify API reference](/plugins/dify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`conversations.delete`
+
+Deletes a conversation. Available for Chatflow, Agent, Chatbot, Legacy Agent apps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.conversations.delete({ conversation_id: '45701982-8118-4bc5-8e9b-64562b4555f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | ID of the conversation to delete. Get conversation IDs from [List Conversations](https://docs.dify.ai/en/api-reference/conversations/list-conversations). |
+| `user` | `string` | No | End-user identifier, defined by your app and unique within it. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Dify accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`conversations.list`
+
+Lists an end user's conversations, most recently active first. Available for Chatflow, Agent, Chatbot, Legacy Agent apps.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.conversations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string` | No | End-user identifier, defined by your app and unique within it. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). |
+| `last_id` | `string` | No | Pagination cursor: the `id` of the last conversation on the current page. Omit to fetch the first page. |
+| `limit` | `number` | No | Number of records to return. |
+| `sort_by` | `created_at \| -created_at \| updated_at \| -updated_at` | No | Field to sort by. Prefix with `-` for descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of conversations. |
+| `has_more` | `boolean \| null` | No | Whether there are more conversations. |
+| `limit` | `number \| null` | No | Number of items per page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: number | null,
+  id?: string | null,
+  inputs?: {
+  } | null,
+  introduction?: string | null,
+  name?: string | null,
+  status?: string | null,
+  updated_at?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVariables
+
+`conversations.listVariables`
+
+Lists the variables stored in a conversation. Available for Chatflow, Chatbot, Legacy Agent apps.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.conversations.listVariables({ conversation_id: '45701982-8118-4bc5-8e9b-64562b4555f2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | ID of the conversation whose variables to list. Get conversation IDs from [List Conversations](https://docs.dify.ai/en/api-reference/conversations/list-conversations). |
+| `user` | `string` | No | End-user identifier, defined by your app and unique within it. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). |
+| `last_id` | `string` | No | Pagination cursor: the `id` of the last variable on the current page. Omit to fetch the first page. |
+| `limit` | `number` | No | Number of records to return. |
+| `variable_name` | `string` | No | Filter variables by a specific name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of conversation variables. |
+| `has_more` | `boolean \| null` | No | Whether there is a next page. |
+| `limit` | `number \| null` | No | Number of items per page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: number | null,
+  description?: string | null,
+  id?: string | null,
+  name?: string | null,
+  updated_at?: number | null,
+  value?: string | null,
+  value_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`conversations.rename`
+
+Renames a conversation, or auto-generates a name from its messages when `auto_generate` is `true`. The name is what clients display in a multi-conversation list. Available for Chatflow, Agent, Chatbot, Legacy Agent apps. With `auto_generate: true` the app's model writes the name, which uses model credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.conversations.rename({ conversation_id: '45701982-8118-4bc5-8e9b-64562b4555f2', name: 'Order 10482 delivery question', user: 'customer-10482' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | ID of the conversation to rename. Get conversation IDs from [List Conversations](https://docs.dify.ai/en/api-reference/conversations/list-conversations). |
+| `auto_generate` | `boolean` | No | Automatically generate the conversation name. When `true`, the `name` field is ignored. |
+| `name` | `string` | No | New conversation name. Required unless `auto_generate` is `true`. |
+| `user` | `string` | No | End-user identifier, defined by your app and unique within it. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `number \| null` | No | Creation timestamp. |
+| `id` | `string \| null` | No | Conversation ID. |
+| `inputs` | `object \| null` | No | Input variables for the conversation. |
+| `introduction` | `string \| null` | No | Conversation introduction. |
+| `name` | `string \| null` | No | Conversation name. |
+| `status` | `string \| null` | No | Conversation status. `normal` for active conversations. |
+| `updated_at` | `number \| null` | No | Last update timestamp. |
+
+<AccordionGroup>
+<Accordion title="inputs full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateVariable
+
+`conversations.updateVariable`
+
+Updates a conversation variable's value. The new value must match the variable's existing type. Available for Chatflow, Chatbot, Legacy Agent apps.
+
+**Risk:** `write`
+
+```ts
+await corsair.dify.api.conversations.updateVariable({ conversation_id: '45701982-8118-4bc5-8e9b-64562b4555f2', variable_id: 'cfacc8a4-2b4e-4b8e-9a4c-1d2f3e4a5b6c', value: 'premium' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string` | Yes | ID of the conversation that owns the variable. Get conversation IDs from [List Conversations](https://docs.dify.ai/en/api-reference/conversations/list-conversations). |
+| `variable_id` | `string` | Yes | ID of the variable to update. Get variable IDs from [List Conversation Variables](https://docs.dify.ai/en/api-reference/conversations/list-conversation-variables). |
+| `user` | `string` | No | End-user identifier, defined by your app and unique within it. See [End User Identity](https://docs.dify.ai/en/api-reference/guides/end-user-identity). |
+| `value` | `any` | Yes | The new value for the variable. Must match the variable's expected type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `number \| null` | No | Creation timestamp. |
+| `description` | `string \| null` | No | Variable description. |
+| `id` | `string \| null` | No | Variable ID. |
+| `name` | `string \| null` | No | Variable name. |
+| `updated_at` | `number \| null` | No | Last update timestamp. |
+| `value` | `string \| null` | No | Variable value (can be a JSON string for complex types). |
+| `value_type` | `string \| null` | No | Variable value type. Possible values: `string`, `number`, `object`, `secret`, `file`, `boolean`, `array[any]`, `array[string]`, `array[number]`, `array[object]`, `array[file]`, `array[boolean]`. |
+
+
+
+---
+

@@ -1,0 +1,972 @@
+---
+title: "Scrapfly API: Crawls"
+sidebarTitle: "Crawls"
+description: "Scrapfly API reference for Crawls: 14 `scrapfly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Scrapfly API reference](/plugins/scrapfly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`crawls.cancel`
+
+Cancel a running crawl; the pages already crawled stay available.
+
+**Risk:** `write`
+
+```ts
+await corsair.scrapfly.api.crawls.cancel({ crawler_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_uuid` | `string` | Yes | The crawl id (`crawler_uuid` from crawls.create). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`crawls.create`
+
+Start a crawl of a website from a seed URL or a URL list, with content formats, extraction and limits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.crawls.create({
+	url: 'https://web-scraping.dev/products',
+	page_limit: 3,
+	content_formats: ['markdown'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | No | Starting URL for the crawl. Must be a valid HTTP/HTTPS URL, as a plain string of the JSON body. Examples: `https://web-scraping.dev`, `https://example.com/blog`. Leave it out when you send url_list or remote_url_list. |
+| `page_limit` | `number` | No | Maximum pages to crawl, 5000 at most. Left out or set to `0`, the crawl stops at 500 pages. Reaching it ends the crawl successfully with the pages it visited (`state.stop_reason` is `page_limit`). Default: 500. Examples: `100`, `1000`, `5000`. |
+| `max_depth` | `number` | No | Maximum path depth of a crawled URL: `/a` is 0, `/a/b` is 1, `/a/b/c` is 2. It counts the segments of the URL path, not the links followed from the starting URL. `0` sets no limit. Examples: `2`, `5`, `0`. |
+| `exclude_paths` | `string[]` | No | Exclude URLs matching these path patterns. Supports wildcards (`*`). Max 100 paths. Examples: `["/admin/*"]`, `["*/login"]`. |
+| `include_only_paths` | `string[]` | No | Only crawl URLs matching these patterns. Supports wildcards (`*`). Max 100 paths. Mutually exclusive with `exclude_paths`. Examples: `["/blog/*"]`, `["/products/*"]`. |
+| `ignore_base_path_restriction` | `boolean` | No | By default, crawler stays within the starting URL's base path. Enable to crawl any path on the same domain. Default: false. Examples: `true`, `false`. |
+| `follow_external_links` | `boolean` | No | Allow crawler to follow links to external domains. External pages are scraped but their links are not followed. Default: false. Examples: `true`, `false`. |
+| `allowed_external_domains` | `string[]` | No | Whitelist of external domains when `follow_external_links=true`. Max 250 domains. Supports wildcards (`*`). Examples: `["*.web-scraping.dev"]`, `["cdn.site.com"]`. |
+| `follow_internal_subdomains` | `boolean` | No | Allow crawler to follow links to subdomains of the starting domain. `true` (default): all subdomains are followed. Use `allowed_internal_subdomains` to restrict to specific ones. `false`: only the seed URL's exact hostname is crawled, no subdomains at all. Default: true. Examples: `true`, `false`. |
+| `allowed_internal_subdomains` | `string[]` | No | Restrict crawling to specific subdomains when `follow_internal_subdomains=true`. **If empty (default): all subdomains are allowed.** If set: only the seed hostname and the listed subdomains are crawled. Each pattern must be a subdomain of the seed URL's domain. Supports wildcard patterns (`*`). Maximum 250 entries. Ignored when `follow_internal_subdomains=false`. Examples: `["blog.web-scraping.dev"]`, `["*.cdn.web-scraping.dev"]`. |
+| `rendering_delay` | `number` | No | Wait time in ms after page load before extraction. Set `0` to disable browser rendering. Range: 0-25000ms. Examples: `0`, `2000`, `5000`. |
+| `max_concurrency` | `number` | No | Maximum number of pages the crawl runs at once, subject to project and account limits. Omit it or send `0` for the default. Site crawls use the project limit when set, otherwise the account limit. URL list crawls default to 30% of the account limit, rounded down, with a minimum of one worker. If the URL list default exceeds your project's limit, set a lower value explicitly. Default: depends on URL source. Examples: `5`, `10`, `0`. |
+| `headers` | `Record<string, string>` | No | Custom HTTP headers as JSON object, each value a plain string. Examples: `{"Authorization": "Bearer token"}`. |
+| `delay` | `number` | No | Pause in milliseconds after each page for each worker. Workers can still send requests in parallel. Use 1–15000 ms for a custom pause, or omit the parameter or send `0` to use 100 ms. When the crawler respects `robots.txt`, a `Crawl-delay` directive for the seed URL takes precedence over this pause. Default: 100. Examples: `"1000"`, `"5000"`. |
+| `user_agent` | `string` | No | Custom User-Agent string. With `unblocker=true`, a desktop Chrome based User-Agent is replaced by the Unblocker's, the User-Agent of a mobile or tablet browser makes it scrape as that device and brand, and none is refused; a website that can only be scraped as a desktop browser through the Unblocker is scraped as one. Examples: `MyBot/1.0 (+https://example.com/bot)`. |
+| `use_sitemaps` | `boolean` | No | Use sitemap.xml for URL discovery if available. Default: false. Examples: `true`, `false`. |
+| `respect_robots_txt` | `boolean` | No | Respect robots.txt rules and `Disallow` directives. Default: true. Examples: `true`, `false`. |
+| `cache` | `boolean` | No | Enable cache layer for crawled pages. Cached versions are used instead of re-crawling. Default: false. Examples: `true`, `false`. |
+| `cache_ttl` | `number` | No | Cache time-to-live in seconds. Range: 0-604800 (max 7 days). Only applies when `cache=true`. Default: 86400. Examples: `3600`, `86400`, `604800`. |
+| `cache_clear` | `boolean` | No | Force refresh of cached pages. All pages will be re-crawled even if valid cache exists. Default: false. Examples: `true`, `false`. |
+| `ignore_no_follow` | `boolean` | No | Ignore `rel="nofollow"` attributes on links. Crawl all links regardless of nofollow. Default: false. Examples: `true`, `false`. |
+| `content_formats` | `(html \| clean_html \| markdown \| axtree \| text \| json \| extracted_data \| page_metadata)[]` | No | Content formats to extract: `html`, `clean_html`, `markdown`, `axtree`, `text`, `json`, `extracted_data`, `page_metadata`. Default: ["html"]. Examples: `["markdown"]`, `["axtree"]`, `["html", "text"]`. |
+| `search` | `boolean` | No | Build a search index over the crawled pages while the crawl runs, so the finished crawl can be queried with `/crawl/search`, `/crawl/prompt` and `/crawl/extract`. Read once at crawl creation, it cannot be enabled afterwards. Default: false. Examples: `true`, `false`. |
+| `refresh` | `boolean` | No | Keep this crawl fresh: re-scrape its own URLs in place on a period, under the same `crawler_uuid` and the same artifacts. Only pages whose content changed are re-indexed and pages that disappeared are dropped. Default: false. Examples: `true`, `false`. |
+| `refresh_interval` | `number` | No | Seconds between refresh runs. Range: 3600-7776000 (1 hour to 90 days). Requires `refresh: true`. Default: 86400. Examples: `3600`, `86400`, `604800`. |
+| `max_duration` | `number` | No | Maximum crawl duration in seconds. Range: 15-10800 (15s to 3 hours). Crawler stops when reached, successfully with the pages it visited (`state.stop_reason` is `max_duration_reached`). Default: 900. Examples: `900`, `3600`, `10800`. |
+| `max_api_credit` | `number` | No | API credit threshold for stopping the crawl. Set `0` to disable it. The request that crosses it and requests already in progress can take the final cost higher. Reaching it ends the crawl successfully with the pages it visited (`state.stop_reason` is `max_api_credit`). Examples: `1000`, `5000`, `0`. |
+| `extraction_rules` | `object` | No | Extraction rules for structured data. Types: `prompt`, `model`, `template`. Max 100 rules. |
+| `webhook_name` | `string` | No | Name of webhook configured in dashboard. Not a URL - references webhook by name. Examples: `my-crawler-webhook`. |
+| `webhook_events` | `string[]` | No | Events to subscribe: `crawler_started`, `crawler_finished`, `crawler_url_visited`, `crawler_url_failed`, etc. Default: basic events. Examples: `["crawler_finished"]`, `["crawler_url_visited"]`. |
+| `proxy_pool` | `public_datacenter_pool \| public_residential_pool` | No | Select proxy pool. See proxy dashboard for available pools and pricing. Default: public_datacenter_pool. Examples: `public_datacenter_pool`, `public_residential_pool`. |
+| `country` | `string` | No | Proxy country (ISO 3166-1 alpha-2). Supports lists (`us,gb`) and exclusions (`-gb`). Default: random. Examples: `us`, `us,ca,mx`, `-gb`. |
+| `unblocker` | `boolean` | No | Unblocker (formerly ASP) - Enable advanced anti-bot bypass with browser rendering and fingerprinting. See `user_agent` for what it does with a custom one. Default: false. Examples: `true`, `false`. |
+| `asp` | `boolean` | No | Previous name of unblocker. Still accepted, nothing to migrate. When both are sent, `asp` wins. Default: false. Examples: `true`, `false`. |
+| `url_list` | `string[]` | No | Crawl exactly these URLs instead of discovering links from a seed URL (up to 100,000 URLs and 3 MB). Discovery is forced off in this mode. |
+| `remote_url_list` | `string` | No | An HTTPS URL of a text file with one URL per line to crawl instead of a seed URL. Discovery is forced off in this mode. |
+
+<AccordionGroup>
+<Accordion title="extraction_rules full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_uuid` | `any \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `env` | `any \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `project` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  status?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## extract
+
+`crawls.extract`
+
+Extract structured data matching a JSON Schema from the pages of one or more crawls.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.crawls.extract({
+	prompt: 'Extract the products with their prices.',
+	crawl_ids: ['550e8400-e29b-41d4-a716-446655440000'],
+	search: { limit: 5 },
+	schema: {
+		type: 'object',
+		properties: {
+			products: {
+				type: 'array',
+				items: {
+					type: 'object',
+					properties: {
+						name: { type: 'string' },
+						price: { type: 'number' },
+					},
+				},
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | What to extract. It also drives retrieval. |
+| `schema` | `object` | Yes | The JSON Schema the result must match. Keep it tight: types, enums and required are what the answer is validated against. |
+| `crawl_ids` | `string[]` | Yes | The crawls to search (crawler_uuid values), up to 256, no duplicates. |
+| `search` | `object` | No | The retrieval request: `limit` (default 30, at most 50), `mode` and `filters`, as in crawls.search. |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="search full type">
+
+```text
+{
+  limit?: number,
+  mode?: hybrid | vector | fts,
+  filters?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `any \| null` | No | — |
+| `data` | `any \| null` | No | The extracted data, shaped by the JSON Schema you sent. |
+| `sources` | `object[] \| null` | No | — |
+| `sources_used` | `any \| null` | No | — |
+| `sources_dropped` | `any \| null` | No | — |
+| `truncated` | `any \| null` | No | — |
+| `search` | `object \| null` | No | — |
+| `apiCost` | `number \| null \| null` | No | API credits the call spent (the X-Scrapfly-Api-Cost header). |
+| `remainingApiCredit` | `number \| null \| null` | No | API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header). |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```text
+{
+  id?: any | null,
+  crawler_uuid?: any | null,
+  url?: any | null,
+  title?: any | null,
+  score?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="search full type">
+
+```text
+{
+  completeness?: any | null,
+  crawls_requested?: any | null,
+  crawls_searched?: any | null,
+  crawls_pruned_exact?: any | null,
+  skipped?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getArtifact
+
+`crawls.getArtifact`
+
+Download a finished crawl as a WARC or HAR archive file.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.crawls.getArtifact({ crawler_uuid: '550e8400-e29b-41d4-a716-446655440000', type: 'warc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_uuid` | `string` | Yes | The crawl id (`crawler_uuid` from crawls.create). |
+| `type` | `warc \| har` | No | Archive format: `warc` (Web ARChive, gzip) or `har` (HTTP Archive). Default: warc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getContents
+
+`crawls.getContents`
+
+Get the extracted content of a crawl's pages, one page by URL or every page in pages of up to 50.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.crawls.getContents({
+	crawler_uuid: '550e8400-e29b-41d4-a716-446655440000',
+	formats: ['markdown'],
+	limit: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_uuid` | `string` | Yes | The crawl id (`crawler_uuid` from crawls.create). |
+| `formats` | `(html \| clean_html \| markdown \| axtree \| text \| json \| extracted_data \| page_metadata)[]` | No | Formats to return, among those the crawl extracted (content_formats). Default: html. |
+| `url` | `string` | No | One crawled URL to return. |
+| `limit` | `number` | No | Pages per call, 50 at most. Default: 10. |
+| `offset` | `number` | No | Pages to skip. Default: 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contents` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `markdown` | `any \| null` | No | — |
+| `text` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contents full type">
+
+```text
+Record<string, {
+  markdown?: any | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  crawled_urls?: any | null,
+  next?: any | null,
+  prev?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`crawls.getStatus`
+
+Get the status, counters, stop reason, search index and refresh state of a crawl.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.crawls.getStatus({ crawler_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_uuid` | `string` | Yes | The crawl id (`crawler_uuid` from crawls.create). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_uuid` | `any \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `is_finished` | `any \| null` | No | — |
+| `is_success` | `any \| null` | No | — |
+| `state` | `object \| null` | No | — |
+| `env` | `any \| null` | No | — |
+| `links` | `any \| null` | No | — |
+| `project` | `any \| null` | No | — |
+| `refresh` | `object \| null` | No | — |
+| `search` | `object \| null` | No | — |
+| `urls` | `Record<string, any> \| null` | No | — |
+| `user_uuid` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="state full type">
+
+```text
+{
+  urls_visited?: any | null,
+  urls_extracted?: any | null,
+  urls_failed?: any | null,
+  urls_skipped?: any | null,
+  urls_to_crawl?: any | null,
+  api_credit_used?: any | null,
+  duration?: any | null,
+  start_time?: any | null,
+  stop_time?: any | null,
+  stop_reason?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="refresh full type">
+
+```text
+{
+  consecutive_failures?: any | null,
+  enabled?: any | null,
+  error?: any | null,
+  generation?: any | null,
+  history?: any | null,
+  interval_seconds?: any | null,
+  last_run_at?: any | null,
+  next_run_at?: any | null,
+  started_at?: any | null,
+  status?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="search full type">
+
+```text
+{
+  built_at?: any | null,
+  documents?: any | null,
+  dropped?: any | null,
+  error?: any | null,
+  fragments?: any | null,
+  generation?: any | null,
+  index?: any | null,
+  manifest?: any | null,
+  queue_depth?: any | null,
+  status?: any | null,
+  vectors?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRefreshHistory
+
+`crawls.listRefreshHistory`
+
+List a crawl's refresh runs, oldest first, with URLs added, updated, removed and failed.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.crawls.listRefreshHistory({ crawler_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_uuid` | `string` | Yes | The crawl id (`crawler_uuid` from crawls.create). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_uuid` | `any \| null` | No | — |
+| `generation` | `any \| null` | No | — |
+| `history` | `any \| null` | No | — |
+
+
+
+---
+
+## listUrls
+
+`crawls.listUrls`
+
+List the URLs of a crawl, one per line, filtered by status (first 50).
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.crawls.listUrls({ crawler_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_uuid` | `string` | Yes | The crawl id (`crawler_uuid` from crawls.create). |
+| `status` | `visited \| failed \| skipped` | No | Which URLs to list. Default: visited. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type Scrapfly answered with. |
+
+
+
+---
+
+## prompt
+
+`crawls.prompt`
+
+Ask a question answered from the pages of one or more crawls, with citations.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.crawls.prompt({
+	prompt: 'Name two products and their prices.',
+	crawl_ids: ['550e8400-e29b-41d4-a716-446655440000'],
+	search: { limit: 5 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | Your question or instruction. It also drives retrieval. |
+| `crawl_ids` | `string[]` | Yes | The crawls to search (crawler_uuid values), up to 256, no duplicates. |
+| `search` | `object` | No | The retrieval request: `limit` (default 30, at most 50), `mode` and `filters`, as in crawls.search. |
+| `generation` | `object` | No | Generation settings. The plugin always asks for the non-streaming answer (`stream: false`). |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+  limit?: number,
+  mode?: hybrid | vector | fts,
+  filters?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="generation full type">
+
+```text
+{
+  model?: gemini-2.5-flash-lite | gemini-3.5-flash-lite | gemini-2.5-flash | gemini-2.0-flash | gemini-2.0-flash-lite | gemini-1.5-pro-002
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `any \| null` | No | — |
+| `answer` | `any \| null` | No | — |
+| `sources` | `object[] \| null` | No | — |
+| `sources_used` | `any[] \| null` | No | — |
+| `sources_dropped` | `any \| null` | No | — |
+| `truncated` | `any \| null` | No | — |
+| `search` | `object \| null` | No | — |
+| `api_credit` | `any \| null` | No | — |
+| `apiCost` | `number \| null \| null` | No | API credits the call spent (the X-Scrapfly-Api-Cost header). |
+| `remainingApiCredit` | `number \| null \| null` | No | API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header). |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```text
+{
+  id?: any | null,
+  crawler_uuid?: any | null,
+  url?: any | null,
+  title?: any | null,
+  score?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="search full type">
+
+```text
+{
+  completeness?: any | null,
+  crawls_requested?: any | null,
+  crawls_searched?: any | null,
+  crawls_pruned_exact?: any | null,
+  skipped?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## promptOne
+
+`crawls.promptOne`
+
+Ask a question answered from the pages of one crawl, with citations.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.crawls.promptOne({
+	crawler_uuid: '550e8400-e29b-41d4-a716-446655440000',
+	prompt: 'Name two products and their prices.',
+	search: { limit: 5 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_uuid` | `string` | Yes | The crawl id (`crawler_uuid` from crawls.create). |
+| `prompt` | `string` | Yes | Your question or instruction. It also drives retrieval. |
+| `search` | `object` | No | The retrieval request: `limit` (default 30, at most 50), `mode` and `filters`, as in crawls.search. |
+| `generation` | `object` | No | Generation settings. The plugin always asks for the non-streaming answer (`stream: false`). |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+  limit?: number,
+  mode?: hybrid | vector | fts,
+  filters?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="generation full type">
+
+```text
+{
+  model?: gemini-2.5-flash-lite | gemini-3.5-flash-lite | gemini-2.5-flash | gemini-2.0-flash | gemini-2.0-flash-lite | gemini-1.5-pro-002
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `any \| null` | No | — |
+| `answer` | `any \| null` | No | — |
+| `sources` | `object[] \| null` | No | — |
+| `sources_used` | `any[] \| null` | No | — |
+| `sources_dropped` | `any \| null` | No | — |
+| `truncated` | `any \| null` | No | — |
+| `search` | `object \| null` | No | — |
+| `api_credit` | `any \| null` | No | — |
+| `apiCost` | `number \| null \| null` | No | API credits the call spent (the X-Scrapfly-Api-Cost header). |
+| `remainingApiCredit` | `number \| null \| null` | No | API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header). |
+
+<AccordionGroup>
+<Accordion title="sources full type">
+
+```text
+{
+  id?: any | null,
+  crawler_uuid?: any | null,
+  url?: any | null,
+  title?: any | null,
+  score?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="search full type">
+
+```text
+{
+  completeness?: any | null,
+  crawls_requested?: any | null,
+  crawls_searched?: any | null,
+  crawls_pruned_exact?: any | null,
+  skipped?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refresh
+
+`crawls.refresh`
+
+Re-crawl a crawl's URLs now (needs refresh enabled), spending credits like the first run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.crawls.refresh({ crawler_uuid: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_uuid` | `string` | Yes | The crawl id (`crawler_uuid` from crawls.create). |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## search
+
+`crawls.search`
+
+Search the pages of one or more crawls created with search enabled (semantic and full-text).
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.crawls.search({
+	query: 'product price',
+	crawl_ids: ['550e8400-e29b-41d4-a716-446655440000'],
+	limit: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | The search text, sent on every page (also with `cursor`). |
+| `crawl_ids` | `string[]` | Yes | The crawls to search (crawler_uuid values), up to 256, no duplicates. |
+| `limit` | `number` | No | Results per page, 50 at most. Default: 10. |
+| `mode` | `hybrid \| vector \| fts` | No | `hybrid` (default) fuses semantic and full-text ranking, `vector` is semantic similarity only, `fts` is BM25 full-text (exact strings, identifiers). |
+| `filters` | `object` | No | Narrow the corpus before ranking: `url_prefix`, `host`, `source_format`, `content_type`, `http_status` (a number or [min, max]), `crawler_uuid`. |
+| `cursor` | `string` | No | The `cursor` of the previous answer, sent with the same `query` and `crawl_ids`: "`query` and `crawl_ids` stay required on a cursor request" (https://scrapfly.io/docs/crawler-api/search#paging). |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `any \| null` | No | — |
+| `mode` | `any \| null` | No | — |
+| `limit` | `any \| null` | No | — |
+| `completeness` | `any \| null` | No | — |
+| `crawls` | `object[] \| null` | No | — |
+| `skipped` | `any \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `stats` | `object \| null` | No | — |
+| `crawls_requested` | `any \| null` | No | — |
+| `crawls_searched` | `any \| null` | No | — |
+| `crawls_pruned_exact` | `any \| null` | No | — |
+| `crawls_skipped_deadline` | `any \| null` | No | — |
+| `crawls_failed` | `any \| null` | No | — |
+| `theta` | `any \| null` | No | — |
+| `max_ub_unsearched` | `any \| null` | No | — |
+| `cursor` | `any \| null` | No | — |
+| `api_credit` | `any \| null` | No | — |
+| `apiCost` | `number \| null \| null` | No | API credits the call spent (the X-Scrapfly-Api-Cost header). |
+| `remainingApiCredit` | `number \| null \| null` | No | API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header). |
+
+<AccordionGroup>
+<Accordion title="crawls full type">
+
+```text
+{
+  crawler_uuid?: any | null,
+  documents?: any | null,
+  vectors?: any | null,
+  index?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  rank?: any | null,
+  score?: any | null,
+  scores?: any | null,
+  crawler_uuid?: any | null,
+  url?: any | null,
+  title?: any | null,
+  source_format?: any | null,
+  content_type?: any | null,
+  chunk_id?: any | null,
+  text?: any | null,
+  warc_offset?: any | null,
+  warc_end?: any | null,
+  contents_url?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="stats full type">
+
+```text
+{
+  duration_ms?: any | null,
+  crawls_searched?: any | null,
+  candidates?: any | null,
+  gcs_gets?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchOne
+
+`crawls.searchOne`
+
+Search the pages of one crawl that was created with search enabled (semantic and full-text).
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.crawls.searchOne({ crawler_uuid: '550e8400-e29b-41d4-a716-446655440000', q: 'product price', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_uuid` | `string` | Yes | The crawl id (`crawler_uuid` from crawls.create). |
+| `q` | `string` | Yes | The search text, sent on every page: a later page resends the same `q` with `cursor` (a cursor alone is refused with 400 "A non-empty query must be given", live 2026-12-08). |
+| `limit` | `number` | No | Results per page, 50 at most. Default: 10. |
+| `mode` | `hybrid \| vector \| fts` | No | `hybrid` (default) fuses semantic and full-text ranking, `vector` is semantic similarity only, `fts` is BM25 full-text (exact strings, identifiers). |
+| `cursor` | `string` | No | The `cursor` of the previous answer, sent with the same `q`: "Resend the request you paged from and add the cursor" (https://scrapfly.io/docs/crawler-api/search#paging). The cursor wins over a changed `q`, `mode` or filter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `any \| null` | No | — |
+| `mode` | `any \| null` | No | — |
+| `limit` | `any \| null` | No | — |
+| `completeness` | `any \| null` | No | — |
+| `crawls` | `object[] \| null` | No | — |
+| `skipped` | `any \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `stats` | `object \| null` | No | — |
+| `crawls_requested` | `any \| null` | No | — |
+| `crawls_searched` | `any \| null` | No | — |
+| `crawls_pruned_exact` | `any \| null` | No | — |
+| `crawls_skipped_deadline` | `any \| null` | No | — |
+| `crawls_failed` | `any \| null` | No | — |
+| `theta` | `any \| null` | No | — |
+| `max_ub_unsearched` | `any \| null` | No | — |
+| `cursor` | `any \| null` | No | — |
+| `api_credit` | `any \| null` | No | — |
+| `apiCost` | `number \| null \| null` | No | API credits the call spent (the X-Scrapfly-Api-Cost header). |
+| `remainingApiCredit` | `number \| null \| null` | No | API credits left on the account (the X-Scrapfly-Remaining-Api-Credit header). |
+
+<AccordionGroup>
+<Accordion title="crawls full type">
+
+```text
+{
+  crawler_uuid?: any | null,
+  documents?: any | null,
+  vectors?: any | null,
+  index?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  rank?: any | null,
+  score?: any | null,
+  scores?: any | null,
+  crawler_uuid?: any | null,
+  url?: any | null,
+  title?: any | null,
+  source_format?: any | null,
+  content_type?: any | null,
+  chunk_id?: any | null,
+  text?: any | null,
+  warc_offset?: any | null,
+  warc_end?: any | null,
+  contents_url?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="stats full type">
+
+```text
+{
+  duration_ms?: any | null,
+  crawls_searched?: any | null,
+  candidates?: any | null,
+  gcs_gets?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRefresh
+
+`crawls.updateRefresh`
+
+Turn a crawl's automatic refresh on or off, or change its interval.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.crawls.updateRefresh({ crawler_uuid: '550e8400-e29b-41d4-a716-446655440000', refresh: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_uuid` | `string` | Yes | The crawl id (`crawler_uuid` from crawls.create). |
+| `refresh` | `boolean` | No | Turn automatic refresh on or off. |
+| `refresh_interval` | `number` | No | Seconds between runs (1 hour to 90 days); not with refresh: false. |
+
+
+
+**Output:** _empty object_
+
+
+---
+

@@ -1,0 +1,2781 @@
+---
+title: "AWS API: Kms"
+sidebarTitle: "Kms"
+description: "AWS API reference for Kms: 56 `aws.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelKeyDeletion
+
+`kms.cancelKeyDeletion`
+
+Cancels the deletion of a KMS key. When this operation succeeds, the key state of the KMS key is Disabled. To enable the KMS key, use EnableKey . For more information about scheduling and canceling deletion of a KMS key, see Deleting KMS keys in the Key Management Service Developer Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.kms.cancelKeyDeletion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Identifies the KMS key whose deletion is being canceled. Specify the key ID or key ARN of the KMS key. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string \| null` | No | The Amazon Resource Name (key ARN) of the KMS key whose deletion is canceled. |
+
+
+
+---
+
+## connectCustomKeyStore
+
+`kms.connectCustomKeyStore`
+
+Connects or reconnects a custom key store to its backing key store. For an CloudHSM key store, ConnectCustomKeyStore connects the key store to its associated CloudHSM cluster.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.kms.connectCustomKeyStore({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CustomKeyStoreId` | `string` | Yes | Enter the key store ID of the custom key store that you want to connect. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createAlias
+
+`kms.createAlias`
+
+Creates a friendly name for a KMS key. Adding, deleting, or updating an alias can allow or deny permission to the KMS key. For details, see ABAC for KMS in the Key Management Service Developer Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.kms.createAlias({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AliasName` | `string` | Yes | Specifies the alias name. This value must begin with alias/ followed by a name, such as alias/ExampleAlias. |
+| `TargetKeyId` | `string` | Yes | Associates the alias with the specified customer managed key. The KMS key must be in the same Amazon Web Services Region. A valid key ID is required. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createCustomKeyStore
+
+`kms.createCustomKeyStore`
+
+Creates a custom key store backed by a key store that you own and manage. When you use a KMS key in a custom key store for a cryptographic operation, the cryptographic operation is actually performed in your key store using your keys.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.kms.createCustomKeyStore({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CustomKeyStoreName` | `string` | Yes | Specifies a friendly name for the custom key store. The name must be unique in your Amazon Web Services account and Region. |
+| `CloudHsmClusterId` | `string` | No | Identifies the CloudHSM cluster for an CloudHSM key store. This parameter is required for custom key stores with CustomKeyStoreType of AWS_CLOUDHSM. |
+| `TrustAnchorCertificate` | `string` | No | Specifies the certificate for an CloudHSM key store. This parameter is required for custom key stores with a CustomKeyStoreType of AWS_CLOUDHSM. |
+| `KeyStorePassword` | `string` | No | Specifies the kmsuser password for an CloudHSM key store. This parameter is required for custom key stores with a CustomKeyStoreType of AWS_CLOUDHSM. |
+| `CustomKeyStoreType` | `string` | No | Specifies the type of custom key store. The default value is AWS_CLOUDHSM. One of: AWS_CLOUDHSM, EXTERNAL_KEY_STORE. |
+| `XksProxyUriEndpoint` | `string` | No | Specifies the endpoint that KMS uses to send requests to the external key store proxy (XKS proxy). |
+| `XksProxyUriPath` | `string` | No | Specifies the base path to the proxy APIs for this external key store. To find this value, see the documentation for your external key store proxy. |
+| `XksProxyVpcEndpointServiceName` | `string` | No | Specifies the name of the Amazon VPC endpoint service for interface endpoints that is used to communicate with your external key store proxy (XKS prox… |
+| `XksProxyVpcEndpointServiceOwner` | `string` | No | Specifies the Amazon Web Services account ID that owns the Amazon VPC service endpoint for the interface that is used to communicate with your externa… |
+| `XksProxyAuthenticationCredential` | `object` | No | Specifies an authentication credential for the external key store proxy (XKS proxy). |
+| `XksProxyConnectivity` | `string` | No | Indicates how KMS communicates with the external key store proxy. One of: PUBLIC_ENDPOINT, VPC_ENDPOINT_SERVICE. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="XksProxyAuthenticationCredential full type">
+
+```text
+{
+  AccessKeyId: string,
+  RawSecretAccessKey: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CustomKeyStoreId` | `string \| null` | No | A unique identifier for the new custom key store. |
+
+
+
+---
+
+## createGrant
+
+`kms.createGrant`
+
+Adds a grant to a KMS key. A grant is a policy instrument that allows Amazon Web Services principals to use KMS keys in cryptographic operations. It also can allow them to view a KMS key ( DescribeKey ) and create and manage grants.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.kms.createGrant({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Identifies the KMS key for the grant. The grant gives principals permission to use this KMS key. Specify the key ID or key ARN of the KMS key. |
+| `GranteePrincipal` | `string` | No | The identity that gets the permissions specified in the grant. |
+| `RetiringPrincipal` | `string` | No | The principal that has permission to use the RetireGrant operation to retire the grant. |
+| `Operations` | `string[]` | Yes | A list of operations that the grant permits. This list must include only operations that are permitted in a grant. |
+| `Constraints` | `object` | No | Specifies a grant constraint. Do not include confidential or sensitive information in this field. |
+| `GrantTokens` | `string[]` | No | A list of grant tokens. Use a grant token when your permission to call this operation comes from a new grant that has not yet achieved eventual consis… |
+| `Name` | `string` | No | A friendly name for the grant. Use this value to prevent the unintended creation of duplicate grants when retrying this request. |
+| `DryRun` | `boolean` | No | Checks if your request will succeed. DryRun is an optional parameter. |
+| `GranteeServicePrincipal` | `string` | No | The Amazon Web Services service principal that gets the permissions specified in the grant. |
+| `RetiringServicePrincipal` | `string` | No | The Amazon Web Services service principal that has permission to use the RetireGrant operation to retire the grant. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Constraints full type">
+
+```text
+{
+  EncryptionContextSubset?: Record<string, string>,
+  EncryptionContextEquals?: Record<string, string>,
+  SourceArn?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GrantToken` | `string \| null` | No | The grant token. Use a grant token when your permission to call this operation comes from a new grant that has not yet achieved eventual consistency .… |
+| `GrantId` | `string \| null` | No | The unique identifier for the grant. You can use the GrantId in a ListGrants , RetireGrant , or RevokeGrant operation. |
+
+
+
+---
+
+## createKey
+
+`kms.createKey`
+
+Creates a unique customer managed KMS key in your Amazon Web Services account and Region. You can use a KMS key in cryptographic operations, such as encryption and signing. Some Amazon Web Services services let you use KMS keys that you create and manage to protect your service resources.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.kms.createKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Policy` | `string` | No | The key policy to attach to the KMS key. If you provide a key policy, it must meet the following criteria: The key policy must allow the calling princ… |
+| `Description` | `string` | No | A description of the KMS key. Use a description that helps you decide whether the KMS key is appropriate for a task. |
+| `KeyUsage` | `string` | No | Determines the cryptographic operations for which you can use the KMS key. The default value is ENCRYPT_DECRYPT. One of: SIGN_VERIFY, ENCRYPT_DECRYPT, GENERATE_VERIFY_MAC, KEY_AGREEMENT, ENCAPSULATE_DECAPSULATE. |
+| `CustomerMasterKeySpec` | `string` | No | Instead, use the KeySpec parameter. The KeySpec and CustomerMasterKeySpec parameters work the same way. Only the names differ. One of: RSA_2048, RSA_3072, RSA_4096, ECC_NIST_P256, ECC_NIST_P384, ECC_NIST_P521, ECC_SECG_P256K1, SYMMETRIC_DEFAULT, HMAC_224, HMAC_256, HMAC_384, HMAC_512, SM2. |
+| `KeySpec` | `string` | No | Specifies the type of KMS key to create. The default value, SYMMETRIC_DEFAULT, creates a KMS key with a 256-bit AES-GCM key that is used for encryptio… One of: RSA_2048, RSA_3072, RSA_4096, ECC_NIST_P256, ECC_NIST_P384, ECC_NIST_P521, ECC_SECG_P256K1, SYMMETRIC_DEFAULT, HMAC_224, HMAC_256, HMAC_384, HMAC_512, SM2, ML_DSA_44, ML_DSA_65, ML_DSA_87, ECC_NIST_EDWARDS25519, ML_KEM_512, ML_KEM_768, ML_KEM_1024. |
+| `Origin` | `string` | No | The source of the key material for the KMS key. You cannot change the origin after you create the KMS key. One of: AWS_KMS, EXTERNAL, AWS_CLOUDHSM, EXTERNAL_KEY_STORE. |
+| `CustomKeyStoreId` | `string` | No | Creates the KMS key in the specified custom key store. The ConnectionState of the custom key store must be CONNECTED. |
+| `BypassPolicyLockoutSafetyCheck` | `boolean` | No | Skips ("bypasses") the key policy lockout safety check. The default value is false. |
+| `Tags` | `object[]` | No | Assigns one or more tags to the KMS key. Use this parameter to tag the KMS key when it is created. |
+| `MultiRegion` | `boolean` | No | Creates a multi-Region primary key that you can replicate into other Amazon Web Services Regions. |
+| `XksKeyId` | `string` | No | Identifies the external key that serves as key material for the KMS key in an external key store. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  TagKey: string,
+  TagValue: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyMetadata` | `object \| null` | No | Metadata associated with the KMS key. |
+
+<AccordionGroup>
+<Accordion title="KeyMetadata full type">
+
+```text
+{
+  AWSAccountId?: string | null,
+  KeyId?: string | null,
+  Arn?: string | null,
+  CreationDate?: string | null,
+  Enabled?: boolean | null,
+  Description?: string | null,
+  KeyUsage?: string | null,
+  KeyState?: string | null,
+  DeletionDate?: string | null,
+  ValidTo?: string | null,
+  Origin?: string | null,
+  CustomKeyStoreId?: string | null,
+  CloudHsmClusterId?: string | null,
+  ExpirationModel?: string | null,
+  KeyManager?: string | null,
+  CustomerMasterKeySpec?: string | null,
+  KeySpec?: string | null,
+  EncryptionAlgorithms?: (string | null)[] | null,
+  SigningAlgorithms?: (string | null)[] | null,
+  KeyAgreementAlgorithms?: (string | null)[] | null,
+  EncapsulationAlgorithms?: (string | null)[] | null,
+  MultiRegion?: boolean | null,
+  MultiRegionConfiguration?: {
+    MultiRegionKeyType?: string | null,
+    PrimaryKey?: {
+      Arn?: string | null,
+      Region?: string | null
+    } | null,
+    ReplicaKeys?: (
+      {
+        Arn?: string | null,
+        Region?: string | null
+      } | null
+    )[] | null
+  } | null,
+  PendingDeletionWindowInDays?: number | null,
+  MacAlgorithms?: (string | null)[] | null,
+  XksKeyConfiguration?: {
+    Id?: string | null
+  } | null,
+  CurrentKeyMaterialId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## decapsulate
+
+`kms.decapsulate`
+
+Recovers the shared secret that was encapsulated with the public key of an ML-KEM KMS key. Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM), specified in FIPS 203 on the NIST website, is a post-quantum algorithm for establishing a shared secret between two parties.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.decapsulate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Identifies the asymmetric ML-KEM KMS key whose public key was used to produce the encapsulated shared secret. |
+| `SharedSecretCiphertextBlob` | `string \| object \| custom` | Yes | The encapsulated (ciphertext) form of the shared secret to recover. Binary data: a string (sent as its UTF-8 bytes), or &#123;base64&#125; for raw bytes. |
+| `EncapsulationAlgorithm` | `string` | Yes | Specifies the key encapsulation algorithm used to recover the shared secret. The only valid value is ML_KEM. One of: ML_KEM. |
+| `GrantTokens` | `string[]` | No | A list of grant tokens. Use a grant token when your permission to call this operation comes from a new grant that has not yet achieved eventual consis… |
+| `DryRun` | `boolean` | No | Checks if your request will succeed. DryRun is an optional parameter. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="SharedSecretCiphertextBlob full type">
+
+```text
+string | {
+  base64: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string \| null` | No | The identifier of the ML-KEM KMS key used to decapsulate the shared secret. |
+| `SharedSecret` | `object \| null` | No | The plaintext shared secret recovered from the encapsulated form. The bytes, base64-encoded. |
+| `EncapsulationAlgorithm` | `string \| null` | No | The key encapsulation algorithm used to recover the shared secret. One of: ML_KEM. |
+
+<AccordionGroup>
+<Accordion title="SharedSecret full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## decrypt
+
+`kms.decrypt`
+
+Decrypts ciphertext that was encrypted by a KMS key using any of the following operations: Encrypt GenerateDataKey GenerateDataKeyPair GenerateDataKeyWithoutPlaintext GenerateDataKeyPairWithoutPlaintext You can use this operation to decrypt ciphertext that was encrypted under a symmetric encryption…
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.decrypt({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CiphertextBlob` | `string \| object \| custom` | No | Ciphertext to be decrypted. The blob includes metadata. This parameter is required in all cases except when DryRun is true and DryRunModifiers is set… Binary data: a string (sent as its UTF-8 bytes), or &#123;base64&#125; for raw bytes. |
+| `EncryptionContext` | `Record<string, string>` | No | Specifies the encryption context to use when decrypting the data. |
+| `GrantTokens` | `string[]` | No | A list of grant tokens. Use a grant token when your permission to call this operation comes from a new grant that has not yet achieved eventual consis… |
+| `KeyId` | `string` | No | Specifies the KMS key that KMS uses to decrypt the ciphertext. Enter a key ID of the KMS key that was used to encrypt the ciphertext. |
+| `EncryptionAlgorithm` | `string` | No | Specifies the encryption algorithm that will be used to decrypt the ciphertext. Specify the same algorithm that was used to encrypt the data. One of: SYMMETRIC_DEFAULT, RSAES_OAEP_SHA_1, RSAES_OAEP_SHA_256, SM2PKE. |
+| `Recipient` | `object` | No | A signed attestation document from an Amazon Web Services Nitro enclave or NitroTPM, and the encryption algorithm to use with the public key in the at… |
+| `DryRun` | `boolean` | No | Checks if your request will succeed. DryRun is an optional parameter. |
+| `DryRunModifiers` | `string[]` | No | Specifies the modifiers to apply to the dry run operation. DryRunModifiers is an optional parameter that only applies when DryRun is set to true. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="CiphertextBlob full type">
+
+```text
+string | {
+  base64: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="Recipient full type">
+
+```text
+{
+  KeyEncryptionAlgorithm?: string,
+  AttestationDocument?: string | {
+    base64: string
+  } | custom
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string \| null` | No | The Amazon Resource Name (key ARN) of the KMS key that was used to decrypt the ciphertext. |
+| `Plaintext` | `object \| null` | No | Decrypted plaintext data. When you use the HTTP API or the Amazon Web Services CLI, the value is Base64-encoded. Otherwise, it is not Base64-encoded. The bytes, base64-encoded. |
+| `EncryptionAlgorithm` | `string \| null` | No | The encryption algorithm that was used to decrypt the ciphertext. One of: SYMMETRIC_DEFAULT, RSAES_OAEP_SHA_1, RSAES_OAEP_SHA_256, SM2PKE. |
+| `CiphertextForRecipient` | `object \| null` | No | The plaintext data encrypted with the public key from the attestation document. The bytes, base64-encoded. |
+| `KeyMaterialId` | `string \| null` | No | The identifier of the key material used to decrypt the ciphertext. This field is present only when the operation uses a symmetric encryption KMS key. |
+
+<AccordionGroup>
+<Accordion title="Plaintext full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+
+<Accordion title="CiphertextForRecipient full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAlias
+
+`kms.deleteAlias`
+
+Deletes the specified alias. Adding, deleting, or updating an alias can allow or deny permission to the KMS key. For details, see ABAC for KMS in the Key Management Service Developer Guide .
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.kms.deleteAlias({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AliasName` | `string` | Yes | The alias to be deleted. The alias name must begin with alias/ followed by the alias name, such as alias/ExampleAlias. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteCustomKeyStore
+
+`kms.deleteCustomKeyStore`
+
+Deletes a custom key store. This operation does not affect any backing elements of the custom key store. It does not delete the CloudHSM cluster that is associated with an CloudHSM key store, or affect any users or keys in the cluster.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.kms.deleteCustomKeyStore({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CustomKeyStoreId` | `string` | Yes | Enter the ID of the custom key store you want to delete. To find the ID of a custom key store, use the DescribeCustomKeyStores operation. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteImportedKeyMaterial
+
+`kms.deleteImportedKeyMaterial`
+
+Deletes key material that was previously imported. This operation makes the specified KMS key temporarily unusable. To restore the usability of the KMS key, reimport the same key material.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.kms.deleteImportedKeyMaterial({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Identifies the KMS key from which you are deleting imported key material. The Origin of the KMS key must be EXTERNAL. |
+| `KeyMaterialId` | `string` | No | Identifies the imported key material you are deleting. If no KeyMaterialId is specified, KMS deletes the current key material. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string \| null` | No | The Amazon Resource Name (key ARN) of the KMS key from which the key material was deleted. |
+| `KeyMaterialId` | `string \| null` | No | Identifies the deleted key material. |
+
+
+
+---
+
+## deriveSharedSecret
+
+`kms.deriveSharedSecret`
+
+Derives a shared secret using a key agreement algorithm. You must use an asymmetric NIST-standard elliptic curve (ECC) or SM2 (China Regions only) KMS key pair with a KeyUsage value of KEY_AGREEMENT to call DeriveSharedSecret.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.deriveSharedSecret({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Identifies an asymmetric NIST-standard ECC or SM2 (China Regions only) KMS key. |
+| `KeyAgreementAlgorithm` | `string` | Yes | Specifies the key agreement algorithm used to derive the shared secret. The only valid value is ECDH. One of: ECDH. |
+| `PublicKey` | `string \| object \| custom` | Yes | Specifies the public key in your peer's NIST-standard elliptic curve (ECC) or SM2 (China Regions only) key pair. Binary data: a string (sent as its UTF-8 bytes), or &#123;base64&#125; for raw bytes. |
+| `GrantTokens` | `string[]` | No | A list of grant tokens. Use a grant token when your permission to call this operation comes from a new grant that has not yet achieved eventual consis… |
+| `DryRun` | `boolean` | No | Checks if your request will succeed. DryRun is an optional parameter. |
+| `Recipient` | `object` | No | A signed attestation document from an Amazon Web Services Nitro enclave or NitroTPM, and the encryption algorithm to use with the public key in the at… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="PublicKey full type">
+
+```text
+string | {
+  base64: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="Recipient full type">
+
+```text
+{
+  KeyEncryptionAlgorithm?: string,
+  AttestationDocument?: string | {
+    base64: string
+  } | custom
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string \| null` | No | Identifies the KMS key used to derive the shared secret. |
+| `SharedSecret` | `object \| null` | No | The raw secret derived from the specified key agreement algorithm, private key in the asymmetric KMS key, and your peer's public key. The bytes, base64-encoded. |
+| `CiphertextForRecipient` | `object \| null` | No | The plaintext shared secret encrypted with the public key from the attestation document. The bytes, base64-encoded. |
+| `KeyAgreementAlgorithm` | `string \| null` | No | Identifies the key agreement algorithm used to derive the shared secret. One of: ECDH. |
+| `KeyOrigin` | `string \| null` | No | The source of the key material for the specified KMS key. When this value is AWS_KMS, KMS created the key material. One of: AWS_KMS, EXTERNAL, AWS_CLOUDHSM, EXTERNAL_KEY_STORE. |
+
+<AccordionGroup>
+<Accordion title="SharedSecret full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+
+<Accordion title="CiphertextForRecipient full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeCustomKeyStores
+
+`kms.describeCustomKeyStores`
+
+Gets information about custom key stores in the account and Region. This operation is part of the custom key stores feature in KMS, which combines the convenience and extensive integration of KMS with the isolation and control of a key store that you own and manage.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.describeCustomKeyStores({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CustomKeyStoreId` | `string` | No | Gets only information about the specified custom key store. Enter the key store ID. |
+| `CustomKeyStoreName` | `string` | No | Gets only information about the specified custom key store. Enter the friendly name of the custom key store. |
+| `Limit` | `number` | No | Use this parameter to specify the maximum number of items to return. |
+| `Marker` | `string` | No | Use this parameter in a subsequent request after you receive a response with truncated results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CustomKeyStores` | `object[] \| null` | No | Contains metadata about each custom key store. |
+| `NextMarker` | `string \| null` | No | When Truncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent request. |
+| `Truncated` | `boolean \| null` | No | A flag that indicates whether there are more items in the list. When this value is true, the list in this response is truncated. |
+
+<AccordionGroup>
+<Accordion title="CustomKeyStores full type">
+
+```text
+(
+  {
+    CustomKeyStoreId?: string | null,
+    CustomKeyStoreName?: string | null,
+    CloudHsmClusterId?: string | null,
+    TrustAnchorCertificate?: string | null,
+    ConnectionState?: string | null,
+    ConnectionErrorCode?: string | null,
+    CreationDate?: string | null,
+    CustomKeyStoreType?: string | null,
+    XksProxyConfiguration?: {
+      Connectivity?: string | null,
+      AccessKeyId?: string | null,
+      UriEndpoint?: string | null,
+      UriPath?: string | null,
+      VpcEndpointServiceName?: string | null,
+      VpcEndpointServiceOwner?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeKey
+
+`kms.describeKey`
+
+Provides detailed information about a KMS key. You can run DescribeKey on a customer managed key or an Amazon Web Services managed key.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.describeKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Describes the specified KMS key. If you specify a predefined Amazon Web Services alias (an Amazon Web Services alias with no key ID), KMS associates t… |
+| `GrantTokens` | `string[]` | No | A list of grant tokens. Use a grant token when your permission to call this operation comes from a new grant that has not yet achieved eventual consis… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyMetadata` | `object \| null` | No | Metadata associated with the key. |
+
+<AccordionGroup>
+<Accordion title="KeyMetadata full type">
+
+```text
+{
+  AWSAccountId?: string | null,
+  KeyId?: string | null,
+  Arn?: string | null,
+  CreationDate?: string | null,
+  Enabled?: boolean | null,
+  Description?: string | null,
+  KeyUsage?: string | null,
+  KeyState?: string | null,
+  DeletionDate?: string | null,
+  ValidTo?: string | null,
+  Origin?: string | null,
+  CustomKeyStoreId?: string | null,
+  CloudHsmClusterId?: string | null,
+  ExpirationModel?: string | null,
+  KeyManager?: string | null,
+  CustomerMasterKeySpec?: string | null,
+  KeySpec?: string | null,
+  EncryptionAlgorithms?: (string | null)[] | null,
+  SigningAlgorithms?: (string | null)[] | null,
+  KeyAgreementAlgorithms?: (string | null)[] | null,
+  EncapsulationAlgorithms?: (string | null)[] | null,
+  MultiRegion?: boolean | null,
+  MultiRegionConfiguration?: {
+    MultiRegionKeyType?: string | null,
+    PrimaryKey?: {
+      Arn?: string | null,
+      Region?: string | null
+    } | null,
+    ReplicaKeys?: (
+      {
+        Arn?: string | null,
+        Region?: string | null
+      } | null
+    )[] | null
+  } | null,
+  PendingDeletionWindowInDays?: number | null,
+  MacAlgorithms?: (string | null)[] | null,
+  XksKeyConfiguration?: {
+    Id?: string | null
+  } | null,
+  CurrentKeyMaterialId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disableKey
+
+`kms.disableKey`
+
+Sets the state of a KMS key to disabled. This change temporarily prevents use of the KMS key for cryptographic operations. The KMS key that you use for this operation must be in a compatible key state.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.kms.disableKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Identifies the KMS key to disable. Specify the key ID or key ARN of the KMS key. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## disableKeyRotation
+
+`kms.disableKeyRotation`
+
+Disables automatic rotation of the key material of the specified symmetric encryption KMS key. Automatic key rotation is supported only on symmetric encryption KMS keys.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.kms.disableKeyRotation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Identifies a symmetric encryption KMS key. You cannot enable or disable automatic rotation of asymmetric KMS keys, HMAC KMS keys, KMS keys with import… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## disconnectCustomKeyStore
+
+`kms.disconnectCustomKeyStore`
+
+Disconnects the custom key store from its backing key store. This operation disconnects an CloudHSM key store from its associated CloudHSM cluster or disconnects an external key store from the external key store proxy that communicates with your external key manager.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.kms.disconnectCustomKeyStore({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CustomKeyStoreId` | `string` | Yes | Enter the ID of the custom key store you want to disconnect. To find the ID of a custom key store, use the DescribeCustomKeyStores operation. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## enableKey
+
+`kms.enableKey`
+
+Sets the key state of a KMS key to enabled. This allows you to use the KMS key for cryptographic operations. The KMS key that you use for this operation must be in a compatible key state. For details, see Key states of KMS keys in the Key Management Service Developer Guide . Cross-account use : No.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.kms.enableKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Identifies the KMS key to enable. Specify the key ID or key ARN of the KMS key. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## enableKeyRotation
+
+`kms.enableKeyRotation`
+
+Enables automatic rotation of the key material of the specified symmetric encryption KMS key. By default, when you enable automatic rotation of a customer managed KMS key, KMS rotates the key material of the KMS key one year (approximately 365 days) from the enable date and every year thereafter.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.kms.enableKeyRotation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Identifies a symmetric encryption KMS key. You cannot enable automatic rotation of asymmetric KMS keys, HMAC KMS keys, KMS keys with imported key mate… |
+| `RotationPeriodInDays` | `number` | No | Use this parameter to specify a custom period of time between each rotation date. If no value is specified, the default value is 365 days. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## encapsulate
+
+`kms.encapsulate`
+
+Generates a shared secret and its encapsulated (ciphertext) form using the public key of an ML-KEM KMS key pair. Module-Lattice-Based Key-Encapsulation Mechanism (ML-KEM), specified in FIPS 203 on the NIST website, is a post-quantum algorithm for establishing a shared secret between two parties.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.encapsulate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Identifies an asymmetric ML-KEM KMS key. KMS uses the public key in the specified key pair to encapsulate the shared secret. |
+| `EncapsulationAlgorithm` | `string` | Yes | Specifies the key encapsulation algorithm used to generate the shared secret and its encapsulated form. The only valid value is ML_KEM. One of: ML_KEM. |
+| `GrantTokens` | `string[]` | No | A list of grant tokens. Use a grant token when your permission to call this operation comes from a new grant that has not yet achieved eventual consis… |
+| `DryRun` | `boolean` | No | Checks if your request will succeed. DryRun is an optional parameter. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string \| null` | No | The identifier of the ML-KEM KMS key used to encapsulate the shared secret. |
+| `SharedSecret` | `object \| null` | No | The plaintext shared secret. It is a 32-byte cryptographically random value that both parties can use directly as key material or pass through a key d… The bytes, base64-encoded. |
+| `SharedSecretCiphertextBlob` | `object \| null` | No | The encapsulated form of the shared secret. Pass this value to the Decapsulate operation to recover the shared secret. The bytes, base64-encoded. |
+| `EncapsulationAlgorithm` | `string \| null` | No | The key encapsulation algorithm used to generate the shared secret. One of: ML_KEM. |
+
+<AccordionGroup>
+<Accordion title="SharedSecret full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+
+<Accordion title="SharedSecretCiphertextBlob full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## encrypt
+
+`kms.encrypt`
+
+Encrypts plaintext of up to 4,096 bytes using a KMS key. You can use a symmetric or asymmetric KMS key with a KeyUsage of ENCRYPT_DECRYPT. You can use this operation to encrypt small amounts of arbitrary data, such as a personal identifier or database password, or other sensitive information.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.encrypt({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Identifies the KMS key to use in the encryption operation. The KMS key must have a KeyUsage of ENCRYPT_DECRYPT. |
+| `Plaintext` | `string \| object \| custom` | Yes | Data to be encrypted. Binary data: a string (sent as its UTF-8 bytes), or &#123;base64&#125; for raw bytes. |
+| `EncryptionContext` | `Record<string, string>` | No | Specifies the encryption context that will be used to encrypt the data. |
+| `GrantTokens` | `string[]` | No | A list of grant tokens. Use a grant token when your permission to call this operation comes from a new grant that has not yet achieved eventual consis… |
+| `EncryptionAlgorithm` | `string` | No | Specifies the encryption algorithm that KMS will use to encrypt the plaintext message. One of: SYMMETRIC_DEFAULT, RSAES_OAEP_SHA_1, RSAES_OAEP_SHA_256, SM2PKE. |
+| `DryRun` | `boolean` | No | Checks if your request will succeed. DryRun is an optional parameter. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Plaintext full type">
+
+```text
+string | {
+  base64: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CiphertextBlob` | `object \| null` | No | The encrypted plaintext. When you use the HTTP API or the Amazon Web Services CLI, the value is Base64-encoded. Otherwise, it is not Base64-encoded. The bytes, base64-encoded. |
+| `KeyId` | `string \| null` | No | The Amazon Resource Name (key ARN) of the KMS key that was used to encrypt the plaintext. |
+| `EncryptionAlgorithm` | `string \| null` | No | The encryption algorithm that was used to encrypt the plaintext. One of: SYMMETRIC_DEFAULT, RSAES_OAEP_SHA_1, RSAES_OAEP_SHA_256, SM2PKE. |
+
+<AccordionGroup>
+<Accordion title="CiphertextBlob full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateDataKey
+
+`kms.generateDataKey`
+
+Returns a unique symmetric data key for use outside of KMS. This operation returns a plaintext copy of the data key and a copy that is encrypted under a symmetric encryption KMS key that you specify. The bytes in the plaintext key are random; they are not related to the caller or the KMS key.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.generateDataKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Specifies the symmetric encryption KMS key that encrypts the data key. You cannot specify an asymmetric KMS key or a KMS key in a custom key store. |
+| `EncryptionContext` | `Record<string, string>` | No | Specifies the encryption context that will be used when encrypting the data key. Do not include confidential or sensitive information in this field. |
+| `NumberOfBytes` | `number` | No | Specifies the length of the data key in bytes. For example, use the value 64 to generate a 512-bit data key (64 bytes is 512 bits). |
+| `KeySpec` | `string` | No | Specifies the length of the data key. Use AES_128 to generate a 128-bit symmetric key, or AES_256 to generate a 256-bit symmetric key. One of: AES_256, AES_128. |
+| `GrantTokens` | `string[]` | No | A list of grant tokens. Use a grant token when your permission to call this operation comes from a new grant that has not yet achieved eventual consis… |
+| `Recipient` | `object` | No | A signed attestation document from an Amazon Web Services Nitro enclave or NitroTPM, and the encryption algorithm to use with the public key in the at… |
+| `DryRun` | `boolean` | No | Checks if your request will succeed. DryRun is an optional parameter. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Recipient full type">
+
+```text
+{
+  KeyEncryptionAlgorithm?: string,
+  AttestationDocument?: string | {
+    base64: string
+  } | custom
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CiphertextBlob` | `object \| null` | No | The encrypted copy of the data key. When you use the HTTP API or the Amazon Web Services CLI, the value is Base64-encoded. The bytes, base64-encoded. |
+| `Plaintext` | `object \| null` | No | The plaintext data key. When you use the HTTP API or the Amazon Web Services CLI, the value is Base64-encoded. Otherwise, it is not Base64-encoded. The bytes, base64-encoded. |
+| `KeyId` | `string \| null` | No | The Amazon Resource Name (key ARN) of the KMS key that encrypted the data key. |
+| `CiphertextForRecipient` | `object \| null` | No | The plaintext data key encrypted with the public key from the attestation document. The bytes, base64-encoded. |
+| `KeyMaterialId` | `string \| null` | No | The identifier of the key material used to encrypt the data key. This field is omitted if the request includes the Recipient parameter. |
+
+<AccordionGroup>
+<Accordion title="CiphertextBlob full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+
+<Accordion title="Plaintext full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+
+<Accordion title="CiphertextForRecipient full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateDataKeyPair
+
+`kms.generateDataKeyPair`
+
+Returns a unique asymmetric data key pair for use outside of KMS. This operation returns a plaintext public key, a plaintext private key, and a copy of the private key that is encrypted under the symmetric encryption KMS key you specify.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.generateDataKeyPair({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EncryptionContext` | `Record<string, string>` | No | Specifies the encryption context that will be used when encrypting the private key in the data key pair. |
+| `KeyId` | `string` | Yes | Specifies the symmetric encryption KMS key that encrypts the private key in the data key pair. |
+| `KeyPairSpec` | `string` | Yes | Determines the type of data key pair that is generated. The KMS rule that restricts the use of asymmetric RSA and SM2 KMS keys to encrypt and decrypt… One of: RSA_2048, RSA_3072, RSA_4096, ECC_NIST_P256, ECC_NIST_P384, ECC_NIST_P521, ECC_SECG_P256K1, SM2, ECC_NIST_EDWARDS25519, ML_KEM_512, ML_KEM_768, ML_KEM_1024. |
+| `GrantTokens` | `string[]` | No | A list of grant tokens. Use a grant token when your permission to call this operation comes from a new grant that has not yet achieved eventual consis… |
+| `Recipient` | `object` | No | A signed attestation document from an Amazon Web Services Nitro enclave or NitroTPM, and the encryption algorithm to use with the public key in the at… |
+| `DryRun` | `boolean` | No | Checks if your request will succeed. DryRun is an optional parameter. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Recipient full type">
+
+```text
+{
+  KeyEncryptionAlgorithm?: string,
+  AttestationDocument?: string | {
+    base64: string
+  } | custom
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PrivateKeyCiphertextBlob` | `object \| null` | No | The encrypted copy of the private key. When you use the HTTP API or the Amazon Web Services CLI, the value is Base64-encoded. The bytes, base64-encoded. |
+| `PrivateKeyPlaintext` | `object \| null` | No | The plaintext copy of the private key. When you use the HTTP API or the Amazon Web Services CLI, the value is Base64-encoded. The bytes, base64-encoded. |
+| `PublicKey` | `object \| null` | No | The public key (in plaintext). When you use the HTTP API or the Amazon Web Services CLI, the value is Base64-encoded. The bytes, base64-encoded. |
+| `KeyId` | `string \| null` | No | The Amazon Resource Name (key ARN) of the KMS key that encrypted the private key. |
+| `KeyPairSpec` | `string \| null` | No | The type of data key pair that was generated. One of: RSA_2048, RSA_3072, RSA_4096, ECC_NIST_P256, ECC_NIST_P384, ECC_NIST_P521, ECC_SECG_P256K1, SM2, ECC_NIST_EDWARDS25519, ML_KEM_512, ML_KEM_768, ML_KEM_1024. |
+| `CiphertextForRecipient` | `object \| null` | No | The plaintext private data key encrypted with the public key from the attestation document. The bytes, base64-encoded. |
+| `KeyMaterialId` | `string \| null` | No | The identifier of the key material used to encrypt the private key. |
+
+<AccordionGroup>
+<Accordion title="PrivateKeyCiphertextBlob full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+
+<Accordion title="PrivateKeyPlaintext full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+
+<Accordion title="PublicKey full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+
+<Accordion title="CiphertextForRecipient full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateDataKeyPairWithoutPlaintext
+
+`kms.generateDataKeyPairWithoutPlaintext`
+
+Returns a unique asymmetric data key pair for use outside of KMS. This operation returns a plaintext public key and a copy of the private key that is encrypted under the symmetric encryption KMS key you specify. Unlike GenerateDataKeyPair , this operation does not return a plaintext private key.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.generateDataKeyPairWithoutPlaintext({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EncryptionContext` | `Record<string, string>` | No | Specifies the encryption context that will be used when encrypting the private key in the data key pair. |
+| `KeyId` | `string` | Yes | Specifies the symmetric encryption KMS key that encrypts the private key in the data key pair. |
+| `KeyPairSpec` | `string` | Yes | Determines the type of data key pair that is generated. The KMS rule that restricts the use of asymmetric RSA and SM2 KMS keys to encrypt and decrypt… One of: RSA_2048, RSA_3072, RSA_4096, ECC_NIST_P256, ECC_NIST_P384, ECC_NIST_P521, ECC_SECG_P256K1, SM2, ECC_NIST_EDWARDS25519, ML_KEM_512, ML_KEM_768, ML_KEM_1024. |
+| `GrantTokens` | `string[]` | No | A list of grant tokens. Use a grant token when your permission to call this operation comes from a new grant that has not yet achieved eventual consis… |
+| `DryRun` | `boolean` | No | Checks if your request will succeed. DryRun is an optional parameter. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PrivateKeyCiphertextBlob` | `object \| null` | No | The encrypted copy of the private key. When you use the HTTP API or the Amazon Web Services CLI, the value is Base64-encoded. The bytes, base64-encoded. |
+| `PublicKey` | `object \| null` | No | The public key (in plaintext). When you use the HTTP API or the Amazon Web Services CLI, the value is Base64-encoded. The bytes, base64-encoded. |
+| `KeyId` | `string \| null` | No | The Amazon Resource Name (key ARN) of the KMS key that encrypted the private key. |
+| `KeyPairSpec` | `string \| null` | No | The type of data key pair that was generated. One of: RSA_2048, RSA_3072, RSA_4096, ECC_NIST_P256, ECC_NIST_P384, ECC_NIST_P521, ECC_SECG_P256K1, SM2, ECC_NIST_EDWARDS25519, ML_KEM_512, ML_KEM_768, ML_KEM_1024. |
+| `KeyMaterialId` | `string \| null` | No | The identifier of the key material used to encrypt the private key. |
+
+<AccordionGroup>
+<Accordion title="PrivateKeyCiphertextBlob full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+
+<Accordion title="PublicKey full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateDataKeyWithoutPlaintext
+
+`kms.generateDataKeyWithoutPlaintext`
+
+Returns a unique symmetric data key for use outside of KMS. This operation returns a data key that is encrypted under a symmetric encryption KMS key that you specify. The bytes in the key are random; they are not related to the caller or to the KMS key.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.generateDataKeyWithoutPlaintext({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Specifies the symmetric encryption KMS key that encrypts the data key. You cannot specify an asymmetric KMS key or a KMS key in a custom key store. |
+| `EncryptionContext` | `Record<string, string>` | No | Specifies the encryption context that will be used when encrypting the data key. Do not include confidential or sensitive information in this field. |
+| `KeySpec` | `string` | No | The length of the data key. Use AES_128 to generate a 128-bit symmetric key, or AES_256 to generate a 256-bit symmetric key. One of: AES_256, AES_128. |
+| `NumberOfBytes` | `number` | No | The length of the data key in bytes. For example, use the value 64 to generate a 512-bit data key (64 bytes is 512 bits). |
+| `GrantTokens` | `string[]` | No | A list of grant tokens. Use a grant token when your permission to call this operation comes from a new grant that has not yet achieved eventual consis… |
+| `DryRun` | `boolean` | No | Checks if your request will succeed. DryRun is an optional parameter. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CiphertextBlob` | `object \| null` | No | The encrypted data key. When you use the HTTP API or the Amazon Web Services CLI, the value is Base64-encoded. Otherwise, it is not Base64-encoded. The bytes, base64-encoded. |
+| `KeyId` | `string \| null` | No | The Amazon Resource Name (key ARN) of the KMS key that encrypted the data key. |
+| `KeyMaterialId` | `string \| null` | No | The identifier of the key material used to encrypt the data key. |
+
+<AccordionGroup>
+<Accordion title="CiphertextBlob full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateMac
+
+`kms.generateMac`
+
+Generates a hash-based message authentication code (HMAC) for a message using an HMAC KMS key and a MAC algorithm that the key supports. HMAC KMS keys and the HMAC algorithms that KMS uses conform to industry standards defined in RFC 2104.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.generateMac({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Message` | `string \| object \| custom` | Yes | The message to be hashed. Specify a message of up to 4,096 bytes. GenerateMac and VerifyMac do not provide special handling for message digests. Binary data: a string (sent as its UTF-8 bytes), or &#123;base64&#125; for raw bytes. |
+| `KeyId` | `string` | Yes | The HMAC KMS key to use in the operation. The MAC algorithm computes the HMAC for the message and the key as described in RFC 2104. |
+| `MacAlgorithm` | `string` | Yes | The MAC algorithm used in the operation. The algorithm must be compatible with the HMAC KMS key that you specify. One of: HMAC_SHA_224, HMAC_SHA_256, HMAC_SHA_384, HMAC_SHA_512. |
+| `GrantTokens` | `string[]` | No | A list of grant tokens. Use a grant token when your permission to call this operation comes from a new grant that has not yet achieved eventual consis… |
+| `DryRun` | `boolean` | No | Checks if your request will succeed. DryRun is an optional parameter. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Message full type">
+
+```text
+string | {
+  base64: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Mac` | `object \| null` | No | The hash-based message authentication code (HMAC) that was generated for the specified message, HMAC KMS key, and MAC algorithm. The bytes, base64-encoded. |
+| `MacAlgorithm` | `string \| null` | No | The MAC algorithm that was used to generate the HMAC. One of: HMAC_SHA_224, HMAC_SHA_256, HMAC_SHA_384, HMAC_SHA_512. |
+| `KeyId` | `string \| null` | No | The HMAC KMS key used in the operation. |
+
+<AccordionGroup>
+<Accordion title="Mac full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateRandom
+
+`kms.generateRandom`
+
+Returns a random byte string that is cryptographically secure. You must use the NumberOfBytes parameter to specify the length of the random byte string. There is no default value for string length. By default, the random byte string is generated in KMS.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.generateRandom({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NumberOfBytes` | `number` | No | The length of the random byte string. This parameter is required. |
+| `CustomKeyStoreId` | `string` | No | Generates the random byte string in the CloudHSM cluster that is associated with the specified CloudHSM key store. |
+| `Recipient` | `object` | No | A signed attestation document from an Amazon Web Services Nitro enclave or NitroTPM, and the encryption algorithm to use with the public key in the at… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Recipient full type">
+
+```text
+{
+  KeyEncryptionAlgorithm?: string,
+  AttestationDocument?: string | {
+    base64: string
+  } | custom
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Plaintext` | `object \| null` | No | The random byte string. When you use the HTTP API or the Amazon Web Services CLI, the value is Base64-encoded. Otherwise, it is not Base64-encoded. The bytes, base64-encoded. |
+| `CiphertextForRecipient` | `object \| null` | No | The plaintext random bytes encrypted with the public key from the attestation document. The bytes, base64-encoded. |
+
+<AccordionGroup>
+<Accordion title="Plaintext full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+
+<Accordion title="CiphertextForRecipient full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getKeyLastUsage
+
+`kms.getKeyLastUsage`
+
+Returns usage information about the last successful cryptographic operation performed with a specified KMS key, including the operation type, timestamp, and associated CloudTrail event ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.getKeyLastUsage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Identifies the KMS key to get usage information for. To specify a KMS key, use its key ID or key ARN. Alias names are not supported. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string \| null` | No | The globally unique identifier for the KMS key. |
+| `KeyLastUsage` | `object \| null` | No | Contains usage information about the last time the KMS key was used for a successful cryptographic operation. |
+| `TrackingStartDate` | `string \| null` | No | The date from which KMS began recording cryptographic activity for this key, or the date the KMS key was created, whichever is later. ISO 8601 date-time. |
+| `KeyCreationDate` | `string \| null` | No | The date and time when the KMS key was created. ISO 8601 date-time. |
+
+<AccordionGroup>
+<Accordion title="KeyLastUsage full type">
+
+```text
+{
+  Operation?: string | null,
+  Timestamp?: string | null,
+  CloudTrailEventId?: string | null,
+  KmsRequestId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getKeyPolicy
+
+`kms.getKeyPolicy`
+
+Gets a key policy attached to the specified KMS key. A KMS key can have two key policies. You manage the default key policy. Resource Access Manager (RAM) manages the AWS_RAM key policy for KMS keys that you share through RAM.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.getKeyPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Identifies the KMS key whose key policy you want to get. Specify the key ID or key ARN of the KMS key. |
+| `PolicyName` | `string` | No | Specifies the name of the key policy. If no policy name is specified, the default value is default. Valid values are default and AWS_RAM. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Policy` | `string \| null` | No | A key policy document in JSON format. |
+| `PolicyName` | `string \| null` | No | The name of the key policy. Valid values are: default The key policy that you manage. |
+
+
+
+---
+
+## getKeyRotationStatus
+
+`kms.getKeyRotationStatus`
+
+Provides detailed information about the rotation status for a KMS key, including whether automatic rotation of the key material is enabled for the specified KMS key, the rotation period, and the next scheduled rotation date. Automatic key rotation is supported only on symmetric encryption KMS keys.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.getKeyRotationStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Gets the rotation status for the specified KMS key. Specify the key ID or key ARN of the KMS key. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyRotationEnabled` | `boolean \| null` | No | A Boolean value that specifies whether key rotation is enabled. |
+| `KeyId` | `string \| null` | No | Identifies the specified symmetric encryption KMS key. |
+| `RotationPeriodInDays` | `number \| null` | No | The number of days between each automatic rotation. The default value is 365 days. |
+| `NextRotationDate` | `string \| null` | No | The next date that KMS will automatically rotate the key material. ISO 8601 date-time. |
+| `OnDemandRotationStartDate` | `string \| null` | No | Identifies the date and time that an in progress on-demand rotation was initiated. KMS uses a background process to perform rotations. ISO 8601 date-time. |
+
+
+
+---
+
+## getParametersForImport
+
+`kms.getParametersForImport`
+
+Returns the public key and an import token you need to import or reimport key material for a KMS key. By default, KMS keys are created with key material that KMS generates.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.getParametersForImport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | The identifier of the KMS key that will be associated with the imported key material. The Origin of the KMS key must be EXTERNAL. |
+| `WrappingAlgorithm` | `string` | Yes | The algorithm you will use with the RSA public key (PublicKey) in the response to protect your key material during import. One of: RSAES_PKCS1_V1_5, RSAES_OAEP_SHA_1, RSAES_OAEP_SHA_256, RSA_AES_KEY_WRAP_SHA_1, RSA_AES_KEY_WRAP_SHA_256, SM2PKE. |
+| `WrappingKeySpec` | `string` | Yes | The type of RSA public key to return in the response. You will use this wrapping key with the specified wrapping algorithm to protect your key materia… One of: RSA_2048, RSA_3072, RSA_4096, SM2. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string \| null` | No | The Amazon Resource Name (key ARN) of the KMS key to use in a subsequent ImportKeyMaterial request. |
+| `ImportToken` | `object \| null` | No | The import token to send in a subsequent ImportKeyMaterial request. The bytes, base64-encoded. |
+| `PublicKey` | `object \| null` | No | The public key to use to encrypt the key material before importing it with ImportKeyMaterial . The bytes, base64-encoded. |
+| `ParametersValidTo` | `string \| null` | No | The time at which the import token and public key are no longer valid. ISO 8601 date-time. |
+
+<AccordionGroup>
+<Accordion title="ImportToken full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+
+<Accordion title="PublicKey full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPublicKey
+
+`kms.getPublicKey`
+
+Returns the public key of an asymmetric KMS key. Unlike the private key of a asymmetric KMS key, which never leaves KMS unencrypted, callers with kms:GetPublicKey permission can download the public key of an asymmetric KMS key.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.getPublicKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Identifies the asymmetric KMS key that includes the public key. To specify a KMS key, use its key ID, key ARN, alias name, or alias ARN. |
+| `GrantTokens` | `string[]` | No | A list of grant tokens. Use a grant token when your permission to call this operation comes from a new grant that has not yet achieved eventual consis… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string \| null` | No | The Amazon Resource Name (key ARN) of the asymmetric KMS key from which the public key was downloaded. |
+| `PublicKey` | `object \| null` | No | The exported public key. The value is a DER-encoded X.509 public key, also known as SubjectPublicKeyInfo (SPKI), as defined in RFC 5280. The bytes, base64-encoded. |
+| `CustomerMasterKeySpec` | `string \| null` | No | Instead, use the KeySpec field in the GetPublicKey response. The KeySpec and CustomerMasterKeySpec fields have the same value. One of: RSA_2048, RSA_3072, RSA_4096, ECC_NIST_P256, ECC_NIST_P384, ECC_NIST_P521, ECC_SECG_P256K1, SYMMETRIC_DEFAULT, HMAC_224, HMAC_256, HMAC_384, HMAC_512, SM2. |
+| `KeySpec` | `string \| null` | No | The type of the of the public key that was downloaded. One of: RSA_2048, RSA_3072, RSA_4096, ECC_NIST_P256, ECC_NIST_P384, ECC_NIST_P521, ECC_SECG_P256K1, SYMMETRIC_DEFAULT, HMAC_224, HMAC_256, HMAC_384, HMAC_512, SM2, ML_DSA_44, ML_DSA_65, ML_DSA_87, ECC_NIST_EDWARDS25519, ML_KEM_512, ML_KEM_768, ML_KEM_1024. |
+| `KeyUsage` | `string \| null` | No | The permitted use of the public key. Valid values for asymmetric key pairs are ENCRYPT_DECRYPT, SIGN_VERIFY, and KEY_AGREEMENT. One of: SIGN_VERIFY, ENCRYPT_DECRYPT, GENERATE_VERIFY_MAC, KEY_AGREEMENT, ENCAPSULATE_DECAPSULATE. |
+| `EncryptionAlgorithms` | `(string \| null)[] \| null` | No | The encryption algorithms that KMS supports for this key. This information is critical. |
+| `SigningAlgorithms` | `(string \| null)[] \| null` | No | The signing algorithms that KMS supports for this key. This field appears in the response only when the KeyUsage of the public key is SIGN_VERIFY. |
+| `KeyAgreementAlgorithms` | `(string \| null)[] \| null` | No | The key agreement algorithm used to derive a shared secret. This field is present only when the KMS key has a KeyUsage value of KEY_AGREEMENT. |
+| `EncapsulationAlgorithms` | `(string \| null)[] \| null` | No | The key encapsulation algorithm used to establish a shared secret. |
+
+<AccordionGroup>
+<Accordion title="PublicKey full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importKeyMaterial
+
+`kms.importKeyMaterial`
+
+Imports or reimports key material into an existing KMS key that was created without key material. You can also use this operation to set or update the expiration model and expiration date of the imported key material. By default, KMS creates KMS keys with key material that it generates.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.kms.importKeyMaterial({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | The identifier of the KMS key that will be associated with the imported key material. |
+| `ImportToken` | `string \| object \| custom` | Yes | The import token that you received in the response to a previous GetParametersForImport request. Binary data: a string (sent as its UTF-8 bytes), or &#123;base64&#125; for raw bytes. |
+| `EncryptedKeyMaterial` | `string \| object \| custom` | Yes | The encrypted key material to import. The key material must be encrypted under the public wrapping key that GetParametersForImport returned, using the… Binary data: a string (sent as its UTF-8 bytes), or &#123;base64&#125; for raw bytes. |
+| `ValidTo` | `string \| number \| Date` | No | The date and time when the imported key material expires. This parameter is required when the value of the ExpirationModel parameter is KEY_MATERIAL_E… An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `ExpirationModel` | `string` | No | Specifies whether the key material expires. The default is KEY_MATERIAL_EXPIRES. One of: KEY_MATERIAL_EXPIRES, KEY_MATERIAL_DOES_NOT_EXPIRE. |
+| `ImportType` | `string` | No | Indicates whether the key material being imported is previously associated with this KMS key or not. One of: NEW_KEY_MATERIAL, EXISTING_KEY_MATERIAL. |
+| `KeyMaterialDescription` | `string` | No | Description for the key material being imported. This parameter is optional and only usable with symmetric encryption keys. |
+| `KeyMaterialId` | `string` | No | Identifies the key material being imported. This parameter is optional and only usable with symmetric encryption keys. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="ImportToken full type">
+
+```text
+string | {
+  base64: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="EncryptedKeyMaterial full type">
+
+```text
+string | {
+  base64: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string \| null` | No | The Amazon Resource Name (key ARN) of the KMS key into which key material was imported. |
+| `KeyMaterialId` | `string \| null` | No | Identifies the imported key material. |
+
+
+
+---
+
+## listAliases
+
+`kms.listAliases`
+
+Gets a list of aliases in the caller's Amazon Web Services account and region. For more information about aliases, see CreateAlias . By default, the ListAliases operation returns all aliases in the account and region.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.listAliases({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | No | Lists only aliases that are associated with the specified KMS key. Enter a KMS key in your Amazon Web Services account. This parameter is optional. |
+| `Limit` | `number` | No | Use this parameter to specify the maximum number of items to return. |
+| `Marker` | `string` | No | Use this parameter in a subsequent request after you receive a response with truncated results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Aliases` | `object[] \| null` | No | A list of aliases. |
+| `NextMarker` | `string \| null` | No | When Truncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent request. |
+| `Truncated` | `boolean \| null` | No | A flag that indicates whether there are more items in the list. When this value is true, the list in this response is truncated. |
+
+<AccordionGroup>
+<Accordion title="Aliases full type">
+
+```text
+(
+  {
+    AliasName?: string | null,
+    AliasArn?: string | null,
+    TargetKeyId?: string | null,
+    CreationDate?: string | null,
+    LastUpdatedDate?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGrants
+
+`kms.listGrants`
+
+Gets a list of all grants for the specified KMS key. You must specify the KMS key in all requests. You can filter the grant list by grant ID, grantee principal, or grantee service principal.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.listGrants({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Limit` | `number` | No | Use this parameter to specify the maximum number of items to return. |
+| `Marker` | `string` | No | Use this parameter in a subsequent request after you receive a response with truncated results. |
+| `KeyId` | `string` | Yes | Returns only grants for the specified KMS key. This parameter is required. Specify the key ID or key ARN of the KMS key. |
+| `GrantId` | `string` | No | Returns only the grant with the specified grant ID. The grant ID uniquely identifies the grant. |
+| `GranteePrincipal` | `string` | No | Returns only grants where the specified principal is the grantee principal for the grant. |
+| `GranteeServicePrincipal` | `string` | No | Returns only grants where the specified Amazon Web Services service principal is the grantee service principal for the grant. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Grants` | `object[] \| null` | No | A list of grants. |
+| `NextMarker` | `string \| null` | No | When Truncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent request. |
+| `Truncated` | `boolean \| null` | No | A flag that indicates whether there are more items in the list. When this value is true, the list in this response is truncated. |
+
+<AccordionGroup>
+<Accordion title="Grants full type">
+
+```text
+(
+  {
+    KeyId?: string | null,
+    GrantId?: string | null,
+    Name?: string | null,
+    CreationDate?: string | null,
+    GranteePrincipal?: string | null,
+    RetiringPrincipal?: string | null,
+    IssuingAccount?: string | null,
+    Operations?: (string | null)[] | null,
+    Constraints?: {
+      EncryptionContextSubset?: Record<string, string | null> | null,
+      EncryptionContextEquals?: Record<string, string | null> | null,
+      SourceArn?: string | null
+    } | null,
+    GranteeServicePrincipal?: string | null,
+    RetiringServicePrincipal?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listKeyPolicies
+
+`kms.listKeyPolicies`
+
+Gets the names of the key policies that are attached to a KMS key. This operation is designed to get policy names that you can use in a GetKeyPolicy operation. The valid policy names are default and AWS_RAM.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.listKeyPolicies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Gets the names of key policies for the specified KMS key. Specify the key ID or key ARN of the KMS key. |
+| `Limit` | `number` | No | Use this parameter to specify the maximum number of items to return. |
+| `Marker` | `string` | No | Use this parameter in a subsequent request after you receive a response with truncated results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PolicyNames` | `(string \| null)[] \| null` | No | A list of key policy names. Valid values are: default The key policy that you manage. |
+| `NextMarker` | `string \| null` | No | When Truncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent request. |
+| `Truncated` | `boolean \| null` | No | A flag that indicates whether there are more items in the list. When this value is true, the list in this response is truncated. |
+
+
+
+---
+
+## listKeyRotations
+
+`kms.listKeyRotations`
+
+Returns information about the key materials associated with the specified KMS key. You can use the optional IncludeKeyMaterial parameter to control which key materials are included in the response. You must specify the KMS key in all requests.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.listKeyRotations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Gets the key rotations for the specified KMS key. Specify the key ID or key ARN of the KMS key. |
+| `IncludeKeyMaterial` | `string` | No | Use this optional parameter to control which key materials associated with this key are listed in the response. One of: ALL_KEY_MATERIAL, ROTATIONS_ONLY. |
+| `Limit` | `number` | No | Use this parameter to specify the maximum number of items to return. |
+| `Marker` | `string` | No | Use this parameter in a subsequent request after you receive a response with truncated results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Rotations` | `object[] \| null` | No | A list of completed key material rotations. When the optional input parameter IncludeKeyMaterial is specified with a value of ALL_KEY_MATERIAL, this l… |
+| `NextMarker` | `string \| null` | No | When Truncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent request. |
+| `Truncated` | `boolean \| null` | No | A flag that indicates whether there are more items in the list. When this value is true, the list in this response is truncated. |
+
+<AccordionGroup>
+<Accordion title="Rotations full type">
+
+```text
+(
+  {
+    KeyId?: string | null,
+    KeyMaterialId?: string | null,
+    KeyMaterialDescription?: string | null,
+    ImportState?: string | null,
+    KeyMaterialState?: string | null,
+    ExpirationModel?: string | null,
+    ValidTo?: string | null,
+    RotationDate?: string | null,
+    RotationType?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listKeys
+
+`kms.listKeys`
+
+Gets a list of all KMS keys in the caller's Amazon Web Services account and Region. You can also use ListKeys to list KMS keys in the Region that other Amazon Web Services accounts shared with the caller's Amazon Web Services account through Resource Access Manager (RAM).
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.listKeys({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Limit` | `number` | No | Use this parameter to specify the maximum number of items to return. |
+| `Marker` | `string` | No | Use this parameter in a subsequent request after you receive a response with truncated results. |
+| `ResourceOwners` | `string[]` | No | Specifies whose KMS keys to list. Use this parameter to list KMS keys that other Amazon Web Services accounts shared with your Amazon Web Services acc… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Keys` | `object[] \| null` | No | A list of KMS keys. For a KMS key that another Amazon Web Services account shared with you through RAM, the key ARN contains the account ID of the Ama… |
+| `NextMarker` | `string \| null` | No | When Truncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent request. |
+| `Truncated` | `boolean \| null` | No | A flag that indicates whether there are more items in the list. When this value is true, the list in this response is truncated. |
+
+<AccordionGroup>
+<Accordion title="Keys full type">
+
+```text
+(
+  {
+    KeyId?: string | null,
+    KeyArn?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResourceTags
+
+`kms.listResourceTags`
+
+Returns all tags on the specified KMS key. For general information about tags, including the format and syntax, see Tagging Amazon Web Services resources in the Amazon Web Services General Reference . For information about using tags in KMS, see Tags in KMS. Cross-account use : No.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.listResourceTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Gets tags on the specified KMS key. Specify the key ID or key ARN of the KMS key. |
+| `Limit` | `number` | No | Use this parameter to specify the maximum number of items to return. |
+| `Marker` | `string` | No | Use this parameter in a subsequent request after you receive a response with truncated results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Tags` | `object[] \| null` | No | A list of tags. Each tag consists of a tag key and a tag value. Tagging or untagging a KMS key can allow or deny permission to the KMS key. |
+| `NextMarker` | `string \| null` | No | When Truncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent request. |
+| `Truncated` | `boolean \| null` | No | A flag that indicates whether there are more items in the list. When this value is true, the list in this response is truncated. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+(
+  {
+    TagKey?: string | null,
+    TagValue?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRetirableGrants
+
+`kms.listRetirableGrants`
+
+Returns information about all grants in the Amazon Web Services account and Region that have the specified retiring principal or retiring service principal. You can specify any principal in your Amazon Web Services account.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.listRetirableGrants({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Limit` | `number` | No | Use this parameter to specify the maximum number of items to return. |
+| `Marker` | `string` | No | Use this parameter in a subsequent request after you receive a response with truncated results. |
+| `RetiringPrincipal` | `string` | No | The retiring principal for which to list grants. Enter a principal in your Amazon Web Services account. |
+| `RetiringServicePrincipal` | `string` | No | The retiring service principal for which to list grants. This filter is only usable by callers in a service principal. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Grants` | `object[] \| null` | No | A list of grants. |
+| `NextMarker` | `string \| null` | No | When Truncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent request. |
+| `Truncated` | `boolean \| null` | No | A flag that indicates whether there are more items in the list. When this value is true, the list in this response is truncated. |
+
+<AccordionGroup>
+<Accordion title="Grants full type">
+
+```text
+(
+  {
+    KeyId?: string | null,
+    GrantId?: string | null,
+    Name?: string | null,
+    CreationDate?: string | null,
+    GranteePrincipal?: string | null,
+    RetiringPrincipal?: string | null,
+    IssuingAccount?: string | null,
+    Operations?: (string | null)[] | null,
+    Constraints?: {
+      EncryptionContextSubset?: Record<string, string | null> | null,
+      EncryptionContextEquals?: Record<string, string | null> | null,
+      SourceArn?: string | null
+    } | null,
+    GranteeServicePrincipal?: string | null,
+    RetiringServicePrincipal?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putKeyPolicy
+
+`kms.putKeyPolicy`
+
+Attaches a key policy to the specified KMS key. You can use this operation to set only the default key policy. For more information about key policies, see Key Policies in the Key Management Service Developer Guide .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.kms.putKeyPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Sets the key policy on the specified KMS key. Specify the key ID or key ARN of the KMS key. |
+| `PolicyName` | `string` | No | The name of the key policy. If no policy name is specified, the default value is default. |
+| `Policy` | `string` | Yes | The key policy to attach to the KMS key. The key policy must meet the following criteria: The key policy must allow the calling principal to make a su… |
+| `BypassPolicyLockoutSafetyCheck` | `boolean` | No | Skips ("bypasses") the key policy lockout safety check. The default value is false. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## reEncrypt
+
+`kms.reEncrypt`
+
+Decrypts ciphertext and then reencrypts it entirely within KMS. You can use this operation to change the KMS key under which data is encrypted, such as when you manually rotate a KMS key or change the KMS key that protects a ciphertext.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.reEncrypt({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CiphertextBlob` | `string \| object \| custom` | No | Ciphertext of the data to reencrypt. This parameter is required in all cases except when DryRun is true and DryRunModifiers is set to IGNORE_CIPHERTEX… Binary data: a string (sent as its UTF-8 bytes), or &#123;base64&#125; for raw bytes. |
+| `SourceEncryptionContext` | `Record<string, string>` | No | Specifies the encryption context to use to decrypt the ciphertext. Enter the same encryption context that was used to encrypt the ciphertext. |
+| `SourceKeyId` | `string` | No | Specifies the KMS key that KMS will use to decrypt the ciphertext before it is re-encrypted. |
+| `DestinationKeyId` | `string` | Yes | A unique identifier for the KMS key that is used to reencrypt the data. |
+| `DestinationEncryptionContext` | `Record<string, string>` | No | Specifies that encryption context to use when the reencrypting the data. Do not include confidential or sensitive information in this field. |
+| `SourceEncryptionAlgorithm` | `string` | No | Specifies the encryption algorithm that KMS will use to decrypt the ciphertext before it is reencrypted. One of: SYMMETRIC_DEFAULT, RSAES_OAEP_SHA_1, RSAES_OAEP_SHA_256, SM2PKE. |
+| `DestinationEncryptionAlgorithm` | `string` | No | Specifies the encryption algorithm that KMS will use to reecrypt the data after it has decrypted it. One of: SYMMETRIC_DEFAULT, RSAES_OAEP_SHA_1, RSAES_OAEP_SHA_256, SM2PKE. |
+| `GrantTokens` | `string[]` | No | A list of grant tokens. Use a grant token when your permission to call this operation comes from a new grant that has not yet achieved eventual consis… |
+| `DryRun` | `boolean` | No | Checks if your request will succeed. DryRun is an optional parameter. |
+| `DryRunModifiers` | `string[]` | No | Specifies the modifiers to apply to the dry run operation. DryRunModifiers is an optional parameter that only applies when DryRun is set to true. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="CiphertextBlob full type">
+
+```text
+string | {
+  base64: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CiphertextBlob` | `object \| null` | No | The reencrypted data. When you use the HTTP API or the Amazon Web Services CLI, the value is Base64-encoded. Otherwise, it is not Base64-encoded. The bytes, base64-encoded. |
+| `SourceKeyId` | `string \| null` | No | Unique identifier of the KMS key used to originally encrypt the data. |
+| `KeyId` | `string \| null` | No | The Amazon Resource Name (key ARN) of the KMS key that was used to reencrypt the data. |
+| `SourceEncryptionAlgorithm` | `string \| null` | No | The encryption algorithm that was used to decrypt the ciphertext before it was reencrypted. One of: SYMMETRIC_DEFAULT, RSAES_OAEP_SHA_1, RSAES_OAEP_SHA_256, SM2PKE. |
+| `DestinationEncryptionAlgorithm` | `string \| null` | No | The encryption algorithm that was used to reencrypt the data. One of: SYMMETRIC_DEFAULT, RSAES_OAEP_SHA_1, RSAES_OAEP_SHA_256, SM2PKE. |
+| `SourceKeyMaterialId` | `string \| null` | No | The identifier of the key material used to originally encrypt the data. |
+| `DestinationKeyMaterialId` | `string \| null` | No | The identifier of the key material used to reencrypt the data. |
+
+<AccordionGroup>
+<Accordion title="CiphertextBlob full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replicateKey
+
+`kms.replicateKey`
+
+Replicates a multi-Region key into the specified Region. This operation creates a multi-Region replica key based on a multi-Region primary key in a different Region of the same Amazon Web Services partition. You can create multiple replicas of a primary key, but each must be in a different Region.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.kms.replicateKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Identifies the multi-Region primary key that is being replicated. |
+| `ReplicaRegion` | `string` | Yes | The Region ID of the Amazon Web Services Region for this replica key. Enter the Region ID, such as us-east-1 or ap-southeast-2. |
+| `Policy` | `string` | No | The key policy to attach to the KMS key. This parameter is optional. |
+| `BypassPolicyLockoutSafetyCheck` | `boolean` | No | Skips ("bypasses") the key policy lockout safety check. The default value is false. |
+| `Description` | `string` | No | A description of the KMS key. The default value is an empty string (no description). |
+| `Tags` | `object[]` | No | Assigns one or more tags to the replica key. Use this parameter to tag the KMS key when it is created. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  TagKey: string,
+  TagValue: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ReplicaKeyMetadata` | `object \| null` | No | Displays details about the new replica key, including its Amazon Resource Name (key ARN) and Key states of KMS keys. |
+| `ReplicaPolicy` | `string \| null` | No | The key policy of the new replica key. The value is a key policy document in JSON format. |
+| `ReplicaTags` | `object[] \| null` | No | The tags on the new replica key. The value is a list of tag key and tag value pairs. |
+
+<AccordionGroup>
+<Accordion title="ReplicaKeyMetadata full type">
+
+```text
+{
+  AWSAccountId?: string | null,
+  KeyId?: string | null,
+  Arn?: string | null,
+  CreationDate?: string | null,
+  Enabled?: boolean | null,
+  Description?: string | null,
+  KeyUsage?: string | null,
+  KeyState?: string | null,
+  DeletionDate?: string | null,
+  ValidTo?: string | null,
+  Origin?: string | null,
+  CustomKeyStoreId?: string | null,
+  CloudHsmClusterId?: string | null,
+  ExpirationModel?: string | null,
+  KeyManager?: string | null,
+  CustomerMasterKeySpec?: string | null,
+  KeySpec?: string | null,
+  EncryptionAlgorithms?: (string | null)[] | null,
+  SigningAlgorithms?: (string | null)[] | null,
+  KeyAgreementAlgorithms?: (string | null)[] | null,
+  EncapsulationAlgorithms?: (string | null)[] | null,
+  MultiRegion?: boolean | null,
+  MultiRegionConfiguration?: {
+    MultiRegionKeyType?: string | null,
+    PrimaryKey?: {
+      Arn?: string | null,
+      Region?: string | null
+    } | null,
+    ReplicaKeys?: (
+      {
+        Arn?: string | null,
+        Region?: string | null
+      } | null
+    )[] | null
+  } | null,
+  PendingDeletionWindowInDays?: number | null,
+  MacAlgorithms?: (string | null)[] | null,
+  XksKeyConfiguration?: {
+    Id?: string | null
+  } | null,
+  CurrentKeyMaterialId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ReplicaTags full type">
+
+```text
+(
+  {
+    TagKey?: string | null,
+    TagValue?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retireGrant
+
+`kms.retireGrant`
+
+Deletes a grant. Typically, you retire a grant when you no longer need its permissions. To identify the grant to retire, use a grant token, or both the grant ID and a key identifier (key ID or key ARN) of the KMS key. The CreateGrant operation returns both values.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.kms.retireGrant({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GrantToken` | `string` | No | Identifies the grant to be retired. You can use a grant token to identify a new grant even before it has achieved eventual consistency. |
+| `KeyId` | `string` | No | The key ARN KMS key associated with the grant. To find the key ARN, use the ListKeys operation. |
+| `GrantId` | `string` | No | Identifies the grant to retire. To get the grant ID, use CreateGrant , ListGrants , or ListRetirableGrants . |
+| `DryRun` | `boolean` | No | Checks if your request will succeed. DryRun is an optional parameter. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## revokeGrant
+
+`kms.revokeGrant`
+
+Deletes the specified grant. You revoke a grant to terminate the permissions that the grant allows. For more information, see Retiring and revoking grants in the Key Management Service Developer Guide .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.kms.revokeGrant({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | A unique identifier for the KMS key associated with the grant. To get the key ID and key ARN for a KMS key, use ListKeys or DescribeKey . |
+| `GrantId` | `string` | Yes | Identifies the grant to revoke. To get the grant ID, use CreateGrant , ListGrants , or ListRetirableGrants . |
+| `DryRun` | `boolean` | No | Checks if your request will succeed. DryRun is an optional parameter. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## rotateKeyOnDemand
+
+`kms.rotateKeyOnDemand`
+
+Immediately initiates rotation of the key material of the specified symmetric encryption KMS key. You can perform on-demand rotation of the key material in customer managed KMS keys, regardless of whether or not automatic key rotation is enabled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.kms.rotateKeyOnDemand({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Identifies a symmetric encryption KMS key. You cannot perform on-demand rotation of asymmetric KMS keys, HMAC KMS keys, multi-Region KMS keys with imp… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string \| null` | No | Identifies the symmetric encryption KMS key that you initiated on-demand rotation on. |
+
+
+
+---
+
+## scheduleKeyDeletion
+
+`kms.scheduleKeyDeletion`
+
+Schedules the deletion of a KMS key. By default, KMS applies a waiting period of 30 days, but you can specify a waiting period of 7-30 days. When this operation is successful, the key state of the KMS key changes to PendingDeletion and the key can't be used in any cryptographic operations.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.kms.scheduleKeyDeletion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | The unique identifier of the KMS key to delete. Specify the key ID or key ARN of the KMS key. |
+| `PendingWindowInDays` | `number` | No | The waiting period, specified in number of days. After the waiting period ends, KMS deletes the KMS key. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string \| null` | No | The Amazon Resource Name (key ARN) of the KMS key whose deletion is scheduled. |
+| `DeletionDate` | `string \| null` | No | The date and time after which KMS deletes the KMS key. If the KMS key is a multi-Region primary key with replica keys, this field does not appear. ISO 8601 date-time. |
+| `KeyState` | `string \| null` | No | The current status of the KMS key. For more information about how key state affects the use of a KMS key, see Key states of KMS keys in the Key Manage… One of: Creating, Enabled, Disabled, PendingDeletion, PendingImport, PendingReplicaDeletion, Unavailable, Updating. |
+| `PendingWindowInDays` | `number \| null` | No | The waiting period before the KMS key is deleted. If the KMS key is a multi-Region primary key with replicas, the waiting period begins when the last… |
+
+
+
+---
+
+## sign
+
+`kms.sign`
+
+Creates a digital signature for a message or message digest by using the private key in an asymmetric signing KMS key. To verify the signature, use the Verify operation, or use the public key in the same asymmetric KMS key outside of KMS.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.kms.sign({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Identifies an asymmetric KMS key. KMS uses the private key in the asymmetric KMS key to sign the message. |
+| `Message` | `string \| object \| custom` | Yes | Specifies the message or message digest to sign. Messages can be 0-4096 bytes. To sign a larger message, provide a message digest. Binary data: a string (sent as its UTF-8 bytes), or &#123;base64&#125; for raw bytes. |
+| `MessageType` | `string` | No | Tells KMS whether the value of the Message parameter should be hashed as part of the signing algorithm. One of: RAW, DIGEST, EXTERNAL_MU. |
+| `GrantTokens` | `string[]` | No | A list of grant tokens. Use a grant token when your permission to call this operation comes from a new grant that has not yet achieved eventual consis… |
+| `SigningAlgorithm` | `string` | Yes | Specifies the signing algorithm to use when signing the message. One of: RSASSA_PSS_SHA_256, RSASSA_PSS_SHA_384, RSASSA_PSS_SHA_512, RSASSA_PKCS1_V1_5_SHA_256, RSASSA_PKCS1_V1_5_SHA_384, RSASSA_PKCS1_V1_5_SHA_512, ECDSA_SHA_256, ECDSA_SHA_384, ECDSA_SHA_512, SM2DSA, ML_DSA_SHAKE_256, ED25519_SHA_512, ED25519_PH_SHA_512. |
+| `DryRun` | `boolean` | No | Checks if your request will succeed. DryRun is an optional parameter. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Message full type">
+
+```text
+string | {
+  base64: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string \| null` | No | The Amazon Resource Name (key ARN) of the asymmetric KMS key that was used to sign the message. |
+| `Signature` | `object \| null` | No | The cryptographic signature that was generated for the message. The bytes, base64-encoded. |
+| `SigningAlgorithm` | `string \| null` | No | The signing algorithm that was used to sign the message. One of: RSASSA_PSS_SHA_256, RSASSA_PSS_SHA_384, RSASSA_PSS_SHA_512, RSASSA_PKCS1_V1_5_SHA_256, RSASSA_PKCS1_V1_5_SHA_384, RSASSA_PKCS1_V1_5_SHA_512, ECDSA_SHA_256, ECDSA_SHA_384, ECDSA_SHA_512, SM2DSA, ML_DSA_SHAKE_256, ED25519_SHA_512, ED25519_PH_SHA_512. |
+
+<AccordionGroup>
+<Accordion title="Signature full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tagResource
+
+`kms.tagResource`
+
+Adds or edits tags on a customer managed key. Tagging or untagging a KMS key can allow or deny permission to the KMS key. For details, see ABAC for KMS in the Key Management Service Developer Guide . Each tag consists of a tag key and a tag value, both of which are case-sensitive strings.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.kms.tagResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Identifies a customer managed key in the account and Region. Specify the key ID or key ARN of the KMS key. |
+| `Tags` | `object[]` | Yes | One or more tags. Each tag consists of a tag key and a tag value. The tag value can be an empty (null) string. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  TagKey: string,
+  TagValue: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## untagResource
+
+`kms.untagResource`
+
+Deletes tags from a customer managed key. To delete a tag, specify the tag key and the KMS key. Tagging or untagging a KMS key can allow or deny permission to the KMS key. For details, see ABAC for KMS in the Key Management Service Developer Guide .
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.kms.untagResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Identifies the KMS key from which you are removing tags. Specify the key ID or key ARN of the KMS key. |
+| `TagKeys` | `string[]` | Yes | One or more tag keys. Specify only the tag keys, not the tag values. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateAlias
+
+`kms.updateAlias`
+
+Associates an existing KMS alias with a different KMS key. Each alias is associated with only one KMS key at a time, although a KMS key can have multiple aliases. The alias and the KMS key must be in the same Amazon Web Services account and Region.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.kms.updateAlias({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AliasName` | `string` | Yes | Identifies the alias that is changing its KMS key. This value must begin with alias/ followed by the alias name, such as alias/ExampleAlias. |
+| `TargetKeyId` | `string` | Yes | Identifies the customer managed key to associate with the alias. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateCustomKeyStore
+
+`kms.updateCustomKeyStore`
+
+Changes the properties of a custom key store. You can use this operation to change the properties of an CloudHSM key store or an external key store. Use the required CustomKeyStoreId parameter to identify the custom key store. Use the remaining optional parameters to change its properties.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.kms.updateCustomKeyStore({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CustomKeyStoreId` | `string` | Yes | Identifies the custom key store that you want to update. Enter the ID of the custom key store. |
+| `NewCustomKeyStoreName` | `string` | No | Changes the friendly name of the custom key store to the value that you specify. |
+| `KeyStorePassword` | `string` | No | Enter the current password of the kmsuser crypto user (CU) in the CloudHSM cluster that is associated with the custom key store. |
+| `CloudHsmClusterId` | `string` | No | Associates the custom key store with a related CloudHSM cluster. |
+| `XksProxyUriEndpoint` | `string` | No | Changes the URI endpoint that KMS uses to connect to your external key store proxy (XKS proxy). |
+| `XksProxyUriPath` | `string` | No | Changes the base path to the proxy APIs for this external key store. |
+| `XksProxyVpcEndpointServiceName` | `string` | No | Changes the name that KMS uses to identify the Amazon VPC endpoint service for your external key store proxy (XKS proxy). |
+| `XksProxyVpcEndpointServiceOwner` | `string` | No | Changes the Amazon Web Services account ID that KMS uses to identify the Amazon VPC endpoint service for your external key store proxy (XKS proxy). |
+| `XksProxyAuthenticationCredential` | `object` | No | Changes the credentials that KMS uses to sign requests to the external key store proxy (XKS proxy). |
+| `XksProxyConnectivity` | `string` | No | Changes the connectivity setting for the external key store. To indicate that the external key store proxy uses a Amazon VPC endpoint service to commu… One of: PUBLIC_ENDPOINT, VPC_ENDPOINT_SERVICE. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="XksProxyAuthenticationCredential full type">
+
+```text
+{
+  AccessKeyId: string,
+  RawSecretAccessKey: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateKeyDescription
+
+`kms.updateKeyDescription`
+
+Updates the description of a KMS key. To see the description of a KMS key, use DescribeKey . The KMS key that you use for this operation must be in a compatible key state. For details, see Key states of KMS keys in the Key Management Service Developer Guide . Cross-account use : No.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.kms.updateKeyDescription({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Updates the description of the specified KMS key. Specify the key ID or key ARN of the KMS key. |
+| `Description` | `string` | Yes | New description for the KMS key. Do not include confidential or sensitive information in this field. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updatePrimaryRegion
+
+`kms.updatePrimaryRegion`
+
+Changes the primary key of a multi-Region key. This operation changes the replica key in the specified Region to a primary key and changes the former primary key to a replica key. For example, suppose you have a primary key in us-east-1 and a replica key in eu-west-2.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.kms.updatePrimaryRegion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Identifies the current primary key. When the operation completes, this KMS key will be a replica key. |
+| `PrimaryRegion` | `string` | Yes | The Amazon Web Services Region of the new primary key. Enter the Region ID, such as us-east-1 or ap-southeast-2. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## verify
+
+`kms.verify`
+
+Verifies a digital signature that was generated by the Sign operation. Verification confirms that an authorized user signed the message with the specified KMS key and signing algorithm, and the message hasn't changed since it was signed.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.verify({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string` | Yes | Identifies the asymmetric KMS key that will be used to verify the signature. This must be the same KMS key that was used to generate the signature. |
+| `Message` | `string \| object \| custom` | Yes | Specifies the message that was signed. You can submit a raw message of up to 4096 bytes, or a hash digest of the message. Binary data: a string (sent as its UTF-8 bytes), or &#123;base64&#125; for raw bytes. |
+| `MessageType` | `string` | No | Tells KMS whether the value of the Message parameter should be hashed as part of the signing algorithm. One of: RAW, DIGEST, EXTERNAL_MU. |
+| `Signature` | `string \| object \| custom` | Yes | The signature that the Sign operation generated. Binary data: a string (sent as its UTF-8 bytes), or &#123;base64&#125; for raw bytes. |
+| `SigningAlgorithm` | `string` | Yes | The signing algorithm that was used to sign the message. If you submit a different algorithm, the signature verification fails. One of: RSASSA_PSS_SHA_256, RSASSA_PSS_SHA_384, RSASSA_PSS_SHA_512, RSASSA_PKCS1_V1_5_SHA_256, RSASSA_PKCS1_V1_5_SHA_384, RSASSA_PKCS1_V1_5_SHA_512, ECDSA_SHA_256, ECDSA_SHA_384, ECDSA_SHA_512, SM2DSA, ML_DSA_SHAKE_256, ED25519_SHA_512, ED25519_PH_SHA_512. |
+| `GrantTokens` | `string[]` | No | A list of grant tokens. Use a grant token when your permission to call this operation comes from a new grant that has not yet achieved eventual consis… |
+| `DryRun` | `boolean` | No | Checks if your request will succeed. DryRun is an optional parameter. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Message full type">
+
+```text
+string | {
+  base64: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="Signature full type">
+
+```text
+string | {
+  base64: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string \| null` | No | The Amazon Resource Name (key ARN) of the asymmetric KMS key that was used to verify the signature. |
+| `SignatureValid` | `boolean \| null` | No | A Boolean value that indicates whether the signature was verified. |
+| `SigningAlgorithm` | `string \| null` | No | The signing algorithm that was used to verify the signature. One of: RSASSA_PSS_SHA_256, RSASSA_PSS_SHA_384, RSASSA_PSS_SHA_512, RSASSA_PKCS1_V1_5_SHA_256, RSASSA_PKCS1_V1_5_SHA_384, RSASSA_PKCS1_V1_5_SHA_512, ECDSA_SHA_256, ECDSA_SHA_384, ECDSA_SHA_512, SM2DSA, ML_DSA_SHAKE_256, ED25519_SHA_512, ED25519_PH_SHA_512. |
+
+
+
+---
+
+## verifyMac
+
+`kms.verifyMac`
+
+Verifies the hash-based message authentication code (HMAC) for a specified message, HMAC KMS key, and MAC algorithm. To verify the HMAC, VerifyMac computes an HMAC using the message, HMAC KMS key, and MAC algorithm that you specify, and compares the computed HMAC to the HMAC that you specify.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.kms.verifyMac({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Message` | `string \| object \| custom` | Yes | The message that will be used in the verification. Enter the same message that was used to generate the HMAC. Binary data: a string (sent as its UTF-8 bytes), or &#123;base64&#125; for raw bytes. |
+| `KeyId` | `string` | Yes | The KMS key that will be used in the verification. Enter a key ID of the KMS key that was used to generate the HMAC. |
+| `MacAlgorithm` | `string` | Yes | The MAC algorithm that will be used in the verification. Enter the same MAC algorithm that was used to compute the HMAC. One of: HMAC_SHA_224, HMAC_SHA_256, HMAC_SHA_384, HMAC_SHA_512. |
+| `Mac` | `string \| object \| custom` | Yes | The HMAC to verify. Enter the HMAC that was generated by the GenerateMac operation when you specified the same message, HMAC KMS key, and MAC algorith… Binary data: a string (sent as its UTF-8 bytes), or &#123;base64&#125; for raw bytes. |
+| `GrantTokens` | `string[]` | No | A list of grant tokens. Use a grant token when your permission to call this operation comes from a new grant that has not yet achieved eventual consis… |
+| `DryRun` | `boolean` | No | Checks if your request will succeed. DryRun is an optional parameter. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Message full type">
+
+```text
+string | {
+  base64: string
+} | custom
+```
+</Accordion>
+
+<Accordion title="Mac full type">
+
+```text
+string | {
+  base64: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyId` | `string \| null` | No | The HMAC KMS key used in the verification. |
+| `MacValid` | `boolean \| null` | No | A Boolean value that indicates whether the HMAC was verified. A value of True indicates that the HMAC (Mac) was generated with the specified Message,… |
+| `MacAlgorithm` | `string \| null` | No | The MAC algorithm used in the verification. One of: HMAC_SHA_224, HMAC_SHA_256, HMAC_SHA_384, HMAC_SHA_512. |
+
+
+
+---
+

@@ -1,0 +1,164 @@
+---
+title: "PingOne API: Risk Settings"
+sidebarTitle: "Risk Settings"
+description: "PingOne API reference for Risk Settings: 2 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`riskSettings.get`
+
+Returns the global risk settings defined for the environment. Refer to Protect settings for descriptions of the objects and fields returned. Needs the PingOne permission `risk:read:riskSettings`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.riskSettings.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `dataRetention` | `object \| null` | No | The object that contains the fields for setting the data retention period for specific risk predictors. |
+| `environment` | `object \| null` | No | — |
+| `updatedAt` | `string \| null` | No | The date and time the Protect settings were last updated (format ISO-8061). |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="dataRetention full type">
+
+```text
+{
+  newDeviceInDays?: number | null,
+  userBasedRiskBehaviorInDays?: number | null,
+  userLocationAnomalyInDays?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`riskSettings.update`
+
+This request uses the `riskSettings` endpoint to modify the maximum data retention periods for the risk data that is used by the following predictors: New Device; User Location Anomaly; User Base Risk Behavior Note that when you modify the maximum data retention period, the new period applies only to the data collected after you changed the setting. Needs the PingOne permission `risk:update:riskSettings`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.riskSettings.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	dataRetention: { userLocationAnomalyInDays: 60, newDeviceInDays: 180, userBasedRiskBehaviorInDays: 90 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `dataRetention` | `object` | Yes | The object that contains the fields for setting the data retention period for specific risk predictors. |
+| `environment` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataRetention full type">
+
+```text
+{
+  newDeviceInDays: number,
+  userBasedRiskBehaviorInDays: number,
+  userLocationAnomalyInDays: number
+}
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `dataRetention` | `object \| null` | No | The object that contains the fields for setting the data retention period for specific risk predictors. |
+| `environment` | `object \| null` | No | — |
+| `updatedAt` | `string \| null` | No | The date and time the Protect settings were last updated (format ISO-8061). |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="dataRetention full type">
+
+```text
+{
+  newDeviceInDays?: number | null,
+  userBasedRiskBehaviorInDays?: number | null,
+  userLocationAnomalyInDays?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

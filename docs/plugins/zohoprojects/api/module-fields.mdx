@@ -1,0 +1,397 @@
+---
+title: "Zoho Projects API: Module Fields"
+sidebarTitle: "Module Fields"
+description: "Zoho Projects API reference for Module Fields: 5 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrUpdateField
+
+`moduleFields.createOrUpdateField`
+
+Create a new field or update an existing field in a module layout.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.moduleFields.createOrUpdateField({ portal_id: '123456789', module: 'Contacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module` | `string` | Yes | Enter the module API name or ID. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `layout_id` | `string` | No | Enter the layout ID. You can obtain it from the [Get Layouts API](module_meta/module_layouts#module_meta-module_layouts-get_layout_list) (the "id" field in the response). |
+| `section_id` | `string` | No | Enter the section ID. |
+| `position` | `object` | No | Specify the position of the section in the layout. |
+| `id` | `string` | No | Enter the field ID to update. Omit it to create a new field. |
+| `display_name` | `string` | No | Enter the field name. |
+| `field_type` | `string` | No | Enter the field type, for example singleline or picklist. |
+| `data_type` | `string` | No | Enter the data type. |
+| `field_property` | `object` | No | Enter the field property. |
+
+<AccordionGroup>
+<Accordion title="position full type">
+
+```text
+{
+  before_id?: string,
+  after_id?: string,
+  exact_position?: number,
+  known_position?: first | last
+}
+```
+</Accordion>
+
+<Accordion title="field_property full type">
+
+```text
+{
+  description?: string,
+  is_pii?: boolean,
+  is_encrypted?: boolean,
+  context_property?: {
+    default_value?: string,
+    is_mandatory?: boolean,
+    has_info?: boolean,
+    permission?: all_users | direct_user | client_user,
+    is_added_to_resolution?: boolean,
+    is_added_to_public_form?: boolean
+  },
+  field_type_properties?: {
+    currencylist_type?: project_currency | field_currency,
+    currency_value?: string,
+    precision_value?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7,
+    userlist_type?: all_users | selected_users | selected_roles,
+    target_module?: {
+      api_name?: string
+    },
+    target_fields?: string[],
+    project_selection_type?: all_projects | current_project | selected_projects,
+    selected_projects?: string[],
+    is_related_list_enabled?: boolean,
+    related_list_name?: string,
+    related_list_columns?: string[],
+    service?: string,
+    module?: string,
+    fields?: string,
+    field?: string,
+    output_format?: NONE | SINGLELINE | MULTILINE | INTEGER | DECIMAL | CURRENCY | PERCENTAGE | DAY | TIME | BOOLEAN | DATE,
+    output_precision?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8,
+    formula_value?: string,
+    output_currency_symbol?: string,
+    return_type?: SINGLELINE | MULTILINE | INTEGER | DECIMAL | CHAR | BOOLEAN | DATE,
+    data_type?: CHAR | TEXT | LONG | DOUBLE | BOOLEAN | DATE,
+    min_length?: number,
+    max_length?: number,
+    status?: boolean,
+    summary_linked_module_name?: string,
+    summary_linked_module_id?: string,
+    summary_linked_module_field_id?: string,
+    summary_linked_module_function?: string,
+    summary_linked_module_returntype?: string,
+    summary_linked_module_extradata?: {
+      data_from?: string,
+      include_current_data?: boolean
+    },
+    summary_precision?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8,
+    summary_currency_symbol?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  field_name?: string | null,
+  display_name?: string | null,
+  field_type?: string | null,
+  is_default?: boolean | null,
+  field_property?: {
+    field_type_properties?: {
+      max_options_allowed?: number | null,
+      max_options_select?: number | null,
+      options_type?: string | null
+    } | null,
+    context_property?: {
+      default_value?: string | null,
+      is_mandatory?: boolean | null,
+      has_info?: boolean | null
+    } | null,
+    is_pii?: boolean | null,
+    is_encrypted?: boolean | null,
+    metadata_property?: {
+      is_property_mutable?: boolean | null,
+      is_removable?: boolean | null,
+      is_mandate_enabled?: boolean | null,
+      has_field_level_permission?: boolean | null
+    } | null,
+    scope?: string | null
+  } | null,
+  is_deactivated?: boolean | null
+} | {
+  is_default?: boolean | null,
+  field_property?: {
+    is_pii?: boolean | null,
+    is_encrypted?: boolean | null,
+    scope?: string | null,
+    description?: string | null,
+    field_type_properties?: {
+      max_length?: number | null
+    } | null,
+    context_property?: {
+      is_mandatory?: boolean | null,
+      has_info?: boolean | null
+    } | null
+  } | null,
+  id?: string | null,
+  display_name?: string | null,
+  field_type?: string | null,
+  field_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`moduleFields.delete`
+
+Remove a field from the custom module.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.moduleFields.delete({ portal_id: '123456789', field_id: '3888833000000114027', module: 'Contacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `field_id` | `string` | Yes | Identifier of a field. Obtained from the [Get Fields API](module_meta/module_fields#module_meta-module_fields-get_field_info_for_a_custom_module) - the "id" field in the response corresponds to field_id. |
+| `module` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## getAssociatedLayouts
+
+`moduleFields.getAssociatedLayouts`
+
+Retrieve the associated layouts of a field.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.moduleFields.getAssociatedLayouts({ portal_id: '123456789', field_id: '3888833000000114027', module: 'Contacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `field_id` | `string` | Yes | Identifier of a field. Obtained from the [Get Fields API](module_meta/module_fields#module_meta-module_fields-get_field_info_for_a_custom_module) - the "id" field in the response corresponds to field_id. |
+| `module` | `string` | Yes | Enter the module API name or ID. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `filter` | `object` | No | Enter the filter criteria to refine the results. Use it to combine multiple filter conditions. |
+| `page` | `number` | No | Specify the page of associated layouts |
+| `per_page` | `number` | No | Specify the range of associated layouts |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  ignore?: {
+    id: string
+  }[],
+  search_term?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAssociatedProjects
+
+`moduleFields.getAssociatedProjects`
+
+Retrieve the associated projects of a field.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.moduleFields.getAssociatedProjects({ portal_id: '123456789', field_id: '3888833000000114027', module: 'Contacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `field_id` | `string` | Yes | Identifier of a field. Obtained from the [Get Fields API](module_meta/module_fields#module_meta-module_fields-get_field_info_for_a_custom_module) - the "id" field in the response corresponds to field_id. |
+| `module` | `string` | Yes | Enter the module API name or ID. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `filter` | `object` | No | Enter the filter criteria. |
+| `page` | `number` | No | Specify the page of associated projects |
+| `per_page` | `number` | No | Specify the range of associated projects |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  search_term?: string,
+  is_active_project?: boolean,
+  is_user_associated_project?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getFieldInfoForACustomModule
+
+`moduleFields.getFieldInfoForACustomModule`
+
+Retrieve the list of fields available in a module along with their metadata such as API name, display name, and field type.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.moduleFields.getFieldInfoForACustomModule({ portal_id: '123456789', module: 'Contacts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module` | `string` | Yes | Enter the module API name or ID. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `filter` | `object` | No | Enter the filter criteria to refine the results. Use it to combine multiple filter conditions. |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  is_mandatory?: boolean,
+  is_renamed?: boolean,
+  is_default?: boolean,
+  is_unassociated?: boolean,
+  is_association_info_needed?: boolean,
+  is_formula_based_list?: boolean,
+  layout_id?: string,
+  project_id?: string,
+  field_ids?: string[],
+  fields?: string[],
+  search_term?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  field_name?: string | null,
+  display_name?: string | null,
+  field_type?: string | null,
+  is_default?: boolean | null,
+  field_property?: {
+    field_type_properties?: {
+      date_storage_type?: string | null
+    } | null,
+    context_property?: {
+      is_mandatory?: boolean | null,
+      has_info?: boolean | null
+    } | null,
+    is_pii?: boolean | null,
+    is_encrypted?: boolean | null,
+    metadata_property?: {
+      is_property_mutable?: boolean | null,
+      is_removable?: boolean | null,
+      is_mandate_enabled?: boolean | null,
+      has_field_level_permission?: boolean | null
+    } | null,
+    scope?: string | null
+  } | null,
+  is_deactivated?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

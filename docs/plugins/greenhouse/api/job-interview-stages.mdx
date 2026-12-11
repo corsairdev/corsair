@@ -1,0 +1,92 @@
+---
+title: "Greenhouse API: Job Interview Stages"
+sidebarTitle: "Job Interview Stages"
+description: "Greenhouse API reference for Job Interview Stages: 1 `greenhouse.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`jobInterviewStages.list`
+
+Lists the stages of jobs' interview plans. To list the interview slots inside a stage, use `GET /v3/job_interviews`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:job_interview_stages:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.jobInterviewStages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `job_ids` | `number[]` | No | Return only interview stages belonging to these job (hiring plan) ids. Each interview stage is scoped to a single job. |
+| `fields` | `(active \| created_at \| dwell_time_days \| id \| job_id \| name \| sort_order \| updated_at)[]` | No | Comma separated list of fields to return |
+| `active` | `boolean` | No | Filter by whether the stage is on the job's current interview plan. Omit to return both active and inactive stages; pass `true` to restrict to the current plan or `false` to return only retired stages. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  job_id?: number | null,
+  sort_order?: number | null,
+  name?: string | null,
+  active?: boolean | null,
+  dwell_time_days?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

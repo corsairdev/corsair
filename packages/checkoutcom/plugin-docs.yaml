@@ -1,0 +1,231 @@
+# Display copy for the generated docs and the catalog, plus one call example per operation.
+# Examples come from the spec's own example values; docs-examples.test.ts parses each one.
+displayName: Checkout.com
+domain: checkout.com
+category: finance
+description: "Take payments, refunds and payouts, move funds between entities, and manage customers, stored instruments, disputes, payment links, hosted payment pages, reports and event workflows through the Checkout.com API (101 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Sign in with a secret API key from the Checkout.com Dashboard (Developers > Keys) and store the account's unique `prefix` (Developers > Overview): calls go to `https://{prefix}.api.checkout.com`, or the sandbox host for a `sk_sbox_` key. The default tenant can pass `key` and `prefix` as options.
+
+  Payments, captures, refunds, voids, reversals, transfers, payment links and hosted payment pages, accepting a dispute, forwarding card data, stored instruments and secrets, workflow destinations and sub-entity payout settings need approval. Amounts are in the currency's minor unit. Pass `idempotency_key` on payments and transfers so a retry never charges or moves money twice; writes are never replayed by the plugin.
+
+  Raw card data is not accepted: no full card number or CVV goes through the plugin, so Corsair stays out of PCI scope. Pay, store, refund to or pay out to a card by token (`tok_`, from Checkout.com's Frames or Flow), instrument id (`src_`) or network token; card metadata is looked up by BIN, token or instrument id.
+
+  Balances, transfers, the Forward API and its secrets, and sub-entity files are on their own hosts (`balances.`, `transfers.`, `forward.` and `files.checkout.com`, or the sandbox ones).
+
+  Answers mask a workflow webhook action's header values (an `Authorization` value) and keep only the last 4 characters of national id, document, tax, IBAN and bank account numbers, mask dates of birth, and drop the encrypted card number, the 3DS cryptogram and workflow signing keys.
+
+  Left out: routes that take an OAuth token with a product scope (Issuing, Inventory, network tokens, card testing and the sandbox simulators, forex, standalone authentication), the Identity Verification add-on (document and biometric checks), routes that take the public key (client-side tokenization), the Agentic Commerce Protocol route (signed by the agent platform), and the multipart dispute file upload. Checkout.com delivers events through workflows; receiving them as webhooks is not built yet.
+examples:
+  read:
+    path: payments.get
+    title: Get a payment
+    args: {"id": "pay_mbabizu24mvu3mela5njyhpit4"}
+  write:
+    path: paymentLinks.create
+    title: Create a payment link
+    args: {"amount": 1000, "currency": "GBP", "reference": "ORD-123A", "billing": {"address": {"country": "GB"}}, "processing_channel_id": "pc_ovo75iz4hdyudnx6tu74mum3fq"}
+apiExamples:
+  bacs.sendPreNotification:
+    args: {"source_id": "src_wmlfc3zyhqzehihu7giusaaawu", "notification_type": "advance_notice", "collection_date": "2026-07-15", "amount": 4999, "currency": "GBP", "reference": "INV-12345", "customer_email": "customer@example.com", "billing_descriptor": "CHECKOUT", "support_email": "support@example.com", "support_phone": "+447700900123"}
+  balances.get:
+    args: {"id": "ent_w4jelhppmfiufdnatam37wrfc4"}
+  balances.getTopUpInstructions:
+    args: {"entityId": "ent_w4jelhppmfiufdnatam37wrfc4", "currencyAccountId": "ca_g5y7d6jo4e2urgforcbf2ey5jm"}
+  cardMetadata.get:
+    args: {"source": {"type": "bin", "bin": "453946"}, "format": "basic"}
+  complianceRequests.get:
+    args: {"payment_id": "pay_mbabizu24mvu3mela5njyhpit4"}
+  complianceRequests.respond:
+    args: {"payment_id": "pay_mbabizu24mvu3mela5njyhpit4", "fields": {"sender": [{"name": "date_of_birth", "value": "1985-05-15", "not_available": false}]}}
+  customers.create:
+    args: {"email": "brucewayne@gmail.com", "name": "Bruce Wayne", "phone": {"country_code": "+1", "number": "415 555 2671"}, "default": "src_wmlfc3zyhqzehihu7giusaaawu"}
+  customers.delete:
+    args: {"identifier": "cus_y3oqhf46pyzuxjbcn2giaqnb44"}
+  customers.get:
+    args: {"identifier": "cus_y3oqhf46pyzuxjbcn2giaqnb44"}
+  customers.update:
+    args: {"identifier": "cus_y3oqhf46pyzuxjbcn2giaqnb44", "name": "Jia Tsang", "phone": {"country_code": "+44", "number": "7700900123"}}
+  disputes.accept:
+    args: {"dispute_id": "dsp_rbhwd2qrg13uhrp2newf4ayvz1"}
+  disputes.get:
+    args: {"dispute_id": "dsp_rbhwd2qrg13uhrp2newf4ayvz1"}
+  disputes.getSchemeFiles:
+    args: {"dispute_id": "dsp_rbhwd2qrg13uhrp2newf4ayvz1"}
+  disputes.getSubmittedArbitrationEvidence:
+    args: {"dispute_id": "dsp_rbhwd2qrg13uhrp2newf4ayvz1"}
+  disputes.getSubmittedEvidence:
+    args: {"dispute_id": "dsp_rbhwd2qrg13uhrp2newf4ayvz1"}
+  disputes.list:
+    args: {}
+  disputes.provideEvidence:
+    args: {"dispute_id": "dsp_rbhwd2qrg13uhrp2newf4ayvz1", "proof_of_delivery_or_service_file": "file_jmbfgkjromvcrn9t4qu4", "proof_of_delivery_or_service_text": "Delivered to the billing address on 2026-11-03, signed for."}
+  files.get:
+    args: {"file_id": "file_6lbss42ezvoufcb2beo76rvwly"}
+  financialActions.list:
+    args: {}
+  forward.get:
+    args: {"id": "fwd_01HK153X00VZ1K15Z3HYC0QGPN"}
+  forward.send:
+    args: {"source": {"type": "id", "id": "src_v5rgkf3gdtpuzjqesyxmyodnya"}, "reference": "ORD-5023-4E89", "destination_request": {"url": "https://example.com/payments", "method": "POST", "headers": {"raw": {"Idempotency-Key": "xe4fad12367dfgrds"}}, "body": "{\"amount\": 1000, \"card\": {\"number\": \"{{card_number}}\"}}"}}
+  hostedPayments.create:
+    args: {"amount": 1000, "currency": "GBP", "reference": "ORD-123A", "billing": {"address": {"country": "GB"}}, "processing_channel_id": "pc_ovo75iz4hdyudnx6tu74mum3fq", "success_url": "https://example.com/payments/success", "cancel_url": "https://example.com/payments/cancel", "failure_url": "https://example.com/payments/failure"}
+  hostedPayments.get:
+    args: {"id": "hpp_xGQBg0AXl3cM"}
+  instruments.create:
+    args: {"instrument": {"type": "token", "token": "tok_4gzeau5o2uqubbk6fufs3m7p54", "customer": {"id": "cus_y3oqhf46pyzuxjbcn2giaqnb44"}}}
+  instruments.delete:
+    args: {"id": "src_ubfj2q76miwundwlk72vxt2i7q"}
+  instruments.get:
+    args: {"id": "src_wmlfc3zyhqzehihu7giusaaawu"}
+  instruments.update:
+    args: {"id": "src_wmlfc3zyhqzehihu7giusaaawu", "changes": {"type": "card", "name": "Personal card", "expiry_month": 10, "expiry_year": 2030}}
+  paymentContexts.create:
+    args: {"source": {"type": "paypal"}, "currency": "USD", "amount": 6540, "processing_channel_id": "pc_ovo75iz4hdyudnx6tu74mum3fq", "reference": "ORD-5023-4E89"}
+  paymentContexts.get:
+    args: {"id": "pct_y3oqhf46pyzuxjbcn2giaqnb44"}
+  paymentLinks.create:
+    args: {"amount": 1000, "currency": "GBP", "reference": "ORD-123A", "billing": {"address": {"country": "GB"}}, "processing_channel_id": "pc_ovo75iz4hdyudnx6tu74mum3fq"}
+  paymentLinks.get:
+    args: {"id": "pl_ELqQJXdXzabU"}
+  paymentMethods.list:
+    args: {"processing_channel_id": "pc_q4dbxom5jbgudnjzjpz7j2z6uq"}
+  paymentSessions.create:
+    args: {"amount": 6540, "currency": "USD", "reference": "ORD-5023-4E89", "billing": {"address": {"country": "GB"}}, "processing_channel_id": "pc_ovo75iz4hdyudnx6tu74mum3fq", "success_url": "https://example.com/payments/success", "failure_url": "https://example.com/payments/failure"}
+  paymentSessions.createWithPayment:
+    args: {"session_data": "^h1rx^NrFG_vb_cMPu1G5xg", "amount": 6540, "currency": "USD", "reference": "ORD-5023-4E89", "billing": {"address": {"country": "GB"}}, "processing_channel_id": "pc_ovo75iz4hdyudnx6tu74mum3fq", "success_url": "https://example.com/payments/success", "failure_url": "https://example.com/payments/failure"}
+  paymentSessions.submit:
+    args: {"id": "ps_2Un6Xb0VH5n7hRkjFi4Pp4JdP8Y", "session_data": "^h1rx^NrFG_vb_cMPu1G5xg", "amount": 6540}
+  paymentSetups.confirm:
+    args: {"id": "pset_r7fcyhdx3qbunk7ucmgo3ykvf4", "payment_method_name": "card"}
+  paymentSetups.create:
+    args: {"processing_channel_id": "pc_ovo75iz4hdyudnx6tu74mum3fq", "amount": 6540, "currency": "GBP", "reference": "ORD-5023-4E89"}
+  paymentSetups.get:
+    args: {"id": "pay_mbabizu24mvu3mela5njyhpit4"}
+  paymentSetups.update:
+    args: {"id": "pset_r7fcyhdx3qbunk7ucmgo3ykvf4", "processing_channel_id": "pc_ovo75iz4hdyudnx6tu74mum3fq", "amount": 7000, "currency": "GBP"}
+  payments.cancelScheduledRetry:
+    args: {"id": "pay_mbabizu24mvu3mela5njyhpit4", "reference": "ORD-5023-4E89"}
+  payments.capture:
+    args: {"id": "pay_mbabizu24mvu3mela5njyhpit4", "amount": 6540, "reference": "ORD-5023-4E89-capture"}
+  payments.get:
+    args: {"id": "pay_mbabizu24mvu3mela5njyhpit4"}
+  payments.incrementAuthorization:
+    args: {"id": "pay_mbabizu24mvu3mela5njyhpit4", "amount": 6540, "reference": "ORD-5023-4E89"}
+  payments.list:
+    args: {"reference": "ORD-5023-4E89", "limit": 10}
+  payments.listActions:
+    args: {"id": "pay_mbabizu24mvu3mela5njyhpit4"}
+  payments.refund:
+    args: {"id": "pay_mbabizu24mvu3mela5njyhpit4", "amount": 1000, "reference": "RFD-5023-4E89"}
+  payments.request:
+    args: {"idempotency_key": "order-5023-4e89-attempt-1", "request": {"source": {"type": "id", "id": "src_nwd3m4in3hkuddfpjsaevunhdy"}, "amount": 6540, "currency": "USD", "reference": "ORD-5023-4E89", "processing_channel_id": "pc_ovo75iz4hdyudnx6tu74mum3fq", "capture": false}}
+  payments.reverse:
+    args: {"id": "pay_mbabizu24mvu3mela5njyhpit4", "reference": "ORD-5023-4E89"}
+  payments.search:
+    args: {"query": "id:'pay_mbabizu24mvu3mela5njyhpit4'", "limit": 10, "from": "2023-08-24T14:15:22Z", "to": "2023-08-24T14:15:22Z"}
+  payments.void:
+    args: {"id": "pay_mbabizu24mvu3mela5njyhpit4", "amount": 6540, "reference": "ORD-5023-4E89"}
+  reports.get:
+    args: {"id": "rpt_lmmldzousk7etoqijqundqexa4"}
+  reports.getFile:
+    args: {"id": "rpt_lmmldzousk7etoqijqundqexa4", "fileId": "file_7ysmgfkj4ipunduud22uf73iey"}
+  reports.list:
+    args: {}
+  secrets.create:
+    args: {"name": "secret_name", "value": "plaintext", "entity_id": "ent_12345"}
+  secrets.delete:
+    args: {"name": "dlocal_secret_key"}
+  secrets.list:
+    args: {}
+  secrets.update:
+    args: {"name": "dlocal_secret_key", "entity_id": "ent_1234", "value": "NEW_VALUE_1"}
+  subEntities.addPaymentInstrument:
+    args: {"id": "ent_w4jelhppmfiufdnatam37wrfc4", "instrument": {"label": "Bob's Bank Account", "type": "bank_account", "currency": "GBP", "country": "GB", "account_holder": "Hannah Bret", "instrument_details": {"account_number": "12345678", "bank_code": "050389"}, "document": {"type": "bank_statement", "file_id": "file_wxglze3wwywujg4nna5fb7ldli"}}}
+  subEntities.addReserveRule:
+    args: {"id": "ent_w4jelhppmfiufdnatam37wrfc4", "type": "rolling", "valid_from": "2001-01-01T13:33:00.0000000+00:00", "rolling": {"percentage": 10, "holding_duration": {"weeks": 2}}}
+  subEntities.createFileUpload:
+    args: {"entityId": "ent_w4jelhppmfiufdnatam37wrfc4", "purpose": "identity_verification"}
+  subEntities.getBusinessDetails:
+    args: {"id": "ent_w4jelhppmfiufdnatam37wrfc4"}
+  subEntities.getFile:
+    args: {"entityId": "ent_w4jelhppmfiufdnatam37wrfc4", "fileId": "file_w4jelhppkaskd0dnatam37wrfc4"}
+  subEntities.getPaymentInstrument:
+    args: {"entityId": "ent_w4jelhppmfiufdnatam37wrfc4", "id": "ppi_qn4nis4k3ykpzzu7cvtuvhqqga"}
+  subEntities.getPayoutSchedule:
+    args: {"id": "ent_w4jelhppmfiufdnatam37wrfc4"}
+  subEntities.getRepresentatives:
+    args: {"id": "ent_w4jelhppmfiufdnatam37wrfc4"}
+  subEntities.getRequirement:
+    args: {"id": "ent_w4jelhppmfiufdnatam37wrfc4", "requirementId": "req_5wmacwhrhbzhqkhx5hlqmzje44"}
+  subEntities.getReserveRule:
+    args: {"entityId": "ent_w4jelhppmfiufdnatam37wrfc4", "id": "rsv_qn4nis4k3ykpzzu7cvtuvhqqga"}
+  subEntities.listMembers:
+    args: {"entityId": "ent_w4jelhppmfiufdnatam37wrfc4"}
+  subEntities.listPaymentInstruments:
+    args: {"id": "ent_w4jelhppmfiufdnatam37wrfc4"}
+  subEntities.listRequirements:
+    args: {"id": "ent_w4jelhppmfiufdnatam37wrfc4"}
+  subEntities.listReserveRules:
+    args: {"id": "ent_w4jelhppmfiufdnatam37wrfc4"}
+  subEntities.reinviteMember:
+    args: {"entityId": "ent_w4jelhppmfiufdnatam37wrfc4", "userId": "usr_eyk754cmqvbe4c5biwyk7mhbqe"}
+  subEntities.resolveRequirement:
+    args: {"id": "ent_w4jelhppmfiufdnatam37wrfc4", "requirementId": "req_5wmacwhrhbzhqkhx5hlqmzje44", "value": "Acme Holdings Limited"}
+  subEntities.updateBusinessDetails:
+    args: {"id": "ent_w4jelhppmfiufdnatam37wrfc4", "details": {"legal_name": "The Online Retailer", "trading_name": "Online Retail Co", "registered_address": {"address_line1": "444 Test Avenue", "city": "Anytown", "zip": "67890-1234", "country": "US", "state": "FL"}, "principal_address": {"address_line1": "123 Anywhere St.", "city": "Anytown", "zip": "12345-6789", "country": "US", "address_line2": "Apt. 456", "state": "AL"}, "additional_trading_names": ["Online Retail"], "documents": {"company_verification": {"type": "incorporation_document", "front": "file_wxglze3wwywujg4nna5fb7ldli"}, "proof_of_principal_address": {"type": "proof_of_address", "front": "file_6lbss42ezvoufcb2beo76rvwly"}, "proof_of_registered_address": {"type": "proof_of_address", "front": "file_ovcw6dxu2rjecmb4nqzk3wtgli"}}}}
+  subEntities.updatePaymentInstrument:
+    args: {"entityId": "ent_w4jelhppmfiufdnatam37wrfc4", "id": "ppi_qn4nis4k3ykpzzu7cvtuvhqqga", "if_match": "Y3Y9MCZydj0w", "label": "Peter's Personal Account"}
+  subEntities.updatePayoutSchedule:
+    args: {"id": "ent_w4jelhppmfiufdnatam37wrfc4", "schedule": {"ISO": {"enabled": true, "threshold": 100, "payment_instrument_id": "ppi_w4jelhppmfiufdnatam37wrfc4", "recurrence": {"frequency": "weekly"}}}}
+  subEntities.updateRepresentatives:
+    args: {"id": "ent_w4jelhppmfiufdnatam37wrfc4", "representatives": [{"roles": ["ubo"], "ownership_percentage": 60, "company_position": "ceo", "individual": {"first_name": "Toby", "last_name": "Arden", "email_address": "toby.arden@example.com", "date_of_birth": {"day": 15, "month": 1, "year": 1990}, "address": {"address_line1": "123 Anywhere St.", "city": "Anytown", "state": "AL", "zip": "12345", "country": "US"}, "place_of_birth": {"country": "US"}, "citizenships": [{"type": "citizenship", "country": "US"}], "national_id_type": "passport", "national_id_number": "K12345678", "phone": {"country_code": "US", "number": "4155678901"}}}]}
+  subEntities.updateReserveRule:
+    args: {"entityId": "ent_w4jelhppmfiufdnatam37wrfc4", "id": "rsv_qn4nis4k3ykpzzu7cvtuvhqqga", "if_match": "Y3Y9MCZydj0w", "type": "rolling", "rolling": {"percentage": 10, "holding_duration": {"weeks": 2}}}
+  tokens.getMetadata:
+    args: {"tokenId": "tok_4gzeau5o2uqubbk6fudbloo47a"}
+  transfers.create:
+    args: {"idempotency_key": "transfer-5023-attempt-1", "transfer_type": "commission", "source": {"id": "ent_w4jelhppmfiufdnatam37wrfc4", "amount": 100}, "destination": {"id": "ent_6akzqy4nonquqiqc5kbbdkrmqq"}}
+  transfers.get:
+    args: {"id": "tra_y3oqhf46pyzuxjbcn2giaqnb4"}
+  workflowEvents.get:
+    args: {"eventId": "evt_x5zm2po6kimubhlfitgt2mfwgi"}
+  workflowEvents.listActionInvocations:
+    args: {"eventId": "evt_x5zm2po6kimubhlfitgt2mfwgi", "workflowActionId": "wfa_uzkxpffkvpiu5fe3h5ira7sqpa"}
+  workflowEvents.listForSubject:
+    args: {"subjectId": "pay_wlu3wxc26jounofs5iez75qaqa"}
+  workflowEvents.reflow:
+    args: {"reflow": {"events": ["evt_lzmo6p0i3612judj754w1ngtil"], "workflows": ["wf_c7svxlvo2bbuva4f6s3xu4f7wm"]}}
+  workflowEvents.reflowEvent:
+    args: {"eventId": "evt_x5zm2po6kimubhlfitgt2mfwgi"}
+  workflowEvents.reflowEventForWorkflow:
+    args: {"eventId": "evt_x5zm2po6kimubhlfitgt2mfwgi", "workflowId": "wf_c8zm2po6kimubhlfitgt2mferf"}
+  workflowEvents.reflowSubject:
+    args: {"subjectId": "pay_x5zm2po6kimubhlfitgt2mfwgi"}
+  workflowEvents.reflowSubjectForWorkflow:
+    args: {"subjectId": "pay_x5zm2po6kimubhlfitgt2mfwgi", "workflowId": "wf_c8zm2po6kimubhlfitgt2mferf"}
+  workflows.addAction:
+    args: {"workflowId": "wf_c7svxlvo2bbuva4f6s3xu4f7wm", "action": {"type": "webhook", "url": "https://example.com/webhooks/checkout"}}
+  workflows.addCondition:
+    args: {"workflowId": "wf_c7svxlvo2bbuva4f6s3xu4f7wm", "condition": {"type": "event", "events": {"gateway": ["payment_refunded"]}}}
+  workflows.create:
+    args: {"name": "Payment notifications", "active": true, "conditions": [{"type": "event", "events": {"gateway": ["payment_captured", "payment_declined"]}}], "actions": [{"type": "webhook", "url": "https://example.com/webhooks/checkout"}]}
+  workflows.delete:
+    args: {"workflowId": "wf_c7svxlvo2bbuva4f6s3xu4f7wm"}
+  workflows.get:
+    args: {"workflowId": "wf_c7svxlvo2bbuva4f6s3xu4f7wm"}
+  workflows.list:
+    args: {}
+  workflows.listEventTypes:
+    args: {}
+  workflows.removeAction:
+    args: {"workflowId": "wf_c7svxlvo2bbuva4f6s3xu4f7wm", "workflowActionId": "wfa_c7svxlvo2bbuva4f6s3xu4f7wm"}
+  workflows.removeCondition:
+    args: {"workflowId": "wf_c7svxlvo2bbuva4f6s3xu4f7wm", "workflowConditionId": "wfc_c7svxlvo2bbuva4f6s3xu4f7wm"}
+  workflows.update:
+    args: {"workflowId": "wf_c7svxlvo2bbuva4f6s3xu4f7wm", "name": "Payment notifications", "active": false}
+  workflows.updateAction:
+    args: {"workflowId": "wf_c7svxlvo2bbuva4f6s3xu4f7wm", "workflowActionId": "wfa_d5estuyxsyqejq2ihluxqekr6i", "action": {"type": "webhook", "url": "https://example.com/webhooks/checkout-v2"}}
+  workflows.updateCondition:
+    args: {"workflowId": "wf_c7svxlvo2bbuva4f6s3xu4f7wm", "workflowConditionId": "wfc_d5estuyxsyqejq2ihluxqekr6i", "condition": {"type": "event", "events": {"gateway": ["payment_captured"]}}}

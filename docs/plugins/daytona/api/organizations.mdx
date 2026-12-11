@@ -1,0 +1,539 @@
+---
+title: "Daytona API: Organizations"
+sidebarTitle: "Organizations"
+description: "Daytona API reference for Organizations: 13 `daytona.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Daytona API reference](/plugins/daytona/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createRegion
+
+`organizations.createRegion`
+
+Create a new region
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.organizations.createRegion({ name: 'my-sandbox' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `name` | `string` | Yes | Region name |
+| `proxyUrl` | `string \| null` | No | Proxy URL for the region |
+| `sshGatewayUrl` | `string \| null` | No | SSH Gateway URL for the region |
+| `snapshotManagerUrl` | `string \| null` | No | Snapshot Manager URL for the region |
+| `otelEndpoint` | `string \| null` | No | OTel collector endpoint for sandboxes created in this region. When set, sandbox OTel data is sent to this endpoint instead of the Daytona-hosted collector and will not be available in the Daytona analytics API or dashboard. |
+| `buildContextBucket` | `string \| null` | No | S3 bucket in your AWS account that declarative-build context is uploaded to for this region. Requires buildContextBucketRegion and buildContextRoleArn. |
+| `buildContextBucketRegion` | `string \| null` | No | AWS region of buildContextBucket (standard aws partition only) |
+| `buildContextRoleArn` | `string \| null` | No | IAM role Daytona assumes (with your organization ID as ExternalId) to issue upload credentials for buildContextBucket |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the created region |
+| `proxyApiKey` | `string \| null \| null` | No | Proxy API key for the region |
+| `sshGatewayApiKey` | `string \| null \| null` | No | SSH Gateway API key for the region |
+| `snapshotManagerUsername` | `string \| null \| null` | No | Snapshot Manager username for the region |
+| `snapshotManagerPassword` | `string \| null \| null` | No | Snapshot Manager password for the region |
+
+
+
+---
+
+## deleteRegion
+
+`organizations.deleteRegion`
+
+Delete a region
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.organizations.deleteRegion({ id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `id` | `string` | Yes | Region ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+
+## getGpuCapacity
+
+`organizations.getGpuCapacity`
+
+Get shared GPU capacity
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.organizations.getGpuCapacity({ organizationId: 'b3c1f0a2-7e4d-4c9b-8a6f-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | Organization ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `observedAt` | `string \| null` | No | Time at which this capacity snapshot was calculated. Responses may be cached for up to five seconds. |
+| `capacity` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="capacity full type">
+
+```text
+{
+  gpuType?: string | null,
+  availableOnDemand?: number | null,
+  availableSpot?: number | null,
+  availableSandboxes?: {
+    gpuCount?: number | null,
+    onDemand?: number | null,
+    spot?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOtelConfig
+
+`organizations.getOtelConfig`
+
+Get organization OTEL config by organization ID
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.organizations.getOtelConfig({ organizationId: 'b3c1f0a2-7e4d-4c9b-8a6f-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | Organization ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint` | `string \| null` | No | Endpoint |
+| `headers` | `Record<string, string> \| null \| null` | No | Headers |
+| `organizationId` | `string \| null` | No | Organization ID the config belongs to |
+
+
+
+---
+
+## getRegionById
+
+`organizations.getRegionById`
+
+Get region by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.organizations.getRegionById({ id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `id` | `string` | Yes | Region ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Region ID |
+| `name` | `string \| null` | No | Region name |
+| `organizationId` | `string \| null \| null` | No | Organization ID |
+| `regionType` | `string \| null` | No | The type of the region |
+| `createdAt` | `string \| null` | No | Creation timestamp |
+| `updatedAt` | `string \| null` | No | Last update timestamp |
+| `proxyUrl` | `string \| null \| null` | No | Proxy URL for the region |
+| `sshGatewayUrl` | `string \| null \| null` | No | SSH Gateway URL for the region |
+| `snapshotManagerUrl` | `string \| null \| null` | No | Snapshot Manager URL for the region |
+| `otelEndpoint` | `string \| null \| null` | No | OTel collector endpoint for sandboxes created in this region. When set, sandbox OTel data is sent to this endpoint instead of the Daytona-hosted collector and will not be available in the Daytona analytics API or dashboard. |
+| `buildContextBucket` | `string \| null \| null` | No | S3 bucket in your AWS account that declarative-build context is uploaded to for this region. Requires buildContextBucketRegion and buildContextRoleArn. |
+| `buildContextBucketRegion` | `string \| null \| null` | No | AWS region of buildContextBucket (standard aws partition only) |
+| `buildContextRoleArn` | `string \| null \| null` | No | IAM role Daytona assumes (with your organization ID as ExternalId) to issue upload credentials for buildContextBucket |
+
+
+
+---
+
+## getUsageOverview
+
+`organizations.getUsageOverview`
+
+Get organization current usage overview
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.organizations.getUsageOverview({ organizationId: 'b3c1f0a2-7e4d-4c9b-8a6f-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | Organization ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `regionUsage` | `object[] \| null` | No | — |
+| `totalSnapshotQuota` | `number \| null` | No | — |
+| `currentSnapshotUsage` | `number \| null` | No | — |
+| `totalVolumeQuota` | `number \| null` | No | — |
+| `currentVolumeUsage` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="regionUsage full type">
+
+```text
+{
+  regionId?: string | null,
+  sandboxClass?: string | null,
+  totalCpuQuota?: number | null,
+  currentCpuUsage?: number | null,
+  totalMemoryQuota?: number | null,
+  currentMemoryUsage?: number | null,
+  totalDiskQuota?: number | null,
+  currentDiskUsage?: number | null,
+  totalGpuQuota?: number | null,
+  currentGpuUsage?: number | null,
+  allowedGpuTypes?: string[] | null,
+  maxCpuPerSandbox?: number | null | null,
+  maxMemoryPerSandbox?: number | null | null,
+  maxDiskPerSandbox?: number | null | null,
+  maxDiskPerNonEphemeralSandbox?: number | null | null,
+  maxCpuPerGpu?: number | null | null,
+  maxMemoryPerGpu?: number | null | null,
+  maxDiskPerGpu?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailableRegions
+
+`organizations.listAvailableRegions`
+
+List all available regions for the organization
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.organizations.listAvailableRegions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  organizationId?: string | null | null,
+  regionType?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  proxyUrl?: string | null | null,
+  sshGatewayUrl?: string | null | null,
+  snapshotManagerUrl?: string | null | null,
+  otelEndpoint?: string | null | null,
+  buildContextBucket?: string | null | null,
+  buildContextBucketRegion?: string | null | null,
+  buildContextRoleArn?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAvailableSandboxClasses
+
+`organizations.listAvailableSandboxClasses`
+
+List available sandbox classes for organization
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.organizations.listAvailableSandboxClasses({ organizationId: 'b3c1f0a2-7e4d-4c9b-8a6f-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | Organization ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  regionId?: string | null,
+  sandboxClass?: string | null,
+  gpuAvailable?: boolean | null,
+  allowedGpuTypes?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMembers
+
+`organizations.listMembers`
+
+List organization members
+
+**Risk:** `read`
+
+```ts
+await corsair.daytona.api.organizations.listMembers({ organizationId: 'b3c1f0a2-7e4d-4c9b-8a6f-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | Organization ID |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  userId?: string | null,
+  organizationId?: string | null,
+  name?: string | null,
+  email?: string | null,
+  role?: string | null,
+  assignedRoles?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    permissions?: string[] | null,
+    isGlobal?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## regenerateProxyApiKey
+
+`organizations.regenerateProxyApiKey`
+
+Regenerate proxy API key for a region
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.organizations.regenerateProxyApiKey({ id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `id` | `string` | Yes | Region ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiKey` | `string \| null` | No | The newly generated API key |
+
+
+
+---
+
+## regenerateSnapshotManagerCredentials
+
+`organizations.regenerateSnapshotManagerCredentials`
+
+Regenerate snapshot manager credentials for a region
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.organizations.regenerateSnapshotManagerCredentials({ id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `id` | `string` | Yes | Region ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string \| null` | No | Snapshot Manager username for the region |
+| `password` | `string \| null` | No | Snapshot Manager password for the region |
+
+
+
+---
+
+## regenerateSshGatewayApiKey
+
+`organizations.regenerateSshGatewayApiKey`
+
+Regenerate SSH gateway API key for a region
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.daytona.api.organizations.regenerateSshGatewayApiKey({ id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `id` | `string` | Yes | Region ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiKey` | `string \| null` | No | The newly generated API key |
+
+
+
+---
+
+## updateRegion
+
+`organizations.updateRegion`
+
+Update region configuration
+
+**Risk:** `write`
+
+```ts
+await corsair.daytona.api.organizations.updateRegion({ id: '7a1c3e5f-2b4d-4e6a-8c0b-9d1f3a5c7e9b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | No | X-Daytona-Organization-ID header: the organization to act in. Left out, the plugin sends its organizationId option, if set; a key belongs to one organization anyway. |
+| `id` | `string` | Yes | Region ID |
+| `proxyUrl` | `string \| null` | No | Proxy URL for the region |
+| `sshGatewayUrl` | `string \| null` | No | SSH Gateway URL for the region |
+| `snapshotManagerUrl` | `string \| null` | No | Snapshot Manager URL for the region |
+| `otelEndpoint` | `string \| null` | No | OTel collector endpoint for sandboxes created in this region. When set, sandbox OTel data is sent to this endpoint instead of the Daytona-hosted collector and will not be available in the Daytona analytics API or dashboard. |
+| `buildContextBucket` | `string \| null` | No | S3 bucket in your AWS account that declarative-build context is uploaded to for this region. Requires buildContextBucketRegion and buildContextRoleArn. |
+| `buildContextBucketRegion` | `string \| null` | No | AWS region of buildContextBucket (standard aws partition only) |
+| `buildContextRoleArn` | `string \| null` | No | IAM role Daytona assumes (with your organization ID as ExternalId) to issue upload credentials for buildContextBucket |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Daytona accepted the call; it answered with no body. |
+
+
+
+---
+

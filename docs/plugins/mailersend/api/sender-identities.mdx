@@ -1,0 +1,511 @@
+---
+title: "MailerSend API: Sender Identities"
+sidebarTitle: "Sender Identities"
+description: "MailerSend API reference for Sender Identities: 9 `mailersend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MailerSend API reference](/plugins/mailersend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`senderIdentities.create`
+
+Add a new sender identity from which you can send emails without having to verify a domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailersend.api.senderIdentities.create({ domain_id: '7nxe3yjmeq28vp0k', email: 'test@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | — |
+| `name` | `string` | No | Limits: `Max` 191 characters. |
+| `email` | `string` | Yes | Limits: `Max` 320 characters, unique per domain. Domains marked as unavailable or with a DMARC `p=reject` policy are rejected. |
+| `reply_to_email` | `string` | No | Required when `reply_to_name` is set. Limits: `Max` 320 characters. Domains marked as unavailable are rejected. |
+| `reply_to_name` | `string` | No | Limits: `Max` 191 characters. |
+| `add_note` | `boolean` | No | — |
+| `personal_note` | `string` | No | Limits: `Max` 250 characters. HTML is stripped. Can't contain links, domain names or email addresses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  name?: string | null,
+  reply_to_email?: string | null,
+  reply_to_name?: string | null,
+  is_verified?: boolean | null,
+  resends?: number | null,
+  add_note?: boolean | null,
+  personal_note?: any | null,
+  domain?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`senderIdentities.delete`
+
+Delete a sender identity. Answers 204 with no body.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailersend.api.senderIdentities.delete({ identity_id: '7nxe3yjmeq28vp0k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MailerSend accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteByEmail
+
+`senderIdentities.deleteByEmail`
+
+Delete a sender identity by email. Answers 202 with no body.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailersend.api.senderIdentities.deleteByEmail({ email: 'test@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MailerSend accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`senderIdentities.get`
+
+Retrieve a single sender identity. Returns the record: `id`, `email`, `name`, `reply_to_email`, `reply_to_name`, `is_verified` and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.senderIdentities.get({ identity_id: '7nxe3yjmeq28vp0k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  name?: string | null,
+  reply_to_email?: any | null,
+  reply_to_name?: any | null,
+  is_verified?: boolean | null,
+  resends?: number | null,
+  add_note?: boolean | null,
+  personal_note?: any | null,
+  domain?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByEmail
+
+`senderIdentities.getByEmail`
+
+Retrieve a single sender identity by email. Returns the record: `id`, `email`, `name`, `reply_to_email`, `reply_to_name`, `is_verified` and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.senderIdentities.getByEmail({ email: 'test@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  name?: string | null,
+  reply_to_email?: any | null,
+  reply_to_name?: any | null,
+  is_verified?: boolean | null,
+  resends?: number | null,
+  add_note?: boolean | null,
+  personal_note?: any | null,
+  domain?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`senderIdentities.list`
+
+Retrieve information about sender identities.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.senderIdentities.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | No | — |
+| `page` | `number` | No | Limits: Min: `1` |
+| `limit` | `number` | No | Default: `25` Limits: Min: `10`, Max: `100` |
+| `query` | `string` | No | Filter by email address. |
+| `order_by` | `string` | No | Default: `created_at` Limits: `email`, `created_at`, `verified_at` |
+| `order` | `string` | No | Default: `asc` Limits: `asc`, `desc` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  name?: string | null,
+  reply_to_email?: any | null,
+  reply_to_name?: any | null,
+  is_verified?: boolean | null,
+  resends?: number | null,
+  add_note?: boolean | null,
+  personal_note?: any | null,
+  domain?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: any | null,
+  next?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  from?: number | null,
+  last_page?: number | null,
+  links?: {
+    url?: string | null,
+    label?: string | null,
+    page?: number | null,
+    active?: boolean | null
+  }[] | null,
+  path?: string | null,
+  per_page?: number | null,
+  to?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resendVerification
+
+`senderIdentities.resendVerification`
+
+Resend the verification email for a sender identity. Returns the record: `id`, `email`, `name`, `reply_to_email`, `reply_to_name`, `is_verified` and more.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailersend.api.senderIdentities.resendVerification({ identity_id: '7nxe3yjmeq28vp0k' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  name?: string | null,
+  reply_to_email?: any | null,
+  reply_to_name?: any | null,
+  is_verified?: boolean | null,
+  resends?: number | null,
+  add_note?: boolean | null,
+  personal_note?: any | null,
+  domain?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`senderIdentities.update`
+
+Update the information of an existing sender identity. Takes `name`, `reply_to_email`, `reply_to_name`, `add_note`, `personal_note` in the body; returns the record: `id`, `email`, `name`, `reply_to_email`, `reply_to_name`, `is_verified` and more.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailersend.api.senderIdentities.update({ identity_id: '7nxe3yjmeq28vp0k', name: 'Corsair' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity_id` | `string` | Yes | — |
+| `name` | `string` | No | Limits: `Max` 191 characters. |
+| `reply_to_email` | `string` | No | Required when `reply_to_name` is set. Limits: `Max` 320 characters. Domains marked as unavailable are rejected. |
+| `reply_to_name` | `string` | No | Limits: `Max` 191 characters. |
+| `add_note` | `boolean` | No | Whether to add `personal_note` to the verification email. |
+| `personal_note` | `string` | No | Limits: `Max` 250 characters. HTML is stripped. Can't contain links, domain names or email addresses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  name?: string | null,
+  reply_to_email?: string | null,
+  reply_to_name?: string | null,
+  is_verified?: boolean | null,
+  resends?: number | null,
+  add_note?: boolean | null,
+  personal_note?: any | null,
+  domain?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateByEmail
+
+`senderIdentities.updateByEmail`
+
+Update the information of an existing sender identity by email. Takes `name`, `reply_to_email`, `reply_to_name`, `add_note`, `personal_note` in the body; returns the record: `id`, `email`, `name`, `reply_to_email`, `reply_to_name`, `is_verified` and more.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailersend.api.senderIdentities.updateByEmail({ email: 'test@example.com', name: 'Corsair' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `name` | `string` | No | Limits: `Max` 191 characters. |
+| `reply_to_email` | `string` | No | Required when `reply_to_name` is set. Limits: `Max` 320 characters. Domains marked as unavailable are rejected. |
+| `reply_to_name` | `string` | No | Limits: `Max` 191 characters. |
+| `add_note` | `boolean` | No | Whether to add `personal_note` to the verification email. |
+| `personal_note` | `string` | No | Limits: `Max` 250 characters. HTML is stripped. Can't contain links, domain names or email addresses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  name?: string | null,
+  reply_to_email?: string | null,
+  reply_to_name?: string | null,
+  is_verified?: boolean | null,
+  resends?: number | null,
+  add_note?: boolean | null,
+  personal_note?: any | null,
+  domain?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

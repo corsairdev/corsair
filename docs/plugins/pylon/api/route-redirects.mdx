@@ -1,0 +1,144 @@
+---
+title: "Pylon API: Route Redirects"
+sidebarTitle: "Route Redirects"
+description: "Pylon API reference for Route Redirects: 3 `pylon.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pylon API reference](/plugins/pylon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`routeRedirects.create`
+
+Create a new route redirect. Creates a path redirect within a knowledge base, mapping a source path to an article or collection. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.pylon.api.routeRedirects.create({
+	id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e',
+	from_path: '/articles/old-export-guide',
+	object_type: 'article',
+	object_id: '6e8a0c2d-4f1b-4c3d-8e5f-7a9b1c2d3e4f',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the knowledge base the route redirect is being added to. |
+| `from_path` | `string` | Yes | The path to redirect from. |
+| `language` | `string` | No | Language of the object to redirect to. If not specified, the default language of the knowledge base will be used. |
+| `object_id` | `string` | No | The ID of the article or collection to redirect to. Omit when object_type is "knowledgebase". |
+| `object_type` | `string` | Yes | The type of the object to redirect to: "article", "collection", or "knowledgebase" for the knowledge base homepage. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  from_path?: string | null,
+  id?: string | null,
+  language?: string | null,
+  object_id?: string | null,
+  object_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`routeRedirects.delete`
+
+Delete a route redirect. Deletes a path redirect from a knowledge base. Requires knowledge base admin permission. Pylon allows 30 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pylon.api.routeRedirects.delete({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e', redirect_id: 'f5b7d9e1-3a2c-4e4f-8b6d-0c2e4a6b8d0f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the knowledge base. |
+| `redirect_id` | `string` | Yes | The ID of the route redirect. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+
+
+---
+
+## list
+
+`routeRedirects.list`
+
+Get a list of route redirects. Returns every path redirect in a knowledge base. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.routeRedirects.list({ id: '4f6b8d0f-2a3c-4e7a-9c9e-1a3d5f7b9c1e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the knowledge base. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_at?: string | null,
+  from_path?: string | null,
+  id?: string | null,
+  language?: string | null,
+  object_id?: string | null,
+  object_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

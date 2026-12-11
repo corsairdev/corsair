@@ -1,0 +1,687 @@
+---
+title: "Voiceflow API: Messages"
+sidebarTitle: "Messages"
+description: "Voiceflow API reference for Messages: 9 `voiceflow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Voiceflow API reference](/plugins/voiceflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addVariant
+
+`messages.addVariant`
+
+Adds another alternative text to an existing message, placed after the variants it already has. The runtime says one variant of a message, not all of them in turn.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.messages.addVariant({
+	messageID: '6745c1a9e3b0f2a1d4c8e907',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	text: 'Orders ship within two business days.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageID` | `string` | Yes | The ID of the message to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `text` | `string` | Yes | Message text shown to the end user. Limited markdown: **bold**, _italic_, &lt;u&gt;underline&lt;/u&gt;, ~~strikethrough~~, [label](url). &#123;variable_name&#125; inserts a variable or entity, &#123;variable_name.path&#125; a field of a variable. Escape a literal &#123; or \\ with a backslash. A name matching neither is stored as literal text and reported in unresolvedReferences; secrets are not available here. |
+| `delay` | `number \| null` | No | Milliseconds to wait before this variant is sent. |
+| `condition` | `object \| null` | No | When the runtime may use this variant. `value-variable` compares variables with values; `script` runs code in which &#123;variable_name&#125; reads a variable. |
+
+<AccordionGroup>
+<Accordion title="condition full type">
+
+```text
+{
+  type: value-variable,
+  matchAll: boolean,
+  assertions: {
+    key: string,
+    lhs: {
+      variableID: string | null,
+      path?: string
+    },
+    rhs: string,
+    operation?: is | is_not | greater_than | greater_or_equal | less_than | less_or_equal | contains | not_contains | starts_with | ends_with | is_empty | is_not_empty
+  }[]
+} | {
+  type: script,
+  code: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variant` | `object \| null` | No | — |
+| `unresolvedReferences` | `object[] \| null` | No | References this write kept as literal text instead of binding, each with the reason. The write still succeeded. |
+
+<AccordionGroup>
+<Accordion title="variant full type">
+
+```text
+{
+  id?: string | null,
+  text?: string | null,
+  delay?: number | null | null,
+  condition?: {
+    type?: string | null,
+    matchAll?: boolean | null,
+    assertions?: {
+      key?: string | null,
+      lhs?: {
+        variableID?: string | null | null,
+        path?: string | null
+      } | null,
+      rhs?: string | null,
+      operation?: string | null
+    }[] | null
+  } | {
+    type?: string | null,
+    code?: string | null
+  } | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  updatedByID?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="unresolvedReferences full type">
+
+```text
+{
+  path?: string | null,
+  token?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`messages.create`
+
+Creates a message, which is a set of variants that say the same thing in different words, and returns it with its ID. The message belongs to nothing until a tool slot, workflow step, or reprompt holds its ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.messages.create({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	variants: [{ text: 'Orders ship within two business days.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `variants` | `object[]` | Yes | The variants, in stored order. They are alternatives: the runtime says one of them each time. The first variant cannot carry a condition. |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  text: string,
+  delay?: number | null,
+  condition?: {
+    type: value-variable,
+    matchAll: boolean,
+    assertions: {
+      key: string,
+      lhs: {
+        variableID: string | null,
+        path?: string
+      },
+      rhs: string,
+      operation?: is | is_not | greater_than | greater_or_equal | less_than | less_or_equal | contains | not_contains | starts_with | ends_with | is_empty | is_not_empty
+    }[]
+  } | {
+    type: script,
+    code: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object \| null` | No | — |
+| `unresolvedReferences` | `object[] \| null` | No | References this write kept as literal text instead of binding, each with the reason. The write still succeeded. |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  id?: string | null,
+  variants?: {
+    id?: string | null,
+    text?: string | null,
+    delay?: number | null | null,
+    condition?: {
+      type?: string | null,
+      matchAll?: boolean | null,
+      assertions?: {
+        key?: string | null,
+        lhs?: {
+          variableID?: string | null | null,
+          path?: string | null
+        } | null,
+        rhs?: string | null,
+        operation?: string | null
+      }[] | null
+    } | {
+      type?: string | null,
+      code?: string | null
+    } | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    updatedByID?: number | null | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  createdByID?: number | null,
+  updatedByID?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="unresolvedReferences full type">
+
+```text
+{
+  path?: string | null,
+  token?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`messages.createMany`
+
+Creates several messages in one call, each with its own variants. None of them belongs to anything until a tool slot, workflow step, or reprompt holds its ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.messages.createMany({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	messages: [{
+		variants: [{ text: 'Orders ship within two business days.' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `messages` | `object[]` | Yes | The messages to create, at most 50. Each entry is the body of a single create. The response lists them in this order. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  variants: {
+    text: string,
+    delay?: number | null,
+    condition?: {
+      type: value-variable,
+      matchAll: boolean,
+      assertions: {
+        key: string,
+        lhs: {
+          variableID: string | null,
+          path?: string
+        },
+        rhs: string,
+        operation?: is | is_not | greater_than | greater_or_equal | less_than | less_or_equal | contains | not_contains | starts_with | ends_with | is_empty | is_not_empty
+      }[]
+    } | {
+      type: script,
+      code: string
+    } | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | The created messages, in request order. |
+| `unresolvedReferences` | `object[] \| null` | No | References this write kept as literal text instead of binding, each with the reason. The write still succeeded. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  id?: string | null,
+  variants?: {
+    id?: string | null,
+    text?: string | null,
+    delay?: number | null | null,
+    condition?: {
+      type?: string | null,
+      matchAll?: boolean | null,
+      assertions?: {
+        key?: string | null,
+        lhs?: {
+          variableID?: string | null | null,
+          path?: string | null
+        } | null,
+        rhs?: string | null,
+        operation?: string | null
+      }[] | null
+    } | {
+      type?: string | null,
+      code?: string | null
+    } | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    updatedByID?: number | null | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  createdByID?: number | null,
+  updatedByID?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="unresolvedReferences full type">
+
+```text
+{
+  path?: string | null,
+  token?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`messages.delete`
+
+Deletes a message and its variants. The call does not check which tool slot, step or reprompt holds the ID, so clear those owners first. The response carries only a confirmation message, so refetch the messages to see what is left.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.messages.delete({ messageID: '6745c1a9e3b0f2a1d4c8e907', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageID` | `string` | Yes | The ID of the message to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the deletion. |
+
+
+
+---
+
+## deleteVariant
+
+`messages.deleteVariant`
+
+Removes one variant from a message; a message needs at least one, so delete the message to drop the last. The response is a confirmation message, so refetch the message to see its variants.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.messages.deleteVariant({
+	messageID: '6745c1a9e3b0f2a1d4c8e907',
+	variantID: '6745c1a9e3b0f2a1d4c8e917',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageID` | `string` | Yes | The ID of the message to operate on. |
+| `variantID` | `string` | Yes | The ID of the message variant to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the deletion. |
+
+
+
+---
+
+## get
+
+`messages.get`
+
+Returns one message with all of its variants. A message is a set of alternative texts for one slot, and the runtime says one of them.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.messages.get({ messageID: '6745c1a9e3b0f2a1d4c8e907', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageID` | `string` | Yes | The ID of the message to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  id?: string | null,
+  variants?: {
+    id?: string | null,
+    text?: string | null,
+    delay?: number | null | null,
+    condition?: {
+      type?: string | null,
+      matchAll?: boolean | null,
+      assertions?: {
+        key?: string | null,
+        lhs?: {
+          variableID?: string | null | null,
+          path?: string | null
+        } | null,
+        rhs?: string | null,
+        operation?: string | null
+      }[] | null
+    } | {
+      type?: string | null,
+      code?: string | null
+    } | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    updatedByID?: number | null | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  createdByID?: number | null,
+  updatedByID?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMany
+
+`messages.getMany`
+
+Reads several messages by ID in one call. An ID that matches no message in the environment is reported instead of failing the request.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.messages.getMany({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	ids: ['6745c1a9e3b0f2a1d4c8e906'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `ids` | `string[]` | Yes | Message IDs to read. Duplicates are ignored; at most 50 distinct IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | The messages found, in request order. |
+| `missing` | `string[] \| null` | No | Requested IDs that match no message in this environment, in request order. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  id?: string | null,
+  variants?: {
+    id?: string | null,
+    text?: string | null,
+    delay?: number | null | null,
+    condition?: {
+      type?: string | null,
+      matchAll?: boolean | null,
+      assertions?: {
+        key?: string | null,
+        lhs?: {
+          variableID?: string | null | null,
+          path?: string | null
+        } | null,
+        rhs?: string | null,
+        operation?: string | null
+      }[] | null
+    } | {
+      type?: string | null,
+      code?: string | null
+    } | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    updatedByID?: number | null | null
+  }[] | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  createdByID?: number | null,
+  updatedByID?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`messages.update`
+
+Changes the sequence of a message's variants without touching their text. The request must name every variant ID of the message exactly once.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.messages.update({
+	messageID: '6745c1a9e3b0f2a1d4c8e907',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	variantOrder: ['6745c1a9e3b0f2a1d4c8e917'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageID` | `string` | Yes | The ID of the message to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `variantOrder` | `string[]` | Yes | Every variant ID of the message, each exactly once, in the new order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+
+
+
+---
+
+## updateVariant
+
+`messages.updateVariant`
+
+Edits one variant of a message in place, so the message keeps its ID and its owner. Send only the text, delay, or condition you want to change; `condition: null` removes the condition.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.messages.updateVariant({
+	messageID: '6745c1a9e3b0f2a1d4c8e907',
+	variantID: '6745c1a9e3b0f2a1d4c8e917',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	text: 'Your order ships within one business day.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageID` | `string` | Yes | The ID of the message to operate on. |
+| `variantID` | `string` | Yes | The ID of the message variant to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `text` | `string` | No | Message text shown to the end user. Limited markdown: **bold**, _italic_, &lt;u&gt;underline&lt;/u&gt;, ~~strikethrough~~, [label](url). &#123;variable_name&#125; inserts a variable or entity, &#123;variable_name.path&#125; a field of a variable. Escape a literal &#123; or \\ with a backslash. A name matching neither is stored as literal text and reported in unresolvedReferences; secrets are not available here. |
+| `delay` | `number \| null` | No | Milliseconds to wait before this variant is sent. null removes the delay. |
+| `condition` | `object \| null` | No | When the runtime may use this variant. `value-variable` compares variables with values; `script` runs code in which &#123;variable_name&#125; reads a variable. |
+
+<AccordionGroup>
+<Accordion title="condition full type">
+
+```text
+{
+  type: value-variable,
+  matchAll: boolean,
+  assertions: {
+    key: string,
+    lhs: {
+      variableID: string | null,
+      path?: string
+    },
+    rhs: string,
+    operation?: is | is_not | greater_than | greater_or_equal | less_than | less_or_equal | contains | not_contains | starts_with | ends_with | is_empty | is_not_empty
+  }[]
+} | {
+  type: script,
+  code: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+| `unresolvedReferences` | `object[] \| null` | No | References this write kept as literal text instead of binding, each with the reason. The write still succeeded. |
+
+<AccordionGroup>
+<Accordion title="unresolvedReferences full type">
+
+```text
+{
+  path?: string | null,
+  token?: string | null,
+  reason?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

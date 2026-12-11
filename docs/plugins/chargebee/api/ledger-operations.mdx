@@ -1,0 +1,1192 @@
+---
+title: "Chargebee API: Ledger Operations"
+sidebarTitle: "Ledger Operations"
+description: "Chargebee API reference for Ledger Operations: 7 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## allocate
+
+`ledgerOperations.allocate`
+
+Allocate. The allocate operation allocates credit grants to a subscription's provisioned balance. Behavior * Allocates the specified amount to the subscription's provisioned balance for the given unit_id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chargebee.api.ledgerOperations.allocate({
+	amount: 'example',
+	expires_at: 1,
+	subscription_id: 'example',
+	unit_id: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `subscription_id` | `string` | Yes | A unique, immutable identifier for the [subscription](/docs/api/subscriptions/subscription-object#id) to which the allocated credit grants are applied. |
+| `unit_id` | `string` | Yes | Identifier of the credit unit for which credit grants are allocated. For example, a credit unit id such as `ai_credits`. |
+| `id` | `string` | No | Optional client-supplied identifier for this allocate operation. **Behavior** * When provided, must uniquely identify this operation across the entire ledger. * Should not conflict with any other operation, regardless of type. * Reusing the same value is treated as a replay of the original allocation rather than a conflict, so a retry does not create a second grant block. **Constraints** * Maximum length: 50 characters. **Default value** * When omitted, Chargebee generates an identifier for the operation. **Usage** * Supply a value that you can reproduce, such as your own allocation reference, and send that same value when retrying after an unexpected response. |
+| `amount` | `string` | Yes | The number of credit grants to allocate as part of this operation. Pass this value as a decimal string. **Constraints** Maximum supported value: `9999999999999999999999999.9999999999` (up to 25 digits before the decimal and up to 10 digits after). **Behavior** * Must be a positive value greater than zero. * Allocated to the subscription's provisioned balance for the given `unit_id`. **Example** If `amount = "500"`, then 500 credit grants are added to the subscription's total as well as usable balance and recorded as a new grant block. |
+| `effective_from` | `number` | No | Optional Unix timestamp (in seconds) at which the allocated credit grants become usable. Sets [`effective_from`](/docs/api/grant_blocks#effective_from) on the grant block created by this allocation. **Behavior** * When set to a future timestamp, the grant block is created with [`status`](/docs/api/grant_blocks#status) `scheduled` and its credit grants stay out of the usable balance until that time. * At `effective_from`, the grant block becomes `available` and its credit grants are included in the usable balance. **Default value** * When omitted, the credit grants become usable at the time of the request. **Note** `effective_from` is inclusive. A capture operation with a timestamp exactly equal to `effective_from` is eligible to consume credit grants from this grant block. |
+| `expires_at` | `number` | Yes | Unix timestamp (in seconds) at which the allocated credit grants expire and become unavailable for consumption. **Behavior** * Once expired, the remaining balance in the associated grant block moves to `expired_amount`. **Constraints** * `expires_at` must be a future timestamp. |
+| `metadata` | `object` | No | Optional opaque JSON object carrying additional business context for this allocation. **Behavior** * Stored as-is and returned verbatim by the system. * Not interpreted, validated, or indexed by the system. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ledger_account_balance` | `object \| null` | No | Credit Grants ------------- A credit grant is a quantified allocation of credits given to a subscription through a configured [item price](/docs/api/item_prices) or via the [allocate](/docs/api/ledger_operations/allocate) operation, consumed over time through ledger operations. **Example** A subscription receives a credit grant of 100 AI credits as a balance. As the customer uses AI features (e.g., Image Generation), the provisioned balance is consumed first. Once exhausted, further consumption is deducted from the overdraft balance until its limit is reached. The Ledger Account Balance object --------------------------------- The `ledger_account_balance` object is a real-time snapshot of credit grants for a single combination of subscription_id, unit_id and unit_type. The ledger tracks two balances: * [**provisioned_balance**](#provisioned_balance): Reflects the credit grants given through the configured item price or allocate operations. These are prepaid credit grants for which the customer has already paid. Any ledger operation will prioritize consuming this balance first. * [**overdraft_balance**](#overdraft_balance): Reflects the extra limit provided to a subscription in case it exhausts all credit grants before they are renewed or refreshed. Any ledger operation will consume this balance only when the provisioned balance has been exhausted. **Note** These two balances are always tracked together for a subscription with credit grants. **Example** A subscription has a credit grant of 100 AI credits, added to its provisioned balance. Once the provisioned balance is exhausted, further consumption is drawn from the overdraft balance up to its configured limit. screenshot\\\|/images/account_balance.png **Returned by** * [List ledger account balances](/docs/api/ledger_account_balances/list-ledger-account-balances) API. * Ledger [operations](/docs/api/ledger_operations) such as [allocate](/docs/api/ledger_operations/allocate), [capture](/docs/api/ledger_operations/capture), and [authorize](/docs/api/ledger_operations/authorize). |
+| `ledger_operations` | `object[] \| null` | No | The resulting [`ledger_operations`](/docs/api/ledger_operations) resource for this allocate operation. Has `type` `allocation` and reflects the movement of credit grants into the subscription's provisioned balance. |
+| `grant_blocks` | `object[] \| null` | No | The [`grant_blocks`](/docs/api/grant_blocks) created for this allocation, each tracking the issued credit grants, remaining balance, holds, expiry, and rollover state for the subscription. |
+| `ledger_entries` | `object[] \| null` | No | The [`ledger_entries`](/docs/api/ledger_entries) recorded by this operation --- immutable, per-grant-block movements of type `credit` that make up this allocation. |
+
+<AccordionGroup>
+<Accordion title="ledger_account_balance full type">
+
+```text
+{
+  subscription_id?: string | null,
+  unit_id?: string | null,
+  unit_type?: string | null,
+  created_at?: number | null,
+  modified_at?: number | null,
+  resource_version?: number | null,
+  provisioned_balance?: {
+    total_balance?: string | null,
+    usable_balance?: string | null,
+    hold_amount?: string | null
+  } | null,
+  overdraft_balance?: {
+    is_unlimited?: boolean | null,
+    limit?: string | null,
+    total_balance?: string | null,
+    usable_balance?: string | null,
+    used_amount?: string | null,
+    hold_amount?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ledger_operations full type">
+
+```text
+{
+  id?: string | null,
+  subscription_id?: string | null,
+  unit_id?: string | null,
+  unit_type?: string | null,
+  type?: string | null,
+  amount?: string | null,
+  provisioned_start_balance?: string | null,
+  provisioned_end_balance?: string | null,
+  overdraft_start_balance?: string | null,
+  overdraft_end_balance?: string | null,
+  parent_ledger_operation_id?: string | null,
+  ledger_operation_timestamp?: number | null,
+  auto_release_timestamp?: number | null,
+  created_at?: number | null,
+  modified_at?: number | null,
+  metadata?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="grant_blocks full type">
+
+```text
+{
+  id?: string | null,
+  subscription_id?: string | null,
+  unit_id?: string | null,
+  unit_type?: string | null,
+  account_type?: string | null,
+  effective_from?: number | null,
+  expires_at?: number | null,
+  origin_grant_block_id?: string | null,
+  status?: string | null,
+  grant_source?: string | null,
+  created_at?: number | null,
+  modified_at?: number | null,
+  resource_version?: number | null,
+  metadata?: {
+  } | null,
+  provisioned_block_balance?: {
+    granted_amount?: string | null,
+    total_balance?: string | null,
+    usable_balance?: string | null,
+    hold_amount?: string | null,
+    used_amount?: string | null,
+    expired_amount?: string | null,
+    rolled_over_amount?: string | null,
+    voided_amount?: string | null
+  } | null,
+  overdraft_block_balance?: {
+    is_unlimited?: boolean | null,
+    limit?: string | null,
+    total_balance?: string | null,
+    usable_balance?: string | null,
+    used_amount?: string | null
+  } | null,
+  billing_metadata?: {
+    item_price_id?: string | null,
+    line_items?: {
+      id?: string | null,
+      invoice_number?: string | null,
+      quantity?: number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ledger_entries full type">
+
+```text
+{
+  id?: string | null,
+  subscription_id?: string | null,
+  unit_id?: string | null,
+  unit_type?: string | null,
+  account_type?: string | null,
+  amount?: string | null,
+  grant_block_start_balance?: string | null,
+  grant_block_end_balance?: string | null,
+  account_start_balance?: string | null,
+  account_end_balance?: string | null,
+  type?: string | null,
+  ledger_operation_id?: string | null,
+  grant_block_id?: string | null,
+  created_at?: number | null,
+  modified_at?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## authorize
+
+`ledgerOperations.authorize`
+
+Authorize. Reserves credit grants at the time of request for later finalization via capture_authorization or release_authorization. Use this operation when the final amount is unknown while a job is in progress, or when multiple concurrent operations or users draw from the same credit pool.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chargebee.api.ledgerOperations.authorize({
+	amount: 'example',
+	ledger_operation_timestamp: 1,
+	subscription_id: 'example',
+	unit_id: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `id` | `string` | No | Optional client-supplied identifier for this authorize operation. **Behavior** * When provided, must uniquely identify this operation across the entire ledger. * Should not conflict with any other operation, regardless of type. **Usage** * Identifies the specific reservation of credits created by this request. * Used as the reference for subsequent operations: * `capture_authorization`: to finalize (consume) the held credits. * `release_authorization`: to release the held credits back to usable balance. |
+| `subscription_id` | `string` | Yes | A unique, immutable identifier for the [subscription](/docs/api/subscriptions/subscription-object#id) against which credit grants are tracked. |
+| `unit_id` | `string` | Yes | Identifier of the credit unit for which credit grants are tracked. For example, a credit unit id such as `ai_credits`. |
+| `amount` | `string` | Yes | The number of credit grants to reserve from the usable balance. While held, this amount is unavailable for other operations, helping prevent concurrent requests from spending the same credits. Pass this value as a decimal string. **Constraints** Maximum supported value: `9999999999999999999999999.9999999999` (up to 25 digits before the decimal and up to 10 digits after). **Behavior** * On `authorize`, this amount is moved from `usable_balance` to `hold_amount`. It is not consumed yet. * The held amount can later be: * Captured via `capture_authorization`. * Released via `release_authorization`. * Auto-released when the hold expires. **Example** If `amount = "50"`, the ledger reserves 50 credits immediately, if available. A later `capture_authorization` can consume all or part of that hold. Any unused remainder is released back to the usable balance. |
+| `ledger_operation_timestamp` | `number` | Yes | Unix timestamp (in seconds) representing when the business operation occurred in the upstream system. **Usage** Used for period attribution, grace-period eligibility, and reporting accuracy. **Note** Late or out-of-order submissions appear in arrival order, while attribution and eligibility logic rely on `ledger_operation_timestamp`. **Constraints** * The `ledger_operation_timestamp` must be within the last 10 minutes from the time of the request. * Grant blocks outside their active window (including those in the grace period) are not eligible for authorization and are excluded from balance checks for this ledger operation. |
+| `auto_release_timestamp` | `number` | No | Unix timestamp (in seconds) indicating when an unfinalized hold will be automatically released back to the usable balance. **Behavior** * Applies only to authorize operations. * If not explicitly provided, the system assigns a default expiry. Defaults to approximately 10 minutes after the authorize request is processed. **Usage** Ensures held credits are not locked indefinitely by abandoned or unfinalized authorizations. **Note** * By default, the value reflects what is provided in the request. * If the specified timestamp exceeds the end of the block's grace period, it is adjusted (clamped) to the grace period end and returned in the response. |
+| `metadata` | `object` | No | Optional opaque JSON object carrying additional business context **Behavior** * Stored as-is and returned verbatim by the system. * Not interpreted, validated, or indexed by the system. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ledger_operation` | `object \| null` | No | A ledger operation represents a single action recorded in the ledger that results in a state change. Each ledger operation corresponds to one atomic event, whether initiated externally or internally. **Behavior** * Ledger Operations are immutable once recorded. * They provide traceability, idempotency, and a complete audit trail of all state transitions. **Usage** Serves as the fundamental unit for representing, tracking, and reconciling all changes within the system. |
+| `ledger_operations` | `object[] \| null` | No | The resulting [`ledger_operations`](/docs/api/ledger_operations) for this capture_authorization. Array of one or more ledger operations. |
+| `ledger_account_balance` | `object \| null` | No | Credit Grants ------------- A credit grant is a quantified allocation of credits given to a subscription through a configured [item price](/docs/api/item_prices) or via the [allocate](/docs/api/ledger_operations/allocate) operation, consumed over time through ledger operations. **Example** A subscription receives a credit grant of 100 AI credits as a balance. As the customer uses AI features (e.g., Image Generation), the provisioned balance is consumed first. Once exhausted, further consumption is deducted from the overdraft balance until its limit is reached. The Ledger Account Balance object --------------------------------- The `ledger_account_balance` object is a real-time snapshot of credit grants for a single combination of subscription_id, unit_id and unit_type. The ledger tracks two balances: * [**provisioned_balance**](#provisioned_balance): Reflects the credit grants given through the configured item price or allocate operations. These are prepaid credit grants for which the customer has already paid. Any ledger operation will prioritize consuming this balance first. * [**overdraft_balance**](#overdraft_balance): Reflects the extra limit provided to a subscription in case it exhausts all credit grants before they are renewed or refreshed. Any ledger operation will consume this balance only when the provisioned balance has been exhausted. **Note** These two balances are always tracked together for a subscription with credit grants. **Example** A subscription has a credit grant of 100 AI credits, added to its provisioned balance. Once the provisioned balance is exhausted, further consumption is drawn from the overdraft balance up to its configured limit. screenshot\\\|/images/account_balance.png **Returned by** * [List ledger account balances](/docs/api/ledger_account_balances/list-ledger-account-balances) API. * Ledger [operations](/docs/api/ledger_operations) such as [allocate](/docs/api/ledger_operations/allocate), [capture](/docs/api/ledger_operations/capture), and [authorize](/docs/api/ledger_operations/authorize). |
+| `grant_blocks` | `object[] \| null` | No | The [`grant_blocks`](/docs/api/grant_blocks) affected by this operation, each reflecting its updated balances after the operation. |
+| `ledger_entries` | `object[] \| null` | No | The [`ledger_entries`](/docs/api/ledger_entries) recorded by this operation --- immutable, per-grant-block movements (typically `debit`, and `unhold` when releasing any unused hold) that make up this capture_authorization. |
+
+<AccordionGroup>
+<Accordion title="ledger_operation full type">
+
+```text
+{
+  id?: string | null,
+  subscription_id?: string | null,
+  unit_id?: string | null,
+  unit_type?: string | null,
+  type?: string | null,
+  amount?: string | null,
+  provisioned_start_balance?: string | null,
+  provisioned_end_balance?: string | null,
+  overdraft_start_balance?: string | null,
+  overdraft_end_balance?: string | null,
+  parent_ledger_operation_id?: string | null,
+  ledger_operation_timestamp?: number | null,
+  auto_release_timestamp?: number | null,
+  created_at?: number | null,
+  modified_at?: number | null,
+  metadata?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ledger_operations full type">
+
+```text
+{
+  id?: string | null,
+  subscription_id?: string | null,
+  unit_id?: string | null,
+  unit_type?: string | null,
+  type?: string | null,
+  amount?: string | null,
+  provisioned_start_balance?: string | null,
+  provisioned_end_balance?: string | null,
+  overdraft_start_balance?: string | null,
+  overdraft_end_balance?: string | null,
+  parent_ledger_operation_id?: string | null,
+  ledger_operation_timestamp?: number | null,
+  auto_release_timestamp?: number | null,
+  created_at?: number | null,
+  modified_at?: number | null,
+  metadata?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ledger_account_balance full type">
+
+```text
+{
+  subscription_id?: string | null,
+  unit_id?: string | null,
+  unit_type?: string | null,
+  created_at?: number | null,
+  modified_at?: number | null,
+  resource_version?: number | null,
+  provisioned_balance?: {
+    total_balance?: string | null,
+    usable_balance?: string | null,
+    hold_amount?: string | null
+  } | null,
+  overdraft_balance?: {
+    is_unlimited?: boolean | null,
+    limit?: string | null,
+    total_balance?: string | null,
+    usable_balance?: string | null,
+    used_amount?: string | null,
+    hold_amount?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="grant_blocks full type">
+
+```text
+{
+  id?: string | null,
+  subscription_id?: string | null,
+  unit_id?: string | null,
+  unit_type?: string | null,
+  account_type?: string | null,
+  effective_from?: number | null,
+  expires_at?: number | null,
+  origin_grant_block_id?: string | null,
+  status?: string | null,
+  grant_source?: string | null,
+  created_at?: number | null,
+  modified_at?: number | null,
+  resource_version?: number | null,
+  metadata?: {
+  } | null,
+  provisioned_block_balance?: {
+    granted_amount?: string | null,
+    total_balance?: string | null,
+    usable_balance?: string | null,
+    hold_amount?: string | null,
+    used_amount?: string | null,
+    expired_amount?: string | null,
+    rolled_over_amount?: string | null,
+    voided_amount?: string | null
+  } | null,
+  overdraft_block_balance?: {
+    is_unlimited?: boolean | null,
+    limit?: string | null,
+    total_balance?: string | null,
+    usable_balance?: string | null,
+    used_amount?: string | null
+  } | null,
+  billing_metadata?: {
+    item_price_id?: string | null,
+    line_items?: {
+      id?: string | null,
+      invoice_number?: string | null,
+      quantity?: number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ledger_entries full type">
+
+```text
+{
+  id?: string | null,
+  subscription_id?: string | null,
+  unit_id?: string | null,
+  unit_type?: string | null,
+  account_type?: string | null,
+  amount?: string | null,
+  grant_block_start_balance?: string | null,
+  grant_block_end_balance?: string | null,
+  account_start_balance?: string | null,
+  account_end_balance?: string | null,
+  type?: string | null,
+  ledger_operation_id?: string | null,
+  grant_block_id?: string | null,
+  created_at?: number | null,
+  modified_at?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## capture
+
+`ledgerOperations.capture`
+
+Capture. The capture operation immediately consumes credits for a completed action. Behavior * Credits are directly moved from usable → consumed. * No intermediate hold or reservation is created.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chargebee.api.ledgerOperations.capture({
+	amount: 'example',
+	ledger_operation_timestamp: 1,
+	subscription_id: 'example',
+	unit_id: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `id` | `string` | No | Optional client-supplied identifier for this capture operation. **Behavior** * When provided, must uniquely identify this operation across the entire ledger. * Should not conflict with any other operation, regardless of type. |
+| `subscription_id` | `string` | Yes | A unique, immutable identifier for the [subscription](/docs/api/subscriptions/subscription-object#id) against which credit grants are tracked. |
+| `unit_id` | `string` | Yes | Identifier of the credit unit for which credit grants are tracked. For example, a credit unit id such as `ai_credits`. |
+| `amount` | `string` | Yes | The number of credits to immediately consume from the usable balance. Pass this value as a decimal string. **Constraints** Maximum supported value: `9999999999999999999999999.9999999999` (up to 25 digits before the decimal and up to 10 digits after). **Behavior** Credits are directly moved from usable → consumed as part of this operation. **Constraints** * Must be a positive value. * Evaluated against the current usable balance at the time of processing. **Example** If `amount = "50"`, then 50 credits are immediately deducted from the usable balance and recorded as consumed. |
+| `ledger_operation_timestamp` | `number` | Yes | Unix timestamp (in seconds) representing when the business operation occurred in the upstream system. **Usage** Used for period attribution, grace-period eligibility, and reporting accuracy. **Note** Late or out-of-order submissions appear in arrival order, while attribution and eligibility logic rely on `ledger_operation_timestamp`. |
+| `metadata` | `object` | No | Optional opaque JSON object carrying additional business context **Behavior** * Stored as-is and returned verbatim by the system. * Not interpreted, validated, or indexed by the system. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ledger_operation` | `object \| null` | No | A ledger operation represents a single action recorded in the ledger that results in a state change. Each ledger operation corresponds to one atomic event, whether initiated externally or internally. **Behavior** * Ledger Operations are immutable once recorded. * They provide traceability, idempotency, and a complete audit trail of all state transitions. **Usage** Serves as the fundamental unit for representing, tracking, and reconciling all changes within the system. |
+| `ledger_operations` | `object[] \| null` | No | The resulting [`ledger_operations`](/docs/api/ledger_operations) for this capture_authorization. Array of one or more ledger operations. |
+| `ledger_account_balance` | `object \| null` | No | Credit Grants ------------- A credit grant is a quantified allocation of credits given to a subscription through a configured [item price](/docs/api/item_prices) or via the [allocate](/docs/api/ledger_operations/allocate) operation, consumed over time through ledger operations. **Example** A subscription receives a credit grant of 100 AI credits as a balance. As the customer uses AI features (e.g., Image Generation), the provisioned balance is consumed first. Once exhausted, further consumption is deducted from the overdraft balance until its limit is reached. The Ledger Account Balance object --------------------------------- The `ledger_account_balance` object is a real-time snapshot of credit grants for a single combination of subscription_id, unit_id and unit_type. The ledger tracks two balances: * [**provisioned_balance**](#provisioned_balance): Reflects the credit grants given through the configured item price or allocate operations. These are prepaid credit grants for which the customer has already paid. Any ledger operation will prioritize consuming this balance first. * [**overdraft_balance**](#overdraft_balance): Reflects the extra limit provided to a subscription in case it exhausts all credit grants before they are renewed or refreshed. Any ledger operation will consume this balance only when the provisioned balance has been exhausted. **Note** These two balances are always tracked together for a subscription with credit grants. **Example** A subscription has a credit grant of 100 AI credits, added to its provisioned balance. Once the provisioned balance is exhausted, further consumption is drawn from the overdraft balance up to its configured limit. screenshot\\\|/images/account_balance.png **Returned by** * [List ledger account balances](/docs/api/ledger_account_balances/list-ledger-account-balances) API. * Ledger [operations](/docs/api/ledger_operations) such as [allocate](/docs/api/ledger_operations/allocate), [capture](/docs/api/ledger_operations/capture), and [authorize](/docs/api/ledger_operations/authorize). |
+| `grant_blocks` | `object[] \| null` | No | The [`grant_blocks`](/docs/api/grant_blocks) affected by this operation, each reflecting its updated balances after the operation. |
+| `ledger_entries` | `object[] \| null` | No | The [`ledger_entries`](/docs/api/ledger_entries) recorded by this operation --- immutable, per-grant-block movements (typically `debit`, and `unhold` when releasing any unused hold) that make up this capture_authorization. |
+
+<AccordionGroup>
+<Accordion title="ledger_operation full type">
+
+```text
+{
+  id?: string | null,
+  subscription_id?: string | null,
+  unit_id?: string | null,
+  unit_type?: string | null,
+  type?: string | null,
+  amount?: string | null,
+  provisioned_start_balance?: string | null,
+  provisioned_end_balance?: string | null,
+  overdraft_start_balance?: string | null,
+  overdraft_end_balance?: string | null,
+  parent_ledger_operation_id?: string | null,
+  ledger_operation_timestamp?: number | null,
+  auto_release_timestamp?: number | null,
+  created_at?: number | null,
+  modified_at?: number | null,
+  metadata?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ledger_operations full type">
+
+```text
+{
+  id?: string | null,
+  subscription_id?: string | null,
+  unit_id?: string | null,
+  unit_type?: string | null,
+  type?: string | null,
+  amount?: string | null,
+  provisioned_start_balance?: string | null,
+  provisioned_end_balance?: string | null,
+  overdraft_start_balance?: string | null,
+  overdraft_end_balance?: string | null,
+  parent_ledger_operation_id?: string | null,
+  ledger_operation_timestamp?: number | null,
+  auto_release_timestamp?: number | null,
+  created_at?: number | null,
+  modified_at?: number | null,
+  metadata?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ledger_account_balance full type">
+
+```text
+{
+  subscription_id?: string | null,
+  unit_id?: string | null,
+  unit_type?: string | null,
+  created_at?: number | null,
+  modified_at?: number | null,
+  resource_version?: number | null,
+  provisioned_balance?: {
+    total_balance?: string | null,
+    usable_balance?: string | null,
+    hold_amount?: string | null
+  } | null,
+  overdraft_balance?: {
+    is_unlimited?: boolean | null,
+    limit?: string | null,
+    total_balance?: string | null,
+    usable_balance?: string | null,
+    used_amount?: string | null,
+    hold_amount?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="grant_blocks full type">
+
+```text
+{
+  id?: string | null,
+  subscription_id?: string | null,
+  unit_id?: string | null,
+  unit_type?: string | null,
+  account_type?: string | null,
+  effective_from?: number | null,
+  expires_at?: number | null,
+  origin_grant_block_id?: string | null,
+  status?: string | null,
+  grant_source?: string | null,
+  created_at?: number | null,
+  modified_at?: number | null,
+  resource_version?: number | null,
+  metadata?: {
+  } | null,
+  provisioned_block_balance?: {
+    granted_amount?: string | null,
+    total_balance?: string | null,
+    usable_balance?: string | null,
+    hold_amount?: string | null,
+    used_amount?: string | null,
+    expired_amount?: string | null,
+    rolled_over_amount?: string | null,
+    voided_amount?: string | null
+  } | null,
+  overdraft_block_balance?: {
+    is_unlimited?: boolean | null,
+    limit?: string | null,
+    total_balance?: string | null,
+    usable_balance?: string | null,
+    used_amount?: string | null
+  } | null,
+  billing_metadata?: {
+    item_price_id?: string | null,
+    line_items?: {
+      id?: string | null,
+      invoice_number?: string | null,
+      quantity?: number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ledger_entries full type">
+
+```text
+{
+  id?: string | null,
+  subscription_id?: string | null,
+  unit_id?: string | null,
+  unit_type?: string | null,
+  account_type?: string | null,
+  amount?: string | null,
+  grant_block_start_balance?: string | null,
+  grant_block_end_balance?: string | null,
+  account_start_balance?: string | null,
+  account_end_balance?: string | null,
+  type?: string | null,
+  ledger_operation_id?: string | null,
+  grant_block_id?: string | null,
+  created_at?: number | null,
+  modified_at?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## captureAuthorization
+
+`ledgerOperations.captureAuthorization`
+
+Capture authorization. The capture_authorization operation finalizes a previously created hold by converting reserved credits into consumed credits. API Behavior * Completes an earlier authorize operation. * Moves credits from held (reserved) → consumed (debited).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chargebee.api.ledgerOperations.captureAuthorization({ amount: 'example', authorization_id: 'example', ledger_operation_timestamp: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `authorization_id` | `string` | Yes | Identifier of the original `authorize` operation whose hold is being captured. **Behavior** * Must reference a valid and active hold created via an `authorize` request. * Must match the `ledger_operation_id` used in the original `authorize` call. |
+| `id` | `string` | No | Optional client-supplied identifier for this capture_authorization operation. **Behavior** * When provided, must uniquely identify this operation across the entire ledger. * Should not conflict with any other operation, regardless of type. |
+| `amount` | `string` | Yes | The number of credits to finalize as consumption from a previously authorized (held) amount. Pass this value as a decimal string. **Constraints** Maximum supported value: `9999999999999999999999999.9999999999` (up to 25 digits before the decimal and up to 10 digits after). **Behavior** * Must be less than or equal to the current held amount for the specified authorization_id. * The specified amount is moved from held → consumed. **Constraints** Cannot exceed the total credits currently on hold for the authorization. **Example** Step 1: Authorize (hold created): `amount = "100"` results in 100 credits moved from usable to held. Step 2: Capture authorization (partial consumption): `amount = "70"` results in 70 credits moved from held to consumed; remaining 30 credits auto-released back to usable balance (via internal release operation) **Ledger Effect Summary** * Consumed: 70 * Released: 30 * Remaining Hold: 0 (hold closed) |
+| `ledger_operation_timestamp` | `number` | Yes | Unix timestamp (in seconds) representing when the capture_authorization occurred in the upstream system. **Usage** Used for period attribution, grace-period eligibility, and reporting accuracy. **Note** Late or out-of-order submissions appear in arrival order, while attribution and eligibility logic rely on `ledger_operation_timestamp`. |
+| `metadata` | `object` | No | Optional opaque JSON object carrying additional business context. **Behavior** * Stored as-is and returned verbatim by the system. * Not interpreted, validated, or indexed by the system. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ledger_operation` | `object \| null` | No | A ledger operation represents a single action recorded in the ledger that results in a state change. Each ledger operation corresponds to one atomic event, whether initiated externally or internally. **Behavior** * Ledger Operations are immutable once recorded. * They provide traceability, idempotency, and a complete audit trail of all state transitions. **Usage** Serves as the fundamental unit for representing, tracking, and reconciling all changes within the system. |
+| `ledger_operations` | `object[] \| null` | No | The resulting [`ledger_operations`](/docs/api/ledger_operations) for this capture_authorization. Array of one or more ledger operations. |
+| `ledger_account_balance` | `object \| null` | No | Credit Grants ------------- A credit grant is a quantified allocation of credits given to a subscription through a configured [item price](/docs/api/item_prices) or via the [allocate](/docs/api/ledger_operations/allocate) operation, consumed over time through ledger operations. **Example** A subscription receives a credit grant of 100 AI credits as a balance. As the customer uses AI features (e.g., Image Generation), the provisioned balance is consumed first. Once exhausted, further consumption is deducted from the overdraft balance until its limit is reached. The Ledger Account Balance object --------------------------------- The `ledger_account_balance` object is a real-time snapshot of credit grants for a single combination of subscription_id, unit_id and unit_type. The ledger tracks two balances: * [**provisioned_balance**](#provisioned_balance): Reflects the credit grants given through the configured item price or allocate operations. These are prepaid credit grants for which the customer has already paid. Any ledger operation will prioritize consuming this balance first. * [**overdraft_balance**](#overdraft_balance): Reflects the extra limit provided to a subscription in case it exhausts all credit grants before they are renewed or refreshed. Any ledger operation will consume this balance only when the provisioned balance has been exhausted. **Note** These two balances are always tracked together for a subscription with credit grants. **Example** A subscription has a credit grant of 100 AI credits, added to its provisioned balance. Once the provisioned balance is exhausted, further consumption is drawn from the overdraft balance up to its configured limit. screenshot\\\|/images/account_balance.png **Returned by** * [List ledger account balances](/docs/api/ledger_account_balances/list-ledger-account-balances) API. * Ledger [operations](/docs/api/ledger_operations) such as [allocate](/docs/api/ledger_operations/allocate), [capture](/docs/api/ledger_operations/capture), and [authorize](/docs/api/ledger_operations/authorize). |
+| `grant_blocks` | `object[] \| null` | No | The [`grant_blocks`](/docs/api/grant_blocks) affected by this operation, each reflecting its updated balances after the operation. |
+| `ledger_entries` | `object[] \| null` | No | The [`ledger_entries`](/docs/api/ledger_entries) recorded by this operation --- immutable, per-grant-block movements (typically `debit`, and `unhold` when releasing any unused hold) that make up this capture_authorization. |
+
+<AccordionGroup>
+<Accordion title="ledger_operation full type">
+
+```text
+{
+  id?: string | null,
+  subscription_id?: string | null,
+  unit_id?: string | null,
+  unit_type?: string | null,
+  type?: string | null,
+  amount?: string | null,
+  provisioned_start_balance?: string | null,
+  provisioned_end_balance?: string | null,
+  overdraft_start_balance?: string | null,
+  overdraft_end_balance?: string | null,
+  parent_ledger_operation_id?: string | null,
+  ledger_operation_timestamp?: number | null,
+  auto_release_timestamp?: number | null,
+  created_at?: number | null,
+  modified_at?: number | null,
+  metadata?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ledger_operations full type">
+
+```text
+{
+  id?: string | null,
+  subscription_id?: string | null,
+  unit_id?: string | null,
+  unit_type?: string | null,
+  type?: string | null,
+  amount?: string | null,
+  provisioned_start_balance?: string | null,
+  provisioned_end_balance?: string | null,
+  overdraft_start_balance?: string | null,
+  overdraft_end_balance?: string | null,
+  parent_ledger_operation_id?: string | null,
+  ledger_operation_timestamp?: number | null,
+  auto_release_timestamp?: number | null,
+  created_at?: number | null,
+  modified_at?: number | null,
+  metadata?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ledger_account_balance full type">
+
+```text
+{
+  subscription_id?: string | null,
+  unit_id?: string | null,
+  unit_type?: string | null,
+  created_at?: number | null,
+  modified_at?: number | null,
+  resource_version?: number | null,
+  provisioned_balance?: {
+    total_balance?: string | null,
+    usable_balance?: string | null,
+    hold_amount?: string | null
+  } | null,
+  overdraft_balance?: {
+    is_unlimited?: boolean | null,
+    limit?: string | null,
+    total_balance?: string | null,
+    usable_balance?: string | null,
+    used_amount?: string | null,
+    hold_amount?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="grant_blocks full type">
+
+```text
+{
+  id?: string | null,
+  subscription_id?: string | null,
+  unit_id?: string | null,
+  unit_type?: string | null,
+  account_type?: string | null,
+  effective_from?: number | null,
+  expires_at?: number | null,
+  origin_grant_block_id?: string | null,
+  status?: string | null,
+  grant_source?: string | null,
+  created_at?: number | null,
+  modified_at?: number | null,
+  resource_version?: number | null,
+  metadata?: {
+  } | null,
+  provisioned_block_balance?: {
+    granted_amount?: string | null,
+    total_balance?: string | null,
+    usable_balance?: string | null,
+    hold_amount?: string | null,
+    used_amount?: string | null,
+    expired_amount?: string | null,
+    rolled_over_amount?: string | null,
+    voided_amount?: string | null
+  } | null,
+  overdraft_block_balance?: {
+    is_unlimited?: boolean | null,
+    limit?: string | null,
+    total_balance?: string | null,
+    usable_balance?: string | null,
+    used_amount?: string | null
+  } | null,
+  billing_metadata?: {
+    item_price_id?: string | null,
+    line_items?: {
+      id?: string | null,
+      invoice_number?: string | null,
+      quantity?: number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ledger_entries full type">
+
+```text
+{
+  id?: string | null,
+  subscription_id?: string | null,
+  unit_id?: string | null,
+  unit_type?: string | null,
+  account_type?: string | null,
+  amount?: string | null,
+  grant_block_start_balance?: string | null,
+  grant_block_end_balance?: string | null,
+  account_start_balance?: string | null,
+  account_end_balance?: string | null,
+  type?: string | null,
+  ledger_operation_id?: string | null,
+  grant_block_id?: string | null,
+  created_at?: number | null,
+  modified_at?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`ledgerOperations.get`
+
+Retrieve ledger operation. Returns the details of a specific ledger operation by its unique identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.ledgerOperations.get({ ledgerOperationId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `ledgerOperationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ledger_operation` | `object \| null` | No | A ledger operation represents a single action recorded in the ledger that results in a state change. Each ledger operation corresponds to one atomic event, whether initiated externally or internally. **Behavior** * Ledger Operations are immutable once recorded. * They provide traceability, idempotency, and a complete audit trail of all state transitions. **Usage** Serves as the fundamental unit for representing, tracking, and reconciling all changes within the system. |
+
+<AccordionGroup>
+<Accordion title="ledger_operation full type">
+
+```text
+{
+  id?: string | null,
+  subscription_id?: string | null,
+  unit_id?: string | null,
+  unit_type?: string | null,
+  type?: string | null,
+  amount?: string | null,
+  provisioned_start_balance?: string | null,
+  provisioned_end_balance?: string | null,
+  overdraft_start_balance?: string | null,
+  overdraft_end_balance?: string | null,
+  parent_ledger_operation_id?: string | null,
+  ledger_operation_timestamp?: number | null,
+  auto_release_timestamp?: number | null,
+  created_at?: number | null,
+  modified_at?: number | null,
+  metadata?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`ledgerOperations.list`
+
+List ledger operations. Returns a list of operations meeting all the conditions specified in the filter parameters below.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.ledgerOperations.list({
+	subscription_id: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | Specifies the maximum number of resources to return per page. **Default and Hard Cap** * Optional parameter; if omitted, a server-defined default is applied. * Values exceeding the server's maximum limit are capped (clamped) to the allowed maximum. **Example →** *limit = "50"* |
+| `offset` | `string` | No | Opaque cursor indicating the current position in the result set for pagination. **Behavior** * To fetch the next page, pass the next_offset value returned in the previous response. * The value is opaque and must not be parsed, modified, or constructed manually. **Example →** *offset = "\\["1771176208000","96000000006"\\]"* |
+| `subscription_id` | `object` | Yes | required, string filter Filters results by subscription identifier. This is the subscription whose operations you are listing. **Supported operators :** is **Example →** *subscription_id\\[is\\] = "1mGETgZVF2umUZq"* |
+| `unit_id` | `object` | No | optional, string filter Filters results by unit identifier. For example, a credit unit id such as `ai_credits`. **Supported operators :** is **Example →** *unit_id\\[is\\] = "ai_credits"* |
+| `created_at` | `object` | No | optional, timestamp(UTC) in seconds filter Filter by when the operation was recorded (`created_at`). **Supported operators :** after, before, on, between (per [List operations](/docs/api/list-ops)). **Example →** *created_at\\[between\\] = "\\[1771175750, 1771175800\\]"* |
+| `type` | `object` | No | optional, string filter Filters results by operation type. **Supported operators :** is, in **Example →** *type\\[is\\] = "capture"* |
+| `sort_by` | `object` | No | optional, string filter Specifies the field used to sort the result set. **Supported attributes** * `created_at` **Sort Order** * `asc` (ascending order) * `desc` (descending order) **Example →** *sort_by\\[desc\\] = "created_at"* This sorts operations by `created_at` in descending order (most recent first). |
+
+<AccordionGroup>
+<Accordion title="subscription_id full type">
+
+```text
+{
+  is?: string
+}
+```
+</Accordion>
+
+<Accordion title="unit_id full type">
+
+```text
+{
+  is?: string
+}
+```
+</Accordion>
+
+<Accordion title="created_at full type">
+
+```text
+{
+  after?: string,
+  before?: string,
+  on?: string,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  is?: allocation | capture | authorize | release_authorization | capture_authorization | expiry | void | rollover | adjustment | overdraft_settlement,
+  in?: string
+}
+```
+</Accordion>
+
+<Accordion title="sort_by full type">
+
+```text
+{
+  asc?: created_at,
+  desc?: created_at
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  ledger_operation?: {
+    id?: string | null,
+    subscription_id?: string | null,
+    unit_id?: string | null,
+    unit_type?: string | null,
+    type?: string | null,
+    amount?: string | null,
+    provisioned_start_balance?: string | null,
+    provisioned_end_balance?: string | null,
+    overdraft_start_balance?: string | null,
+    overdraft_end_balance?: string | null,
+    parent_ledger_operation_id?: string | null,
+    ledger_operation_timestamp?: number | null,
+    auto_release_timestamp?: number | null,
+    created_at?: number | null,
+    modified_at?: number | null,
+    metadata?: {
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## releaseAuthorization
+
+`ledgerOperations.releaseAuthorization`
+
+Release authorization. The release_authorization operation releases previously held credits back to the usable balance, effectively canceling an existing authorization (hold). API Behavior * Reverses an earlier authorize operation. * Moves credits from held (reserved) → usable balance.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.ledgerOperations.releaseAuthorization({ authorization_id: 'example', ledger_operation_timestamp: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `authorization_id` | `string` | Yes | Identifier of the original `authorize` operation whose hold is being released. **Behavior** * Must reference a valid and active hold created via an `authorize` request. * Must match the `ledger_operation_id` used in the original `authorize` call. |
+| `id` | `string` | No | Optional client-supplied identifier for this release_authorization operation. **Behavior** * When provided, must uniquely identify this operation across the entire ledger. * Should not conflict with any other operation, regardless of type. |
+| `ledger_operation_timestamp` | `number` | Yes | Unix timestamp (in seconds) representing when the release_authorization occurred in the upstream system. **Usage** * Used for period attribution, grace-period eligibility, and reporting accuracy. **Note** Late or out-of-order submissions appear in arrival order, while attribution and eligibility logic rely on `ledger_operation_timestamp`. |
+| `metadata` | `object` | No | Optional opaque JSON object carrying additional business context. **Behavior** * Stored as-is and returned verbatim by the system. * Not interpreted, validated, or indexed by the system. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ledger_operation` | `object \| null` | No | A ledger operation represents a single action recorded in the ledger that results in a state change. Each ledger operation corresponds to one atomic event, whether initiated externally or internally. **Behavior** * Ledger Operations are immutable once recorded. * They provide traceability, idempotency, and a complete audit trail of all state transitions. **Usage** Serves as the fundamental unit for representing, tracking, and reconciling all changes within the system. |
+| `ledger_operations` | `object[] \| null` | No | The resulting [`ledger_operations`](/docs/api/ledger_operations) for this capture_authorization. Array of one or more ledger operations. |
+| `ledger_account_balance` | `object \| null` | No | Credit Grants ------------- A credit grant is a quantified allocation of credits given to a subscription through a configured [item price](/docs/api/item_prices) or via the [allocate](/docs/api/ledger_operations/allocate) operation, consumed over time through ledger operations. **Example** A subscription receives a credit grant of 100 AI credits as a balance. As the customer uses AI features (e.g., Image Generation), the provisioned balance is consumed first. Once exhausted, further consumption is deducted from the overdraft balance until its limit is reached. The Ledger Account Balance object --------------------------------- The `ledger_account_balance` object is a real-time snapshot of credit grants for a single combination of subscription_id, unit_id and unit_type. The ledger tracks two balances: * [**provisioned_balance**](#provisioned_balance): Reflects the credit grants given through the configured item price or allocate operations. These are prepaid credit grants for which the customer has already paid. Any ledger operation will prioritize consuming this balance first. * [**overdraft_balance**](#overdraft_balance): Reflects the extra limit provided to a subscription in case it exhausts all credit grants before they are renewed or refreshed. Any ledger operation will consume this balance only when the provisioned balance has been exhausted. **Note** These two balances are always tracked together for a subscription with credit grants. **Example** A subscription has a credit grant of 100 AI credits, added to its provisioned balance. Once the provisioned balance is exhausted, further consumption is drawn from the overdraft balance up to its configured limit. screenshot\\\|/images/account_balance.png **Returned by** * [List ledger account balances](/docs/api/ledger_account_balances/list-ledger-account-balances) API. * Ledger [operations](/docs/api/ledger_operations) such as [allocate](/docs/api/ledger_operations/allocate), [capture](/docs/api/ledger_operations/capture), and [authorize](/docs/api/ledger_operations/authorize). |
+| `grant_blocks` | `object[] \| null` | No | The [`grant_blocks`](/docs/api/grant_blocks) affected by this operation, each reflecting its updated balances after the operation. |
+| `ledger_entries` | `object[] \| null` | No | The [`ledger_entries`](/docs/api/ledger_entries) recorded by this operation --- immutable, per-grant-block movements (typically `debit`, and `unhold` when releasing any unused hold) that make up this capture_authorization. |
+
+<AccordionGroup>
+<Accordion title="ledger_operation full type">
+
+```text
+{
+  id?: string | null,
+  subscription_id?: string | null,
+  unit_id?: string | null,
+  unit_type?: string | null,
+  type?: string | null,
+  amount?: string | null,
+  provisioned_start_balance?: string | null,
+  provisioned_end_balance?: string | null,
+  overdraft_start_balance?: string | null,
+  overdraft_end_balance?: string | null,
+  parent_ledger_operation_id?: string | null,
+  ledger_operation_timestamp?: number | null,
+  auto_release_timestamp?: number | null,
+  created_at?: number | null,
+  modified_at?: number | null,
+  metadata?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ledger_operations full type">
+
+```text
+{
+  id?: string | null,
+  subscription_id?: string | null,
+  unit_id?: string | null,
+  unit_type?: string | null,
+  type?: string | null,
+  amount?: string | null,
+  provisioned_start_balance?: string | null,
+  provisioned_end_balance?: string | null,
+  overdraft_start_balance?: string | null,
+  overdraft_end_balance?: string | null,
+  parent_ledger_operation_id?: string | null,
+  ledger_operation_timestamp?: number | null,
+  auto_release_timestamp?: number | null,
+  created_at?: number | null,
+  modified_at?: number | null,
+  metadata?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ledger_account_balance full type">
+
+```text
+{
+  subscription_id?: string | null,
+  unit_id?: string | null,
+  unit_type?: string | null,
+  created_at?: number | null,
+  modified_at?: number | null,
+  resource_version?: number | null,
+  provisioned_balance?: {
+    total_balance?: string | null,
+    usable_balance?: string | null,
+    hold_amount?: string | null
+  } | null,
+  overdraft_balance?: {
+    is_unlimited?: boolean | null,
+    limit?: string | null,
+    total_balance?: string | null,
+    usable_balance?: string | null,
+    used_amount?: string | null,
+    hold_amount?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="grant_blocks full type">
+
+```text
+{
+  id?: string | null,
+  subscription_id?: string | null,
+  unit_id?: string | null,
+  unit_type?: string | null,
+  account_type?: string | null,
+  effective_from?: number | null,
+  expires_at?: number | null,
+  origin_grant_block_id?: string | null,
+  status?: string | null,
+  grant_source?: string | null,
+  created_at?: number | null,
+  modified_at?: number | null,
+  resource_version?: number | null,
+  metadata?: {
+  } | null,
+  provisioned_block_balance?: {
+    granted_amount?: string | null,
+    total_balance?: string | null,
+    usable_balance?: string | null,
+    hold_amount?: string | null,
+    used_amount?: string | null,
+    expired_amount?: string | null,
+    rolled_over_amount?: string | null,
+    voided_amount?: string | null
+  } | null,
+  overdraft_block_balance?: {
+    is_unlimited?: boolean | null,
+    limit?: string | null,
+    total_balance?: string | null,
+    usable_balance?: string | null,
+    used_amount?: string | null
+  } | null,
+  billing_metadata?: {
+    item_price_id?: string | null,
+    line_items?: {
+      id?: string | null,
+      invoice_number?: string | null,
+      quantity?: number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ledger_entries full type">
+
+```text
+{
+  id?: string | null,
+  subscription_id?: string | null,
+  unit_id?: string | null,
+  unit_type?: string | null,
+  account_type?: string | null,
+  amount?: string | null,
+  grant_block_start_balance?: string | null,
+  grant_block_end_balance?: string | null,
+  account_start_balance?: string | null,
+  account_end_balance?: string | null,
+  type?: string | null,
+  ledger_operation_id?: string | null,
+  grant_block_id?: string | null,
+  created_at?: number | null,
+  modified_at?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

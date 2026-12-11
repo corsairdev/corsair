@@ -1,0 +1,233 @@
+---
+title: "Reddit Ads API: Funding Instruments"
+sidebarTitle: "Funding Instruments"
+description: "Reddit Ads API reference for Funding Instruments: 3 `redditads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Reddit Ads API reference](/plugins/redditads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`fundingInstruments.list`
+
+Retrieve funding instruments used by an ad account.
+
+**Risk:** `read`
+
+```ts
+await corsair.redditads.api.fundingInstruments.list({ ad_account_id: 'a2_abcdefg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | The ad account ID. |
+| `funding_instrument_ids` | `string[]` | No | Filter by funding instrument IDs. |
+| `types` | `string[]` | No | Filter by funding instrument types. |
+| `start_time` | `string` | No | Start of the time window for filtering funding instruments ([ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html)). |
+| `end_time` | `string` | No | End of the time window for filtering funding instruments ([ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html)). |
+| `search` | `string` | No | Search text. |
+| `mode` | `ACTIVE \| INACTIVE \| UPCOMING \| SELECTABLE \| ALL` | No | Filter by status. |
+| `is_selectable` | `boolean` | No | Deprecated. Use `mode=SELECTABLE` or `mode=ALL` instead. |
+| `page_token` | `string` | No | The token for the page to retrieve. |
+| `page_size` | `number` | No | The number of items to be returned by page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null,
+  currency?: string | null,
+  credit_limit?: number | null,
+  billable_amount?: number | null,
+  start_time?: string | null | null,
+  end_time?: string | null | null,
+  is_servable?: boolean | null,
+  reasons_not_servable?: string[] | null,
+  invoice_group_status?: string | null | null,
+  authorize_status?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_url?: string | null | null,
+  previous_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAllocations
+
+`fundingInstruments.listAllocations`
+
+Retrieve funding instrument allocations.
+
+**Risk:** `read`
+
+```ts
+await corsair.redditads.api.fundingInstruments.listAllocations({ funding_instrument_id: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `funding_instrument_id` | `string` | Yes | The funding instrument ID. |
+| `page_size` | `number` | No | The number of items to be returned by page. |
+| `page_token` | `string` | No | The token for the page to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null,
+  currency?: string | null,
+  credit_limit?: number | null,
+  billable_amount?: number | null,
+  start_time?: string | null | null,
+  end_time?: string | null | null,
+  is_servable?: boolean | null,
+  reasons_not_servable?: string[] | null,
+  invoice_group_status?: string | null | null,
+  authorize_status?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_url?: string | null | null,
+  previous_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## queryByBusiness
+
+`fundingInstruments.queryByBusiness`
+
+Find funding instruments in a business.
+
+**Risk:** `read`
+
+```ts
+await corsair.redditads.api.fundingInstruments.queryByBusiness({
+	business_id: '1e200a0b-4e98-32cc-dd47-3006e4c85bb2',
+	data: {
+		funding_instrument_ids: ['246', '12345'],
+		mode: 'ACTIVE',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | The business ID. |
+| `search` | `string` | No | Filter funding instruments by a value that matches any field in the response, including `name`, `id`, or `type`. |
+| `page_token` | `string` | No | The token for the page to retrieve. |
+| `page_size` | `number` | No | The number of items to be returned by page. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  partner_business_id?: string | null,
+  funding_instrument_ids?: string[],
+  mode?: ACTIVE | ALL
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `next_page_token` | `string \| null \| null` | No | The `page.token` of `pagination.next_url`, to pass as `page_token` for the next page; null on the last page. Added by this plugin. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null,
+  currency?: string | null,
+  credit_limit?: number | null,
+  billable_amount?: number | null,
+  start_time?: string | null | null,
+  end_time?: string | null | null,
+  is_servable?: boolean | null,
+  reasons_not_servable?: string[] | null,
+  invoice_group_status?: string | null | null,
+  authorize_status?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_url?: string | null | null,
+  previous_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

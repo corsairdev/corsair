@@ -1,0 +1,955 @@
+---
+title: "Railway API: Workspaces"
+sidebarTitle: "Workspaces"
+description: "Railway API reference for Workspaces: 14 `railway.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Railway API reference](/plugins/railway/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## complianceAgreements
+
+`workspaces.complianceAgreements`
+
+Get compliance agreements for a workspace including HIPAA BAA and GDPR DPA status
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.workspaces.complianceAgreements({ workspaceId: '00000006-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hasBAA` | `boolean \| null` | No | Whether the workspace has a signed Business Associate Agreement (HIPAA) |
+| `hasDPA` | `boolean \| null` | No | Whether the workspace has a Data Processing Agreement (GDPR) |
+
+
+
+---
+
+## createInviteCode
+
+`workspaces.createInviteCode`
+
+Get an invite code for a workspace and role
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.workspaces.createInviteCode({
+	input: { role: 'MEMBER' },
+	workspaceId: '00000006-5c1e-4d8a-9f43-2b6e1c0a9d17',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+| `workspaceId` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  role: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string`
+
+
+---
+
+## delete
+
+`workspaces.delete`
+
+Delete a workspace and all data associated with it
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.railway.api.workspaces.delete({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## get
+
+`workspaces.get`
+
+Get the workspace
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.workspaces.get({ workspaceId: '00000006-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adoptionHistory` | `object[] \| null` | No | — |
+| `adoptionLevel` | `number \| null` | No | — |
+| `apiTokenRateLimit` | `object \| null` | No | — |
+| `avatar` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `discordRole` | `string \| null` | No | — |
+| `has2FAEnforcement` | `boolean \| null` | No | Whether 2FA enforcement is enabled for this workspace. |
+| `hasAutomaticDiagnosis` | `boolean \| null` | No | Whether automatic deployment diagnosis is enabled for this workspace. |
+| `hasGuardrailsAccess` | `boolean \| null` | No | Whether this workspace has access to guardrails policies. |
+| `hasHipaaBAA` | `boolean \| null` | No | Whether this workspace has a signed HIPAA Business Associate Agreement, from either the legacy hasBAA flag or the HIPAA_BAA spend commitment feature. |
+| `hasSAML` | `boolean \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `partnerProfile` | `object \| null` | No | — |
+| `plan` | `string \| null` | No | — |
+| `preferredRegion` | `string \| null` | No | — |
+| `projectCount` | `number \| null` | No | Total number of projects in this workspace. Used by the dashboard to show an exact count without paginating through every project. |
+| `redactedDueTo2FAPending` | `boolean \| null` | No | Whether the current user's access is redacted due to pending 2FA requirement. Returns true if the user is a workspace member, workspace has 2FA enforcement enabled, and the current user needs to enable 2FA. |
+| `referredUsers` | `object[] \| null` | No | — |
+| `restrictProjectVisibilityToGroups` | `boolean \| null` | No | — |
+| `slackChannelId` | `string \| null` | No | — |
+| `subscriptionPlanLimit` | `any \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `usersWithout2FA` | `string[] \| null` | No | Get a list of user emails in the workspace who do not have verified 2FA enabled. Returns an empty array if all users have 2FA enabled. |
+
+<AccordionGroup>
+<Accordion title="adoptionHistory full type">
+
+```text
+{
+  adoptionLevel?: number | null,
+  createdAt?: string | null,
+  deltaLevel?: number | null,
+  id?: string | null,
+  matchedIcpEmail?: string | null,
+  monthlyEstimatedUsage?: number | null,
+  numConfigFile?: number | null,
+  numCronSchedule?: number | null,
+  numDeploys?: number | null,
+  numEnvs?: number | null,
+  numFailedDeploys?: number | null,
+  numHealthcheck?: number | null,
+  numIconConfig?: number | null,
+  numRegion?: number | null,
+  numReplicas?: number | null,
+  numRootDirectory?: number | null,
+  numSeats?: number | null,
+  numServices?: number | null,
+  numVariables?: number | null,
+  numWatchPatterns?: number | null,
+  totalCores?: number | null,
+  totalDisk?: number | null,
+  totalNetwork?: number | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="apiTokenRateLimit full type">
+
+```text
+{
+  remainingPoints?: number | null,
+  resetsAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  appliedCredits?: number | null,
+  billingEmail?: string | null,
+  creditBalance?: number | null,
+  currentUsage?: number | null,
+  defaultPaymentMethodId?: string | null,
+  hasExhaustedFreePlan?: boolean | null,
+  id?: string | null,
+  isPrepaying?: boolean | null,
+  isTrialing?: boolean | null,
+  isUsageSubscriber?: boolean | null,
+  isWithdrawingToCredits?: boolean | null,
+  remainingUsageCreditBalance?: number | null,
+  state?: string | null,
+  stripeCustomerId?: string | null,
+  supportedWithdrawalPlatforms?: string[] | null,
+  trialDaysRemaining?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  avatar?: string | null,
+  email?: string | null,
+  featureFlags?: string[] | null,
+  id?: string | null,
+  name?: string | null,
+  role?: string | null,
+  twoFactorAuthEnabled?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="partnerProfile full type">
+
+```text
+{
+  category?: string | null,
+  description?: string | null,
+  slug?: string | null,
+  type?: string | null,
+  website?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="referredUsers full type">
+
+```text
+{
+  code?: string | null,
+  id?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByCode
+
+`workspaces.getByCode`
+
+Find a workspace by invite code
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.workspaces.getByCode({ code: 'postgres' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adoptionHistory` | `object[] \| null` | No | — |
+| `adoptionLevel` | `number \| null` | No | — |
+| `apiTokenRateLimit` | `object \| null` | No | — |
+| `avatar` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `discordRole` | `string \| null` | No | — |
+| `has2FAEnforcement` | `boolean \| null` | No | Whether 2FA enforcement is enabled for this workspace. |
+| `hasAutomaticDiagnosis` | `boolean \| null` | No | Whether automatic deployment diagnosis is enabled for this workspace. |
+| `hasGuardrailsAccess` | `boolean \| null` | No | Whether this workspace has access to guardrails policies. |
+| `hasHipaaBAA` | `boolean \| null` | No | Whether this workspace has a signed HIPAA Business Associate Agreement, from either the legacy hasBAA flag or the HIPAA_BAA spend commitment feature. |
+| `hasSAML` | `boolean \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `partnerProfile` | `object \| null` | No | — |
+| `plan` | `string \| null` | No | — |
+| `preferredRegion` | `string \| null` | No | — |
+| `projectCount` | `number \| null` | No | Total number of projects in this workspace. Used by the dashboard to show an exact count without paginating through every project. |
+| `redactedDueTo2FAPending` | `boolean \| null` | No | Whether the current user's access is redacted due to pending 2FA requirement. Returns true if the user is a workspace member, workspace has 2FA enforcement enabled, and the current user needs to enable 2FA. |
+| `referredUsers` | `object[] \| null` | No | — |
+| `restrictProjectVisibilityToGroups` | `boolean \| null` | No | — |
+| `slackChannelId` | `string \| null` | No | — |
+| `subscriptionPlanLimit` | `any \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `usersWithout2FA` | `string[] \| null` | No | Get a list of user emails in the workspace who do not have verified 2FA enabled. Returns an empty array if all users have 2FA enabled. |
+
+<AccordionGroup>
+<Accordion title="adoptionHistory full type">
+
+```text
+{
+  adoptionLevel?: number | null,
+  createdAt?: string | null,
+  deltaLevel?: number | null,
+  id?: string | null,
+  matchedIcpEmail?: string | null,
+  monthlyEstimatedUsage?: number | null,
+  numConfigFile?: number | null,
+  numCronSchedule?: number | null,
+  numDeploys?: number | null,
+  numEnvs?: number | null,
+  numFailedDeploys?: number | null,
+  numHealthcheck?: number | null,
+  numIconConfig?: number | null,
+  numRegion?: number | null,
+  numReplicas?: number | null,
+  numRootDirectory?: number | null,
+  numSeats?: number | null,
+  numServices?: number | null,
+  numVariables?: number | null,
+  numWatchPatterns?: number | null,
+  totalCores?: number | null,
+  totalDisk?: number | null,
+  totalNetwork?: number | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="apiTokenRateLimit full type">
+
+```text
+{
+  remainingPoints?: number | null,
+  resetsAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  appliedCredits?: number | null,
+  billingEmail?: string | null,
+  creditBalance?: number | null,
+  currentUsage?: number | null,
+  defaultPaymentMethodId?: string | null,
+  hasExhaustedFreePlan?: boolean | null,
+  id?: string | null,
+  isPrepaying?: boolean | null,
+  isTrialing?: boolean | null,
+  isUsageSubscriber?: boolean | null,
+  isWithdrawingToCredits?: boolean | null,
+  remainingUsageCreditBalance?: number | null,
+  state?: string | null,
+  stripeCustomerId?: string | null,
+  supportedWithdrawalPlatforms?: string[] | null,
+  trialDaysRemaining?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  avatar?: string | null,
+  email?: string | null,
+  featureFlags?: string[] | null,
+  id?: string | null,
+  name?: string | null,
+  role?: string | null,
+  twoFactorAuthEnabled?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="partnerProfile full type">
+
+```text
+{
+  category?: string | null,
+  description?: string | null,
+  slug?: string | null,
+  type?: string | null,
+  website?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="referredUsers full type">
+
+```text
+{
+  code?: string | null,
+  id?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## identityProviders
+
+`workspaces.identityProviders`
+
+Gets all identity providers of a workspace, one page at a time (first/after)
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.workspaces.identityProviders({ workspaceId: '00000006-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+| `first` | `number` | No | — |
+| `last` | `number` | No | — |
+| `workspaceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The nodes of this page. |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  connection?: {
+    createdAt?: string | null,
+    provider?: string | null,
+    status?: string | null,
+    updatedAt?: string | null
+  } | null,
+  createdAt?: string | null,
+  enforcementEnabledAt?: string | null,
+  id?: string | null,
+  updatedAt?: string | null,
+  workspace?: {
+    adoptionLevel?: number | null,
+    avatar?: string | null,
+    createdAt?: string | null,
+    discordRole?: string | null,
+    has2FAEnforcement?: boolean | null,
+    hasAutomaticDiagnosis?: boolean | null,
+    hasGuardrailsAccess?: boolean | null,
+    hasHipaaBAA?: boolean | null,
+    hasSAML?: boolean | null,
+    id?: string | null,
+    name?: string | null,
+    plan?: string | null,
+    preferredRegion?: string | null,
+    projectCount?: number | null,
+    redactedDueTo2FAPending?: boolean | null,
+    restrictProjectVisibilityToGroups?: boolean | null,
+    slackChannelId?: string | null,
+    subscriptionPlanLimit?: any | null,
+    updatedAt?: string | null,
+    usersWithout2FA?: string[] | null
+  } | null,
+  workspaceId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null,
+  endCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## leave
+
+`workspaces.leave`
+
+Leave a workspace
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.workspaces.leave({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## listExternal
+
+`workspaces.listExternal`
+
+Get the workspaces the user doesn't belong to, but needs access (like when invited to a project)
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.workspaces.listExternal({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  avatar?: string | null,
+  banReason?: string | null,
+  createdAt?: string | null,
+  currentSessionHasAccess?: boolean | null,
+  customerId?: string | null,
+  customerState?: string | null,
+  discordRole?: string | null,
+  has2FAEnforcement?: boolean | null,
+  hasAutomaticDiagnosis?: boolean | null,
+  hasGuardrailsAccess?: boolean | null,
+  hasSAML?: boolean | null,
+  id?: string | null,
+  isTrialing?: boolean | null,
+  name?: string | null,
+  plan?: string | null,
+  preferredRegion?: string | null,
+  projects?: {
+    baseEnvironmentId?: string | null,
+    botPrEnvironments?: boolean | null,
+    clearanceDefaultForNewEnvironments?: boolean | null,
+    createdAt?: string | null,
+    deletedAt?: string | null,
+    description?: string | null,
+    expiredAt?: string | null,
+    featureFlags?: string[] | null,
+    focusedPrEnvironments?: boolean | null,
+    id?: string | null,
+    isPublic?: boolean | null,
+    isTempProject?: boolean | null,
+    name?: string | null,
+    prDeploys?: boolean | null,
+    primaryEnvironmentId?: string | null,
+    subscriptionPlanLimit?: any | null,
+    subscriptionType?: string | null,
+    updatedAt?: string | null,
+    viewerRole?: string | null,
+    workspaceId?: string | null
+  }[] | null,
+  redactedDueTo2FAPending?: boolean | null,
+  subscriptionPlanLimit?: any | null,
+  teamId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setRestrictProjectVisibilityToGroups
+
+`workspaces.setRestrictProjectVisibilityToGroups`
+
+Control whether non-admin project visibility is restricted to access groups and direct project permissions
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.workspaces.setRestrictProjectVisibilityToGroups({ enabled: true, workspaceId: '00000006-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | Yes | — |
+| `workspaceId` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## update
+
+`workspaces.update`
+
+Update a workspace by id
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.workspaces.update({
+	id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17',
+	input: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  avatar?: string,
+  name?: string,
+  preferredRegion?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## updateTwoFactorEnforcement
+
+`workspaces.updateTwoFactorEnforcement`
+
+Enable or disable 2FA enforcement for a workspace
+
+**Risk:** `destructive`
+
+```ts
+await corsair.railway.api.workspaces.updateTwoFactorEnforcement({ enabled: true, workspaceId: '00000006-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | Yes | — |
+| `workspaceId` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## upsertSlackChannel
+
+`workspaces.upsertSlackChannel`
+
+Generate a Slack channel for a workspace
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.workspaces.upsertSlackChannel({ id: '00000001-5c1e-4d8a-9f43-2b6e1c0a9d17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## usageTotals
+
+`workspaces.usageTotals`
+
+Workspace-wide SUM of the same UI usage rollup as `usage` grouped by project. Use this for the usage-page header so it does not wait on per-project rows. Deleted projects that still bill are included when `includeDeleted` is true
+
+**Risk:** `read`
+
+```ts
+await corsair.railway.api.workspaces.usageTotals({
+	measurements: ['AGENT_CACHE_READ_TOKENS'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endDate` | `string` | No | — |
+| `includeDeleted` | `boolean` | No | Whether to include deleted projects in the usage. |
+| `measurements` | `(AGENT_CACHE_READ_TOKENS \| AGENT_CACHE_WRITE_TOKENS \| AGENT_INPUT_TOKENS \| AGENT_OUTPUT_TOKENS \| AGENT_SPEND_USD \| BACKUP_USAGE_GB \| CPU_LIMIT \| CPU_USAGE \| CPU_USAGE_2 \| DISK_USAGE_GB \| EPHEMERAL_DISK_USAGE_GB \| MEASUREMENT_UNSPECIFIED \| MEMORY_LIMIT_GB \| MEMORY_USAGE_GB \| NETWORK_RX_GB \| NETWORK_TX_GB \| UNRECOGNIZED)[]` | Yes | — |
+| `startDate` | `string` | No | — |
+| `workspaceId` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  measurement?: string | null,
+  tags?: {
+    deploymentId?: string | null,
+    deploymentInstanceId?: string | null,
+    environmentId?: string | null,
+    projectId?: string | null,
+    region?: string | null,
+    serviceId?: string | null,
+    volumeId?: string | null,
+    volumeInstanceId?: string | null
+  } | null,
+  value?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## useInviteCode
+
+`workspaces.useInviteCode`
+
+Use an invite code to join a workspace
+
+**Risk:** `write`
+
+```ts
+await corsair.railway.api.workspaces.useInviteCode({ code: 'postgres' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adoptionHistory` | `object[] \| null` | No | — |
+| `adoptionLevel` | `number \| null` | No | — |
+| `apiTokenRateLimit` | `object \| null` | No | — |
+| `avatar` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `customer` | `object \| null` | No | — |
+| `discordRole` | `string \| null` | No | — |
+| `has2FAEnforcement` | `boolean \| null` | No | Whether 2FA enforcement is enabled for this workspace. |
+| `hasAutomaticDiagnosis` | `boolean \| null` | No | Whether automatic deployment diagnosis is enabled for this workspace. |
+| `hasGuardrailsAccess` | `boolean \| null` | No | Whether this workspace has access to guardrails policies. |
+| `hasHipaaBAA` | `boolean \| null` | No | Whether this workspace has a signed HIPAA Business Associate Agreement, from either the legacy hasBAA flag or the HIPAA_BAA spend commitment feature. |
+| `hasSAML` | `boolean \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `partnerProfile` | `object \| null` | No | — |
+| `plan` | `string \| null` | No | — |
+| `preferredRegion` | `string \| null` | No | — |
+| `projectCount` | `number \| null` | No | Total number of projects in this workspace. Used by the dashboard to show an exact count without paginating through every project. |
+| `redactedDueTo2FAPending` | `boolean \| null` | No | Whether the current user's access is redacted due to pending 2FA requirement. Returns true if the user is a workspace member, workspace has 2FA enforcement enabled, and the current user needs to enable 2FA. |
+| `referredUsers` | `object[] \| null` | No | — |
+| `restrictProjectVisibilityToGroups` | `boolean \| null` | No | — |
+| `slackChannelId` | `string \| null` | No | — |
+| `subscriptionPlanLimit` | `any \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `usersWithout2FA` | `string[] \| null` | No | Get a list of user emails in the workspace who do not have verified 2FA enabled. Returns an empty array if all users have 2FA enabled. |
+
+<AccordionGroup>
+<Accordion title="adoptionHistory full type">
+
+```text
+{
+  adoptionLevel?: number | null,
+  createdAt?: string | null,
+  deltaLevel?: number | null,
+  id?: string | null,
+  matchedIcpEmail?: string | null,
+  monthlyEstimatedUsage?: number | null,
+  numConfigFile?: number | null,
+  numCronSchedule?: number | null,
+  numDeploys?: number | null,
+  numEnvs?: number | null,
+  numFailedDeploys?: number | null,
+  numHealthcheck?: number | null,
+  numIconConfig?: number | null,
+  numRegion?: number | null,
+  numReplicas?: number | null,
+  numRootDirectory?: number | null,
+  numSeats?: number | null,
+  numServices?: number | null,
+  numVariables?: number | null,
+  numWatchPatterns?: number | null,
+  totalCores?: number | null,
+  totalDisk?: number | null,
+  totalNetwork?: number | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="apiTokenRateLimit full type">
+
+```text
+{
+  remainingPoints?: number | null,
+  resetsAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  appliedCredits?: number | null,
+  billingEmail?: string | null,
+  creditBalance?: number | null,
+  currentUsage?: number | null,
+  defaultPaymentMethodId?: string | null,
+  hasExhaustedFreePlan?: boolean | null,
+  id?: string | null,
+  isPrepaying?: boolean | null,
+  isTrialing?: boolean | null,
+  isUsageSubscriber?: boolean | null,
+  isWithdrawingToCredits?: boolean | null,
+  remainingUsageCreditBalance?: number | null,
+  state?: string | null,
+  stripeCustomerId?: string | null,
+  supportedWithdrawalPlatforms?: string[] | null,
+  trialDaysRemaining?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="members full type">
+
+```text
+{
+  avatar?: string | null,
+  email?: string | null,
+  featureFlags?: string[] | null,
+  id?: string | null,
+  name?: string | null,
+  role?: string | null,
+  twoFactorAuthEnabled?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="partnerProfile full type">
+
+```text
+{
+  category?: string | null,
+  description?: string | null,
+  slug?: string | null,
+  type?: string | null,
+  website?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="referredUsers full type">
+
+```text
+{
+  code?: string | null,
+  id?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

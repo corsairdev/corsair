@@ -1,0 +1,193 @@
+---
+title: "incident.io API: Incident Updates"
+sidebarTitle: "Incident Updates"
+description: "incident.io API reference for Incident Updates: 2 `incidentio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`incidentUpdates.create`
+
+Create Incident Updates V2.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.incidentio.api.incidentUpdates.create({ idempotency_key: 'alert-uuid', incident_id: '01G0J1EXE7AXZ2C93K61WBPYEH' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | Yes | Unique string used to de-duplicate incident update requests. Retrying with the same key returns the update the first request created, rather than sharing a second one. |
+| `incident_id` | `string` | Yes | The incident you want to update |
+| `message` | `string` | No | Message that explains the context behind the update, in markdown |
+| `to_incident_status_id` | `string` | No | Move the incident to this status |
+| `to_severity_id` | `string` | No | Move the incident to this severity |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incident_update` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="incident_update full type">
+
+```text
+{
+  created_at?: string | null,
+  id?: string | null,
+  incident_id?: string | null,
+  merged_into_incident_id?: string | null,
+  message?: string | null,
+  new_incident_status?: {
+    category?: string | null,
+    created_at?: string | null,
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    rank?: number | null,
+    updated_at?: string | null
+  } | null,
+  new_severity?: {
+    created_at?: string | null,
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    rank?: number | null,
+    updated_at?: string | null
+  } | null,
+  updater?: {
+    alert?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    workflow?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`incidentUpdates.list`
+
+List Incident Updates V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.incidentUpdates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incident_id` | `string` | No | Incident whose updates you want to list |
+| `page_size` | `number` | No | Integer number of records to return |
+| `after` | `string` | No | An record's ID. This endpoint will return a list of records after this ID in relation to the API response order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `incident_updates` | `object[] \| null` | No | — |
+| `pagination_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="incident_updates full type">
+
+```text
+{
+  created_at?: string | null,
+  id?: string | null,
+  incident_id?: string | null,
+  merged_into_incident_id?: string | null,
+  message?: string | null,
+  new_incident_status?: {
+    category?: string | null,
+    created_at?: string | null,
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    rank?: number | null,
+    updated_at?: string | null
+  } | null,
+  new_severity?: {
+    created_at?: string | null,
+    description?: string | null,
+    id?: string | null,
+    name?: string | null,
+    rank?: number | null,
+    updated_at?: string | null
+  } | null,
+  updater?: {
+    alert?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    workflow?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination_meta full type">
+
+```text
+{
+  after?: string | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

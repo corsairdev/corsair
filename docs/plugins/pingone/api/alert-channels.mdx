@@ -1,0 +1,276 @@
+---
+title: "PingOne API: Alert Channels"
+sidebarTitle: "Alert Channels"
+description: "PingOne API reference for Alert Channels: 4 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`alertChannels.create`
+
+Creates an alert channel for a specified environment. Needs the PingOne permission `alerting:create:channel`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.alertChannels.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	channelType: 'EMAIL',
+	alertName: 'Cert Expired Alert',
+	includeSeverities: ['ERROR'],
+	includeAlertTypes: ['CERTIFICATE_EXPIRED'],
+	excludeAlertTypes: [],
+	addresses: ['tom@pingidentity.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `environment` | `object` | No | — |
+| `alertName` | `string` | No | The name to assign to the alert channel. |
+| `channelType` | `EMAIL` | Yes | Alert channel type enumeration. Possible values are `EMAIL`. |
+| `addresses` | `string[]` | Yes | The email addresses to send the alert to. |
+| `includeSeverities` | `(INFO \| WARNING \| ERROR)[]` | No | Filters alerts by severity. If empty, all severities are included. Possible values are `INFO`, `WARNING`, and `ERROR``. |
+| `includeAlertTypes` | `(CERTIFICATE_EXPIRED \| CERTIFICATE_EXPIRING \| GATEWAY_VERSION_DEPRECATED \| GATEWAY_VERSION_DEPRECATING \| KEY_PAIR_EXPIRED \| KEY_PAIR_EXPIRING \| LICENSE_90_PERCENT_USER_SOFT_LIMIT \| LICENSE_EXPIRED \| LICENSE_EXPIRING \| LICENSE_ROTATED \| LICENSE_USER_HARD_LIMIT_EXCEEDED \| LICENSE_USER_SOFT_LIMIT_EXCEEDED \| RATE_LIMIT_EXCEEDED \| RATE_LIMIT_WARNING \| RISK_CONFIGURATION \| SUSPICIOUS_TRAFFIC)[]` | No | Filters alerts by alert type. If empty, all alert types are included. Possible values are CERTIFICATE_EXPIRED, CERTIFICATE_EXPIRING, KEY_PAIR_EXPIRED, GATEWAY_VERSION_DEPRECATED, KEY_PAIR_EXPIRING, and GATEWAY_VERSION_DEPRECATING. |
+| `excludeAlertTypes` | `(CERTIFICATE_EXPIRED \| CERTIFICATE_EXPIRING \| GATEWAY_VERSION_DEPRECATED \| GATEWAY_VERSION_DEPRECATING \| KEY_PAIR_EXPIRED \| KEY_PAIR_EXPIRING \| LICENSE_90_PERCENT_USER_SOFT_LIMIT \| LICENSE_EXPIRED \| LICENSE_EXPIRING \| LICENSE_ROTATED \| LICENSE_USER_HARD_LIMIT_EXCEEDED \| LICENSE_USER_SOFT_LIMIT_EXCEEDED \| RATE_LIMIT_EXCEEDED \| RATE_LIMIT_WARNING \| RISK_CONFIGURATION \| SUSPICIOUS_TRAFFIC)[]` | No | Administrators will not be emailed alerts of these types. If empty, no alert types are excluded. Possible values are CERTIFICATE_EXPIRED, CERTIFICATE_EXPIRING, KEY_PAIR_EXPIRED, GATEWAY_VERSION_DEPRECATED, KEY_PAIR_EXPIRING, and GATEWAY_VERSION_DEPRECATING. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique ID of the alert channel. |
+| `environment` | `object \| null` | No | — |
+| `alertName` | `string \| null` | No | The name to assign to the alert channel. |
+| `channelType` | `string \| null` | No | Alert channel type enumeration. Possible values are `EMAIL`. |
+| `addresses` | `string[] \| null` | No | The email addresses to send the alert to. |
+| `includeSeverities` | `string[] \| null` | No | Filters alerts by severity. If empty, all severities are included. Possible values are `INFO`, `WARNING`, and `ERROR``. |
+| `includeAlertTypes` | `string[] \| null` | No | Filters alerts by alert type. If empty, all alert types are included. Possible values are CERTIFICATE_EXPIRED, CERTIFICATE_EXPIRING, KEY_PAIR_EXPIRED, GATEWAY_VERSION_DEPRECATED, KEY_PAIR_EXPIRING, and GATEWAY_VERSION_DEPRECATING. |
+| `excludeAlertTypes` | `string[] \| null` | No | Administrators will not be emailed alerts of these types. If empty, no alert types are excluded. Possible values are CERTIFICATE_EXPIRED, CERTIFICATE_EXPIRING, KEY_PAIR_EXPIRED, GATEWAY_VERSION_DEPRECATED, KEY_PAIR_EXPIRING, and GATEWAY_VERSION_DEPRECATING. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`alertChannels.delete`
+
+Deletes an alert channel. Needs the PingOne permission `alerting:delete:channel`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.alertChannels.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', alertChannelID: 'e6477fa4-1f13-5ef2-9d79-9f7db8b98d96' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `alertChannelID` | `string` | Yes | The ID of the alert channel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`alertChannels.list`
+
+Returns all alert channels per environment. Note: Filters are not supported with this operation. Needs the PingOne permission `alerting:read:channel`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.alertChannels.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  alertChannels?: {
+    _links?: Record<string, {
+      href?: string | null
+    }> | null,
+    id?: string | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    alertName?: string | null,
+    channelType?: string | null,
+    addresses?: string[] | null,
+    includeSeverities?: string[] | null,
+    includeAlertTypes?: string[] | null,
+    excludeAlertTypes?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`alertChannels.update`
+
+Updates an alert channel for a specified environment. Needs the PingOne permission `alerting:update:channel`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.alertChannels.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	alertChannelID: 'e6477fa4-1f13-5ef2-9d79-9f7db8b98d96',
+	channelType: 'EMAIL',
+	alertName: 'Cert Expired Alert',
+	includeSeverities: ['WARNING'],
+	includeAlertTypes: ['CERTIFICATE_EXPIRED'],
+	excludeAlertTypes: [],
+	addresses: ['tom@pingidentity.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `alertChannelID` | `string` | Yes | The ID of the alert channel. |
+| `environment` | `object` | No | — |
+| `alertName` | `string` | No | The name to assign to the alert channel. |
+| `channelType` | `EMAIL` | Yes | Alert channel type enumeration. Possible values are `EMAIL`. |
+| `addresses` | `string[]` | Yes | The email addresses to send the alert to. |
+| `includeSeverities` | `(INFO \| WARNING \| ERROR)[]` | No | Filters alerts by severity. If empty, all severities are included. Possible values are `INFO`, `WARNING`, and `ERROR``. |
+| `includeAlertTypes` | `(CERTIFICATE_EXPIRED \| CERTIFICATE_EXPIRING \| GATEWAY_VERSION_DEPRECATED \| GATEWAY_VERSION_DEPRECATING \| KEY_PAIR_EXPIRED \| KEY_PAIR_EXPIRING \| LICENSE_90_PERCENT_USER_SOFT_LIMIT \| LICENSE_EXPIRED \| LICENSE_EXPIRING \| LICENSE_ROTATED \| LICENSE_USER_HARD_LIMIT_EXCEEDED \| LICENSE_USER_SOFT_LIMIT_EXCEEDED \| RATE_LIMIT_EXCEEDED \| RATE_LIMIT_WARNING \| RISK_CONFIGURATION \| SUSPICIOUS_TRAFFIC)[]` | No | Filters alerts by alert type. If empty, all alert types are included. Possible values are CERTIFICATE_EXPIRED, CERTIFICATE_EXPIRING, KEY_PAIR_EXPIRED, GATEWAY_VERSION_DEPRECATED, KEY_PAIR_EXPIRING, and GATEWAY_VERSION_DEPRECATING. |
+| `excludeAlertTypes` | `(CERTIFICATE_EXPIRED \| CERTIFICATE_EXPIRING \| GATEWAY_VERSION_DEPRECATED \| GATEWAY_VERSION_DEPRECATING \| KEY_PAIR_EXPIRED \| KEY_PAIR_EXPIRING \| LICENSE_90_PERCENT_USER_SOFT_LIMIT \| LICENSE_EXPIRED \| LICENSE_EXPIRING \| LICENSE_ROTATED \| LICENSE_USER_HARD_LIMIT_EXCEEDED \| LICENSE_USER_SOFT_LIMIT_EXCEEDED \| RATE_LIMIT_EXCEEDED \| RATE_LIMIT_WARNING \| RISK_CONFIGURATION \| SUSPICIOUS_TRAFFIC)[]` | No | Administrators will not be emailed alerts of these types. If empty, no alert types are excluded. Possible values are CERTIFICATE_EXPIRED, CERTIFICATE_EXPIRING, KEY_PAIR_EXPIRED, GATEWAY_VERSION_DEPRECATED, KEY_PAIR_EXPIRING, and GATEWAY_VERSION_DEPRECATING. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | Unique ID of the alert channel. |
+| `environment` | `object \| null` | No | — |
+| `alertName` | `string \| null` | No | The name to assign to the alert channel. |
+| `channelType` | `string \| null` | No | Alert channel type enumeration. Possible values are `EMAIL`. |
+| `addresses` | `string[] \| null` | No | The email addresses to send the alert to. |
+| `includeSeverities` | `string[] \| null` | No | Filters alerts by severity. If empty, all severities are included. Possible values are `INFO`, `WARNING`, and `ERROR``. |
+| `includeAlertTypes` | `string[] \| null` | No | Filters alerts by alert type. If empty, all alert types are included. Possible values are CERTIFICATE_EXPIRED, CERTIFICATE_EXPIRING, KEY_PAIR_EXPIRED, GATEWAY_VERSION_DEPRECATED, KEY_PAIR_EXPIRING, and GATEWAY_VERSION_DEPRECATING. |
+| `excludeAlertTypes` | `string[] \| null` | No | Administrators will not be emailed alerts of these types. If empty, no alert types are excluded. Possible values are CERTIFICATE_EXPIRED, CERTIFICATE_EXPIRING, KEY_PAIR_EXPIRED, GATEWAY_VERSION_DEPRECATED, KEY_PAIR_EXPIRING, and GATEWAY_VERSION_DEPRECATING. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

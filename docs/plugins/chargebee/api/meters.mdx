@@ -1,0 +1,110 @@
+---
+title: "Chargebee API: Meters"
+sidebarTitle: "Meters"
+description: "Chargebee API reference for Meters: 1 `chargebee.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`meters.list`
+
+List all available meters. Retrieves the list of meters configured for the site. The sample responses show meters with and without group-by attributes.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.meters.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `name` | `object` | No | optional, string filter Filter meters based on `name`. **Supported operators :** is, starts_with **Example →** *name\\[starts_with\\] = "API"* |
+| `sort_by` | `object` | No | optional, string filter Sorts based on the specified attribute. **Supported attributes :** id, name, created_at, updated_at **Supported sort-orders :** asc, desc **Example →** *sort_by\\[desc\\] = "updated_at"* This sorts the result based on the `updated_at` attribute in descending order (most recently updated first). |
+
+<AccordionGroup>
+<Accordion title="name full type">
+
+```text
+{
+  is?: string,
+  starts_with?: string
+}
+```
+</Accordion>
+
+<Accordion title="sort_by full type">
+
+```text
+{
+  asc?: id | name | created_at | updated_at,
+  desc?: id | name | created_at | updated_at
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  meter?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    type?: string | null,
+    status?: string | null,
+    query?: string | null,
+    created_at?: number | null,
+    updated_at?: number | null,
+    group_by?: string[] | null,
+    column_definitions?: {
+      column_name?: string | null,
+      data_type?: string | null
+    }[] | null,
+    features?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null,
+      status?: string | null,
+      type?: string | null,
+      unit?: string | null,
+      resource_version?: number | null,
+      updated_at?: number | null,
+      created_at?: number | null,
+      metered?: boolean | null,
+      levels?: {
+        name?: string | null,
+        value?: string | null,
+        level?: number | null,
+        is_unlimited?: boolean | null
+      }[] | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,915 @@
+---
+title: "Inkbox API: Voice Agent"
+sidebarTitle: "Voice Agent"
+description: "Inkbox API reference for Voice Agent: 16 `inkbox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Inkbox API reference](/plugins/inkbox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getConfig
+
+`voiceAgent.getConfig`
+
+Returns an identity's Inkbox Voice AI settings: voice, instructions, effective voice and model, and authority mode.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.voiceAgent.getConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | Target identity. Agent-scoped keys resolve their own; required for admin/JWT. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | — |
+| `voice` | `string \| null \| null` | No | — |
+| `model` | `string \| null \| null` | No | Compatibility field; accepted values are not stored or used. |
+| `effective_voice` | `string \| null` | No | — |
+| `effective_model` | `string \| null` | No | Informational platform-selected runtime identifier; not a configurable model. |
+| `instructions` | `string \| null \| null` | No | — |
+| `authority_mode` | `string \| null` | No | — |
+
+
+
+---
+
+## listVoices
+
+`voiceAgent.listVoices`
+
+Lists the voices available for Inkbox Voice AI calls and the default voice.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.voiceAgent.listVoices({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voices` | `object[] \| null` | No | — |
+| `default_voice` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="voices full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  provider?: string | null,
+  available?: boolean | null,
+  preview_url?: string | null | null,
+  mcp_supported?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mcpServers.cancelAuthorization
+
+`voiceAgent.mcpServers.cancelAuthorization`
+
+Cancels an unfinished OAuth approval (`transaction_id`) for a Voice AI MCP server connection.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.voiceAgent.mcpServers.cancelAuthorization({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', transaction_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `transaction_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## mcpServers.create
+
+`voiceAgent.mcpServers.create`
+
+Adds a remote MCP server (`label`, `url`, `transport`, `auth`) whose tools an identity's Voice AI agent can use on calls, optionally limited to `allowed_tools`.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.voiceAgent.mcpServers.create({ label: 'support-agent key', url: 'https://example.com/inkbox/webhooks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `agent_identity_id` | `string \| null` | No | — |
+| `label` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `transport` | `streamable_http \| sse` | No | — |
+| `auth` | `object` | No | — |
+| `enabled` | `boolean` | No | — |
+| `allowed_tools` | `string[] \| null` | No | — |
+| `context` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="auth full type">
+
+```text
+{
+  type?: none
+} | {
+  type: bearer,
+  token: string
+} | {
+  type: header,
+  token: string,
+  header_name: string,
+  value_prefix?: string
+} | {
+  type: oauth,
+  issuer?: string | null,
+  scopes?: string[],
+  client_id?: string | null,
+  client_secret?: string | null,
+  token_endpoint_auth_method?: none | client_secret_basic | client_secret_post,
+  profile?: standard | offline_consent
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+  mode?: selected | all,
+  prompts?: {
+    name: string,
+    arguments?: Record<string, string>
+  }[],
+  resources?: string[],
+  skills?: {
+    uri: string,
+    manifest_digest: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `transport` | `string \| null` | No | — |
+| `auth` | `object \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `allowed_tools` | `string[] \| null \| null` | No | — |
+| `context` | `object \| null` | No | — |
+| `config_version` | `number \| null` | No | — |
+| `preparation_status` | `string \| null` | No | — |
+| `health_code` | `string \| null \| null` | No | — |
+| `capabilities` | `Record<string, boolean> \| null` | No | — |
+| `catalog_version` | `string \| null \| null` | No | — |
+| `catalog_fetched_at` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="auth full type">
+
+```text
+{
+  type?: string | null,
+  configured?: boolean | null,
+  header_name?: string | null | null,
+  value_prefix?: string | null | null,
+  status?: string | null | null,
+  expires_at?: string | null | null,
+  refresh_supported?: boolean | null,
+  requested_scopes?: string[] | null,
+  granted_scopes?: string[] | null,
+  error_code?: string | null | null,
+  issuer?: string | null | null,
+  callback_uri?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+  mode?: string | null,
+  prompts?: {
+    name?: string | null,
+    arguments?: Record<string, string> | null
+  }[] | null,
+  resources?: string[] | null,
+  skills?: {
+    uri?: string | null,
+    manifest_digest?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mcpServers.delete
+
+`voiceAgent.mcpServers.delete`
+
+Deletes a Voice AI MCP server connection; new calls can no longer use its tools.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.voiceAgent.mcpServers.delete({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Inkbox accepted the call; it answers with no body. |
+
+
+
+---
+
+## mcpServers.disconnect
+
+`voiceAgent.mcpServers.disconnect`
+
+Disconnects the OAuth account from a Voice AI MCP server connection (`expected_version`), keeping its other settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.voiceAgent.mcpServers.disconnect({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', expected_version: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `expected_version` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `config_version` | `number \| null` | No | — |
+
+
+
+---
+
+## mcpServers.get
+
+`voiceAgent.mcpServers.get`
+
+Returns one Voice AI MCP server connection with its settings, auth state, preparation status and health.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.voiceAgent.mcpServers.get({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `transport` | `string \| null` | No | — |
+| `auth` | `object \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `allowed_tools` | `string[] \| null \| null` | No | — |
+| `context` | `object \| null` | No | — |
+| `config_version` | `number \| null` | No | — |
+| `preparation_status` | `string \| null` | No | — |
+| `health_code` | `string \| null \| null` | No | — |
+| `capabilities` | `Record<string, boolean> \| null` | No | — |
+| `catalog_version` | `string \| null \| null` | No | — |
+| `catalog_fetched_at` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="auth full type">
+
+```text
+{
+  type?: string | null,
+  configured?: boolean | null,
+  header_name?: string | null | null,
+  value_prefix?: string | null | null,
+  status?: string | null | null,
+  expires_at?: string | null | null,
+  refresh_supported?: boolean | null,
+  requested_scopes?: string[] | null,
+  granted_scopes?: string[] | null,
+  error_code?: string | null | null,
+  issuer?: string | null | null,
+  callback_uri?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+  mode?: string | null,
+  prompts?: {
+    name?: string | null,
+    arguments?: Record<string, string> | null
+  }[] | null,
+  resources?: string[] | null,
+  skills?: {
+    uri?: string | null,
+    manifest_digest?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mcpServers.getAuthorization
+
+`voiceAgent.mcpServers.getAuthorization`
+
+Returns the status of an OAuth approval for a Voice AI MCP server connection, with its `connect_url` and requested scopes.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.voiceAgent.mcpServers.getAuthorization({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', transaction_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `transaction_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `connection_id` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `connect_url` | `string \| null \| null` | No | — |
+| `config_version` | `number \| null \| null` | No | — |
+| `requested_scopes` | `string[] \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## mcpServers.getCatalog
+
+`voiceAgent.mcpServers.getCatalog`
+
+Lists the tools, prompts, resources and skills a Voice AI MCP server connection exposes.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.voiceAgent.mcpServers.getCatalog({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `cursor` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `skill_uri` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tools` | `object[] \| null` | No | — |
+| `prompts` | `object[] \| null` | No | — |
+| `resources` | `object[] \| null` | No | — |
+| `skills` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `config_version` | `number \| null` | No | — |
+| `catalog_version` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tools full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="prompts full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="resources full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="skills full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mcpServers.list
+
+`voiceAgent.mcpServers.list`
+
+Lists the remote MCP server connections of an identity's Voice AI agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.voiceAgent.mcpServers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connections` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connections full type">
+
+```text
+{
+  id?: string | null,
+  agent_identity_id?: string | null,
+  label?: string | null,
+  url?: string | null,
+  transport?: string | null,
+  auth?: {
+    type?: string | null,
+    configured?: boolean | null,
+    header_name?: string | null | null,
+    value_prefix?: string | null | null,
+    status?: string | null | null,
+    expires_at?: string | null | null,
+    refresh_supported?: boolean | null,
+    requested_scopes?: string[] | null,
+    granted_scopes?: string[] | null,
+    error_code?: string | null | null,
+    issuer?: string | null | null,
+    callback_uri?: string | null | null
+  } | null,
+  enabled?: boolean | null,
+  allowed_tools?: string[] | null | null,
+  context?: {
+    mode?: string | null,
+    prompts?: {
+      name?: string | null,
+      arguments?: Record<string, string> | null
+    }[] | null,
+    resources?: string[] | null,
+    skills?: {
+      uri?: string | null,
+      manifest_digest?: string | null
+    }[] | null
+  } | null,
+  config_version?: number | null,
+  preparation_status?: string | null,
+  health_code?: string | null | null,
+  capabilities?: Record<string, boolean> | null,
+  catalog_version?: string | null | null,
+  catalog_fetched_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mcpServers.refresh
+
+`voiceAgent.mcpServers.refresh`
+
+Queues a refresh of a Voice AI MCP server connection's tool catalog.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.voiceAgent.mcpServers.refresh({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `config_version` | `number \| null` | No | — |
+
+
+
+---
+
+## mcpServers.startAuthorization
+
+`voiceAgent.mcpServers.startAuthorization`
+
+Starts OAuth for a Voice AI MCP server connection (`expected_version`) and returns a `connect_url` a person must open to approve access.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.voiceAgent.mcpServers.startAuthorization({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', expected_version: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `expected_version` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `connection_id` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `connect_url` | `string \| null \| null` | No | — |
+| `config_version` | `number \| null \| null` | No | — |
+| `requested_scopes` | `string[] \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## mcpServers.test
+
+`voiceAgent.mcpServers.test`
+
+Tests that a Voice AI MCP server connection can be reached and its tools discovered, without running any tool.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.voiceAgent.mcpServers.test({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `config_version` | `number \| null` | No | — |
+
+
+
+---
+
+## mcpServers.update
+
+`voiceAgent.mcpServers.update`
+
+Updates a Voice AI MCP server connection (`label`, `url`, `auth`, `enabled`, `allowed_tools`, `context`), given its `expected_version`.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.voiceAgent.mcpServers.update({ connection_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', expected_version: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string` | Yes | — |
+| `expected_version` | `number` | Yes | — |
+| `label` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `transport` | `streamable_http \| sse \| null` | No | — |
+| `auth` | `object \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `allowed_tools` | `string[] \| null` | No | — |
+| `context` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="auth full type">
+
+```text
+{
+  type?: none
+} | {
+  type: bearer,
+  token: string
+} | {
+  type: header,
+  token: string,
+  header_name: string,
+  value_prefix?: string
+} | {
+  type: oauth,
+  issuer?: string | null,
+  scopes?: string[],
+  client_id?: string | null,
+  client_secret?: string | null,
+  token_endpoint_auth_method?: none | client_secret_basic | client_secret_post,
+  profile?: standard | offline_consent
+} | null
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+  mode?: selected | all,
+  prompts?: {
+    name: string,
+    arguments?: Record<string, string>
+  }[],
+  resources?: string[],
+  skills?: {
+    uri: string,
+    manifest_digest: string
+  }[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `transport` | `string \| null` | No | — |
+| `auth` | `object \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `allowed_tools` | `string[] \| null \| null` | No | — |
+| `context` | `object \| null` | No | — |
+| `config_version` | `number \| null` | No | — |
+| `preparation_status` | `string \| null` | No | — |
+| `health_code` | `string \| null \| null` | No | — |
+| `capabilities` | `Record<string, boolean> \| null` | No | — |
+| `catalog_version` | `string \| null \| null` | No | — |
+| `catalog_fetched_at` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="auth full type">
+
+```text
+{
+  type?: string | null,
+  configured?: boolean | null,
+  header_name?: string | null | null,
+  value_prefix?: string | null | null,
+  status?: string | null | null,
+  expires_at?: string | null | null,
+  refresh_supported?: boolean | null,
+  requested_scopes?: string[] | null,
+  granted_scopes?: string[] | null,
+  error_code?: string | null | null,
+  issuer?: string | null | null,
+  callback_uri?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+  mode?: string | null,
+  prompts?: {
+    name?: string | null,
+    arguments?: Record<string, string> | null
+  }[] | null,
+  resources?: string[] | null,
+  skills?: {
+    uri?: string | null,
+    manifest_digest?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAuthorityMode
+
+`voiceAgent.setAuthorityMode`
+
+Sets what an identity's Voice AI agent can access on calls (`authority_mode`): `contact_scoped` (the caller only) or `yolo` (all the identity's contacts and messages).
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.voiceAgent.setAuthorityMode({ agent_identity_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', authority_mode: 'contact_scoped' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string` | Yes | — |
+| `authority_mode` | `contact_scoped \| yolo` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | — |
+| `voice` | `string \| null \| null` | No | — |
+| `model` | `string \| null \| null` | No | Compatibility field; accepted values are not stored or used. |
+| `effective_voice` | `string \| null` | No | — |
+| `effective_model` | `string \| null` | No | Informational platform-selected runtime identifier; not a configurable model. |
+| `instructions` | `string \| null \| null` | No | — |
+| `authority_mode` | `string \| null` | No | — |
+
+
+
+---
+
+## setConfig
+
+`voiceAgent.setConfig`
+
+Replaces an identity's Voice AI `voice` and `instructions`; omitted fields reset to platform defaults. The authority mode is unchanged.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.voiceAgent.setConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string \| null` | No | Idempotency-Key header: a retry with the same key and body returns what this key already did instead of doing it again. Leave it out and the plugin sends a new random key. |
+| `agent_identity_id` | `string \| null` | No | — |
+| `voice` | `string \| null` | No | — |
+| `model` | `string \| null` | No | Compatibility field; accepted but ignored. |
+| `instructions` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_identity_id` | `string \| null` | No | — |
+| `voice` | `string \| null \| null` | No | — |
+| `model` | `string \| null \| null` | No | Compatibility field; accepted values are not stored or used. |
+| `effective_voice` | `string \| null` | No | — |
+| `effective_model` | `string \| null` | No | Informational platform-selected runtime identifier; not a configurable model. |
+| `instructions` | `string \| null \| null` | No | — |
+| `authority_mode` | `string \| null` | No | — |
+
+
+
+---
+

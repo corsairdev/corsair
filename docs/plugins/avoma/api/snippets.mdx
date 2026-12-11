@@ -1,0 +1,77 @@
+---
+title: "Avoma API: Snippets"
+sidebarTitle: "Snippets"
+description: "Avoma API reference for Snippets: 1 `avoma.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Avoma API reference](/plugins/avoma/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`snippets.list`
+
+List Meeting Snippets.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.snippets.list({ meeting_uuid: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_uuid` | `string` | No | Unique ID of the meeting for which snippets will be fetched. Either `meeting_uuid` or both `from_date` and `to_date` must be provided. |
+| `from_date` | `string` | No | To retrieve snippets for meetings started at or after given date-time(UTC). **Required when `meeting_uuid` is not provided**. When querying without `meeting_uuid`, the date range cannot exceed 180 days. Must be provided together with `to_date`. |
+| `to_date` | `string` | No | To retrieve snippets for meetings started at or before given date-time(UTC). **Required when `meeting_uuid` is not provided**. When querying without `meeting_uuid`, the date range cannot exceed 180 days. Must be provided together with `from_date`. |
+| `is_ai_generated` | `boolean` | No | Filter snippets by source: - `true`: Get only AI-generated snippets. - `false`: Get only user-created snippets. - Omit to get all snippets regardless of source. |
+| `page` | `number` | No | Page number for pagination. |
+| `page_size` | `number` | No | Number of records returned per response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of records in result. |
+| `next` | `string \| null \| null` | No | URL to the next page if available. |
+| `previous` | `string \| null \| null` | No | URL to the previous page if available. |
+| `results` | `object[] \| null` | No | Actual response. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  meeting_uuid?: string | null,
+  title?: string | null,
+  description?: string | null | null,
+  start_time?: number | null,
+  end_time?: number | null,
+  duration?: number | null,
+  source?: string | null,
+  speakers?: Record<string, {
+    email?: string | null,
+    name?: string | null | null,
+    speaker_number?: number | null,
+    is_rep?: boolean | null
+  }> | null,
+  all_participants?: {
+    name?: string | null | null,
+    email?: string | null
+  }[] | null,
+  created?: string | null,
+  modified?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

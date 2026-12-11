@@ -1,0 +1,170 @@
+---
+title: "ZeroBounce API: Validation"
+sidebarTitle: "Validation"
+description: "ZeroBounce API reference for Validation: 2 `zerobounce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ZeroBounce API reference](/plugins/zerobounce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## validate
+
+`validation.validate`
+
+Validate one email address in real time: status (valid, invalid, catch-all, unknown, spamtrap, abuse, do_not_mail), sub-status, typo suggestion, MX record, SMTP provider, free-mail flag and, with ip_address, the sign-up location. Spends one credit, none for an unknown result; sandbox addresses such as valid@example.com are free. Takes 1 to 30 seconds, up to 60 with a longer timeout.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.validation.validate({ email: 'valid@example.com', ip_address: '156.124.12.145' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The address to validate. Sandbox addresses such as `valid@example.com` or `invalid@example.com` return fixed results and spend no credits. |
+| `ip_address` | `string` | No | The IP address the address signed up from. Fills the geo fields (city, region, zipcode, country). |
+| `timeout` | `number` | No | Seconds ZeroBounce may spend before answering `unknown`. 3 to 60; ZeroBounce defaults to 30. |
+| `activity_data` | `boolean` | No | Adds `active_in_days` and `active_first_seen`. |
+| `verify_plus` | `boolean` | No | Use the Verify+ method for this call, overriding the account setting. |
+| `domain_info` | `boolean` | No | Adds `domain_website_exists`, `domain_registrant_company_name` and `domain_detected_services`. |
+| `await` | `boolean` | No | With `domain_info`, wait for the domain checks to finish (up to about 30 seconds more). No effect without `domain_info`. |
+
+One credit, none for an `unknown` result; sandbox addresses are free. `mx_found` and `domain_age_days` come back as strings, and `processed_at` is `YYYY-MM-DD HH:MM:SS.fff` in UTC.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null` | No | The address that was checked. |
+| `status` | `valid \| invalid \| catch-all \| unknown \| spamtrap \| abuse \| do_not_mail \| string` | Yes | `valid`, `invalid`, `catch-all`, `unknown`, `spamtrap`, `abuse` or `do_not_mail`. |
+| `sub_status` | `string \| null` | No | Why, such as `mailbox_not_found`, `disposable`, `role_based` or `greylisted`. Empty for a plain valid address. |
+| `account` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `did_you_mean` | `string \| null` | No | A suggested fix for a typo in the domain. |
+| `domain_age_days` | `string \| number \| boolean \| null` | No | — |
+| `active_in_days` | `string \| number \| boolean \| null` | No | With `activity_data`: 30, 60, 90, 180, 365 or 365+. |
+| `active_first_seen` | `string \| null` | No | — |
+| `free_email` | `boolean \| null` | No | — |
+| `mx_found` | `string \| number \| boolean \| null` | No | "true" or "false", sent as a string. |
+| `mx_record` | `string \| null` | No | — |
+| `smtp_provider` | `string \| null` | No | — |
+| `catchall_domain` | `boolean \| null` | No | — |
+| `firstname` | `string \| null` | No | — |
+| `lastname` | `string \| null` | No | — |
+| `gender` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `zipcode` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `processed_at` | `string \| null` | No | UTC, as `YYYY-MM-DD HH:MM:SS.fff`. |
+| `domain_website_exists` | `string \| number \| boolean \| null` | No | — |
+| `domain_registrant_company_name` | `string \| null` | No | — |
+| `domain_detected_services` | `any` | No | — |
+
+
+
+---
+
+## validateBatch
+
+`validation.validateBatch`
+
+Validate up to 100 email addresses in one call, each with an optional sign-up IP. Answers one result per address plus a list of addresses that could not be checked. One credit per address, none for unknown results. Takes up to its timeout (10 to 120 seconds); ZeroBounce allows 30 batches a minute before blocking the key for 10 minutes.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.validation.validateBatch({
+	email_batch: [{ email_address: 'valid@example.com', ip_address: '1.1.1.1' }, { email_address: 'invalid@example.com', ip_address: '1.1.1.1' }, { email_address: 'disposable@example.com', ip_address: null }],
+	timeout: 30,
+	activity_data: true,
+	verify_plus: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_batch` | `object[]` | Yes | Up to 100 addresses. |
+| `timeout` | `number` | No | Seconds for the whole batch, 10 to 120. Sent as a string, which is the form ZeroBounce accepts. |
+| `activity_data` | `boolean` | No | — |
+| `verify_plus` | `boolean` | No | — |
+
+Up to 100 addresses. The whole call throws when ZeroBounce refuses the batch (an `errors` entry for `all`); addresses it could not check one by one are listed in `errors`.
+
+<AccordionGroup>
+<Accordion title="email_batch full type">
+
+```text
+{
+  email_address: string,
+  ip_address?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_batch` | `object[]` | Yes | — |
+| `errors` | `object[] \| null` | No | Addresses ZeroBounce could not check, with the reason. |
+
+<AccordionGroup>
+<Accordion title="email_batch full type">
+
+```text
+{
+  address?: string | null,
+  status: valid | invalid | catch-all | unknown | spamtrap | abuse | do_not_mail | string,
+  sub_status?: string | null,
+  account?: string | null,
+  domain?: string | null,
+  did_you_mean?: string | null,
+  domain_age_days?: string | number | boolean | null,
+  active_in_days?: string | number | boolean | null,
+  active_first_seen?: string | null,
+  free_email?: boolean | null,
+  mx_found?: string | number | boolean | null,
+  mx_record?: string | null,
+  smtp_provider?: string | null,
+  catchall_domain?: boolean | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  gender?: string | null,
+  city?: string | null,
+  region?: string | null,
+  zipcode?: string | null,
+  country?: string | null,
+  processed_at?: string | null,
+  domain_website_exists?: string | number | boolean | null,
+  domain_registrant_company_name?: string | null,
+  domain_detected_services?: any
+}[]
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  email_address?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

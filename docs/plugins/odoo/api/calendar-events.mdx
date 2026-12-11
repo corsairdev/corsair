@@ -1,0 +1,287 @@
+---
+title: "Odoo API: Calendar Events"
+sidebarTitle: "Calendar Events"
+description: "Odoo API reference for Calendar Events: 6 `odoo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Odoo API reference](/plugins/odoo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`calendarEvents.count`
+
+Returns the number of calendar events (`calendar.event`) matching `domain` (`search_count`); an empty list counts every record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
+
+**Risk:** `read`
+
+```ts
+await corsair.odoo.api.calendarEvents.count({
+	domain: [['start', '>=', '2027-01-01 00:00:00'], ['start', '<', '2027-02-01 00:00:00']],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `(& \| \| \| ! \| JsonValue[])[]` | Yes | A search domain (Odoo ORM docs, "Search domains"): a list of conditions `[field, operator, value]`, joined by "and" unless a prefix operator `&` (and), `\|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record. |
+| `limit` | `number` | No | Stop counting at this many records. |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `number`
+
+
+---
+
+## createMany
+
+`calendarEvents.createMany`
+
+Creates new calendar events (`calendar.event`) from `vals_list`, one object per record; fields left out take Odoo's defaults (`create`). Returns the new ids in order. Adding attendees (`partner_ids`) makes Odoo send each one an invitation (seen live).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.odoo.api.calendarEvents.createMany({
+	vals_list: [{ name: 'Quarterly review', start: '2027-01-15 10:00:00', stop: '2027-01-15 11:00:00' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `vals_list` | `object[]` | Yes | One object per record to create, mapping field names to values (Odoo ORM docs, `write()`): a many2one takes the linked record's id, a one2many or many2many takes a list of commands (such as `[[6, 0, [7, 9]]]` to set the linked ids, `[[4, 7]]` to add one), a selection takes one of its keys, and dates and datetimes are UTC strings (`2026-12-31`, `2026-12-31 14:00:00`). Call `models.getFields` for the model's field names. |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="vals_list full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `number[]`
+
+
+---
+
+## deleteMany
+
+`calendarEvents.deleteMany`
+
+Deletes the given calendar events (`calendar.event`) (`unlink`). Returns true. This cannot be undone; archiving (`updateMany` with `{"active": false}`) keeps the record where the model has `active`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.odoo.api.calendarEvents.deleteMany({
+	ids: [10],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | Yes | The ids of the calendar events. |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## getMany
+
+`calendarEvents.getMany`
+
+Reads the requested `fields` of the given calendar events (`calendar.event`) and returns their values, one object per record (`read`). An id that doesn't exist is left out of the result (seen live: Odoo answers `[]` for a missing id).
+
+**Risk:** `read`
+
+```ts
+await corsair.odoo.api.calendarEvents.getMany({
+	ids: [10],
+	fields: ['name', 'start', 'stop', 'partner_ids'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | Yes | The ids of the calendar events. |
+| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`calendarEvents.list`
+
+Searches the calendar events (`calendar.event`) that match `domain` and reads the requested `fields` of each, in one transaction (`search_read`). Returns one object per record. A `domain` or `order` that names a credential, government id or share-link field is refused: on this model, and on any linked model through dotted paths or `any` (records.list and records.count read them with approval).
+
+**Risk:** `read`
+
+```ts
+await corsair.odoo.api.calendarEvents.list({
+	domain: [['start', '>=', '2027-01-01 00:00:00'], ['start', '<', '2027-02-01 00:00:00']],
+	fields: ['name', 'start', 'stop', 'partner_ids'],
+	limit: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `(& \| \| \| ! \| JsonValue[])[]` | No | A search domain (Odoo ORM docs, "Search domains"): a list of conditions `[field, operator, value]`, joined by "and" unless a prefix operator `&` (and), `\|` (or) or `!` (not) comes first. Operators: `=`, `!=`, `>`, `>=`, `<`, `<=`, `=?`, `=like`, `like`, `not like`, `ilike`, `not ilike`, `=ilike`, `in`, `not in`, `child_of`, `parent_of`, `any`, `not any`. A field can follow many2one links with dots (`partner_id.country_id.code`). An empty list matches every record. |
+| `fields` | `string[]` | Yes | The field names to return. Without them Odoo returns every field the user can read (over 300 per record on employees and users, images included), so this plugin asks for them. Credential, government-id and share-link fields (`access_token`) are refused here; records.getMany reads them with approval. |
+| `limit` | `number` | No | Maximum number of records to return (Odoo's default: all). |
+| `offset` | `number` | No | Number of records to skip. |
+| `order` | `string` | No | Sort string, such as `name asc, id desc`. |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateMany
+
+`calendarEvents.updateMany`
+
+Updates all the given calendar events (`calendar.event`) with the same `vals` (`write`). Returns true. Adding attendees (`partner_ids`) makes Odoo send each one an invitation (seen live).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.odoo.api.calendarEvents.updateMany({
+	ids: [10],
+	vals: { location: 'Room 2' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | Yes | The ids of the calendar events. |
+| `vals` | `object` | Yes | — |
+| `context` | `object` | No | Values for the call's context, such as `{"lang": "fr_FR"}`, `{"tz": "Europe/Brussels"}` or `{"active_test": false}` to include archived records. |
+
+<AccordionGroup>
+<Accordion title="vals full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="context full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `boolean`
+
+
+---
+

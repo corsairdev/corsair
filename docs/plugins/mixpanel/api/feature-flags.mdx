@@ -1,0 +1,398 @@
+---
+title: "Mixpanel API: Feature Flags"
+sidebarTitle: "Feature Flags"
+description: "Mixpanel API reference for Feature Flags: 7 `mixpanel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mixpanel API reference](/plugins/mixpanel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`featureFlags.create`
+
+Create a feature flag with variants and rollout rules
+
+**Risk:** `write`
+
+```ts
+await corsair.mixpanel.api.featureFlags.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `key` | `string` | Yes | The key code evaluates the flag by. |
+| `description` | `string \| null` | No | — |
+| `tags` | `string[]` | Yes | Tags; [] for none. |
+| `status` | `enabled \| disabled \| archived` | No | — |
+| `context` | `string` | Yes | The identity the flag is evaluated on, usually distinct_id. |
+| `serving_method` | `client \| server \| remote_or_local \| remote_only` | Yes | — |
+| `ruleset` | `object` | Yes | — |
+| `experiment_id` | `string \| null` | No | — |
+| `data_group_id` | `string \| number \| null` | No | — |
+| `is_experiment_active` | `boolean \| null` | No | — |
+| `hash_salt` | `string \| null` | No | — |
+| `reset_hash_salt` | `boolean` | No | — |
+| `workspace_id` | `number` | Yes | The workspace (data view) id, from the project URL (/project/&lt;id&gt;/view/&lt;workspace&gt;). |
+
+<AccordionGroup>
+<Accordion title="ruleset full type">
+
+```text
+{
+  variants: {
+  }[],
+  rollout: {
+  }[],
+  test?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `results` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  key?: string | null,
+  description?: string | null,
+  status?: string | null,
+  tags?: string[] | null,
+  context?: string | null,
+  serving_method?: string | null,
+  ruleset?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## definitions
+
+`featureFlags.definitions`
+
+Get the definitions of every flag, for local evaluation in server SDKs
+
+**Risk:** `read`
+
+```ts
+await corsair.mixpanel.api.featureFlags.definitions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flags` | `object[] \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="flags full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`featureFlags.delete`
+
+Delete a feature flag
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mixpanel.api.featureFlags.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number` | Yes | The workspace (data view) id, from the project URL (/project/&lt;id&gt;/view/&lt;workspace&gt;). |
+| `flag_id` | `string` | Yes | The feature flag id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `results` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## evaluate
+
+`featureFlags.evaluate`
+
+Evaluate every enabled feature flag for one user and return the assigned variants
+
+**Risk:** `read`
+
+```ts
+await corsair.mixpanel.api.featureFlags.evaluate({ distinct_id: 'user-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `distinct_id` | `string` | Yes | The user to evaluate flags for. |
+| `device_id` | `string` | No | — |
+| `custom_properties` | `Record<string, any>` | No | Properties the rollout rules can target. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flags` | `object \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="flags full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`featureFlags.get`
+
+Get one feature flag with its ruleset
+
+**Risk:** `read`
+
+```ts
+await corsair.mixpanel.api.featureFlags.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number` | Yes | The workspace (data view) id, from the project URL (/project/&lt;id&gt;/view/&lt;workspace&gt;). |
+| `flag_id` | `string` | Yes | The feature flag id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `results` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  key?: string | null,
+  description?: string | null,
+  status?: string | null,
+  tags?: string[] | null,
+  context?: string | null,
+  serving_method?: string | null,
+  ruleset?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`featureFlags.list`
+
+List the feature flags of a workspace
+
+**Risk:** `read`
+
+```ts
+await corsair.mixpanel.api.featureFlags.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `number` | Yes | The workspace (data view) id, from the project URL (/project/&lt;id&gt;/view/&lt;workspace&gt;). |
+| `include_archived` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  key?: string | null,
+  description?: string | null,
+  status?: string | null,
+  tags?: string[] | null,
+  context?: string | null,
+  serving_method?: string | null,
+  ruleset?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`featureFlags.update`
+
+Replace a feature flag (full PUT: send every field); changes what live users are served
+
+**Risk:** `write`
+
+```ts
+await corsair.mixpanel.api.featureFlags.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `key` | `string` | Yes | The key code evaluates the flag by. |
+| `description` | `string \| null` | No | — |
+| `tags` | `string[]` | Yes | Tags; [] for none. |
+| `status` | `enabled \| disabled \| archived` | No | — |
+| `context` | `string` | Yes | The identity the flag is evaluated on, usually distinct_id. |
+| `serving_method` | `client \| server \| remote_or_local \| remote_only` | Yes | — |
+| `ruleset` | `object` | Yes | — |
+| `experiment_id` | `string \| null` | No | — |
+| `data_group_id` | `string \| number \| null` | No | — |
+| `is_experiment_active` | `boolean \| null` | No | — |
+| `hash_salt` | `string \| null` | No | — |
+| `reset_hash_salt` | `boolean` | No | — |
+| `workspace_id` | `number` | Yes | The workspace (data view) id, from the project URL (/project/&lt;id&gt;/view/&lt;workspace&gt;). |
+| `flag_id` | `string` | Yes | The feature flag id. |
+
+<AccordionGroup>
+<Accordion title="ruleset full type">
+
+```text
+{
+  variants: {
+  }[],
+  rollout: {
+  }[],
+  test?: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `results` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  key?: string | null,
+  description?: string | null,
+  status?: string | null,
+  tags?: string[] | null,
+  context?: string | null,
+  serving_method?: string | null,
+  ruleset?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

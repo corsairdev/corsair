@@ -1,0 +1,274 @@
+---
+title: "Eden AI API: Batches"
+sidebarTitle: "Batches"
+description: "Eden AI API reference for Batches: 5 `edenai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Eden AI API reference](/plugins/edenai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`batches.cancel`
+
+Cancel a batch. The requests that already completed are billed and their results stay available; the batch reads `cancelling` until the provider has stopped it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.batches.cancel({ batch_id: '6f1c2d3e-8a4b-4c5d-9e6f-7a8b9c0d1e2f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string` | Yes | The batch id: the `id` the create call returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The batch id. |
+| `object` | `string \| null` | No | Always `batch`. |
+| `endpoint` | `string \| null` | No | The endpoint every request of the batch calls. |
+| `model` | `string \| null` | No | The model id every line of the batch named, as written: `openai/<model>`, `anthropic/<model>`, `mistral/<model>`, `amazon/<model>@eu` or `vertex/<model>@eu`, or an alias of it. |
+| `status` | `string \| null` | No | Where the batch is in its lifecycle. |
+| `request_counts` | `object \| null` | No | How many of the batch's requests have finished, as the provider last reported them. |
+| `metadata` | `Record<string, string> \| null \| null` | No | The key/value pairs given at create. |
+| `created_at` | `number \| null` | No | When the batch was created, Unix seconds. |
+| `finished_at` | `number \| null \| null` | No | When the batch finished and settled, Unix seconds. |
+| `cost` | `string \| null \| null` | No | What the batch billed, in US dollars, once it finished; null before. Each request that succeeded bills its tokens at the model's batch rates; a failed one, or one that never ran, bills zero. A request that succeeded with no token count bills an estimate at the same rates: its prompt tokens, the output its response shows and a reasoning allowance, the output never above the most the request could produce. A request the provider counts as completed with no result line bills the same estimate with no output shown. When the results cannot be read, every request that may have run bills that estimate. |
+| `error` | `string \| null \| null` | No | Why the batch failed, when it did. |
+| `results_available` | `boolean \| null` | No | Whether `GET /v3/batches/{batch_id}/results` is sure to serve this batch, read from the stored batch with no call to the provider: it has finished, was created at the provider, its recorded provider status is ended, and it was created less than 30 days ago, less one hour (29 days on Anthropic, which keeps results for 29 days: `jobs.results_promised_until`); past it this reads false, and the results route still tries and answers 410 once the results are gone. False while the batch runs, and for a batch that ended before the provider accepted it. A batch settled past its deadline before the provider ended it reads false, and the results route checks the provider live and can still serve it. |
+
+<AccordionGroup>
+<Accordion title="request_counts full type">
+
+```text
+{
+  total?: number | null,
+  completed?: number | null,
+  failed?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`batches.create`
+
+Create a chat batch. Upload the JSONL file of requests first with files.upload (`purpose` set to `batch`) and send its `file_id` as `input_file_id`, the JSON body the OpenAI SDK's `batches.create` sends. The batch runs on the model's provider, OpenAI, Anthropic, Mistral, Amazon Bedrock or Vertex AI, within 24 hours at the model's batch rates. Batch `metadata` is kept by Eden AI and sent to OpenAI and Mistral. Poll GET /v3/batches/&#123;batch_id&#125; until `status` is `completed`, `failed`, `expired` or `cancelled`, then read the results from GET /v3/batches/&#123;batch_id&#125;/results.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.batches.create({ input_file_id: 'file-eden-rjmmhk6ay5gvff3o53ozjhr5bm', endpoint: '/v1/chat/completions', completion_window: '24h' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input_file_id` | `string` | Yes | The `file_id` `POST /v3/upload` returned for the JSONL file of requests. |
+| `endpoint` | `string` | No | The endpoint every line calls. Only `/v1/chat/completions` is accepted. |
+| `completion_window` | `string` | No | Only `24h` is accepted. |
+| `metadata` | `Record<string, string> \| null` | No | Up to 14 string pairs attached to the batch, keys at most 64 characters and values at most 512. The keys `eden_batch_id` and `eden_request_id` are reserved. |
+| `webhook_receiver` | `string \| null` | No | URL notified once the batch has finished and settled. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The batch id. |
+| `object` | `string \| null` | No | Always `batch`. |
+| `endpoint` | `string \| null` | No | The endpoint every request of the batch calls. |
+| `model` | `string \| null` | No | The model id every line of the batch named, as written: `openai/<model>`, `anthropic/<model>`, `mistral/<model>`, `amazon/<model>@eu` or `vertex/<model>@eu`, or an alias of it. |
+| `status` | `string \| null` | No | Where the batch is in its lifecycle. |
+| `request_counts` | `object \| null` | No | How many of the batch's requests have finished, as the provider last reported them. |
+| `metadata` | `Record<string, string> \| null \| null` | No | The key/value pairs given at create. |
+| `created_at` | `number \| null` | No | When the batch was created, Unix seconds. |
+| `finished_at` | `number \| null \| null` | No | When the batch finished and settled, Unix seconds. |
+| `cost` | `string \| null \| null` | No | What the batch billed, in US dollars, once it finished; null before. Each request that succeeded bills its tokens at the model's batch rates; a failed one, or one that never ran, bills zero. A request that succeeded with no token count bills an estimate at the same rates: its prompt tokens, the output its response shows and a reasoning allowance, the output never above the most the request could produce. A request the provider counts as completed with no result line bills the same estimate with no output shown. When the results cannot be read, every request that may have run bills that estimate. |
+| `error` | `string \| null \| null` | No | Why the batch failed, when it did. |
+| `results_available` | `boolean \| null` | No | Whether `GET /v3/batches/{batch_id}/results` is sure to serve this batch, read from the stored batch with no call to the provider: it has finished, was created at the provider, its recorded provider status is ended, and it was created less than 30 days ago, less one hour (29 days on Anthropic, which keeps results for 29 days: `jobs.results_promised_until`); past it this reads false, and the results route still tries and answers 410 once the results are gone. False while the batch runs, and for a batch that ended before the provider accepted it. A batch settled past its deadline before the provider ended it reads false, and the results route checks the provider live and can still serve it. |
+
+<AccordionGroup>
+<Accordion title="request_counts full type">
+
+```text
+{
+  total?: number | null,
+  completed?: number | null,
+  failed?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`batches.get`
+
+Get a batch: its status, request counts and, once it has settled, its cost.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.batches.get({ batch_id: '6f1c2d3e-8a4b-4c5d-9e6f-7a8b9c0d1e2f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string` | Yes | The batch id: the `id` the create call returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The batch id. |
+| `object` | `string \| null` | No | Always `batch`. |
+| `endpoint` | `string \| null` | No | The endpoint every request of the batch calls. |
+| `model` | `string \| null` | No | The model id every line of the batch named, as written: `openai/<model>`, `anthropic/<model>`, `mistral/<model>`, `amazon/<model>@eu` or `vertex/<model>@eu`, or an alias of it. |
+| `status` | `string \| null` | No | Where the batch is in its lifecycle. |
+| `request_counts` | `object \| null` | No | How many of the batch's requests have finished, as the provider last reported them. |
+| `metadata` | `Record<string, string> \| null \| null` | No | The key/value pairs given at create. |
+| `created_at` | `number \| null` | No | When the batch was created, Unix seconds. |
+| `finished_at` | `number \| null \| null` | No | When the batch finished and settled, Unix seconds. |
+| `cost` | `string \| null \| null` | No | What the batch billed, in US dollars, once it finished; null before. Each request that succeeded bills its tokens at the model's batch rates; a failed one, or one that never ran, bills zero. A request that succeeded with no token count bills an estimate at the same rates: its prompt tokens, the output its response shows and a reasoning allowance, the output never above the most the request could produce. A request the provider counts as completed with no result line bills the same estimate with no output shown. When the results cannot be read, every request that may have run bills that estimate. |
+| `error` | `string \| null \| null` | No | Why the batch failed, when it did. |
+| `results_available` | `boolean \| null` | No | Whether `GET /v3/batches/{batch_id}/results` is sure to serve this batch, read from the stored batch with no call to the provider: it has finished, was created at the provider, its recorded provider status is ended, and it was created less than 30 days ago, less one hour (29 days on Anthropic, which keeps results for 29 days: `jobs.results_promised_until`); past it this reads false, and the results route still tries and answers 410 once the results are gone. False while the batch runs, and for a batch that ended before the provider accepted it. A batch settled past its deadline before the provider ended it reads false, and the results route checks the provider live and can still serve it. |
+
+<AccordionGroup>
+<Accordion title="request_counts full type">
+
+```text
+{
+  total?: number | null,
+  completed?: number | null,
+  failed?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getResults
+
+`batches.getResults`
+
+The results of a finished batch, read from its provider. OpenAI keeps them 30 days from when it wrote them, at the end of the batch (`jobs` module docstring), and Anthropic 29 days after the batch was created; Mistral states that batch results do not expire. Amazon Bedrock and Vertex AI results are read from Eden AI's own storage. Once the provider no longer has them the answer is 410. An Anthropic, Bedrock or Vertex AI request's result is translated to a chat completion. The response is streamed. The download is not: ``llm__abatch_results`` reads both files whole, so a request holds them in memory, bounded by the create's line cap (`LLM_BATCH_MAX_LINES`). The lines are validated once there and written out as dicts.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.batches.getResults({ batch_id: '6f1c2d3e-8a4b-4c5d-9e6f-7a8b9c0d1e2f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string` | Yes | The batch id: the `id` the create call returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`batches.list`
+
+List your batches, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.batches.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Batches to return (1-100). |
+| `after` | `string \| null` | No | Cursor: return the batches created before this batch id (the previous page's `last_id`). |
+| `model` | `string \| null` | No | Only the batches run on this model (`<provider>/<model>`, such as `openai/<model>` or `anthropic/<model>`), whether their lines named it or one of its aliases, deactivated aliases included. A batch whose lines named an alias since deleted is listed under that alias name only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Always `list`. |
+| `data` | `object[] \| null` | No | The batches on this page. |
+| `first_id` | `string \| null \| null` | No | The id of the first batch on the page. |
+| `last_id` | `string \| null \| null` | No | The id of the last batch on the page: pass it as `after` for the next. |
+| `has_more` | `boolean \| null` | No | Whether more batches follow this page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  endpoint?: string | null,
+  model?: string | null,
+  status?: string | null,
+  request_counts?: {
+    total?: number | null,
+    completed?: number | null,
+    failed?: number | null
+  } | null,
+  metadata?: Record<string, string> | null | null,
+  created_at?: number | null,
+  finished_at?: number | null | null,
+  cost?: string | null | null,
+  error?: string | null | null,
+  results_available?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

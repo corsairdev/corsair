@@ -1,0 +1,794 @@
+---
+title: "TheirStack API: Webhook Subscriptions"
+sidebarTitle: "Webhook Subscriptions"
+description: "TheirStack API reference for Webhook Subscriptions: 12 `theirstack.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TheirStack API reference](/plugins/theirstack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`webhookSubscriptions.archive`
+
+Archive a webhook by its ID to permanently stop event delivery and remove it from the active webhook list. Archived webhooks and their event history are retained for reference but will no longer trigger notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.theirstack.api.webhookSubscriptions.archive({ webhook_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number` | Yes | ID of the webhook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | URL of the webhook |
+| `search_id` | `number \| null` | No | ID of the search that the webhook is listening to. |
+| `description` | `string \| null \| null` | No | Description of the webhook |
+| `listening_start_time` | `string \| null \| null` | No | Date when the webhook started listening for events. If listening_start_time is None, the webhook will listen to all events matching the search query regardless of when they occurred. |
+| `trigger_once_per_company` | `boolean \| null` | No | Only for webhook type ='job.new'. If true, Company A with 5 jobs → 1 event triggered. If false, Company A with 5 jobs → 5 events triggered |
+| `active_event_types` | `string[] \| null` | No | — |
+| `max_events_per_day` | `number \| null \| null` | No | Most new records the webhook takes on per UTC day, or null for no cap. A job webhook counts jobs: each can send its job.new and, when it closes, its job.closed, so a job costs at most two credits. Records over it are dropped, never sent, charged or queued for the next day. Minimum 1: to send nothing, disable the webhook. |
+| `id` | `number \| null` | No | — |
+| `user_id` | `number \| null` | No | — |
+| `team_id` | `number \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `is_archived` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `search_name` | `string \| null` | No | — |
+| `webhook_type` | `string \| null` | No | — |
+| `api_version` | `string \| null` | No | Dated version of the payloads this webhook receives. A webhook keeps its version until you change it; new webhooks get the latest. Each delivery carries it in the TheirStack-Version header. 2026-11-30: the original payload. 2026-12-01: companies no longer include the deprecated technology_names (technology_slugs has the same list), and the envelope includes version. 2026-12-03: a job's salary_string is always ours, made from its parsed salary; the salary as the source wrote it is in salary_string_raw (earlier versions send it in salary_string when there is one). |
+| `scanning_frequency` | `string \| null` | No | Scanning frequency for the webhook |
+| `has_secret` | `boolean \| null` | No | — |
+| `event_type` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`webhookSubscriptions.create`
+
+Create a webhook on a saved search: each new record the search matches is sent as an HTTP POST to the URL you give, and every record sent consumes credits. Use it when the user wants new matches delivered to their own system. Check the URL first with a test event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.theirstack.api.webhookSubscriptions.create({ url: 'https://hooks.example.org/theirstack', search_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | URL of the webhook |
+| `search_id` | `number` | Yes | ID of the search that the webhook is listening to. |
+| `description` | `string \| null` | No | Description of the webhook |
+| `listening_start_time` | `string \| null` | No | Date when the webhook started listening for events. If listening_start_time is None, the webhook will listen to all events matching the search query regardless of when they occurred. |
+| `trigger_once_per_company` | `boolean` | No | Only for webhook type ='job.new'. If true, Company A with 5 jobs → 1 event triggered. If false, Company A with 5 jobs → 5 events triggered |
+| `active_event_types` | `(job_new \| company_new \| job_closed)[] \| null` | No | Event types this webhook subscribes to. If None, defaults to the search type's primary event (job_new for jobs, company_new for companies). |
+| `max_events_per_day` | `number \| null` | No | Most new records the webhook takes on per UTC day, or null for no cap. A job webhook counts jobs: each can send its job.new and, when it closes, its job.closed, so a job costs at most two credits. Records over it are dropped, never sent, charged or queued for the next day. Minimum 1: to send nothing, disable the webhook. |
+| `secret` | `string \| null` | No | Secret used to sign webhook payloads with HMAC-SHA256. If set, deliveries include an X-TheirStack-Signature-256 header. |
+| `api_version` | `2026-11-30 \| 2026-12-01 \| 2026-12-03 \| null` | No | Dated version of the payloads this webhook receives. A webhook keeps its version until you change it; new webhooks get the latest. Each delivery carries it in the TheirStack-Version header. 2026-11-30: the original payload. 2026-12-01: companies no longer include the deprecated technology_names (technology_slugs has the same list), and the envelope includes version. 2026-12-03: a job's salary_string is always ours, made from its parsed salary; the salary as the source wrote it is in salary_string_raw (earlier versions send it in salary_string when there is one). Omit to get the latest on create and keep the current one on update. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | URL of the webhook |
+| `search_id` | `number \| null` | No | ID of the search that the webhook is listening to. |
+| `description` | `string \| null \| null` | No | Description of the webhook |
+| `listening_start_time` | `string \| null \| null` | No | Date when the webhook started listening for events. If listening_start_time is None, the webhook will listen to all events matching the search query regardless of when they occurred. |
+| `trigger_once_per_company` | `boolean \| null` | No | Only for webhook type ='job.new'. If true, Company A with 5 jobs → 1 event triggered. If false, Company A with 5 jobs → 5 events triggered |
+| `active_event_types` | `string[] \| null` | No | — |
+| `max_events_per_day` | `number \| null \| null` | No | Most new records the webhook takes on per UTC day, or null for no cap. A job webhook counts jobs: each can send its job.new and, when it closes, its job.closed, so a job costs at most two credits. Records over it are dropped, never sent, charged or queued for the next day. Minimum 1: to send nothing, disable the webhook. |
+| `id` | `number \| null` | No | — |
+| `user_id` | `number \| null` | No | — |
+| `team_id` | `number \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `is_archived` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `search_name` | `string \| null` | No | — |
+| `webhook_type` | `string \| null` | No | — |
+| `api_version` | `string \| null` | No | Dated version of the payloads this webhook receives. A webhook keeps its version until you change it; new webhooks get the latest. Each delivery carries it in the TheirStack-Version header. 2026-11-30: the original payload. 2026-12-01: companies no longer include the deprecated technology_names (technology_slugs has the same list), and the envelope includes version. 2026-12-03: a job's salary_string is always ours, made from its parsed salary; the salary as the source wrote it is in salary_string_raw (earlier versions send it in salary_string when there is one). |
+| `scanning_frequency` | `string \| null` | No | Scanning frequency for the webhook |
+| `has_secret` | `boolean \| null` | No | — |
+| `event_type` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`webhookSubscriptions.get`
+
+Retrieve the full details of a specific webhook by its ID including configuration, status, target URL, event type, linked saved search, and creation timestamp. Use this to inspect or debug a webhook setup.
+
+**Risk:** `read`
+
+```ts
+await corsair.theirstack.api.webhookSubscriptions.get({ webhook_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number` | Yes | ID of the webhook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | URL of the webhook |
+| `search_id` | `number \| null` | No | ID of the search that the webhook is listening to. |
+| `description` | `string \| null \| null` | No | Description of the webhook |
+| `listening_start_time` | `string \| null \| null` | No | Date when the webhook started listening for events. If listening_start_time is None, the webhook will listen to all events matching the search query regardless of when they occurred. |
+| `trigger_once_per_company` | `boolean \| null` | No | Only for webhook type ='job.new'. If true, Company A with 5 jobs → 1 event triggered. If false, Company A with 5 jobs → 5 events triggered |
+| `active_event_types` | `string[] \| null` | No | — |
+| `max_events_per_day` | `number \| null \| null` | No | Most new records the webhook takes on per UTC day, or null for no cap. A job webhook counts jobs: each can send its job.new and, when it closes, its job.closed, so a job costs at most two credits. Records over it are dropped, never sent, charged or queued for the next day. Minimum 1: to send nothing, disable the webhook. |
+| `id` | `number \| null` | No | — |
+| `user_id` | `number \| null` | No | — |
+| `team_id` | `number \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `is_archived` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `search_name` | `string \| null` | No | — |
+| `webhook_type` | `string \| null` | No | — |
+| `api_version` | `string \| null` | No | Dated version of the payloads this webhook receives. A webhook keeps its version until you change it; new webhooks get the latest. Each delivery carries it in the TheirStack-Version header. 2026-11-30: the original payload. 2026-12-01: companies no longer include the deprecated technology_names (technology_slugs has the same list), and the envelope includes version. 2026-12-03: a job's salary_string is always ours, made from its parsed salary; the salary as the source wrote it is in salary_string_raw (earlier versions send it in salary_string when there is one). |
+| `scanning_frequency` | `string \| null` | No | Scanning frequency for the webhook |
+| `has_secret` | `boolean \| null` | No | — |
+| `event_type` | `string \| null` | No | — |
+
+
+
+---
+
+## getEventCount
+
+`webhookSubscriptions.getEventCount`
+
+Count Webhook Events.
+
+**Risk:** `read`
+
+```ts
+await corsair.theirstack.api.webhookSubscriptions.getEventCount({ webhook_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number` | Yes | ID of the webhook |
+| `status` | `IN_PROGRESS \| SUCCESS \| FAILED \| NOT_TRIGGERED \| null` | No | Status of the webhook events to filter by |
+
+
+
+**Output:** `number`
+
+
+---
+
+## getTotalEventCount
+
+`webhookSubscriptions.getTotalEventCount`
+
+Count Webhook Events Per Day.
+
+**Risk:** `read`
+
+```ts
+await corsair.theirstack.api.webhookSubscriptions.getTotalEventCount({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_datetime` | `string \| null` | No | Start of the range, in ISO format (e.g. 2023-01-01T00:00:00). Defaults to 30 days before the end. |
+| `end_datetime` | `string \| null` | No | End of the range, in ISO format (e.g. 2023-01-01T23:59:59). Defaults to now. |
+| `timezone` | `string` | No | IANA timezone string (e.g., 'Europe/Madrid', 'America/New_York') |
+| `webhook_id` | `number \| null` | No | Webhook ID |
+| `group_by` | `(status \| webhook_id \| event_type)[] \| null` | No | Dimensions to split each day's count by: delivery status, webhook or event type. Several can be combined. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  period_start?: string | null,
+  api_credits_consumed?: number | null,
+  number_of_events?: number | null,
+  status?: string | null | null,
+  webhook_id?: number | null | null,
+  event_type?: string | null | null,
+  number_of_executions?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`webhookSubscriptions.list`
+
+Retrieve all webhooks configured for your team including their status, target URL, event type, and linked saved search. Archived webhooks are excluded unless you pass include_archived=true. Use this to monitor your webhook integrations.
+
+**Risk:** `read`
+
+```ts
+await corsair.theirstack.api.webhookSubscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_archived` | `boolean` | No | Include archived webhooks in the response. They no longer deliver events, but their event history is retained and their name is needed to label past events. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  search_id?: number | null,
+  description?: string | null | null,
+  listening_start_time?: string | null | null,
+  trigger_once_per_company?: boolean | null,
+  active_event_types?: string[] | null,
+  max_events_per_day?: number | null | null,
+  id?: number | null,
+  user_id?: number | null,
+  team_id?: number | null,
+  is_active?: boolean | null,
+  is_archived?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  search_name?: string | null,
+  webhook_type?: string | null,
+  api_version?: string | null,
+  scanning_frequency?: string | null,
+  has_secret?: boolean | null,
+  event_type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEvents
+
+`webhookSubscriptions.listEvents`
+
+Retrieve a paginated list of all events triggered for a specific webhook including delivery status, payload, and timestamps. Filter by event status to find failed deliveries that may need to be retried.
+
+**Risk:** `read`
+
+```ts
+await corsair.theirstack.api.webhookSubscriptions.listEvents({ webhook_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number` | Yes | ID of the webhook |
+| `status` | `IN_PROGRESS \| SUCCESS \| FAILED \| NOT_TRIGGERED \| null` | No | Status of the webhook events to filter by |
+| `offset` | `number` | No | Number of results to skip |
+| `limit` | `number` | No | Number of results per page |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  webhook_id?: number | null,
+  job_id?: number | null | null,
+  company_name?: string | null | null,
+  event_type?: string | null,
+  triggered_at?: string | null,
+  status?: string | null,
+  api_version?: string | null,
+  payload?: {
+    id?: number | null,
+    job_title?: string | null,
+    url?: string | null,
+    date_posted?: string | null,
+    has_blurred_data?: boolean | null,
+    company?: string | null,
+    final_url?: string | null | null,
+    source_url?: string | null,
+    location?: string | null | null,
+    short_location?: string | null | null,
+    long_location?: string | null | null,
+    state_code?: string | null | null,
+    latitude?: number | null | null,
+    longitude?: number | null | null,
+    postal_code?: string | null | null,
+    remote?: boolean | null | null,
+    hybrid?: boolean | null | null,
+    salary_string?: string | null | null,
+    salary_string_raw?: string | null | null,
+    min_annual_salary?: number | null | null,
+    min_annual_salary_usd?: number | null | null,
+    max_annual_salary?: number | null | null,
+    max_annual_salary_usd?: number | null | null,
+    avg_annual_salary_usd?: number | null | null,
+    salary_currency?: string | null | null,
+    salary_period?: string | null | null,
+    min_salary?: number | null | null,
+    max_salary?: number | null | null,
+    countries?: string[] | null | null,
+    country?: string | null | null,
+    country_codes?: (string | null)[] | null | null,
+    country_code?: string | null | null,
+    cities?: string[] | null | null,
+    continents?: string[] | null | null,
+    seniority?: string | null | null,
+    discovered_at?: string | null,
+    closed_at?: string | null | null,
+    company_domain?: string | null | null,
+    hiring_team?: {
+      first_name?: string | null | null,
+      full_name?: string | null | null,
+      linkedin_url?: string | null | null,
+      role?: string | null | null,
+      image_url?: string | null | null,
+      thumbnail_url?: string | null | null
+    }[] | null | null,
+    reposted?: boolean | null | null,
+    date_reposted?: string | null | null,
+    employment_statuses?: string[] | null,
+    easy_apply?: boolean | null | null,
+    technology_slugs?: string[] | null,
+    keyword_slugs?: string[] | null,
+    description?: string | null | null,
+    company_object?: {
+      id?: string | null,
+      name?: string | null,
+      domain?: string | null | null,
+      industry?: string | null | null,
+      country?: string | null | null,
+      country_code?: string | null | null,
+      employee_count?: number | null | null,
+      logo?: string | null | null,
+      num_jobs?: number | null,
+      num_technologies?: number | null,
+      num_keywords?: number | null,
+      num_buying_intent_topics?: number | null,
+      possible_domains?: string[] | null,
+      url?: string | null | null,
+      industry_id?: number | null | null,
+      linkedin_url?: string | null | null,
+      num_jobs_last_30_days?: number | null,
+      num_jobs_found?: number | null | null,
+      yc_batch?: string | null | null,
+      apollo_id?: string | null | null,
+      linkedin_id?: string | null | null,
+      url_source?: string | null | null,
+      is_recruiting_agency?: boolean | null | null,
+      founded_year?: number | null | null,
+      annual_revenue_usd?: number | null | null,
+      annual_revenue_usd_readable?: string | null | null,
+      total_funding_usd?: number | null | null,
+      last_funding_round_date?: string | null | null,
+      last_funding_round_amount_readable?: string | null | null,
+      employee_count_range?: string | null | null,
+      long_description?: string | null | null,
+      seo_description?: string | null | null,
+      city?: string | null | null,
+      postal_code?: string | null | null,
+      company_keywords?: string[] | null | null,
+      company_tags?: string[] | null,
+      alexa_ranking?: number | null | null,
+      publicly_traded_symbol?: string | null | null,
+      publicly_traded_exchange?: string | null | null,
+      investors?: string[] | null | null,
+      funding_stage?: string | null | null,
+      has_blurred_data?: boolean | null,
+      keyword_slugs?: string[] | null,
+      technology_slugs?: string[] | null | null,
+      technology_names?: string[] | null | null
+    } | null,
+    locations?: {
+      id?: number | null | null,
+      name?: string | null | null,
+      type?: string | null | null,
+      feature_code?: string | null | null,
+      country_code?: string | null | null,
+      admin1_name?: string | null | null,
+      admin1_code?: string | null | null,
+      admin2_name?: string | null | null,
+      admin2_code?: string | null | null,
+      continent?: string | null | null,
+      latitude?: number | null | null,
+      longitude?: number | null | null,
+      city?: string | null | null,
+      address?: null | null,
+      postal_code?: string | null | null,
+      state?: string | null | null,
+      state_code?: string | null | null,
+      display_name?: string | null,
+      country_name?: string | null | null
+    }[] | null,
+    normalized_title?: string | null | null,
+    manager_roles?: string[] | null | null,
+    matching_phrases?: (string | null)[] | null | null,
+    matching_words?: (string | null)[] | null | null,
+    matching_phrase_segments?: Record<string, {
+      text?: string | null,
+      is_match?: boolean | null
+    }[]> | null | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    domain?: string | null | null,
+    industry?: string | null | null,
+    country?: string | null | null,
+    country_code?: string | null | null,
+    employee_count?: number | null | null,
+    logo?: string | null | null,
+    num_jobs?: number | null,
+    num_technologies?: number | null,
+    num_keywords?: number | null,
+    num_buying_intent_topics?: number | null,
+    possible_domains?: string[] | null,
+    url?: string | null | null,
+    industry_id?: number | null | null,
+    linkedin_url?: string | null | null,
+    num_jobs_last_30_days?: number | null,
+    num_jobs_found?: number | null | null,
+    yc_batch?: string | null | null,
+    apollo_id?: string | null | null,
+    linkedin_id?: string | null | null,
+    url_source?: string | null | null,
+    is_recruiting_agency?: boolean | null | null,
+    founded_year?: number | null | null,
+    annual_revenue_usd?: number | null | null,
+    annual_revenue_usd_readable?: string | null | null,
+    total_funding_usd?: number | null | null,
+    last_funding_round_date?: string | null | null,
+    last_funding_round_amount_readable?: string | null | null,
+    employee_count_range?: string | null | null,
+    long_description?: string | null | null,
+    seo_description?: string | null | null,
+    city?: string | null | null,
+    postal_code?: string | null | null,
+    company_keywords?: string[] | null | null,
+    company_tags?: string[] | null,
+    alexa_ranking?: number | null | null,
+    publicly_traded_symbol?: string | null | null,
+    publicly_traded_exchange?: string | null | null,
+    investors?: string[] | null | null,
+    funding_stage?: string | null | null,
+    has_blurred_data?: boolean | null,
+    keyword_slugs?: string[] | null,
+    technology_slugs?: string[] | null | null,
+    technology_names?: string[] | null | null,
+    technologies_found?: {
+      technology?: {
+        name?: string | null,
+        category?: string | null | null,
+        type?: string | null | null,
+        slug?: string | null,
+        category_slug?: string | null | null,
+        parent_category?: string | null | null,
+        parent_category_slug?: string | null | null,
+        logo?: string | null | null,
+        logo_thumbnail?: string | null | null
+      } | null,
+      confidence?: string | null,
+      jobs?: number | null,
+      jobs_last_7_days?: number | null,
+      jobs_last_30_days?: number | null,
+      jobs_last_180_days?: number | null,
+      first_date_found?: string | null,
+      last_date_found?: string | null,
+      rank_within_category?: number | null,
+      relative_occurrence_within_category?: number | null,
+      theirstack_score?: number | null | null,
+      company_name?: string | null
+    }[] | null,
+    jobs_found?: {
+      id?: number | null | null,
+      job_title?: string | null | null,
+      url?: string | null | null,
+      source_url?: string | null | null,
+      date_posted?: string | null | null,
+      has_blurred_data?: boolean | null,
+      company?: string | null
+    }[] | null,
+    keywords_found?: {
+      technology?: {
+        name?: string | null,
+        category?: string | null | null,
+        type?: string | null | null,
+        slug?: string | null,
+        category_slug?: string | null | null,
+        parent_category?: string | null | null,
+        parent_category_slug?: string | null | null,
+        logo?: string | null | null,
+        logo_thumbnail?: string | null | null
+      } | null,
+      confidence?: string | null,
+      jobs?: number | null,
+      jobs_last_7_days?: number | null,
+      jobs_last_30_days?: number | null,
+      jobs_last_180_days?: number | null,
+      first_date_found?: string | null,
+      last_date_found?: string | null,
+      rank_within_category?: number | null,
+      relative_occurrence_within_category?: number | null,
+      theirstack_score?: number | null | null,
+      company_name?: string | null
+    }[] | null
+  } | {
+    id?: number | null,
+    closed_at?: string | null
+  } | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  response_status_code?: number | null | null,
+  response_body?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEventTypes
+
+`webhookSubscriptions.listEventTypes`
+
+List Webhook Event Types.
+
+**Risk:** `read`
+
+```ts
+await corsair.theirstack.api.webhookSubscriptions.listEventTypes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_type` | `jobs \| companies \| null` | No | Filter event types by search type: 'jobs' or 'companies' |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | null,
+  public_name?: string | null,
+  description?: string | null,
+  details?: string | null,
+  credits_per_event?: number | null,
+  record_type?: string | null,
+  example_payload?: {
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## retryEvents
+
+`webhookSubscriptions.retryEvents`
+
+Retry Webhook Events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.theirstack.api.webhookSubscriptions.retryEvents({
+	webhook_event_ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_event_ids` | `number[]` | Yes | IDs of the webhook events to retry. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## sendTest
+
+`webhookSubscriptions.sendTest`
+
+Send a test event to verify connectivity and payload handling. Either provide a webhook_id to test an existing webhook (with optional url/secret overrides), or provide url and event_type directly to test before creating a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.theirstack.api.webhookSubscriptions.sendTest({ webhook_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number \| null` | No | ID of an existing webhook to test. When provided, url and event_type are loaded from the stored webhook. Body fields (url, secret) can override stored values. |
+| `url` | `string \| null` | No | URL to send the test event to. Required when webhook_id is not provided. |
+| `event_type` | `job_new \| company_new \| job_closed \| null` | No | Type of event to simulate. Required when webhook_id is not provided. |
+| `secret` | `string \| null` | No | Secret used to sign webhook payloads with HMAC-SHA256. If set, deliveries include an X-TheirStack-Signature-256 header. |
+| `api_version` | `2026-11-30 \| 2026-12-01 \| 2026-12-03 \| null` | No | Payload version to send the test event in, to try a version before moving the webhook to it. Defaults to the webhook's version, or the latest when webhook_id is not provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| null` | No | — |
+| `message` | `string \| null \| null` | No | — |
+| `signature` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## setStatus
+
+`webhookSubscriptions.setStatus`
+
+Pause Or Resume A Webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.theirstack.api.webhookSubscriptions.setStatus({ webhook_id: 1, is_active: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number` | Yes | ID of the webhook |
+| `is_active` | `boolean` | Yes | — |
+| `skip_events_while_inactive` | `boolean` | No | What happens to records matched while the webhook was disabled. Only read when enabling a disabled webhook (is_active=true). False (default): they are delivered and charged on the first scan after enabling. True: the feed starts from the moment the webhook is enabled, so records matched while it was disabled are never sent nor charged. Ignored when disabling. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | URL of the webhook |
+| `search_id` | `number \| null` | No | ID of the search that the webhook is listening to. |
+| `description` | `string \| null \| null` | No | Description of the webhook |
+| `listening_start_time` | `string \| null \| null` | No | Date when the webhook started listening for events. If listening_start_time is None, the webhook will listen to all events matching the search query regardless of when they occurred. |
+| `trigger_once_per_company` | `boolean \| null` | No | Only for webhook type ='job.new'. If true, Company A with 5 jobs → 1 event triggered. If false, Company A with 5 jobs → 5 events triggered |
+| `active_event_types` | `string[] \| null` | No | — |
+| `max_events_per_day` | `number \| null \| null` | No | Most new records the webhook takes on per UTC day, or null for no cap. A job webhook counts jobs: each can send its job.new and, when it closes, its job.closed, so a job costs at most two credits. Records over it are dropped, never sent, charged or queued for the next day. Minimum 1: to send nothing, disable the webhook. |
+| `id` | `number \| null` | No | — |
+| `user_id` | `number \| null` | No | — |
+| `team_id` | `number \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `is_archived` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `search_name` | `string \| null` | No | — |
+| `webhook_type` | `string \| null` | No | — |
+| `api_version` | `string \| null` | No | Dated version of the payloads this webhook receives. A webhook keeps its version until you change it; new webhooks get the latest. Each delivery carries it in the TheirStack-Version header. 2026-11-30: the original payload. 2026-12-01: companies no longer include the deprecated technology_names (technology_slugs has the same list), and the envelope includes version. 2026-12-03: a job's salary_string is always ours, made from its parsed salary; the salary as the source wrote it is in salary_string_raw (earlier versions send it in salary_string when there is one). |
+| `scanning_frequency` | `string \| null` | No | Scanning frequency for the webhook |
+| `has_secret` | `boolean \| null` | No | — |
+| `event_type` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`webhookSubscriptions.update`
+
+Replace a webhook's settings: target URL, saved search, description, one event per company, and daily event limit. Send every setting you want to keep, because one left out goes back to its default (no daily limit, for example), so read the webhook first. The signing secret and the event types only change when sent. To pause or resume a webhook, change its status instead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.theirstack.api.webhookSubscriptions.update({ webhook_id: 1, url: 'https://hooks.example.org/theirstack', search_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number` | Yes | ID of the webhook |
+| `url` | `string` | Yes | URL of the webhook |
+| `search_id` | `number` | Yes | ID of the search that the webhook is listening to. |
+| `description` | `string \| null` | No | Description of the webhook |
+| `listening_start_time` | `string \| null` | No | Date when the webhook started listening for events. If listening_start_time is None, the webhook will listen to all events matching the search query regardless of when they occurred. |
+| `trigger_once_per_company` | `boolean` | No | Only for webhook type ='job.new'. If true, Company A with 5 jobs → 1 event triggered. If false, Company A with 5 jobs → 5 events triggered |
+| `active_event_types` | `(job_new \| company_new \| job_closed)[] \| null` | No | Event types this webhook subscribes to. If None, defaults to the search type's primary event (job_new for jobs, company_new for companies). |
+| `max_events_per_day` | `number \| null` | No | Most new records the webhook takes on per UTC day, or null for no cap. A job webhook counts jobs: each can send its job.new and, when it closes, its job.closed, so a job costs at most two credits. Records over it are dropped, never sent, charged or queued for the next day. Minimum 1: to send nothing, disable the webhook. |
+| `secret` | `string \| null` | No | Secret used to sign webhook payloads with HMAC-SHA256. If set, deliveries include an X-TheirStack-Signature-256 header. Omit to keep current value; set to null to remove. |
+| `api_version` | `2026-11-30 \| 2026-12-01 \| 2026-12-03 \| null` | No | Dated version of the payloads this webhook receives. A webhook keeps its version until you change it; new webhooks get the latest. Each delivery carries it in the TheirStack-Version header. 2026-11-30: the original payload. 2026-12-01: companies no longer include the deprecated technology_names (technology_slugs has the same list), and the envelope includes version. 2026-12-03: a job's salary_string is always ours, made from its parsed salary; the salary as the source wrote it is in salary_string_raw (earlier versions send it in salary_string when there is one). Omit to get the latest on create and keep the current one on update. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | URL of the webhook |
+| `search_id` | `number \| null` | No | ID of the search that the webhook is listening to. |
+| `description` | `string \| null \| null` | No | Description of the webhook |
+| `listening_start_time` | `string \| null \| null` | No | Date when the webhook started listening for events. If listening_start_time is None, the webhook will listen to all events matching the search query regardless of when they occurred. |
+| `trigger_once_per_company` | `boolean \| null` | No | Only for webhook type ='job.new'. If true, Company A with 5 jobs → 1 event triggered. If false, Company A with 5 jobs → 5 events triggered |
+| `active_event_types` | `string[] \| null` | No | — |
+| `max_events_per_day` | `number \| null \| null` | No | Most new records the webhook takes on per UTC day, or null for no cap. A job webhook counts jobs: each can send its job.new and, when it closes, its job.closed, so a job costs at most two credits. Records over it are dropped, never sent, charged or queued for the next day. Minimum 1: to send nothing, disable the webhook. |
+| `id` | `number \| null` | No | — |
+| `user_id` | `number \| null` | No | — |
+| `team_id` | `number \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `is_archived` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `search_name` | `string \| null` | No | — |
+| `webhook_type` | `string \| null` | No | — |
+| `api_version` | `string \| null` | No | Dated version of the payloads this webhook receives. A webhook keeps its version until you change it; new webhooks get the latest. Each delivery carries it in the TheirStack-Version header. 2026-11-30: the original payload. 2026-12-01: companies no longer include the deprecated technology_names (technology_slugs has the same list), and the envelope includes version. 2026-12-03: a job's salary_string is always ours, made from its parsed salary; the salary as the source wrote it is in salary_string_raw (earlier versions send it in salary_string when there is one). |
+| `scanning_frequency` | `string \| null` | No | Scanning frequency for the webhook |
+| `has_secret` | `boolean \| null` | No | — |
+| `event_type` | `string \| null` | No | — |
+
+
+
+---
+

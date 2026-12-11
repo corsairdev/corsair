@@ -1,0 +1,625 @@
+---
+title: "Square API: Disputes"
+sidebarTitle: "Disputes"
+description: "Square API reference for Disputes: 9 `square.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Square API reference](/plugins/square/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accept
+
+`disputes.accept`
+
+Accepts the loss on a dispute. Square returns the disputed amount to the cardholder and updates the dispute state to ACCEPTED. Moves money. Square takes no idempotency_key here; disputes.get shows whether the dispute is already accepted before you repeat the call. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.square.api.disputes.accept({ dispute_id: '<dispute id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispute_id` | `string` | Yes | The ID of the dispute you want to accept. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `dispute` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dispute full type">
+
+```text
+{
+  dispute_id?: string | null,
+  id?: string | null,
+  amount_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  reason?: string | null,
+  state?: string | null,
+  due_at?: string | null,
+  disputed_payment?: {
+    payment_id?: string | null
+  } | null,
+  evidence_ids?: string[] | null,
+  card_brand?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  brand_dispute_id?: string | null,
+  reported_date?: string | null,
+  reported_at?: string | null,
+  version?: number | null,
+  location_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createEvidenceFile
+
+`disputes.createEvidenceFile`
+
+Uploads a file to use as evidence in a dispute challenge. The endpoint accepts HTTP multipart/form-data file uploads in HEIC, HEIF, JPEG, PDF, PNG, and TIFF formats. Requires idempotency_key; pass the same key to retry safely.
+
+**Risk:** `write`
+
+```ts
+await corsair.square.api.disputes.createEvidenceFile({
+	dispute_id: '<dispute id>',
+	idempotency_key: '<idempotency key>',
+	file_base64: '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=',
+	filename: 'receipt.jpg',
+	content_type: 'image/jpeg',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | Yes | A unique key identifying the request. For more information, see Idempotency. |
+| `evidence_type` | `GENERIC_EVIDENCE \| ONLINE_OR_APP_ACCESS_LOG \| AUTHORIZATION_DOCUMENTATION \| CANCELLATION_OR_REFUND_DOCUMENTATION \| CARDHOLDER_COMMUNICATION \| CARDHOLDER_INFORMATION \| PURCHASE_ACKNOWLEDGEMENT \| DUPLICATE_CHARGE_DOCUMENTATION \| PRODUCT_OR_SERVICE_DESCRIPTION \| RECEIPT \| SERVICE_RECEIVED_DOCUMENTATION \| PROOF_OF_DELIVERY_DOCUMENTATION \| RELATED_TRANSACTION_DOCUMENTATION \| REBUTTAL_EXPLANATION \| TRACKING_NUMBER` | No | The type of evidence you are uploading. See DisputeEvidenceType for possible values |
+| `content_type` | `string` | No | The MIME type of the uploaded file. The type can be image/heic, image/heif, image/jpeg, application/pdf, image/png, or image/tiff. |
+| `dispute_id` | `string` | Yes | The ID of the dispute for which you want to upload evidence. |
+| `file_base64` | `string` | Yes | The file's bytes, base64-encoded (standard or URL-safe; a data: URL prefix is accepted). |
+| `filename` | `string` | No | File name sent with the upload, for example receipt.jpg. Defaults to attachment plus the extension of the content type. |
+
+`file_base64` is the file; `content_type` (in the JSON `request` field) is its MIME type. Sent as multipart: `request` is a plain form field and the file is in `image_file`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `evidence` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="evidence full type">
+
+```text
+{
+  evidence_id?: string | null,
+  id?: string | null,
+  dispute_id?: string | null,
+  evidence_file?: {
+    filename?: string | null,
+    filetype?: string | null
+  } | null,
+  evidence_text?: string | null,
+  uploaded_at?: string | null,
+  evidence_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createEvidenceText
+
+`disputes.createEvidenceText`
+
+Uploads text to use as evidence for a dispute challenge. Requires idempotency_key; pass the same key to retry safely.
+
+**Risk:** `write`
+
+```ts
+await corsair.square.api.disputes.createEvidenceText({ dispute_id: '<dispute id>', idempotency_key: '<idempotency key>', evidence_text: '<evidence text>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | Yes | A unique key identifying the request. For more information, see Idempotency. |
+| `evidence_type` | `GENERIC_EVIDENCE \| ONLINE_OR_APP_ACCESS_LOG \| AUTHORIZATION_DOCUMENTATION \| CANCELLATION_OR_REFUND_DOCUMENTATION \| CARDHOLDER_COMMUNICATION \| CARDHOLDER_INFORMATION \| PURCHASE_ACKNOWLEDGEMENT \| DUPLICATE_CHARGE_DOCUMENTATION \| PRODUCT_OR_SERVICE_DESCRIPTION \| RECEIPT \| SERVICE_RECEIVED_DOCUMENTATION \| PROOF_OF_DELIVERY_DOCUMENTATION \| RELATED_TRANSACTION_DOCUMENTATION \| REBUTTAL_EXPLANATION \| TRACKING_NUMBER` | No | The type of evidence you are uploading. See DisputeEvidenceType for possible values |
+| `evidence_text` | `string` | Yes | The evidence string. |
+| `dispute_id` | `string` | Yes | The ID of the dispute for which you want to upload evidence. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `evidence` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="evidence full type">
+
+```text
+{
+  evidence_id?: string | null,
+  id?: string | null,
+  dispute_id?: string | null,
+  evidence_file?: {
+    filename?: string | null,
+    filetype?: string | null
+  } | null,
+  evidence_text?: string | null,
+  uploaded_at?: string | null,
+  evidence_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteEvidence
+
+`disputes.deleteEvidence`
+
+Removes specified evidence from a dispute. Square does not send the bank any evidence that is removed. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.square.api.disputes.deleteEvidence({ dispute_id: '<dispute id>', evidence_id: '<evidence id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispute_id` | `string` | Yes | The ID of the dispute from which you want to remove evidence. |
+| `evidence_id` | `string` | Yes | The ID of the evidence you want to remove. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`disputes.get`
+
+Returns details about a specific dispute.
+
+**Risk:** `read`
+
+```ts
+await corsair.square.api.disputes.get({ dispute_id: '<dispute id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispute_id` | `string` | Yes | The ID of the dispute you want more details about. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `dispute` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dispute full type">
+
+```text
+{
+  dispute_id?: string | null,
+  id?: string | null,
+  amount_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  reason?: string | null,
+  state?: string | null,
+  due_at?: string | null,
+  disputed_payment?: {
+    payment_id?: string | null
+  } | null,
+  evidence_ids?: string[] | null,
+  card_brand?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  brand_dispute_id?: string | null,
+  reported_date?: string | null,
+  reported_at?: string | null,
+  version?: number | null,
+  location_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEvidence
+
+`disputes.getEvidence`
+
+Returns the metadata for the evidence specified in the request URL path.
+
+**Risk:** `read`
+
+```ts
+await corsair.square.api.disputes.getEvidence({ dispute_id: '<dispute id>', evidence_id: '<evidence id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispute_id` | `string` | Yes | The ID of the dispute from which you want to retrieve evidence metadata. |
+| `evidence_id` | `string` | Yes | The ID of the evidence to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `evidence` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="evidence full type">
+
+```text
+{
+  evidence_id?: string | null,
+  id?: string | null,
+  dispute_id?: string | null,
+  evidence_file?: {
+    filename?: string | null,
+    filetype?: string | null
+  } | null,
+  evidence_text?: string | null,
+  uploaded_at?: string | null,
+  evidence_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`disputes.list`
+
+Returns a list of disputes associated with a particular account.
+
+**Risk:** `read`
+
+```ts
+await corsair.square.api.disputes.list({ cursor: '<cursor>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | A pagination cursor returned by a previous call to this endpoint. Provide this cursor to retrieve the next set of results for the original query. |
+| `states` | `INQUIRY_EVIDENCE_REQUIRED \| INQUIRY_PROCESSING \| INQUIRY_CLOSED \| EVIDENCE_REQUIRED \| PROCESSING \| WON \| LOST \| ACCEPTED` | No | The dispute states used to filter the result. If not specified, the endpoint returns all disputes. |
+| `location_id` | `string` | No | The ID of the location for which to return a list of disputes. If not specified, the endpoint returns disputes associated with all locations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `disputes` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="disputes full type">
+
+```text
+{
+  dispute_id?: string | null,
+  id?: string | null,
+  amount_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  reason?: string | null,
+  state?: string | null,
+  due_at?: string | null,
+  disputed_payment?: {
+    payment_id?: string | null
+  } | null,
+  evidence_ids?: string[] | null,
+  card_brand?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  brand_dispute_id?: string | null,
+  reported_date?: string | null,
+  reported_at?: string | null,
+  version?: number | null,
+  location_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvidence
+
+`disputes.listEvidence`
+
+Returns a list of evidence associated with a dispute.
+
+**Risk:** `read`
+
+```ts
+await corsair.square.api.disputes.listEvidence({ dispute_id: '<dispute id>', cursor: '<cursor>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispute_id` | `string` | Yes | The ID of the dispute. |
+| `cursor` | `string` | No | A pagination cursor returned by a previous call to this endpoint. Provide this cursor to retrieve the next set of results for the original query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `evidence` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="evidence full type">
+
+```text
+{
+  evidence_id?: string | null,
+  id?: string | null,
+  dispute_id?: string | null,
+  evidence_file?: {
+    filename?: string | null,
+    filetype?: string | null
+  } | null,
+  evidence_text?: string | null,
+  uploaded_at?: string | null,
+  evidence_type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submitEvidence
+
+`disputes.submitEvidence`
+
+Submits evidence to the cardholder's bank. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.square.api.disputes.submitEvidence({ dispute_id: '<dispute id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispute_id` | `string` | Yes | The ID of the dispute for which you want to submit evidence. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | — |
+| `dispute` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  category?: string | null,
+  code?: string | null,
+  detail?: string | null,
+  field?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dispute full type">
+
+```text
+{
+  dispute_id?: string | null,
+  id?: string | null,
+  amount_money?: {
+    amount?: number | null,
+    currency?: string | null
+  } | null,
+  reason?: string | null,
+  state?: string | null,
+  due_at?: string | null,
+  disputed_payment?: {
+    payment_id?: string | null
+  } | null,
+  evidence_ids?: string[] | null,
+  card_brand?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  brand_dispute_id?: string | null,
+  reported_date?: string | null,
+  reported_at?: string | null,
+  version?: number | null,
+  location_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

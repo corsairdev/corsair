@@ -86,7 +86,7 @@ it('reads a long error string once, not once per character', () => {
 		undefined,
 		'https://api.example.test',
 	);
-	expect(Date.now() - started).toBeLessThan(2000);
+	expect(Date.now() - started).toBeLessThan(process.env.CI ? 10_000 : 2000);
 	expect(JSON.stringify(clean.body)).not.toContain('acme-corp.test');
 });
 
@@ -115,7 +115,10 @@ it('renames many redacted keys in one pass', () => {
 		undefined,
 		'https://api.example.test',
 	);
-	expect(Date.now() - started).toBeLessThan(2000);
+	// One pass takes ~50 ms on a laptop and ~2.5 s on a CI shard running
+	// hundreds of plugin suites at once. A pass per key takes ~3 s on a laptop
+	// and far longer under that load, so each bound still catches it.
+	expect(Date.now() - started).toBeLessThan(process.env.CI ? 10_000 : 2000);
 	expect(Object.keys(clean.body as object)).toHaveLength(20_000);
 	expect(JSON.stringify(clean.body)).not.toContain('acme-corp.test');
 });
@@ -168,7 +171,7 @@ it('reads a long run of address characters once', () => {
 		undefined,
 		'https://api.example.test',
 	);
-	expect(Date.now() - started).toBeLessThan(2000);
+	expect(Date.now() - started).toBeLessThan(process.env.CI ? 10_000 : 2000);
 	expect(clean.status).toBe(409);
 });
 

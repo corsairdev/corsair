@@ -1,0 +1,563 @@
+---
+title: "WorkOS API: Connections"
+sidebarTitle: "Connections"
+description: "WorkOS API reference for Connections: 10 `workos.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [WorkOS API reference](/plugins/workos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`connections.create`
+
+Create a Connection (POST /connections).
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.connections.create({ organization_id: 'org_01EHWNCE74X7JSDV0X3SZ3KJNY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Unique identifier for the Organization in which the Connection resides. |
+| `name` | `string` | No | A human-readable name for the Connection. This will most commonly be the organization's name. |
+| `external_id` | `string` | No | The customer-owned identifier for the Connection. |
+| `connection_type` | `string` | No | The type of the Connection. Only SAML and OIDC connection types may be created. When omitted, the type is inferred from the provided options. |
+| `attribute_maps` | `object` | No | — |
+| `saml_options` | `object` | No | — |
+| `oidc_options` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="attribute_maps full type">
+
+```text
+{
+  standard_attributes?: {
+    idp_id?: string,
+    email?: string,
+    first_name?: string,
+    last_name?: string,
+    groups?: string | null,
+    name?: string | null
+  },
+  custom_attributes?: Record<string, string>
+}
+```
+</Accordion>
+
+<Accordion title="saml_options full type">
+
+```text
+{
+  idp_metadata_url?: string,
+  acs_url?: string,
+  sp_entity_id?: string,
+  idp_entity_id?: string,
+  idp_sso_url?: string,
+  idp_signing_certs?: string[],
+  sp_signing_key_pair?: {
+    key: string,
+    cert: string
+  },
+  sp_encryption_key_pairs?: {
+    key: string,
+    cert: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="oidc_options full type">
+
+```text
+{
+  discovery_endpoint: string,
+  client_id: string,
+  client_secret?: string,
+  redirect_uri?: string,
+  pkce?: boolean,
+  token_authentication_method?: client_secret_post | client_secret_basic | private_key_jwt,
+  jwt_signing_key_pair?: {
+    key: string,
+    cert: string
+  },
+  id_token_signature_algorithm?: ES256 | ES384 | ES512 | EdDSA | HS256 | HS384 | HS512 | PS256 | PS384 | PS512 | RS256 | RS384 | RS512,
+  fetch_user_info?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the Connection object. |
+| `id` | `string \| null` | No | Unique identifier for the Connection. |
+| `organization_id` | `string \| null` | No | Unique identifier for the Organization in which the Connection resides. |
+| `connection_type` | `string \| null` | No | The type of the SSO Connection used to authenticate the user. The Connection type may be used to dynamically generate authorization URLs. |
+| `name` | `string \| null` | No | A human-readable name for the Connection. This will most commonly be the organization's name. |
+| `state` | `string \| null` | No | Indicates whether a Connection is able to authenticate users. |
+| `status` | `string \| null` | No | Deprecated. Use `state` instead. |
+| `domains` | `object[] \| null` | No | List of Organization Domains. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  domain?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`connections.delete`
+
+Delete a Connection (DELETE /connections/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.workos.api.connections.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the Connection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`connections.get`
+
+Get a Connection (GET /connections/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.connections.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the Connection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the Connection object. |
+| `id` | `string \| null` | No | Unique identifier for the Connection. |
+| `organization_id` | `string \| null` | No | Unique identifier for the Organization in which the Connection resides. |
+| `connection_type` | `string \| null` | No | The type of the SSO Connection used to authenticate the user. The Connection type may be used to dynamically generate authorization URLs. |
+| `name` | `string \| null` | No | A human-readable name for the Connection. This will most commonly be the organization's name. |
+| `state` | `string \| null` | No | Indicates whether a Connection is able to authenticate users. |
+| `status` | `string \| null` | No | Deprecated. Use `state` instead. |
+| `domains` | `object[] \| null` | No | List of Organization Domains. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  domain?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`connections.list`
+
+List Connections (GET /connections).
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.connections.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `before` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. |
+| `after` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. |
+| `limit` | `number` | No | Upper limit on the number of objects to return, between `1` and `100`. |
+| `order` | `normal \| desc \| asc` | No | — |
+| `connection_type` | `ADFSSAML \| AdpOidc \| AppleOAuth \| Auth0SAML \| AzureSAML \| BitbucketOAuth \| CasSAML \| CloudflareSAML \| ClassLinkSAML \| CleverOIDC \| CyberArkSAML \| DuoSAML \| EntraIdOIDC \| GenericOIDC \| GenericSAML \| GithubOAuth \| GitLabOAuth \| GoogleOAuth \| GoogleOIDC \| GoogleSAML \| IntuitOAuth \| JumpCloudSAML \| KeycloakSAML \| LastPassSAML \| LinkedInOAuth \| LoginGovOidc \| MagicLink \| MicrosoftOAuth \| MiniOrangeSAML \| NetIqSAML \| OktaOIDC \| OktaSAML \| OneLoginSAML \| OracleSAML \| PingFederateSAML \| PingOneSAML \| RipplingSAML \| SalesforceSAML \| ShibbolethGenericSAML \| ShibbolethSAML \| SimpleSamlPhpSAML \| SalesforceOAuth \| SlackOAuth \| VercelMarketplaceOAuth \| VercelOAuth \| VMwareSAML \| XeroOAuth` | No | Filter Connections by their type. |
+| `domain` | `string` | No | Filter Connections by their associated domain. |
+| `organization_id` | `string` | No | Filter Connections by their associated organization. |
+| `search` | `string` | No | Searchable text to match against Connection names. |
+| `state` | `active \| inactive \| validating` | No | Filter Connections by their state. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Indicates this is a list response. |
+| `data` | `object[] \| null` | No | The list of records for the current page. |
+| `list_metadata` | `object \| null` | No | Pagination cursors for navigating between pages of results. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  organization_id?: string | null,
+  connection_type?: string | null,
+  name?: string | null,
+  state?: string | null,
+  status?: string | null,
+  domains?: {
+    id?: string | null,
+    object?: string | null,
+    domain?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="list_metadata full type">
+
+```text
+{
+  before?: string | null | null,
+  after?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## samlIdpSigningCerts.create
+
+`connections.samlIdpSigningCerts.create`
+
+Create an IdP signing certificate.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.connections.samlIdpSigningCerts.create({ connectionId: 'conn_01E4ZCR3C56J083X43JQXF3JK5', value: '-----BEGIN CERTIFICATE-----MIIC...-----END CERTIFICATE-----' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | Unique identifier for the Connection. |
+| `value` | `string` | Yes | The PEM-encoded X.509 certificate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the SAML Identity Provider signing certificate object. |
+| `id` | `string \| null` | No | Unique identifier for the Identity Provider signing certificate. |
+| `value` | `string \| null` | No | The PEM-encoded public X.509 certificate. |
+| `not_before` | `string \| null \| null` | No | When the certificate becomes valid. |
+| `not_after` | `string \| null \| null` | No | When the certificate expires. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+
+
+---
+
+## samlSpEncryptionCerts.create
+
+`connections.samlSpEncryptionCerts.create`
+
+Create an SP encryption certificate.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.connections.samlSpEncryptionCerts.create({ connectionId: 'conn_01E4ZCR3C56J083X43JQXF3JK5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | Unique identifier for the Connection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the SAML Service Provider encryption certificate object. |
+| `id` | `string \| null` | No | Unique identifier for the Service Provider encryption key pair. WorkOS holds the corresponding private key, which is never exposed. |
+| `value` | `string \| null` | No | The PEM-encoded public X.509 certificate. |
+| `not_before` | `string \| null \| null` | No | When the certificate becomes valid. |
+| `not_after` | `string \| null \| null` | No | When the certificate expires. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+
+
+---
+
+## samlSpSigningCert.create
+
+`connections.samlSpSigningCert.create`
+
+Create an SP signing certificate.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.connections.samlSpSigningCert.create({ connectionId: 'conn_01E4ZCR3C56J083X43JQXF3JK5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | Unique identifier for the Connection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the SAML Service Provider signing certificate object. |
+| `id` | `string \| null` | No | Unique identifier for the Service Provider signing key pair. WorkOS holds the corresponding private key, which is never exposed. |
+| `value` | `string \| null` | No | The PEM-encoded public X.509 certificate. |
+| `not_before` | `string \| null \| null` | No | When the certificate becomes valid. |
+| `not_after` | `string \| null \| null` | No | When the certificate expires. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+
+
+---
+
+## samlSpSigningCert.delete
+
+`connections.samlSpSigningCert.delete`
+
+Delete the SP signing certificate.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.workos.api.connections.samlSpSigningCert.delete({ connectionId: 'conn_01E4ZCR3C56J083X43JQXF3JK5', certificateId: 'saml_party_trust_01E4ZCR3C56J083X43JQXF3JK5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | Unique identifier for the Connection. |
+| `certificateId` | `string` | Yes | Unique identifier for the Service Provider signing key pair. WorkOS holds the corresponding private key, which is never exposed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
+
+
+
+---
+
+## samlSpSigningCert.get
+
+`connections.samlSpSigningCert.get`
+
+Get the SP signing certificate.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.connections.samlSpSigningCert.get({ connectionId: 'conn_01E4ZCR3C56J083X43JQXF3JK5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connectionId` | `string` | Yes | Unique identifier for the Connection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the SAML Service Provider signing certificate object. |
+| `id` | `string \| null` | No | Unique identifier for the Service Provider signing key pair. WorkOS holds the corresponding private key, which is never exposed. |
+| `value` | `string \| null` | No | The PEM-encoded public X.509 certificate. |
+| `not_before` | `string \| null \| null` | No | When the certificate becomes valid. |
+| `not_after` | `string \| null \| null` | No | When the certificate expires. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+
+
+---
+
+## update
+
+`connections.update`
+
+Update a Connection (PATCH /connections/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.connections.update({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for the Connection. |
+| `name` | `string` | No | A human-readable name for the Connection. |
+| `external_id` | `string \| null` | No | The customer-owned identifier for the Connection. Set to `null` to stop tracking one. |
+| `connection_type` | `string` | No | The type of the Connection. Immutable after creation — it may be sent, but only with the Connection current type. |
+| `attribute_maps` | `object` | No | — |
+| `saml_options` | `object` | No | — |
+| `oidc_options` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="attribute_maps full type">
+
+```text
+{
+  standard_attributes?: {
+    idp_id?: string,
+    email?: string,
+    first_name?: string,
+    last_name?: string,
+    groups?: string | null,
+    name?: string | null
+  },
+  custom_attributes?: Record<string, string | null>
+}
+```
+</Accordion>
+
+<Accordion title="saml_options full type">
+
+```text
+{
+  idp_metadata_url?: string | null,
+  acs_url?: string | null,
+  sp_entity_id?: string | null,
+  idp_entity_id?: string,
+  idp_sso_url?: string
+}
+```
+</Accordion>
+
+<Accordion title="oidc_options full type">
+
+```text
+{
+  discovery_endpoint?: string,
+  client_id?: string,
+  client_secret?: string,
+  redirect_uri?: string | null,
+  pkce?: boolean,
+  token_authentication_method?: client_secret_post | client_secret_basic | private_key_jwt,
+  id_token_signature_algorithm?: ES256 | ES384 | ES512 | EdDSA | HS256 | HS384 | HS512 | PS256 | PS384 | PS512 | RS256 | RS384 | RS512,
+  fetch_user_info?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the Connection object. |
+| `id` | `string \| null` | No | Unique identifier for the Connection. |
+| `organization_id` | `string \| null` | No | Unique identifier for the Organization in which the Connection resides. |
+| `connection_type` | `string \| null` | No | The type of the SSO Connection used to authenticate the user. The Connection type may be used to dynamically generate authorization URLs. |
+| `name` | `string \| null` | No | A human-readable name for the Connection. This will most commonly be the organization's name. |
+| `state` | `string \| null` | No | Indicates whether a Connection is able to authenticate users. |
+| `status` | `string \| null` | No | Deprecated. Use `state` instead. |
+| `domains` | `object[] \| null` | No | List of Organization Domains. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  domain?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,189 @@
+---
+title: "Bland AI API: Tornado"
+sidebarTitle: "Tornado"
+description: "Bland AI API reference for Tornado: 4 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`tornado.cancel`
+
+Cancel a running tornado session.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.tornado.cancel({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The tornado session ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cancelled` | `boolean \| null` | No | Whether the session was successfully cancelled. |
+
+
+
+---
+
+## getActive
+
+`tornado.getActive`
+
+Get the currently active tornado session for a pathway.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.tornado.getActive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathway_id` | `string` | No | Filter by pathway. Either `pathway_id` or `persona_id` is required. |
+| `persona_id` | `string` | No | Filter by persona. Either `pathway_id` or `persona_id` is required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string \| null` | No | The unique identifier for the tornado session. |
+| `status` | `string \| null` | No | Current status of the session. Will be `RUNNING` for active sessions. |
+| `pathway_id` | `string \| null` | No | The pathway being tested and fixed. |
+| `persona_id` | `string \| null \| null` | No | The persona ID (null if testing a pathway directly). |
+| `current_iteration` | `number \| null` | No | The current fix iteration number. |
+| `max_iterations` | `number \| null` | No | The maximum number of fix iterations configured. |
+| `total_scenarios` | `number \| null` | No | Total number of scenarios being tested. |
+| `passed_scenarios` | `number \| null` | No | Number of scenarios currently passing. |
+| `failed_scenarios` | `number \| null` | No | Number of scenarios currently failing. |
+| `created_at` | `string \| null` | No | ISO 8601 timestamp of when the session was created. |
+
+
+
+---
+
+## getStatus
+
+`tornado.getStatus`
+
+Get detailed progress for a tornado session including iteration data and fix plans.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.tornado.getStatus({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The tornado session ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string \| null` | No | The unique identifier for the tornado session. |
+| `status` | `string \| null` | No | Current status of the session. One of `RUNNING`, `COMPLETED_ALL_PASSED`, `COMPLETED_PARTIAL`, `TIMEOUT`, `STUCK`, `CANCELLED`, or `ERROR`. |
+| `current_iteration` | `number \| null` | No | The current or final iteration number. |
+| `max_iterations` | `number \| null` | No | The maximum number of fix iterations configured. |
+| `total_scenarios` | `number \| null` | No | Total number of scenarios being tested. |
+| `passed_scenarios` | `number \| null` | No | Number of scenarios currently passing. |
+| `failed_scenarios` | `number \| null` | No | Number of scenarios currently failing. |
+| `unfixable_count` | `number \| null` | No | Number of scenarios that failed across multiple iterations with the same root cause. |
+| `unfixable_ids` | `string[] \| null` | No | IDs of scenarios deemed unfixable. |
+| `iterations` | `object[] \| null` | No | Array of iteration objects describing each fix cycle. |
+| `elapsed_ms` | `number \| null` | No | Time elapsed since the session started in milliseconds. |
+| `timeout_ms` | `number \| null` | No | The timeout configured for this session in milliseconds. |
+| `forked_version` | `number \| null` | No | The pathway version created from the applied fixes. |
+
+<AccordionGroup>
+<Accordion title="iterations full type">
+
+```text
+{
+  iteration?: number | null,
+  batch_id?: string | null,
+  started_at?: string | null,
+  completed_at?: string | null,
+  passed_ids?: string[] | null,
+  failed_ids?: string[] | null,
+  newly_unfixable_ids?: string[] | null,
+  fix_plan?: {
+    fixes?: {
+      id?: string | null,
+      target_node?: string | null,
+      description?: string | null,
+      type?: string | null
+    }[] | null,
+    priority_order?: string[] | null
+  } | null,
+  norm_prompt_excerpt?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`tornado.start`
+
+Start an iterative fix loop that runs tests, analyzes failures, applies fixes, and retests until all scenarios pass. Returns immediately while the loop executes asynchronously.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.tornado.start({ pathway_id: 'c3d4e5f6-789a-bcde-f012-34567890abcd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathway_id` | `string` | Yes | The pathway to fix. |
+| `persona_id` | `string` | No | The persona ID. |
+| `scenario_ids` | `string[]` | No | Specific scenarios to test. If omitted, runs all enabled scenarios for the pathway. Maximum 50 scenarios. |
+| `version_number` | `number` | No | Pathway version to start from. |
+| `max_iterations` | `number` | No | Maximum fix iterations. Default `5`. |
+| `timeout_ms` | `number` | No | Timeout in milliseconds. Default `900000` (15 minutes). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string \| null` | No | The unique identifier for the tornado session. |
+| `status` | `string \| null` | No | The initial status of the session. Will be `RUNNING` upon creation. |
+| `pathway_id` | `string \| null` | No | The pathway being tested and fixed. |
+| `max_iterations` | `number \| null` | No | The maximum number of fix iterations configured. |
+| `timeout_ms` | `number \| null` | No | The timeout configured for this session in milliseconds. |
+| `created_at` | `string \| null` | No | ISO 8601 timestamp of when the session was created. |
+
+
+
+---
+

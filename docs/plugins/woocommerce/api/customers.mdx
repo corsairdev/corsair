@@ -1,0 +1,320 @@
+---
+title: "WooCommerce API: Customers"
+sidebarTitle: "Customers"
+description: "WooCommerce API reference for Customers: 7 `woocommerce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [WooCommerce API reference](/plugins/woocommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batch
+
+`customers.batch`
+
+Create, update and delete up to 100 customers in one call
+
+**Risk:** `destructive`
+
+```ts
+await corsair.woocommerce.api.customers.batch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `create` | `Record<string, any>[]` | No | Records to create, each with the same fields as the create operation. |
+| `update` | `Record<string, any>[]` | No | Records to update, each with its `id` (settings: `id` and `value`) and the fields to change. |
+| `delete` | `number[]` | No | Ids of records to delete (permanently). |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## create
+
+`customers.create`
+
+Create a customer
+
+**Risk:** `write`
+
+```ts
+await corsair.woocommerce.api.customers.create({ email: 'ada@example.com', first_name: 'Ada', last_name: 'Lovelace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | New user email address. |
+| `first_name` | `string` | No | Customer first name. |
+| `last_name` | `string` | No | Customer last name. |
+| `username` | `string` | No | New user username. |
+| `password` | `string` | No | New user password. |
+| `billing` | `object` | No | List of billing address data. |
+| `shipping` | `object` | No | List of shipping address data. |
+| `meta_data` | `object[]` | No | Meta data. |
+
+<AccordionGroup>
+<Accordion title="billing full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  company?: string,
+  address_1?: string,
+  address_2?: string,
+  city?: string,
+  state?: string,
+  postcode?: string,
+  country?: string,
+  email?: string,
+  phone?: string
+}
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  company?: string,
+  address_1?: string,
+  address_2?: string,
+  city?: string,
+  state?: string,
+  postcode?: string,
+  country?: string,
+  phone?: string
+}
+```
+</Accordion>
+
+<Accordion title="meta_data full type">
+
+```text
+{
+  key?: string,
+  value?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## delete
+
+`customers.delete`
+
+Delete a customer (WooCommerce needs force true)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.woocommerce.api.customers.delete({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the resource. |
+| `force` | `boolean` | No | Required to be true, as resource does not support trashing. |
+| `reassign` | `number` | No | ID to reassign posts to. |
+
+
+
+**Output:** `unknown \| unknown`
+
+
+---
+
+## downloads
+
+`customers.downloads`
+
+List the downloadable files a customer has access to
+
+**Risk:** `read`
+
+```ts
+await corsair.woocommerce.api.customers.downloads({ customer_id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `number` | Yes | Unique identifier for the resource. |
+| `context` | `view` | No | Scope under which the request is made; determines fields present in response. |
+
+
+
+**Output:** `unknown[]`
+
+
+---
+
+## get
+
+`customers.get`
+
+Get one customer
+
+**Risk:** `read`
+
+```ts
+await corsair.woocommerce.api.customers.get({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the resource. |
+| `context` | `view \| edit` | No | Scope under which the request is made; determines fields present in response. |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## list
+
+`customers.list`
+
+List customers, one page at a time, with search and filters
+
+**Risk:** `read`
+
+```ts
+await corsair.woocommerce.api.customers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `view \| edit` | No | Scope under which the request is made; determines fields present in response. |
+| `page` | `number` | No | Current page of the collection. |
+| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
+| `search` | `string` | No | Limit results to those matching a string. |
+| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
+| `include` | `number[]` | No | Limit result set to specific IDs. |
+| `offset` | `number` | No | Offset the result set by a specific number of items. |
+| `order` | `asc \| desc` | No | Order sort attribute ascending or descending. |
+| `orderby` | `id \| include \| name \| registered_date` | No | Sort collection by object attribute. |
+| `email` | `string` | No | Limit result set to resources with a specific email. |
+| `role` | `all \| administrator \| editor \| author \| contributor \| subscriber \| customer \| shop_manager` | No | Limit result set to resources with a specific role. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `unknown[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
+
+
+
+---
+
+## update
+
+`customers.update`
+
+Update a customer: only the fields you pass change
+
+**Risk:** `write`
+
+```ts
+await corsair.woocommerce.api.customers.update({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the resource. |
+| `email` | `string` | No | The email address for the customer. |
+| `first_name` | `string` | No | Customer first name. |
+| `last_name` | `string` | No | Customer last name. |
+| `username` | `string` | No | Customer login name. |
+| `password` | `string` | No | Customer password. |
+| `billing` | `object` | No | List of billing address data. |
+| `shipping` | `object` | No | List of shipping address data. |
+| `meta_data` | `object[]` | No | Meta data. |
+
+<AccordionGroup>
+<Accordion title="billing full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  company?: string,
+  address_1?: string,
+  address_2?: string,
+  city?: string,
+  state?: string,
+  postcode?: string,
+  country?: string,
+  email?: string,
+  phone?: string
+}
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  company?: string,
+  address_1?: string,
+  address_2?: string,
+  city?: string,
+  state?: string,
+  postcode?: string,
+  country?: string,
+  phone?: string
+}
+```
+</Accordion>
+
+<Accordion title="meta_data full type">
+
+```text
+{
+  key?: string,
+  value?: any
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `unknown`
+
+
+---
+

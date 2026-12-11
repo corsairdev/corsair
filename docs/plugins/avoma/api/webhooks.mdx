@@ -1,0 +1,223 @@
+---
+title: "Avoma API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Avoma API reference for Webhooks: 7 `avoma.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avoma API reference](/plugins/avoma/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clearSigningSecret
+
+`webhooks.clearSigningSecret`
+
+Clear Webhook Signing Secret.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.avoma.api.webhooks.clearSigningSecret({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Avoma accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`webhooks.create`
+
+Create Webhook Subscription.
+
+**Risk:** `write`
+
+```ts
+await corsair.avoma.api.webhooks.create({ event_type: 'AINOTE', target_url: 'https://northwind.test/avoma' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `AINOTE \| MEETING_BOOKED_VIA_SCHEDULER \| MEETING_BOOKED_VIA_SCHEDULER_CANCELED \| MEETING_BOOKED_VIA_SCHEDULER_RESCHEDULED` | Yes | The event to subscribe to. See `POST /v1/webhooks/` for the full list and descriptions of each event type per `target_type`. |
+| `target_type` | `2` | No | `2` for direct organization webhooks. `1` for Zapier-managed webhooks (requires Zapier integration feature). |
+| `target_url` | `string` | Yes | HTTPS URL that Avoma will POST the event payload to. Must use the `https://` scheme. |
+| `teams` | `string[]` | No | Optional list of team UUIDs. When provided, the webhook only fires for meetings whose attributed user belongs to one of these teams. Only applicable when `target_type` is `2`. Omit or pass an empty list to receive events for all meetings in the organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string \| null` | No | The event type this subscription fires on. |
+| `is_active` | `boolean \| null` | No | Whether the subscription is currently active. |
+| `target_type` | `number \| null` | No | Subscription target. `2` = Organization webhook (use this for direct API-key integrations). `1` = Zapier. |
+| `target_url` | `string \| null` | No | HTTPS URL that Avoma will POST the event payload to. |
+| `uuid` | `string \| null` | No | Unique identifier of the subscription. |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete (Deactivate) Webhook Subscription.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.avoma.api.webhooks.delete({ uuid: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | UUID of the webhook subscription to deactivate. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Avoma accepted the call; it answered with no body. |
+
+
+
+---
+
+## getSigningSecret
+
+`webhooks.getSigningSecret`
+
+Get Webhook Signing Secret.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avoma.api.webhooks.getSigningSecret({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signing_secret` | `string \| null` | No | HMAC signing secret used to sign outbound webhook payloads. An empty string means no secret is configured and deliveries will not include the `X-Avoma-Signature` header. |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List Webhook Subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.avoma.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of subscriptions. |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  event_type?: string | null,
+  is_active?: boolean | null,
+  target_type?: number | null,
+  target_url?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rotateSigningSecret
+
+`webhooks.rotateSigningSecret`
+
+Rotate Webhook Signing Secret. Immediately update the receiving account webhook signature. Replace or remove an explicit webhookSecret option only when rotating the default tenant secret.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.avoma.api.webhooks.rotateSigningSecret({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signing_secret` | `string \| null` | No | HMAC signing secret used to sign outbound webhook payloads. An empty string means no secret is configured and deliveries will not include the `X-Avoma-Signature` header. |
+
+
+
+---
+
+## setSigningSecret
+
+`webhooks.setSigningSecret`
+
+Set Webhook Signing Secret. Immediately update the receiving account webhook signature. Replace or remove an explicit webhookSecret option only when rotating the default tenant secret.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avoma.api.webhooks.setSigningSecret({ signing_secret: 'your-signing-secret' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signing_secret` | `string` | Yes | HMAC signing secret used to sign outbound webhook payloads. An empty string means no secret is configured and deliveries will not include the `X-Avoma-Signature` header. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signing_secret` | `string \| null` | No | HMAC signing secret used to sign outbound webhook payloads. An empty string means no secret is configured and deliveries will not include the `X-Avoma-Signature` header. |
+
+
+
+---
+

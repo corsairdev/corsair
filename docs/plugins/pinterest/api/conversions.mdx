@@ -1,0 +1,318 @@
+---
+title: "Pinterest API: Conversions"
+sidebarTitle: "Conversions"
+description: "Pinterest API reference for Conversions: 2 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getEventQualityScore
+
+`conversions.getEventQualityScore`
+
+Get the Event Quality Score (EQS) of your conversion signals. Event Quality Score indicates how effective the customer information and event insights (metadata) passed with your web, app and offline conversion events may be at matching to a Pinterest user.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.conversions.getEventQualityScore({ lookback_period: '1d', ad_account_id: '549755885175' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lookback_period` | `1d \| 14d` | Yes | Days in lookback window in the GET Conversion EQS response. |
+| `source_platform` | `WEB \| MOBILE \| MOBILE_ANDROID \| MOBILE_IOS \| OFFLINE \| PINTEREST_WEB \| PINTEREST_ANDROID \| PINTEREST_IOS \| POINT_OF_SALE` | No | List of source platforms for a conversion event. |
+| `ingestion_source` | `TAG \| MMP \| FILE_UPLOAD \| CONVERSIONS_API \| NATIVE` | No | List of ingestion sources for a conversion event. |
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ingestion_source?: string | null,
+  lookback_period?: string | null,
+  overall_status?: string | null,
+  quality_components?: {
+    advertiser_external_id?: Record<string, {
+      coverage?: number | null,
+      issues?: {
+        id?: string | null,
+        name?: string | null,
+        reason?: string | null
+      }[] | null,
+      overlap?: number | null
+    }> | null,
+    click_id_epik?: Record<string, {
+      coverage?: number | null,
+      issues?: {
+        id?: string | null,
+        name?: string | null,
+        reason?: string | null
+      }[] | null,
+      overlap?: number | null
+    }> | null,
+    external_event_id?: Record<string, {
+      coverage?: number | null,
+      issues?: {
+        id?: string | null,
+        name?: string | null,
+        reason?: string | null
+      }[] | null,
+      overlap?: number | null
+    }> | null,
+    hashed_email?: Record<string, {
+      coverage?: number | null,
+      issues?: {
+        id?: string | null,
+        name?: string | null,
+        reason?: string | null
+      }[] | null,
+      overlap?: number | null
+    }> | null,
+    hashed_maid?: Record<string, {
+      coverage?: number | null,
+      issues?: {
+        id?: string | null,
+        name?: string | null,
+        reason?: string | null
+      }[] | null,
+      overlap?: number | null
+    }> | null,
+    ip_address?: Record<string, {
+      coverage?: number | null,
+      issues?: {
+        id?: string | null,
+        name?: string | null,
+        reason?: string | null
+      }[] | null,
+      overlap?: number | null
+    }> | null,
+    order_id?: Record<string, {
+      coverage?: number | null,
+      issues?: {
+        id?: string | null,
+        name?: string | null,
+        reason?: string | null
+      }[] | null,
+      overlap?: number | null
+    }> | null,
+    order_value?: Record<string, {
+      coverage?: number | null,
+      issues?: {
+        id?: string | null,
+        name?: string | null,
+        reason?: string | null
+      }[] | null,
+      overlap?: number | null
+    }> | null,
+    product_id?: Record<string, {
+      coverage?: number | null,
+      issues?: {
+        id?: string | null,
+        name?: string | null,
+        reason?: string | null
+      }[] | null,
+      overlap?: number | null
+    }> | null,
+    source_url?: Record<string, {
+      coverage?: number | null,
+      issues?: {
+        id?: string | null,
+        name?: string | null,
+        reason?: string | null
+      }[] | null,
+      overlap?: number | null
+    }> | null,
+    user_agent?: Record<string, {
+      coverage?: number | null,
+      issues?: {
+        id?: string | null,
+        name?: string | null,
+        reason?: string | null
+      }[] | null,
+      overlap?: number | null
+    }> | null
+  } | null,
+  source_platform?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendEvents
+
+`conversions.sendEvents`
+
+The Pinterest API offers advertisers a way to send Pinterest their conversion information (including web conversions, in-app conversions, or even offline conversions) based on their `ad_account_id`. The request body should be a JSON object. - This endpoint requires an `access_token` be generated through Ads Manager. Review the Conversions Guide for more details. (Note that the authorization header required is `Authorization: Bearer `).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.conversions.sendEvents({
+	ad_account_id: '549755885175',
+	data: [{
+		action_source: 'northwind-actionsource',
+		event_id: 'eventId0001',
+		event_name: 'add_to_cart',
+		event_time: 1,
+		user_data: {},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ad_account_id` | `string` | Yes | Unique identifier of an ad account. |
+| `test` | `boolean` | No | Include query param ?test=true to mark the request as a test request. The events will not be recorded but the API will still return the same response messages. Use this mode to verify your requests are working and your events are constructed correctly. Warning: If you use this query parameter, be certain that it is off (set to false or deleted) before sending a legitimate (non-testing) request. |
+| `data` | `object[]` | Yes | A list of events (one or more) encapsulated by a data object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  action_source: string,
+  app_id?: string | null,
+  app_info?: {
+    app_id?: string,
+    app_name?: string,
+    app_package_name?: string,
+    app_store?: string,
+    app_version?: string,
+    install_time?: number,
+    user_agent?: string,
+    window_height?: number,
+    window_width?: number
+  },
+  app_name?: string | null,
+  app_version?: string | null,
+  custom_data?: {
+    content_brand?: string | null,
+    content_category?: string | null,
+    content_ids?: string[],
+    content_name?: string | null,
+    contents?: {
+      id?: string,
+      item_brand?: string,
+      item_brand_id?: string,
+      item_category?: string,
+      item_name?: string,
+      item_price?: string,
+      quantity?: number
+    }[],
+    currency?: string | null,
+    custom_fields?: string | null,
+    external_measurement_id?: string | null,
+    external_measurement_vendor_id?: number | null,
+    np?: string | null,
+    num_items?: number,
+    opt_out_type?: string | null,
+    order_id?: string | null,
+    predicted_ltv?: string | null,
+    search_string?: string | null,
+    value?: string | null
+  },
+  device_brand?: string | null,
+  device_carrier?: string | null,
+  device_info?: {
+    battery_level?: number,
+    brand?: string,
+    carrier?: string,
+    cpu_cores?: number,
+    external_storage_free_space?: number,
+    external_storage_size?: number,
+    form_factor?: desktop | laptop | cellphone | tablet | smartwatch | tv | vr | console | other,
+    kernel_version?: string,
+    languages?: string[],
+    locale?: string,
+    model?: string,
+    network_type?: wifi | cellular_2g | cellular_3g | cellular_4g | cellular_5g | cellular_6g | ethernet | unknown,
+    os_family?: ios | android | macos | windows | linux | bsd | other,
+    os_name?: string,
+    os_release_name?: string,
+    os_version?: string,
+    screen_density?: number,
+    screen_height?: number,
+    screen_width?: number,
+    storage_free_space?: number,
+    storage_size?: number,
+    timezone?: string,
+    timezone_abbr?: string,
+    type?: string
+  },
+  device_model?: string | null,
+  device_type?: string | null,
+  event_id: string,
+  event_name: string,
+  event_source_url?: string | null,
+  event_time: number,
+  language?: string | null,
+  opt_out?: boolean,
+  os_version?: string | null,
+  partner_name?: string | null,
+  user_data: {
+    click_id?: string | null,
+    client_ip_address?: string,
+    client_user_agent?: string,
+    country?: string[],
+    ct?: string[],
+    customer_type?: new | returning,
+    db?: string[],
+    em?: string[],
+    external_id?: string[],
+    fn?: string[],
+    ge?: string[],
+    hashed_maids?: string[],
+    ln?: string[],
+    partner_id?: string | null,
+    ph?: string[],
+    st?: string[],
+    zp?: string[]
+  },
+  wifi?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | Specific messages for each event received. The order will match the order in which the events were received in the request. |
+| `num_events_processed` | `number \| null` | No | Number of events that were successfully processed from the events. |
+| `num_events_received` | `number \| null` | No | Total number of events received in the request. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  error_message?: string | null | null,
+  status?: string | null,
+  warning_message?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

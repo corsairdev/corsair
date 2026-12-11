@@ -1,0 +1,247 @@
+---
+title: "BambooHR API: Datasets"
+sidebarTitle: "Datasets"
+description: "BambooHR API reference for Datasets: 4 `bamboohr.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BambooHR API reference](/plugins/bamboohr/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getFieldOptions
+
+`datasets.getFieldOptions`
+
+Returns the allowed values for one or more fields in a dataset, for use as filter values when querying data via "Get Data from Dataset (v2)". Pass field names in the `fields` array of the request body; the response is an object keyed by field name, where each value is an array of `{id, value}` option objects. Optionally supply `filters` to narrow the returned options (e.g. only options that exist for active employees) and `dependentFields` when one field's options depend on another field's selected value. Use "Get Fields from Dataset (v1.2)" to discover valid field names for a dataset. Use this endpoint when you already have dataset field names from `get-fields-from-dataset-v1_2` and need valid filter/display options for those specific dataset fields. It is dataset-scoped: field names must be dataset field name values such as `jobInformationDepartment`, not account list aliases such as `department`. Note: Compared to "Get Field Options (v1)", error responses (`400`, `403`) use RFC 7807
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.datasets.getFieldOptions({
+	datasetName: 'employee',
+	fields: ['firstName,lastName,jobTitle'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetName` | `string` | Yes | The name of the dataset you want to see field options for. Use "List Datasets (v1.2)" to discover available dataset names. |
+| `fields` | `string[]` | Yes | List of field names to get options for |
+| `dependentFields` | `object \| null` | No | Dependent fields and their values that affect the options of the requested fields |
+| `filters` | `object \| null` | No | Optional filters to apply when retrieving field options. Filters limit the returned options based on other field values. The object contains a `match` key (`all` or `any`) and a `filters` array of objects with `field`, `operator`, and `value` keys. |
+
+<AccordionGroup>
+<Accordion title="dependentFields full type">
+
+```text
+Record<string, {
+  field?: string,
+  value?: string
+}[]> | null
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  id?: string | number | null,
+  value?: string | null
+}[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`datasets.list`
+
+Returns the catalog of datasets available for querying via the Datasets API. Each entry includes a machine-readable `name` (used as the `datasetName` path parameter in "Get Fields from Dataset (v1.2)" and "Get Data from Dataset (v2)") and a human-readable `label`. Use this endpoint to discover which datasets the current account has access to before building queries. Datasets are queryable reporting datasets for the Datasets API. They are not the same as saved custom reports (`list-reports`), employee tabular table aliases (`list-tabular-fields`), or account list-field definitions (`list-list-fields`). Note: Compared to "List Datasets (v1)", this version returns RFC 7807 `application/problem+json` error responses and includes an `X-Request-ID` correlation header. OAuth Scopes: report
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.datasets.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasets` | `object[] \| null` | No | Array of available datasets |
+
+<AccordionGroup>
+<Accordion title="datasets full type">
+
+```text
+{
+  name?: string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFields
+
+`datasets.listFields`
+
+Returns a paginated list of field descriptors for the specified dataset. Each field includes its machine-readable `name`, human-readable `label`, parent section type and name, and `entityName`. Use the returned field `name` values in the `fields` array when querying data via "Get Data from Dataset (v2)". Use "List Datasets (v1.2)" to discover valid `datasetName` values. Pagination defaults to page 1 with 500 fields per page (maximum 1000). Out-of-range page numbers are clamped to the nearest valid page. Some datasets, especially `employee`, may return hundreds of fields. This endpoint does not support filtering by parent/entity/type; retrieve all pages and group client-side. The `employee` dataset field names are fully qualified with their section prefix and differ from the field names used by `list-employees` and `get-employee`. Do not assume a field name from one endpoint works in the other. For fields whose type is `list`, `multilist`, or another option-backed type, the field `id` c
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.datasets.listFields({ datasetName: 'employee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetName` | `string` | Yes | The name of the dataset to retrieve fields for. Use "List Datasets (v1.2)" to discover valid names. |
+| `page` | `number` | No | The page number to retrieve. Defaults to 1. |
+| `page_size` | `number` | No | The number of records to retrieve per page. Defaults to 500. Maximum is 1000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `name` | `string \| null` | No | Machine-readable dataset identifier matching the requested datasetName. |
+| `label` | `string \| null` | No | Human-readable display name for the dataset. |
+| `fields` | `object[] \| null` | No | Paginated array of field descriptors for this dataset. |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  total_records?: number | null,
+  current_page?: number | null,
+  total_pages?: number | null,
+  next_page?: string | null | null,
+  prev_page?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  name?: string | null,
+  label?: string | null,
+  parentType?: string | null,
+  parentName?: string | null,
+  entityName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`datasets.query`
+
+Queries the named dataset and returns the matching rows. The response is a JSON object with `data` (an array of row objects, each wrapping its values under a `fields` object whose keys match the requested field names), `links` (pagination navigation URLs; `prev` and/or `next`, omitted at boundaries), and `meta` (with `page`, `pageSize`, `totalPages`, `totalItems`). Use this for tabular reporting, custom field selection across many employees, and OData-style filtering against the full dataset field catalog. For multiple employees, use List Employees (`list-employees`). For the full set of fields on a single employee, use Get Employee (`get-employee`). Dataset access itself requires elevated permissions, so a caller without them receives `403` here regardless of which fields are requested. For information published in a coworker's company directory entry, such as job title, department, location, work contact details, or who they report to, use Get Employees Directory (`get-employees-dire
+
+**Risk:** `read`
+
+```ts
+await corsair.bamboohr.api.datasets.query({
+	datasetName: 'employee',
+	fields: ['firstName,lastName,jobTitle'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetName` | `string` | Yes | Machine-readable name of the dataset to query. Discover valid values via List Datasets (v1.2) (`list-datasets-v1_2`); examples include `employee`, `benefit`, and `applicants`. Unknown or inaccessible names return `404`. |
+| `fields` | `string[]` | Yes | Field names to return for each row. Names are dataset-specific; discover valid names via Get Fields from Dataset (v1.2) (`get-fields-from-dataset-v1_2`). The field-name vocabulary differs from the dedicated employee endpoints (e.g., the `employee` dataset uses `jobInformationReportsTo` / `jobInformationDepartment` / `employmentStatus` rather than List Employees' `reportsTo` / `department` / `status`). |
+| `filter` | `string \| null` | No | OData-style filter expression. Comparison operators: `eq`, `ne`, `lt`, `le`, `gt`, `ge`. List-membership operator: `in (...)` (the parser does not support `not in`; use `ne` for the inverse). Logical operators: `and`, `or`. A single filter expression may use `and` or `or`, but not both; mixed logical expressions return `422` with code `INVALID_FILTER`. Operator support varies by field type. `eq` / `ne` work on text, numeric, date, and options-type (single-select enum) fields. Ordering operators (`lt`, `le`, `gt`, `ge`) work on numeric and date fields. `in (...)` is the natural fit on options-type fields like `status`, `employmentStatus`, and `jobInformationDepartment`, and is also accepted on text, numeric, and date fields when the list has a single value (equivalent to `eq`). Multi-value `in` on non-options fields returns `422`. On date fields, the ordering operators also accept a relative-date ISO 8601 duration literal with a single date component, e.g. `hireDate ge duration'P30D'` — resolved against today (`lt` / `le`: today minus the duration; `gt` / `ge`: today plus the duration). A negative duration reverses the direction: `hireDate ge duration'-P30D'` matches dates from 30 days ago onward, including future dates. Combined components (`P1Y6M`), time components (`PT12H`), and duration literals with `eq` / `ne` / `in` return `422`. To check a field's type, see the `type` value returned by Get Fields from Dataset (v1.2). String literals are wrapped in single quotes. Filter fields do not need to appear in `fields`. |
+| `orderBy` | `string \| null` | No | Comma-separated sort rules; each rule is a field name followed by `asc` or `desc`. Every field referenced in `orderBy` must also appear in `fields` — otherwise the request is rejected with `400` and code `UE-1001`. Omit to leave row order unspecified. |
+| `page` | `number` | No | Page number to retrieve (1-indexed). Defaults to 1. |
+| `pageSize` | `number` | No | Number of records per page. Defaults to 100. Maximum is 1000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of record objects. Each object contains a `fields` object whose keys are the requested field names. Values may be strings, numbers, booleans, arrays/objects, or null depending on the dataset field and value. |
+| `links` | `object \| null` | No | Pagination navigation links. Contains `next` and/or `prev` URLs when applicable. |
+| `meta` | `object \| null` | No | Pagination metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  fields?: Record<string, string | number | boolean | any[] | {
+  } | null> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null | null,
+  prev?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  totalPages?: number | null,
+  totalItems?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,855 @@
+---
+title: "LiteScrape API: Google Play"
+sidebarTitle: "Google Play"
+description: "LiteScrape API reference for Google Play: 6 `litescrape.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LiteScrape API reference](/plugins/litescrape/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## apps
+
+`googlePlay.apps`
+
+Search and browse Google Play apps with charts, categories and storefronts (Alpha)
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.googlePlay.apps({ q: 'coffee', hl: 'en', gl: 'us' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hl` | `string` | No | Storefront language, such as en, de, or zh-TW. Maximum 32 characters. |
+| `gl` | `string` | No | Two-letter country code. |
+| `q` | `string \| null` | No | Optional query with 1 to 2,048 UTF-8 bytes of printable text. Excludes category. Omit it to browse the storefront. On the games endpoint, q uses shared Android app search; omit q or choose games_category to browse games. |
+| `chart` | `string \| null` | No | Chart identifier such as topselling_free, topselling_paid, or topgrossing. Excludes q and all pagination selectors. Apps and games charts require phone or an omitted store_device. |
+| `next_page_token` | `string \| null` | No | Use the returned next_page_token with the same parameters. Excludes chart, section_page_token, and see_more_token. |
+| `section_page_token` | `string \| null` | No | Continue one result group using its returned token and the same parameters. Excludes the other pagination selectors and chart. |
+| `see_more_token` | `string \| null` | No | Open a result collection using its returned token and the same parameters. Excludes the other pagination selectors and chart. |
+| `apps_category` | `string \| null` | No | Native app category identifier, such as MEDICAL. Excludes q and an explicit store_device. |
+| `store_device` | `phone \| tablet \| tv \| chromebook \| watch \| car \| null` | No | Omit for the default phone storefront. An explicit selection excludes q and category. |
+| `age` | `AGE_RANGE1 \| AGE_RANGE2 \| AGE_RANGE3 \| null` | No | Children's age range. Requires apps_category=FAMILY. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organic_results` | `object[] \| null` | No | — |
+| `_page_token` | `string \| null \| null` | No | — |
+| `charts` | `object[] \| null` | No | — |
+| `items_highlight` | `object[] \| null` | No | — |
+| `app_highlight` | `object \| null` | No | — |
+| `search_metadata` | `object \| null` | No | — |
+| `search_parameters` | `Record<string, any> \| null \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="organic_results full type">
+
+```text
+{
+  items?: {
+    extension?: string | null | null,
+    format?: string | null | null,
+    link?: string | null | null,
+    product_id?: string | null | null,
+    thumbnail?: string | null | null,
+    title?: string | null | null,
+    author?: string | null | null,
+    category?: string | null | null,
+    currency?: string | null | null,
+    description?: string | null | null,
+    extracted_price?: number | null | null,
+    price?: string | null | null,
+    rating?: number | number | null | null,
+    extracted_original_price?: number | null | null,
+    original_price?: string | null | null,
+    downloads?: string | null | null,
+    screenshots?: string[] | null | null,
+    video?: string | null | null,
+    content_rating?: string | null | null
+  }[] | null | null,
+  see_more_link?: string | null | null,
+  title?: string | null | null,
+  subtitle?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="charts full type">
+
+```text
+{
+  chart?: string | null | null,
+  title?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="items_highlight full type">
+
+```text
+{
+  link?: string | null | null,
+  subtitle?: string | null | null,
+  thumbnail?: string | null | null,
+  title?: string | null | null,
+  author?: string | null | null,
+  category?: string | null | null,
+  currency?: string | null | null,
+  description?: string | null | null,
+  downloads?: string | null | null,
+  editorial_link?: string | null | null,
+  extracted_price?: number | null | null,
+  product_id?: string | null | null,
+  rating?: number | null | null,
+  screenshots?: string[] | null | null,
+  video?: string | null | null
+}[][] | null | null
+```
+</Accordion>
+
+<Accordion title="app_highlight full type">
+
+```text
+{
+  author?: string | null | null,
+  content_rating?: {
+    text?: string | null | null,
+    thumbnail?: string | null | null
+  } | null | null,
+  description?: string | null | null,
+  download_count?: number | null | null,
+  downloads?: string | null | null,
+  images?: string[] | null | null,
+  link?: string | null | null,
+  offers?: {
+    currency?: string | null | null,
+    extracted_price?: number | null | null,
+    link?: string | null | null,
+    text?: string | null | null
+  }[] | null | null,
+  product_id?: string | null | null,
+  rating?: number | null | null,
+  reviews?: number | null | null,
+  thumbnail?: string | null | null,
+  title?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="search_metadata full type">
+
+```text
+{
+  id?: string | null | null,
+  status?: string | null | null,
+  created_at?: string | null | null,
+  processed_at?: string | null | null,
+  json_endpoint?: string | null | null,
+  google_play_url?: string | null | null,
+  total_time_taken?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## books
+
+`googlePlay.books`
+
+Browse Google Play ebooks and audiobooks with categories and charts (Alpha)
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.googlePlay.books({ q: 'coffee', hl: 'en', gl: 'us' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hl` | `string` | No | Storefront language, such as en, de, or zh-TW. Maximum 32 characters. |
+| `gl` | `string` | No | Two-letter country code. |
+| `q` | `string \| null` | No | Optional query with 1 to 2,048 UTF-8 bytes of printable text. Excludes category. Omit it to browse the storefront. On the games endpoint, q uses shared Android app search; omit q or choose games_category to browse games. |
+| `chart` | `string \| null` | No | Chart identifier such as topselling_free, topselling_paid, or topgrossing. Excludes q and all pagination selectors. Apps and games charts require phone or an omitted store_device. |
+| `next_page_token` | `string \| null` | No | Use the returned next_page_token with the same parameters. Excludes chart, section_page_token, and see_more_token. |
+| `section_page_token` | `string \| null` | No | Continue one result group using its returned token and the same parameters. Excludes the other pagination selectors and chart. |
+| `see_more_token` | `string \| null` | No | Open a result collection using its returned token and the same parameters. Excludes the other pagination selectors and chart. |
+| `books_category` | `string \| null` | No | Native book category identifier, such as coll_1689 for children's books. Excludes q. |
+| `age` | `AGE_RANGE1 \| AGE_RANGE2 \| AGE_RANGE3 \| null` | No | Children's age range. Requires books_category=coll_1689. |
+| `price` | `number \| null` | No | 1 for free books or 2 for paid books. Requires q. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_metadata` | `object \| null` | No | — |
+| `search_parameters` | `Record<string, any> \| null \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_metadata full type">
+
+```text
+{
+  id?: string | null | null,
+  status?: string | null | null,
+  created_at?: string | null | null,
+  processed_at?: string | null | null,
+  json_endpoint?: string | null | null,
+  google_play_url?: string | null | null,
+  total_time_taken?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## games
+
+`googlePlay.games`
+
+Browse Google Play games by category, chart and device (Alpha)
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.googlePlay.games({ q: 'chess', hl: 'en', gl: 'us' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hl` | `string` | No | Storefront language, such as en, de, or zh-TW. Maximum 32 characters. |
+| `gl` | `string` | No | Two-letter country code. |
+| `q` | `string \| null` | No | Optional query with 1 to 2,048 UTF-8 bytes of printable text. Excludes category. Omit it to browse the storefront. On the games endpoint, q uses shared Android app search; omit q or choose games_category to browse games. |
+| `chart` | `string \| null` | No | Chart identifier such as topselling_free, topselling_paid, or topgrossing. Excludes q and all pagination selectors. Apps and games charts require phone or an omitted store_device. |
+| `next_page_token` | `string \| null` | No | Use the returned next_page_token with the same parameters. Excludes chart, section_page_token, and see_more_token. |
+| `section_page_token` | `string \| null` | No | Continue one result group using its returned token and the same parameters. Excludes the other pagination selectors and chart. |
+| `see_more_token` | `string \| null` | No | Open a result collection using its returned token and the same parameters. Excludes the other pagination selectors and chart. |
+| `games_category` | `string \| null` | No | Native game category identifier, such as GAME_PUZZLE. Excludes q and an explicit store_device. |
+| `store_device` | `phone \| tablet \| tv \| chromebook \| watch \| windows \| null` | No | Omit for the default phone storefront. An explicit selection excludes q and category. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_metadata` | `object \| null` | No | — |
+| `search_parameters` | `Record<string, any> \| null \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_metadata full type">
+
+```text
+{
+  id?: string | null | null,
+  status?: string | null | null,
+  created_at?: string | null | null,
+  processed_at?: string | null | null,
+  json_endpoint?: string | null | null,
+  google_play_url?: string | null | null,
+  total_time_taken?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## movies
+
+`googlePlay.movies`
+
+Browse Google Play movies, shows and episodes with categories and charts (Alpha)
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.googlePlay.movies({ q: 'inception', hl: 'en', gl: 'us' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hl` | `string` | No | Storefront language, such as en, de, or zh-TW. Maximum 32 characters. |
+| `gl` | `string` | No | Two-letter country code. |
+| `q` | `string \| null` | No | Optional query with 1 to 2,048 UTF-8 bytes of printable text. Excludes category. Omit it to browse the storefront. On the games endpoint, q uses shared Android app search; omit q or choose games_category to browse games. |
+| `chart` | `string \| null` | No | Chart identifier such as topselling_free, topselling_paid, or topgrossing. Excludes q and all pagination selectors. Apps and games charts require phone or an omitted store_device. |
+| `next_page_token` | `string \| null` | No | Use the returned next_page_token with the same parameters. Excludes chart, section_page_token, and see_more_token. |
+| `section_page_token` | `string \| null` | No | Continue one result group using its returned token and the same parameters. Excludes the other pagination selectors and chart. |
+| `see_more_token` | `string \| null` | No | Open a result collection using its returned token and the same parameters. Excludes the other pagination selectors and chart. |
+| `movies_category` | `string \| null` | No | Native movie category identifier, such as FAMILY for family movies. Excludes q. |
+| `age` | `AGE_RANGE1 \| AGE_RANGE2 \| AGE_RANGE3 \| null` | No | Children's age range. Requires movies_category=FAMILY. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_metadata` | `object \| null` | No | — |
+| `search_parameters` | `Record<string, any> \| null \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_metadata full type">
+
+```text
+{
+  id?: string | null | null,
+  status?: string | null | null,
+  created_at?: string | null | null,
+  processed_at?: string | null | null,
+  json_endpoint?: string | null | null,
+  google_play_url?: string | null | null,
+  total_time_taken?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## product
+
+`googlePlay.product`
+
+Get a Google Play product page with ratings, permissions, media and reviews (Alpha)
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.googlePlay.product({ product_id: 'com.duolingo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hl` | `string` | No | Storefront language, such as en, de, or zh-TW. Maximum 32 characters. |
+| `gl` | `string` | No | Two-letter country code. |
+| `product_id` | `string` | Yes | Native Google Play product identifier, with 1 to 512 letters, digits, underscores, dots, or hyphens. |
+| `store` | `apps \| books \| audiobooks \| movies \| tv` | No | Product catalog containing this identifier. |
+| `season_id` | `string \| null` | No | Native season identifier, such as tvseason-OVPad1njPzI.P. Requires store=tv. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `about_this_app` | `object \| null` | No | — |
+| `badges` | `object[] \| null` | No | — |
+| `categories` | `object[] \| null` | No | — |
+| `data_safety` | `object[] \| null` | No | — |
+| `developer_contact` | `object \| null` | No | — |
+| `media` | `object \| null` | No | — |
+| `permissions` | `object[] \| null` | No | — |
+| `product_info` | `object \| null` | No | — |
+| `ratings` | `object[] \| null` | No | — |
+| `released_on` | `string \| null \| null` | No | — |
+| `reviews` | `object[] \| null` | No | — |
+| `similar_results` | `object[] \| null` | No | — |
+| `updated_on` | `string \| null \| null` | No | — |
+| `what_s_new` | `object \| null` | No | — |
+| `about_the_author` | `object \| null` | No | — |
+| `about_this_audiobook` | `object \| null` | No | — |
+| `information` | `object[] \| null` | No | — |
+| `listening_information` | `object[] \| null` | No | — |
+| `about_this_ebook` | `object \| null` | No | — |
+| `reading_information` | `object[] \| null` | No | — |
+| `about_this_movie` | `object \| null` | No | — |
+| `cast` | `object[] \| null` | No | — |
+| `directors` | `object[] \| null` | No | — |
+| `producers` | `object[] \| null` | No | — |
+| `writers` | `object[] \| null` | No | — |
+| `about_this_show` | `object \| null` | No | — |
+| `episodes` | `object \| null` | No | — |
+| `search_metadata` | `object \| null` | No | — |
+| `search_parameters` | `Record<string, any> \| null \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="about_this_app full type">
+
+```text
+{
+  content_rating?: string | null | null,
+  downloads?: string | null | null,
+  in_app_purchases?: string | null | null,
+  interactive_elements?: string | null | null,
+  offered_by?: string | null | null,
+  released_on?: string | null | null,
+  short_description?: string | null | null,
+  snippet?: string | null | null,
+  updated_on?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="badges full type">
+
+```text
+{
+  name?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  category_id?: string | null | null,
+  link?: string | null | null,
+  name?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="data_safety full type">
+
+```text
+{
+  subtext?: string | null | null,
+  text?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="developer_contact full type">
+
+```text
+{
+  address?: string | null | null,
+  alternative_email?: string | null | null,
+  name?: string | null | null,
+  phone_number?: string | null | null,
+  privacy_policy?: string | null | null,
+  support_email?: string | null | null,
+  website?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  images?: string[] | null | null,
+  video?: {
+    link?: string | null | null,
+    thumbnail?: string | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  name?: string | null | null,
+  permissions?: string[] | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="product_info full type">
+
+```text
+{
+  authors?: {
+    link?: string | null | null,
+    name?: string | null | null
+  }[] | null | null,
+  content_rating?: {
+    text?: string | null | null,
+    thumbnail?: string | null | null
+  } | null | null,
+  download_count?: number | null | null,
+  downloads?: string | null | null,
+  editors_choice?: boolean | null | null,
+  extensions?: string[] | null | null,
+  offers?: {
+    currency?: string | null | null,
+    extracted_price?: number | null | null,
+    link?: string | null | null,
+    text?: string | null | null,
+    extracted_original_price?: number | null | null,
+    original_price?: string | null | null,
+    price?: string | null | null
+  }[] | null | null,
+  product_id?: string | null | null,
+  rating?: number | null | null,
+  reviews?: number | null | null,
+  thumbnail?: string | null | null,
+  title?: string | null | null,
+  duration?: string | null | null,
+  duration_iso?: string | null | null,
+  duration_seconds?: number | null | null,
+  ebook_link?: {
+    link?: string | null | null,
+    product_id?: string | null | null
+  } | null | null,
+  eligible?: boolean | null | null,
+  narrators?: string | null | null,
+  released?: string | null | null,
+  audiobook_link?: {
+    link?: string | null | null,
+    product_id?: string | null | null
+  } | null | null,
+  pages?: number | null | null,
+  duration_minutes?: number | null | null,
+  eligibility?: string | null | null,
+  tomatometer?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="ratings full type">
+
+```text
+{
+  count?: number | null | null,
+  stars?: number | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="reviews full type">
+
+```text
+{
+  avatar?: string | null | null,
+  date?: string | null | null,
+  id?: string | null | null,
+  iso_date?: string | null | null,
+  likes?: number | null | null,
+  rating?: number | null | null,
+  snippet?: string | null | null,
+  title?: string | null | null,
+  version?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="similar_results full type">
+
+```text
+{
+  items?: {
+    author?: string | null | null,
+    category?: string | null | null,
+    currency?: string | null | null,
+    description?: string | null | null,
+    downloads?: string | null | null,
+    extracted_price?: number | null | null,
+    link?: string | null | null,
+    product_id?: string | null | null,
+    rating?: number | null | null,
+    screenshots?: string[] | null | null,
+    thumbnail?: string | null | null,
+    title?: string | null | null,
+    extension?: string | null | null,
+    extracted_original_price?: number | null | null,
+    original_price?: string | null | null,
+    price?: string | null | null
+  }[] | null | null,
+  see_more_link?: string | null | null,
+  title?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="what_s_new full type">
+
+```text
+{
+  snippet?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="about_the_author full type">
+
+```text
+{
+  snippet?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="about_this_audiobook full type">
+
+```text
+{
+  snippet?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="information full type">
+
+```text
+{
+  label?: string | null | null,
+  values?: string[] | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="listening_information full type">
+
+```text
+{
+  snippet?: string | null | null,
+  title?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="about_this_ebook full type">
+
+```text
+{
+  snippet?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="reading_information full type">
+
+```text
+{
+  snippet?: string | null | null,
+  title?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="about_this_movie full type">
+
+```text
+{
+  snippet?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="cast full type">
+
+```text
+{
+  link?: string | null | null,
+  name?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="directors full type">
+
+```text
+{
+  link?: string | null | null,
+  name?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="producers full type">
+
+```text
+{
+  link?: string | null | null,
+  name?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="writers full type">
+
+```text
+{
+  link?: string | null | null,
+  name?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="about_this_show full type">
+
+```text
+{
+  snippet?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="episodes full type">
+
+```text
+{
+  items?: {
+    currency?: string | null | null,
+    date?: string | null | null,
+    description?: string | null | null,
+    episode?: number | null | null,
+    extracted_price?: number | null | null,
+    offers?: {
+      currency?: string | null | null,
+      extracted_price?: number | null | null,
+      link?: string | null | null,
+      price?: string | null | null,
+      text?: string | null | null
+    }[] | null | null,
+    price?: string | null | null,
+    product_id?: string | null | null,
+    thumbnail?: string | null | null,
+    title?: string | null | null
+  }[] | null | null,
+  seasons?: {
+    all?: {
+      link?: string | null | null,
+      season?: number | null | null,
+      season_id?: string | null | null,
+      title?: string | null | null
+    }[] | null | null,
+    current?: {
+      link?: string | null | null,
+      season?: number | null | null,
+      season_id?: string | null | null,
+      title?: string | null | null
+    } | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="search_metadata full type">
+
+```text
+{
+  id?: string | null | null,
+  status?: string | null | null,
+  created_at?: string | null | null,
+  processed_at?: string | null | null,
+  json_endpoint?: string | null | null,
+  google_play_url?: string | null | null,
+  total_time_taken?: number | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reviews
+
+`googlePlay.reviews`
+
+Get Google Play reviews filtered by rating and platform (Alpha)
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.googlePlay.reviews({ product_id: 'com.duolingo', num: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hl` | `string` | No | Storefront language, such as en, de, or zh-TW. Maximum 32 characters. |
+| `gl` | `string` | No | Two-letter country code. |
+| `product_id` | `string` | Yes | Native Google Play product identifier, with 1 to 512 letters, digits, underscores, dots, or hyphens. |
+| `store` | `apps \| books \| audiobooks \| movies \| tv` | No | Product catalog containing this identifier. |
+| `platform` | `phone \| tablet \| watch \| chromebook \| tv` | No | Platform associated with the reviews. |
+| `rating` | `number \| null` | No | Only reviews with this rating, from 1 through 5. |
+| `sort_by` | `number` | No | 1 for relevant, 2 for newest, or 3 for rating. |
+| `num` | `number` | No | Number of reviews, from 1 through 199. |
+| `next_page_token` | `string \| null` | No | Returned review continuation. Preserve product, store, language, country, platform, rating, sort order, and count. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reviews` | `object[] \| null` | No | — |
+| `search_metadata` | `object \| null` | No | — |
+| `search_parameters` | `Record<string, any> \| null \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="reviews full type">
+
+```text
+{
+  avatar?: string | null | null,
+  date?: string | null | null,
+  id?: string | null | null,
+  iso_date?: string | null | null,
+  likes?: number | null | null,
+  rating?: number | null | null,
+  snippet?: string | null | null,
+  title?: string | null | null,
+  version?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="search_metadata full type">
+
+```text
+{
+  id?: string | null | null,
+  status?: string | null | null,
+  created_at?: string | null | null,
+  processed_at?: string | null | null,
+  total_time_taken?: number | null | null,
+  json_endpoint?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

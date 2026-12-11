@@ -1,0 +1,3275 @@
+---
+title: "Kintone API: Apps"
+sidebarTitle: "Apps"
+description: "Kintone API reference for Apps: 24 `kintone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kintone API reference](/plugins/kintone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`apps.get`
+
+Gets general information of an App, including the name, description, related Space, creator and updater information. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.apps.get({ id: 105 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The App ID. |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threadId` | `string \| null \| null` | No | — |
+| `spaceId` | `string \| null \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `modifiedAt` | `string \| null` | No | — |
+| `appId` | `string \| null` | No | — |
+| `modifier` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="modifier full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAcl
+
+`apps.getAcl`
+
+Gets the App permissions of an App. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.apps.getAcl({ app: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `number` | Yes | The App ID |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rights` | `object[] \| null` | No | — |
+| `revision` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rights full type">
+
+```text
+{
+  recordImportable?: boolean | null,
+  appEditable?: boolean | null,
+  recordExportable?: boolean | null,
+  recordAddable?: boolean | null,
+  recordViewable?: boolean | null,
+  recordEditable?: boolean | null,
+  includeSubs?: boolean | null,
+  recordDeletable?: boolean | null,
+  entity?: {
+    code?: string | null | null,
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getActions
+
+`apps.getActions`
+
+Gets the Action settings of the App. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.apps.getActions({ app: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `number` | Yes | The App ID. |
+| `lang` | `default \| user \| ja \| en \| zh` | No | The localized language to retrieve the data in: - `default`: retrieves the default names - `en`: retrieves the localized English names - `zh`: retrieves the localized Chinese names - `ja`: retrieves the localized Japanese names - `user`: retrieves the localized names in the same language as the language setting* set on the user used for the authentication. If ignored, the default names will be retrieved. |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `actions` | `object \| null` | No | — |
+| `revision` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+Record<string, {
+  mappings?: (
+    {
+      destField?: string | null,
+      srcType?: string | null
+    } | {
+      destField?: string | null,
+      srcType?: string | null,
+      srcField?: string | null
+    }
+  )[] | null,
+  entities?: {
+    code?: string | null,
+    type?: string | null
+  }[] | null,
+  name?: string | null,
+  index?: number | string | null,
+  id?: number | string | null,
+  filterCond?: string | null,
+  destApp?: {
+    app?: number | string | null,
+    code?: string | null
+  } | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAdminNotes
+
+`apps.getAdminNotes`
+
+Gets notes for app administrator and their settings. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.apps.getAdminNotes({ app: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `string` | Yes | The App ID. |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string \| null` | No | — |
+| `includeInTemplateAndDuplicates` | `boolean \| null` | No | — |
+| `revision` | `string \| null` | No | — |
+
+
+
+---
+
+## getCustomize
+
+`apps.getCustomize`
+
+Gets the JavaScript and CSS Customization settings of an App. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.apps.getCustomize({ app: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `number` | Yes | The app ID. |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `desktop` | `object \| null` | No | — |
+| `scope` | `string \| null` | No | — |
+| `mobile` | `object \| null` | No | — |
+| `revision` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="desktop full type">
+
+```text
+{
+  css?: (
+    {
+      type?: string | null,
+      url?: string | null
+    } | {
+      file?: {
+        size?: string | null,
+        name?: string | null,
+        fileKey?: string | null,
+        contentType?: string | null
+      } | null,
+      type?: string | null
+    }
+  )[] | null,
+  js?: (
+    {
+      type?: string | null,
+      url?: string | null
+    } | {
+      file?: {
+        size?: string | null,
+        name?: string | null,
+        fileKey?: string | null,
+        contentType?: string | null
+      } | null,
+      type?: string | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mobile full type">
+
+```text
+{
+  css?: (
+    {
+      type?: string | null,
+      url?: string | null
+    } | {
+      file?: {
+        size?: string | null,
+        name?: string | null,
+        fileKey?: string | null,
+        contentType?: string | null
+      } | null,
+      type?: string | null
+    }
+  )[] | null,
+  js?: (
+    {
+      type?: string | null,
+      url?: string | null
+    } | {
+      file?: {
+        size?: string | null,
+        name?: string | null,
+        fileKey?: string | null,
+        contentType?: string | null
+      } | null,
+      type?: string | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFieldAcl
+
+`apps.getFieldAcl`
+
+Gets the Field permission settings of an App. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.apps.getFieldAcl({ app: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `number` | Yes | The App ID. |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rights` | `object[] \| null` | No | — |
+| `revision` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rights full type">
+
+```text
+{
+  code?: string | null,
+  entities?: {
+    accessibility?: string | null,
+    includeSubs?: boolean | null,
+    entity?: {
+      code?: string | null,
+      type?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFields
+
+`apps.getFields`
+
+Gets the list of fields and field settings of an App. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.apps.getFields({ app: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `number` | Yes | The App ID. |
+| `lang` | `default \| user \| ja \| en \| zh` | No | The localized language to retrieve the data in: - `default`: retrieves the default names - `en`: retrieves the localized English names - `zh`: retrieves the localized Chinese names - `ja`: retrieves the localized Japanese names - `user`: retrieves the localized names, in the same language as the language setting* set on the user used for the authentication. If ignored, the default names will be retrieved. |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `object \| null` | No | — |
+| `revision` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+Record<string, {
+  noLabel?: boolean | null,
+  unit?: string | null,
+  expression?: string | null,
+  code?: string | null,
+  format?: string | null,
+  unitPosition?: string | null,
+  label?: string | null,
+  type?: string | null,
+  displayScale?: number | string | null,
+  hideExpression?: boolean | null,
+  required?: boolean | null
+} | {
+  code?: string | null,
+  label?: string | null,
+  type?: string | null,
+  enabled?: boolean | null
+} | {
+  noLabel?: boolean | null,
+  code?: string | null,
+  defaultValue?: string | null,
+  unique?: boolean | null,
+  defaultNowValue?: boolean | null,
+  label?: string | null,
+  type?: string | null,
+  required?: boolean | null
+} | {
+  noLabel?: boolean | null,
+  code?: string | null,
+  defaultValue?: string | null,
+  unique?: boolean | null,
+  defaultNowValue?: boolean | null,
+  label?: string | null,
+  type?: string | null,
+  required?: boolean | null
+} | {
+  noLabel?: boolean | null,
+  code?: string | null,
+  maxValue?: number | string | null,
+  defaultValue?: string | null,
+  unitPosition?: string | null,
+  label?: string | null,
+  type?: string | null,
+  required?: boolean | null,
+  minValue?: number | string | null,
+  unit?: string | null,
+  unique?: boolean | null,
+  displayScale?: number | string | null,
+  digit?: boolean | null
+} | {
+  noLabel?: boolean | null,
+  code?: string | null,
+  defaultValue?: string | null,
+  label?: string | null,
+  type?: string | null,
+  required?: boolean | null
+} | {
+  noLabel?: boolean | null,
+  code?: string | null,
+  thumbnailSize?: number | string | null,
+  label?: string | null,
+  type?: string | null,
+  required?: boolean | null
+} | {
+  noLabel?: boolean | null,
+  code?: string | null,
+  label?: string | null,
+  type?: string | null,
+  openGroup?: boolean | null
+} | {
+  noLabel?: boolean | null,
+  code?: string | null,
+  entities?: {
+    code?: string | null,
+    type?: string | null
+  }[] | null,
+  defaultValue?: {
+    code?: string | null,
+    type?: string | null
+  }[] | null,
+  label?: string | null,
+  type?: string | null,
+  required?: boolean | null
+} | {
+  noLabel?: boolean | null,
+  protocol?: string | null,
+  code?: string | null,
+  defaultValue?: string | null,
+  minLength?: number | string | null,
+  unique?: boolean | null,
+  label?: string | null,
+  type?: string | null,
+  maxLength?: number | string | null,
+  required?: boolean | null
+} | {
+  noLabel?: boolean | null,
+  lookup?: {
+    lookupPickerFields?: string[] | null,
+    relatedKeyField?: string | null,
+    relatedApp?: {
+      app?: number | string | null,
+      code?: string | null
+    } | null,
+    fieldMappings?: {
+      relatedField?: string | null,
+      field?: string | null
+    }[] | null,
+    sort?: string | null,
+    filterCond?: string | null
+  } | null | null,
+  code?: string | null,
+  label?: string | null,
+  type?: string | null,
+  required?: boolean | null
+} | {
+  noLabel?: boolean | null,
+  code?: string | null,
+  label?: string | null,
+  type?: string | null
+} | {
+  noLabel?: boolean | null,
+  code?: string | null,
+  label?: string | null,
+  type?: string | null
+} | {
+  noLabel?: boolean | null,
+  code?: string | null,
+  defaultValue?: string[] | null,
+  options?: Record<string, {
+    index?: number | string | null,
+    label?: string | null
+  }> | null,
+  label?: string | null,
+  align?: string | null,
+  type?: string | null,
+  required?: boolean | null
+} | {
+  noLabel?: boolean | null,
+  code?: string | null,
+  defaultValue?: string | null,
+  label?: string | null,
+  type?: string | null,
+  required?: boolean | null
+} | {
+  noLabel?: boolean | null,
+  code?: string | null,
+  defaultValue?: string[] | null,
+  options?: Record<string, {
+    index?: number | string | null,
+    label?: string | null
+  }> | null,
+  label?: string | null,
+  type?: string | null,
+  required?: boolean | null
+} | {
+  noLabel?: boolean | null,
+  code?: string | null,
+  entities?: {
+    code?: string | null,
+    type?: string | null
+  }[] | null,
+  defaultValue?: {
+    code?: string | null,
+    type?: string | null
+  }[] | null,
+  label?: string | null,
+  type?: string | null,
+  required?: boolean | null
+} | {
+  noLabel?: boolean | null,
+  code?: string | null,
+  label?: string | null,
+  type?: string | null
+} | {
+  noLabel?: boolean | null,
+  code?: string | null,
+  label?: string | null,
+  type?: string | null,
+  referenceTable?: {
+    condition?: {
+      relatedField?: string | null,
+      field?: string | null
+    } | null,
+    size?: number | string | null,
+    relatedApp?: {
+      app?: number | string | null,
+      code?: string | null
+    } | null,
+    sort?: string | null,
+    filterCond?: string | null,
+    displayFields?: string[] | null
+  } | null | null
+} | {
+  noLabel?: boolean | null,
+  code?: string | null,
+  defaultValue?: string | null,
+  options?: Record<string, {
+    index?: number | string | null,
+    label?: string | null
+  }> | null,
+  label?: string | null,
+  align?: string | null,
+  type?: string | null,
+  required?: boolean | null
+} | {
+  noLabel?: boolean | null,
+  expression?: string | null,
+  code?: string | null,
+  defaultValue?: string | null,
+  minLength?: number | string | null,
+  unique?: boolean | null,
+  label?: string | null,
+  type?: string | null,
+  maxLength?: number | string | null,
+  hideExpression?: boolean | null,
+  required?: boolean | null
+} | {
+  noLabel?: boolean | null,
+  code?: string | null,
+  defaultValue?: string | null,
+  options?: Record<string, {
+    index?: number | string | null,
+    label?: string | null
+  }> | null,
+  label?: string | null,
+  type?: string | null,
+  required?: boolean | null
+} | {
+  code?: string | null,
+  label?: string | null,
+  type?: string | null,
+  enabled?: boolean | null
+} | {
+  code?: string | null,
+  label?: string | null,
+  type?: string | null,
+  enabled?: boolean | null
+} | {
+  noLabel?: boolean | null,
+  code?: string | null,
+  label?: string | null,
+  fields?: Record<string, {
+    noLabel?: boolean | null,
+    unit?: string | null,
+    expression?: string | null,
+    code?: string | null,
+    format?: string | null,
+    unitPosition?: string | null,
+    label?: string | null,
+    type?: string | null,
+    displayScale?: number | string | null,
+    hideExpression?: boolean | null,
+    required?: boolean | null
+  } | {
+    code?: string | null,
+    label?: string | null,
+    type?: string | null,
+    enabled?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    defaultValue?: string | null,
+    unique?: boolean | null,
+    defaultNowValue?: boolean | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    defaultValue?: string | null,
+    unique?: boolean | null,
+    defaultNowValue?: boolean | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    maxValue?: number | string | null,
+    defaultValue?: string | null,
+    unitPosition?: string | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null,
+    minValue?: number | string | null,
+    unit?: string | null,
+    unique?: boolean | null,
+    displayScale?: number | string | null,
+    digit?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    defaultValue?: string | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    thumbnailSize?: number | string | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    label?: string | null,
+    type?: string | null,
+    openGroup?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    entities?: {
+      code?: string | null,
+      type?: string | null
+    }[] | null,
+    defaultValue?: {
+      code?: string | null,
+      type?: string | null
+    }[] | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    protocol?: string | null,
+    code?: string | null,
+    defaultValue?: string | null,
+    minLength?: number | string | null,
+    unique?: boolean | null,
+    label?: string | null,
+    type?: string | null,
+    maxLength?: number | string | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    lookup?: {
+      lookupPickerFields?: string[] | null,
+      relatedKeyField?: string | null,
+      relatedApp?: {
+        app?: number | string | null,
+        code?: string | null
+      } | null,
+      fieldMappings?: {
+        relatedField?: string | null,
+        field?: string | null
+      }[] | null,
+      sort?: string | null,
+      filterCond?: string | null
+    } | null | null,
+    code?: string | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    label?: string | null,
+    type?: string | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    label?: string | null,
+    type?: string | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    defaultValue?: string[] | null,
+    options?: Record<string, {
+      index?: number | string | null,
+      label?: string | null
+    }> | null,
+    label?: string | null,
+    align?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    defaultValue?: string | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    defaultValue?: string[] | null,
+    options?: Record<string, {
+      index?: number | string | null,
+      label?: string | null
+    }> | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    entities?: {
+      code?: string | null,
+      type?: string | null
+    }[] | null,
+    defaultValue?: {
+      code?: string | null,
+      type?: string | null
+    }[] | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    label?: string | null,
+    type?: string | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    label?: string | null,
+    type?: string | null,
+    referenceTable?: {
+      condition?: {
+        relatedField?: string | null,
+        field?: string | null
+      } | null,
+      size?: number | string | null,
+      relatedApp?: {
+        app?: number | string | null,
+        code?: string | null
+      } | null,
+      sort?: string | null,
+      filterCond?: string | null,
+      displayFields?: string[] | null
+    } | null | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    defaultValue?: string | null,
+    options?: Record<string, {
+      index?: number | string | null,
+      label?: string | null
+    }> | null,
+    label?: string | null,
+    align?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    expression?: string | null,
+    code?: string | null,
+    defaultValue?: string | null,
+    minLength?: number | string | null,
+    unique?: boolean | null,
+    label?: string | null,
+    type?: string | null,
+    maxLength?: number | string | null,
+    hideExpression?: boolean | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    defaultValue?: string | null,
+    options?: Record<string, {
+      index?: number | string | null,
+      label?: string | null
+    }> | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  } | {
+    code?: string | null,
+    label?: string | null,
+    type?: string | null,
+    enabled?: boolean | null
+  } | {
+    code?: string | null,
+    label?: string | null,
+    type?: string | null,
+    enabled?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    label?: string | null,
+    fields?: Record<string, {
+      noLabel?: boolean | null,
+      unit?: string | null,
+      expression?: string | null,
+      code?: string | null,
+      format?: string | null,
+      unitPosition?: string | null,
+      label?: string | null,
+      type?: string | null,
+      displayScale?: number | string | null,
+      hideExpression?: boolean | null,
+      required?: boolean | null
+    } | {
+      code?: string | null,
+      label?: string | null,
+      type?: string | null,
+      enabled?: boolean | null
+    } | {
+      noLabel?: boolean | null,
+      code?: string | null,
+      defaultValue?: string | null,
+      unique?: boolean | null,
+      defaultNowValue?: boolean | null,
+      label?: string | null,
+      type?: string | null,
+      required?: boolean | null
+    } | {
+      noLabel?: boolean | null,
+      code?: string | null,
+      defaultValue?: string | null,
+      unique?: boolean | null,
+      defaultNowValue?: boolean | null,
+      label?: string | null,
+      type?: string | null,
+      required?: boolean | null
+    } | {
+      noLabel?: boolean | null,
+      code?: string | null,
+      maxValue?: number | string | null,
+      defaultValue?: string | null,
+      unitPosition?: string | null,
+      label?: string | null,
+      type?: string | null,
+      required?: boolean | null,
+      minValue?: number | string | null,
+      unit?: string | null,
+      unique?: boolean | null,
+      displayScale?: number | string | null,
+      digit?: boolean | null
+    } | {
+      noLabel?: boolean | null,
+      code?: string | null,
+      defaultValue?: string | null,
+      label?: string | null,
+      type?: string | null,
+      required?: boolean | null
+    } | {
+      noLabel?: boolean | null,
+      code?: string | null,
+      thumbnailSize?: number | string | null,
+      label?: string | null,
+      type?: string | null,
+      required?: boolean | null
+    } | {
+      noLabel?: boolean | null,
+      code?: string | null,
+      label?: string | null,
+      type?: string | null,
+      openGroup?: boolean | null
+    } | {
+      noLabel?: boolean | null,
+      code?: string | null,
+      entities?: {
+        code?: string | null,
+        type?: string | null
+      }[] | null,
+      defaultValue?: {
+        code?: string | null,
+        type?: string | null
+      }[] | null,
+      label?: string | null,
+      type?: string | null,
+      required?: boolean | null
+    } | {
+      noLabel?: boolean | null,
+      protocol?: string | null,
+      code?: string | null,
+      defaultValue?: string | null,
+      minLength?: number | string | null,
+      unique?: boolean | null,
+      label?: string | null,
+      type?: string | null,
+      maxLength?: number | string | null,
+      required?: boolean | null
+    } | {
+      noLabel?: boolean | null,
+      lookup?: {
+        lookupPickerFields?: string[] | null,
+        relatedKeyField?: string | null,
+        relatedApp?: {
+          app?: number | string | null,
+          code?: string | null
+        } | null,
+        fieldMappings?: {
+          relatedField?: string | null,
+          field?: string | null
+        }[] | null,
+        sort?: string | null,
+        filterCond?: string | null
+      } | null | null,
+      code?: string | null,
+      label?: string | null,
+      type?: string | null,
+      required?: boolean | null
+    } | {
+      noLabel?: boolean | null,
+      code?: string | null,
+      label?: string | null,
+      type?: string | null
+    } | {
+      noLabel?: boolean | null,
+      code?: string | null,
+      label?: string | null,
+      type?: string | null
+    } | {
+      noLabel?: boolean | null,
+      code?: string | null,
+      defaultValue?: string[] | null,
+      options?: Record<string, {
+        index?: number | string | null,
+        label?: string | null
+      }> | null,
+      label?: string | null,
+      align?: string | null,
+      type?: string | null,
+      required?: boolean | null
+    } | {
+      noLabel?: boolean | null,
+      code?: string | null,
+      defaultValue?: string | null,
+      label?: string | null,
+      type?: string | null,
+      required?: boolean | null
+    } | {
+      noLabel?: boolean | null,
+      code?: string | null,
+      defaultValue?: string[] | null,
+      options?: Record<string, {
+        index?: number | string | null,
+        label?: string | null
+      }> | null,
+      label?: string | null,
+      type?: string | null,
+      required?: boolean | null
+    } | {
+      noLabel?: boolean | null,
+      code?: string | null,
+      entities?: {
+        code?: string | null,
+        type?: string | null
+      }[] | null,
+      defaultValue?: {
+        code?: string | null,
+        type?: string | null
+      }[] | null,
+      label?: string | null,
+      type?: string | null,
+      required?: boolean | null
+    } | {
+      noLabel?: boolean | null,
+      code?: string | null,
+      label?: string | null,
+      type?: string | null
+    } | {
+      noLabel?: boolean | null,
+      code?: string | null,
+      label?: string | null,
+      type?: string | null,
+      referenceTable?: {
+        condition?: {
+          relatedField?: string | null,
+          field?: string | null
+        } | null,
+        size?: number | string | null,
+        relatedApp?: {
+          app?: number | string | null,
+          code?: string | null
+        } | null,
+        sort?: string | null,
+        filterCond?: string | null,
+        displayFields?: string[] | null
+      } | null | null
+    } | {
+      noLabel?: boolean | null,
+      code?: string | null,
+      defaultValue?: string | null,
+      options?: Record<string, {
+        index?: number | string | null,
+        label?: string | null
+      }> | null,
+      label?: string | null,
+      align?: string | null,
+      type?: string | null,
+      required?: boolean | null
+    } | {
+      noLabel?: boolean | null,
+      expression?: string | null,
+      code?: string | null,
+      defaultValue?: string | null,
+      minLength?: number | string | null,
+      unique?: boolean | null,
+      label?: string | null,
+      type?: string | null,
+      maxLength?: number | string | null,
+      hideExpression?: boolean | null,
+      required?: boolean | null
+    } | {
+      noLabel?: boolean | null,
+      code?: string | null,
+      defaultValue?: string | null,
+      options?: Record<string, {
+        index?: number | string | null,
+        label?: string | null
+      }> | null,
+      label?: string | null,
+      type?: string | null,
+      required?: boolean | null
+    } | {
+      code?: string | null,
+      label?: string | null,
+      type?: string | null,
+      enabled?: boolean | null
+    } | {
+      code?: string | null,
+      label?: string | null,
+      type?: string | null,
+      enabled?: boolean | null
+    } | (recursive) | {
+      noLabel?: boolean | null,
+      code?: string | null,
+      defaultValue?: string | null,
+      defaultNowValue?: boolean | null,
+      label?: string | null,
+      type?: string | null,
+      required?: boolean | null
+    } | {
+      noLabel?: boolean | null,
+      code?: string | null,
+      entities?: {
+        code?: string | null,
+        type?: string | null
+      }[] | null,
+      defaultValue?: {
+        code?: string | null,
+        type?: string | null
+      }[] | null,
+      label?: string | null,
+      type?: string | null,
+      required?: boolean | null
+    }> | null,
+    type?: string | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    defaultValue?: string | null,
+    defaultNowValue?: boolean | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    entities?: {
+      code?: string | null,
+      type?: string | null
+    }[] | null,
+    defaultValue?: {
+      code?: string | null,
+      type?: string | null
+    }[] | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  }> | null,
+  type?: string | null
+} | {
+  noLabel?: boolean | null,
+  code?: string | null,
+  defaultValue?: string | null,
+  defaultNowValue?: boolean | null,
+  label?: string | null,
+  type?: string | null,
+  required?: boolean | null
+} | {
+  noLabel?: boolean | null,
+  code?: string | null,
+  entities?: {
+    code?: string | null,
+    type?: string | null
+  }[] | null,
+  defaultValue?: {
+    code?: string | null,
+    type?: string | null
+  }[] | null,
+  label?: string | null,
+  type?: string | null,
+  required?: boolean | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForm
+
+`apps.getForm`
+
+Retrieves the form details of an app. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.apps.getForm({ app: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `number` | Yes | The App ID. |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+(
+  {
+    type?: string | null
+  } | {
+    label?: string | null,
+    type?: string | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    label?: string | null,
+    type?: string | null
+  } | {
+    noLabel?: boolean | null,
+    unit?: string | null | null,
+    expression?: string | null,
+    code?: string | null,
+    format?: string | null,
+    unitPosition?: string | null,
+    label?: string | null,
+    type?: string | null,
+    displayScale?: number | string | null,
+    hideExpression?: boolean | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    defaultValue?: string | null | null,
+    defaultExpression?: string | null | null,
+    unique?: boolean | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    defaultValue?: string | null | null,
+    defaultExpression?: string | null | null,
+    unique?: boolean | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    maxValue?: number | string | null,
+    defaultValue?: string | null | null,
+    unitPosition?: string | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null,
+    minValue?: number | string | null,
+    unit?: string | null | null,
+    unique?: boolean | null,
+    displayScale?: number | string | null,
+    digit?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    defaultValue?: string | null | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    protocol?: string | null,
+    code?: string | null,
+    defaultValue?: string | null | null,
+    minLength?: number | string | null,
+    unique?: boolean | null,
+    label?: string | null,
+    type?: string | null,
+    maxLength?: number | string | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    defaultValue?: string | null | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    defaultValue?: string[] | null | null,
+    options?: string[] | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    expression?: string | null,
+    code?: string | null,
+    defaultValue?: string | null | null,
+    minLength?: number | string | null,
+    unique?: boolean | null,
+    label?: string | null,
+    type?: string | null,
+    maxLength?: number | string | null,
+    hideExpression?: boolean | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    defaultValue?: string | null | null,
+    options?: string[] | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    defaultValue?: string | null | null,
+    defaultExpression?: string | null | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    relatedApp?: number | string | null,
+    label?: string | null,
+    type?: string | null,
+    required?: boolean | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    relatedApp?: number | string | null,
+    label?: string | null,
+    type?: string | null
+  } | {
+    noLabel?: boolean | null,
+    code?: string | null,
+    label?: string | null,
+    fields?: (
+      {
+        type?: string | null
+      } | {
+        label?: string | null,
+        type?: string | null
+      } | {
+        noLabel?: boolean | null,
+        code?: string | null,
+        label?: string | null,
+        type?: string | null
+      } | {
+        noLabel?: boolean | null,
+        unit?: string | null | null,
+        expression?: string | null,
+        code?: string | null,
+        format?: string | null,
+        unitPosition?: string | null,
+        label?: string | null,
+        type?: string | null,
+        displayScale?: number | string | null,
+        hideExpression?: boolean | null,
+        required?: boolean | null
+      } | {
+        noLabel?: boolean | null,
+        code?: string | null,
+        defaultValue?: string | null | null,
+        defaultExpression?: string | null | null,
+        unique?: boolean | null,
+        label?: string | null,
+        type?: string | null,
+        required?: boolean | null
+      } | {
+        noLabel?: boolean | null,
+        code?: string | null,
+        defaultValue?: string | null | null,
+        defaultExpression?: string | null | null,
+        unique?: boolean | null,
+        label?: string | null,
+        type?: string | null,
+        required?: boolean | null
+      } | {
+        noLabel?: boolean | null,
+        code?: string | null,
+        maxValue?: number | string | null,
+        defaultValue?: string | null | null,
+        unitPosition?: string | null,
+        label?: string | null,
+        type?: string | null,
+        required?: boolean | null,
+        minValue?: number | string | null,
+        unit?: string | null | null,
+        unique?: boolean | null,
+        displayScale?: number | string | null,
+        digit?: boolean | null
+      } | {
+        noLabel?: boolean | null,
+        code?: string | null,
+        defaultValue?: string | null | null,
+        label?: string | null,
+        type?: string | null,
+        required?: boolean | null
+      } | {
+        noLabel?: boolean | null,
+        code?: string | null,
+        label?: string | null,
+        type?: string | null,
+        required?: boolean | null
+      } | {
+        noLabel?: boolean | null,
+        protocol?: string | null,
+        code?: string | null,
+        defaultValue?: string | null | null,
+        minLength?: number | string | null,
+        unique?: boolean | null,
+        label?: string | null,
+        type?: string | null,
+        maxLength?: number | string | null,
+        required?: boolean | null
+      } | {
+        noLabel?: boolean | null,
+        code?: string | null,
+        defaultValue?: string | null | null,
+        label?: string | null,
+        type?: string | null,
+        required?: boolean | null
+      } | {
+        noLabel?: boolean | null,
+        code?: string | null,
+        defaultValue?: string[] | null | null,
+        options?: string[] | null,
+        label?: string | null,
+        type?: string | null,
+        required?: boolean | null
+      } | {
+        noLabel?: boolean | null,
+        expression?: string | null,
+        code?: string | null,
+        defaultValue?: string | null | null,
+        minLength?: number | string | null,
+        unique?: boolean | null,
+        label?: string | null,
+        type?: string | null,
+        maxLength?: number | string | null,
+        hideExpression?: boolean | null,
+        required?: boolean | null
+      } | {
+        noLabel?: boolean | null,
+        code?: string | null,
+        defaultValue?: string | null | null,
+        options?: string[] | null,
+        label?: string | null,
+        type?: string | null,
+        required?: boolean | null
+      } | {
+        noLabel?: boolean | null,
+        code?: string | null,
+        defaultValue?: string | null | null,
+        defaultExpression?: string | null | null,
+        label?: string | null,
+        type?: string | null,
+        required?: boolean | null
+      } | {
+        noLabel?: boolean | null,
+        code?: string | null,
+        label?: string | null,
+        type?: string | null,
+        required?: boolean | null
+      } | {
+        noLabel?: boolean | null,
+        code?: string | null,
+        label?: string | null,
+        type?: string | null,
+        required?: boolean | null
+      } | {
+        noLabel?: boolean | null,
+        code?: string | null,
+        label?: string | null,
+        type?: string | null,
+        required?: boolean | null
+      } | {
+        noLabel?: boolean | null,
+        code?: string | null,
+        relatedApp?: number | string | null,
+        label?: string | null,
+        type?: string | null,
+        required?: boolean | null
+      } | {
+        noLabel?: boolean | null,
+        code?: string | null,
+        relatedApp?: number | string | null,
+        label?: string | null,
+        type?: string | null
+      } | {
+        noLabel?: boolean | null,
+        code?: string | null,
+        label?: string | null,
+        fields?: (
+          {
+            type?: string | null
+          } | {
+            label?: string | null,
+            type?: string | null
+          } | {
+            noLabel?: boolean | null,
+            code?: string | null,
+            label?: string | null,
+            type?: string | null
+          } | {
+            noLabel?: boolean | null,
+            unit?: string | null | null,
+            expression?: string | null,
+            code?: string | null,
+            format?: string | null,
+            unitPosition?: string | null,
+            label?: string | null,
+            type?: string | null,
+            displayScale?: number | string | null,
+            hideExpression?: boolean | null,
+            required?: boolean | null
+          } | {
+            noLabel?: boolean | null,
+            code?: string | null,
+            defaultValue?: string | null | null,
+            defaultExpression?: string | null | null,
+            unique?: boolean | null,
+            label?: string | null,
+            type?: string | null,
+            required?: boolean | null
+          } | {
+            noLabel?: boolean | null,
+            code?: string | null,
+            defaultValue?: string | null | null,
+            defaultExpression?: string | null | null,
+            unique?: boolean | null,
+            label?: string | null,
+            type?: string | null,
+            required?: boolean | null
+          } | {
+            noLabel?: boolean | null,
+            code?: string | null,
+            maxValue?: number | string | null,
+            defaultValue?: string | null | null,
+            unitPosition?: string | null,
+            label?: string | null,
+            type?: string | null,
+            required?: boolean | null,
+            minValue?: number | string | null,
+            unit?: string | null | null,
+            unique?: boolean | null,
+            displayScale?: number | string | null,
+            digit?: boolean | null
+          } | {
+            noLabel?: boolean | null,
+            code?: string | null,
+            defaultValue?: string | null | null,
+            label?: string | null,
+            type?: string | null,
+            required?: boolean | null
+          } | {
+            noLabel?: boolean | null,
+            code?: string | null,
+            label?: string | null,
+            type?: string | null,
+            required?: boolean | null
+          } | {
+            noLabel?: boolean | null,
+            protocol?: string | null,
+            code?: string | null,
+            defaultValue?: string | null | null,
+            minLength?: number | string | null,
+            unique?: boolean | null,
+            label?: string | null,
+            type?: string | null,
+            maxLength?: number | string | null,
+            required?: boolean | null
+          } | {
+            noLabel?: boolean | null,
+            code?: string | null,
+            defaultValue?: string | null | null,
+            label?: string | null,
+            type?: string | null,
+            required?: boolean | null
+          } | {
+            noLabel?: boolean | null,
+            code?: string | null,
+            defaultValue?: string[] | null | null,
+            options?: string[] | null,
+            label?: string | null,
+            type?: string | null,
+            required?: boolean | null
+          } | {
+            noLabel?: boolean | null,
+            expression?: string | null,
+            code?: string | null,
+            defaultValue?: string | null | null,
+            minLength?: number | string | null,
+            unique?: boolean | null,
+            label?: string | null,
+            type?: string | null,
+            maxLength?: number | string | null,
+            hideExpression?: boolean | null,
+            required?: boolean | null
+          } | {
+            noLabel?: boolean | null,
+            code?: string | null,
+            defaultValue?: string | null | null,
+            options?: string[] | null,
+            label?: string | null,
+            type?: string | null,
+            required?: boolean | null
+          } | {
+            noLabel?: boolean | null,
+            code?: string | null,
+            defaultValue?: string | null | null,
+            defaultExpression?: string | null | null,
+            label?: string | null,
+            type?: string | null,
+            required?: boolean | null
+          } | {
+            noLabel?: boolean | null,
+            code?: string | null,
+            label?: string | null,
+            type?: string | null,
+            required?: boolean | null
+          } | {
+            noLabel?: boolean | null,
+            code?: string | null,
+            label?: string | null,
+            type?: string | null,
+            required?: boolean | null
+          } | {
+            noLabel?: boolean | null,
+            code?: string | null,
+            label?: string | null,
+            type?: string | null,
+            required?: boolean | null
+          } | {
+            noLabel?: boolean | null,
+            code?: string | null,
+            relatedApp?: number | string | null,
+            label?: string | null,
+            type?: string | null,
+            required?: boolean | null
+          } | {
+            noLabel?: boolean | null,
+            code?: string | null,
+            relatedApp?: number | string | null,
+            label?: string | null,
+            type?: string | null
+          } | (recursive) | {
+            elementId?: string | null,
+            type?: string | null
+          }
+        )[] | null,
+        type?: string | null
+      } | {
+        elementId?: string | null,
+        type?: string | null
+      }
+    )[] | null,
+    type?: string | null
+  } | {
+    elementId?: string | null,
+    type?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGeneralNotifications
+
+`apps.getGeneralNotifications`
+
+Gets the General Notification settings of the App. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.apps.getGeneralNotifications({ app: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `number` | Yes | The App ID. |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notifyToCommenter` | `boolean \| null` | No | — |
+| `notifications` | `object[] \| null` | No | — |
+| `revision` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```text
+{
+  recordEdited?: boolean | null,
+  recordAdded?: boolean | null,
+  statusChanged?: boolean | null,
+  includeSubs?: boolean | null,
+  entity?: {
+    code?: string | null,
+    type?: string | null
+  } | null,
+  fileImported?: boolean | null,
+  commentAdded?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLayout
+
+`apps.getLayout`
+
+Gets the field layout info of a form in an App. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.apps.getLayout({ app: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `number` | Yes | The App ID. |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `layout` | `object[] \| null` | No | — |
+| `revision` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="layout full type">
+
+```text
+(
+  {
+    fields?: (
+      {
+        elementId?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        label?: string | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          innerHeight?: number | string | null,
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          innerHeight?: number | string | null,
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        type?: string | null
+      } | {
+        elementId?: string | null,
+        size?: {
+          width?: number | string | null,
+          height?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        elementId?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      }
+    )[] | null,
+    type?: string | null
+  } | {
+    layout?: {
+      fields?: (
+        {
+          elementId?: string | null,
+          size?: {
+            width?: number | string | null
+          } | null,
+          label?: string | null,
+          type?: string | null
+        } | {
+          code?: string | null,
+          size?: {
+            width?: number | string | null
+          } | null,
+          type?: string | null
+        } | {
+          code?: string | null,
+          size?: {
+            innerHeight?: number | string | null,
+            width?: number | string | null
+          } | null,
+          type?: string | null
+        } | {
+          code?: string | null,
+          size?: {
+            innerHeight?: number | string | null,
+            width?: number | string | null
+          } | null,
+          type?: string | null
+        } | {
+          code?: string | null,
+          size?: {
+            width?: number | string | null
+          } | null,
+          type?: string | null
+        } | {
+          code?: string | null,
+          size?: {
+            width?: number | string | null
+          } | null,
+          type?: string | null
+        } | {
+          code?: string | null,
+          size?: {
+            width?: number | string | null
+          } | null,
+          type?: string | null
+        } | {
+          code?: string | null,
+          size?: {
+            width?: number | string | null
+          } | null,
+          type?: string | null
+        } | {
+          code?: string | null,
+          size?: {
+            width?: number | string | null
+          } | null,
+          type?: string | null
+        } | {
+          code?: string | null,
+          size?: {
+            width?: number | string | null
+          } | null,
+          type?: string | null
+        } | {
+          code?: string | null,
+          size?: {
+            width?: number | string | null
+          } | null,
+          type?: string | null
+        } | {
+          code?: string | null,
+          size?: {
+            width?: number | string | null
+          } | null,
+          type?: string | null
+        } | {
+          code?: string | null,
+          size?: {
+            width?: number | string | null
+          } | null,
+          type?: string | null
+        } | {
+          code?: string | null,
+          size?: {
+            width?: number | string | null
+          } | null,
+          type?: string | null
+        } | {
+          code?: string | null,
+          size?: {
+            width?: number | string | null
+          } | null,
+          type?: string | null
+        } | {
+          code?: string | null,
+          size?: {
+            width?: number | string | null
+          } | null,
+          type?: string | null
+        } | {
+          code?: string | null,
+          size?: {
+            width?: number | string | null
+          } | null,
+          type?: string | null
+        } | {
+          code?: string | null,
+          type?: string | null
+        } | {
+          elementId?: string | null,
+          size?: {
+            width?: number | string | null,
+            height?: number | string | null
+          } | null,
+          type?: string | null
+        } | {
+          elementId?: string | null,
+          size?: {
+            width?: number | string | null
+          } | null,
+          type?: string | null
+        } | {
+          code?: string | null,
+          size?: {
+            width?: number | string | null
+          } | null,
+          type?: string | null
+        } | {
+          code?: string | null,
+          size?: {
+            width?: number | string | null
+          } | null,
+          type?: string | null
+        } | {
+          code?: string | null,
+          size?: {
+            width?: number | string | null
+          } | null,
+          type?: string | null
+        } | {
+          code?: string | null,
+          size?: {
+            width?: number | string | null
+          } | null,
+          type?: string | null
+        } | {
+          code?: string | null,
+          size?: {
+            width?: number | string | null
+          } | null,
+          type?: string | null
+        }
+      )[] | null,
+      type?: string | null
+    }[] | null,
+    code?: string | null,
+    type?: string | null
+  } | {
+    code?: string | null,
+    fields?: (
+      {
+        elementId?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        label?: string | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          innerHeight?: number | string | null,
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          innerHeight?: number | string | null,
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        type?: string | null
+      } | {
+        elementId?: string | null,
+        size?: {
+          width?: number | string | null,
+          height?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        elementId?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      } | {
+        code?: string | null,
+        size?: {
+          width?: number | string | null
+        } | null,
+        type?: string | null
+      }
+    )[] | null,
+    type?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPlugins
+
+`apps.getPlugins`
+
+Gets the list of Plug-ins added to an App. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.apps.getPlugins({ app: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `number` | Yes | The App ID. |
+| `lang` | `JA \| EN \| ZH \| ES` | No | The localized language to retrieve the data in: - `en`: retrieves the localized English names - `zh`: retrieves the localized Chinese names - `ja`: retrieves the localized Japanese names - `es`: retrieves the localized Spanish names If ignored, the default names will be retrieved. |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plugins` | `object[] \| null` | No | — |
+| `revision` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plugins full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null,
+  enabled?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProcess
+
+`apps.getProcess`
+
+Gets the process management settings of an App. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.apps.getProcess({ app: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `number` | Yes | The App ID. |
+| `lang` | `default \| user \| ja \| en \| zh` | No | The language of the names to retrieve. Specify this when localized names are set for status names, action names, and similar items. - `default`: retrieves the default names - `en`: retrieves the localized English names - `zh`: retrieves the localized Chinese names - `ja`: retrieves the localized Japanese names - `user`: retrieves the localized names in the display language set by the user running the API* If omitted, the default names are retrieved. |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enable` | `boolean \| null` | No | — |
+| `actions` | `object[] \| null` | No | — |
+| `states` | `object \| null` | No | — |
+| `revision` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="actions full type">
+
+```text
+{
+  name?: string | null,
+  executableUser?: {
+    entities?: {
+      includeSubs?: boolean | null,
+      entity?: {
+        code?: string | null,
+        type?: string | null
+      } | null
+    }[] | null
+  } | null,
+  from?: string | null,
+  to?: string | null,
+  filterCond?: string | null,
+  type?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="states full type">
+
+```text
+Record<string, {
+  instructions?: string | null,
+  name?: string | null,
+  index?: number | string | null,
+  assignee?: {
+    entities?: {
+      includeSubs?: boolean | null,
+      entity?: {
+        code?: string | null | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    type?: string | null
+  } | null
+}> | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecordAcl
+
+`apps.getRecordAcl`
+
+Gets the Record permission settings of an App. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.apps.getRecordAcl({ app: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `number` | Yes | The App ID. |
+| `lang` | `default \| user \| ja \| en \| zh` | No | The localized language to retrieve the data in: - `default`: retrieves the default names - `en`: retrieves the localized English names - `zh`: retrieves the localized Chinese names - `ja`: retrieves the localized Japanese names - `user`: retrieves the localized names, in the same language as the language setting* set on the user used for the authentication. If ignored, the default names will be retrieved. |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rights` | `object[] \| null` | No | — |
+| `revision` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rights full type">
+
+```text
+{
+  entities?: {
+    viewable?: boolean | null,
+    editable?: boolean | null,
+    deletable?: boolean | null,
+    includeSubs?: boolean | null,
+    entity?: {
+      code?: string | null,
+      type?: string | null
+    } | null
+  }[] | null,
+  filterCond?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecordNotifications
+
+`apps.getRecordNotifications`
+
+Gets the Per Record Notification settings of the App. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.apps.getRecordNotifications({ app: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `number` | Yes | The App ID. |
+| `lang` | `default \| user \| ja \| en \| zh` | No | Set this parameter if there are fields that contain multiple options, and the Localization Settings have been set for those option names. For more information, refer to the [Setting Localized Names](https://us.kintone.help/k/en/id/040557) article. The response parameter `notifications[].filterCond` will include the localized option names in the query string. - `default`: retrieves the default names - `en`: retrieves the localized English names - `zh`: retrieves the localized Chinese names - `ja`: retrieves the localized Japanese names - `user`: retrieves the localized names, in the same language as the language setting* set on the user used for the authentication. If ignored, the default names will be retrieved. |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notifications` | `object[] \| null` | No | — |
+| `revision` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```text
+{
+  filterCond?: string | null,
+  title?: string | null,
+  targets?: {
+    includeSubs?: boolean | null,
+    entity?: {
+      code?: string | null,
+      type?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReminderNotifications
+
+`apps.getReminderNotifications`
+
+Gets the Reminder Notification settings of the App. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.apps.getReminderNotifications({ app: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `number` | Yes | The App ID. |
+| `lang` | `default \| user \| ja \| en \| zh` | No | Set this parameter if there are fields that contain multiple options, and the Localization Settings have been set for those option names. For more information, refer to the [Setting Localized Names](https://us.kintone.help/k/en/id/040557) article. The localized language to retrieve the data in: - `default`: retrieves the default names - `en`: retrieves the localized English names - `zh`: retrieves the localized Chinese names - `ja`: retrieves the localized Japanese names - `user`: retrieves the localized names, in the same language as the language setting* set on the user used for the authentication. If ignored, the default names will be retrieved. |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timezone` | `string \| null \| null` | No | — |
+| `notifications` | `object[] \| null` | No | — |
+| `revision` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notifications full type">
+
+```text
+{
+  timing?: {
+    hoursLater?: number | string | null,
+    code?: string | null,
+    daysLater?: number | string | null
+  } | {
+    code?: string | null,
+    time?: string | null,
+    daysLater?: number | string | null
+  } | null,
+  filterCond?: string | null,
+  title?: string | null,
+  targets?: {
+    includeSubs?: boolean | null,
+    entity?: {
+      code?: string | null,
+      type?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReports
+
+`apps.getReports`
+
+Gets the Graph settings of the App. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.apps.getReports({ app: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `number` | Yes | The App ID. |
+| `lang` | `default \| user \| ja \| en \| zh` | No | The localized language to retrieve the data in: - `default`: retrieves the default names - `en`: retrieves the localized English names - `zh`: retrieves the localized Chinese names - `ja`: retrieves the localized Japanese names - `user`: retrieves the localized names, in the same language as the language setting* set on the user used for the authentication. If ignored, the default names will be retrieved. |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reports` | `object \| null` | No | — |
+| `revision` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reports full type">
+
+```text
+Record<string, {
+  periodicReport?: {
+    period?: {
+      month?: number | string | null,
+      dayOfMonth?: number | string | null,
+      time?: string | null,
+      every?: string | null
+    } | {
+      dayOfMonth?: string | null,
+      pattern?: string | null,
+      time?: string | null,
+      every?: string | null
+    } | {
+      dayOfMonth?: string | null,
+      time?: string | null,
+      every?: string | null
+    } | {
+      dayOfWeek?: string | null,
+      time?: string | null,
+      every?: string | null
+    } | {
+      time?: string | null,
+      every?: string | null
+    } | {
+      every?: string | null,
+      minute?: number | string | null
+    } | null,
+    active?: boolean | null
+  } | null | null,
+  chartType?: string | null,
+  name?: string | null,
+  index?: number | string | null,
+  groups?: (
+    {
+      code?: string | null
+    } | {
+      code?: string | null,
+      per?: string | null
+    } | {
+      code?: string | null,
+      per?: string | null
+    } | {
+      code?: string | null,
+      per?: string | null
+    }
+  )[] | null,
+  id?: number | string | null,
+  filterCond?: string | null,
+  aggregations?: (
+    {
+      type?: string | null
+    } | {
+      code?: string | null,
+      type?: string | null
+    }
+  )[] | null,
+  sorts?: {
+    by?: string | null,
+    order?: string | null
+  }[] | null
+} | {
+  periodicReport?: {
+    period?: {
+      month?: number | string | null,
+      dayOfMonth?: number | string | null,
+      time?: string | null,
+      every?: string | null
+    } | {
+      dayOfMonth?: string | null,
+      pattern?: string | null,
+      time?: string | null,
+      every?: string | null
+    } | {
+      dayOfMonth?: string | null,
+      time?: string | null,
+      every?: string | null
+    } | {
+      dayOfWeek?: string | null,
+      time?: string | null,
+      every?: string | null
+    } | {
+      time?: string | null,
+      every?: string | null
+    } | {
+      every?: string | null,
+      minute?: number | string | null
+    } | null,
+    active?: boolean | null
+  } | null | null,
+  chartType?: string | null,
+  name?: string | null,
+  index?: number | string | null,
+  groups?: (
+    {
+      code?: string | null
+    } | {
+      code?: string | null,
+      per?: string | null
+    } | {
+      code?: string | null,
+      per?: string | null
+    } | {
+      code?: string | null,
+      per?: string | null
+    }
+  )[] | null,
+  id?: number | string | null,
+  chartMode?: string | null,
+  filterCond?: string | null,
+  aggregations?: (
+    {
+      type?: string | null
+    } | {
+      code?: string | null,
+      type?: string | null
+    }
+  )[] | null,
+  sorts?: {
+    by?: string | null,
+    order?: string | null
+  }[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSettings
+
+`apps.getSettings`
+
+Gets the description, name, icon, revision and color theme of an App. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.apps.getSettings({ app: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `number` | Yes | The app ID. |
+| `lang` | `default \| user \| ja \| en \| zh` | No | The localized language to retrieve the data in: - `default`: retrieves the default names - `en`: retrieves the localized English names - `zh`: retrieves the localized Chinese names - `ja`: retrieves the localized Japanese names - `user`: retrieves the localized names, in the same language as the language setting* set on the user used for the authentication. If ignored, the default names will be retrieved. |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enableComments` | `boolean \| null` | No | — |
+| `titleField` | `object \| null` | No | — |
+| `icon` | `object \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `enableThumbnails` | `boolean \| null` | No | — |
+| `enableDuplicateRecord` | `boolean \| null` | No | — |
+| `revision` | `string \| null` | No | — |
+| `enableInlineRecordEditing` | `boolean \| null` | No | — |
+| `enableBulkDeletion` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `theme` | `string \| null` | No | — |
+| `numberPrecision` | `object \| null` | No | — |
+| `firstMonthOfFiscalYear` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="titleField full type">
+
+```text
+{
+  code?: string | null,
+  selectionMode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="icon full type">
+
+```text
+{
+  type?: string | null,
+  key?: string | null
+} | {
+  file?: {
+    size?: string | null,
+    name?: string | null,
+    fileKey?: string | null,
+    contentType?: string | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="numberPrecision full type">
+
+```text
+{
+  roundingMode?: string | null,
+  decimalPlaces?: string | null,
+  digits?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatistics
+
+`apps.getStatistics`
+
+Get apps statistics. Lists each app with its record count, storage use, daily API request count, field, webhook and API token counts, space and last changes. Wide Course only (cybozu.dev); other plans answer 403 CB_NO02 "No privilege to proceed."
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.apps.getStatistics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `string` | No | — |
+| `limit` | `string` | No | — |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apps` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="apps full type">
+
+```text
+{
+  fieldCount?: number | string | null,
+  creator?: {
+    code?: string | null,
+    name?: string | null
+  } | null,
+  customized?: boolean | null,
+  modifiedAt?: string | null,
+  recordCount?: number | string | null,
+  modifier?: {
+    code?: string | null,
+    name?: string | null
+  } | null,
+  apiTokenCount?: number | string | null,
+  space?: {
+    name?: string | null,
+    id?: number | string | null
+  } | null,
+  recordUpdatedAt?: string | null,
+  createdAt?: string | null,
+  webhookCount?: number | string | null,
+  dailyRequestCount?: number | string | null,
+  appGroup?: string | null,
+  storageUsage?: number | string | null,
+  name?: string | null,
+  id?: number | string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getViews
+
+`apps.getViews`
+
+Gets the View settings of an App. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.apps.getViews({ app: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `number` | Yes | The App ID |
+| `lang` | `default \| user \| ja \| en \| zh` | No | The localized language to retrieve the data in: - `default`: retrieves the default names - `en`: retrieves the localized English names - `zh`: retrieves the localized Chinese names - `ja`: retrieves the localized Japanese names - `user`: retrieves the localized names, in the same language as the language setting* set on the user used for the authentication. |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `views` | `object \| null` | No | — |
+| `revision` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="views full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  index?: number | string | null,
+  id?: number | string | null,
+  sort?: string | null,
+  fields?: string[] | null,
+  type?: string | null,
+  filterCond?: string | null,
+  builtinType?: string | null
+} | {
+  date?: string | null,
+  name?: string | null,
+  index?: number | string | null,
+  id?: number | string | null,
+  sort?: string | null,
+  title?: string | null,
+  type?: string | null,
+  filterCond?: string | null,
+  builtinType?: string | null
+} | {
+  name?: string | null,
+  index?: number | string | null,
+  id?: number | string | null,
+  sort?: string | null,
+  fields?: string[] | null,
+  type?: string | null,
+  filterCond?: string | null
+} | {
+  date?: string | null,
+  name?: string | null,
+  index?: number | string | null,
+  id?: number | string | null,
+  sort?: string | null,
+  title?: string | null,
+  type?: string | null,
+  filterCond?: string | null
+} | {
+  pager?: boolean | null,
+  name?: string | null,
+  index?: number | string | null,
+  html?: string | null,
+  id?: number | string | null,
+  sort?: string | null,
+  type?: string | null,
+  filterCond?: string | null,
+  device?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`apps.list`
+
+Gets general information of multiple Apps, including the name, description, related Space, creator and updater information. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.apps.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `codes` | `string[]` | No | The App Code. Up to 100 App Codes can be specified. Each App Code must be between 1 to 64 characters. An exact match search will be used, and will be case sensitive. If `null` or an empty array is specified, this parameter will be ignored. |
+| `offset` | `number` | No | The number of retrievals that will be skipped. Must be between 0 and 2,147,483,647. If nothing is specified, it will default to 0. |
+| `name` | `string` | No | The App Name or a part of it. Each App Name must be specified within 64 characters. A partial search will be used, and the search will be case insensitive. The localized name of the App in the user's locale will also be included in the search. If `null` or an empty array is specified, this parameter will be ignored. |
+| `limit` | `number` | No | The number of Apps to retrieve. Must be between 1 and 100. If nothing is specified, it will default to 100. |
+| `ids` | `string[]` | No | The App IDs. Integers from 1 to 9,223,372,036,854,775,807 can be specified. Up to 100 IDs can be specified. If `null` or an empty array is specified, this parameter will be ignored. |
+| `spaceIds` | `string[]` | No | The Space ID of where the App resides in. Integers from 1 to 9,223,372,036,854,775,807 can be specified. Up to 100 IDs can be specified. If `null` or an empty array is specified, this parameter will be ignored. |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apps` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="apps full type">
+
+```text
+{
+  threadId?: string | null | null,
+  spaceId?: string | null | null,
+  createdAt?: string | null,
+  creator?: {
+    code?: string | null,
+    name?: string | null
+  } | null,
+  code?: string | null,
+  modifiedAt?: string | null,
+  appId?: string | null,
+  modifier?: {
+    code?: string | null,
+    name?: string | null
+  } | null,
+  name?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`apps.move`
+
+Changes the Space where an App belongs to. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kintone.api.apps.move({ app: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+| `app` | `number` | Yes | The App ID. |
+| `space` | `number` | No | The Space ID of where the App will be moved to. To remove an App from its current space, `null` can be specified. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateAcl
+
+`apps.updateAcl`
+
+Updates the App permissions of an App. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kintone.api.apps.updateAcl({
+	app: 12,
+	rights: [{
+		entity: { type: 'USER' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+| `app` | `number` | Yes | The App ID. |
+| `rights` | `object[]` | Yes | An array listing data of App permissions, in order of priority. The "Everyone" group will be treated with the lowest priority, wherever it is placed in the list. |
+| `revision` | `number` | No | Specify the revision number of the settings that will be deployed. The request will fail if the revision number is not the latest revision. The revision will not be checked if this parameter is ignored, or -1 is specified. |
+
+<AccordionGroup>
+<Accordion title="rights full type">
+
+```text
+{
+  recordImportable?: boolean,
+  appEditable?: boolean,
+  recordExportable?: boolean,
+  recordAddable?: boolean,
+  recordViewable?: boolean,
+  recordEditable?: boolean,
+  recordDeletable?: boolean,
+  includeSubs?: boolean,
+  entity: {
+    code?: string,
+    type: USER | ORGANIZATION | GROUP | CREATOR
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revision` | `string \| null` | No | — |
+
+
+
+---
+
+## updateFieldAcl
+
+`apps.updateFieldAcl`
+
+Updates the Field permission settings of an App. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kintone.api.apps.updateFieldAcl({
+	rights: [{
+		code: 'example',
+		entities: [{
+			accessibility: 'WRITE',
+			entity: { type: 'USER' },
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+| `app` | `number` | No | The App ID. |
+| `rights` | `object[]` | Yes | An array listing data of field permissions. List in order of priority. |
+| `id` | `number` | No | — |
+| `revision` | `number` | No | Specify the revision number of the settings that will be deployed. The request will fail if the revision number is not the latest revision. The revision will not be checked if this parameter is ignored, or `-1` is specified. |
+
+<AccordionGroup>
+<Accordion title="rights full type">
+
+```text
+{
+  code: string,
+  entities: {
+    accessibility: WRITE | READ | NONE,
+    includeSubs?: boolean,
+    entity: {
+      code?: string,
+      type: USER | GROUP | ORGANIZATION | FIELD_ENTITY
+    }
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revision` | `string \| null` | No | — |
+
+
+
+---
+
+## updateRecordAcl
+
+`apps.updateRecordAcl`
+
+Updates the Record permission settings of an App. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kintone.api.apps.updateRecordAcl({
+	rights: [{
+		entities: [{
+			entity: { type: 'USER' },
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+| `app` | `number` | No | The App ID. |
+| `rights` | `object[]` | Yes | An array listing data of record permissions. List in order of priority. |
+| `id` | `number` | No | — |
+| `revision` | `number` | No | Specify the revision number of the settings that will be deployed. The request will fail if the revision number is not the latest revision. The revision will not be checked if this parameter is ignored, or -1 is specified. |
+
+<AccordionGroup>
+<Accordion title="rights full type">
+
+```text
+{
+  entities: {
+    viewable?: boolean,
+    editable?: boolean,
+    deletable?: boolean,
+    includeSubs?: boolean,
+    entity: {
+      code?: string,
+      type: USER | GROUP | ORGANIZATION | FIELD_ENTITY
+    }
+  }[],
+  filterCond?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revision` | `string \| null` | No | — |
+
+
+
+---
+

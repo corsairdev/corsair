@@ -1,0 +1,2010 @@
+---
+title: "Mux API: Live Streams"
+sidebarTitle: "Live Streams"
+description: "Mux API reference for Live Streams: 19 `mux.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mux API reference](/plugins/mux/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`liveStreams.create`
+
+Create a live stream.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mux.api.liveStreams.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playback_policy` | `(public \| signed \| drm)[]` | No | Deprecated. Use `playback_policies` instead, which accepts an identical type. |
+| `playback_policies` | `(public \| signed \| drm)[]` | No | An array of playback policy names that you want applied to this live stream and available through `playback_ids`. Options include: * `"public"` (anyone with the playback URL can stream the live stream). * `"signed"` (an additional access token is required to play the live stream). If no `playback_policies` is set, the live stream will have no playback IDs and will therefore not be playable. For simplicity, a single string name can be used in place of the array in the case of only one playback policy. |
+| `advanced_playback_policies` | `object[]` | No | An array of playback policy objects that you want applied on this live stream and available through `playback_ids`. `advanced_playback_policies` must be used instead of `playback_policies` when creating a DRM playback ID. |
+| `new_asset_settings` | `object` | No | — |
+| `reconnect_window` | `number` | No | When live streaming software disconnects from Mux, either intentionally or due to a drop in the network, the Reconnect Window is the time in seconds that Mux should wait for the streaming software to reconnect before considering the live stream finished and completing the recorded asset. Defaults to 60 seconds on the API if not specified. If not specified directly, Standard Latency streams have a Reconnect Window of 60 seconds; Reduced and Low Latency streams have a default of 0 seconds, or no Reconnect Window. For that reason, we suggest specifying a value other than zero for Reduced and Low Latency streams. Reduced and Low Latency streams with a Reconnect Window greater than zero will insert slate media into the recorded asset while waiting for the streaming software to reconnect or when there are brief interruptions in the live stream media. When using a Reconnect Window setting higher than 60 seconds with a Standard Latency stream, we highly recommend enabling slate with the `use_slate_for_standard_latency` option. |
+| `use_slate_for_standard_latency` | `boolean` | No | By default, Standard Latency live streams do not have slate media inserted while waiting for live streaming software to reconnect to Mux. Setting this to true enables slate insertion on a Standard Latency stream. |
+| `reconnect_slate_url` | `string` | No | The URL of the image file that Mux should download and use as slate media during interruptions of the live stream media. This file will be downloaded each time a new recorded asset is created from the live stream. If this is not set, the default slate media will be used. |
+| `passthrough` | `string` | No | — |
+| `audio_only` | `boolean` | No | Force the live stream to only process the audio track when the value is set to true. Mux drops the video track if broadcasted. |
+| `embedded_subtitles` | `object[]` | No | Describe the embedded closed caption contents of the incoming live stream. |
+| `generated_subtitles` | `object[]` | No | Configure the incoming live stream to include subtitles created with automatic speech recognition. Each Asset created from a live stream with `generated_subtitles` configured will automatically receive two text tracks. The first of these will have a `text_source` value of `generated_live`, and will be available with `ready` status as soon as the stream is live. The second text track will have a `text_source` value of `generated_live_final` and will contain subtitles with improved accuracy, timing, and formatting. However, `generated_live_final` tracks will not be available in `ready` status until the live stream ends. If an Asset has both `generated_live` and `generated_live_final` tracks that are `ready`, then only the `generated_live_final` track will be included during playback. |
+| `reduced_latency` | `boolean` | No | This field is deprecated. Please use `latency_mode` instead. Latency is the time from when the streamer transmits a frame of video to when you see it in the player. Set this if you want lower latency for your live stream. Read more here: https://mux.com/blog/reduced-latency-for-mux-live-streaming-now-available/ |
+| `low_latency` | `boolean` | No | This field is deprecated. Please use `latency_mode` instead. Latency is the time from when the streamer transmits a frame of video to when you see it in the player. Setting this option will enable compatibility with the LL-HLS specification for low-latency streaming. This typically has lower latency than Reduced Latency streams, and cannot be combined with Reduced Latency. |
+| `latency_mode` | `low \| reduced \| standard` | No | Latency is the time from when the streamer transmits a frame of video to when you see it in the player. Set this as an alternative to setting low latency or reduced latency flags. |
+| `test` | `boolean` | No | Marks the live stream as a test live stream when the value is set to true. A test live stream can help evaluate the Mux Video APIs without incurring any cost. There is no limit on number of test live streams created. Test live streams are watermarked with the Mux logo and limited to 5 minutes. The test live stream is disabled after the stream is active for 5 mins and the recorded asset also deleted after 24 hours. |
+| `simulcast_targets` | `object[]` | No | — |
+| `max_continuous_duration` | `number` | No | The time in seconds a live stream may be continuously active before being disconnected. Defaults to 12 hours. |
+| `meta` | `object` | No | Customer provided metadata about this live stream. Note: This metadata may be publicly available via the video player. Do not include PII or sensitive information. |
+
+<AccordionGroup>
+<Accordion title="advanced_playback_policies full type">
+
+```text
+{
+  policy?: public | signed | drm,
+  drm_configuration_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="new_asset_settings full type">
+
+```text
+{
+  input?: {
+    url?: string,
+    overlay_settings?: {
+      vertical_align?: top | middle | bottom,
+      vertical_margin?: string,
+      horizontal_align?: left | center | right,
+      horizontal_margin?: string,
+      width?: string,
+      height?: string,
+      opacity?: string
+    },
+    generated_subtitles?: {
+      name?: string,
+      passthrough?: string,
+      language_code?: en | es | it | pt | de | fr | pl | ru | nl | ca | tr | sv | uk | no | fi | sk | el | cs | hr | da | ro | bg | auto
+    }[],
+    start_time?: number,
+    end_time?: number,
+    type?: video | audio | text,
+    text_type?: subtitles | chapters,
+    language_code?: string,
+    name?: string,
+    closed_captions?: boolean,
+    passthrough?: string
+  }[],
+  inputs?: {
+    url?: string,
+    overlay_settings?: {
+      vertical_align?: top | middle | bottom,
+      vertical_margin?: string,
+      horizontal_align?: left | center | right,
+      horizontal_margin?: string,
+      width?: string,
+      height?: string,
+      opacity?: string
+    },
+    generated_subtitles?: {
+      name?: string,
+      passthrough?: string,
+      language_code?: en | es | it | pt | de | fr | pl | ru | nl | ca | tr | sv | uk | no | fi | sk | el | cs | hr | da | ro | bg | auto
+    }[],
+    start_time?: number,
+    end_time?: number,
+    type?: video | audio | text,
+    text_type?: subtitles | chapters,
+    language_code?: string,
+    name?: string,
+    closed_captions?: boolean,
+    passthrough?: string
+  }[],
+  playback_policy?: (public | signed | drm)[],
+  playback_policies?: (public | signed | drm)[],
+  advanced_playback_policies?: {
+    policy?: public | signed | drm,
+    drm_configuration_id?: string
+  }[],
+  passthrough?: string,
+  mp4_support?: none | standard | capped-1080p | audio-only | audio-only,
+  capped-1080p,
+  normalize_audio?: boolean,
+  master_access?: none | temporary,
+  test?: boolean,
+  max_resolution_tier?: 1080p | 1440p | 2160p,
+  encoding_tier?: smart | baseline | premium,
+  video_quality?: basic | plus | premium,
+  static_renditions?: {
+    resolution: highest | audio-only | 2160p | 1440p | 1080p | 720p | 540p | 480p | 360p | 270p,
+    passthrough?: string
+  }[],
+  meta?: {
+    title?: string,
+    creator_id?: string,
+    external_id?: string
+  },
+  copy_overlays?: boolean,
+  directives?: {
+    id: string
+  }[],
+  generate_shots?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="embedded_subtitles full type">
+
+```text
+{
+  name?: string,
+  passthrough?: string,
+  language_code?: string,
+  language_channel?: cc1 | cc2 | cc3 | cc4
+}[]
+```
+</Accordion>
+
+<Accordion title="generated_subtitles full type">
+
+```text
+{
+  name?: string,
+  passthrough?: string,
+  language_code?: en | en-US | es | fr | de | pt | it,
+  transcription_vocabulary_ids?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="simulcast_targets full type">
+
+```text
+{
+  passthrough?: string,
+  stream_key?: string,
+  url: string
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  stream_key?: string | null,
+  active_asset_id?: string | null,
+  recent_asset_ids?: string[] | null,
+  status?: string | null,
+  playback_ids?: {
+    id?: string | null,
+    policy?: string | null,
+    drm_configuration_id?: string | null
+  }[] | null,
+  new_asset_settings?: {
+    input?: {
+      url?: string | null,
+      overlay_settings?: {
+        vertical_align?: string | null,
+        vertical_margin?: string | null,
+        horizontal_align?: string | null,
+        horizontal_margin?: string | null,
+        width?: string | null,
+        height?: string | null,
+        opacity?: string | null
+      } | null,
+      generated_subtitles?: {
+        name?: string | null,
+        passthrough?: string | null,
+        language_code?: string | null
+      }[] | null,
+      start_time?: number | null,
+      end_time?: number | null,
+      type?: string | null,
+      text_type?: string | null,
+      language_code?: string | null,
+      name?: string | null,
+      closed_captions?: boolean | null,
+      passthrough?: string | null
+    }[] | null,
+    inputs?: {
+      url?: string | null,
+      overlay_settings?: {
+        vertical_align?: string | null,
+        vertical_margin?: string | null,
+        horizontal_align?: string | null,
+        horizontal_margin?: string | null,
+        width?: string | null,
+        height?: string | null,
+        opacity?: string | null
+      } | null,
+      generated_subtitles?: {
+        name?: string | null,
+        passthrough?: string | null,
+        language_code?: string | null
+      }[] | null,
+      start_time?: number | null,
+      end_time?: number | null,
+      type?: string | null,
+      text_type?: string | null,
+      language_code?: string | null,
+      name?: string | null,
+      closed_captions?: boolean | null,
+      passthrough?: string | null
+    }[] | null,
+    playback_policy?: string[] | null,
+    playback_policies?: string[] | null,
+    advanced_playback_policies?: {
+      policy?: string | null,
+      drm_configuration_id?: string | null
+    }[] | null,
+    passthrough?: string | null,
+    mp4_support?: string | null,
+    normalize_audio?: boolean | null,
+    master_access?: string | null,
+    test?: boolean | null,
+    max_resolution_tier?: string | null,
+    encoding_tier?: string | null,
+    video_quality?: string | null,
+    static_renditions?: {
+      resolution?: string | null,
+      passthrough?: string | null
+    }[] | null,
+    meta?: {
+      title?: string | null,
+      creator_id?: string | null,
+      external_id?: string | null
+    } | null,
+    copy_overlays?: boolean | null,
+    directives?: {
+      id?: string | null
+    }[] | null,
+    generate_shots?: boolean | null
+  } | null,
+  passthrough?: string | null,
+  audio_only?: boolean | null,
+  embedded_subtitles?: {
+    name?: string | null,
+    passthrough?: string | null,
+    language_code?: string | null,
+    language_channel?: string | null
+  }[] | null,
+  generated_subtitles?: {
+    name?: string | null,
+    passthrough?: string | null,
+    language_code?: string | null,
+    transcription_vocabulary_ids?: string[] | null
+  }[] | null,
+  reconnect_window?: number | null,
+  use_slate_for_standard_latency?: boolean | null,
+  reconnect_slate_url?: string | null,
+  reduced_latency?: boolean | null,
+  low_latency?: boolean | null,
+  simulcast_targets?: {
+    id?: string | null,
+    passthrough?: string | null,
+    status?: string | null,
+    stream_key?: string | null,
+    url?: string | null,
+    error_severity?: string | null
+  }[] | null,
+  latency_mode?: string | null,
+  test?: boolean | null,
+  max_continuous_duration?: number | null,
+  srt_passphrase?: string | null,
+  active_ingest_protocol?: string | null,
+  meta?: {
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPlaybackId
+
+`liveStreams.createPlaybackId`
+
+Create a live stream playback ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.mux.api.liveStreams.createPlaybackId({ LIVE_STREAM_ID: 'live_stream_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LIVE_STREAM_ID` | `string` | Yes | The live stream ID |
+| `policy` | `public \| signed \| drm` | No | * `public` playback IDs are accessible by constructing an HLS URL like `https://stream.mux.com/${PLAYBACK_ID}` * `signed` playback IDs should be used with tokens `https://stream.mux.com/${PLAYBACK_ID}?token={TOKEN}`. See [Secure video playback](https://docs.mux.com/guides/secure-video-playback) for details about creating tokens. * `drm` playback IDs are protected with DRM technologies. [See DRM documentation for more details](https://docs.mux.com/guides/protect-videos-with-drm). |
+| `drm_configuration_id` | `string` | No | The DRM configuration used by this playback ID. Must only be set when `policy` is set to `drm`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  policy?: string | null,
+  drm_configuration_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSimulcastTarget
+
+`liveStreams.createSimulcastTarget`
+
+Create a live stream simulcast target.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mux.api.liveStreams.createSimulcastTarget({ LIVE_STREAM_ID: 'live_stream_id', url: 'rtmp://live.example.com/app' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LIVE_STREAM_ID` | `string` | Yes | The live stream ID |
+| `passthrough` | `string` | No | Arbitrary user-supplied metadata set by you when creating a simulcast target. |
+| `stream_key` | `string` | No | Stream Key represents a stream identifier on the third party live streaming service to send the parent live stream to. Only used for RTMP(s) simulcast destinations. |
+| `url` | `string` | Yes | The RTMP(s) or SRT endpoint for a simulcast destination. * For RTMP(s) destinations, this should include the application name for the third party live streaming service, for example: `rtmp://live.example.com/app`. * For SRT destinations, this should be a fully formed SRT connection string, for example: `srt://srt-live.example.com:1234?streamid={stream_key}&passphrase={srt_passphrase}`. Note: SRT simulcast targets can only be used when an source is connected over SRT. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  passthrough?: string | null,
+  status?: string | null,
+  stream_key?: string | null,
+  url?: string | null,
+  error_severity?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`liveStreams.delete`
+
+Delete a live stream.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mux.api.liveStreams.delete({ LIVE_STREAM_ID: 'live_stream_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LIVE_STREAM_ID` | `string` | Yes | The live stream ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mux accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteManyNewAssetSettingsStaticRenditions
+
+`liveStreams.deleteManyNewAssetSettingsStaticRenditions`
+
+Delete a live stream's static renditions setting for new assets.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mux.api.liveStreams.deleteManyNewAssetSettingsStaticRenditions({ LIVE_STREAM_ID: 'live_stream_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LIVE_STREAM_ID` | `string` | Yes | The live stream ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mux accepted the call; it answered with no body. |
+
+
+
+---
+
+## deletePlaybackId
+
+`liveStreams.deletePlaybackId`
+
+Delete a live stream playback ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mux.api.liveStreams.deletePlaybackId({ LIVE_STREAM_ID: 'live_stream_id', PLAYBACK_ID: 'playback_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LIVE_STREAM_ID` | `string` | Yes | The live stream ID |
+| `PLAYBACK_ID` | `string` | Yes | The asset or live stream's playback ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mux accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteSimulcastTarget
+
+`liveStreams.deleteSimulcastTarget`
+
+Delete a live stream simulcast target.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mux.api.liveStreams.deleteSimulcastTarget({ LIVE_STREAM_ID: 'live_stream_id', SIMULCAST_TARGET_ID: '35c48f9f-dab0-5fc4-82e0-e41102972ded' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LIVE_STREAM_ID` | `string` | Yes | The live stream ID |
+| `SIMULCAST_TARGET_ID` | `string` | Yes | The ID of the simulcast target. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mux accepted the call; it answered with no body. |
+
+
+
+---
+
+## disable
+
+`liveStreams.disable`
+
+Disable a live stream.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mux.api.liveStreams.disable({ LIVE_STREAM_ID: 'live_stream_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LIVE_STREAM_ID` | `string` | Yes | The live stream ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enable
+
+`liveStreams.enable`
+
+Enable a live stream.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mux.api.liveStreams.enable({ LIVE_STREAM_ID: 'live_stream_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LIVE_STREAM_ID` | `string` | Yes | The live stream ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`liveStreams.get`
+
+Retrieve a live stream.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mux.api.liveStreams.get({ LIVE_STREAM_ID: 'live_stream_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LIVE_STREAM_ID` | `string` | Yes | The live stream ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  stream_key?: string | null,
+  active_asset_id?: string | null,
+  recent_asset_ids?: string[] | null,
+  status?: string | null,
+  playback_ids?: {
+    id?: string | null,
+    policy?: string | null,
+    drm_configuration_id?: string | null
+  }[] | null,
+  new_asset_settings?: {
+    input?: {
+      url?: string | null,
+      overlay_settings?: {
+        vertical_align?: string | null,
+        vertical_margin?: string | null,
+        horizontal_align?: string | null,
+        horizontal_margin?: string | null,
+        width?: string | null,
+        height?: string | null,
+        opacity?: string | null
+      } | null,
+      generated_subtitles?: {
+        name?: string | null,
+        passthrough?: string | null,
+        language_code?: string | null
+      }[] | null,
+      start_time?: number | null,
+      end_time?: number | null,
+      type?: string | null,
+      text_type?: string | null,
+      language_code?: string | null,
+      name?: string | null,
+      closed_captions?: boolean | null,
+      passthrough?: string | null
+    }[] | null,
+    inputs?: {
+      url?: string | null,
+      overlay_settings?: {
+        vertical_align?: string | null,
+        vertical_margin?: string | null,
+        horizontal_align?: string | null,
+        horizontal_margin?: string | null,
+        width?: string | null,
+        height?: string | null,
+        opacity?: string | null
+      } | null,
+      generated_subtitles?: {
+        name?: string | null,
+        passthrough?: string | null,
+        language_code?: string | null
+      }[] | null,
+      start_time?: number | null,
+      end_time?: number | null,
+      type?: string | null,
+      text_type?: string | null,
+      language_code?: string | null,
+      name?: string | null,
+      closed_captions?: boolean | null,
+      passthrough?: string | null
+    }[] | null,
+    playback_policy?: string[] | null,
+    playback_policies?: string[] | null,
+    advanced_playback_policies?: {
+      policy?: string | null,
+      drm_configuration_id?: string | null
+    }[] | null,
+    passthrough?: string | null,
+    mp4_support?: string | null,
+    normalize_audio?: boolean | null,
+    master_access?: string | null,
+    test?: boolean | null,
+    max_resolution_tier?: string | null,
+    encoding_tier?: string | null,
+    video_quality?: string | null,
+    static_renditions?: {
+      resolution?: string | null,
+      passthrough?: string | null
+    }[] | null,
+    meta?: {
+      title?: string | null,
+      creator_id?: string | null,
+      external_id?: string | null
+    } | null,
+    copy_overlays?: boolean | null,
+    directives?: {
+      id?: string | null
+    }[] | null,
+    generate_shots?: boolean | null
+  } | null,
+  passthrough?: string | null,
+  audio_only?: boolean | null,
+  embedded_subtitles?: {
+    name?: string | null,
+    passthrough?: string | null,
+    language_code?: string | null,
+    language_channel?: string | null
+  }[] | null,
+  generated_subtitles?: {
+    name?: string | null,
+    passthrough?: string | null,
+    language_code?: string | null,
+    transcription_vocabulary_ids?: string[] | null
+  }[] | null,
+  reconnect_window?: number | null,
+  use_slate_for_standard_latency?: boolean | null,
+  reconnect_slate_url?: string | null,
+  reduced_latency?: boolean | null,
+  low_latency?: boolean | null,
+  simulcast_targets?: {
+    id?: string | null,
+    passthrough?: string | null,
+    status?: string | null,
+    stream_key?: string | null,
+    url?: string | null,
+    error_severity?: string | null
+  }[] | null,
+  latency_mode?: string | null,
+  test?: boolean | null,
+  max_continuous_duration?: number | null,
+  srt_passphrase?: string | null,
+  active_ingest_protocol?: string | null,
+  meta?: {
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPlaybackId
+
+`liveStreams.getPlaybackId`
+
+Retrieve a live stream playback ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.mux.api.liveStreams.getPlaybackId({ LIVE_STREAM_ID: 'live_stream_id', PLAYBACK_ID: 'playback_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LIVE_STREAM_ID` | `string` | Yes | The live stream ID |
+| `PLAYBACK_ID` | `string` | Yes | The asset or live stream's playback ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  policy?: string | null,
+  drm_configuration_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSimulcastTarget
+
+`liveStreams.getSimulcastTarget`
+
+Retrieve a live stream simulcast target.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mux.api.liveStreams.getSimulcastTarget({ LIVE_STREAM_ID: 'live_stream_id', SIMULCAST_TARGET_ID: '35c48f9f-dab0-5fc4-82e0-e41102972ded' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LIVE_STREAM_ID` | `string` | Yes | The live stream ID |
+| `SIMULCAST_TARGET_ID` | `string` | Yes | The ID of the simulcast target. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  passthrough?: string | null,
+  status?: string | null,
+  stream_key?: string | null,
+  url?: string | null,
+  error_severity?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`liveStreams.list`
+
+Lists the live streams that currently exist in the current environment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mux.api.liveStreams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of items to include in the response |
+| `page` | `number` | No | Offset by this many pages, of the size of `limit` |
+| `stream_key` | `string` | No | Filter response to return live stream for this stream key only |
+| `status` | `active \| idle \| disabled` | No | `idle` indicates that there is no active broadcast. `active` indicates that there is an active broadcast and `disabled` status indicates that no future RTMP streams can be published. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  stream_key?: string | null,
+  active_asset_id?: string | null,
+  recent_asset_ids?: string[] | null,
+  status?: string | null,
+  playback_ids?: {
+    id?: string | null,
+    policy?: string | null,
+    drm_configuration_id?: string | null
+  }[] | null,
+  new_asset_settings?: {
+    input?: {
+      url?: string | null,
+      overlay_settings?: {
+        vertical_align?: string | null,
+        vertical_margin?: string | null,
+        horizontal_align?: string | null,
+        horizontal_margin?: string | null,
+        width?: string | null,
+        height?: string | null,
+        opacity?: string | null
+      } | null,
+      generated_subtitles?: {
+        name?: string | null,
+        passthrough?: string | null,
+        language_code?: string | null
+      }[] | null,
+      start_time?: number | null,
+      end_time?: number | null,
+      type?: string | null,
+      text_type?: string | null,
+      language_code?: string | null,
+      name?: string | null,
+      closed_captions?: boolean | null,
+      passthrough?: string | null
+    }[] | null,
+    inputs?: {
+      url?: string | null,
+      overlay_settings?: {
+        vertical_align?: string | null,
+        vertical_margin?: string | null,
+        horizontal_align?: string | null,
+        horizontal_margin?: string | null,
+        width?: string | null,
+        height?: string | null,
+        opacity?: string | null
+      } | null,
+      generated_subtitles?: {
+        name?: string | null,
+        passthrough?: string | null,
+        language_code?: string | null
+      }[] | null,
+      start_time?: number | null,
+      end_time?: number | null,
+      type?: string | null,
+      text_type?: string | null,
+      language_code?: string | null,
+      name?: string | null,
+      closed_captions?: boolean | null,
+      passthrough?: string | null
+    }[] | null,
+    playback_policy?: string[] | null,
+    playback_policies?: string[] | null,
+    advanced_playback_policies?: {
+      policy?: string | null,
+      drm_configuration_id?: string | null
+    }[] | null,
+    passthrough?: string | null,
+    mp4_support?: string | null,
+    normalize_audio?: boolean | null,
+    master_access?: string | null,
+    test?: boolean | null,
+    max_resolution_tier?: string | null,
+    encoding_tier?: string | null,
+    video_quality?: string | null,
+    static_renditions?: {
+      resolution?: string | null,
+      passthrough?: string | null
+    }[] | null,
+    meta?: {
+      title?: string | null,
+      creator_id?: string | null,
+      external_id?: string | null
+    } | null,
+    copy_overlays?: boolean | null,
+    directives?: {
+      id?: string | null
+    }[] | null,
+    generate_shots?: boolean | null
+  } | null,
+  passthrough?: string | null,
+  audio_only?: boolean | null,
+  embedded_subtitles?: {
+    name?: string | null,
+    passthrough?: string | null,
+    language_code?: string | null,
+    language_channel?: string | null
+  }[] | null,
+  generated_subtitles?: {
+    name?: string | null,
+    passthrough?: string | null,
+    language_code?: string | null,
+    transcription_vocabulary_ids?: string[] | null
+  }[] | null,
+  reconnect_window?: number | null,
+  use_slate_for_standard_latency?: boolean | null,
+  reconnect_slate_url?: string | null,
+  reduced_latency?: boolean | null,
+  low_latency?: boolean | null,
+  simulcast_targets?: {
+    id?: string | null,
+    passthrough?: string | null,
+    status?: string | null,
+    stream_key?: string | null,
+    url?: string | null,
+    error_severity?: string | null
+  }[] | null,
+  latency_mode?: string | null,
+  test?: boolean | null,
+  max_continuous_duration?: number | null,
+  srt_passphrase?: string | null,
+  active_ingest_protocol?: string | null,
+  meta?: {
+    title?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetStreamKey
+
+`liveStreams.resetStreamKey`
+
+Reset a live stream's stream key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mux.api.liveStreams.resetStreamKey({ LIVE_STREAM_ID: 'live_stream_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LIVE_STREAM_ID` | `string` | Yes | The live stream ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  stream_key?: string | null,
+  active_asset_id?: string | null,
+  recent_asset_ids?: string[] | null,
+  status?: string | null,
+  playback_ids?: {
+    id?: string | null,
+    policy?: string | null,
+    drm_configuration_id?: string | null
+  }[] | null,
+  new_asset_settings?: {
+    input?: {
+      url?: string | null,
+      overlay_settings?: {
+        vertical_align?: string | null,
+        vertical_margin?: string | null,
+        horizontal_align?: string | null,
+        horizontal_margin?: string | null,
+        width?: string | null,
+        height?: string | null,
+        opacity?: string | null
+      } | null,
+      generated_subtitles?: {
+        name?: string | null,
+        passthrough?: string | null,
+        language_code?: string | null
+      }[] | null,
+      start_time?: number | null,
+      end_time?: number | null,
+      type?: string | null,
+      text_type?: string | null,
+      language_code?: string | null,
+      name?: string | null,
+      closed_captions?: boolean | null,
+      passthrough?: string | null
+    }[] | null,
+    inputs?: {
+      url?: string | null,
+      overlay_settings?: {
+        vertical_align?: string | null,
+        vertical_margin?: string | null,
+        horizontal_align?: string | null,
+        horizontal_margin?: string | null,
+        width?: string | null,
+        height?: string | null,
+        opacity?: string | null
+      } | null,
+      generated_subtitles?: {
+        name?: string | null,
+        passthrough?: string | null,
+        language_code?: string | null
+      }[] | null,
+      start_time?: number | null,
+      end_time?: number | null,
+      type?: string | null,
+      text_type?: string | null,
+      language_code?: string | null,
+      name?: string | null,
+      closed_captions?: boolean | null,
+      passthrough?: string | null
+    }[] | null,
+    playback_policy?: string[] | null,
+    playback_policies?: string[] | null,
+    advanced_playback_policies?: {
+      policy?: string | null,
+      drm_configuration_id?: string | null
+    }[] | null,
+    passthrough?: string | null,
+    mp4_support?: string | null,
+    normalize_audio?: boolean | null,
+    master_access?: string | null,
+    test?: boolean | null,
+    max_resolution_tier?: string | null,
+    encoding_tier?: string | null,
+    video_quality?: string | null,
+    static_renditions?: {
+      resolution?: string | null,
+      passthrough?: string | null
+    }[] | null,
+    meta?: {
+      title?: string | null,
+      creator_id?: string | null,
+      external_id?: string | null
+    } | null,
+    copy_overlays?: boolean | null,
+    directives?: {
+      id?: string | null
+    }[] | null,
+    generate_shots?: boolean | null
+  } | null,
+  passthrough?: string | null,
+  audio_only?: boolean | null,
+  embedded_subtitles?: {
+    name?: string | null,
+    passthrough?: string | null,
+    language_code?: string | null,
+    language_channel?: string | null
+  }[] | null,
+  generated_subtitles?: {
+    name?: string | null,
+    passthrough?: string | null,
+    language_code?: string | null,
+    transcription_vocabulary_ids?: string[] | null
+  }[] | null,
+  reconnect_window?: number | null,
+  use_slate_for_standard_latency?: boolean | null,
+  reconnect_slate_url?: string | null,
+  reduced_latency?: boolean | null,
+  low_latency?: boolean | null,
+  simulcast_targets?: {
+    id?: string | null,
+    passthrough?: string | null,
+    status?: string | null,
+    stream_key?: string | null,
+    url?: string | null,
+    error_severity?: string | null
+  }[] | null,
+  latency_mode?: string | null,
+  test?: boolean | null,
+  max_continuous_duration?: number | null,
+  srt_passphrase?: string | null,
+  active_ingest_protocol?: string | null,
+  meta?: {
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## signalComplete
+
+`liveStreams.signalComplete`
+
+Signal a live stream is finished.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mux.api.liveStreams.signalComplete({ LIVE_STREAM_ID: 'live_stream_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LIVE_STREAM_ID` | `string` | Yes | The live stream ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`liveStreams.update`
+
+Update a live stream.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mux.api.liveStreams.update({ LIVE_STREAM_ID: 'live_stream_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LIVE_STREAM_ID` | `string` | Yes | The live stream ID |
+| `passthrough` | `string` | No | Arbitrary user-supplied metadata set for the live stream. Max 255 characters. In order to clear this value, the field should be included with an empty-string value. |
+| `latency_mode` | `low \| reduced \| standard` | No | Latency is the time from when the streamer transmits a frame of video to when you see it in the player. Set this as an alternative to setting low latency or reduced latency flags. |
+| `reconnect_window` | `number` | No | When live streaming software disconnects from Mux, either intentionally or due to a drop in the network, the Reconnect Window is the time in seconds that Mux should wait for the streaming software to reconnect before considering the live stream finished and completing the recorded asset. If not specified directly, Standard Latency streams have a Reconnect Window of 60 seconds; Reduced and Low Latency streams have a default of 0 seconds, or no Reconnect Window. For that reason, we suggest specifying a value other than zero for Reduced and Low Latency streams. Reduced and Low Latency streams with a Reconnect Window greater than zero will insert slate media into the recorded asset while waiting for the streaming software to reconnect or when there are brief interruptions in the live stream media. When using a Reconnect Window setting higher than 60 seconds with a Standard Latency stream, we highly recommend enabling slate with the `use_slate_for_standard_latency` option. |
+| `use_slate_for_standard_latency` | `boolean` | No | By default, Standard Latency live streams do not have slate media inserted while waiting for live streaming software to reconnect to Mux. Setting this to true enables slate insertion on a Standard Latency stream. |
+| `reconnect_slate_url` | `string` | No | The URL of the image file that Mux should download and use as slate media during interruptions of the live stream media. This file will be downloaded each time a new recorded asset is created from the live stream. Set this to a blank string to clear the value so that the default slate media will be used. |
+| `max_continuous_duration` | `number` | No | The time in seconds a live stream may be continuously active before being disconnected. Defaults to 12 hours. |
+| `new_asset_settings` | `object` | No | Updates the new asset settings to use to generate a new asset for this live stream. Only the `mp4_support`, `master_access`, and `video_quality` settings may be updated. |
+| `meta` | `object` | No | Customer provided metadata about this live stream. Note: This metadata may be publicly available via the video player. Do not include PII or sensitive information. |
+
+<AccordionGroup>
+<Accordion title="new_asset_settings full type">
+
+```text
+{
+  mp4_support?: none | standard | capped-1080p | audio-only | audio-only,
+  capped-1080p,
+  master_access?: temporary | none,
+  video_quality?: plus | premium,
+  meta?: {
+    title?: string,
+    creator_id?: string,
+    external_id?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  stream_key?: string | null,
+  active_asset_id?: string | null,
+  recent_asset_ids?: string[] | null,
+  status?: string | null,
+  playback_ids?: {
+    id?: string | null,
+    policy?: string | null,
+    drm_configuration_id?: string | null
+  }[] | null,
+  new_asset_settings?: {
+    input?: {
+      url?: string | null,
+      overlay_settings?: {
+        vertical_align?: string | null,
+        vertical_margin?: string | null,
+        horizontal_align?: string | null,
+        horizontal_margin?: string | null,
+        width?: string | null,
+        height?: string | null,
+        opacity?: string | null
+      } | null,
+      generated_subtitles?: {
+        name?: string | null,
+        passthrough?: string | null,
+        language_code?: string | null
+      }[] | null,
+      start_time?: number | null,
+      end_time?: number | null,
+      type?: string | null,
+      text_type?: string | null,
+      language_code?: string | null,
+      name?: string | null,
+      closed_captions?: boolean | null,
+      passthrough?: string | null
+    }[] | null,
+    inputs?: {
+      url?: string | null,
+      overlay_settings?: {
+        vertical_align?: string | null,
+        vertical_margin?: string | null,
+        horizontal_align?: string | null,
+        horizontal_margin?: string | null,
+        width?: string | null,
+        height?: string | null,
+        opacity?: string | null
+      } | null,
+      generated_subtitles?: {
+        name?: string | null,
+        passthrough?: string | null,
+        language_code?: string | null
+      }[] | null,
+      start_time?: number | null,
+      end_time?: number | null,
+      type?: string | null,
+      text_type?: string | null,
+      language_code?: string | null,
+      name?: string | null,
+      closed_captions?: boolean | null,
+      passthrough?: string | null
+    }[] | null,
+    playback_policy?: string[] | null,
+    playback_policies?: string[] | null,
+    advanced_playback_policies?: {
+      policy?: string | null,
+      drm_configuration_id?: string | null
+    }[] | null,
+    passthrough?: string | null,
+    mp4_support?: string | null,
+    normalize_audio?: boolean | null,
+    master_access?: string | null,
+    test?: boolean | null,
+    max_resolution_tier?: string | null,
+    encoding_tier?: string | null,
+    video_quality?: string | null,
+    static_renditions?: {
+      resolution?: string | null,
+      passthrough?: string | null
+    }[] | null,
+    meta?: {
+      title?: string | null,
+      creator_id?: string | null,
+      external_id?: string | null
+    } | null,
+    copy_overlays?: boolean | null,
+    directives?: {
+      id?: string | null
+    }[] | null,
+    generate_shots?: boolean | null
+  } | null,
+  passthrough?: string | null,
+  audio_only?: boolean | null,
+  embedded_subtitles?: {
+    name?: string | null,
+    passthrough?: string | null,
+    language_code?: string | null,
+    language_channel?: string | null
+  }[] | null,
+  generated_subtitles?: {
+    name?: string | null,
+    passthrough?: string | null,
+    language_code?: string | null,
+    transcription_vocabulary_ids?: string[] | null
+  }[] | null,
+  reconnect_window?: number | null,
+  use_slate_for_standard_latency?: boolean | null,
+  reconnect_slate_url?: string | null,
+  reduced_latency?: boolean | null,
+  low_latency?: boolean | null,
+  simulcast_targets?: {
+    id?: string | null,
+    passthrough?: string | null,
+    status?: string | null,
+    stream_key?: string | null,
+    url?: string | null,
+    error_severity?: string | null
+  }[] | null,
+  latency_mode?: string | null,
+  test?: boolean | null,
+  max_continuous_duration?: number | null,
+  srt_passphrase?: string | null,
+  active_ingest_protocol?: string | null,
+  meta?: {
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEmbeddedSubtitles
+
+`liveStreams.updateEmbeddedSubtitles`
+
+Update a live stream's embedded subtitles.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mux.api.liveStreams.updateEmbeddedSubtitles({ LIVE_STREAM_ID: 'live_stream_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LIVE_STREAM_ID` | `string` | Yes | The live stream ID |
+| `embedded_subtitles` | `object[]` | No | Describe the embedded closed caption contents of the incoming live stream. |
+
+<AccordionGroup>
+<Accordion title="embedded_subtitles full type">
+
+```text
+{
+  name?: string,
+  passthrough?: string,
+  language_code?: string,
+  language_channel?: cc1 | cc2 | cc3 | cc4
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  stream_key?: string | null,
+  active_asset_id?: string | null,
+  recent_asset_ids?: string[] | null,
+  status?: string | null,
+  playback_ids?: {
+    id?: string | null,
+    policy?: string | null,
+    drm_configuration_id?: string | null
+  }[] | null,
+  new_asset_settings?: {
+    input?: {
+      url?: string | null,
+      overlay_settings?: {
+        vertical_align?: string | null,
+        vertical_margin?: string | null,
+        horizontal_align?: string | null,
+        horizontal_margin?: string | null,
+        width?: string | null,
+        height?: string | null,
+        opacity?: string | null
+      } | null,
+      generated_subtitles?: {
+        name?: string | null,
+        passthrough?: string | null,
+        language_code?: string | null
+      }[] | null,
+      start_time?: number | null,
+      end_time?: number | null,
+      type?: string | null,
+      text_type?: string | null,
+      language_code?: string | null,
+      name?: string | null,
+      closed_captions?: boolean | null,
+      passthrough?: string | null
+    }[] | null,
+    inputs?: {
+      url?: string | null,
+      overlay_settings?: {
+        vertical_align?: string | null,
+        vertical_margin?: string | null,
+        horizontal_align?: string | null,
+        horizontal_margin?: string | null,
+        width?: string | null,
+        height?: string | null,
+        opacity?: string | null
+      } | null,
+      generated_subtitles?: {
+        name?: string | null,
+        passthrough?: string | null,
+        language_code?: string | null
+      }[] | null,
+      start_time?: number | null,
+      end_time?: number | null,
+      type?: string | null,
+      text_type?: string | null,
+      language_code?: string | null,
+      name?: string | null,
+      closed_captions?: boolean | null,
+      passthrough?: string | null
+    }[] | null,
+    playback_policy?: string[] | null,
+    playback_policies?: string[] | null,
+    advanced_playback_policies?: {
+      policy?: string | null,
+      drm_configuration_id?: string | null
+    }[] | null,
+    passthrough?: string | null,
+    mp4_support?: string | null,
+    normalize_audio?: boolean | null,
+    master_access?: string | null,
+    test?: boolean | null,
+    max_resolution_tier?: string | null,
+    encoding_tier?: string | null,
+    video_quality?: string | null,
+    static_renditions?: {
+      resolution?: string | null,
+      passthrough?: string | null
+    }[] | null,
+    meta?: {
+      title?: string | null,
+      creator_id?: string | null,
+      external_id?: string | null
+    } | null,
+    copy_overlays?: boolean | null,
+    directives?: {
+      id?: string | null
+    }[] | null,
+    generate_shots?: boolean | null
+  } | null,
+  passthrough?: string | null,
+  audio_only?: boolean | null,
+  embedded_subtitles?: {
+    name?: string | null,
+    passthrough?: string | null,
+    language_code?: string | null,
+    language_channel?: string | null
+  }[] | null,
+  generated_subtitles?: {
+    name?: string | null,
+    passthrough?: string | null,
+    language_code?: string | null,
+    transcription_vocabulary_ids?: string[] | null
+  }[] | null,
+  reconnect_window?: number | null,
+  use_slate_for_standard_latency?: boolean | null,
+  reconnect_slate_url?: string | null,
+  reduced_latency?: boolean | null,
+  low_latency?: boolean | null,
+  simulcast_targets?: {
+    id?: string | null,
+    passthrough?: string | null,
+    status?: string | null,
+    stream_key?: string | null,
+    url?: string | null,
+    error_severity?: string | null
+  }[] | null,
+  latency_mode?: string | null,
+  test?: boolean | null,
+  max_continuous_duration?: number | null,
+  srt_passphrase?: string | null,
+  active_ingest_protocol?: string | null,
+  meta?: {
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateGeneratedSubtitles
+
+`liveStreams.updateGeneratedSubtitles`
+
+Update a live stream's generated subtitles.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mux.api.liveStreams.updateGeneratedSubtitles({ LIVE_STREAM_ID: 'live_stream_id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LIVE_STREAM_ID` | `string` | Yes | The live stream ID |
+| `generated_subtitles` | `object[]` | No | Update automated speech recognition subtitle configuration for a live stream. At most one subtitle track is allowed. |
+
+<AccordionGroup>
+<Accordion title="generated_subtitles full type">
+
+```text
+{
+  name?: string,
+  passthrough?: string,
+  language_code?: en | en-US | es | fr | de | pt | it,
+  transcription_vocabulary_ids?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  stream_key?: string | null,
+  active_asset_id?: string | null,
+  recent_asset_ids?: string[] | null,
+  status?: string | null,
+  playback_ids?: {
+    id?: string | null,
+    policy?: string | null,
+    drm_configuration_id?: string | null
+  }[] | null,
+  new_asset_settings?: {
+    input?: {
+      url?: string | null,
+      overlay_settings?: {
+        vertical_align?: string | null,
+        vertical_margin?: string | null,
+        horizontal_align?: string | null,
+        horizontal_margin?: string | null,
+        width?: string | null,
+        height?: string | null,
+        opacity?: string | null
+      } | null,
+      generated_subtitles?: {
+        name?: string | null,
+        passthrough?: string | null,
+        language_code?: string | null
+      }[] | null,
+      start_time?: number | null,
+      end_time?: number | null,
+      type?: string | null,
+      text_type?: string | null,
+      language_code?: string | null,
+      name?: string | null,
+      closed_captions?: boolean | null,
+      passthrough?: string | null
+    }[] | null,
+    inputs?: {
+      url?: string | null,
+      overlay_settings?: {
+        vertical_align?: string | null,
+        vertical_margin?: string | null,
+        horizontal_align?: string | null,
+        horizontal_margin?: string | null,
+        width?: string | null,
+        height?: string | null,
+        opacity?: string | null
+      } | null,
+      generated_subtitles?: {
+        name?: string | null,
+        passthrough?: string | null,
+        language_code?: string | null
+      }[] | null,
+      start_time?: number | null,
+      end_time?: number | null,
+      type?: string | null,
+      text_type?: string | null,
+      language_code?: string | null,
+      name?: string | null,
+      closed_captions?: boolean | null,
+      passthrough?: string | null
+    }[] | null,
+    playback_policy?: string[] | null,
+    playback_policies?: string[] | null,
+    advanced_playback_policies?: {
+      policy?: string | null,
+      drm_configuration_id?: string | null
+    }[] | null,
+    passthrough?: string | null,
+    mp4_support?: string | null,
+    normalize_audio?: boolean | null,
+    master_access?: string | null,
+    test?: boolean | null,
+    max_resolution_tier?: string | null,
+    encoding_tier?: string | null,
+    video_quality?: string | null,
+    static_renditions?: {
+      resolution?: string | null,
+      passthrough?: string | null
+    }[] | null,
+    meta?: {
+      title?: string | null,
+      creator_id?: string | null,
+      external_id?: string | null
+    } | null,
+    copy_overlays?: boolean | null,
+    directives?: {
+      id?: string | null
+    }[] | null,
+    generate_shots?: boolean | null
+  } | null,
+  passthrough?: string | null,
+  audio_only?: boolean | null,
+  embedded_subtitles?: {
+    name?: string | null,
+    passthrough?: string | null,
+    language_code?: string | null,
+    language_channel?: string | null
+  }[] | null,
+  generated_subtitles?: {
+    name?: string | null,
+    passthrough?: string | null,
+    language_code?: string | null,
+    transcription_vocabulary_ids?: string[] | null
+  }[] | null,
+  reconnect_window?: number | null,
+  use_slate_for_standard_latency?: boolean | null,
+  reconnect_slate_url?: string | null,
+  reduced_latency?: boolean | null,
+  low_latency?: boolean | null,
+  simulcast_targets?: {
+    id?: string | null,
+    passthrough?: string | null,
+    status?: string | null,
+    stream_key?: string | null,
+    url?: string | null,
+    error_severity?: string | null
+  }[] | null,
+  latency_mode?: string | null,
+  test?: boolean | null,
+  max_continuous_duration?: number | null,
+  srt_passphrase?: string | null,
+  active_ingest_protocol?: string | null,
+  meta?: {
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNewAssetSettingsStaticRenditions
+
+`liveStreams.updateNewAssetSettingsStaticRenditions`
+
+Update live stream static renditions for new assets.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mux.api.liveStreams.updateNewAssetSettingsStaticRenditions({
+	LIVE_STREAM_ID: 'live_stream_id',
+	static_renditions: [{ resolution: 'highest' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LIVE_STREAM_ID` | `string` | Yes | The live stream ID |
+| `static_renditions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="static_renditions full type">
+
+```text
+{
+  resolution: highest | audio-only | 2160p | 1440p | 1080p | 720p | 540p | 480p | 360p | 270p,
+  passthrough?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  stream_key?: string | null,
+  active_asset_id?: string | null,
+  recent_asset_ids?: string[] | null,
+  status?: string | null,
+  playback_ids?: {
+    id?: string | null,
+    policy?: string | null,
+    drm_configuration_id?: string | null
+  }[] | null,
+  new_asset_settings?: {
+    input?: {
+      url?: string | null,
+      overlay_settings?: {
+        vertical_align?: string | null,
+        vertical_margin?: string | null,
+        horizontal_align?: string | null,
+        horizontal_margin?: string | null,
+        width?: string | null,
+        height?: string | null,
+        opacity?: string | null
+      } | null,
+      generated_subtitles?: {
+        name?: string | null,
+        passthrough?: string | null,
+        language_code?: string | null
+      }[] | null,
+      start_time?: number | null,
+      end_time?: number | null,
+      type?: string | null,
+      text_type?: string | null,
+      language_code?: string | null,
+      name?: string | null,
+      closed_captions?: boolean | null,
+      passthrough?: string | null
+    }[] | null,
+    inputs?: {
+      url?: string | null,
+      overlay_settings?: {
+        vertical_align?: string | null,
+        vertical_margin?: string | null,
+        horizontal_align?: string | null,
+        horizontal_margin?: string | null,
+        width?: string | null,
+        height?: string | null,
+        opacity?: string | null
+      } | null,
+      generated_subtitles?: {
+        name?: string | null,
+        passthrough?: string | null,
+        language_code?: string | null
+      }[] | null,
+      start_time?: number | null,
+      end_time?: number | null,
+      type?: string | null,
+      text_type?: string | null,
+      language_code?: string | null,
+      name?: string | null,
+      closed_captions?: boolean | null,
+      passthrough?: string | null
+    }[] | null,
+    playback_policy?: string[] | null,
+    playback_policies?: string[] | null,
+    advanced_playback_policies?: {
+      policy?: string | null,
+      drm_configuration_id?: string | null
+    }[] | null,
+    passthrough?: string | null,
+    mp4_support?: string | null,
+    normalize_audio?: boolean | null,
+    master_access?: string | null,
+    test?: boolean | null,
+    max_resolution_tier?: string | null,
+    encoding_tier?: string | null,
+    video_quality?: string | null,
+    static_renditions?: {
+      resolution?: string | null,
+      passthrough?: string | null
+    }[] | null,
+    meta?: {
+      title?: string | null,
+      creator_id?: string | null,
+      external_id?: string | null
+    } | null,
+    copy_overlays?: boolean | null,
+    directives?: {
+      id?: string | null
+    }[] | null,
+    generate_shots?: boolean | null
+  } | null,
+  passthrough?: string | null,
+  audio_only?: boolean | null,
+  embedded_subtitles?: {
+    name?: string | null,
+    passthrough?: string | null,
+    language_code?: string | null,
+    language_channel?: string | null
+  }[] | null,
+  generated_subtitles?: {
+    name?: string | null,
+    passthrough?: string | null,
+    language_code?: string | null,
+    transcription_vocabulary_ids?: string[] | null
+  }[] | null,
+  reconnect_window?: number | null,
+  use_slate_for_standard_latency?: boolean | null,
+  reconnect_slate_url?: string | null,
+  reduced_latency?: boolean | null,
+  low_latency?: boolean | null,
+  simulcast_targets?: {
+    id?: string | null,
+    passthrough?: string | null,
+    status?: string | null,
+    stream_key?: string | null,
+    url?: string | null,
+    error_severity?: string | null
+  }[] | null,
+  latency_mode?: string | null,
+  test?: boolean | null,
+  max_continuous_duration?: number | null,
+  srt_passphrase?: string | null,
+  active_ingest_protocol?: string | null,
+  meta?: {
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

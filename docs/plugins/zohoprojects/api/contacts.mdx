@@ -1,0 +1,337 @@
+---
+title: "Zoho Projects API: Contacts"
+sidebarTitle: "Contacts"
+description: "Zoho Projects API reference for Contacts: 6 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## convertContactToClientUser
+
+`contacts.convertContactToClientUser`
+
+Convert contact to a client user in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.contacts.convertContactToClientUser({ portal_id: '123456789', contact_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `contact_id` | `string` | Yes | Identifier of a contact. Obtained from the [Get Contacts API](contacts#contacts-create_new_contacts) - the "id" field in the response corresponds to contact_id. |
+| `email` | `string` | No | Enter the email ID. |
+| `profileId` | `number` | No | Enter the profile ID. You can obtain it from the [Get Profiles API](profiles#profiles-get_all_portal_profiles) (the "id" field in the response). |
+| `invoice_rate` | `string` | No | Enter the invoice rate of the user. E.g. $30 per hour. |
+| `workprojects` | `string[]` | No | Enter the project IDs. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `all_projects` | `boolean` | No | Specify whether to select all projects. &lt;/br&gt;Accepted values: true or false. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## create
+
+`contacts.create`
+
+Create new contacts in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.contacts.create({ portal_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `contacts` | `object[]` | No | Enter the contact details. |
+| `workprojects` | `string[]` | No | Enter the project IDs. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `bulkprojects` | `object` | No | Enter the project details |
+| `clientId` | `number` | No | Enter the customer ID. You can obtain it from the [Get Customers API](clients_and_customers#clients_and_customers-get_customers_all) (the "id" field in the response). |
+| `clientName` | `string` | No | Enter the customer name. |
+| `projectId` | `number` | No | Enter the project ID. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `all_projects` | `boolean` | No | Specify whether to select all projects. &lt;/br&gt;Accepted values: true or false. |
+| `primaryclient` | `yes \| no` | No | Specify whether the client is a primary client.&lt;/br&gt; &lt;b&gt;Accepted values&lt;/b&gt; : yes or no. |
+| `customer_type` | `1 \| 2` | No | Enter the customer type. &lt;/br&gt;Accepted values: 1 (Business), 2 (Individual). |
+| `currency_code` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  email?: string,
+  first_name?: string,
+  last_name?: string,
+  invoice_rate?: string,
+  projects?: string[],
+  all_projects?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="bulkprojects full type">
+
+```text
+{
+  select_all?: boolean,
+  selected?: {
+    group_ids?: string[],
+    project_ids?: string[]
+  },
+  unselected?: {
+    group_ids?: string[],
+    project_ids?: string[]
+  },
+  rateupdatedprojects?: Record<string, string>,
+  costrateupdatedprojects?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  invoice_rate?: string | null,
+  clientId?: string | null,
+  crm_contactId?: string | null,
+  displayName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Remove a contact from the Zoho Projects portal.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.contacts.delete({ portal_id: '123456789', contact_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `contact_id` | `string` | Yes | Identifier of a contact. Obtained from the [Get Contacts API](contacts#contacts-create_new_contacts) - the "id" field in the response corresponds to contact_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`contacts.get`
+
+Retrieve details of a contact from the Zoho Projects portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.contacts.get({ portal_id: '123456789', contact_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `contact_id` | `string` | Yes | Identifier of a contact. Obtained from the [Get Contacts API](contacts#contacts-create_new_contacts) - the "id" field in the response corresponds to contact_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PROFILES` | `object[] \| null` | No | — |
+| `INVOICE_RATE` | `string \| null` | No | — |
+| `NEW_CLIENT_ALLOWED` | `boolean \| null` | No | — |
+| `PROJECTS` | `object[] \| null` | No | — |
+| `LAST_NAME` | `string \| null` | No | — |
+| `ISINVINTEG` | `boolean \| null` | No | — |
+| `FIRST_NAME` | `string \| null` | No | — |
+| `DISPLAY_NAME` | `string \| null` | No | — |
+| `CLIENT_ID` | `string \| null` | No | — |
+| `REDIRECTURL` | `string \| null` | No | — |
+| `EMAIL_ID` | `string \| null` | No | — |
+| `CONTACT_ID` | `string \| null` | No | — |
+| `total_nonviewable_projects` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PROFILES full type">
+
+```text
+{
+  created_time?: string | null,
+  updated_time?: string | null,
+  is_primary?: boolean | null,
+  created_user?: string | null,
+  updated_time_format?: string | null,
+  created_by_zpuid?: string | null,
+  is_default?: boolean | null,
+  type?: number | null,
+  created_by?: string | null,
+  name?: string | null,
+  updated_by?: string | null,
+  id?: string | null,
+  is_client?: boolean | null,
+  updated_by_zpuid?: string | null,
+  updated_user?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="PROJECTS full type">
+
+```text
+{
+  PROJNUMBER?: string | null,
+  PROJID?: string | null,
+  PROJNAME?: string | null,
+  ISADDED?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+Retrieve all contacts from the Zoho Projects portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.contacts.list({ portal_id: '123456789', client_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `client_id` | `string` | Yes | Identifier of a client. Obtained from the [Get Clients API](clients_and_customers#clients_and_customers-get_customers) - the "id" field in the response corresponds to client_id. |
+| `index` | `number` | No | Enter the index of the record. |
+| `range` | `number` | No | Enter the range of the record. |
+| `search_string` | `string` | No | Enter the search term. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  invoice_rate?: string | null,
+  clientId?: string | null,
+  crm_contactId?: string | null,
+  displayName?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`contacts.update`
+
+Update a contact in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.contacts.update({ portal_id: '123456789', contact_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `contact_id` | `string` | Yes | Identifier of a contact. Obtained from the [Get Contacts API](contacts#contacts-create_new_contacts) - the "id" field in the response corresponds to contact_id. |
+| `email` | `string` | No | Enter the email ID. |
+| `first_name` | `string` | No | Enter the first name. |
+| `last_name` | `string` | No | Enter the last name. |
+| `invoice_rate` | `string` | No | Enter the invoice rate of the user. E.g. $30 per hour. |
+| `projects` | `string[]` | No | Enter the project IDs. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `all_projects` | `boolean` | No | Specify whether to select all projects. &lt;/br&gt;Accepted values: true or false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `invoice_rate` | `string \| null` | No | — |
+| `clientId` | `string \| null` | No | — |
+| `crm_contactId` | `string \| null` | No | — |
+| `projects` | `any[] \| null` | No | — |
+| `displayName` | `string \| null` | No | — |
+
+
+
+---
+

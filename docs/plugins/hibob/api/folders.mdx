@@ -1,0 +1,81 @@
+---
+title: "HiBob API: Folders"
+sidebarTitle: "Folders"
+description: "HiBob API reference for Folders: 2 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`folders.delete`
+
+Use this endpoint to delete a specific document from a custom folder of a specific employee in Bob. &lt;br&gt;&lt;br&gt;Make sure you set the right permissions to the Service User in order to remove the file. See more details in &lt;a href="https://help.hibob.com/hc/en-us/articles/4409792096273-Create-a-document-folder#h_01HDNE82T44QA6632JB9ZGPZ6G"&gt;How to set up permissions for People's Docs &lt;/a&gt;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hibob.api.folders.delete({ id: '1001', docId: '112476', folderId: '3412' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the Employee. You can obtain the employee ID from the employee data. |
+| `docId` | `string` | Yes | The ID of the document you want to delete. You can obtain the employee's documents using the &lt;a href="https://apidocs.hibob.com/reference/get_docs-people-id"&gt;Download list of documents of an employee&lt;/a&gt; endpoint. |
+| `folderId` | `string` | Yes | The ID of the custom folder the document is stored in. You can obtain the custom folder ID using the &lt;a href="https://apidocs.hibob.com/reference/get_docs-people-id"&gt;Download list of documents of an employee&lt;/a&gt; endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## listMetadata
+
+`folders.listMetadata`
+
+Use this endpoint to get the a list of available folders and their metadata, including the folder ID. Use the ID when uploading a file to a specific folder.
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.folders.listMetadata({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: {
+    value?: string | null
+  } | null,
+  name?: {
+    value?: string | null
+  } | null,
+  folderType?: {
+    value?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

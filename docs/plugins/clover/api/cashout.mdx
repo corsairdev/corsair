@@ -1,0 +1,291 @@
+---
+title: "Clover API: Cashout"
+sidebarTitle: "Cashout"
+description: "Clover API reference for Cashout: 1 `clover.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Clover API reference](/plugins/clover/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`cashout.create`
+
+Request cashout of gift card balance. Clover POST /v1/cashout.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.cashout.create({ source: 'northwind-source' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Single-pay Clover gift card token (cToken) indicating the gift card details and metadata. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| null` | No | Charge amount in cents. If the charge request includes tax (`tax_rate_uuid` or `tax_amount`), this value must be the sum of any item prices and any tax or tip. For example, if the item cost = $10 and the tax is $1, the amount is 1100 cents ($11). Format: cents |
+| `tax_amount` | `number \| null` | No | Amount paid in taxes. This value is not automatically added to the total amount. Your app must ensure the Amount property is the total final amount to charge the customer. |
+| `tip_amount` | `number \| null` | No | Amount paid in tips. This value is automatically added to the total amount when the transaction is finalized. |
+| `additional_charges` | `object \| null` | No | Additional surcharge or other fee applied on the transaction. |
+| `amount_refunded` | `number \| null` | No | Amount refunded in cents. This value can be less than the amount property on the charge if a partial refund is issued. |
+| `partial_auth` | `boolean \| null` | No | Indicates if the transaction was partially approved. |
+| `billing_details` | `object \| null` | No | — |
+| `captured` | `boolean \| null` | No | Indicates whether to immediately capture the charge. Values: True - Default. False - Indicates the charge transaction type is AUTH (or PRE-AUTH), and the charge can be captured later using the [capture a charge](https://docs.clover.com/reference/capturecharge) endpoint. |
+| `created` | `number \| null` | No | Charge creation time (Unix timestamp in milliseconds). |
+| `currency` | `string \| null` | No | Three-letter [ISO 4217 currency code](https://www.iso.org/iso-4217-currency-codes.html). Format: Lower case Length: Maximum 3 |
+| `customer` | `string \| null` | No | Unique identifier of the customer associated with the charge. |
+| `description` | `string \| null \| null` | No | Detail description of the charge. |
+| `external_reference_id` | `string \| null` | No | Unique identifier (ID), such as an invoice or purchase order (PO) number, that is sent to the merchant's gateway and displayed in settlement records. Format: Supported for US—alphanumeric characters with in-between spaces. Length: Maximum 12, including spaces and alphanumeric characters. |
+| `external_customer_reference` | `string \| null` | No | Customer reference number from the merchant's order management system. |
+| `auth_code` | `string \| null \| null` | No | Authorization code of the charge, if available. |
+| `ref_num` | `string \| null \| null` | No | Reference number returned from the payment gateway when the transaction is successful. |
+| `failure_code` | `string \| null \| null` | No | Error code explaining the reason for the charge failure. |
+| `failure_message` | `string \| null \| null` | No | Detailed information about the reason for the charge failure. |
+| `warning_message` | `string \| null \| null` | No | Detailed warning information about the charge. Example: Missing original transaction identifer for c-token. |
+| `id` | `string \| null` | No | Unique identifier of the charge. |
+| `livemode` | `boolean \| null` | No | Indicates whether the token object is live in production. |
+| `metadata` | `string \| null` | No | Set of key-value pairs that you can attach to the object. This parameter is useful for storing additional information about the object in a structured format. Length: Maximum 500 characters |
+| `object` | `string \| null` | No | Object type. |
+| `order` | `string \| null` | No | Unique identifier of the order. |
+| `outcome` | `any \| object \| null` | No | Explanation of whether and why the payment was accepted. |
+| `paid` | `boolean \| null` | No | Indicates whether the charge was successful or authorized for capture. |
+| `payment_method_details` | `string \| null` | No | Indicates the payment method used for the charge. |
+| `on_behalf_of` | `boolean \| null` | No | Indicates the transaction was made on someone's behalf. |
+| `debt_payment` | `string \| null` | No | Indicates the status of the charge. |
+| `receipt_email` | `string \| null \| null` | No | Email address to which the charge receipt is sent. Receipts are sent only after the charge is paid. **Note:** Receipts are not sent in the sandbox environment. |
+| `receipt_number` | `string \| null \| null` | No | Receipt number of the charge. |
+| `receipt_url` | `string \| null` | No | URL where the charge receipt is accessible. The receipt displays the latest state of the charge, including any refunds. If the charge is for an invoice, the receipt is displayed as an invoice. |
+| `site_url` | `string \| null` | No | URL of the site performing the e-commerce transaction. **Default:** `clover.com` **Constraints:** Length: 4–13 characters. Allowed characters: Alphanumeric, periods (`.`), and hyphens (`-`) only. **Note:** Do not include protocol (for example, `https://`) or `www`. |
+| `refunded` | `boolean \| null` | No | Indicates whether the charge was fully refunded or partial refunded. Values: True - Full refunded False - Partially refunded |
+| `shipping` | `object \| null` | No | Shipping information for the charge. |
+| `source` | `object \| null` | No | Payment source of the charge. This can be a token or an alternate tender. |
+| `status` | `string \| null` | No | Payment status of the charge. |
+| `stored_credentials` | `object \| null` | No | Stored credentials for a transaction. For initial and subsequent payments with a saved card, stored credentials are available only with multi-pay (mTokens) tokens. Please ensure the `sequence` field within this object is correctly set to `FIRST` for the initial transaction or `SUBSEQUENT` for all others. See [Save a card for future transactions](https://docs.clover.com/dev/docs/save-a-card-for-future-transactions) for more information. |
+| `soft_descriptor` | `object \| null` | No | Soft descriptor information for a transaction. This information displays on the customer's card statement in place of the merchant's business information on record. |
+| `threeds` | `object \| null` | No | 3DSecure validation result. |
+| `gift_card` | `object \| null` | No | Indicates meta data of the gift card. |
+| `level2` | `object \| null` | No | Additional data for purchase card transactions (US only). |
+| `level3` | `object \| null` | No | Additional data for purchase card level3 transactions (US only). Supported for Mastercard&reg; and Visa&reg only. Purchase card level2 is mandatory for level3 transactions. |
+| `saved_credentials_on_file` | `object \| null` | No | Data about any surcharge or other fee applied to a transaction. |
+| `ecomind` | `string \| null` | No | Indicates the source of the card data. |
+| `amount_captured` | `number \| null` | No | Total amount captured for pre-auth transactions. |
+
+<AccordionGroup>
+<Accordion title="additional_charges full type">
+
+```text
+{
+  amount?: number | null,
+  id?: string | null,
+  rate?: number | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing_details full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    country?: string | null | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null | null,
+  email?: string | null | null,
+  name?: string | null | null,
+  phone?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="outcome full type">
+
+```text
+any | {
+  network_status?: string | null,
+  reason?: string | null | null,
+  rule?: string | null,
+  seller_message?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  address?: {
+    city?: string | null | null,
+    country?: string | null | null,
+    line1?: string | null | null,
+    line2?: string | null | null,
+    postal_code?: string | null | null,
+    state?: string | null | null
+  } | null,
+  carrier?: string | null | null,
+  name?: string | null | null,
+  phone?: string | null | null,
+  tracking_number?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  address_city?: string | null | null,
+  address_country?: string | null | null,
+  address_line1?: string | null | null,
+  address_line1_check?: string | null | null,
+  address_line2?: string | null | null,
+  address_state?: string | null | null,
+  address_zip?: string | null | null,
+  address_zip_check?: string | null | null,
+  brand?: string | null | null,
+  country?: string | null | null,
+  cvc_check?: string | null | null,
+  exp_month?: string | null,
+  exp_year?: string | null,
+  fingerprint?: string | null,
+  first6?: string | null,
+  funding?: string | null,
+  last4?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="stored_credentials full type">
+
+```text
+{
+  sequence?: string | null,
+  is_scheduled?: boolean | null,
+  initiator?: string | null,
+  installment_info?: {
+    bill_pay_indicator?: string | null,
+    invoice_number?: string | null,
+    description?: string | null,
+    total_count?: number | null,
+    total_amount?: number | null,
+    sequence_number?: number | null,
+    amount_type?: string | null,
+    interval?: string | null,
+    interval_count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="soft_descriptor full type">
+
+```text
+{
+  dba_name?: string | null,
+  street?: string | null,
+  city?: string | null,
+  region?: string | null,
+  postal_code?: string | null,
+  country_code?: string | null,
+  merchant_contact_info?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="threeds full type">
+
+```text
+{
+  validation_result?: string | null,
+  source?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gift_card full type">
+
+```text
+{
+  previous_balance?: number | null,
+  new_balance?: number | null,
+  lock_amount?: number | null,
+  expiration_date?: string | null,
+  lock_id?: number | null,
+  number?: string | null,
+  security_card_value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="level2 full type">
+
+```text
+{
+  tax_amount?: number | null,
+  tax_indicator?: number | null,
+  purchase_identifier?: string | null,
+  pc_order_number?: string | null,
+  discount_amount?: number | null,
+  freight_amount?: number | null,
+  duty_amount?: number | null,
+  destination_postal_code?: string | null,
+  ship_from_postal_code?: string | null,
+  destination_country_code?: number | null,
+  merchant_tax_id?: string | null,
+  product_description?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="level3 full type">
+
+```text
+{
+  service_code?: string | null,
+  magnetic_Stripe_Ind?: boolean | null,
+  level3_line_items?: {
+    item_description?: string | null,
+    product_code?: string | null,
+    unit_cost?: number | null,
+    quantity?: number | null,
+    discount_amount?: number | null,
+    unit_of_measure?: string | null,
+    commodity_code?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="saved_credentials_on_file full type">
+
+```text
+{
+  tokenType?: string | null,
+  value?: number | null,
+  ref_num?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

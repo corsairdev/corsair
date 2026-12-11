@@ -1,0 +1,468 @@
+---
+title: "HighLevel API: Custom Fields"
+sidebarTitle: "Custom Fields"
+description: "HighLevel API reference for Custom Fields: 8 `highlevel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HighLevel API reference](/plugins/highlevel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customFields.create`
+
+Create Custom Field.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.customFields.create({
+	locationId: '5DP41231LkQsiKESj6rh',
+	showInForms: true,
+	dataType: 'TEXT',
+	fieldKey: 'custom_object.pet.name',
+	objectKey: 'custom_objects.car',
+	parentId: 'folder123',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Location Id |
+| `name` | `string` | No | Field name |
+| `description` | `string` | No | Description of the field |
+| `placeholder` | `string` | No | Placeholder text for the field |
+| `showInForms` | `boolean` | Yes | Whether the field should be shown in forms |
+| `options` | `object[]` | No | Options for the field (Optional, valid only for SINGLE_OPTIONS, MULTIPLE_OPTIONS, RADIO, CHECKBOX, TEXTBOX_LIST type) |
+| `acceptedFormats` | `.pdf \| .docx \| .doc \| .jpg \| .jpeg \| .png \| .gif \| .csv \| .xlsx \| .xls \| all` | No | Allowed file formats for uploads. Options include: .pdf, .docx, .doc, .jpg, .jpeg, .png, .gif, .csv, .xlsx, .xls, all |
+| `dataType` | `TEXT \| LARGE_TEXT \| NUMERICAL \| PHONE \| MONETORY \| CHECKBOX \| SINGLE_OPTIONS \| MULTIPLE_OPTIONS \| DATE \| TEXTBOX_LIST \| FILE_UPLOAD \| RADIO \| EMAIL` | Yes | Type of field that you are trying to create |
+| `fieldKey` | `string` | Yes | Field key. For Custom Object it's formatted as "custom_object.&#123;objectKey&#125;.&#123;fieldKey&#125;". "custom_object" is a fixed prefix, "&#123;objectKey&#125;" is your custom object's identifier, and "&#123;fieldKey&#125;" is the unique field name within that object. Example: "custom_object.pet.name" for a "name" field in a "pet" custom object. |
+| `objectKey` | `string` | Yes | The key for your custom object. This key uniquely identifies the custom object. Example: "custom_object.pet" for a custom object related to pets. |
+| `maxFileLimit` | `number` | No | Maximum file limit for uploads. Applicable only for fields with a data type of FILE_UPLOAD. |
+| `allowCustomOption` | `boolean` | No | Determines if users can add a custom option value different from the predefined options in records for RADIO type fields. A custom value added in one record does not automatically become an option and will not appear as an option for other records. |
+| `parentId` | `string` | Yes | ID of the parent folder |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  key: string,
+  label: string,
+  url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="field full type">
+
+```text
+{
+  locationId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  placeholder?: string | null,
+  showInForms?: boolean | null,
+  options?: {
+    key?: string | null,
+    label?: string | null,
+    url?: string | null
+  }[] | null,
+  acceptedFormats?: string | null,
+  id?: string | null,
+  objectKey?: string | null,
+  dataType?: string | null,
+  parentId?: string | null,
+  fieldKey?: string | null,
+  allowCustomOption?: boolean | null,
+  maxFileLimit?: number | null,
+  dateAdded?: string | null,
+  dateUpdated?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customFields.delete`
+
+Delete Custom Field By Id.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.customFields.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `succeded` | `boolean \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `key` | `string \| null` | No | — |
+
+
+
+---
+
+## folder.create
+
+`customFields.folder.create`
+
+Create Custom Field Folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.customFields.folder.create({ objectKey: 'custom_objects.car', name: 'Quarterly planning', locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectKey` | `string` | Yes | The key for your custom object. This key uniquely identifies the custom object. Example: "custom_object.pet" for a custom object related to pets. |
+| `name` | `string` | Yes | Field name |
+| `locationId` | `string` | Yes | Location Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the object |
+| `objectKey` | `string \| null` | No | The key for your custom object. This key uniquely identifies the custom object. Example: "custom_object.pet" for a custom object related to pets. |
+| `locationId` | `string \| null` | No | Location Id |
+| `name` | `string \| null` | No | Field name |
+
+
+
+---
+
+## folder.delete
+
+`customFields.folder.delete`
+
+Delete Custom Field Folder.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.highlevel.api.customFields.folder.delete({ id: 'doc_8f2k1x9q', locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `locationId` | `string` | Yes | Location Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `succeded` | `boolean \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `key` | `string \| null` | No | — |
+
+
+
+---
+
+## folder.update
+
+`customFields.folder.update`
+
+Update Custom Field Folder Name.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.customFields.folder.update({ id: 'doc_8f2k1x9q', name: 'Quarterly planning', locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | Field name |
+| `locationId` | `string` | Yes | Location Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the object |
+| `objectKey` | `string \| null` | No | The key for your custom object. This key uniquely identifies the custom object. Example: "custom_object.pet" for a custom object related to pets. |
+| `locationId` | `string \| null` | No | Location Id |
+| `name` | `string \| null` | No | Field name |
+
+
+
+---
+
+## get
+
+`customFields.get`
+
+Get Custom Field / Folder By Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.customFields.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="field full type">
+
+```text
+{
+  locationId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  placeholder?: string | null,
+  showInForms?: boolean | null,
+  options?: {
+    key?: string | null,
+    label?: string | null,
+    url?: string | null
+  }[] | null,
+  acceptedFormats?: string | null,
+  id?: string | null,
+  objectKey?: string | null,
+  dataType?: string | null,
+  parentId?: string | null,
+  fieldKey?: string | null,
+  allowCustomOption?: boolean | null,
+  maxFileLimit?: number | null,
+  dateAdded?: string | null,
+  dateUpdated?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## objectKey.get
+
+`customFields.objectKey.get`
+
+Get Custom Fields By Object Key.
+
+**Risk:** `read`
+
+```ts
+await corsair.highlevel.api.customFields.objectKey.get({ objectKey: 'custom_objects.car', locationId: '5DP41231LkQsiKESj6rh' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectKey` | `string` | Yes | key of the Object. Must include "custom_objects." prefix for custom objects. Available on the Custom Objects details Page under settings |
+| `locationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[] \| null` | No | Custom Fields for the object. |
+| `folders` | `object[] \| null` | No | Custom Fields folder for the object. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  locationId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  placeholder?: string | null,
+  showInForms?: boolean | null,
+  options?: {
+    key?: string | null,
+    label?: string | null,
+    url?: string | null
+  }[] | null,
+  acceptedFormats?: string | null,
+  id?: string | null,
+  objectKey?: string | null,
+  dataType?: string | null,
+  parentId?: string | null,
+  fieldKey?: string | null,
+  allowCustomOption?: boolean | null,
+  maxFileLimit?: number | null,
+  dateAdded?: string | null,
+  dateUpdated?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="folders full type">
+
+```text
+{
+  locationId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  placeholder?: string | null,
+  showInForms?: boolean | null,
+  options?: {
+    key?: string | null,
+    label?: string | null,
+    url?: string | null
+  }[] | null,
+  acceptedFormats?: string | null,
+  id?: string | null,
+  objectKey?: string | null,
+  dataType?: string | null,
+  parentId?: string | null,
+  fieldKey?: string | null,
+  allowCustomOption?: boolean | null,
+  maxFileLimit?: number | null,
+  dateAdded?: string | null,
+  dateUpdated?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customFields.update`
+
+Update Custom Field By Id.
+
+**Risk:** `write`
+
+```ts
+await corsair.highlevel.api.customFields.update({ id: 'doc_8f2k1x9q', locationId: '5DP41231LkQsiKESj6rh', showInForms: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `locationId` | `string` | Yes | Location Id |
+| `name` | `string` | No | Field name |
+| `description` | `string` | No | Description of the field |
+| `placeholder` | `string` | No | Placeholder text for the field |
+| `showInForms` | `boolean` | Yes | Whether the field should be shown in forms |
+| `options` | `object[]` | No | Options for the field. Important: Providing options will completely replace the existing options array. You must include all existing options alongside any new options you wish to add. Removal of options is not supported through this update. Applicable only for SINGLE_OPTIONS, MULTIPLE_OPTIONS, RADIO, CHECKBOX, TEXTBOX_LIST types. |
+| `acceptedFormats` | `.pdf \| .docx \| .doc \| .jpg \| .jpeg \| .png \| .gif \| .csv \| .xlsx \| .xls \| all` | No | Allowed file formats for uploads. Options include: .pdf, .docx, .doc, .jpg, .jpeg, .png, .gif, .csv, .xlsx, .xls, all |
+| `maxFileLimit` | `number` | No | Maximum file limit for uploads. Applicable only for fields with a data type of FILE_UPLOAD. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  key: string,
+  label: string,
+  url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="field full type">
+
+```text
+{
+  locationId?: string | null,
+  name?: string | null,
+  description?: string | null,
+  placeholder?: string | null,
+  showInForms?: boolean | null,
+  options?: {
+    key?: string | null,
+    label?: string | null,
+    url?: string | null
+  }[] | null,
+  acceptedFormats?: string | null,
+  id?: string | null,
+  objectKey?: string | null,
+  dataType?: string | null,
+  parentId?: string | null,
+  fieldKey?: string | null,
+  allowCustomOption?: boolean | null,
+  maxFileLimit?: number | null,
+  dateAdded?: string | null,
+  dateUpdated?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

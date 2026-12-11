@@ -1,0 +1,65 @@
+---
+title: "CometAPI API: Transcriptions"
+sidebarTitle: "Transcriptions"
+description: "CometAPI API reference for Transcriptions: 1 `cometapi.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [CometAPI API reference](/plugins/cometapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`transcriptions.create`
+
+Transcribe an audio file at the selected model rate. A timed-out request may still be charged. Check usage.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cometapi.api.transcriptions.create({
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'speech.mp3', contentType: 'audio/mpeg' },
+	model: 'whisper-1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | The audio file to transcribe. Supported formats: flac, mp3, mp4, mpeg, mpga, m4a, ogg, wav, webm. |
+| `model` | `string` | Yes | The speech-to-text model to use. Choose a current speech model from the [Models page](/overview/models). |
+| `language` | `string` | No | The language of the input audio in ISO-639-1 format (e.g., `en`, `zh`, `ja`). Supplying the language improves accuracy and latency. |
+| `prompt` | `string` | No | Optional text to guide the model's style or continue a previous audio segment. The prompt should match the audio language. |
+| `response_format` | `json \| text \| srt \| verbose_json \| vtt` | No | The output format for the transcription. |
+| `temperature` | `number` | No | Sampling temperature between 0 and 1. Higher values produce more random output; lower values are more focused. When set to 0, the model auto-adjusts temperature using log probability. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string \| null` | No | The transcribed text, or the full subtitle contents when SRT or VTT is requested. |
+
+
+
+---
+

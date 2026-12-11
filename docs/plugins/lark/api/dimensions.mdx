@@ -1,0 +1,222 @@
+---
+title: "Lark API: Dimensions"
+sidebarTitle: "Dimensions"
+description: "Lark API reference for Dimensions: 4 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`dimensions.add`
+
+Add Rows or Columns. This API is used to add empty rows/columns to the end of the spreadsheet. Up to 5,000 rows/columns can be added at once. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.dimensions.add({
+	spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ',
+	dimension: { sheetId: 'Q7PlXT', majorDimension: 'ROWS', length: 8 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string` | Yes | Spreadsheet token. For more information about how to obtain the token, see Sheets Developer's Guide. |
+| `dimension` | `object` | Yes | Dimension information of rows and columns to add |
+
+<AccordionGroup>
+<Accordion title="dimension full type">
+
+```text
+{
+  sheetId: string,
+  majorDimension?: ROWS | COLUMNS,
+  length: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addCount` | `number \| null` | No | Number of rows and columns to add |
+| `majorDimension` | `string \| null` | No | Insert dimension |
+
+
+
+---
+
+## delete
+
+`dimensions.delete`
+
+Delete Rows or Columns. This API is used to delete rows/columns based on the spreadsheetToken and the dimension information. Up to 5,000 rows/columns can be deleted at once. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.dimensions.delete({
+	spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ',
+	dimension: {
+		sheetId: 'Q7PlXT',
+		majorDimension: 'ROWS',
+		startIndex: 1,
+		endIndex: 3,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string` | Yes | Spreadsheet token. For details, see Sheets Developer's Guide. |
+| `dimension` | `object` | Yes | Dimension information of the rows and columns to delete |
+
+<AccordionGroup>
+<Accordion title="dimension full type">
+
+```text
+{
+  sheetId: string,
+  majorDimension?: ROWS | COLUMNS,
+  startIndex: number,
+  endIndex: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delCount` | `number \| null` | No | Number of rows/columns to delete |
+| `majorDimension` | `string \| null` | No | Insert dimension |
+
+
+
+---
+
+## insert
+
+`dimensions.insert`
+
+Insert Rows or Columns. This API is used to insert rows/columns based on the spreadsheetToken and the dimension information.For example, startIndex=3, endIndex=7 inserts four rows from row four until row 7. Up to 5,000 rows/columns can be inserted at once. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.dimensions.insert({
+	spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ',
+	dimension: {
+		sheetId: 'Q7PlXT',
+		majorDimension: 'ROWS',
+		startIndex: 3,
+		endIndex: 5,
+	},
+	inheritStyle: 'AFTER',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string` | Yes | Spreadsheet token. For more information about how to obtain the token, see Sheets Developer's Guide |
+| `dimension` | `object` | No | Dimension information of rows and columns to insert |
+| `inheritStyle` | `BEFORE \| AFTER` | No | BEFORE or AFTER. Style won't be inherited if this field is empty. |
+
+<AccordionGroup>
+<Accordion title="dimension full type">
+
+```text
+{
+  sheetId: string,
+  majorDimension?: ROWS | COLUMNS,
+  startIndex: number,
+  endIndex: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## update
+
+`dimensions.update`
+
+Update Rows or Columns. This API is used to update the size of rows/columns and cells based on the spreadsheetToken and the dimension information. Up to 5,000 rows/columns can be updated at once. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.dimensions.update({
+	spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ',
+	dimension: {
+		sheetId: 'Q7PlXT',
+		majorDimension: 'ROWS',
+		startIndex: 1,
+		endIndex: 3,
+	},
+	dimensionProperties: { visible: true, fixedSize: 60 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string` | Yes | Spreadsheet token. For more information about how to obtain the token, see Sheets Developer's Guide |
+| `dimension` | `object` | Yes | Dimension information of rows and columns to update |
+| `dimensionProperties` | `object` | Yes | Properties of rows and columns to update |
+
+<AccordionGroup>
+<Accordion title="dimension full type">
+
+```text
+{
+  sheetId: string,
+  majorDimension?: ROWS | COLUMNS,
+  startIndex: number,
+  endIndex: number
+}
+```
+</Accordion>
+
+<Accordion title="dimensionProperties full type">
+
+```text
+{
+  visible?: boolean,
+  fixedSize?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

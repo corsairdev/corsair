@@ -1,0 +1,247 @@
+---
+title: "HeyGen API: Ai Clipping"
+sidebarTitle: "Ai Clipping"
+description: "HeyGen API reference for Ai Clipping: 4 `heygen.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HeyGen API reference](/plugins/heygen/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`aiClipping.create`
+
+Create an AI clipping job that turns a long video into short highlight clips
+
+**Risk:** `write`
+
+```ts
+await corsair.heygen.api.aiClipping.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video` | `object` | Yes | — |
+| `title` | `string` | No | — |
+| `input_language` | `string` | No | — |
+| `output_settings` | `object` | No | — |
+| `callback_url` | `string \| null` | No | — |
+| `callback_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="video full type">
+
+```text
+{
+  type: url,
+  url: string
+} | {
+  type: asset_id,
+  asset_id: string
+}
+```
+</Accordion>
+
+<Accordion title="output_settings full type">
+
+```text
+{
+  duration_types: (30 | 60 | 180 | long)[],
+  aspect_ratio?: landscape | portrait | square,
+  captions?: boolean,
+  caption_style?: string,
+  prompt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ai_clipping_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`aiClipping.delete`
+
+Soft-delete an AI clipping job and its clips
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.heygen.api.aiClipping.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`aiClipping.get`
+
+Retrieve the status and generated clips of an AI clipping job
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.aiClipping.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  status: pending | running | completed | failed | cancelled,
+  input_language?: string | null,
+  source_duration?: number | null,
+  clips?: {
+    id: string,
+    status: pending | completed | failed,
+    duration_seconds?: number | null,
+    aspect_ratio?: landscape | portrait | square | null,
+    title?: string | null,
+    virality_score?: number | null,
+    thumbnail_url?: string | null,
+    video_url?: string | null,
+    failure_message?: string | null
+  }[],
+  progress?: number,
+  callback_id?: string | null,
+  created_at?: number | null,
+  failure_message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`aiClipping.list`
+
+Retrieve a cursor-paginated list of AI clipping jobs
+
+**Risk:** `read`
+
+```ts
+await corsair.heygen.api.aiClipping.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `token` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean` | Yes | — |
+| `next_token` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  title?: string | null,
+  status: pending | running | completed | failed | cancelled,
+  input_language?: string | null,
+  source_duration?: number | null,
+  clips?: {
+    id: string,
+    status: pending | completed | failed,
+    duration_seconds?: number | null,
+    aspect_ratio?: landscape | portrait | square | null,
+    title?: string | null,
+    virality_score?: number | null,
+    thumbnail_url?: string | null,
+    video_url?: string | null,
+    failure_message?: string | null
+  }[],
+  progress?: number,
+  callback_id?: string | null,
+  created_at?: number | null,
+  failure_message?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

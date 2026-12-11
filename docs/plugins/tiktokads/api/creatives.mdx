@@ -1,0 +1,1098 @@
+---
+title: "TikTok Ads API: Creatives"
+sidebarTitle: "Creatives"
+description: "TikTok Ads API reference for Creatives: 13 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAdsPreview
+
+`creatives.createAdsPreview`
+
+Use this endpoint to preview an ad or a creative. Permission scope: Creative Management &gt; Creative tool.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.creatives.createAdsPreview({
+	advertiser_id: '7012345678901234567',
+	preview_type: 'ADS_CREATION',
+	objective_type: 'PRODUCT_SALES',
+	shopping_ads_type: 'VIDEO',
+	product_source: 'STORE',
+	placement: 'PLACEMENT_TIKTOK',
+	identity_id: '7056789012345678901',
+	identity_type: 'TT_USER',
+	ad_format: 'SINGLE_VIDEO',
+	item_group_ids: ['Trail gear spring push', 'Trail gear spring push'],
+	vertical_video_strategy: 'SINGLE_VIDEO',
+	video_id: 'v10033g50000cp0trail0ridge0loop',
+	ad_text: 'Trail-tested gear for spring weekends',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. Note : You need to have Operator or Admin permission for the ad account. To check your permission for an ad account, use /bc/asset/get/. The returned `advertiser_role` should be `ADMIN` or `OPERATOR`. |
+| `preview_type` | `string` | Yes | Preview type. To preview ads by ads creation parameters, use `ADS_CREATION`. |
+| `objective_type` | `string` | No | Advertising objective. For enum values and descriptions, see Objectives. Note : Currently the supported objectives are: `REACH`,`TRAFFIC`, `VIDEO_VIEWS`, `ENGAGEMENT`, `APP_PROMOTION`, `LEAD_GENERATION`, `WEB_CONVERSIONS`, `PRODUCT_SALES`, and `RF_REACH`. |
+| `is_smart_performance_campaign` | `boolean` | No | Whether the campaign is a Smart+ Campaign. Default value: `false`. Note : This field can only be set to `false` when any of the following conditions is met: - `ad_fomat` is set to `CAROUSEL_ADS` or `CATALOG_CAROUSEL`. - `placement` is set to `PLACEMENT_PANGLE` or `ALL`. |
+| `placement` | `string` | No | The app where you want to deliver your ads. When `ad_format` is set to `CAROUSEL_ADS` or `CATALOG_CAROUSEL`, specify this field as `PLACEMENT_TIKTOK`, or do not pass this field. |
+| `tiktok_subplacement` | `string` | No | Valid only when the following conditions are both met: - `objective_type` is `REACH`. - `placement` is `PLACEMENT_TIKTOK`. The subplacements within TikTok for your ads, allowing you to choose where your ads will appear. |
+| `preview_format` | `string` | No | Based on the `placement` you've selected, the allowed preview formats are different. - When `placement` is `PLACEMENT_TIKTOK`, the allowed preview formats are: - `IN_FEED`: In-feed. Ads will be placed in the For You feed and might also be placed in Profile Page and Following feeds. |
+| `shopping_ads_type` | `string` | No | Required when `objective_type` is `PRODUCT_SALES` and `catalog_id` is not specified. Shopping ads type. Enum values: - `VIDEO`: Video Shopping Ads. - `LIVE`: Live Shopping Ads. - `PRODUCT_SHOPPING_ADS`: Product Shopping Ads. |
+| `product_source` | `string` | No | Required only for Video Shopping Ads and Product Shopping Ads. Product source where you want to get products for promotion. Enum values: `STORE` (TikTok Shop),`SHOWCASE`(TikTok Showcase). - For Video Shopping Ads, you can set this field to `STORE` or `SHOWCASE`. |
+| `store_id` | `string` | No | - Required in any of the following scenarios: - `shopping_ads_type` is `VIDEO` and `product_source` is `STORE`. - `shopping_ads_type` is `PRODUCT_SHOPPING_ADS` and `product_source` is `STORE`. - Optional when `shopping_ads_type` is `LIVE`. ID of the TikTok Shop. |
+| `store_authorized_bc_id` | `string` | No | Required when `store_id` is passed. ID of the Business Center that is authorized to access the TikTok Shop (`store_id`). |
+| `showcase_products` | `object[]` | No | Required when `shopping_ads_type` is `VIDEO` and `product_source` is `SHOWCASE`. See Create Video Shopping Ads with products from Showcase to learn more. The list of Showcase products that you want to use in your ad. Max size: 20. |
+| `promotion_type` | `string` | No | Promotion type. You can decide where you'd like to promote your products using this field. Enum values: - `APP_ANDROID`: Android application. - `APP_IOS`: iOS application. - `WEBSITE`: landing page. - `LEAD_GENERATION`: Instant Form or Website. |
+| `identity_id` | `string` | No | Identity ID. If you are not using Spark Ads, `identity_id` and `identity_type` (`CUSTOMIZED_USER`) can be used for better management of ad information. |
+| `identity_type` | `string` | No | Identity type. Enum values: `CUSTOMIZED_USER`, `AUTH_CODE`, `TT_USER`, `BC_AUTH_TT`. Use `CUSTOMIZED_USER` for custom identity and use `AUTH_CODE`, `TT_USER`, `BC_AUTH_TT` in Spark Ads. For details about identities, see Identities. |
+| `identity_authorized_bc_id` | `string` | No | Required when `identity_type` is `BC_AUTH_TT`. ID of the Business Center that a TikTok Account User in Business Center identity is associated with. |
+| `ad_format` | `string` | No | Ad format. - For single video ads, set this field to `SINGLE_VIDEO`. - For single image ads, set this field to `SINGLE_IMAGE`. Supported only on Pangle. - For TikTok Standard Carousel ads, set this field to `CAROUSEL_ADS`. |
+| `video_id` | `string` | No | Video ID. Required when `ad_format` is `SINGLE_VIDEO`. Not supported when `ad_format` is `SINGLE_IMAGE`, `CAROUSEL_ADS` or `CATALOG_CAROUSEL`. - To create video Spark Ads using Spark Ads Push or create video Non-Spark Ads, use `video_id`. You can find video IDs using /file/video/ad/search/. |
+| `image_ids` | `string[]` | No | Required in any of the following scenarios: - `ad_format` is `SINGLE_IMAGE`. - `ad_format` is `CAROUSEL_ADS` and you want to create Standard Carousel Spark Ads via Spark Ads Push or Standard Carousel Non-Spark Ads. |
+| `end_card_cta` | `any` | No | Required when the following conditions are met: - `objective_type` is `LEAD_GENERATION`. - `catalog_enabled` is `true`. - An Auto-Model catalog is specified through `catalog_id`. - `ad_format` is `CATALOG_CAROUSEL`. |
+| `music_id` | `string` | No | Required in any of the following scenarios: - `ad_format` is `CAROUSEL_ADS` and you create Standard Carousel Spark Ads via Spark Ads Push or Standard Carousel Non-Spark Ads. - `ad_format` is `CATALOG_CAROUSEL`. The ID of the piece of music that you want to use in the TikTok Carousel Ad. |
+| `tiktok_item_id` | `string` | No | - Required when `identity_type` is `AUTH_CODE` or `BC_AUTH_TT` and you want to create Spark Ads through Spark Ads Pull. - Not supported when `identity_type` is `CUSTOMIZED_USER`. The ID of the TikTok post to be used as Spark Ad. To learn more about Spark Ads, see Create Spark Ads. |
+| `carousel_image_index` | `number` | No | Valid only when you set `ad_format` to `CATALOG_CAROUSEL`, and a list of additional images has been configured for the specified products. The index that specifies the additional images to be used in the VSA Carousel ad. |
+| `ad_text` | `string` | No | An ad text. It is shown to your audience as part of your ad creative, to deliver the message you intend to communicate to them. If you don't know how to create effective ad texts, you can try the Smart Text feature, which generates ad text recommendations based on the industry and language. |
+| `call_to_action` | `string` | No | Call-to-action text. For TikTok ads, either this field or `call_to_action_id` must be specified. If both are specified, this field will be ignored. For enum values, see Enumeration - Call-to-Action. For live shopping ads, the call to action must be `WATCH_LIVE`. |
+| `call_to_action_id` | `string` | No | The ID of the CTA portfolio that you want to use in your ads. A CTA portfolio is a group of auto-optimized CTAs. If both this field and `call_to_action` are specified, `call_to_action` will be ignored. For details about auto-optimized CTAs, see CTA recommendations &gt; Dynamic CTAs. |
+| `card_id` | `string` | No | Creative portfolio ID. Pass the ID of one of the following creative portfolio types: - Display Card. - Website info card. - Product Card. - Product Tiles. - Countdown Sticker. - Gift Code Sticker. - Gesture. - Superlike. To create a creative portfolio, use /creative/portfolio/create/. |
+| `landing_page_url` | `string` | No | Landing page URL. Note - If `objective_type` is `APP_PROMOTION`, `WEB_CONVERSIONS` or `TRAFFIC`, and `promotion_type` is `WEBSITE`, then either `page_id` or `landing_page_url` is required. |
+| `page_id` | `string` | No | Used to preview TikTok Instant Page. Note - If `objective_type` is `APP_PROMOTION`, `WEB_CONVERSIONS` or `TRAFFIC`, and `promotion_type` is `WEBSITE`, then either `page_id` or `landing_page_url` is required. |
+| `catalog_id` | `string` | No | Product catalog ID. Products whose links are shown in the ad are from this catalog. When `ad_format` is `CATALOG_CAROUSEL`, this field is required. Note : You need to have Ad promotion or Catalog management permission for the catalog. To check your permission for a catalog, use /bc/asset/get/. |
+| `product_specific_type` | `string` | No | Different dimensions to choose products. When `ad_format` is `CATALOG_CAROUSEL`, this field is required. The Carousel images will be dynamically chosen from the images for the specified catalog products, and the specified product range needs to include at least two products. |
+| `item_group_ids` | `string[]` | No | - If `catalog_id` is specified and `product_specific_type` is set to `PRODUCT_SET`, you need to pass in either `item_group_ids` or `product_set_id`. - Required in any of the following scenarios: - `shopping_ads_type` is `VIDEO` and `product_source` is `STORE`. |
+| `product_set_id` | `string` | No | If `catalog_id` is specified and `product_specific_type` is set to `PRODUCT_SET`, you need to pass in either `item_group_ids` or `product_set_id`. The ID of the product set. |
+| `sku_ids` | `string[]` | No | Required when the following conditions are both met: - An E-commerce catalog is specified through `catalog_id`. - `product_specific_type` is set to `CUSTOMIZED_PRODUCTS`. IDs of the SKUs. Max size: 20. |
+| `hotel_ids` | `string[]` | No | IDs of hotels. Max size: 20. |
+| `flight_ids` | `string[]` | No | IDs of flights. Max size: 20. |
+| `destination_ids` | `string[]` | No | IDs of destinations. Max size:20. |
+| `vehicle_ids` | `string[]` | No | Required when the following conditions are both met: - An Auto-Model catalog is specified through `catalog_id`. - `product_specific_type` is set to `CUSTOMIZED_PRODUCTS`. IDs of vehicles. Max size: 20. |
+| `auto_disclaimer_types` | `string[]` | No | Valid only when the following conditions are met: - `objective_type` is `LEAD_GENERATION`. - `catalog_enabled` is true. - An Auto-Model catalog is specified through `catalog_id`. - `ad_format` is `CATALOG_CAROUSEL`. The type of disclaimer to show in the Automotive Carousel Ads for Models. |
+| `catalog_authorized_bc_id` | `string` | No | Same as `bc_id`. Please use this field when previewing catalog items. |
+| `dynamic_format` | `string` | No | Not supported when `ad_format` is `CAROUSEL_ADS` or `CATALOG_CAROUSEL`. Dynamic format. Enum values: - `UNSET`: Unset. - `DYNAMIC_CREATIVE`: smart creative. To display different videos, product cards and destinations to each person based on purchase intent, maximizing conversions. |
+| `vertical_video_strategy` | `string` | No | Not supported when `ad_format` is `CAROUSEL_ADS` or `CATALOG_CAROUSEL`. Video strategy. Enum values: - `SINGLE_VIDEO`: Use a video creative to promote your products. - `CATALOG_VIDEOS`: Generate a dynamic video based on information from the product catalog. |
+| `shopping_ads_video_template_id` | `string` | No | Product video package ID. Use the /catalog/video/get/ endpoint to get video package IDs. |
+| `shopping_ads_fallback_type` | `string` | No | In the Shopping Ads retargeting scenario, the fallback website type when the deeplink fails to be triggered. Enum values: - `DEFAULT`: Unset. - `CUSTOM`: Custom link. Fall back to the web page link you provide. You need to pass in `landing_page_url` at the same time. - `SHOPPING_ADS`: Product link. |
+| `dynamic_destination` | `string` | No | Not supported when `ad_format` is `CAROUSEL_ADS` or `CATALOG_CAROUSEL`. Dynamic destination strategy. Enum values: - `DLP`: Dynamic Landing Page. |
+| `instant_product_page_used` | `boolean` | No | Not supported when `ad_format` is `CAROUSEL_ADS` or `CATALOG_CAROUSEL`. Whether to use TikTok Instant Product Page, an auto-generated TikTok instant page that displays a range of products and provides a native experience landing page. |
+| `ad_id` | `string` | No | ID of the ad that you want to preview. |
+| `device` | `string[]` | No | List of device models. Use /tool/device_model/ to get the enum values of device models. |
+| `language` | `string` | No | Language for the ad. Enum values: `ENGLISH`, `CHINESE`, `JAPANESE`. Default value:`ENGLISH`. |
+| `thumbnail` | `string` | No | ID of the thumbnail. You can get suggested thumbnails by using the Get suggested thumbnails endpoint. |
+| `profile_image` | `string` | No | ID of the profile image. |
+| `display_name` | `string` | No | Brand name. Number of characters allowed: 1-40 English characters, or 1-20 Chinese/Japanese/Korean characters. |
+| `placements` | `string[]` | No | Placement. For enum values, see Enumeration - Placement. Different placements have different creative specifications. See the Ad Formats chapter on TikTok Business Help Center for details. |
+| `image_id` | `string` | No | Image ID. Different placements have different creative specifications. See the Ad Formats chapter on TikTok Business Help Center for details. |
+
+<AccordionGroup>
+<Accordion title="showcase_products full type">
+
+```text
+{
+  item_group_id?: string,
+  store_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  preview_link?: any | null,
+  iframe?: any | null,
+  tips?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAutoMessage
+
+`creatives.createAutoMessage`
+
+Use this endpoint to create a welcome message in your ad account. Each welcome message will be saved in the welcome message library of the ad account for future use in TikTok Direct Messaging Ads. Permission scope: Creative Management &gt; TikTok Message Management.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.creatives.createAutoMessage({
+	advertiser_id: '7012345678901234567',
+	auto_message_type: 'WELCOME_MESSAGE',
+	welcome_message: {
+		title: 'Trail-tested gear for spring weekends',
+		content: 'Spring trail gear is here.',
+		suggested_questions: [{ question: 'Which trail are you planning this spring?', answer: 'Ridge Loop' }, { question: 'Which trail are you planning this spring?', answer: 'Ridge Loop' }, { question: 'Which trail are you planning this spring?', answer: 'Ridge Loop' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `auto_message_type` | `string` | Yes | The type of automatic message to greet people with when they start a conversation with you. Enum value: - `WELCOME_MESSAGE`: welcome message. A welcome message is a message that is automatically sent to welcome people to the conversation after they tap on your ad. |
+| `welcome_message` | `object` | No | Required when `auto_message_type` is `WELCOME_MESSAGE`. Information about the welcome message. |
+
+<AccordionGroup>
+<Accordion title="welcome_message full type">
+
+```text
+{
+  title?: string,
+  content?: string,
+  suggested_questions?: {
+    question?: string,
+    answer?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  auto_message_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPortfolio
+
+`creatives.createPortfolio`
+
+Use this endpoint to create a portfolio of creative assets or an end card. Note: You can only create one portfolio or end card each time you call the endpoint. Permission scope: Creative Management &gt; Creative Recommendation &gt; CTA Recommendation.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.creatives.createPortfolio({
+	advertiser_id: '7012345678901234567',
+	creative_portfolio_type: 'PRODUCT_CARD',
+	portfolio_content: [{
+		product_source: 'CATALOG',
+		catalog_id: '7034567890123456789',
+		catalog_authorized_bc_id: '7012345678901230000',
+		product_specific_type: 'PRODUCT_SET',
+		ad_text: 'Trail-tested gear for spring weekends',
+		identity_id: '7056789012345678901',
+		identity_type: 'CUSTOMIZED_USER',
+		dynamic_format: 'UNSET',
+		vertical_video_strategy: 'SINGLE_VIDEO',
+		card_show_price: true,
+		card_tags: ['BRAND'],
+		item_group_ids: ['7012345678901230000'],
+		card_image_index: 0,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | The advertiser ID |
+| `creative_portfolio_type` | `string` | No | Type of the portfolio or end card. Enum values: - `CTA`: call-to-action text. - `CARD`: card (Display Card). - `HOTEL_CARD` : Hotel Card. Hotel Cards can only be used in App Travel Catalog Ads. - `FLIGHT_CARD` : Flight Card. Flight Cards can only be used in App Travel Catalog Ads. |
+| `portfolio_content` | `object[]` | No | The content of the portfolio or end card. |
+
+<AccordionGroup>
+<Accordion title="portfolio_content full type">
+
+```text
+{
+  asset_content?: string,
+  asset_ids?: string[],
+  card_type?: string,
+  primary_text?: string,
+  secondary_text?: string,
+  card_show_price?: boolean,
+  image_optimization_enabled?: boolean,
+  display_price_enabled?: boolean,
+  gesture_type?: string,
+  image_id?: string,
+  html_uri?: string,
+  thumbnail_id?: string,
+  pop_up_window_image_id?: string,
+  title?: string,
+  selling_points?: string[],
+  call_to_action_text?: string,
+  badge_show_time?: number,
+  badge_position?: {
+    position_x?: number,
+    position_y?: number,
+    angle?: number
+  },
+  badge_image_info?: {
+    image_id?: string
+  },
+  slide_length?: number,
+  slide_dimension?: {
+    dimension_width?: number,
+    dimension_height?: number
+  },
+  interactive_music_id?: string,
+  layouts?: string[],
+  description?: string,
+  tags?: string[],
+  category_label?: string,
+  app_id?: string,
+  profile_image?: string,
+  call_to_action?: string,
+  mobile_app_id?: string,
+  country_code?: string[],
+  sticker_param?: {
+    sticker_type?: string,
+    title?: string,
+    giftcode?: string,
+    cutoff_time?: string,
+    color?: string,
+    display_angle?: number,
+    predefined_placement?: string,
+    position_x?: number,
+    position_y?: number,
+    size?: string,
+    opacity?: string,
+    reminder_time?: string,
+    landing_page_url?: string,
+    live_tiktok_user_id?: string
+  },
+  product_source?: string,
+  identity_id?: string,
+  identity_type?: string,
+  identity_authorized_bc_id?: string,
+  catalog_id?: string,
+  catalog_authorized_bc_id?: string,
+  store_id?: string,
+  store_authorized_bc_id?: string,
+  product_specific_type?: string,
+  product_set_id?: string,
+  item_group_ids?: string[],
+  sku_ids?: string[],
+  dynamic_format?: string,
+  vertical_video_strategy?: string,
+  ad_text?: string,
+  card_tags?: string[],
+  card_image_index?: number,
+  showcase_products?: {
+    item_group_id?: string,
+    store_id?: string,
+    catalog_id?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  creative_portfolio_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAsset
+
+`creatives.deleteAsset`
+
+Use this endpoint to delete your creative assets. Permission scope: Creative Management &gt; Creative tool.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.creatives.deleteAsset({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `video_ids` | `string[]` | No | A list of video IDs. At most 50 IDs can be included in the list. |
+| `image_ids` | `string[]` | No | A list of image IDs. At most 50 IDs can be included in the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  failed_video_ids?: any[] | null | null,
+  failed_image_ids?: any[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deletePortfolio
+
+`creatives.deletePortfolio`
+
+Use this endpoint to bulk delete creative portfolios (interactive add-ons) or end cards. Permission scope: Creative Management &gt; Creative Recommendation &gt; CTA Recommendation.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.creatives.deletePortfolio({
+	advertiser_id: '7012345678901234567',
+	creative_portfolio_ids: ['7012345678901230000'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `creative_portfolio_ids` | `string[]` | Yes | List of creative portfolio or end card IDs to delete. Max size: 100. To obtain creative portfolio or end card IDs within an ad account, use /creative/portfolio/list/. Note : - You cannot use this field to delete Product Card portfolios, Product Tile portfolios, or CTA (Call-to-action) portfolios. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## editImage
+
+`creatives.editImage`
+
+Use this endpoint to edit an image. The image editing endpoint can edit an image according to the size you want as well as apply creative trimmings. This endpoint only supports cropping/trimming of an image that has been uploaded to the Asset Library. Permission scope: Creative Management &gt; Creative tool.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.creatives.editImage({
+	advertiser_id: '7012345678901234567',
+	image_id: 'ad-site-i18n-sg/202512085d0e7a1b',
+	edit_method: 'fix_size',
+	width: 620,
+	height: 788,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `image_id` | `string` | Yes | Image ID. |
+| `edit_method` | `string` | No | Editing method. Supported methods: `fix_size`, `only_gauss_pad`, and `gauss_padding_reserve_score`. Default value: `fix_size`. See the "Image editing methods" section to learn about the differences between the editing methods. |
+| `width` | `number` | Yes | Width of edited image. |
+| `height` | `number` | Yes | Height of edited image. |
+| `image_name` | `string` | No | Image name after editing. If the name is not set, this will be automatically generated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  image_id?: any | null,
+  material_id?: any | null,
+  displayable?: any | null,
+  width?: any | null,
+  format?: any | null,
+  image_url?: any | null,
+  height?: any | null,
+  signature?: any | null,
+  size?: any | null,
+  file_name?: any | null,
+  create_time?: any | null,
+  modify_time?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## feedbackSmartText
+
+`creatives.feedbackSmartText`
+
+Use this endpoint to get Smart Text recommendations. Smart Text is an automatic ad text generation feature that provides you with ad title copy suggestions relevant to your industry and product on TikTok, saving your time and improving the effectiveness of your captions. Permission scope: Creative Management &gt; Creative Recommendation &gt; Smart Text.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.creatives.feedbackSmartText({ advertiser_id: '7012345678901234567', adgroup_id: '1790123456789345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `adgroup_id` | `string` | Yes | Ad group ID |
+| `param_type` | `string` | No | How parameters are passed in. Enum values: `RECOMMENDED`, `CUSTOMIZED`. Default value: `CUSTOMIZED`. `RECOMMENDED`: Use the parameters predicted by the system. The system will predict parameters such as `language`, `industry_id` and `keywords` for you, making access easier. |
+| `language` | `string` | No | Language。Enum values: `EN`,`JA`,`RU`,`VI`. This field is required when `param_type` = `CUSTOMIZED`. |
+| `industry_id` | `string` | No | Industry ID. For details, see Appendix - Industries. |
+| `keywords` | `string[]` | No | Keywords. This field is required when `param_type` = `CUSTOMIZED`. |
+| `limit` | `number` | No | The number of texts to be generated, in the range of [1, 20]. The default value is 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `any \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  generate_id?: any | null,
+  industry_id?: any | null,
+  language?: any | null,
+  texts?: any[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## generateSmartText
+
+`creatives.generateSmartText`
+
+Use this endpoint to get Smart Text recommendations. Smart Text is an automatic ad text generation feature that provides you with ad title copy suggestions relevant to your industry and product on TikTok, saving your time and improving the effectiveness of your captions. Permission scope: Creative Management &gt; Creative Recommendation &gt; Smart Text.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.creatives.generateSmartText({ advertiser_id: '7012345678901234567', adgroup_id: '1790123456789345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `adgroup_id` | `string` | Yes | Ad group ID |
+| `param_type` | `string` | No | How parameters are passed in. Enum values: `RECOMMENDED`, `CUSTOMIZED`. Default value: `CUSTOMIZED`. `RECOMMENDED`: Use the parameters predicted by the system. The system will predict parameters such as `language`, `industry_id` and `keywords` for you, making access easier. |
+| `language` | `string` | No | Language。Enum values: `EN`,`JA`,`RU`,`VI`. This field is required when `param_type` = `CUSTOMIZED`. |
+| `industry_id` | `string` | No | Industry ID. For details, see Appendix - Industries. |
+| `keywords` | `string[]` | No | Keywords. This field is required when `param_type` = `CUSTOMIZED`. |
+| `limit` | `number` | No | The number of texts to be generated, in the range of [1, 20]. The default value is 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `any \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  generate_id?: any | null,
+  industry_id?: any | null,
+  language?: any | null,
+  texts?: any[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAutoMessage
+
+`creatives.getAutoMessage`
+
+Use this endpoint to retrieve the welcome messages within the welcome message library of your ad account. Permission scope: Creative Management &gt; TikTok Message Management.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.creatives.getAutoMessage({ advertiser_id: '7012345678901234567', auto_message_type: 'WELCOME_MESSAGE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `auto_message_type` | `string` | Yes | The type of automatic message to greet people with when they start a conversation with you. Enum value: - `WELCOME_MESSAGE`: welcome message. A welcome message is a message that is automatically sent to welcome people to the conversation after they tap on your ad. |
+| `auto_message_id` | `string` | No | The ID of the automatic message. When `auto_message_type` is `WELCOME_MESSAGE`, you can specify the ID of a welcome message via this field to filter the results. If this field is not passed, all messages that belong to the specified automatic message type will be returned. |
+| `page` | `number` | No | Current page number. Value range: ≥ 1. Default value: 1. |
+| `page_size` | `number` | No | Page size. Value range: 1-100. Default value: 10. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      auto_message_id?: any | null,
+      auto_message_type?: any | null,
+      welcome_message?: any | null,
+      audit_status?: any | null,
+      create_time?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPortfolio
+
+`creatives.getPortfolio`
+
+Use this endpoint to get an existing creative portfolio or end card by its ID. Permission scope: Creative Management &gt; Creative Recommendation &gt; CTA Recommendation.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.creatives.getPortfolio({ advertiser_id: '7012345678901234567', creative_portfolio_id: '471b2110-5ce8-52f2-9aed-292ef51f48d5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `creative_portfolio_id` | `string` | Yes | ID of the creative portfolio or end card that you want to get. You can find the portfolio or end card id (`creative_portfolio_id`) in the response of /creative/portfolio/create/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `any \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  creative_portfolio_id?: any | null,
+  creative_portfolio_type?: any | null,
+  portfolio_content?: (
+    {
+      asset_content?: any | null,
+      asset_ids?: any[] | null | null,
+      card_type?: any | null,
+      primary_text?: any | null,
+      secondary_text?: any | null,
+      card_show_price?: any | null,
+      image_optimization_enabled?: any | null,
+      display_price_enabled?: any | null,
+      gesture_type?: any | null,
+      image_id?: any | null,
+      html_uri?: any | null,
+      pop_up_window_image_id?: any | null,
+      title?: any | null,
+      selling_points?: any[] | null | null,
+      content_url?: any | null,
+      thumbnail_id?: any | null,
+      call_to_action_text?: any | null,
+      badge_show_time?: any | null,
+      badge_position?: {
+        position_x?: any | null,
+        position_y?: any | null,
+        angle?: any | null
+      } | null | null,
+      badge_image_info?: {
+        image_id?: any | null
+      } | null | null,
+      slide_length?: any | null,
+      slide_dimension?: {
+        dimension_width?: any | null,
+        dimension_height?: any | null
+      } | null | null,
+      interactive_music_id?: any | null,
+      layouts?: any[] | null | null,
+      description?: any | null,
+      tags?: any[] | null | null,
+      category_label?: any | null,
+      app_id?: any | null,
+      sticker_param?: {
+        sticker_type?: any | null,
+        title?: any | null,
+        giftcode?: any | null,
+        cutoff_time?: any | null,
+        color?: any | null,
+        display_angle?: any | null,
+        predefined_placement?: any | null,
+        position_x?: any | null,
+        position_y?: any | null,
+        size?: any | null,
+        opacity?: any | null,
+        reminder_time?: any | null,
+        landing_page_url?: any | null,
+        live_tiktok_user_id?: any | null
+      } | null | null,
+      card_tags?: any[] | null | null,
+      card_image_index?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReport
+
+`creatives.getReport`
+
+Use this endpoint to run a basic report on creative assets. Note: The creative basic reports include data on both undeleted and deleted creative assets. Permission scope: Creative Management &gt; Get Creative Report.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.creatives.getReport({ advertiser_id: '7012345678901234567', material_type: 'VIDEO' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `material_type` | `string` | Yes | Material type. Enum values: `VIDEO`, `IMAGE`, `INSTANT_PAGE`. |
+| `lifetime` | `boolean` | No | Whether to query all data. If this field is set to `true`, you do not need to specify `start_date` and `end_date`. Supported values: `true`, `false`. Default value: `false`. |
+| `start_date` | `string` | No | Required when `lifetime` is set to `false`. Start time, closed interval. Format such as: 2020-01-01 (advertiser time zone). |
+| `end_date` | `string` | No | Required when `lifetime` is set to `false`. End time, closed interval. Format such as: 2020-01-01 (advertiser time zone). |
+| `info_fields` | `string[]` | No | Information you want to get about creatives. The default value is [`material_id`, `video_id`, `image_id`, `page_id`]. Allowed values: All data fields that are shown under `info` in the response. |
+| `metrics_fields` | `string[]` | No | The metrics or dimension data that you need. The default value is: [`impressions` , `spend`]. Value range: all fields under `metrics` in the response. |
+| `filtering` | `object` | No | Filtering criteria |
+| `sort_field` | `string` | No | Field to sort by. Support sorting according to the creation time of the material and all the index data. Not sorted by default. |
+| `sort_type` | `string` | No | Sorting order. Enum values: `ASC`, `DESC`. Default value: `DESC`. |
+| `page` | `number` | No | Current number of pages. Default value: 1, range: ≥ 1 |
+| `page_size` | `number` | No | Page size. Default value: 10, range: 1-1000 |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  material_id?: string[],
+  material_name?: string,
+  ad_name?: string,
+  ad_id?: string[],
+  adgroup_name?: string,
+  adgroup_id?: string[],
+  campaign_name?: string,
+  campaign_id?: string[],
+  country_code?: string[],
+  placement?: any,
+  page_id?: string[],
+  page_status?: string[],
+  page_biz_type?: string[],
+  page_template_type?: string[],
+  app_profile_country?: string[],
+  app_profile_external_app_id?: string[],
+  customized_page_external_action?: string[],
+  spend?: {
+    min?: number,
+    max?: number
+  },
+  conversion?: {
+    min?: number,
+    max?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      info?: {
+        material_id?: any | null,
+        video_id?: any | null,
+        image_id?: any | null,
+        source?: any | null,
+        country_code?: any[] | null | null,
+        placement?: any[] | null | null,
+        num_ads?: any | null,
+        total_active_days?: any | null,
+        related_ad_ids?: any[] | null | null,
+        adgroup_number?: any | null,
+        related_adgroup_ids?: any[] | null | null,
+        page_id?: any | null,
+        page_status?: any | null,
+        page_biz_type?: any[] | null | null,
+        page_template_type?: any[] | null | null,
+        page_thumbnail?: any | null,
+        app_profile_country?: any[] | null | null,
+        app_profile_external_app_id?: any[] | null | null,
+        app_profile_icon?: any | null,
+        customized_page_external_action?: any[] | null | null
+      } | null | null,
+      metrics?: {
+      } | null | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPortfolio
+
+`creatives.listPortfolio`
+
+Use this endpoint to retrieve portfolios or end cards created within an ad account. You can filter the results based on the types or IDs of creative portfolios or end cards. Permission scope: Creative Management &gt; Creative Recommendation &gt; CTA Recommendation.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.creatives.listPortfolio({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `filtering` | `object` | No | Filtering conditions. If not specified, you can retrieve all end cards and types of creative portfolios excluding CTA portfolios under the specified advertiser account. |
+| `page` | `number` | No | Current page number. Default value: 1. Value range: ≥ 1. |
+| `page_size` | `number` | No | Page size. Default value: 20. Value range: [1, 100]. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  creative_portfolio_types?: string[],
+  creative_portfolio_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  creative_portfolios?: (
+    {
+      creative_portfolio_id?: any | null,
+      creative_portfolio_type?: any | null,
+      creative_portfolio_preview_url?: any | null,
+      card_type?: any | null,
+      primary_text?: any | null,
+      secondary_text?: any | null,
+      card_show_price?: any | null,
+      image_optimization_enabled?: any | null,
+      display_price_enabled?: any | null,
+      gesture_type?: any | null,
+      image_id?: any | null,
+      html_uri?: any | null,
+      pop_up_window_image_id?: any | null,
+      title?: any | null,
+      selling_points?: any[] | null | null,
+      content_url?: any | null,
+      thumbnail_id?: any | null,
+      call_to_action_text?: any | null,
+      badge_show_time?: any | null,
+      badge_position?: {
+        position_x?: any | null,
+        position_y?: any | null,
+        angle?: any | null
+      } | null | null,
+      badge_image_info?: {
+        image_id?: any | null
+      } | null | null,
+      slide_length?: any | null,
+      slide_dimension?: {
+        dimension_width?: any | null,
+        dimension_height?: any | null
+      } | null | null,
+      interactive_music_id?: any | null,
+      layouts?: any[] | null | null,
+      description?: any | null,
+      tags?: any[] | null | null,
+      category_label?: any | null,
+      app_id?: any | null,
+      sticker_param?: {
+        sticker_type?: any | null,
+        title?: any | null,
+        giftcode?: any | null,
+        cutoff_time?: any | null,
+        color?: any | null,
+        display_angle?: any | null,
+        predefined_placement?: any | null,
+        position_x?: any | null,
+        position_y?: any | null,
+        size?: any | null,
+        opacity?: any | null,
+        reminder_time?: any | null,
+        landing_page_url?: any | null,
+        live_tiktok_user_id?: any | null
+      } | null | null,
+      card_tags?: any[] | null | null,
+      card_image_index?: any | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recommendCta
+
+`creatives.recommendCta`
+
+Use this endpoint to get recommended call-to-actions (CTAs) that you can use to create or update your ads. See CTA recommendations to find out the introduction of the two types of recommended CTAs (Standard Recommended CTAs and Dynamic CTAs). Permission scope: Creative Management &gt; Creative Recommendation &gt; CTA Recommendation.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.creatives.recommendCta({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `new_version` | `boolean` | No | Whether to use the new version of the endpoint that supports retrieval of Dynamic CTAs based on your ad settings. Supported values: `true`, `false`. Default value: `false`. |
+| `asset_type` | `string` | No | - Required when `new_version` is `false` or not passed. - Ignored when `new_version` is `true`. The asset type. Enum values： - `CTA_NORMAL`: Standard Recommended CTAs. - `CTA_AUTO_OPTIMIZED`: Dynamic CTAs. |
+| `content_type` | `string` | No | - Required when `new_version` is `false` or not passed. - Ignored when `new_version` is `true`. The ads content type. Enum values: - `APP_DOWNLOAD` - `LANDING_PAGE` - `OTHER` - `MESSAGE` : a Lead Generation ad with promotion type as TikTok direct message. |
+| `objective_type` | `string` | No | - Required when `new_version` is `true`. - Not supported when `new_version` is `false` or not passed. Advertising objective. For enum values and descriptions, see Objectives. |
+| `promotion_type` | `string` | No | - Required when `new_version` is `true`. - Not supported when `new_version` is `false` or not passed. Promotion type (Optimization location). For enum values, see Enumeration - Promotion Type. |
+| `language` | `string` | No | Valid only when `new_version` is `true`. The code of language for the recommended CTAs. To obtain the list of available language codes, use /tool/language/. Default value: `en`. For example, if you set this field to `fr`, the returned `asset_content` will be in French. |
+| `app_id` | `string` | No | Valid only when `new_version` is `true`. The application ID of the promoted app. To obtain the list of apps within your ad account, use /app/list/. |
+| `placements` | `string[]` | No | Valid only when `new_version` is `true`. The apps where you want to deliver your ads. Enum values: - `PLACEMENT_TIKTOK`: TikTok. - `PLACEMENT_PANGLE`: Pangle. - `PLACEMENT_GLOBAL_APP_BUNDLE`: Global App Bundle. |
+| `region_codes` | `string[]` | No | Valid only when `new_version` is `true`. Codes of the regions that you want to target. For enum values, see Location code. Example: `US`. |
+| `optimization_goal` | `string` | No | Valid only when `new_version` is `true`. The measurable results you'd like to drive with your ads. For a complete list of enum values, see Enumeration - Optimization Goal. |
+| `ad_texts` | `string[]` | No | Valid only when `new_version` is `true`. A list of ad texts. Each ad text is shown to your audience as part of your ad creative, to deliver the message you intend to communicate to them. - Ad text must be 1-100 characters long and cannot contain emoji. |
+| `landing_page_url` | `string` | No | Valid only when `new_version` is `true`. The landing page that users will be redirected to. Note : Due to limited historical data for generating customized results, you might receive the same recommended CTAs even if you provide a different value for this field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `any \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  recommend_assets?: (
+    {
+      asset_ids?: any[] | null | null,
+      asset_content?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

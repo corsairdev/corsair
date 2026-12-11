@@ -1,0 +1,149 @@
+---
+title: "incident.io API: Alert Attachments"
+sidebarTitle: "Alert Attachments"
+description: "incident.io API reference for Alert Attachments: 3 `incidentio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`alertAttachments.create`
+
+Create Alert Attachments V2.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.alertAttachments.create({ url: 'https://checkout.test/runbooks/checkout-errors', alert_id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_group_id` | `string` | No | ID of the alert group to attach to. Provide exactly one of alert_id or alert_group_id. |
+| `alert_id` | `string` | No | ID of the alert to attach to. Provide exactly one of alert_id or alert_group_id. |
+| `title` | `string` | No | Title for a link. Tickets and pull requests use their own title, so we ignore this for them. |
+| `url` | `string` | Yes | The URL to attach |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_attachment` | `object \| null` | No | Something attached to an alert or alert group, such as a ticket, a pull request or a link. |
+
+<AccordionGroup>
+<Accordion title="alert_attachment full type">
+
+```text
+{
+  alert_group_id?: string | null,
+  alert_id?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  title?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`alertAttachments.delete`
+
+Delete Alert Attachments V2.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.incidentio.api.alertAttachments.delete({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the alert attachment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | incident.io accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`alertAttachments.list`
+
+List Alert Attachments V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.alertAttachments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_id` | `string` | No | ID of the alert to list attachments for. Provide exactly one of alert_id or alert_group_id. |
+| `alert_group_id` | `string` | No | ID of the alert group to list attachments for. Provide exactly one of alert_id or alert_group_id. |
+| `page_size` | `number` | No | Integer number of records to return |
+| `after` | `string` | No | An alert attachment's ID. This endpoint will return the attachments after this one in the response order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_attachments` | `object[] \| null` | No | — |
+| `pagination_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alert_attachments full type">
+
+```text
+{
+  alert_group_id?: string | null,
+  alert_id?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  title?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination_meta full type">
+
+```text
+{
+  after?: string | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

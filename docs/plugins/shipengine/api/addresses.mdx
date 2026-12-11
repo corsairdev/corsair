@@ -1,0 +1,204 @@
+---
+title: "ShipStation API (formerly ShipEngine) API: Addresses"
+sidebarTitle: "Addresses"
+description: "ShipStation API (formerly ShipEngine) API reference for Addresses: 2 `shipengine.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ShipStation API (formerly ShipEngine) API reference](/plugins/shipengine/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## parseAddress
+
+`addresses.parseAddress`
+
+Parse an address
+
+**Risk:** `read`
+
+```ts
+await corsair.shipengine.api.addresses.parseAddress({
+	body: { text: 'Example shipment from 123 Example St, Example City, CA 94000' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  text: string,
+  address?: {
+    name?: string,
+    phone?: string,
+    email?: string | null,
+    company_name?: string | null,
+    address_line1?: string,
+    address_line2?: string | null,
+    address_line3?: string | null,
+    city_locality?: string,
+    state_province?: string,
+    postal_code?: string,
+    country_code?: string,
+    address_residential_indicator?: unknown | yes | no
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `score` | `number` | Yes | — |
+| `address` | `object` | Yes | — |
+| `entities` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  name?: string,
+  phone?: string,
+  email?: string | null,
+  company_name?: string | null,
+  address_line1?: string,
+  address_line2?: string | null,
+  address_line3?: string | null,
+  city_locality?: string,
+  state_province?: string,
+  postal_code?: string,
+  country_code?: string,
+  address_residential_indicator?: unknown | yes | no
+}
+```
+</Accordion>
+
+<Accordion title="entities full type">
+
+```text
+{
+  type: string,
+  score: number,
+  text: string,
+  start_index: number,
+  end_index: number,
+  result?: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validateAddress
+
+`addresses.validateAddress`
+
+Validate An Address
+
+**Risk:** `read`
+
+```ts
+await corsair.shipengine.api.addresses.validateAddress({
+	body: [{
+		address_line1: '123 Example St',
+		city_locality: 'Example City',
+		state_province: 'CA',
+		country_code: 'US',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  phone?: string,
+  email?: string | null,
+  company_name?: string | null,
+  address_line1: string,
+  address_line2?: string | null,
+  address_line3?: string | null,
+  city_locality: string,
+  state_province: string,
+  postal_code?: string,
+  country_code: string,
+  address_residential_indicator?: unknown | yes | no
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: unverified | verified | warning | error,
+  original_address: {
+    name: string,
+    phone?: string,
+    email?: string | null,
+    company_name?: string | null,
+    address_line1: string,
+    address_line2?: string | null,
+    address_line3?: string | null,
+    city_locality: string,
+    state_province: string,
+    postal_code: string,
+    country_code?: string,
+    address_residential_indicator?: unknown | yes | no
+  },
+  matched_address: {
+    name: string,
+    phone?: string,
+    email?: string | null,
+    company_name?: string | null,
+    address_line1: string,
+    address_line2?: string | null,
+    address_line3?: string | null,
+    city_locality: string,
+    state_province: string,
+    postal_code: string,
+    country_code?: string,
+    address_residential_indicator?: unknown | yes | no
+  } | null,
+  messages: {
+    code: a1000 | a1001 | a1002 | a1003 | a1004 | a1005 | a1006 | a1007 | a1008 | r1000 | r1001 | r1002 | r1003,
+    message: string,
+    type: error | warning | info,
+    detail_code: unsupported_country | non_supported_country | minimum_postal_code_verification_failed | street_does_not_match_unique_street_name | multiple_directionals | multiple_matches | suite_not_valid | suite_missing | incompatible_paired_labels | invalid_house_number | missing_house_number | invalid_box_number | invalid_charge_event | missing_box_number | missing_cmra_or_private_mail_box_number | suite_has_no_secondaries | postal_code_changed_or_added | state_province_changed_or_added | city_locality_changed_or_added | urbanization_changed | street_name_spelling_changed_or_added | street_name_type_changed_or_added | street_direction_changed_or_added | suite_type_changed_or_added | suite_unit_number_changed_or_added | double_dependent_locality_changed_or_added | subadministrative_area_changed_or_added | subnational_area_changed_or_added | po_box_changed_or_added | premise_type_changed_or_added | house_number_changed | organization_changed_or_added | partially_verified_to_state_level | partially_verified_to_city_level | partially_verified_to_street_level | partially_verified_to_premise_level | verified_to_state_level | verified_to_city_level | verified_to_street_level | verified_to_premise_level | verified_to_suite_level | coded_to_street_lavel | coded_to_neighborhood_level | coded_to_community_level | coded_to_state_level | coded_to_rooftop_level | coded_to_rooftop_interpolation_level | name_max_length_exceeded | phone_max_length_exceeded | company_name_max_length_exceeded | line1_min_max_length | line2_max_length_exceeded | line3_max_length_exceeded | city_locality_max_length_exceeded | state_province_max_length_exceeded | invalid_postal_code | country_invalid_length | address_not_found | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

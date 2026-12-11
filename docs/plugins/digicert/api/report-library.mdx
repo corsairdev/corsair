@@ -1,0 +1,261 @@
+---
+title: "DigiCert API: Report Library"
+sidebarTitle: "Report Library"
+description: "DigiCert API reference for Report Library: 4 `digicert.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DigiCert API reference](/plugins/digicert/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## details
+
+`reportLibrary.details`
+
+Read a Report Library report configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.digicert.api.reportLibrary.details({ reportIdentifier: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportIdentifier` | `string` | Yes | — |
+| `language_id` | `number` | No | — |
+
+Requires a UUID report identifier; use the Report Library route family, not the Services API host.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="report full type">
+
+```text
+{
+  report_display_name: string,
+  report_identifier: string,
+  created_by_user_id: number | string,
+  created_by_user_name: string,
+  created_date: string,
+  report_metadata: {
+    report_type: string,
+    columns: {
+      identifier: string
+    }[],
+    filters?: {
+      filter_identifier: string,
+      column_identifier: string,
+      values?: string[]
+    }[],
+    sources?: {
+      division_filter_type?: string,
+      sub_account_filter_type?: string,
+      divisions?: number[] | null,
+      sub_accounts?: number[] | null
+    }
+  },
+  schedule: {
+    frequency: string,
+    weekday_to_run?: string,
+    weekday_frequency?: string,
+    run_until?: string,
+    repeat_every?: number,
+    repeat_on?: string,
+    repeat_on_date?: {
+      date?: number,
+      last_day_of_the_month?: boolean
+    }
+  },
+  next_run_date?: string,
+  format: string[],
+  status: string,
+  notification_emails?: {
+    user_id: number,
+    first_name: string,
+    last_name: string,
+    email: string
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## history
+
+`reportLibrary.history`
+
+List scheduled reports and individual report runs.
+
+**Risk:** `read`
+
+```ts
+await corsair.digicert.api.reportLibrary.history({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `report_display_name` | `string` | No | — |
+| `schedule` | `ON_DEMAND \| WEEKLY \| MONTHLY` | No | — |
+| `status` | `SCHEDULED \| GENERATING \| READY \| FAILED` | No | — |
+| `report_type` | `string` | No | — |
+| `report_type_display_name` | `string` | No | — |
+| `search` | `string` | No | — |
+| `sort_by` | `report_display_name \| report_type \| schedule \| format \| report_start_date` | No | — |
+| `sort_direction` | `ASC \| DESC` | No | — |
+| `language_id` | `number` | No | — |
+
+Uses offset and limit pagination; includes scheduled report records and individual run records.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object` | Yes | — |
+| `report_history` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  total: number,
+  limit: number,
+  offset: number
+}
+```
+</Accordion>
+
+<Accordion title="report_history full type">
+
+```text
+{
+  report_display_name: string,
+  report_identifier: string,
+  report_run_identifier?: string,
+  created_by_user_id: number | string,
+  created_by_user_name: string,
+  created_date: string,
+  report_type: string,
+  report_type_display_name: string,
+  report_start_date?: string,
+  report_end_date?: string,
+  schedule?: string,
+  format?: string[],
+  status: string,
+  manually_triggered?: boolean,
+  split_report_count?: number,
+  data_from_date?: string,
+  data_to_date?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## names
+
+`reportLibrary.names`
+
+List Report Library report names.
+
+**Risk:** `read`
+
+```ts
+await corsair.digicert.api.reportLibrary.names({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_display_name` | `string` | No | — |
+
+Uses the separate Report Library regional host and CertCentral API key.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_names` | `string[]` | Yes | — |
+
+
+
+---
+
+## types
+
+`reportLibrary.types`
+
+List Report Library report types and supported formats.
+
+**Risk:** `read`
+
+```ts
+await corsair.digicert.api.reportLibrary.types({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language_id` | `number` | No | — |
+
+Report types and supported formats vary by account and current service configuration.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_types` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="report_types full type">
+
+```text
+{
+  report_type: string,
+  display_name: string,
+  supported_formats: string[],
+  custom_fields_enabled: boolean,
+  sub_account_enabled: boolean,
+  division_enabled: boolean,
+  report_description: string,
+  status: boolean,
+  is_customizable?: boolean,
+  is_customisable?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,290 @@
+---
+title: "TikTok Ads API: Reach Frequency"
+sidebarTitle: "Reach Frequency"
+description: "TikTok Ads API reference for Reach Frequency: 4 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelOrder
+
+`reachFrequency.cancelOrder`
+
+Use this endpoint to withdraw an R&F ad order to suspend its delivery. Once an order has been withdrawn, the status of the ad group will be changed to "Closed". Ads whose status is "Deliverying" cannot be withdrawn. Permission scope: Reach & Frequency &gt; Inventory and Orders.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.reachFrequency.cancelOrder({
+	advertiser_id: '7012345678901234567',
+	adgroup_ids: ['1790123456789345'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `adgroup_ids` | `string[]` | Yes | ID of the ad group to be withdrawn (ID must correspond to R&F ad group). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  fail_adgroup_ids?: any[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## estimateInventory
+
+`reachFrequency.estimateInventory`
+
+Use this endpoint to get inventory estimates for Reach & Frequency ads. See About Reach & Frequency - Inventory estimate for more details about inventory estimate and the mapping between the prediction results returned via this endpoint and the results on TikTok Ads Manager. Permission scope: Reach & Frequency &gt; Inventory and Orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.reachFrequency.estimateInventory({
+	advertiser_id: '7012345678901234567',
+	audience_info: {
+		location_ids: ['6252001'],
+	},
+	schedule_start_time: '2026-12-15 09:00:00',
+	schedule_end_time: '2026-12-31 23:59:59',
+	frequency: 1,
+	frequency_schedule: 1,
+	objective_type: 'RF_REACH',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `audience_info` | `object` | Yes | Audience targeting rules |
+| `schedule_start_time` | `string` | Yes | Start time (UTC+0): format "YYYY-MM-DD HH:MM:SS". The HH:MM:SS value must be equal to 00:00:00 for the target region. For example, 2020-10-24 05:00:00 is equal to 2020-10-24 00:00:00 in the UTC-5 time zone. |
+| `schedule_end_time` | `string` | Yes | End time (UTC+0): format "YYYY-MM-DD HH:MM:SS". The HH:MM:SS value must be equal to 23:59:59 for the target region. For example, 2020-11-11 04:59:59 is equal to 2020-11-10 23:59:59 in the UTC-5 time zone. |
+| `frequency` | `number` | Yes | Frequency. This parameter, together with the `frequency_schedule` parameter, determines the upper limit for how frequently an ad is shown to users (only for R&F ads). For example, if `frequency` = 2 and `frequency_schedule` = 3, it means the ad will be displayed at most twice every 3 days. |
+| `frequency_schedule` | `number` | Yes | Frequency cycle (in days). This parameter, together with the `frequency` parameter, determines the upper limit for how frequently an ad is displayed to users (only for R&F ads). Please see the description for the `frequency` field. |
+| `objective_type` | `string` | Yes | The advertising objective. Enum values: `RF_REACH`. |
+| `cpv_video_duration` | `string` | No | The target video view duration. Enum values: `SIX_SECONDS`, `TWO_SECONDS`. |
+| `feed_type` | `string` | No | Feed type option. Enum values: `STANDARD_FEED`, `TOP_FEED`. `STANDARD_FEED` refers to large inventory with normal CPM price while `TOP_FEED`refers to limited inventory with higher CPM price. |
+| `rf_purchased_type` | `string` | No | Buying type. Allowed values: - `FIXED_SHOW`: Purchase to achieve a fixed amount of impressions. - `FIXED_REACH`: Purchase to reach a fixed number of users. - `FIXED_BUDGET`: Purchase with a fixed budget. |
+| `budget` | `number` | No | Budget. Required when `rf_purchased_type` = `FIXED_BUDGET`. Based on the budget amount that you specify, we will return the estimated values for other fields. |
+| `purchased_impression` | `number` | No | Impressions to be purchased, in the unit of 1,000 . Required when `rf_purchased_type` = `FIXED_SHOW`. Based on the impression amount that you specify, we will return the estimated values for other fields. |
+| `purchased_reach` | `number` | No | Number of users reached to be purchased, in the unit of 1,000 . Required when `rf_purchased_type` = `FIXED_REACH`. Based on the reach amount that you specify, we will return the estimated values for other fields. |
+| `rf_campaign_type` | `string` | No | When `objective_type` is specified as `RF_REACH`, use this field to set the campaign as a TikTok Pulse campaign, then you can get available premium contextual tags. Enum values: `STANDARD` (Reach & Frequency campaign), `PULSE` (TikTok Pulse campaign). |
+
+<AccordionGroup>
+<Accordion title="audience_info full type">
+
+```text
+{
+  audience_ids?: string[],
+  excluded_audience_ids?: string[],
+  age_groups?: string[],
+  gender?: string,
+  languages?: string[],
+  location_ids: string[],
+  operating_systems?: string[],
+  network_types?: string[],
+  device_model_ids?: string[],
+  device_price_ranges?: number[],
+  carrier_ids?: string[],
+  interest_category_ids?: string[],
+  brand_safety_type?: string,
+  contextual_tag_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  default_result?: {
+    base_info?: {
+      budget?: any | null,
+      cpm?: any | null,
+      impression?: any | null,
+      reach?: any | null,
+      max_reach?: any | null,
+      average_frequency?: any | null
+    } | null | null,
+    daily_cost?: {
+      cost?: any | null,
+      date?: any | null
+    } | null | null,
+    frequency_per_person?: {
+      frequency?: any | null,
+      percentage?: any | null
+    } | null | null
+  } | null | null,
+  results?: (
+    {
+      base_info?: {
+        budget?: any | null,
+        cpm?: any | null,
+        impression?: any | null,
+        reach?: any | null,
+        average_frequency?: any | null
+      } | null | null,
+      daily_cost?: {
+        cost?: any | null,
+        date?: any | null
+      } | null | null,
+      frequency_per_person?: (
+        {
+          frequency?: any | null,
+          percentage?: any | null
+        } | null
+      )[] | null | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDeliveryTimezone
+
+`reachFrequency.getDeliveryTimezone`
+
+Use this endpoint to get the R&F delivery time zone according to location (country code)（for R&F advertising only). Permission scope: Reach & Frequency &gt; Tools.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.reachFrequency.getDeliveryTimezone({
+	advertiser_id: '7012345678901234567',
+	region_codes: ['DE', 'FR', 'IT', 'ES'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `region_codes` | `string[]` | Yes | Country codes to be queried. Example:`US` . See Appendix - Location Code |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  timezone_info?: (
+    {
+      region_code?: any | null,
+      delivery_timezone?: any[] | null | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## queryContract
+
+`reachFrequency.queryContract`
+
+Use this endpoint to query contracts. Since commercial contracts are time-sensitive, you will need to specify a date to check the start and end date of valid contracts that cover that date. Permission scope: Reach & Frequency &gt; Tools.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.reachFrequency.queryContract({ advertiser_id: '7012345678901234567', included_date: '2026-04-10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID |
+| `included_date` | `string` | Yes | A certain date within the contract validity, or the start/end time of an ad group. Format: "2020-09-18". |
+| `rf_campaign_type` | `string` | No | Use this field to specify whether you want to query TikTok Pulse contract. Enum values: `STANDARD` (Reach & Frequency), `PULSE`(TikTok Pulse). Note : This is an allowlist-only feature. If you would like to access it, please contact your TikTok representative. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  has_valid_contract?: any | null,
+  pulse_start_date?: any | null,
+  pulse_end_date?: any | null,
+  start_date?: any | null,
+  end_date?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

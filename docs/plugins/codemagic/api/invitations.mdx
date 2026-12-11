@@ -1,0 +1,238 @@
+---
+title: "Codemagic API: Invitations"
+sidebarTitle: "Invitations"
+description: "Codemagic API reference for Invitations: 4 `codemagic.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Codemagic API reference](/plugins/codemagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`invitations.create`
+
+Invites a person to a team by email with a role; Codemagic emails them an invitation link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.codemagic.api.invitations.create({
+	team_id: '5f8a1c2e9b4d3a0012c7e5f1',
+	email: 'ada@codemagic.io',
+	roles: [{ role: 'admin', scope: 'team' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `roles` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="roles full type">
+
+```text
+(
+  {
+    role: admin | member,
+    scope: team
+  } | {
+    app_id: string,
+    role: app_developer | app_viewer,
+    scope: app
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  roles?: (
+    {
+      role?: string | null,
+      scope?: string | null
+    } | {
+      app_id?: string | null,
+      role?: string | null,
+      scope?: string | null
+    }
+  )[] | null,
+  status?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByCode
+
+`invitations.getByCode`
+
+Returns a team invitation from the code in its invitation link (team name, role, inviter). Codemagic answers it without a token; the plugin still needs a stored API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.invitations.getByCode({ code: 'Qm7xK2pR9tLw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  team_name?: string | null,
+  inviter_display_name?: string | null | null,
+  invitee_email?: string | null,
+  roles?: (
+    {
+      role?: string | null,
+      scope?: string | null
+    } | {
+      app_id?: string | null,
+      role?: string | null,
+      scope?: string | null
+    }
+  )[] | null,
+  created_at?: string | null,
+  expires_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invitations.list`
+
+Lists a team's pending invitations: email, roles, status, creation and expiry, filtered by role, scope or app; pages with page and page_size.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.invitations.list({ team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of results per page. |
+| `page` | `number` | No | The page number of the results to fetch. |
+| `role` | `(admin \| member \| app_developer \| app_viewer)[] \| null` | No | Roles to filter by. A team role matches invitations whose highest team role it is. An app role matches invitations granting only app roles, at least one of them that role. |
+| `scope` | `team \| app \| null` | No | `team` selects invitations granting a team role, `app` invitations granting only app roles. |
+| `app_id` | `any[] \| null` | No | Application IDs of the team. Selects team role invitations and those granting a role on any of them. |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null,
+  roles?: (
+    {
+      role?: string | null,
+      scope?: string | null
+    } | {
+      app_id?: string | null,
+      role?: string | null,
+      scope?: string | null
+    }
+  )[] | null,
+  status?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revoke
+
+`invitations.revoke`
+
+Revokes a pending team invitation; its link stops working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.codemagic.api.invitations.revoke({ invitation_id: '65b1c2d3e4f5a60012b7c8d9', team_id: '5f8a1c2e9b4d3a0012c7e5f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitation_id` | `string` | Yes | — |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+

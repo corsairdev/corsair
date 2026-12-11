@@ -1,0 +1,1028 @@
+---
+title: "Lusha API: Contact Tables"
+sidebarTitle: "Contact Tables"
+description: "Lusha API reference for Contact Tables: 13 `lusha.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lusha API reference](/plugins/lusha/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addColumns
+
+`contactTables.addColumns`
+
+Add Columns to Contacts Table. Add up to 10 Lusha columns to a table in one call. Billing: Free today - credits aren't charged for adding columns yet.
+
+**Risk:** `write`
+
+```ts
+await corsair.lusha.api.contactTables.addColumns({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `string` | Yes | The table's ID. |
+| `columns` | `object[]` | No | Up to 10 Lusha columns to add in one call. |
+| `columnKey` | `string` | No | Shorthand for adding exactly one column. |
+| `owner` | `object` | No | Identifies the user acting on the table, and resolves to a user on your account. Required on every table-route call when authenticating with an API key (there is no signed-in user) - omitting it returns '400'. |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  columnKey: string
+}[]
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  columns?: {
+    status?: string | null,
+    columnId?: string | number | null,
+    name?: string | null,
+    runStatus?: string | null,
+    error?: {
+      code?: string | null,
+      message?: string | null
+    } | null
+  }[] | null,
+  added?: number | null,
+  failed?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  creditsCharged?: number | null,
+  resultsReturned?: number | null,
+  lowBalance?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addEntities
+
+`contactTables.addEntities`
+
+Add Entities to Contacts Table. Add up to 500 contact IDs to an existing table. Billing: Free.
+
+**Risk:** `write`
+
+```ts
+await corsair.lusha.api.contactTables.addEntities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `string` | Yes | The table's ID. |
+| `entityIds` | `string[]` | Yes | Lusha IDs as strings - 'personId' for contacts, 'lushaCompanyId' for companies. Accepts either the encrypted token ('v&#123;N&#125;.…', as returned by Search/Enrich/Get Entities) or the legacy numeric ID. |
+| `companyIds` | `string[]` | No | Contacts tables only. One 'lushaCompanyId' per contact (encrypted token or numeric), index-aligned with 'entityIds', to help pair company-level enrichment to the right company for each contact. |
+| `owner` | `object` | Yes | Identifies the user acting on the table, and resolves to a user on your account. Required on every table-route call when authenticating with an API key (there is no signed-in user) - omitting it returns '400'. |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  added?: number | null,
+  alreadyPresent?: number | null,
+  invalidIds?: string[] | null,
+  addedBy?: {
+    surface?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  creditsCharged?: number | null,
+  resultsReturned?: number | null,
+  lowBalance?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`contactTables.create`
+
+Create Contacts Table. Create a new, empty contacts table, optionally seeded with an initial list of contact IDs. Billing: Free.
+
+**Risk:** `write`
+
+```ts
+await corsair.lusha.api.contactTables.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Table name, up to 250 characters. Allowed: letters in any language, digits, spaces, and '- _ . , ' & ( ) / # + : ! ? @'. |
+| `visibility` | `private \| shared` | No | — |
+| `owner` | `object` | Yes | Identifies the user acting on the table, and resolves to a user on your account. Required on every table-route call when authenticating with an API key (there is no signed-in user) - omitting it returns '400'. |
+| `ids` | `string[]` | No | Optional initial entity IDs to seed the table with. |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tableId?: string | number | null,
+  name?: string | null,
+  entityType?: string | null,
+  visibility?: string | null,
+  status?: string | null,
+  owner?: {
+    id?: number | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  createdBy?: {
+    surface?: string | null,
+    createdByUserId?: number | null
+  } | null,
+  workspaceUrl?: string | null,
+  entityCount?: number | null,
+  isProcessing?: boolean | null,
+  columns?: {
+    columnId?: string | number | null,
+    name?: string | null,
+    type?: string | null,
+    key?: string | null,
+    isDefault?: boolean | null,
+    addedAt?: string | null,
+    updatedAt?: string | null,
+    rowsNotRun?: number | null,
+    rowsProcessing?: number | null,
+    rowsSuccess?: number | null,
+    rowsNoData?: number | null,
+    rowsFailed?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  creditsCharged?: number | null,
+  resultsReturned?: number | null,
+  lowBalance?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`contactTables.delete`
+
+Delete Contacts Table. Permanently delete a table and all its data. Billing: Free.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lusha.api.contactTables.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `string` | Yes | The table's ID. |
+| `ownerEmail` | `string` | No | Email of the user making the request. Used to scope ownership/visibility checks on GET/DELETE calls, which cannot carry a body. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tableId?: string | number | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  creditsCharged?: number | null,
+  resultsReturned?: number | null,
+  lowBalance?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`contactTables.get`
+
+Get Contacts Table. Get a table's metadata and current processing status. Billing: Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.lusha.api.contactTables.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `string` | Yes | The table's ID. |
+| `ownerEmail` | `string` | No | Email of the user making the request. Used to scope ownership/visibility checks on GET/DELETE calls, which cannot carry a body. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tableId?: string | number | null,
+  name?: string | null,
+  entityType?: string | null,
+  visibility?: string | null,
+  status?: string | null,
+  owner?: {
+    id?: number | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  createdBy?: {
+    surface?: string | null,
+    createdByUserId?: number | null
+  } | null,
+  workspaceUrl?: string | null,
+  entityCount?: number | null,
+  isProcessing?: boolean | null,
+  columns?: {
+    columnId?: string | number | null,
+    name?: string | null,
+    type?: string | null,
+    key?: string | null,
+    isDefault?: boolean | null,
+    addedAt?: string | null,
+    updatedAt?: string | null,
+    rowsNotRun?: number | null,
+    rowsProcessing?: number | null,
+    rowsSuccess?: number | null,
+    rowsNoData?: number | null,
+    rowsFailed?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  creditsCharged?: number | null,
+  resultsReturned?: number | null,
+  lowBalance?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getColumnCatalog
+
+`contactTables.getColumnCatalog`
+
+Get Contacts Column Catalog. List every Lusha data column that can be added to a contacts table - 22 columns. Billing: Free - no credits charged.
+
+**Risk:** `read`
+
+```ts
+await corsair.lusha.api.contactTables.getColumnCatalog({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  category?: string | null,
+  displayName?: string | null,
+  columnKey?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  creditsCharged?: number | null,
+  resultsReturned?: number | null,
+  lowBalance?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contactTables.list`
+
+List Contacts Tables. List contacts tables owned by the given user, plus any tables shared with the account. Billing: Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.lusha.api.contactTables.list({ owner: { email: 'user@example.com' }, page: 0, size: 10, status: 'active' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `object` | Yes | Identifies the user acting on the table, and resolves to a user on your account. Required on every table-route call when authenticating with an API key (there is no signed-in user) - omitting it returns '400'. |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `name` | `string` | No | Optional filter - matches tables whose name contains this text. |
+| `status` | `active \| archived` | No | 'deleted' is not a filterable status. |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tableId?: string | number | null,
+  name?: string | null,
+  entityType?: string | null,
+  visibility?: string | null,
+  status?: string | null,
+  owner?: {
+    id?: number | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  createdBy?: {
+    surface?: string | null,
+    createdByUserId?: number | null
+  } | null,
+  workspaceUrl?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | null,
+  size?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  creditsCharged?: number | null,
+  resultsReturned?: number | null,
+  lowBalance?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listColumns
+
+`contactTables.listColumns`
+
+List Contacts Table Columns. List the columns on a table, with type and aggregated per-cell status counts. Billing: Free.
+
+**Risk:** `read`
+
+```ts
+await corsair.lusha.api.contactTables.listColumns({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `string` | Yes | The table's ID. |
+| `ownerEmail` | `string` | No | Email of the user making the request. Used to scope ownership/visibility checks on GET/DELETE calls, which cannot carry a body. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  columnId?: string | number | null,
+  name?: string | null,
+  type?: string | null,
+  key?: string | null,
+  isDefault?: boolean | null,
+  addedAt?: string | null,
+  updatedAt?: string | null,
+  rowsNotRun?: number | null,
+  rowsProcessing?: number | null,
+  rowsSuccess?: number | null,
+  rowsNoData?: number | null,
+  rowsFailed?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  creditsCharged?: number | null,
+  resultsReturned?: number | null,
+  lowBalance?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEntities
+
+`contactTables.listEntities`
+
+Get Contacts Table Entities. Read a page of rows in the table, with all column values and per-cell status. Billing: Charged per row returned via 'export_api'.
+
+**Risk:** `read`
+
+```ts
+await corsair.lusha.api.contactTables.listEntities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `string` | Yes | The table's ID. |
+| `ownerEmail` | `string` | No | Email of the user making the request. Used to scope ownership/visibility checks on GET/DELETE calls, which cannot carry a body. |
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  columns?: {
+    id?: string | number | null,
+    name?: string | null,
+    type?: string | null,
+    sourceType?: string | null,
+    value?: any | null,
+    status?: string | null
+  }[] | null,
+  createdAt?: string | null,
+  rowCreatedAt?: string | null,
+  type?: string | null,
+  tableContactId?: string | number | null,
+  dateAddedToList?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  fullName?: string | null,
+  job?: {
+    title?: string | null,
+    seniority?: string | null,
+    departments?: string[] | null
+  } | null,
+  location?: {
+    city?: string | null,
+    country?: string | null,
+    countryIso2?: string | null,
+    continent?: string | null
+  } | null,
+  socialLinks?: {
+    linkedin?: string | null
+  } | null,
+  datapoints?: {
+    emails?: {
+      datapointId?: string | number | null,
+      value?: string | null,
+      type?: string | null,
+      confidence?: string | null,
+      dataSource?: string | null,
+      isMasked?: boolean | null,
+      isManuallyAdded?: boolean | null,
+      isCorrectFeedback?: boolean | null
+    }[] | null,
+    phones?: {
+      datapointId?: string | number | null,
+      value?: string | null,
+      type?: string | null,
+      confidence?: string | null,
+      dataSource?: string | null,
+      isMasked?: boolean | null,
+      isManuallyAdded?: boolean | null,
+      isCorrectFeedback?: boolean | null
+    }[] | null
+  } | null,
+  isFullDNC?: boolean | null,
+  tags?: any[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | null,
+  size?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  creditsCharged?: number | null,
+  resultsReturned?: number | null,
+  lowBalance?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeColumn
+
+`contactTables.removeColumn`
+
+Remove Column from Contacts Table. Remove a column and delete all of its cell data across the table. Billing: Free.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lusha.api.contactTables.removeColumn({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `string` | Yes | The table's ID. |
+| `columnId` | `string` | Yes | The column's ID. |
+| `ownerEmail` | `string` | No | Email of the user making the request. Used to scope ownership/visibility checks on GET/DELETE calls, which cannot carry a body. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  columnId?: string | number | null,
+  removed?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  creditsCharged?: number | null,
+  resultsReturned?: number | null,
+  lowBalance?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeEntities
+
+`contactTables.removeEntities`
+
+Remove Entities from Contacts Table. Remove specific contact IDs from a table. Billing: Free.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lusha.api.contactTables.removeEntities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `string` | Yes | The table's ID. |
+| `entityIds` | `string[]` | Yes | Accepts either the encrypted token ('v&#123;N&#125;.…', as returned by Get Entities) or the legacy numeric ID. Unresolved IDs are echoed back in 'invalidIds' in the exact form you sent them. |
+| `owner` | `object` | Yes | Identifies the user acting on the table, and resolves to a user on your account. Required on every table-route call when authenticating with an API key (there is no signed-in user) - omitting it returns '400'. |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  removed?: number | null,
+  invalidIds?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  creditsCharged?: number | null,
+  resultsReturned?: number | null,
+  lowBalance?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## runColumn
+
+`contactTables.runColumn`
+
+Run Column on Contacts Table. Populate or refresh a column's data for some or all rows in the table. Billing: Charged per row processed, per the column's credit tier. Re-running with 'all' charges again for rows that already have data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lusha.api.contactTables.runColumn({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `string` | Yes | The table's ID. |
+| `columnId` | `string` | Yes | The column's ID. |
+| `runScope` | `all \| missing \| specific` | Yes | Controls which rows a column operation applies to. 'all' re-runs every row, including already-processed ones. 'missing' only runs rows that don't have a value for this column yet. 'specific' requires 'entityIds'. |
+| `entityIds` | `string[]` | No | Required when 'runScope' is 'specific'. |
+| `owner` | `object` | Yes | Identifies the user acting on the table, and resolves to a user on your account. Required on every table-route call when authenticating with an API key (there is no signed-in user) - omitting it returns '400'. |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  columnId?: string | number | null,
+  runScope?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  creditsCharged?: number | null,
+  resultsReturned?: number | null,
+  lowBalance?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contactTables.update`
+
+Update Contacts Table. Rename a table, change its visibility, or reassign its owner. Billing: Free.
+
+**Risk:** `write`
+
+```ts
+await corsair.lusha.api.contactTables.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `string` | Yes | The table's ID. |
+| `name` | `string` | No | New name, up to 250 characters. Allowed: letters in any language, digits, spaces, and '- _ . , ' & ( ) / # + : ! ? @'. |
+| `visibility` | `private \| shared` | No | — |
+| `archived` | `boolean` | No | Set 'true' to archive the table (hides it from default List Tables results), 'false' to restore it. |
+| `owner` | `object` | Yes | Identifies the user acting on the table, and resolves to a user on your account. Required on every table-route call when authenticating with an API key (there is no signed-in user) - omitting it returns '400'. |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  tableId?: string | number | null,
+  name?: string | null,
+  entityType?: string | null,
+  visibility?: string | null,
+  status?: string | null,
+  owner?: {
+    id?: number | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  createdBy?: {
+    surface?: string | null,
+    createdByUserId?: number | null
+  } | null,
+  workspaceUrl?: string | null,
+  entityCount?: number | null,
+  isProcessing?: boolean | null,
+  columns?: {
+    columnId?: string | number | null,
+    name?: string | null,
+    type?: string | null,
+    key?: string | null,
+    isDefault?: boolean | null,
+    addedAt?: string | null,
+    updatedAt?: string | null,
+    rowsNotRun?: number | null,
+    rowsProcessing?: number | null,
+    rowsSuccess?: number | null,
+    rowsNoData?: number | null,
+    rowsFailed?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  creditsCharged?: number | null,
+  resultsReturned?: number | null,
+  lowBalance?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

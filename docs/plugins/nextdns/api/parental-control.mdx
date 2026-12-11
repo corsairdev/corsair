@@ -1,0 +1,531 @@
+---
+title: "NextDNS API: Parental Control"
+sidebarTitle: "Parental Control"
+description: "NextDNS API reference for Parental Control: 12 `nextdns.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [NextDNS API reference](/plugins/nextdns/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addCategory
+
+`parentalControl.addCategory`
+
+Block or allow a content category
+
+**Risk:** `write`
+
+```ts
+await corsair.nextdns.api.parentalControl.addCategory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+| `id` | `porn \| gambling \| piracy \| dating \| social-networks` | Yes | — |
+| `active` | `boolean` | No | — |
+| `recreation` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## addService
+
+`parentalControl.addService`
+
+Block or allow a specific service
+
+**Risk:** `write`
+
+```ts
+await corsair.nextdns.api.parentalControl.addService({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `active` | `boolean` | No | — |
+| `recreation` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## deleteCategory
+
+`parentalControl.deleteCategory`
+
+Remove a content category restriction
+
+**Risk:** `write`
+
+```ts
+await corsair.nextdns.api.parentalControl.deleteCategory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+| `id` | `porn \| gambling \| piracy \| dating \| social-networks` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## deleteService
+
+`parentalControl.deleteService`
+
+Remove a service restriction
+
+**Risk:** `write`
+
+```ts
+await corsair.nextdns.api.parentalControl.deleteService({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`parentalControl.get`
+
+Get parental control settings
+
+**Risk:** `read`
+
+```ts
+await corsair.nextdns.api.parentalControl.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `services` | `object[]` | No | — |
+| `categories` | `object[]` | No | — |
+| `recreation` | `object` | No | — |
+| `safeSearch` | `boolean` | No | — |
+| `youtubeRestrictedMode` | `boolean` | No | — |
+| `blockBypass` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="services full type">
+
+```text
+{
+  id: string,
+  active?: boolean,
+  recreation?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id: string,
+  active?: boolean,
+  recreation?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="recreation full type">
+
+```text
+{
+  times?: Record<string, {
+    start: string,
+    end: string
+  }> | null,
+  timezone?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCategories
+
+`parentalControl.getCategories`
+
+Get blocked/allowed content categories
+
+**Risk:** `read`
+
+```ts
+await corsair.nextdns.api.parentalControl.getCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  active?: boolean,
+  recreation?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getServices
+
+`parentalControl.getServices`
+
+Get blocked/allowed services
+
+**Risk:** `read`
+
+```ts
+await corsair.nextdns.api.parentalControl.getServices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  active?: boolean,
+  recreation?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceCategories
+
+`parentalControl.replaceCategories`
+
+Replace the entire set of category restrictions
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nextdns.api.parentalControl.replaceCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+| `categories` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  id: porn | gambling | piracy | dating | social-networks,
+  active?: boolean,
+  recreation?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  active?: boolean,
+  recreation?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceServices
+
+`parentalControl.replaceServices`
+
+Replace the entire set of service restrictions
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nextdns.api.parentalControl.replaceServices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+| `services` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="services full type">
+
+```text
+{
+  id: string,
+  active?: boolean,
+  recreation?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  active?: boolean,
+  recreation?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`parentalControl.update`
+
+Update safe search, YouTube restricted mode, or bypass blocking
+
+**Risk:** `write`
+
+```ts
+await corsair.nextdns.api.parentalControl.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+| `safeSearch` | `boolean` | No | — |
+| `youtubeRestrictedMode` | `boolean` | No | — |
+| `blockBypass` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `services` | `object[]` | No | — |
+| `categories` | `object[]` | No | — |
+| `recreation` | `object` | No | — |
+| `safeSearch` | `boolean` | No | — |
+| `youtubeRestrictedMode` | `boolean` | No | — |
+| `blockBypass` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="services full type">
+
+```text
+{
+  id: string,
+  active?: boolean,
+  recreation?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id: string,
+  active?: boolean,
+  recreation?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="recreation full type">
+
+```text
+{
+  times?: Record<string, {
+    start: string,
+    end: string
+  }> | null,
+  timezone?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCategory
+
+`parentalControl.updateCategory`
+
+Toggle a content category restriction
+
+**Risk:** `write`
+
+```ts
+await corsair.nextdns.api.parentalControl.updateCategory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+| `id` | `porn \| gambling \| piracy \| dating \| social-networks` | Yes | — |
+| `active` | `boolean` | No | — |
+| `recreation` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## updateService
+
+`parentalControl.updateService`
+
+Toggle a service restriction
+
+**Risk:** `write`
+
+```ts
+await corsair.nextdns.api.parentalControl.updateService({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | — |
+| `id` | `string` | Yes | — |
+| `active` | `boolean` | No | — |
+| `recreation` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+

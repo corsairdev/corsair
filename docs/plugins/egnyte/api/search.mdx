@@ -1,0 +1,232 @@
+---
+title: "Egnyte API: Search"
+sidebarTitle: "Search"
+description: "Egnyte API reference for Search: 3 `egnyte.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Egnyte API reference](/plugins/egnyte/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`search.list`
+
+Search files and folders (v1).
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.search.list({ query: 'Presentation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search string (3–100 characters) |
+| `offset` | `number` | No | 0‑based index of the first result |
+| `count` | `number` | No | Number of results per page (1–20) |
+| `folder` | `string` | No | Limit search to a specific folder and its descendants (URL‑encoded path) |
+| `modified_before` | `string` | No | Return items modified before this ISO‑8601 timestamp |
+| `modified_after` | `string` | No | Return items modified after this ISO‑8601 timestamp |
+| `uploaded_before` | `string` | No | Return items uploaded before this ISO‑8601 timestamp |
+| `uploaded_after` | `string` | No | Return items uploaded after this ISO‑8601 timestamp |
+| `type` | `FILE \| FOLDER` | No | Restrict search to file or folder objects |
+| `snippet_requested` | `boolean` | No | Whether to include snippets in the results. |
+| `sort_by` | `last_modified \| size \| name \| score` | No | Field used for sorting |
+| `sort_direction` | `ascending \| descending` | No | Sort direction |
+| `file_query_fields` | `ALL \| FILENAME \| COMMENTS \| CONTENT` | No | Search files in specific fields. |
+| `folder_query_fields` | `ALL \| FOLDERNAME \| DESCRIPTION` | No | Search folders in specific fields. |
+| `query_operator` | `ANY \| ALL` | No | Match all words or any word. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `total_count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  name?: string | null,
+  path?: string | null,
+  type?: string | null,
+  size?: number | null,
+  snippet?: string | null,
+  entry_id?: string | null,
+  group_id?: string | null,
+  last_modified?: string | null,
+  uploaded_by?: string | null,
+  uploaded_by_username?: string | null,
+  num_versions?: number | null,
+  snippet_html?: string | null,
+  is_folder?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`search.query`
+
+Search with custom metadata (v2).
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.search.query({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Keyword search string (3–100 characters). Either query or custom_metadata is required. |
+| `offset` | `number` | No | — |
+| `count` | `number` | No | — |
+| `folder` | `string` | No | Limit results to items in this folder and its descendants. Do NOT URL-encode when using v2. |
+| `modified_before` | `number` | No | Limit results to items modified before this Unix timestamp in milliseconds. |
+| `modified_after` | `number` | No | Limit results to items modified after this Unix timestamp in milliseconds. |
+| `uploaded_before` | `number` | No | Limit results to items uploaded before this Unix timestamp in milliseconds. |
+| `uploaded_after` | `number` | No | Limit results to items uploaded after this Unix timestamp in milliseconds. |
+| `type` | `FILE \| FOLDER \| ALL` | No | Filter by item type. |
+| `snippet_requested` | `boolean` | No | Whether to include text snippets in results. |
+| `sort_by` | `score \| last_modified \| size \| name` | No | — |
+| `sort_direction` | `ascending \| descending` | No | — |
+| `query_operator` | `ANY \| ALL` | No | — |
+| `file_query_fields` | `(ALL \| FILENAME \| COMMENTS \| CONTENT)[]` | No | Search files in specific fields. |
+| `folder_query_fields` | `(ALL \| FOLDERNAME \| DESCRIPTION)[]` | No | Search folders in specific fields. |
+| `mlt` | `string[]` | No | Array of document entry IDs to use as reference for similarity search. |
+| `mltt` | `string[]` | No | Array of text strings to use as reference for similarity search. |
+| `namespaces` | `string[]` | No | Array of namespace names to include in results. |
+| `custom_metadata` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_metadata full type">
+
+```text
+{
+  namespace: string,
+  key: string,
+  operator: string,
+  value?: any,
+  range?: {
+    start?: any,
+    end?: any
+  },
+  values?: any[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total_count` | `number \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | true if there are more results available. |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  name?: string | null,
+  path?: string | null,
+  type?: string | null,
+  size?: number | null,
+  snippet?: string | null,
+  snippet_html?: string | null,
+  entry_id?: string | null,
+  group_id?: string | null,
+  last_modified?: string | null,
+  uploaded_by?: string | null,
+  uploaded_by_username?: string | null,
+  num_versions?: number | null,
+  is_folder?: boolean | null,
+  score?: number | null,
+  custom_properties?: {
+    scope?: string | null,
+    namespace?: string | null,
+    key?: string | null,
+    value?: string | null,
+    valueToStampOnFile?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## queryBasic
+
+`search.queryBasic`
+
+Search metadata (POST /pubapi/v1/search).
+
+**Risk:** `read`
+
+```ts
+await corsair.egnyte.api.search.queryBasic({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `ALL \| FOLDER \| FILE` | No | Item types to search. |
+| `has_key` | `object[]` | No | Find items with specific keys. |
+| `key_with_value` | `object[]` | No | Find items where a key contains a specific value (substring match). |
+
+<AccordionGroup>
+<Accordion title="has_key full type">
+
+```text
+{
+  namespace: string,
+  key: string
+}[]
+```
+</Accordion>
+
+<Accordion title="key_with_value full type">
+
+```text
+{
+  namespace: string,
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

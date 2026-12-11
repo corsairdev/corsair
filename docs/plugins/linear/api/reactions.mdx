@@ -1,0 +1,128 @@
+---
+title: "Linear API: Reactions"
+sidebarTitle: "Reactions"
+description: "Linear API reference for Reactions: 2 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reactions.create`
+
+Adds an emoji reaction as you to one issue, comment, or update. If you already used that emoji on the same resource, the existing reaction is returned. You must be allowed to comment on the target.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.reactions.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The reaction object to create. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  commentId?: string | null,
+  emoji: string,
+  id?: string | null,
+  initiativeUpdateId?: string | null,
+  issueId?: string | null,
+  projectUpdateId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `reaction` | `object \| null` | No | The reaction that was created. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="reaction full type">
+
+```text
+{
+  archivedAt?: string | null,
+  comment?: {
+    id?: string | null
+  } | null,
+  createdAt?: string | null,
+  emoji?: string | null,
+  externalUser?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  id?: string | null,
+  initiativeUpdate?: {
+    id?: string | null
+  } | null,
+  issue?: {
+    id?: string | null,
+    identifier?: string | null,
+    title?: string | null
+  } | null,
+  projectUpdate?: {
+    id?: string | null
+  } | null,
+  updatedAt?: string | null,
+  user?: {
+    id?: string | null,
+    name?: string | null,
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`reactions.delete`
+
+Removes a reaction by its UUID and updates the target’s reaction summary. You must be its creator or have workspace permission to manage entities, and you must be allowed to comment on the target.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.reactions.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the reaction to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string \| null` | No | The ID of the resource targeted by the delete operation. Use this to remove the resource from your local state after a successful mutation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+

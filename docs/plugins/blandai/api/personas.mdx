@@ -1,0 +1,920 @@
+---
+title: "Bland AI API: Personas"
+sidebarTitle: "Personas"
+description: "Bland AI API reference for Personas: 11 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attachNumbers
+
+`personas.attachNumbers`
+
+Attach one or more inbound phone numbers to a persona. The same endpoint handles voice, SMS, and WhatsApp numbers — channel capability is determined by the number's own configuration, not by this call. Marked destructive: live calls to these numbers reach this persona from now on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.personas.attachNumbers({
+	persona_id: '12345678-1234-1234-1234-123456789012',
+	inbound_numbers: ['+14155550123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persona_id` | `string` | Yes | The unique identifier of the persona to attach numbers to. |
+| `inbound_numbers` | `string[]` | Yes | Array of E.164 formatted phone numbers to attach to this persona. All numbers must already belong to your account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The updated persona object with the newly attached inbound numbers. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. A number bound to a pathway that has a [migration split](https://docs.bland.ai/api-v1/get/convo-pathway-id-migration-split) returns `409` with `MIGRATION_EXPERIMENT_NUMBER`. Delete the split first. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  user_id?: string | null,
+  inbound_numbers?: {
+    phone_number?: string | null,
+    label?: string | null | null,
+    persona_id?: string | null,
+    persona_settings?: {
+    } | null | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`personas.create`
+
+Create a new persona.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.personas.create({ name: 'Blandie' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Display name for the persona. |
+| `role` | `string` | No | Role assigned to the persona. |
+| `description` | `string` | No | Description of the persona's purpose and use case. |
+| `tags` | `any[]` | No | Array of tags to associate with the persona. |
+| `image_url` | `string` | No | URL of the persona's profile image. |
+| `call_config` | `object` | No | Call configuration settings for the persona. |
+| `orchestration_prompt` | `string` | No | Orchestration prompt for the persona (optional). |
+| `personality_prompt` | `string` | No | Personality and behavior prompt for the persona. |
+| `default_tools` | `any[]` | No | Array of default tools enabled for the persona. |
+| `pathway_conditions` | `object[]` | No | Array of pathway routing conditions for the persona. |
+| `kb_ids` | `any[]` | No | Array of knowledge base item IDs to connect to the persona. |
+
+<AccordionGroup>
+<Accordion title="call_config full type">
+
+```text
+{
+  voice?: string,
+  record?: boolean,
+  language?: string,
+  background?: string,
+  max_duration?: number,
+  wait_for_greeting?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="pathway_conditions full type">
+
+```text
+{
+  name: string,
+  prompt: string,
+  pathway_id: string,
+  pathway_version: string,
+  start_node_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The created persona object. |
+| `errors` | `string \| null \| null` | No | Any errors that occurred (null if none). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  role?: string | null | null,
+  description?: string | null | null,
+  tags?: any[] | null,
+  image_url?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null,
+  user_id?: string | null,
+  current_production_version_id?: string | null,
+  current_draft_version_id?: string | null,
+  current_production_version?: {
+    id?: string | null,
+    persona_id?: string | null,
+    version_type?: string | null,
+    version_number?: number | null,
+    orchestration_prompt?: any | null | null,
+    personality_prompt?: string | null,
+    pathway_conditions?: any | null | null,
+    kb_ids?: any[] | null,
+    call_config?: any | null | null,
+    default_tools?: any[] | null,
+    promoted_from_version_id?: any | null | null,
+    promoted_at?: string | null,
+    promoted_by?: any | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  current_draft_version?: {
+    id?: string | null,
+    persona_id?: string | null,
+    version_type?: string | null,
+    version_number?: number | null,
+    orchestration_prompt?: any | null | null,
+    personality_prompt?: string | null,
+    pathway_conditions?: any | null | null,
+    kb_ids?: any[] | null,
+    call_config?: any | null | null,
+    default_tools?: any[] | null,
+    promoted_from_version_id?: string | null,
+    promoted_at?: any | null | null,
+    promoted_by?: any | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`personas.delete`
+
+Delete a persona. Deleting a persona will remove all versions and configuration data permanently. Any phone numbers currently using this persona will need to be reconfigured with a different persona or direct configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.personas.delete({ persona_id: '12345678-1234-1234-1234-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persona_id` | `string` | Yes | The unique identifier of the persona to delete. |
+| `force` | `boolean` | No | Force deletion even if persona is currently in use by phone numbers. When false, deletion will fail if persona is actively being used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The deletion result object. |
+| `errors` | `string \| null \| null` | No | Any errors that occurred (null if none). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## detachNumbers
+
+`personas.detachNumbers`
+
+Detach one or more inbound phone numbers from a persona. Detached numbers will no longer use the persona's configuration and will have their persona settings cleared. Marked destructive: live calls to these numbers stop reaching this persona.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.personas.detachNumbers({
+	persona_id: '12345678-1234-1234-1234-123456789012',
+	inbound_numbers: ['+14155550123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persona_id` | `string` | Yes | The unique identifier of the persona to detach numbers from. |
+| `inbound_numbers` | `string[]` | Yes | Array of E.164 formatted phone numbers to detach from this persona. Only numbers currently attached to this persona will be affected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The updated persona object after detaching the specified numbers. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  inbound_numbers?: any[] | null,
+  updated_at?: string | null,
+  user_id?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`personas.get`
+
+Retrieve a specific persona.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.personas.get({ persona_id: '12345678-1234-1234-1234-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persona_id` | `string` | Yes | The unique identifier of the persona to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The persona object. |
+| `errors` | `string \| null \| null` | No | Any errors that occurred (null if none). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  role?: string | null,
+  description?: string | null,
+  tags?: string[] | null,
+  image_url?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null,
+  user_id?: string | null,
+  current_production_version_id?: string | null,
+  current_draft_version_id?: string | null,
+  inbound_numbers?: any[] | null,
+  current_production_version?: {
+    id?: string | null,
+    persona_id?: string | null,
+    version_type?: string | null,
+    version_number?: number | null,
+    orchestration_prompt?: string | null | null,
+    personality_prompt?: string | null,
+    pathway_conditions?: any[] | null | null,
+    kb_ids?: any[] | null,
+    call_config?: {
+      voice?: string | null,
+      record?: boolean | null,
+      language?: string | null,
+      background?: string | null,
+      max_duration?: number | null,
+      wait_for_greeting?: boolean | null,
+      interruption_threshold?: number | null
+    } | null,
+    default_tools?: any[] | null,
+    promoted_from_version_id?: string | null | null,
+    promoted_at?: string | null,
+    promoted_by?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  current_draft_version?: {
+    id?: string | null,
+    persona_id?: string | null,
+    version_type?: string | null,
+    version_number?: number | null,
+    orchestration_prompt?: any | null | null,
+    personality_prompt?: string | null,
+    pathway_conditions?: {
+      name?: string | null,
+      prompt?: string | null,
+      pathway_id?: string | null,
+      start_node_id?: string | null,
+      pathway_version?: string | null
+    }[] | null,
+    kb_ids?: any[] | null,
+    call_config?: {
+      voice?: string | null,
+      record?: boolean | null,
+      language?: string | null,
+      background?: string | null,
+      max_duration?: number | null,
+      wait_for_greeting?: boolean | null,
+      interruption_threshold?: number | null
+    } | null,
+    default_tools?: any[] | null,
+    promoted_from_version_id?: string | null,
+    promoted_at?: any | null | null,
+    promoted_by?: any | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersion
+
+`personas.getVersion`
+
+Retrieve a specific persona version.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.personas.getVersion({ persona_id: '12345678-1234-1234-1234-123456789013', version_id: 'c3d4e5f6-a7b8-9012-cdef-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persona_id` | `string` | Yes | The unique identifier of the persona. |
+| `version_id` | `string` | Yes | The specific version identifier to retrieve (e.g., "v1.2", "draft", "production"). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The specific version object. |
+| `errors` | `string \| null \| null` | No | Any errors that occurred (null if none). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  persona_id?: string | null,
+  version_type?: string | null,
+  version_number?: number | null,
+  orchestration_prompt?: string | null | null,
+  personality_prompt?: string | null,
+  pathway_conditions?: any[] | null | null,
+  kb_ids?: any[] | null,
+  call_config?: {
+  } | null | null,
+  default_tools?: any[] | null,
+  promoted_from_version_id?: string | null | null,
+  promoted_at?: string | null,
+  promoted_by?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`personas.list`
+
+Retrieve a list of all personas in your organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.personas.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number for pagination. |
+| `limit` | `number` | No | Number of personas to return per page (max 100). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of persona objects. |
+| `errors` | `string \| null \| null` | No | Any errors that occurred (null if none). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  role?: string | null,
+  description?: string | null,
+  tags?: string[] | null,
+  image_url?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null,
+  user_id?: string | null,
+  current_production_version_id?: string | null,
+  current_draft_version_id?: string | null,
+  inbound_numbers?: any[] | null,
+  current_production_version?: {
+    id?: string | null,
+    persona_id?: string | null,
+    version_type?: string | null,
+    version_number?: number | null,
+    orchestration_prompt?: string | null | null,
+    personality_prompt?: string | null,
+    pathway_conditions?: any[] | null | null,
+    kb_ids?: any[] | null,
+    call_config?: {
+      voice?: string | null,
+      record?: boolean | null,
+      language?: string | null,
+      background?: string | null,
+      max_duration?: number | null,
+      wait_for_greeting?: boolean | null,
+      interruption_threshold?: number | null
+    } | null,
+    default_tools?: any[] | null,
+    promoted_from_version_id?: string | null | null,
+    promoted_at?: string | null,
+    promoted_by?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  current_draft_version?: {
+    id?: string | null,
+    persona_id?: string | null,
+    version_type?: string | null,
+    version_number?: number | null,
+    orchestration_prompt?: any | null | null,
+    personality_prompt?: string | null,
+    pathway_conditions?: {
+      name?: string | null,
+      prompt?: string | null,
+      pathway_id?: string | null,
+      start_node_id?: string | null,
+      pathway_version?: string | null
+    }[] | null | null,
+    kb_ids?: any[] | null,
+    call_config?: {
+      voice?: string | null,
+      record?: boolean | null,
+      language?: string | null,
+      background?: string | null,
+      max_duration?: number | null,
+      wait_for_greeting?: boolean | null,
+      interruption_threshold?: number | null
+    } | null,
+    default_tools?: any[] | null,
+    promoted_from_version_id?: string | null,
+    promoted_at?: any | null | null,
+    promoted_by?: any | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVersions
+
+`personas.listVersions`
+
+Retrieve all versions of a specific persona.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.personas.listVersions({ persona_id: '12345678-1234-1234-1234-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persona_id` | `string` | Yes | The unique identifier of the persona whose versions to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of version objects ordered by version number (newest first). |
+| `errors` | `string \| null \| null` | No | Any errors that occurred (null if none). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  persona_id?: string | null,
+  version_type?: string | null,
+  version_number?: number | null,
+  orchestration_prompt?: string | null | null,
+  personality_prompt?: string | null,
+  pathway_conditions?: any[] | null | null,
+  kb_ids?: any[] | null,
+  call_config?: {
+  } | null | null,
+  default_tools?: any[] | null,
+  promoted_from_version_id?: string | null | null,
+  promoted_at?: string | null | null,
+  promoted_by?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## promoteVersion
+
+`personas.promoteVersion`
+
+Promote a persona's draft version to production.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.personas.promoteVersion({ persona_id: '12345678-1234-1234-1234-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persona_id` | `string` | Yes | The unique identifier of the persona whose draft version should be promoted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The updated persona object after promotion. |
+| `errors` | `string \| null \| null` | No | Any errors that occurred (null if none). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  role?: string | null | null,
+  description?: string | null,
+  tags?: any[] | null,
+  image_url?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null,
+  user_id?: string | null,
+  current_production_version_id?: string | null,
+  current_draft_version_id?: string | null,
+  current_production_version?: {
+    id?: string | null,
+    persona_id?: string | null,
+    version_type?: string | null,
+    version_number?: number | null,
+    orchestration_prompt?: any | null | null,
+    personality_prompt?: string | null,
+    pathway_conditions?: any | null | null,
+    kb_ids?: any[] | null,
+    call_config?: any | null | null,
+    default_tools?: any[] | null,
+    promoted_from_version_id?: string | null,
+    promoted_at?: string | null,
+    promoted_by?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  current_draft_version?: {
+    id?: string | null,
+    persona_id?: string | null,
+    version_type?: string | null,
+    version_number?: number | null,
+    orchestration_prompt?: any | null | null,
+    personality_prompt?: string | null,
+    pathway_conditions?: any | null | null,
+    kb_ids?: any[] | null,
+    call_config?: any | null | null,
+    default_tools?: any[] | null,
+    promoted_from_version_id?: string | null,
+    promoted_at?: any | null | null,
+    promoted_by?: any | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`personas.update`
+
+Update an existing persona configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.personas.update({ persona_id: '12345678-1234-1234-1234-123456789012', name: 'Blandy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persona_id` | `string` | Yes | The unique identifier of the persona to update. |
+| `name` | `string` | Yes | Updated display name for the persona. |
+| `role` | `string` | No | Updated role assigned to the persona. |
+| `description` | `string` | No | Updated description of the persona's purpose and use case. |
+| `tags` | `any[]` | No | Updated array of tags to associate with the persona. |
+| `image_url` | `string` | No | Updated URL of the persona's profile image. |
+| `call_config` | `object` | No | Updated call configuration settings for the persona. |
+| `orchestration_prompt` | `string` | No | Updated orchestration prompt for the persona. |
+| `personality_prompt` | `string` | No | Updated personality and behavior prompt for the persona. |
+| `default_tools` | `any[]` | No | Updated array of default tools enabled for the persona. |
+| `pathway_conditions` | `object[]` | No | Updated array of pathway routing conditions for the persona. |
+| `kb_ids` | `any[]` | No | Updated array of knowledge base item IDs to connect to the persona. |
+
+<AccordionGroup>
+<Accordion title="call_config full type">
+
+```text
+{
+  voice?: string,
+  record?: boolean,
+  language?: string,
+  background?: string,
+  max_duration?: number,
+  wait_for_greeting?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="pathway_conditions full type">
+
+```text
+{
+  name: string,
+  prompt: string,
+  pathway_id: string,
+  pathway_version: string,
+  start_node_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The updated persona object. |
+| `errors` | `string \| null \| null` | No | Any errors that occurred (null if none). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  role?: string | null | null,
+  description?: string | null,
+  tags?: any[] | null,
+  image_url?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null,
+  user_id?: string | null,
+  current_production_version_id?: string | null,
+  current_draft_version_id?: string | null,
+  inbound_numbers?: any[] | null,
+  current_production_version?: {
+    id?: string | null,
+    persona_id?: string | null,
+    version_type?: string | null,
+    version_number?: number | null,
+    orchestration_prompt?: any | null | null,
+    personality_prompt?: string | null,
+    pathway_conditions?: any | null | null,
+    kb_ids?: any[] | null,
+    call_config?: any | null | null,
+    default_tools?: any[] | null,
+    promoted_from_version_id?: any | null | null,
+    promoted_at?: string | null,
+    promoted_by?: any | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  current_draft_version?: {
+    id?: string | null,
+    persona_id?: string | null,
+    version_type?: string | null,
+    version_number?: number | null,
+    orchestration_prompt?: any | null | null,
+    personality_prompt?: string | null,
+    pathway_conditions?: any | null | null,
+    kb_ids?: any[] | null,
+    call_config?: any | null | null,
+    default_tools?: any[] | null,
+    promoted_from_version_id?: string | null,
+    promoted_at?: any | null | null,
+    promoted_by?: any | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNumberSettings
+
+`personas.updateNumberSettings`
+
+Update persona-specific settings for a phone number attached to a persona. Use this to configure per-number pathway overrides while still using the persona's base configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.personas.updateNumberSettings({
+	persona_id: '12345678-1234-1234-1234-123456789012',
+	phone_number: '+14155550107',
+	persona_settings: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `persona_id` | `string` | Yes | The unique identifier of the persona the phone number is attached to. |
+| `phone_number` | `string` | Yes | The E.164 formatted phone number to update settings for. This number must currently be attached to the specified persona. |
+| `persona_settings` | `object \| null` | Yes | Persona-specific settings for this phone number. Pass `null` to clear all per-number settings and fall back to the persona's defaults. |
+
+<AccordionGroup>
+<Accordion title="persona_settings full type">
+
+```text
+{
+  pathway_id?: string,
+  pathway_version?: number,
+  start_node_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The updated inbound number record. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `persona_settings` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  phone_number?: string | null,
+  persona_id?: string | null,
+  persona_settings?: {
+    pathway_id?: string | null,
+    pathway_version?: number | null,
+    start_node_id?: string | null
+  } | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="persona_settings full type">
+
+```text
+{
+  pathway_id?: string | null,
+  pathway_version?: number | null,
+  start_node_id?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

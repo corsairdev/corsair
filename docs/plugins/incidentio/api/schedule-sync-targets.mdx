@@ -1,0 +1,279 @@
+---
+title: "incident.io API: Schedule Sync Targets"
+sidebarTitle: "Schedule Sync Targets"
+description: "incident.io API reference for Schedule Sync Targets: 5 `incidentio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`scheduleSyncTargets.create`
+
+Create Schedule Sync Targets V2.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.scheduleSyncTargets.create({
+	schedule_sync_target: { add_bot_to_group: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_sync_target` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="schedule_sync_target full type">
+
+```text
+{
+  add_bot_to_group: boolean,
+  annotations?: Record<string, string>,
+  new_slack_user_group?: {
+    description: string,
+    handle: string,
+    name: string,
+    slack_team_id?: string
+  },
+  slack_user_group_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_sync_target` | `object \| null` | No | A sync target is the link between incident.io and a single Slack user group, used to keep that group's membership in step with who is currently on call. A target identifies the group by its Slack user group ID and Slack team ID, and remembers whether the incident.io bot should be added to the group so it can manage membership. On its own a target does nothing: you link it to a schedule by creating a schedule sync rule (see the Schedules service), and that rule decides which schedule members flow into the group. As the schedule's shifts change hands, we update the Slack user group to match. A single target can be referenced by sync rules on several schedules at once; linked_schedules lists every schedule with an active rule pointing at it. |
+
+<AccordionGroup>
+<Accordion title="schedule_sync_target full type">
+
+```text
+{
+  add_bot_to_group?: boolean | null,
+  created_at?: string | null,
+  id?: string | null,
+  linked_schedules?: {
+    id?: string | null,
+    name?: string | null,
+    team_ids?: string[] | null
+  }[] | null,
+  slack_team_id?: string | null,
+  slack_user_group_id?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`scheduleSyncTargets.delete`
+
+Destroy Schedule Sync Targets V2.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.incidentio.api.scheduleSyncTargets.delete({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The sync target ID to archive |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | incident.io accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`scheduleSyncTargets.get`
+
+Show Schedule Sync Targets V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.scheduleSyncTargets.get({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The sync target ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_sync_target` | `object \| null` | No | A sync target is the link between incident.io and a single Slack user group, used to keep that group's membership in step with who is currently on call. A target identifies the group by its Slack user group ID and Slack team ID, and remembers whether the incident.io bot should be added to the group so it can manage membership. On its own a target does nothing: you link it to a schedule by creating a schedule sync rule (see the Schedules service), and that rule decides which schedule members flow into the group. As the schedule's shifts change hands, we update the Slack user group to match. A single target can be referenced by sync rules on several schedules at once; linked_schedules lists every schedule with an active rule pointing at it. |
+
+<AccordionGroup>
+<Accordion title="schedule_sync_target full type">
+
+```text
+{
+  add_bot_to_group?: boolean | null,
+  created_at?: string | null,
+  id?: string | null,
+  linked_schedules?: {
+    id?: string | null,
+    name?: string | null,
+    team_ids?: string[] | null
+  }[] | null,
+  slack_team_id?: string | null,
+  slack_user_group_id?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`scheduleSyncTargets.list`
+
+List Schedule Sync Targets V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.scheduleSyncTargets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Integer number of records to return |
+| `after` | `string` | No | A sync target's ID. This endpoint will return a list of sync targets after this ID in relation to the API response order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination_meta` | `object \| null` | No | — |
+| `schedule_sync_targets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination_meta full type">
+
+```text
+{
+  after?: string | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule_sync_targets full type">
+
+```text
+{
+  add_bot_to_group?: boolean | null,
+  created_at?: string | null,
+  id?: string | null,
+  linked_schedules?: {
+    id?: string | null,
+    name?: string | null,
+    team_ids?: string[] | null
+  }[] | null,
+  slack_team_id?: string | null,
+  slack_user_group_id?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`scheduleSyncTargets.replace`
+
+Update Schedule Sync Targets V2.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.scheduleSyncTargets.replace({ id: '01FCNDV6P870EA6S7TK1DSYDG0', add_bot_to_group: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The sync target ID |
+| `add_bot_to_group` | `boolean` | Yes | Whether the incident.io bot should be added to the group |
+| `annotations` | `Record<string, string>` | No | Annotations that track metadata about this resource |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_sync_target` | `object \| null` | No | A sync target is the link between incident.io and a single Slack user group, used to keep that group's membership in step with who is currently on call. A target identifies the group by its Slack user group ID and Slack team ID, and remembers whether the incident.io bot should be added to the group so it can manage membership. On its own a target does nothing: you link it to a schedule by creating a schedule sync rule (see the Schedules service), and that rule decides which schedule members flow into the group. As the schedule's shifts change hands, we update the Slack user group to match. A single target can be referenced by sync rules on several schedules at once; linked_schedules lists every schedule with an active rule pointing at it. |
+
+<AccordionGroup>
+<Accordion title="schedule_sync_target full type">
+
+```text
+{
+  add_bot_to_group?: boolean | null,
+  created_at?: string | null,
+  id?: string | null,
+  linked_schedules?: {
+    id?: string | null,
+    name?: string | null,
+    team_ids?: string[] | null
+  }[] | null,
+  slack_team_id?: string | null,
+  slack_user_group_id?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

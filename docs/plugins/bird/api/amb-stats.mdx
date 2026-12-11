@@ -1,0 +1,1396 @@
+---
+title: "Bird API: Amb Stats"
+sidebarTitle: "Amb Stats"
+description: "Bird API reference for Amb Stats: 18 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getByBusiness
+
+`ambStats.getByBusiness`
+
+Get outbound Apple Messages for Business statistics by business.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambStats.getByBusiness({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Inclusive start of the window, a calendar day (YYYY-MM-DD). Interpreted in `timezone`, or UTC when omitted. Must not be after `to`. Max window 365 days. Defaults to 30 days before `to` when omitted. |
+| `to` | `string` | No | Inclusive end of the window, a calendar day (YYYY-MM-DD). Interpreted in `timezone`, or UTC when omitted. Max window 365 days. Defaults to today in that timezone when omitted. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `limit` | `number` | No | Maximum number of business rows to return, ranked by accepted volume descending. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The window the server actually computed against. The summary serves two window grains: calendar days (bounds are YYYY-MM-DD) and hours (bounds are RFC 3339 instants on the hour). The grain of `from` and `to` mirrors the grain of the request's bounds. |
+| `attribution` | `string \| null` | No | Which timestamp a statistics response buckets its rows and totals by: - `accepted_time`: attributed to when Bird accepted the outbound message for sending. The outbound send statistics use this, so a later event for the same message, such as a send failure, still counts against the day or hour its message was accepted. - `event_time`: attributed to when the event itself occurred. Inbound message statistics, conversation statistics and the staff per-business failure counts use this, since there is no earlier outbound event to anchor them to. A response never mixes the two axes: every row and total in one payload shares the same attribution. |
+| `data` | `object[] \| null` | No | Business rows ranked by accepted volume descending. |
+| `total` | `number \| null` | No | Total distinct businesses with activity in the period, regardless of `limit`. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  business_account_id?: string | null,
+  counts?: {
+    accepted?: number | null,
+    sent?: number | null,
+    send_failed?: number | null,
+    rejected?: number | null,
+    sent_rate?: number | null | null,
+    send_failure_rate?: number | null | null
+  } | null,
+  latency?: {
+    processing?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null
+  } | null,
+  first_response?: {
+    p50_ms?: number | null | null,
+    p95_ms?: number | null | null,
+    p99_ms?: number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByCategory
+
+`ambStats.getByCategory`
+
+Get outbound Apple Messages for Business statistics by category.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambStats.getByCategory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Inclusive start of the window, a calendar day (YYYY-MM-DD). Interpreted in `timezone`, or UTC when omitted. Must not be after `to`. Max window 365 days. Defaults to 30 days before `to` when omitted. |
+| `to` | `string` | No | Inclusive end of the window, a calendar day (YYYY-MM-DD). Interpreted in `timezone`, or UTC when omitted. Max window 365 days. Defaults to today in that timezone when omitted. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `limit` | `number` | No | Maximum number of category rows to return, ranked by accepted volume descending. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The window the server actually computed against. The summary serves two window grains: calendar days (bounds are YYYY-MM-DD) and hours (bounds are RFC 3339 instants on the hour). The grain of `from` and `to` mirrors the grain of the request's bounds. |
+| `attribution` | `string \| null` | No | Which timestamp a statistics response buckets its rows and totals by: - `accepted_time`: attributed to when Bird accepted the outbound message for sending. The outbound send statistics use this, so a later event for the same message, such as a send failure, still counts against the day or hour its message was accepted. - `event_time`: attributed to when the event itself occurred. Inbound message statistics, conversation statistics and the staff per-business failure counts use this, since there is no earlier outbound event to anchor them to. A response never mixes the two axes: every row and total in one payload shares the same attribution. |
+| `data` | `object[] \| null` | No | Category rows ranked by accepted volume descending. |
+| `total` | `number \| null` | No | Total distinct categories with activity in the period, regardless of `limit`. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  category?: string | null,
+  counts?: {
+    accepted?: number | null,
+    sent?: number | null,
+    send_failed?: number | null,
+    rejected?: number | null,
+    sent_rate?: number | null | null,
+    send_failure_rate?: number | null | null
+  } | null,
+  latency?: {
+    processing?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null
+  } | null,
+  first_response?: {
+    p50_ms?: number | null | null,
+    p95_ms?: number | null | null,
+    p99_ms?: number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByErrorCode
+
+`ambStats.getByErrorCode`
+
+Get outbound Apple Messages for Business statistics by error code.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambStats.getByErrorCode({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Inclusive start of the window, a calendar day (YYYY-MM-DD). Interpreted in `timezone`, or UTC when omitted. Must not be after `to`. Max window 365 days. Defaults to 30 days before `to` when omitted. |
+| `to` | `string` | No | Inclusive end of the window, a calendar day (YYYY-MM-DD). Interpreted in `timezone`, or UTC when omitted. Max window 365 days. Defaults to today in that timezone when omitted. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `limit` | `number` | No | Maximum number of error-code rows to return, ranked by `send_failed + rejected` descending. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The window the server actually computed against. The summary serves two window grains: calendar days (bounds are YYYY-MM-DD) and hours (bounds are RFC 3339 instants on the hour). The grain of `from` and `to` mirrors the grain of the request's bounds. |
+| `attribution` | `string \| null` | No | Which timestamp a statistics response buckets its rows and totals by: - `accepted_time`: attributed to when Bird accepted the outbound message for sending. The outbound send statistics use this, so a later event for the same message, such as a send failure, still counts against the day or hour its message was accepted. - `event_time`: attributed to when the event itself occurred. Inbound message statistics, conversation statistics and the staff per-business failure counts use this, since there is no earlier outbound event to anchor them to. A response never mixes the two axes: every row and total in one payload shares the same attribution. |
+| `data` | `object[] \| null` | No | Error-code rows ranked by `send_failed + rejected` descending. |
+| `total` | `number \| null` | No | Total distinct error codes with activity in the period, regardless of `limit`. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  error_code?: string | null,
+  counts?: {
+    accepted?: number | null,
+    sent?: number | null,
+    send_failed?: number | null,
+    rejected?: number | null,
+    sent_rate?: number | null | null,
+    send_failure_rate?: number | null | null
+  } | null,
+  latency?: {
+    processing?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null
+  } | null,
+  first_response?: {
+    p50_ms?: number | null | null,
+    p95_ms?: number | null | null,
+    p99_ms?: number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByGroup
+
+`ambStats.getByGroup`
+
+Get outbound Apple Messages for Business statistics by group.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambStats.getByGroup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Inclusive start of the window, a calendar day (YYYY-MM-DD). Interpreted in `timezone`, or UTC when omitted. Must not be after `to`. Max window 365 days. Defaults to 30 days before `to` when omitted. |
+| `to` | `string` | No | Inclusive end of the window, a calendar day (YYYY-MM-DD). Interpreted in `timezone`, or UTC when omitted. Max window 365 days. Defaults to today in that timezone when omitted. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `limit` | `number` | No | Maximum number of group rows to return, ranked by accepted volume descending. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The window the server actually computed against. The summary serves two window grains: calendar days (bounds are YYYY-MM-DD) and hours (bounds are RFC 3339 instants on the hour). The grain of `from` and `to` mirrors the grain of the request's bounds. |
+| `attribution` | `string \| null` | No | Which timestamp a statistics response buckets its rows and totals by: - `accepted_time`: attributed to when Bird accepted the outbound message for sending. The outbound send statistics use this, so a later event for the same message, such as a send failure, still counts against the day or hour its message was accepted. - `event_time`: attributed to when the event itself occurred. Inbound message statistics, conversation statistics and the staff per-business failure counts use this, since there is no earlier outbound event to anchor them to. A response never mixes the two axes: every row and total in one payload shares the same attribution. |
+| `data` | `object[] \| null` | No | Group rows ranked by accepted volume descending. |
+| `total` | `number \| null` | No | Total distinct groups with activity in the period, regardless of `limit`. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  group?: string | null,
+  counts?: {
+    accepted?: number | null,
+    sent?: number | null,
+    send_failed?: number | null,
+    rejected?: number | null,
+    sent_rate?: number | null | null,
+    send_failure_rate?: number | null | null
+  } | null,
+  latency?: {
+    processing?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null
+  } | null,
+  first_response?: {
+    p50_ms?: number | null | null,
+    p95_ms?: number | null | null,
+    p99_ms?: number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByIntent
+
+`ambStats.getByIntent`
+
+Get outbound Apple Messages for Business statistics by intent.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambStats.getByIntent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Inclusive start of the window, a calendar day (YYYY-MM-DD). Interpreted in `timezone`, or UTC when omitted. Must not be after `to`. Max window 365 days. Defaults to 30 days before `to` when omitted. |
+| `to` | `string` | No | Inclusive end of the window, a calendar day (YYYY-MM-DD). Interpreted in `timezone`, or UTC when omitted. Max window 365 days. Defaults to today in that timezone when omitted. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `limit` | `number` | No | Maximum number of intent rows to return, ranked by accepted volume descending. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The window the server actually computed against. The summary serves two window grains: calendar days (bounds are YYYY-MM-DD) and hours (bounds are RFC 3339 instants on the hour). The grain of `from` and `to` mirrors the grain of the request's bounds. |
+| `attribution` | `string \| null` | No | Which timestamp a statistics response buckets its rows and totals by: - `accepted_time`: attributed to when Bird accepted the outbound message for sending. The outbound send statistics use this, so a later event for the same message, such as a send failure, still counts against the day or hour its message was accepted. - `event_time`: attributed to when the event itself occurred. Inbound message statistics, conversation statistics and the staff per-business failure counts use this, since there is no earlier outbound event to anchor them to. A response never mixes the two axes: every row and total in one payload shares the same attribution. |
+| `data` | `object[] \| null` | No | Intent rows ranked by accepted volume descending. |
+| `total` | `number \| null` | No | Total distinct intents with activity in the period, regardless of `limit`. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  intent?: string | null,
+  counts?: {
+    accepted?: number | null,
+    sent?: number | null,
+    send_failed?: number | null,
+    rejected?: number | null,
+    sent_rate?: number | null | null,
+    send_failure_rate?: number | null | null
+  } | null,
+  latency?: {
+    processing?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null
+  } | null,
+  first_response?: {
+    p50_ms?: number | null | null,
+    p95_ms?: number | null | null,
+    p99_ms?: number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByMessageKind
+
+`ambStats.getByMessageKind`
+
+Get outbound Apple Messages for Business statistics by message kind.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambStats.getByMessageKind({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Inclusive start of the window, a calendar day (YYYY-MM-DD). Interpreted in `timezone`, or UTC when omitted. Must not be after `to`. Max window 365 days. Defaults to 30 days before `to` when omitted. |
+| `to` | `string` | No | Inclusive end of the window, a calendar day (YYYY-MM-DD). Interpreted in `timezone`, or UTC when omitted. Max window 365 days. Defaults to today in that timezone when omitted. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `limit` | `number` | No | Maximum number of content-kind rows to return, ranked by accepted volume descending. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The window the server actually computed against. The summary serves two window grains: calendar days (bounds are YYYY-MM-DD) and hours (bounds are RFC 3339 instants on the hour). The grain of `from` and `to` mirrors the grain of the request's bounds. |
+| `attribution` | `string \| null` | No | Which timestamp a statistics response buckets its rows and totals by: - `accepted_time`: attributed to when Bird accepted the outbound message for sending. The outbound send statistics use this, so a later event for the same message, such as a send failure, still counts against the day or hour its message was accepted. - `event_time`: attributed to when the event itself occurred. Inbound message statistics, conversation statistics and the staff per-business failure counts use this, since there is no earlier outbound event to anchor them to. A response never mixes the two axes: every row and total in one payload shares the same attribution. |
+| `data` | `object[] \| null` | No | Content-kind rows ranked by accepted volume descending. |
+| `total` | `number \| null` | No | Total distinct content kinds with activity in the period, regardless of `limit`. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  message_kind?: string | null,
+  counts?: {
+    accepted?: number | null,
+    sent?: number | null,
+    send_failed?: number | null,
+    rejected?: number | null,
+    sent_rate?: number | null | null,
+    send_failure_rate?: number | null | null
+  } | null,
+  latency?: {
+    processing?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null
+  } | null,
+  first_response?: {
+    p50_ms?: number | null | null,
+    p95_ms?: number | null | null,
+    p99_ms?: number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByTag
+
+`ambStats.getByTag`
+
+Get outbound Apple Messages for Business statistics by tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambStats.getByTag({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Inclusive start of the window, a calendar day (YYYY-MM-DD). Interpreted in `timezone`, or UTC when omitted. Must not be after `to`. Max window 365 days. Defaults to 30 days before `to` when omitted. |
+| `to` | `string` | No | Inclusive end of the window, a calendar day (YYYY-MM-DD). Interpreted in `timezone`, or UTC when omitted. Max window 365 days. Defaults to today in that timezone when omitted. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `limit` | `number` | No | Maximum number of tag rows to return, ranked by accepted volume descending. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The window the server actually computed against. The summary serves two window grains: calendar days (bounds are YYYY-MM-DD) and hours (bounds are RFC 3339 instants on the hour). The grain of `from` and `to` mirrors the grain of the request's bounds. |
+| `attribution` | `string \| null` | No | Which timestamp a statistics response buckets its rows and totals by: - `accepted_time`: attributed to when Bird accepted the outbound message for sending. The outbound send statistics use this, so a later event for the same message, such as a send failure, still counts against the day or hour its message was accepted. - `event_time`: attributed to when the event itself occurred. Inbound message statistics, conversation statistics and the staff per-business failure counts use this, since there is no earlier outbound event to anchor them to. A response never mixes the two axes: every row and total in one payload shares the same attribution. |
+| `data` | `object[] \| null` | No | Tag rows ranked by accepted volume descending. |
+| `total` | `number \| null` | No | Total distinct tags with activity in the period, regardless of `limit`. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  tag?: string | null,
+  counts?: {
+    accepted?: number | null,
+    sent?: number | null,
+    send_failed?: number | null,
+    rejected?: number | null,
+    sent_rate?: number | null | null,
+    send_failure_rate?: number | null | null
+  } | null,
+  latency?: {
+    processing?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null
+  } | null,
+  first_response?: {
+    p50_ms?: number | null | null,
+    p95_ms?: number | null | null,
+    p99_ms?: number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConversationStatsDaily
+
+`ambStats.getConversationStatsDaily`
+
+Get daily Apple Messages for Business conversation statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambStats.getConversationStatsDaily({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start date (inclusive), YYYY-MM-DD. Interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). The window may not exceed 365 days. Defaults to 30 days before `to` when omitted. |
+| `to` | `string` | No | End date (inclusive), YYYY-MM-DD. Interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). The window may not exceed 365 days. Defaults to today in that timezone when omitted. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The window and bucket grain the response covers, echoed from the request, plus the freshness boundary the data is current to. |
+| `attribution` | `string \| null` | No | Which timestamp a statistics response buckets its rows and totals by: - `accepted_time`: attributed to when Bird accepted the outbound message for sending. The outbound send statistics use this, so a later event for the same message, such as a send failure, still counts against the day or hour its message was accepted. - `event_time`: attributed to when the event itself occurred. Inbound message statistics, conversation statistics and the staff per-business failure counts use this, since there is no earlier outbound event to anchor them to. A response never mixes the two axes: every row and total in one payload shares the same attribution. |
+| `data` | `object[] \| null` | No | One row per day or hour in chronological order. Buckets with no activity contain zero counts. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  grain?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  bucket?: string | null,
+  counts?: {
+    started?: number | null,
+    reopened?: number | null,
+    closed?: number | null,
+    conversations?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConversationStatsHourly
+
+`ambStats.getConversationStatsHourly`
+
+Get hourly Apple Messages for Business conversation statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambStats.getConversationStatsHourly({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start of the window (RFC 3339 instant), rounded down to the start of its hour and included. The boundary uses the local hour when `timezone` is set and the UTC hour otherwise. The window may not exceed 30 days (720 hours). Defaults to 168 hours (7 days) before `to` when omitted. |
+| `to` | `string` | No | End of the window (RFC 3339 instant), rounded down to the start of its hour and included. The boundary uses the local hour when `timezone` is set and the UTC hour otherwise, so both bounds are inclusive. The window may not exceed 30 days (720 hours). Defaults to the current hour when omitted. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The window and bucket grain the response covers, echoed from the request, plus the freshness boundary the data is current to. |
+| `attribution` | `string \| null` | No | Which timestamp a statistics response buckets its rows and totals by: - `accepted_time`: attributed to when Bird accepted the outbound message for sending. The outbound send statistics use this, so a later event for the same message, such as a send failure, still counts against the day or hour its message was accepted. - `event_time`: attributed to when the event itself occurred. Inbound message statistics, conversation statistics and the staff per-business failure counts use this, since there is no earlier outbound event to anchor them to. A response never mixes the two axes: every row and total in one payload shares the same attribution. |
+| `data` | `object[] \| null` | No | One row per day or hour in chronological order. Buckets with no activity contain zero counts. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  grain?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  bucket?: string | null,
+  counts?: {
+    started?: number | null,
+    reopened?: number | null,
+    closed?: number | null,
+    conversations?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConversationStatsSummary
+
+`ambStats.getConversationStatsSummary`
+
+Get aggregate Apple Messages for Business conversation statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambStats.getConversationStatsSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Inclusive start of the window: a calendar day (YYYY-MM-DD) or an RFC 3339 instant rounded down to the hour. The `timezone` parameter makes a calendar day local and rounds an instant down to the local hour. Omit `timezone` to use UTC. When `timezone` is set, a numeric UTC offset such as `+05:45` is rejected; use a calendar day or a `Z` (UTC) instant. This value must use the same form as `to`. When omitted, it defaults to 30 days before `to` for day windows or 168 hours (7 days) before `to` for hour windows. |
+| `to` | `string` | No | Inclusive end of the window: a calendar day (YYYY-MM-DD) or an RFC 3339 instant rounded down to the hour. The `timezone` parameter makes a calendar day local and rounds an instant down to the local hour. Omit `timezone` to use UTC. When `timezone` is set, a numeric UTC offset is rejected; use a calendar day or a `Z` (UTC) instant. This value must use the same form as `from`. When omitted, it defaults to today for day windows or the current hour for hour windows in that timezone. Day windows may not exceed 365 days; hour windows may not exceed 720 hours (30 days). |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `compare` | `previous_period` | No | Set to `previous_period` to also return the same figures for the immediately preceding window of equal length, plus the change between the two, so you can show "+X% vs last period" without a second request. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The window the server actually computed against. The summary serves two window grains: calendar days (bounds are YYYY-MM-DD) and hours (bounds are RFC 3339 instants on the hour). The grain of `from` and `to` mirrors the grain of the request's bounds. |
+| `attribution` | `string \| null` | No | Which timestamp a statistics response buckets its rows and totals by: - `accepted_time`: attributed to when Bird accepted the outbound message for sending. The outbound send statistics use this, so a later event for the same message, such as a send failure, still counts against the day or hour its message was accepted. - `event_time`: attributed to when the event itself occurred. Inbound message statistics, conversation statistics and the staff per-business failure counts use this, since there is no earlier outbound event to anchor them to. A response never mixes the two axes: every row and total in one payload shares the same attribution. |
+| `counts` | `object \| null` | No | Conversation lifecycle counts for the requested scope, attributed to when each event occurred. A conversation can start, reopen, and close more than once over its life, so `started`, `reopened`, and `closed` can each exceed `conversations`, the number of distinct conversations touched in scope. Very large counts are close estimates rather than exact tallies. |
+| `comparison` | `object \| null` | No | The same statistics for the equal-length, inclusive period ending immediately before the requested start, together with the change between the two periods. Present only when `compare=previous_period` is requested. The change is already computed, so a percentage difference needs no second request. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  started?: number | null,
+  reopened?: number | null,
+  closed?: number | null,
+  conversations?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="comparison full type">
+
+```text
+{
+  period?: {
+    from?: string | null,
+    to?: string | null,
+    data_as_of?: string | null | null
+  } | null,
+  counts?: {
+    started?: number | null,
+    reopened?: number | null,
+    closed?: number | null,
+    conversations?: number | null
+  } | null,
+  delta?: {
+    started_pct_change?: number | null | null,
+    reopened_pct_change?: number | null | null,
+    closed_pct_change?: number | null | null,
+    conversations_pct_change?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDaily
+
+`ambStats.getDaily`
+
+Get daily outbound Apple Messages for Business statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambStats.getDaily({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start date (inclusive), YYYY-MM-DD. Interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). The window may not exceed 365 days. Defaults to 30 days before `to` when omitted. |
+| `to` | `string` | No | End date (inclusive), YYYY-MM-DD. Interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). The window may not exceed 365 days. Defaults to today in that timezone when omitted. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `business_account_id` | `string` | No | — |
+| `message_kind` | `text \| attachment \| rich_link \| quick_reply \| list_picker \| time_picker \| form \| apple_pay \| authenticate \| imessage_app \| interactive` | No | Derived message classification for filtering and statistics. Send requests use the `text`, `rich_link` and `interactive` keys. `apple_pay` and `authenticate` appear on existing messages. Sends do not accept them. A sign-in message template has the kind `authenticate`, and an Apple Pay message template has the kind `apple_pay`. - text: Text, optionally with a subject. - attachment: One or more files, images, audio clips, or videos. - rich_link: A link with a preview card. - quick_reply: Two to five reply choices. - list_picker: A grouped menu of choices. - time_picker: Appointment time slots; a reply may contain only a selected label. - form: A multi-page form. - imessage_app: A custom iMessage app interaction on a compatible device. - interactive: An opaque interactive reference whose subtype is unknown. - apple_pay: An Apple Pay request, the customer's response to one, or an Apple Pay message template. Apple Pay requests are in preview. - authenticate: A sign-in request, the customer's response to one, or a sign-in message template. |
+| `intent` | `string` | No | Restrict the statistics to a single entry-point intent. Mutually exclusive with the other dimension filters (`business_account_id`, `message_kind`, `group`, `category`, `tag`); only one may be set per request. Matches the `intent` key on a row of the per-intent breakdown. |
+| `group` | `string` | No | Restrict the statistics to a single entry-point group. Mutually exclusive with the other dimension filters (`business_account_id`, `message_kind`, `intent`, `category`, `tag`); only one may be set per request. Matches the `group` key on a row of the per-group breakdown. |
+| `category` | `string` | No | Restrict the statistics to a single message category. Mutually exclusive with the other dimension filters (`business_account_id`, `message_kind`, `intent`, `group`, `tag`); only one may be set per request. Matches the `category` key on a row of the per-category breakdown. |
+| `tag` | `string` | No | Restrict the statistics to a single tag. Use `name` to match any value of a tag, or `name:value` for a specific pair (for example `campaign:spring_launch`). Mutually exclusive with the other dimension filters (`business_account_id`, `message_kind`, `intent`, `group`, `category`); only one may be set per request. A row of the per-tag breakdown carries the same pair in its single `tag` key. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The window and bucket grain the response covers, echoed from the request, plus the freshness boundary the data is current to. |
+| `attribution` | `string \| null` | No | Which timestamp a statistics response buckets its rows and totals by: - `accepted_time`: attributed to when Bird accepted the outbound message for sending. The outbound send statistics use this, so a later event for the same message, such as a send failure, still counts against the day or hour its message was accepted. - `event_time`: attributed to when the event itself occurred. Inbound message statistics, conversation statistics and the staff per-business failure counts use this, since there is no earlier outbound event to anchor them to. A response never mixes the two axes: every row and total in one payload shares the same attribution. |
+| `data` | `object[] \| null` | No | One row per day or hour in chronological order. Buckets with no activity contain zero counts. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  grain?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  bucket?: string | null,
+  counts?: {
+    accepted?: number | null,
+    sent?: number | null,
+    send_failed?: number | null,
+    rejected?: number | null,
+    sent_rate?: number | null | null,
+    send_failure_rate?: number | null | null
+  } | null,
+  latency?: {
+    processing?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHourly
+
+`ambStats.getHourly`
+
+Get hourly outbound Apple Messages for Business statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambStats.getHourly({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start of the window (RFC 3339 instant), rounded down to the start of its hour and included. The boundary uses the local hour when `timezone` is set and the UTC hour otherwise. The window may not exceed 30 days (720 hours). Defaults to 168 hours (7 days) before `to` when omitted. |
+| `to` | `string` | No | End of the window (RFC 3339 instant), rounded down to the start of its hour and included. The boundary uses the local hour when `timezone` is set and the UTC hour otherwise, so both bounds are inclusive. The window may not exceed 30 days (720 hours). Defaults to the current hour when omitted. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `business_account_id` | `string` | No | — |
+| `message_kind` | `text \| attachment \| rich_link \| quick_reply \| list_picker \| time_picker \| form \| apple_pay \| authenticate \| imessage_app \| interactive` | No | Derived message classification for filtering and statistics. Send requests use the `text`, `rich_link` and `interactive` keys. `apple_pay` and `authenticate` appear on existing messages. Sends do not accept them. A sign-in message template has the kind `authenticate`, and an Apple Pay message template has the kind `apple_pay`. - text: Text, optionally with a subject. - attachment: One or more files, images, audio clips, or videos. - rich_link: A link with a preview card. - quick_reply: Two to five reply choices. - list_picker: A grouped menu of choices. - time_picker: Appointment time slots; a reply may contain only a selected label. - form: A multi-page form. - imessage_app: A custom iMessage app interaction on a compatible device. - interactive: An opaque interactive reference whose subtype is unknown. - apple_pay: An Apple Pay request, the customer's response to one, or an Apple Pay message template. Apple Pay requests are in preview. - authenticate: A sign-in request, the customer's response to one, or a sign-in message template. |
+| `intent` | `string` | No | Restrict the statistics to a single entry-point intent. Mutually exclusive with the other dimension filters (`business_account_id`, `message_kind`, `group`, `category`, `tag`); only one may be set per request. Matches the `intent` key on a row of the per-intent breakdown. |
+| `group` | `string` | No | Restrict the statistics to a single entry-point group. Mutually exclusive with the other dimension filters (`business_account_id`, `message_kind`, `intent`, `category`, `tag`); only one may be set per request. Matches the `group` key on a row of the per-group breakdown. |
+| `category` | `string` | No | Restrict the statistics to a single message category. Mutually exclusive with the other dimension filters (`business_account_id`, `message_kind`, `intent`, `group`, `tag`); only one may be set per request. Matches the `category` key on a row of the per-category breakdown. |
+| `tag` | `string` | No | Restrict the statistics to a single tag. Use `name` to match any value of a tag, or `name:value` for a specific pair (for example `campaign:spring_launch`). Mutually exclusive with the other dimension filters (`business_account_id`, `message_kind`, `intent`, `group`, `category`); only one may be set per request. A row of the per-tag breakdown carries the same pair in its single `tag` key. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The window and bucket grain the response covers, echoed from the request, plus the freshness boundary the data is current to. |
+| `attribution` | `string \| null` | No | Which timestamp a statistics response buckets its rows and totals by: - `accepted_time`: attributed to when Bird accepted the outbound message for sending. The outbound send statistics use this, so a later event for the same message, such as a send failure, still counts against the day or hour its message was accepted. - `event_time`: attributed to when the event itself occurred. Inbound message statistics, conversation statistics and the staff per-business failure counts use this, since there is no earlier outbound event to anchor them to. A response never mixes the two axes: every row and total in one payload shares the same attribution. |
+| `data` | `object[] \| null` | No | One row per day or hour in chronological order. Buckets with no activity contain zero counts. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  grain?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  bucket?: string | null,
+  counts?: {
+    accepted?: number | null,
+    sent?: number | null,
+    send_failed?: number | null,
+    rejected?: number | null,
+    sent_rate?: number | null | null,
+    send_failure_rate?: number | null | null
+  } | null,
+  latency?: {
+    processing?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInboundStatsByBusiness
+
+`ambStats.getInboundStatsByBusiness`
+
+Get inbound Apple Messages for Business statistics by business.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambStats.getInboundStatsByBusiness({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Inclusive start of the window, a calendar day (YYYY-MM-DD). Interpreted in `timezone`, or UTC when omitted. Must not be after `to`. Max window 365 days. Defaults to 30 days before `to` when omitted. |
+| `to` | `string` | No | Inclusive end of the window, a calendar day (YYYY-MM-DD). Interpreted in `timezone`, or UTC when omitted. Max window 365 days. Defaults to today in that timezone when omitted. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `limit` | `number` | No | Maximum number of business rows to return, ranked by received volume descending. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The window the server actually computed against. The summary serves two window grains: calendar days (bounds are YYYY-MM-DD) and hours (bounds are RFC 3339 instants on the hour). The grain of `from` and `to` mirrors the grain of the request's bounds. |
+| `attribution` | `string \| null` | No | Which timestamp a statistics response buckets its rows and totals by: - `accepted_time`: attributed to when Bird accepted the outbound message for sending. The outbound send statistics use this, so a later event for the same message, such as a send failure, still counts against the day or hour its message was accepted. - `event_time`: attributed to when the event itself occurred. Inbound message statistics, conversation statistics and the staff per-business failure counts use this, since there is no earlier outbound event to anchor them to. A response never mixes the two axes: every row and total in one payload shares the same attribution. |
+| `data` | `object[] \| null` | No | Business rows ranked by received-message volume descending, capped at the requested `limit`. A business with no received messages in the period is absent rather than zero-filled, because unlike a time bucket it is not part of a continuous axis. |
+| `total` | `number \| null` | No | Total distinct businesses with received messages in the period, regardless of `limit`. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  business_account_id?: string | null,
+  received?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInboundStatsByIntent
+
+`ambStats.getInboundStatsByIntent`
+
+Get inbound Apple Messages for Business statistics by intent.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambStats.getInboundStatsByIntent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Inclusive start of the window, a calendar day (YYYY-MM-DD). Interpreted in `timezone`, or UTC when omitted. Must not be after `to`. Max window 365 days. Defaults to 30 days before `to` when omitted. |
+| `to` | `string` | No | Inclusive end of the window, a calendar day (YYYY-MM-DD). Interpreted in `timezone`, or UTC when omitted. Max window 365 days. Defaults to today in that timezone when omitted. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `limit` | `number` | No | Maximum number of intent rows to return, ranked by received volume descending. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The window the server actually computed against. The summary serves two window grains: calendar days (bounds are YYYY-MM-DD) and hours (bounds are RFC 3339 instants on the hour). The grain of `from` and `to` mirrors the grain of the request's bounds. |
+| `attribution` | `string \| null` | No | Which timestamp a statistics response buckets its rows and totals by: - `accepted_time`: attributed to when Bird accepted the outbound message for sending. The outbound send statistics use this, so a later event for the same message, such as a send failure, still counts against the day or hour its message was accepted. - `event_time`: attributed to when the event itself occurred. Inbound message statistics, conversation statistics and the staff per-business failure counts use this, since there is no earlier outbound event to anchor them to. A response never mixes the two axes: every row and total in one payload shares the same attribution. |
+| `data` | `object[] \| null` | No | Intent rows ranked by received-message volume descending, capped at the requested `limit`. An intent with no received messages in the period is absent rather than zero-filled, because unlike a time bucket it is not part of a continuous axis. |
+| `total` | `number \| null` | No | Total distinct intents with received messages in the period, regardless of `limit`. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  intent?: string | null,
+  received?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInboundStatsDaily
+
+`ambStats.getInboundStatsDaily`
+
+Get daily inbound Apple Messages for Business statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambStats.getInboundStatsDaily({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start date (inclusive), YYYY-MM-DD. Interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). The window may not exceed 365 days. Defaults to 30 days before `to` when omitted. |
+| `to` | `string` | No | End date (inclusive), YYYY-MM-DD. Interpreted as a calendar day in `timezone` (a UTC day when `timezone` is omitted). The window may not exceed 365 days. Defaults to today in that timezone when omitted. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The window and bucket grain the response covers, echoed from the request, plus the freshness boundary the data is current to. |
+| `attribution` | `string \| null` | No | Which timestamp a statistics response buckets its rows and totals by: - `accepted_time`: attributed to when Bird accepted the outbound message for sending. The outbound send statistics use this, so a later event for the same message, such as a send failure, still counts against the day or hour its message was accepted. - `event_time`: attributed to when the event itself occurred. Inbound message statistics, conversation statistics and the staff per-business failure counts use this, since there is no earlier outbound event to anchor them to. A response never mixes the two axes: every row and total in one payload shares the same attribution. |
+| `data` | `object[] \| null` | No | One row per bucket (day or hour, matching the request) in the period, in chronological order. Buckets with no activity are included with a count of zero, so the series charts continuously without client-side gap handling. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  grain?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  bucket?: string | null,
+  received?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInboundStatsHourly
+
+`ambStats.getInboundStatsHourly`
+
+Get hourly inbound Apple Messages for Business statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambStats.getInboundStatsHourly({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start of the window (RFC 3339 instant), rounded down to the start of its hour and included. The boundary uses the local hour when `timezone` is set and the UTC hour otherwise. The window may not exceed 30 days (720 hours). Defaults to 168 hours (7 days) before `to` when omitted. |
+| `to` | `string` | No | End of the window (RFC 3339 instant), rounded down to the start of its hour and included. The boundary uses the local hour when `timezone` is set and the UTC hour otherwise, so both bounds are inclusive. The window may not exceed 30 days (720 hours). Defaults to the current hour when omitted. |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The window and bucket grain the response covers, echoed from the request, plus the freshness boundary the data is current to. |
+| `attribution` | `string \| null` | No | Which timestamp a statistics response buckets its rows and totals by: - `accepted_time`: attributed to when Bird accepted the outbound message for sending. The outbound send statistics use this, so a later event for the same message, such as a send failure, still counts against the day or hour its message was accepted. - `event_time`: attributed to when the event itself occurred. Inbound message statistics, conversation statistics and the staff per-business failure counts use this, since there is no earlier outbound event to anchor them to. A response never mixes the two axes: every row and total in one payload shares the same attribution. |
+| `data` | `object[] \| null` | No | One row per bucket (day or hour, matching the request) in the period, in chronological order. Buckets with no activity are included with a count of zero, so the series charts continuously without client-side gap handling. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  grain?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  bucket?: string | null,
+  received?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInboundStatsSummary
+
+`ambStats.getInboundStatsSummary`
+
+Get aggregate inbound Apple Messages for Business statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambStats.getInboundStatsSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Inclusive start of the window: a calendar day (YYYY-MM-DD) or an RFC 3339 instant rounded down to the hour. The `timezone` parameter makes a calendar day local and rounds an instant down to the local hour. Omit `timezone` to use UTC. When `timezone` is set, a numeric UTC offset such as `+05:45` is rejected; use a calendar day or a `Z` (UTC) instant. This value must use the same form as `to`. When omitted, it defaults to 30 days before `to` for day windows or 168 hours (7 days) before `to` for hour windows. |
+| `to` | `string` | No | Inclusive end of the window: a calendar day (YYYY-MM-DD) or an RFC 3339 instant rounded down to the hour. The `timezone` parameter makes a calendar day local and rounds an instant down to the local hour. Omit `timezone` to use UTC. When `timezone` is set, a numeric UTC offset is rejected; use a calendar day or a `Z` (UTC) instant. This value must use the same form as `from`. When omitted, it defaults to today for day windows or the current hour for hour windows in that timezone. Day windows may not exceed 365 days; hour windows may not exceed 720 hours (30 days). |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `compare` | `previous_period` | No | Set to `previous_period` to also return the same figures for the immediately preceding window of equal length, plus the change between the two, so you can show "+X% vs last period" without a second request. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | The window the server actually computed against. The summary serves two window grains: calendar days (bounds are YYYY-MM-DD) and hours (bounds are RFC 3339 instants on the hour). The grain of `from` and `to` mirrors the grain of the request's bounds. |
+| `attribution` | `string \| null` | No | Which timestamp a statistics response buckets its rows and totals by: - `accepted_time`: attributed to when Bird accepted the outbound message for sending. The outbound send statistics use this, so a later event for the same message, such as a send failure, still counts against the day or hour its message was accepted. - `event_time`: attributed to when the event itself occurred. Inbound message statistics, conversation statistics and the staff per-business failure counts use this, since there is no earlier outbound event to anchor them to. A response never mixes the two axes: every row and total in one payload shares the same attribution. |
+| `received` | `number \| null` | No | Distinct messages received in the period, counted by the time each message occurred. Computed across the whole window rather than summed from the daily or hourly series, so it can sit slightly below the sum of those rows. |
+| `comparison` | `object \| null` | No | The received-message count for the equal-length, inclusive period ending immediately before the requested start, together with the change between the two periods. Present only when `compare=previous_period` is requested. The change is already computed, so a percentage difference needs no second request. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="comparison full type">
+
+```text
+{
+  period?: {
+    from?: string | null,
+    to?: string | null,
+    data_as_of?: string | null | null
+  } | null,
+  received?: number | null,
+  delta?: {
+    received_pct_change?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`ambStats.getSummary`
+
+Get aggregate outbound Apple Messages for Business statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.ambStats.getSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Inclusive start of the window: a calendar day (YYYY-MM-DD) or an RFC 3339 instant rounded down to the hour. The `timezone` parameter makes a calendar day local and rounds an instant down to the local hour. Omit `timezone` to use UTC. When `timezone` is set, a numeric UTC offset such as `+05:45` is rejected; use a calendar day or a `Z` (UTC) instant. This value must use the same form as `to`. When omitted, it defaults to 30 days before `to` for day windows or 168 hours (7 days) before `to` for hour windows. |
+| `to` | `string` | No | Inclusive end of the window: a calendar day (YYYY-MM-DD) or an RFC 3339 instant rounded down to the hour. The `timezone` parameter makes a calendar day local and rounds an instant down to the local hour. Omit `timezone` to use UTC. When `timezone` is set, a numeric UTC offset is rejected; use a calendar day or a `Z` (UTC) instant. This value must use the same form as `from`. When omitted, it defaults to today for day windows or the current hour for hour windows in that timezone. Day windows may not exceed 365 days; hour windows may not exceed 720 hours (30 days). |
+| `timezone` | `string` | No | IANA timezone identifier used to group statistics, for example `Asia/Kathmandu`. The default is UTC. Day and hour boundaries, including the default window when `from` and `to` are omitted, follow this timezone. When this parameter is set, pass `from` and `to` as calendar days or `Z` instants instead of timestamps with explicit UTC offsets. |
+| `business_account_id` | `string` | No | — |
+| `message_kind` | `text \| attachment \| rich_link \| quick_reply \| list_picker \| time_picker \| form \| apple_pay \| authenticate \| imessage_app \| interactive` | No | Derived message classification for filtering and statistics. Send requests use the `text`, `rich_link` and `interactive` keys. `apple_pay` and `authenticate` appear on existing messages. Sends do not accept them. A sign-in message template has the kind `authenticate`, and an Apple Pay message template has the kind `apple_pay`. - text: Text, optionally with a subject. - attachment: One or more files, images, audio clips, or videos. - rich_link: A link with a preview card. - quick_reply: Two to five reply choices. - list_picker: A grouped menu of choices. - time_picker: Appointment time slots; a reply may contain only a selected label. - form: A multi-page form. - imessage_app: A custom iMessage app interaction on a compatible device. - interactive: An opaque interactive reference whose subtype is unknown. - apple_pay: An Apple Pay request, the customer's response to one, or an Apple Pay message template. Apple Pay requests are in preview. - authenticate: A sign-in request, the customer's response to one, or a sign-in message template. |
+| `intent` | `string` | No | Restrict the statistics to a single entry-point intent. Mutually exclusive with the other dimension filters (`business_account_id`, `message_kind`, `group`, `category`, `tag`); only one may be set per request. Matches the `intent` key on a row of the per-intent breakdown. |
+| `group` | `string` | No | Restrict the statistics to a single entry-point group. Mutually exclusive with the other dimension filters (`business_account_id`, `message_kind`, `intent`, `category`, `tag`); only one may be set per request. Matches the `group` key on a row of the per-group breakdown. |
+| `category` | `string` | No | Restrict the statistics to a single message category. Mutually exclusive with the other dimension filters (`business_account_id`, `message_kind`, `intent`, `group`, `tag`); only one may be set per request. Matches the `category` key on a row of the per-category breakdown. |
+| `tag` | `string` | No | Restrict the statistics to a single tag. Use `name` to match any value of a tag, or `name:value` for a specific pair (for example `campaign:spring_launch`). Mutually exclusive with the other dimension filters (`business_account_id`, `message_kind`, `intent`, `group`, `category`); only one may be set per request. A row of the per-tag breakdown carries the same pair in its single `tag` key. |
+| `compare` | `previous_period` | No | Set to `previous_period` to also return the same figures for the immediately preceding window of equal length, plus the change between the two, so you can show "+X% vs last period" without a second request. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `monthly_active_contacts` | `number \| null` | No | New monthly active contact charges activated by replies submitted in this window. Each business-scoped contact counts once per UTC calendar month. Omitted for message-kind, intent, group, category or tag filters. Read from retained activation records independently of the message rollup data_as_of boundary; tenant purges remove these records. |
+| `period` | `object \| null` | No | The window the server actually computed against. The summary serves two window grains: calendar days (bounds are YYYY-MM-DD) and hours (bounds are RFC 3339 instants on the hour). The grain of `from` and `to` mirrors the grain of the request's bounds. |
+| `attribution` | `string \| null` | No | Which timestamp a statistics response buckets its rows and totals by: - `accepted_time`: attributed to when Bird accepted the outbound message for sending. The outbound send statistics use this, so a later event for the same message, such as a send failure, still counts against the day or hour its message was accepted. - `event_time`: attributed to when the event itself occurred. Inbound message statistics, conversation statistics and the staff per-business failure counts use this, since there is no earlier outbound event to anchor them to. A response never mixes the two axes: every row and total in one payload shares the same attribution. |
+| `counts` | `object \| null` | No | Outbound Apple Messages for Business counts for the requested scope, attributed to when each message was accepted. Apple Messages for Business has no delivery receipt, so there is no `delivered` count anywhere in this API: `sent` is the last outbound state Bird observes for a message. Very large counts are close estimates rather than exact tallies. Rates are computed once here, clamped to 1, and null when nothing was accepted. |
+| `latency` | `object \| null` | No | Processing-latency percentiles in milliseconds for the requested scope, from acceptance to Apple handoff. Apple Messages for Business has no delivery receipt, so there is no `delivery` or `total` member beside `processing`. Conversation response timing is reported separately in `first_response`. Always present; every percentile is null when no qualifying message in scope has a measurement. |
+| `first_response` | `object \| null` | No | Approximate p50, p95, and p99 latency percentiles in milliseconds for one latency family. All three are null when no qualifying event contributed a measurement. |
+| `comparison` | `object \| null` | No | The same statistics for the equal-length, inclusive period ending immediately before the requested start, together with computed changes for the message counts and rates listed in `delta`. Present only when `compare=previous_period` is requested. Monthly active contacts and latency values are returned for both periods without a computed change. |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  data_as_of?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="counts full type">
+
+```text
+{
+  accepted?: number | null,
+  sent?: number | null,
+  send_failed?: number | null,
+  rejected?: number | null,
+  sent_rate?: number | null | null,
+  send_failure_rate?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="latency full type">
+
+```text
+{
+  processing?: {
+    p50_ms?: number | null | null,
+    p95_ms?: number | null | null,
+    p99_ms?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="first_response full type">
+
+```text
+{
+  p50_ms?: number | null | null,
+  p95_ms?: number | null | null,
+  p99_ms?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="comparison full type">
+
+```text
+{
+  monthly_active_contacts?: number | null,
+  period?: {
+    from?: string | null,
+    to?: string | null,
+    data_as_of?: string | null | null
+  } | null,
+  counts?: {
+    accepted?: number | null,
+    sent?: number | null,
+    send_failed?: number | null,
+    rejected?: number | null,
+    sent_rate?: number | null | null,
+    send_failure_rate?: number | null | null
+  } | null,
+  latency?: {
+    processing?: {
+      p50_ms?: number | null | null,
+      p95_ms?: number | null | null,
+      p99_ms?: number | null | null
+    } | null
+  } | null,
+  first_response?: {
+    p50_ms?: number | null | null,
+    p95_ms?: number | null | null,
+    p99_ms?: number | null | null
+  } | null,
+  delta?: {
+    accepted_pct_change?: number | null | null,
+    sent_pct_change?: number | null | null,
+    send_failed_pct_change?: number | null | null,
+    rejected_pct_change?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

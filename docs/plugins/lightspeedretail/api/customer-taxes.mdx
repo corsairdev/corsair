@@ -1,0 +1,147 @@
+---
+title: "Lightspeed Retail API: Customer Taxes"
+sidebarTitle: "Customer Taxes"
+description: "Lightspeed Retail API reference for Customer Taxes: 2 `lightspeedretail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lightspeed Retail API reference](/plugins/lightspeedretail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createBulk
+
+`customerTaxes.createBulk`
+
+Bulk update customer tax assignments. Lightspeed Retail POST /api/2026-10/customer_taxes/bulk.
+
+**Risk:** `write`
+
+```ts
+await corsair.lightspeedretail.api.customerTaxes.createBulk({
+	customer_tax: [{ customer_id: '7e871e77-1982-5cb8-b14f-113595c4bf78', tax_id: '158b6779-39e2-5832-b1f8-6d56356427f0' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_tax` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="customer_tax full type">
+
+```text
+{
+  customer_id: string,
+  tax_id: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    failed?: {
+      customer_id?: string | null | null,
+      errors?: {
+        code?: string | null,
+        messages?: string[] | null
+      }[] | null,
+      index?: number | null,
+      tax_id?: string | null | null
+    }[] | null,
+    successful?: {
+      created_at?: string | null | null,
+      customer_id?: string | null,
+      index?: number | null,
+      tax_id?: string | null | null,
+      updated_at?: string | null | null
+    }[] | null
+  } | null,
+  summary?: {
+    error_count?: number | null,
+    success_count?: number | null,
+    total_processed?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customerTaxes.list`
+
+List customer tax assignments. Lightspeed Retail GET /api/2026-10/customer_taxes.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.customerTaxes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | No | The customer ID for which to return the tax assignment. |
+| `after` | `number` | No | The lower limit for the version numbers to be included in the response. |
+| `before` | `number` | No | The upper limit for the version numbers to be included in the response. |
+| `page_size` | `number` | No | The maximum number of items to be returned in the response. |
+| `deleted` | `boolean` | No | Indicates whether deleted assignments should be included in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Customer tax assignments. |
+| `version` | `object \| null` | No | An object containing the highest and lowest version numbers for all items of the returned collection. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  customer_id?: string | null,
+  deleted_at?: string | null | null,
+  tax_id?: string | null | null,
+  tax_note?: string | null | null,
+  version?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="version full type">
+
+```text
+{
+  max?: number | null | null,
+  min?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

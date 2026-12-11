@@ -1,0 +1,132 @@
+---
+title: "DocuSeal API: Events"
+sidebarTitle: "Events"
+description: "DocuSeal API reference for Events: 2 `docuseal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DocuSeal API reference](/plugins/docuseal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listFormCompleted
+
+`events.listFormCompleted`
+
+List form.completed events (one per signer who finished), oldest first by completion time in Unix seconds; a polling alternative to webhooks
+
+**Risk:** `read`
+
+```ts
+await corsair.docuseal.api.events.listFormCompleted({ limit: 50, after: 1764320000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Results per page, 1-100. DocuSeal defaults to 10. |
+| `after` | `number` | No | Unix seconds: only events completed after this time. Pass `pagination.next` from the previous page. |
+| `before` | `number` | No | Unix seconds: only events completed before this time. |
+
+Pages by completion time in Unix seconds: pass `pagination.next` as `after`. Not in the published OpenAPI file.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  event_type: string,
+  timestamp?: string | null,
+  data: {
+    id: number
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count: number,
+  next?: number | null,
+  prev?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubmissionCompleted
+
+`events.listSubmissionCompleted`
+
+List submission.completed events (one per fully signed submission), paged by completion time in Unix seconds; a polling alternative to webhooks
+
+**Risk:** `read`
+
+```ts
+await corsair.docuseal.api.events.listSubmissionCompleted({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Results per page, 1-100. DocuSeal defaults to 10. |
+| `after` | `number` | No | Unix seconds: only events completed after this time. Pass `pagination.next` from the previous page. |
+| `before` | `number` | No | Unix seconds: only events completed before this time. |
+
+Pages by completion time in Unix seconds: pass `pagination.next` as `after`. Not in the published OpenAPI file.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  event_type: string,
+  timestamp?: string | null,
+  data: {
+    id: number
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count: number,
+  next?: number | null,
+  prev?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
