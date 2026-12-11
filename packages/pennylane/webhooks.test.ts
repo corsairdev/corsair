@@ -114,3 +114,70 @@ it('accepts both the default company secret and the configured app secret', asyn
 		db.cleanup();
 	}
 });
+
+const secret = 'mock-pennylane-app-signing';
+it.each([
+	'without a database',
+	'before creating a DEK',
+	'with an empty stored link',
+] as const)(
+	'delivers a signed event for the default tenant %s',
+	async (state) => {
+		const db =
+			state === 'without a database' ? undefined : createTestDatabase();
+		try {
+			if (db) await createIntegrationAndAccount(db.db, 'pennylane');
+			const corsair = createCorsair({
+				plugins: [pennylane({ webhookSecret: secret })],
+				...(db
+					? { database: db.db, kek: '0123456789abcdef0123456789abcdef' }
+					: {}),
+			});
+			if (state === 'with an empty stored link')
+				await corsair.pennylane.keys.issue_new_dek();
+
+			const body = event('abc-123');
+			await expect(
+				corsair.pennylane.webhooks.customerInvoices.eInvoicingStatusUpdated.handler(
+					{
+						payload: JSON.parse(body),
+						rawBody: body,
+						headers: sign(body, secret),
+					},
+				),
+			).resolves.toMatchObject({
+				success: true,
+				data: { data: { context: { company_id: 'abc-123' } } },
+			});
+		} finally {
+			db?.cleanup();
+		}
+	},
+);
+
+it('refuses a signed event when a stored webhook link differs', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'pennylane');
+		const corsair = createCorsair({
+			plugins: [pennylane({ webhookSecret: secret })],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		await corsair.pennylane.keys.issue_new_dek();
+		await corsair.pennylane.keys.set_webhook_company_id('abc-124');
+
+		const body = event('abc-123');
+		await expect(
+			corsair.pennylane.webhooks.customerInvoices.eInvoicingStatusUpdated.handler(
+				{
+					payload: JSON.parse(body),
+					rawBody: body,
+					headers: sign(body, secret),
+				},
+			),
+		).resolves.toMatchObject({ success: false, statusCode: 403 });
+	} finally {
+		db.cleanup();
+	}
+});

@@ -5,6 +5,7 @@ import type {
 	WebhookRequest,
 } from 'corsair/core';
 import { z } from 'zod';
+import { tryGetStoredKey } from '../client';
 import type { PennylaneContext } from '../index';
 import { protectPennylaneOutput } from '../privacy';
 
@@ -73,11 +74,19 @@ function register(event: string) {
 						statusCode: 401,
 						error: 'Invalid Pennylane signature',
 					};
+				const companyId = await tryGetStoredKey(() =>
+					ctx.keys?.get_webhook_company_id?.(),
+				);
 				if (
-					String(parsed.data.data.context.company_id) !==
-					(await ctx.keys.get_webhook_company_id())
+					companyId
+						? companyId !== String(parsed.data.data.context.company_id)
+						: (ctx.tenantId ?? 'default') !== 'default'
 				)
-					return { success: true };
+					return {
+						success: false,
+						statusCode: 403,
+						error: 'Webhook does not match this account',
+					};
 			}
 			return {
 				success: true,
