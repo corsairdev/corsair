@@ -1,0 +1,855 @@
+---
+title: "LogBrew API reference"
+sidebarTitle: "API"
+description: "API reference for the LogBrew plugin in Corsair: every `logbrew.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Issues
+
+### get
+
+`issues.get`
+
+Read one issue: message, stack trace, attributes, occurrence count, status, priority and assignee
+
+**Risk:** `read`
+
+```ts
+await corsair.logbrew.api.issues.get({ issue_id: '9b2b4b3a-bd4e-4f85-a0f6-48118f037c17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `fingerprint` | `string` | Yes | — |
+| `severity` | `info \| warning \| error \| critical` | Yes | — |
+| `triage` | `object` | Yes | — |
+| `title` | `string` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `stack_trace` | `string \| null` | No | — |
+| `attributes` | `Record<string, any>` | Yes | — |
+| `environment` | `string \| null` | No | — |
+| `release` | `string \| null` | No | — |
+| `service_name` | `string \| null` | No | — |
+| `trace_id` | `string \| null` | No | — |
+| `span_id` | `string \| null` | No | — |
+| `next_action` | `object \| null` | No | — |
+| `status` | `unresolved \| resolved \| archived` | Yes | — |
+| `occurrence_count` | `number` | Yes | — |
+| `first_seen_at` | `string` | Yes | — |
+| `last_seen_at` | `string` | Yes | — |
+| `priority` | `high \| medium \| low` | Yes | — |
+| `priority_source` | `manual \| derived` | Yes | — |
+| `assignee` | `object \| null` | Yes | — |
+| `diagnostics` | `Record<string, any>` | No | — |
+| `symbolication` | `Record<string, any>` | No | — |
+
+<AccordionGroup>
+<Accordion title="triage full type">
+
+```text
+{
+  effective_severity: info | warning | error | critical,
+  ignored: boolean,
+  rule_applied: boolean
+}
+```
+</Accordion>
+
+<Accordion title="next_action full type">
+
+```text
+{
+  code: string,
+  target: string
+} | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  type: user,
+  user_id: string,
+  name: string | null,
+  email: string
+} | {
+  type: team,
+  team_id: string,
+  slug: string,
+  name: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`issues.list`
+
+List grouped error issues, newest first, filtered by project, status, severity, priority, assignee, release, environment and time
+
+**Risk:** `read`
+
+```ts
+await corsair.logbrew.api.issues.list({ status: 'unresolved', severity: 'error', since: '24h', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | Read 1 project |
+| `project_ids` | `string[]` | No | Read an exact set of 2 to 50 projects |
+| `service_name` | `string` | No | — |
+| `release` | `string` | No | — |
+| `environment` | `string` | No | — |
+| `since` | `string` | No | Start: a duration such as 24h or 7d, or an RFC3339 time |
+| `until` | `string` | No | Exclusive end as an RFC3339 time |
+| `status` | `unresolved \| resolved \| archived` | No | — |
+| `severity` | `info \| warning \| error \| critical` | No | — |
+| `priority` | `high \| medium \| low` | No | — |
+| `assignee` | `string` | No | me, none, my_teams, a user ID, or team:&lt;team_id&gt; |
+| `limit` | `number` | No | — |
+| `cursor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cursor full type">
+
+```text
+{
+  time: string,
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issues` | `object[]` | Yes | — |
+| `next_cursor` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="issues full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  fingerprint: string,
+  severity: info | warning | error | critical,
+  triage: {
+    effective_severity: info | warning | error | critical,
+    ignored: boolean,
+    rule_applied: boolean
+  },
+  title: string,
+  message?: string | null,
+  stack_trace?: string | null,
+  attributes: Record<string, any>,
+  environment?: string | null,
+  release?: string | null,
+  service_name?: string | null,
+  trace_id?: string | null,
+  span_id?: string | null,
+  next_action?: {
+    code: string,
+    target: string
+  } | null,
+  status: unresolved | resolved | archived,
+  occurrence_count: number,
+  first_seen_at: string,
+  last_seen_at: string,
+  priority: high | medium | low,
+  priority_source: manual | derived,
+  assignee: {
+    type: user,
+    user_id: string,
+    name: string | null,
+    email: string
+  } | {
+    type: team,
+    team_id: string,
+    slug: string,
+    name: string
+  } | null,
+  diagnostics?: Record<string, any>,
+  symbolication?: Record<string, any>
+}[]
+```
+</Accordion>
+
+<Accordion title="next_cursor full type">
+
+```text
+{
+  time: string,
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listEvents
+
+`issues.listEvents`
+
+List the occurrences of one issue, newest first, with exception data and breadcrumbs
+
+**Risk:** `read`
+
+```ts
+await corsair.logbrew.api.issues.listEvents({ issue_id: '9b2b4b3a-bd4e-4f85-a0f6-48118f037c17', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `object \| null` | No | — |
+
+Accepts only `limit` (1 to 100) and `cursor`; project, time and release filters do not apply to occurrences.
+
+<AccordionGroup>
+<Accordion title="cursor full type">
+
+```text
+{
+  time: string,
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue_id` | `string` | Yes | — |
+| `events` | `object[]` | Yes | — |
+| `next_cursor` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  id: string,
+  issue_id: string,
+  project_id: string,
+  severity: info | warning | error | critical,
+  title: string,
+  message?: string | null,
+  stack_trace?: string | null,
+  attributes: Record<string, any>,
+  diagnostics?: Record<string, any>,
+  environment?: string | null,
+  release?: string | null,
+  service_name?: string | null,
+  trace_id?: string | null,
+  span_id?: string | null,
+  occurred_at: string,
+  sdk_name?: string | null,
+  sdk_version?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="next_cursor full type">
+
+```text
+{
+  time: string,
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Logs
+
+### list
+
+`logs.list`
+
+List structured logs, newest first, filtered by severity, message text, trace, service, release, environment and time
+
+**Risk:** `read`
+
+```ts
+await corsair.logbrew.api.logs.list({ severity: 'error', search: 'timeout', since: '1h' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | Read 1 project |
+| `project_ids` | `string[]` | No | Read an exact set of 2 to 50 projects |
+| `service_name` | `string` | No | — |
+| `release` | `string` | No | — |
+| `environment` | `string` | No | — |
+| `since` | `string` | No | Start: a duration such as 24h or 7d, or an RFC3339 time |
+| `until` | `string` | No | Exclusive end as an RFC3339 time |
+| `severity` | `info \| warning \| error \| critical` | No | — |
+| `status` | `active \| ignored \| all` | No | active (default) hides logs that a log rule ignores |
+| `search` | `string` | No | Text in the log message |
+| `trace_id` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `object \| null` | No | — |
+
+`status: active` (the default) hides logs that a log rule ignores; send `all` to include them.
+
+<AccordionGroup>
+<Accordion title="cursor full type">
+
+```text
+{
+  time: string,
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logs` | `object[]` | Yes | — |
+| `next_cursor` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="logs full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  level: info | warning | error | critical,
+  severity: info | warning | error | critical,
+  triage: {
+    effective_severity: info | warning | error | critical,
+    ignored: boolean,
+    rule_applied: boolean
+  },
+  source?: string | null,
+  message: string,
+  attributes: Record<string, any>,
+  occurred_at: string,
+  environment?: string | null,
+  release?: string | null,
+  trace_id: string | null,
+  span_id: string | null,
+  service_name?: string | null,
+  sdk_name?: string | null,
+  sdk_version?: string | null,
+  next_action?: {
+    code: string,
+    target: string
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="next_cursor full type">
+
+```text
+{
+  time: string,
+  id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Projects
+
+### list
+
+`projects.list`
+
+List the projects the token can read, with setup status and the latest release and environment
+
+**Risk:** `read`
+
+```ts
+await corsair.logbrew.api.projects.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string,
+  provider?: string | null,
+  provider_project_id?: string | null,
+  provider_project_slug?: string | null,
+  is_active?: boolean | null,
+  access?: {
+    kind: string,
+    organization_id: string | null,
+    role_id?: string | null,
+    role_name?: string | null,
+    permissions: string[]
+  } | null,
+  language?: string | null,
+  setup_status?: string | null,
+  setup_started_at?: string | null,
+  first_telemetry_seen_at?: string | null,
+  last_seen_at?: string | null,
+  last_release?: string | null,
+  last_environment?: string | null,
+  created_at: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Releases
+
+### list
+
+`releases.list`
+
+List releases per project, environment and service, with issue, log and span counts and trace error rate
+
+**Risk:** `read`
+
+```ts
+await corsair.logbrew.api.releases.list({ project_id: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | Read 1 project |
+| `project_ids` | `string[]` | No | Read an exact set of 2 to 50 projects |
+| `service_name` | `string` | No | — |
+| `release` | `string` | No | — |
+| `environment` | `string` | No | — |
+| `since` | `string` | No | Start: a duration such as 24h or 7d, or an RFC3339 time |
+| `until` | `string` | No | Exclusive end as an RFC3339 time |
+| `limit` | `number` | No | — |
+| `cursor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cursor full type">
+
+```text
+{
+  time: string,
+  project_id: string,
+  release: string,
+  environment: string,
+  service_name: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `releases` | `object[]` | Yes | — |
+| `next_cursor` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="releases full type">
+
+```text
+{
+  project_id: string,
+  release: string,
+  environment?: string | null,
+  service_name?: string | null,
+  issue_count: number,
+  log_count: number,
+  trace_span_count: number,
+  action_count: number,
+  metric_count: number,
+  first_seen_at: string,
+  last_seen_at: string,
+  trace_health: {
+    status: unknown | no_errors_observed | errors_observed,
+    trace_count: number,
+    error_trace_count: number,
+    error_rate_basis_points: number
+  },
+  next_action?: {
+    code: string,
+    target: string
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="next_cursor full type">
+
+```text
+{
+  time: string,
+  project_id: string,
+  release: string,
+  environment: string,
+  service_name: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Traces
+
+### get
+
+`traces.get`
+
+List the spans of one trace in start-time order
+
+**Risk:** `read`
+
+```ts
+await corsair.logbrew.api.traces.get({ trace_id: '4bf92f3577b34da6a3ce929d0e0e4736' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trace_id` | `string` | Yes | — |
+| `project_id` | `string` | No | — |
+| `release` | `string` | No | — |
+| `environment` | `string` | No | — |
+
+Returns `[]` when no span matches the trace ID and the scope.
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  project_id: string,
+  trace_id: string,
+  span_id: string,
+  parent_span_id: string | null,
+  name: string,
+  operation?: string | null,
+  status: string | null,
+  started_at: string,
+  duration_ms: number,
+  attributes: Record<string, any>,
+  environment?: string | null,
+  release?: string | null,
+  service_name?: string | null,
+  sdk_name?: string | null,
+  sdk_version?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getSummary
+
+`traces.getSummary`
+
+Summarize one trace: root span, error spans, services, duration and the slowest path
+
+**Risk:** `read`
+
+```ts
+await corsair.logbrew.api.traces.getSummary({ trace_id: '4bf92f3577b34da6a3ce929d0e0e4736' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trace_id` | `string` | Yes | — |
+| `project_id` | `string` | No | — |
+| `release` | `string` | No | — |
+| `environment` | `string` | No | — |
+
+Returns `404` when no span matches the trace ID and the scope. Do not drop the filters to make a result appear.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trace_id` | `string` | Yes | — |
+| `span_count` | `number` | Yes | — |
+| `error_span_count` | `number` | Yes | — |
+| `service_count` | `number` | Yes | — |
+| `project_count` | `number` | Yes | — |
+| `started_at` | `string` | Yes | — |
+| `duration_ms` | `number` | Yes | — |
+| `root_span` | `object \| null` | Yes | — |
+| `slowest_child_span` | `object \| null` | Yes | — |
+| `slowest_path` | `object[]` | Yes | — |
+| `error_spans` | `object[]` | Yes | — |
+| `services` | `object[]` | Yes | — |
+| `releases` | `string[]` | Yes | — |
+| `environments` | `string[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="root_span full type">
+
+```text
+{
+  span_id: string,
+  parent_span_id: string | null,
+  name: string,
+  operation?: string | null,
+  status: string | null,
+  started_at: string,
+  duration_ms: number,
+  service_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="slowest_child_span full type">
+
+```text
+{
+  span_id: string,
+  parent_span_id: string | null,
+  name: string,
+  operation?: string | null,
+  status: string | null,
+  started_at: string,
+  duration_ms: number,
+  service_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="slowest_path full type">
+
+```text
+{
+  span_id: string,
+  parent_span_id: string | null,
+  name: string,
+  operation?: string | null,
+  status: string | null,
+  started_at: string,
+  duration_ms: number,
+  service_name?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="error_spans full type">
+
+```text
+{
+  span_id: string,
+  parent_span_id: string | null,
+  name: string,
+  operation?: string | null,
+  status: string | null,
+  started_at: string,
+  duration_ms: number,
+  service_name?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="services full type">
+
+```text
+{
+  service_name: string | null,
+  span_count: number,
+  error_span_count: number,
+  max_duration_ms: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`traces.list`
+
+Find traces by project, status, minimum duration, service, release, environment and time
+
+**Risk:** `read`
+
+```ts
+await corsair.logbrew.api.traces.list({ status: 'error', min_duration_ms: 500, since: '7d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | Read 1 project |
+| `project_ids` | `string[]` | No | Read an exact set of 2 to 50 projects |
+| `service_name` | `string` | No | — |
+| `release` | `string` | No | — |
+| `environment` | `string` | No | — |
+| `since` | `string` | No | Start: a duration such as 24h or 7d, or an RFC3339 time |
+| `until` | `string` | No | Exclusive end as an RFC3339 time |
+| `status` | `error \| ok` | No | error: traces with at least 1 error span |
+| `min_duration_ms` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cursor full type">
+
+```text
+{
+  time: string,
+  trace_id: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traces` | `object[]` | Yes | — |
+| `next_cursor` | `object \| null` | Yes | — |
+| `naming_quality` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="traces full type">
+
+```text
+{
+  trace_id: string,
+  project_ids: string[],
+  root_span_name?: string | null,
+  root_service_name?: string | null,
+  root_operation?: string | null,
+  span_count: number,
+  error_span_count: number,
+  service_count: number,
+  started_at: string,
+  duration_ms: number,
+  services: string[],
+  releases: string[],
+  environments: string[],
+  next_action?: {
+    code: string,
+    target: string
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="next_cursor full type">
+
+```text
+{
+  time: string,
+  trace_id: string
+} | null
+```
+</Accordion>
+
+<Accordion title="naming_quality full type">
+
+```text
+{
+  evaluated_traces: number,
+  meaningful_name_traces: number,
+  generic_name_traces: number,
+  unmatched_route_traces: number,
+  generic_operation_traces: number,
+  truncated: boolean,
+  next_action: {
+    code: string,
+    target: string
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,546 @@
+---
+title: "Lightspeed Retail API: Gift Cards"
+sidebarTitle: "Gift Cards"
+description: "Lightspeed Retail API reference for Gift Cards: 9 `lightspeedretail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lightspeed Retail API reference](/plugins/lightspeedretail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`giftCards.create`
+
+Create gift card. Lightspeed Retail POST /api/2026-10/gift_cards.
+
+**Risk:** `write`
+
+```ts
+await corsair.lightspeedretail.api.giftCards.create({ amount: 1, number: 'northwind-number' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number` | Yes | The initial balance to be loaded onto the gift card (e.g. 10.00). |
+| `expires_at` | `string` | No | The expiry date of the gift card in YYYY-MM-DD format. If omitted, the expiry will be calculated based on the validity period configured in the Lightspeed Retail UI, or will be null if expiry is not enabled. |
+| `number` | `string` | Yes | The unique number to assign to the gift card. |
+| `sale_id` | `string` | No | Optional ID of the sale associated with the gift card creation. |
+| `time_zone` | `string` | No | The timezone to use when interpreting the `expires_at` date (e.g. "Pacific/Auckland"). See the list of tz database time zones for valid values. |
+| `user_id` | `string` | No | The ID of the user creating the gift card. If omitted, the authenticated user will be used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A gift card with monetary values represented as strings for precision. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  balance?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null | null,
+  gift_card_transactions?: {
+    amount?: string | null,
+    client_id?: string | null | null,
+    created_at?: string | null,
+    id?: string | null,
+    source?: string | null | null,
+    source_id?: string | null | null,
+    type?: string | null,
+    user_id?: string | null
+  }[] | null,
+  id?: string | null,
+  number?: string | null,
+  sale_id?: string | null | null,
+  sale_source?: string | null,
+  status?: string | null,
+  total_redeemed?: string | null,
+  total_sold?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTransactions
+
+`giftCards.createTransactions`
+
+Create a gift card transaction. Lightspeed Retail POST /api/2026-10/gift_cards/&#123;card_number&#125;/transactions.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lightspeedretail.api.giftCards.createTransactions({
+	card_number: 'northwind-cardnumber',
+	amount: 1,
+	client_id: '2026-09-15-sale1020',
+	type: 'REDEEMING',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_number` | `string` | Yes | The number of the gift card to add the transaction to. |
+| `amount` | `number` | Yes | The transaction amount. Must be negative for REDEEMING transactions and positive for RELOADING transactions. |
+| `client_id` | `string` | Yes | A unique transaction identifier for idempotency. The client must provide this and is normally the transaction id from the client system. |
+| `expires_at` | `string` | No | Optional new expiry date for the gift card in YYYY-MM-DD format. Can be used to extend the gift card's expiry when reloading. |
+| `time_zone` | `string` | No | The timezone to use when interpreting the `expires_at` date (e.g. "Pacific/Auckland"). See the list of tz database time zones for valid values. |
+| `type` | `REDEEMING \| RELOADING` | Yes | The type of the transaction. |
+| `user_id` | `string` | No | The ID of the user creating the transaction. If omitted, the authenticated user will be used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A gift card transaction with the amount represented as a string for precision. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  amount?: string | null,
+  client_id?: string | null | null,
+  created_at?: string | null,
+  id?: string | null,
+  source?: string | null | null,
+  source_id?: string | null | null,
+  type?: string | null,
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteById
+
+`giftCards.deleteById`
+
+Void gift card by id. Lightspeed Retail DELETE /api/2026-10/gift_cards/by_id/&#123;id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lightspeedretail.api.giftCards.deleteById({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the gift card to be voided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A gift card with monetary values represented as strings for precision. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  balance?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null | null,
+  gift_card_transactions?: {
+    amount?: string | null,
+    client_id?: string | null | null,
+    created_at?: string | null,
+    id?: string | null,
+    source?: string | null | null,
+    source_id?: string | null | null,
+    type?: string | null,
+    user_id?: string | null
+  }[] | null,
+  id?: string | null,
+  number?: string | null,
+  sale_id?: string | null | null,
+  sale_source?: string | null,
+  status?: string | null,
+  total_redeemed?: string | null,
+  total_sold?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteByNumber
+
+`giftCards.deleteByNumber`
+
+Void gift card by number. Lightspeed Retail DELETE /api/2026-10/gift_cards/by_number/&#123;card_number&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lightspeedretail.api.giftCards.deleteByNumber({ card_number: 'northwind-cardnumber' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_number` | `string` | Yes | The number of the gift card to be voided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A gift card with monetary values represented as strings for precision. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  balance?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null | null,
+  gift_card_transactions?: {
+    amount?: string | null,
+    client_id?: string | null | null,
+    created_at?: string | null,
+    id?: string | null,
+    source?: string | null | null,
+    source_id?: string | null | null,
+    type?: string | null,
+    user_id?: string | null
+  }[] | null,
+  id?: string | null,
+  number?: string | null,
+  sale_id?: string | null | null,
+  sale_source?: string | null,
+  status?: string | null,
+  total_redeemed?: string | null,
+  total_sold?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteTransactions
+
+`giftCards.deleteTransactions`
+
+Reverse gift card transaction. Lightspeed Retail DELETE /api/2026-10/gift_cards/transactions/&#123;transaction_id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lightspeedretail.api.giftCards.deleteTransactions({ transaction_id: '7fb907b8-73d4-5360-aaef-e729ff07d3ac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `string` | Yes | The transaction id to be reversed for the gift card. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A gift card transaction with the amount represented as a string for precision. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  amount?: string | null,
+  client_id?: string | null | null,
+  created_at?: string | null,
+  id?: string | null,
+  source?: string | null | null,
+  source_id?: string | null | null,
+  type?: string | null,
+  user_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getById
+
+`giftCards.getById`
+
+Find gift card by id. Lightspeed Retail GET /api/2026-10/gift_cards/by_id/&#123;id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.giftCards.getById({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the gift card to find. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A gift card with monetary values represented as strings for precision. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  balance?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null | null,
+  gift_card_transactions?: {
+    amount?: string | null,
+    client_id?: string | null | null,
+    created_at?: string | null,
+    id?: string | null,
+    source?: string | null | null,
+    source_id?: string | null | null,
+    type?: string | null,
+    user_id?: string | null
+  }[] | null,
+  id?: string | null,
+  number?: string | null,
+  sale_id?: string | null | null,
+  sale_source?: string | null,
+  status?: string | null,
+  total_redeemed?: string | null,
+  total_sold?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByNumber
+
+`giftCards.getByNumber`
+
+Find gift card by number. Lightspeed Retail GET /api/2026-10/gift_cards/by_number/&#123;card_number&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.giftCards.getByNumber({ card_number: 'northwind-cardnumber' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_number` | `string` | Yes | The number of the gift card to find. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A gift card with monetary values represented as strings for precision. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  balance?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null | null,
+  gift_card_transactions?: {
+    amount?: string | null,
+    client_id?: string | null | null,
+    created_at?: string | null,
+    id?: string | null,
+    source?: string | null | null,
+    source_id?: string | null | null,
+    type?: string | null,
+    user_id?: string | null
+  }[] | null,
+  id?: string | null,
+  number?: string | null,
+  sale_id?: string | null | null,
+  sale_source?: string | null,
+  status?: string | null,
+  total_redeemed?: string | null,
+  total_sold?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTransactions
+
+`giftCards.getTransactions`
+
+Find gift card by transaction id. Lightspeed Retail GET /api/2026-10/gift_cards/transactions/&#123;transaction_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.giftCards.getTransactions({ transaction_id: '7fb907b8-73d4-5360-aaef-e729ff07d3ac' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `string` | Yes | The transaction id of the gift card transaction to find. |
+| `system_id` | `x-series \| e-series` | No | The source system identifier. Defaults to x-series if not specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A gift card with monetary values represented as strings for precision. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  balance?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null | null,
+  gift_card_transactions?: {
+    amount?: string | null,
+    client_id?: string | null | null,
+    created_at?: string | null,
+    id?: string | null,
+    source?: string | null | null,
+    source_id?: string | null | null,
+    type?: string | null,
+    user_id?: string | null
+  }[] | null,
+  id?: string | null,
+  number?: string | null,
+  sale_id?: string | null | null,
+  sale_source?: string | null,
+  status?: string | null,
+  total_redeemed?: string | null,
+  total_sold?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`giftCards.list`
+
+List gift cards. Lightspeed Retail GET /api/2026-10/gift_cards.
+
+**Risk:** `read`
+
+```ts
+await corsair.lightspeedretail.api.giftCards.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `before` | `string` | No | Pagination cursor for reverse-chronological traversal. Pass the ID of a gift card to retrieve the next page of gift cards created before it, ordered from newest to oldest. |
+| `page_size` | `number` | No | The maximum number of items to be returned in the response. Defaults to 1000. Maximum value is 1000. |
+| `card_number` | `string` | No | Find by gift card number. |
+| `status` | `ACTIVE \| INACTIVE \| REDEEMED \| VOIDED \| EXPIRED` | No | Filter by gift card status. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of Gift Cards. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  balance?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null | null,
+  gift_card_transactions?: {
+    amount?: string | null,
+    client_id?: string | null | null,
+    created_at?: string | null,
+    id?: string | null,
+    source?: string | null | null,
+    source_id?: string | null | null,
+    type?: string | null,
+    user_id?: string | null
+  }[] | null,
+  id?: string | null,
+  number?: string | null,
+  sale_id?: string | null | null,
+  sale_source?: string | null,
+  status?: string | null,
+  total_redeemed?: string | null,
+  total_sold?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

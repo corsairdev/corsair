@@ -1,0 +1,1252 @@
+---
+title: "Meta Ads API: Accounts"
+sidebarTitle: "Accounts"
+description: "Meta Ads API reference for Accounts: 21 `metaads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Meta Ads API reference](/plugins/metaads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activitiesList
+
+`accounts.activitiesList`
+
+Read recent account and ad object activity events
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.accounts.activitiesList({ accountId: '1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+Reads the recent account activity feed; use standard Graph cursor pagination to continue.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  actor_id?: string,
+  actor_name?: string,
+  application_id?: string,
+  application_name?: string,
+  date_time_in_timezone?: string,
+  event_time?: string,
+  event_type: string,
+  extra_data?: string,
+  object_id?: string,
+  object_name?: string,
+  object_type?: string,
+  translated_event_type?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## adRulesLibraryCreate
+
+`accounts.adRulesLibraryCreate`
+
+Create a rule that can change ad delivery, budgets, or bids
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.accounts.adRulesLibraryCreate({
+  accountId: "1234567890",
+  name: "Pause on spend limit",
+  evaluationSpec: {
+    evaluationType: "SCHEDULE",
+    filters: [{ field: "spend", value: 100, operator: "GREATER_THAN" }],
+  },
+  executionSpec: { executionType: "PAUSE" },
+  scheduleSpec: { scheduleType: "DAILY" },
+  status: "DISABLED",
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `evaluationSpec` | `object` | Yes | — |
+| `executionSpec` | `object` | Yes | — |
+| `scheduleSpec` | `object` | No | — |
+| `status` | `ENABLED \| DISABLED \| DELETED \| HAS_ISSUES` | No | — |
+
+Creates a potentially consequential automation rule. New rules default to DISABLED; PING_ENDPOINT and NOTIFICATION execution types are excluded because outbound callback lifecycle is not supported.
+
+<AccordionGroup>
+<Accordion title="evaluationSpec full type">
+
+```text
+{
+  evaluationType: SCHEDULE | TRIGGER,
+  filters: {
+    field: string,
+    value: string | number | boolean | (string | number | boolean)[] | Record<string, any>,
+    operator: GREATER_THAN | LESS_THAN | EQUAL | NOT_EQUAL | IN_RANGE | NOT_IN_RANGE | IN | NOT_IN | CONTAIN | NOT_CONTAIN | ANY | ALL | NONE
+  }[],
+  trigger?: {
+    type: METADATA_CREATION | METADATA_UPDATE | STATS_MILESTONE | STATS_CHANGE | DELIVERY_INSIGHTS_CHANGE,
+    field?: string,
+    value?: string | number | boolean | (string | number | boolean)[] | Record<string, any>,
+    operator?: GREATER_THAN | LESS_THAN | EQUAL | NOT_EQUAL | IN_RANGE | NOT_IN_RANGE | IN | NOT_IN | CONTAIN | NOT_CONTAIN | ANY | ALL | NONE
+  }
+}
+```
+</Accordion>
+
+<Accordion title="executionSpec full type">
+
+```text
+{
+  executionType: DCO | PAUSE | REBALANCE_BUDGET | CHANGE_BUDGET | CHANGE_BID | ROTATE | UNPAUSE | CHANGE_CAMPAIGN_BUDGET | ADD_INTEREST_RELAXATION | ADD_QUESTIONNAIRE_INTERESTS | INCREASE_RADIUS | UPDATE_CREATIVE | UPDATE_LAX_BUDGET | UPDATE_LAX_DURATION | AUDIENCE_CONSOLIDATION | AUDIENCE_CONSOLIDATION_ASK_FIRST | AD_RECOMMENDATION_APPLY,
+  isOnceOff?: boolean,
+  executionOptions?: {
+    field: string,
+    value: string | number | boolean | (string | number | boolean)[] | Record<string, any>,
+    operator: EQUAL | IN
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="scheduleSpec full type">
+
+```text
+{
+  scheduleType: DAILY | HOURLY | SEMI_HOURLY | CUSTOM,
+  schedule?: {
+    startMinute?: number,
+    endMinute?: number,
+    days?: number[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## adRulesLibraryList
+
+`accounts.adRulesLibraryList`
+
+List account ad rules without creating or changing rules
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.accounts.adRulesLibraryList({ accountId: '1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+Lists account ad rules. Use adRulesLibraryCreate for documented rule creation; editing/deleting rules is not exposed.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  account_id?: string,
+  created_by?: {
+    id: string,
+    name?: string
+  },
+  created_time?: string,
+  disable_error_code?: number,
+  name?: string,
+  status?: string,
+  updated_time?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agenciesList
+
+`accounts.agenciesList`
+
+List businesses associated with an ad account
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.accounts.agenciesList({ accountId: '1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+Lists documented business access fields and supports cursor pagination.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  access_requested_time?: string,
+  access_status?: string,
+  access_updated_time?: string,
+  permitted_tasks?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## agencyRemove
+
+`accounts.agencyRemove`
+
+Remove a business association from an ad account
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.accounts.agencyRemove({ accountId: '1234567890', businessId: '1234567891' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `businessId` | `string` | Yes | — |
+
+Removes the explicitly named business association from the account; this is marked destructive.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## assignedUsersList
+
+`accounts.assignedUsersList`
+
+List business and system users assigned to an ad account
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.accounts.assignedUsersList({ accountId: '1234567890', businessId: '1234567891' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `businessId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+Requires businessId and lists only documented task fields; account-user assignment mutations require an explicit user ID.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+| `summary` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  permitted_tasks?: string[],
+  tasks: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  total_count?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## assignUser
+
+`accounts.assignUser`
+
+Grant ad-account tasks to a business or system user
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.accounts.assignUser({ accountId: "1234567890", userId: "1234567892", tasks: ["ADVERTISE", "ANALYZE"] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+| `tasks` | `(MANAGE \| ADVERTISE \| ANALYZE \| DRAFT \| AA_ANALYZE)[]` | No | — |
+
+Grants only the documented account task enum; this changes account access and is marked destructive.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## broadTargetingCategoriesList
+
+`accounts.broadTargetingCategoriesList`
+
+List documented broad-targeting categories for the account
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.accounts.broadTargetingCategoriesList({ accountId: '1234567890', customCategoriesOnly: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `customCategoriesOnly` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+Lists the documented broad-targeting category fields; this is separate from the unified targeting browse/search edges whose node contract is pending.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  name: string,
+  parent_category?: string,
+  size_lower_bound?: number,
+  size_upper_bound?: number,
+  type?: number,
+  type_name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## controlsCreate
+
+`accounts.controlsCreate`
+
+Set account-wide audience and placement controls
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.accounts.controlsCreate({
+  accountId: "1234567890",
+  audienceControls: { ageMin: 18, geoLocations: { countries: ["US"] } },
+  placementControls: { placementExclusions: ["FACEBOOK_MARKETPLACE"] },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `audienceControls` | `object` | Yes | — |
+| `placementControls` | `object` | No | — |
+
+Creates account-wide audience and placement controls; submitted constraints are removed from propagated error metadata.
+
+<AccordionGroup>
+<Accordion title="audienceControls full type">
+
+```text
+{
+  ageMin: number,
+  geoLocations?: Record<string, any>,
+  excludedGeoLocations?: Record<string, any>,
+  exclusions?: Record<string, any>
+}
+```
+</Accordion>
+
+<Accordion title="placementControls full type">
+
+```text
+{
+  placementExclusions?: (AUDIENCE_NETWORK_CLASSIC | AUDIENCE_NETWORK_REWARDED_VIDEO | AUDIENCE_NETWORK_INSTREAM_VIDEO | FACEBOOK_MARKETPLACE | FACEBOOK_RIGHT_HAND_COLUMN)[],
+  campaignIdsToSetAp?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `success` | `boolean` | No | — |
+| `error_code` | `string` | No | — |
+| `error_message` | `string` | No | — |
+
+
+
+---
+
+## generatePreviews
+
+`accounts.generatePreviews`
+
+Generate an ad preview from a supported link-story creative spec
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.accounts.generatePreviews({
+  accountId: "1234567890",
+  adFormat: "DESKTOP_FEED_STANDARD",
+  creativeSpec: {
+    objectStorySpec: {
+      page_id: "1234567890",
+      link_data: { link: "https://example.test/", message: "Preview" },
+    },
+  },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `adFormat` | `DESKTOP_FEED_STANDARD \| MOBILE_FEED_STANDARD \| RIGHT_COLUMN_STANDARD \| INSTAGRAM_STANDARD \| INSTAGRAM_STORY \| FACEBOOK_STORY_MOBILE \| INSTAGRAM_REELS` | Yes | — |
+| `creativeSpec` | `object` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+Accepts only an object_story_spec with a documented link_data or other supported single content type, plus a bounded placement enum; returns expiring HTML as inert text.
+
+<AccordionGroup>
+<Accordion title="creativeSpec full type">
+
+```text
+{
+  objectStorySpec: {
+    page_id: string,
+    link_data?: Record<string, any>,
+    photo_data?: Record<string, any>,
+    video_data?: Record<string, any>,
+    text_data?: Record<string, any>,
+    template_data?: Record<string, any>
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  body: string
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`accounts.get`
+
+Retrieve an ad account by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.accounts.get({ accountId: '1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `account_id` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `configured_status` | `string \| null` | No | — |
+| `effective_status` | `string \| null` | No | — |
+
+
+
+---
+
+## impactingAdStudiesList
+
+`accounts.impactingAdStudiesList`
+
+List ad studies affecting an account or its child objects
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.accounts.impactingAdStudiesList({ accountId: '1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+Lists documented ad studies affecting the account or descendant ad objects.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  business?: {
+    id: string,
+    name?: string
+  } | null,
+  canceled_time?: string | null,
+  cooldown_start_time?: string | null,
+  created_by?: {
+    id: string,
+    name?: string
+  } | null,
+  created_time?: string | null,
+  description?: string | null,
+  end_time?: string | null,
+  name?: string | null,
+  observation_end_time?: string | null,
+  results_first_available_date?: string | null,
+  start_time?: string | null,
+  type?: string | null,
+  updated_by?: {
+    id: string,
+    name?: string
+  } | null,
+  updated_time?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accounts.list`
+
+List ad accounts available to the access token
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.accounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+Meta requires access_token as a request parameter. Use a user or system-user access token stored in Corsair's encrypted credential store.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  account_id?: string,
+  name?: string | null,
+  status?: string | null,
+  configured_status?: string | null,
+  effective_status?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pixelsList
+
+`accounts.pixelsList`
+
+List pixels accessible from an ad account
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.accounts.pixelsList({ accountId: '1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+Lists account pixels with the documented scalar AdsPixel fields and Graph cursor pagination.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+| `summary` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  automatic_matching_fields?: string[],
+  can_proxy?: boolean,
+  code?: string,
+  config?: string,
+  creation_time?: string,
+  data_use_setting?: string,
+  description?: string,
+  duplicate_entries?: number,
+  enable_auto_assign_to_accounts?: boolean,
+  enable_automatic_matching?: boolean,
+  event_stats?: string,
+  event_time_max?: number,
+  event_time_min?: number,
+  first_party_cookie_status?: string,
+  has_1p_pixel_event?: boolean,
+  is_consolidated_container?: boolean,
+  is_created_by_business?: boolean,
+  is_crm?: boolean,
+  is_mta_use?: boolean,
+  is_restricted_use?: boolean,
+  is_unavailable?: boolean,
+  last_fired_time?: string,
+  last_upload_app?: string,
+  last_upload_app_changed_time?: number,
+  match_rate_approx?: number,
+  matched_entries?: number,
+  name?: string,
+  valid_entries?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  total_count?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## placePageSetsCreate
+
+`accounts.placePageSetsCreate`
+
+Create a place-page set from a published parent Page
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.accounts.placePageSetsCreate({ accountId: "1234567890", name: "Store locations", parentPageId: "1234567895", locationTypes: ["recent", "home"] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `parentPageId` | `string` | Yes | — |
+| `locationTypes` | `(recent \| home)[]` | No | — |
+
+Creates a place-page set only for a published parent Page; the token must have access to that Page.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## reachEstimate
+
+`accounts.reachEstimate`
+
+Estimate an ad-account audience range for a targeting spec
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.accounts.reachEstimate({
+  accountId: "1234567890",
+  targetingSpec: { geo_locations: { countries: ["US"] }, age_min: 20, age_max: 40 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `objectStoreUrl` | `string` | No | — |
+| `targetingSpec` | `Record<string, any>` | Yes | — |
+
+Requires targetingSpec.geo_locations.countries, accepts at most one country, and may return -1 bounds when a custom audience estimate is unavailable.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  users_lower_bound: number,
+  users_upper_bound: number,
+  estimate_ready?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeUser
+
+`accounts.removeUser`
+
+Revoke a business or system user assignment from an account
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metaads.api.accounts.removeUser({ accountId: '1234567890', userId: '1234567892' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+
+Revokes one explicitly identified business or system user assignment; this is marked destructive.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## subscribedAppRemove
+
+`accounts.subscribedAppRemove`
+
+Unsubscribe an application from an ad account
+
+**Risk:** `write`
+
+```ts
+await corsair.metaads.api.accounts.subscribedAppRemove({ accountId: '1234567890', appId: '1234567893' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `appId` | `string` | No | — |
+
+Unsubscribes an app by optional documented app_id. No callback URL or webhook handler is exposed.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## subscribedAppUpdate
+
+`accounts.subscribedAppUpdate`
+
+Subscribe an application to an ad account
+
+**Risk:** `write`
+
+```ts
+await corsair.metaads.api.accounts.subscribedAppUpdate({ accountId: '1234567890', appId: '1234567893' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `appId` | `string` | No | — |
+
+Subscribes an app by optional documented app_id. No callback URL or webhook handler is exposed.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## trackingCreate
+
+`accounts.trackingCreate`
+
+Add account-level tracking specifications
+
+**Risk:** `write`
+
+```ts
+await corsair.metaads.api.accounts.trackingCreate({
+  accountId: "1234567890",
+  trackingSpecs: { "action.type": ["offsite_conversion"], fb_pixel: ["1234567894"] },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `trackingSpecs` | `Record<string, any>` | Yes | — |
+
+Meta documents tracking_specs only as a generic Object without nested fields; request data is removed from propagated errors.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## usersList
+
+`accounts.usersList`
+
+List app-scoped users and task grants on an ad account
+
+**Risk:** `read`
+
+```ts
+await corsair.metaads.api.accounts.usersList({ accountId: '1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+Lists the documented app-scoped ad-account users and tasks. This edge does not create, update, or remove permissions.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  tasks?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string,
+    after?: string
+  },
+  hasNextPage: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

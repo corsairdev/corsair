@@ -1,0 +1,374 @@
+---
+title: "Eden AI API: Chat"
+sidebarTitle: "Chat"
+description: "Eden AI API reference for Chat: 1 `edenai.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Eden AI API reference](/plugins/edenai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## complete
+
+`chat.complete`
+
+OpenAI-compatible chat completions endpoint (v3). A call the balance cannot cover answers 402 `insufficient_quota` and is not retried.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.chat.complete({
+	model: 'openai/gpt-4o-mini',
+	messages: [{ role: 'system', content: 'You answer customer questions about orders in one short paragraph.' }, { role: 'user', content: 'Where is order 10482? It was due yesterday.' }],
+	max_tokens: 200,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trace` | `object \| null` | No | Groups this call with others of your app in one trace, in Monitoring and in the traces exported to your tools, for an app that sends no W3C `traceparent` header. The header wins when both are sent. |
+| `tags` | `any` | No | Up to 10 key/value labels recorded with this call, for filtering and grouping usage. Merged with the `X-EdenAI-Tags` header. |
+| `routing` | `object \| null` | No | How to pick between the providers that serve the requested model. Applies when `model` is a model name with no provider prefix (e.g. 'gpt-5.5'); ignored for a concrete 'provider/model' id, which already names its provider, except `zero_data_retention`, which holds every model in the request to it. With model='@edenai' the platform chooses the model too: `quality_cost` steers that choice, and the provider fields hold the models it picks from as they hold any provider. Your own `router_candidates` are kept as you listed them. |
+| `fallbacks` | `string[] \| null` | No | List of fallback model IDs to try if the primary model fails. Models are tried in order. Example: ['anthropic/claude-3-opus', 'openai/gpt-4o'] |
+| `session_id` | `string \| null` | No | Identifies a conversation, so its requests keep reaching the provider that holds its prompt cache and are listed together as one session in Monitoring. Any stable string you choose: a thread id, a ticket number, an agent run. Also accepted as the `x-session-id` header, for clients that cannot add body fields, and read from the headers coding agents already send (`x-claude-code-session-id`, `x-session-affinity`, `session-id`, `session_id`, and `x-client-request-id` from pi and Codex); the body field wins if both are sent. Without one, a conversation is recognised from its opening messages instead. |
+| `router_candidates` | `string[] \| null` | No | Models the '@edenai' router may choose BETWEEN — it picks the model, whereas `routing` picks the provider for a model you already named. Used only when model='@edenai'. Each entry is a bare model name (e.g. 'gpt-5.5' — the winner's provider is then picked like any provider-less request) or a 'provider/model' id (e.g. 'openai/gpt-5-nano' — the winner is served by that exact provider). Entries the router cannot rank are skipped and listed under `edenai_metadata.routing.auto.dropped`; entries naming a model already in the list collapse into its earliest spelling, which decides how the winner is returned. The request fails only when no entry is left. If not provided, the router chooses from a default pool of eligible catalog models. At most 64 entries of up to 128 characters each. |
+| `pre_hooks` | `object[] \| null` | No | List of hooks to run before the LLM provider call. Each entry must have an 'action' key and optional 'params'. Example: [&#123;'action': 'pdf_text_extract', 'params': &#123;'method': 'default'&#125;&#125;] |
+| `post_hooks` | `object[] \| null` | No | List of hooks to run after the LLM provider call. Each entry must have an 'action' key and optional 'params'. Example: [&#123;'action': 'json_heal', 'params': &#123;'json_schema': &#123;...&#125;&#125;&#125;] |
+| `model` | `string` | Yes | The name of the LLM model to use. |
+| `messages` | `object[]` | Yes | The messages to send to the LLM model. |
+| `n` | `number \| null` | No | The number of completions to generate for each prompt. Defaults to 1. |
+| `reasoning_effort` | `minimal \| low \| medium \| high \| max \| xhigh \| disable \| none \| null` | No | The reasoning effort level for the LLM model. |
+| `metadata` | `object \| null` | No | Object of metadata associated with the chat request. Can be used to provide additional context or tracking information. |
+| `frequency_penalty` | `number \| null` | No | Penalty for repeated tokens in the output. |
+| `logit_bias` | `Record<string, number> \| null` | No | Logit bias to influence token generation. |
+| `logprobs` | `boolean \| null` | No | Whether to include log probabilities of tokens in the output. Defaults to False. |
+| `top_logprobs` | `number \| null` | No | Number of top log probabilities to return with each token. An integer between 0 and 20. |
+| `max_tokens` | `number \| null` | No | The maximum number of tokens to generate in the chat completion |
+| `max_completion_tokens` | `number \| null` | No | An upper bound for the number of tokens that can be generated for a completion, including visible output tokens and reasoning tokens. |
+| `modalities` | `string[] \| null` | No | List of supported input/output modalities for the chat. |
+| `prediction` | `object \| null` | No | field for storing prediction-related information. |
+| `audio` | `object \| null` | No | dictionary for audio-related parameters or metadata. |
+| `presence_penalty` | `number \| null` | No | Penalty for new tokens based on their presence in the text so far. |
+| `response_format` | `object \| null` | No | Specify the desired response format for the completion. |
+| `seed` | `number \| null` | No | Seed for random number generation. |
+| `service_tier` | `auto \| default \| flex \| scale \| priority \| null` | No | 'auto': Automatically select appropriate tier 'default': Use the default service tier 'flex': 50% cheaper processing with increased latency (OpenAI o3/o4-mini) 'scale' / 'priority': OpenAI scale and priority processing tiers |
+| `stop` | `string \| string[] \| null` | No | Stop sequence(s) that end generation: a single string or a list of up to 4 strings. |
+| `stream` | `false` | No | Streaming is off here: the call returns the whole response once the model finishes. |
+| `stream_options` | `object \| null` | No | Options for streaming responses, such as chunk size or format. |
+| `temperature` | `number \| null` | No | Sampling temperature for controlling randomness in output. |
+| `top_p` | `number \| null` | No | Nucleus sampling parameter for controlling diversity in output. Defaults to 1.0. |
+| `tools` | `object[] \| null` | No | List of tools that can be used by the model to assist in generating responses. |
+| `tool_choice` | `string \| object \| null` | No | Specify how tools should be used. Can be 'auto', 'required', 'none', or an object to force a specific tool. |
+| `parallel_tool_calls` | `boolean \| null` | No | Whether to allow parallel tool calls in the completion. |
+| `user` | `string \| null` | No | Your id for the end user behind the request. Recorded as the request's end user in Monitoring and trace export. |
+| `safety_identifier` | `string \| null` | No | Stable, non-identifying end-user identifier for OpenAI's safety checks (up to 128 characters). Forwarded to OpenAI only when the call runs on your own OpenAI key. |
+| `function_call` | `none \| auto \| object \| null` | No | Controls function calling (legacy). The string 'none' or 'auto', or an object forcing a specific function, e.g. &#123;'name': 'my_function'&#125;. |
+| `functions` | `object[] \| null` | No | List of functions that can be called by the model to assist in generating responses. |
+| `thinking` | `object \| null` | No | Parameters related to the model's reasoning or thinking process. |
+| `web_search_options` | `object \| null` | No | Options for web search integration. Example: json web_search_options=&#123; "search_context_size": "medium" # Options: "low", "medium", "high" &#125; |
+| `verbosity` | `low \| medium \| high \| null` | No | Hint the model to be more or less expansive in its replies. Values: "low", "medium", "high". low (gpt5 models) |
+| `prompt_cache_key` | `string \| null` | No | Prompt-cache routing hint (OpenAI): requests sharing a key and a common prompt prefix are routed to the same cache shard, improving hit rates for high-volume shared prefixes. Forwarded to providers that support it, dropped elsewhere. Also read for provider stickiness when no `session_id` or session header is given. |
+| `prompt_cache_retention` | `in_memory \| 24h \| string \| null` | No | How long the provider retains the prompt cache — OpenAI currently accepts "in_memory" (provider default, typically 5-10 minutes) and "24h" (extended retention, supported on gpt-5.x and gpt-4.1). The known values are advertised in the schema but not enforced: the value is passed through verbatim for the provider to validate, so new provider values work without an Eden AI release. Dropped for providers that don't support it. |
+| `prompt_cache_options` | `object \| null` | No | Request-level prompt-cache settings (mode and ttl) for OpenAI GPT-5.6 and newer models. Ignored by models that don't support prompt caching. |
+| `extra_body` | `object \| null` | No | Additional parameters to pass in the request body to the provider API. |
+| `image_config` | `object \| null` | No | Image generation configuration for Google Gemini image models (e.g. google/gemini-2.5-flash-image). |
+| `extra_headers` | `Record<string, string> \| null` | No | Additional HTTP headers to pass to the provider API. |
+
+<AccordionGroup>
+<Accordion title="trace full type">
+
+```text
+{
+  trace_id?: string | null,
+  parent_span_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="routing full type">
+
+```text
+{
+  sort?: cost | speed | latency | exact | null,
+  sticky?: boolean | null,
+  allow_fallbacks?: boolean | null,
+  quality_cost?: number | null,
+  allowed_providers?: string[] | null,
+  zero_data_retention?: boolean | null,
+  ignored_providers?: string[] | null,
+  order?: string[] | null,
+  quantizations?: (int4 | int8 | fp4 | fp6 | fp8 | fp16 | bf16 | fp32 | unknown)[] | null,
+  max_price?: {
+    input?: number | null,
+    output?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pre_hooks full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="post_hooks full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  role: user | assistant | system | tool | developer | function,
+  content?: string | (
+    {
+      cache_control?: {
+        type: ephemeral,
+        ttl?: 5m | 1h | string | null
+      } | null,
+      prompt_cache_breakpoint?: {
+        mode?: explicit | string | null
+      } | null,
+      type: text,
+      text: string
+    } | {
+      cache_control?: {
+        type: ephemeral,
+        ttl?: 5m | 1h | string | null
+      } | null,
+      prompt_cache_breakpoint?: {
+        mode?: explicit | string | null
+      } | null,
+      type: image_url,
+      image_url: {
+        url: string
+      }
+    } | {
+      cache_control?: {
+        type: ephemeral,
+        ttl?: 5m | 1h | string | null
+      } | null,
+      prompt_cache_breakpoint?: {
+        mode?: explicit | string | null
+      } | null,
+      type: input_audio,
+      input_audio: {
+        data: string,
+        format?: string | null
+      }
+    } | {
+      cache_control?: {
+        type: ephemeral,
+        ttl?: 5m | 1h | string | null
+      } | null,
+      prompt_cache_breakpoint?: {
+        mode?: explicit | string | null
+      } | null,
+      type: file,
+      file: {
+        file_id: string
+      } | {
+        file_data: string
+      }
+    } | {
+      cache_control?: {
+        type: ephemeral,
+        ttl?: 5m | 1h | string | null
+      } | null,
+      prompt_cache_breakpoint?: {
+        mode?: explicit | string | null
+      } | null,
+      type: refusal,
+      refusal: string
+    }
+  )[] | null,
+  cache_control?: {
+    type: ephemeral,
+    ttl?: 5m | 1h | string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="prediction full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="audio full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="response_format full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="stream_options full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+string | {
+} | null
+```
+</Accordion>
+
+<Accordion title="function_call full type">
+
+```text
+none | auto | {
+} | null
+```
+</Accordion>
+
+<Accordion title="functions full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="thinking full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="web_search_options full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="prompt_cache_options full type">
+
+```text
+{
+  mode?: implicit | explicit | string | null,
+  ttl?: 30m | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra_body full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="image_config full type">
+
+```text
+{
+  aspect_ratio?: string | null,
+  image_size?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the chat completion. |
+| `object` | `string \| null` | No | Object type. Always 'chat.completion' for this endpoint. |
+| `created` | `number \| null` | No | Unix timestamp (seconds) when the completion was created. |
+| `model` | `string \| null` | No | Model that produced the completion. |
+| `choices` | `object[] \| null` | No | List of completion choices generated for the request. |
+| `usage` | `object \| null` | No | Token usage statistics for the request. |
+| `system_fingerprint` | `string \| null \| null` | No | Backend configuration fingerprint that produced the response. |
+| `service_tier` | `string \| null \| null` | No | Service tier that processed the request. |
+
+<AccordionGroup>
+<Accordion title="choices full type">
+
+```text
+{
+  index?: number | null,
+  message?: {
+    role?: string | null,
+    content?: string | null | null,
+    tool_calls?: {
+    }[] | null | null,
+    refusal?: string | null | null,
+    reasoning_content?: string | null | null
+  } | null,
+  finish_reason?: string | null | null,
+  logprobs?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  prompt_tokens?: number | null,
+  completion_tokens?: number | null,
+  total_tokens?: number | null,
+  prompt_tokens_details?: {
+  } | null | null,
+  completion_tokens_details?: {
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

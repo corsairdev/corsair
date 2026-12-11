@@ -1,0 +1,215 @@
+---
+title: "Alpaca API: Locates"
+sidebarTitle: "Locates"
+description: "Alpaca API reference for Locates: 4 `alpaca.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Alpaca API reference](/plugins/alpaca/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`locates.create`
+
+Creates a locate request for a short sale. This endpoint is not available in paper trading. Idempotency: Reusing the same key with the same request returns the original locate response. Reusing the same key with a different request returns HTTP 422. Requests a locate to borrow shares for a short sale (live accounts only; locates carry a fee). Pass `idempotency_key` so a retried request returns the original locate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.alpaca.api.locates.create({
+	all_or_none: false,
+	limit_price: '0.05',
+	qty: 100,
+	symbol: 'TSLA',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | Optional client-generated key for safe retries and duplicate request detection. This endpoint currently accepts keys up to 128 characters. Alpaca is moving toward a 36-character maximum; new implementations should generate a unique UUIDv7 or UUIDv4 value (36 characters including hyphens) for each logical operation. Do not reuse a key across operations. |
+| `all_or_none` | `boolean` | No | Reject the locate unless the full requested quantity is available. |
+| `limit_price` | `string \| null` | No | Maximum acceptable locate fee per share, as a decimal string in USD. If omitted, any quoted fee is accepted. |
+| `qty` | `number` | Yes | Number of shares to locate. Must be positive and in round lots of 100; invalid quantities return HTTP 400. |
+| `symbol` | `string` | Yes | Stock symbol. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `all_or_none` | `boolean \| null` | No | Whether the request required the full quantity. |
+| `created_at` | `string \| null` | No | Time when the locate was created. |
+| `expires_at` | `string \| null \| null` | No | Time when the active locate expires. Omitted when rejected. |
+| `id` | `string \| null` | No | Locate ID. |
+| `limit_price` | `string \| null \| null` | No | Maximum acceptable fee per share from the request. |
+| `located_price` | `string \| null \| null` | No | Locate fee per share in USD. Omitted when rejected. |
+| `located_qty` | `number \| null \| null` | No | Number of shares located. Omitted when rejected. |
+| `rejection_reason` | `string \| null \| null` | No | Machine-readable rejection reason. |
+| `requested_qty` | `number \| null` | No | Number of shares requested. |
+| `status` | `string \| null` | No | Locate status. |
+| `symbol` | `string \| null` | No | Stock symbol. |
+| `total_fee` | `string \| null \| null` | No | Total locate fee in USD. Omitted when rejected. |
+
+
+
+---
+
+## get
+
+`locates.get`
+
+Returns a locate by ID. This endpoint is not available in paper trading.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.locates.get({ locate_id: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locate_id` | `string` | Yes | The locate ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `all_or_none` | `boolean \| null` | No | Whether the request required the full quantity. |
+| `created_at` | `string \| null` | No | Time when the locate was created. |
+| `expires_at` | `string \| null \| null` | No | Time when the active locate expires. Omitted when rejected. |
+| `id` | `string \| null` | No | Locate ID. |
+| `limit_price` | `string \| null \| null` | No | Maximum acceptable fee per share from the request. |
+| `located_price` | `string \| null \| null` | No | Locate fee per share in USD. Omitted when rejected. |
+| `located_qty` | `number \| null \| null` | No | Number of shares located. Omitted when rejected. |
+| `rejection_reason` | `string \| null \| null` | No | Machine-readable rejection reason. |
+| `requested_qty` | `number \| null` | No | Number of shares requested. |
+| `status` | `string \| null` | No | Locate status. |
+| `symbol` | `string \| null` | No | Stock symbol. |
+| `total_fee` | `string \| null \| null` | No | Total locate fee in USD. Omitted when rejected. |
+
+
+
+---
+
+## list
+
+`locates.list`
+
+Returns locates filtered by status, symbol, or date range. Results are sorted by `created_at` descending, with `id` descending as the tie-breaker. This endpoint is not available in paper trading.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.locates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_token` | `string` | No | Used for pagination, this token retrieves the next page of results. It is obtained from the response of the preceding page when additional pages are available. |
+| `limit` | `number` | No | Maximum number of results to return. |
+| `status` | `active \| expired \| rejected` | No | Locate status. |
+| `symbol` | `string` | No | Filter by stock symbol. |
+| `start` | `string` | No | Filter locates with locate trading date on or after this date. Format: YYYY-MM-DD. The locate trading date uses America/New_York and rolls at 8pm ET. |
+| `end` | `string` | No | Filter locates with locate trading date before this date (exclusive). Format: YYYY-MM-DD. The locate trading date uses America/New_York and rolls at 8pm ET. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locates` | `object[] \| null` | No | Locates matching the filter criteria. |
+| `next_page_token` | `string \| null \| null` | No | The token to use to retrieve the next page of results. If `null`, there are no more pages. |
+
+<AccordionGroup>
+<Accordion title="locates full type">
+
+```text
+{
+  all_or_none?: boolean | null,
+  created_at?: string | null,
+  expires_at?: string | null | null,
+  id?: string | null,
+  limit_price?: string | null | null,
+  located_price?: string | null | null,
+  located_qty?: number | null | null,
+  rejection_reason?: string | null | null,
+  requested_qty?: number | null,
+  status?: string | null,
+  symbol?: string | null,
+  total_fee?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listQuotes
+
+`locates.listQuotes`
+
+Returns locate availability and pricing for one or more symbols. This endpoint is not available in paper trading.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.locates.listQuotes({ symbols: 'TSLA,AAPL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbols` | `string` | Yes | Comma-separated list of stock symbols. Maximum 100 unique symbols. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | Symbols that could not be quoted. |
+| `quotes` | `object[] \| null` | No | Locate quotes returned for requested symbols. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null,
+  symbol?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="quotes full type">
+
+```text
+{
+  available_qty?: number | null,
+  price?: string | null,
+  quoted_at?: string | null,
+  symbol?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

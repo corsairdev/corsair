@@ -1,0 +1,3222 @@
+{
+  "id": "lodgify",
+  "displayName": "Lodgify",
+  "description": "Manage vacation rental properties, rooms, rates, availability, bookings, enquiries, guest details, and messages through Lodgify's documented REST API.",
+  "npmPackageName": "@corsair-dev/lodgify",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 67,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "channel_api_key"]
+    }
+  ],
+  "api": [
+    {
+      "path": "lodgify.api.availability.get",
+      "shortPath": "availability.get",
+      "description": "Get availability calendar periods for a property",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "propertyId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "includeDetails",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ user_id?: number, property_id?: number, room_type_id?: number, periods?: { start?: string, end?: string, available?: number, bookings?: { id: number, status?: string | null }[] | null, channel_calendars?: { id: number }[] | null, closed_period?: { id: number } }[] | null }[]"
+      }
+    },
+    {
+      "path": "lodgify.api.availability.getAll",
+      "shortPath": "availability.getAll",
+      "description": "Get availability calendars for all Lodgify properties",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "includeDetails",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ user_id?: number, property_id?: number, room_type_id?: number, periods?: { start?: string, end?: string, available?: number, bookings?: { id: number, status?: string | null }[] | null, channel_calendars?: { id: number }[] | null, closed_period?: { id: number } }[] | null }[]"
+      }
+    },
+    {
+      "path": "lodgify.api.availability.getLegacyAll",
+      "shortPath": "availability.getLegacyAll",
+      "description": "Read legacy v1 availability for all properties and room types",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "periodStart",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "periodEnd",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "combineRoomTypes",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ property_id?: number, room_type_id?: number, period_start?: string, period_end?: string, available?: number, total_units?: number, total_overbooked?: number, is_available?: boolean, booking_ids?: number[] | null, closed_period_id?: number | null }[]"
+      }
+    },
+    {
+      "path": "lodgify.api.availability.getLegacyProperty",
+      "shortPath": "availability.getLegacyProperty",
+      "description": "Read legacy v1 availability for every room type in a property",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "periodStart",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "periodEnd",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "combineRoomTypes",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "propertyId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ property_id?: number, room_type_id?: number, period_start?: string, period_end?: string, available?: number, total_units?: number, total_overbooked?: number, is_available?: boolean, booking_ids?: number[] | null, closed_period_id?: number | null }[]"
+      }
+    },
+    {
+      "path": "lodgify.api.availability.getLegacyRoomType",
+      "shortPath": "availability.getLegacyRoomType",
+      "description": "Read legacy v1 availability for one property room type",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "periodStart",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "periodEnd",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "combineRoomTypes",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "propertyId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "roomTypeId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "bookingsOnly",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeBookingIds",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "modifiedSince",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ property_id?: number, room_type_id?: number, period_start?: string, period_end?: string, available?: number, total_units?: number, total_overbooked?: number, is_available?: boolean, booking_ids?: number[] | null, closed_period_id?: number | null }[]"
+      }
+    },
+    {
+      "path": "lodgify.api.availability.getRoomType",
+      "shortPath": "availability.getRoomType",
+      "description": "Get availability calendar periods for a property room type",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "propertyId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "roomTypeId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "includeDetails",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ user_id?: number, property_id?: number, room_type_id?: number, periods?: { start?: string, end?: string, available?: number, bookings?: { id: number, status?: string | null }[] | null, channel_calendars?: { id: number }[] | null, closed_period?: { id: number } }[] | null }[]"
+      }
+    },
+    {
+      "path": "lodgify.api.availability.set",
+      "shortPath": "availability.set",
+      "description": "Set the number of available units for a room type and period",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "propertyId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "roomTypeId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "period_start",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "period_end",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "available",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "undefined"
+      }
+    },
+    {
+      "path": "lodgify.api.channels.inventory",
+      "shortPath": "channels.inventory",
+      "description": "Get property and room IDs mapped to the configured channel",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ property?: { id?: number, name?: string | null, last_updated?: string, room_types?: { room_type?: { id?: number, name?: string | null }[] | null } }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lodgify.api.countries.get",
+      "shortPath": "countries.get",
+      "description": "Get a country by its country code",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lodgify.api.countries.list",
+      "shortPath": "countries.list",
+      "description": "List ISO country codes supported by Lodgify",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ code?: string | null, name?: string | null }[]"
+      }
+    },
+    {
+      "path": "lodgify.api.currencies.get",
+      "shortPath": "currencies.get",
+      "description": "Get a currency by its currency code",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "euro_forex",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "symbol",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "decimal_places",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lodgify.api.currencies.list",
+      "shortPath": "currencies.list",
+      "description": "List currencies supported by Lodgify",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number, code?: string | null, name?: string | null, euro_forex?: number, symbol?: string | null, decimal_places?: number }[]"
+      }
+    },
+    {
+      "path": "lodgify.api.messages.list",
+      "shortPath": "messages.list",
+      "description": "List guest messaging threads or messages",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "threadGuid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ thread_uid?: string, guest_name?: string | null, guest_email?: string | null, last_message_date?: string, is_read?: boolean, messages?: { id?: number, subject?: string | null, message?: string | null, type?: string | null, date_created?: string, attachments?: { file_name?: string | null, content_length?: string | null, content_type?: string | null, file_url?: string | null }[] | null, message_status?: string | null, is_read?: boolean, route?: Email | Airbnb | BookingCom | Vrbo | Sms, is_imported?: boolean | null, message_id?: string | null }[] | null, is_closed?: boolean, error_message?: string | null, error_title?: string | null }[]"
+      }
+    },
+    {
+      "path": "lodgify.api.messages.send",
+      "shortPath": "messages.send",
+      "description": "Send a message to a guest or thread",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "inboxType",
+            "optional": false,
+            "type": "booking | enquiry"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "Owner | Comment | Renter"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "send_notification",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "message_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "undefined"
+      }
+    },
+    {
+      "path": "lodgify.api.properties.get",
+      "shortPath": "properties.get",
+      "description": "Get property details by ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "wid",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "includeInOut",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "internal_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "latitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "longitude",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hide_address",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "zip",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "image_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_addons",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "has_agreement",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "agreement_text",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "agreement_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contact",
+            "optional": true,
+            "type": "{ spoken_languages?: string[] | null }"
+          },
+          {
+            "key": "rating",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "price_unit_in_days",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "min_price",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "original_min_price",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max_price",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "original_max_price",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "rooms",
+            "optional": true,
+            "type": "{ id: number, name?: string | null }[] | null"
+          },
+          {
+            "key": "in_out_max_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "in_out",
+            "optional": true,
+            "type": "{ is_restricted?: boolean, check_in?: { date?: string, for?: string | null }[] | null, check_out?: { date?: string, for?: string | null }[] | null, not_available?: { date?: string, for?: string | null }[] | null }"
+          },
+          {
+            "key": "currency_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "is_active",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "subscription_plans",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lodgify.api.properties.getAddons",
+      "shortPath": "properties.getAddons",
+      "description": "Get available add-ons for a property and date range",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "rid",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number, name?: string | null, description?: string | null, charge_type?: string | null, rate_type?: string | null, max_quantity?: number | null, frequency?: string | null, percentage?: number | null, amount?: number | null, original_amount?: number | null, image_url?: string | null, currency?: { id?: number, code?: string | null, name?: string | null, euro_forex?: number, symbol?: string | null } }[]"
+      }
+    },
+    {
+      "path": "lodgify.api.properties.getDeleted",
+      "shortPath": "properties.getDeleted",
+      "description": "List IDs of properties deleted since a given date",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deletedSince",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number[]"
+      }
+    },
+    {
+      "path": "lodgify.api.properties.getPayments",
+      "shortPath": "properties.getPayments",
+      "description": "Get payment methods available for a property",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, payment_address?: string | null, payment_type?: string | null }[]"
+      }
+    },
+    {
+      "path": "lodgify.api.properties.getRooms",
+      "shortPath": "properties.getRooms",
+      "description": "Get room types for a property",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "wid",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ images?: { text?: string | null, url?: string | null }[] | null, amenities?: Record<string, any> | null, description?: string | null, breakfast_included?: boolean, has_parking?: boolean, adults_only?: boolean, pets_allowed?: boolean | null, show_additional_key_facts?: boolean, id: number, name?: string | null, image_url?: string | null, max_people?: number, units?: number, has_wifi?: boolean, has_meal_plan?: boolean, bedrooms?: number, bathrooms?: number, area_unit?: string | null, area?: number, min_price?: number, original_min_price?: number, max_price?: number, original_max_price?: number, price_unit_in_days?: number }[]"
+      }
+    },
+    {
+      "path": "lodgify.api.properties.getRoomV1",
+      "shortPath": "properties.getRoomV1",
+      "description": "Get legacy v1 room details within a property",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "rid",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "wid",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "images",
+            "optional": true,
+            "type": "{ text?: string | null, url?: string | null }[] | null"
+          },
+          {
+            "key": "amenities",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "breakfast_included",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "has_parking",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "adults_only",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "pets_allowed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "show_additional_key_facts",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "image_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "max_people",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "units",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "has_wifi",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "has_meal_plan",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "bedrooms",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "bathrooms",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "area_unit",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "area",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "min_price",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "original_min_price",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max_price",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "original_max_price",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "price_unit_in_days",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "{ id?: number, code?: string | null, name?: string | null, euro_forex?: number, symbol?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lodgify.api.properties.getV1",
+      "shortPath": "properties.getV1",
+      "description": "Get legacy v1 property details by ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "maxDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "wid",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "zip",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "image_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_addons",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "has_agreement",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "agreement_text",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "agreement_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ spoken_languages?: string[] | null }"
+          },
+          {
+            "key": "rating",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "price_unit_in_days",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "min_price",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "original_min_price",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "max_price",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "original_max_price",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "rooms",
+            "optional": true,
+            "type": "{ id?: number, name?: string | null, image_url?: string | null, max_people?: number, units?: number, has_wifi?: boolean, has_meal_plan?: boolean, bedrooms?: number, bathrooms?: number, area_unit?: string | null, area?: number, min_price?: number, original_min_price?: number, max_price?: number, original_max_price?: number, price_unit_in_days?: number, currency?: { id?: number, code?: string | null, name?: string | null, euro_forex?: number, symbol?: string | null } }[] | null"
+          },
+          {
+            "key": "in_out_max_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "in_out",
+            "optional": true,
+            "type": "{ is_restricted?: boolean, check_in?: { date?: string, for?: string | null }[] | null, check_out?: { date?: string, for?: string | null }[] | null, not_available?: { date?: string, for?: string | null }[] | null }"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "{ id?: number, code?: string | null, name?: string | null, euro_forex?: number, symbol?: string | null }"
+          },
+          {
+            "key": "subscription_plans",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lodgify.api.properties.list",
+      "shortPath": "properties.list",
+      "description": "List vacation rental properties",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "wid",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "updatedSince",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "includeCount",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeInOut",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ id: number, name?: string | null, internal_name?: string | null, description?: string | null, latitude?: number, longitude?: number, address?: string | null, hide_address?: boolean, zip?: string | null, city?: string | null, state?: string | null, country_code?: string | null, country?: string | null, image_url?: string | null, has_addons?: boolean, has_agreement?: boolean, agreement_text?: string | null, agreement_url?: string | null, contact?: { spoken_languages?: string[] | null }, rating?: number, price_unit_in_days?: number, min_price?: number, original_min_price?: number, max_price?: number, original_max_price?: number, rooms?: { id: number, name?: string | null }[] | null, in_out_max_date?: string, in_out?: { is_restricted?: boolean, check_in?: { date?: string, for?: string | null }[] | null, check_out?: { date?: string, for?: string | null }[] | null, not_available?: { date?: string, for?: string | null }[] | null }, currency_code?: string | null, created_at?: string, updated_at?: string, is_active?: boolean, subscription_plans?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lodgify.api.properties.listV1",
+      "shortPath": "properties.listV1",
+      "description": "List completed properties using the v1 API",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "wid",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number, name?: string | null, latitude?: number, longitude?: number, rooms?: { id: number, name?: string | null }[] | null, subscription_plans?: string[] | null }[]"
+      }
+    },
+    {
+      "path": "lodgify.api.quotes.calculate",
+      "shortPath": "quotes.calculate",
+      "description": "Calculate quote and pricing for a stay",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "propertyId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "arrival",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "departure",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "roomTypes",
+            "optional": false,
+            "type": "{ id: number, guest_breakdown: { adults?: number, children?: number, infants?: number, pets?: number }, people?: number }[]"
+          },
+          {
+            "key": "addOns",
+            "optional": true,
+            "type": "{ id: number, units?: number | null }[]"
+          },
+          {
+            "key": "promotionCode",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ total_including_vat?: number | null, total_excluding_vat?: number | null, total_vat?: number | null, property_id?: number, date_arrival?: string, date_departure?: string, currency_code?: string | null, room_types?: { room_type_id?: number, name?: string | null, people?: number, price_types?: { type?: RoomRate | Promotion | Fee | AddOn | Tax | Other, is_negative?: boolean, description?: string | null, prices?: { uid?: string | null, description?: string | null, amount?: number, fee_type?: Cleaning | Miscellaneous | DamageProtectionInsurance | ManagementFee | ServiceFee | Wood | DrinkingWater | WaterCraftMooring | WaterCraft | Water | Vehicle | FoodUtensils | UtensilsCleaning | Transportation | Tour | Toiletries | Spa | Resort | Rent | Parking | Phone | OnSitePaymentMethod | Oil | LinensBed | LinensBath | Linens | Laundry | Labor | Internet | TravelInsurance | HotTub | HighChair | Heating | Gas | Gardening | Food | Equipment | Electricity | Concierge | PoolHeating | Pool | Class | BabyBed | PropertyAssociation | AirConditioning | AdditionalBed | PetFee | ServiceCharge | GratuityFee | DamageWaiver | Community, room_rate_type?: Stay | ShortStayPremium }[] | null, subtotal?: number }[] | null, subtotal?: number }[] | null, add_ons?: { add_on_id?: number, name?: string | null, units?: number | null, amount?: number }[] | null, other_items?: { type?: string | null, description?: string | null, amount?: number }[] | null, add_ons_subtotal?: number, rate_policy_user_id?: number | null, scheduled_payments?: { type?: string | null, date_due?: string | null, amount?: number, is_current?: boolean, status?: string | null }[] | null, scheduled_damage_protection?: { type?: string | null, date_due?: string | null, amount?: number, is_current?: boolean, status?: string | null }[] | null, security_deposit?: number, total_scheduled_payments?: number, total_to_collect_manually?: number, amount_gross?: number, rental_agreement?: string | null, cancellation_policy_text?: string | null, security_deposit_text?: string | null, is_verification?: boolean }[]"
+      }
+    },
+    {
+      "path": "lodgify.api.quotes.calculateV1",
+      "shortPath": "quotes.calculateV1",
+      "description": "Calculate stay quotes using the legacy v1 API",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "propertyId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "arrival",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "departure",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "roomTypes",
+            "optional": false,
+            "type": "{ id: number, guest_breakdown: { adults?: number, children?: number, infants?: number, pets?: number }, people?: number }[]"
+          },
+          {
+            "key": "addOns",
+            "optional": true,
+            "type": "{ id: number, units?: number | null }[]"
+          },
+          {
+            "key": "promotionCode",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ rate_type?: { name?: string | null }, currency?: string | null, rent?: number, discount?: number, fees?: { type?: Cleaning | Miscellaneous, name?: string | null, value?: number }[] | null, add_ons?: { id?: number, name?: string | null, value?: number, details?: string | null }[] | null, room_type_quotes?: { id?: number, value?: number, details?: { from?: string, to?: string, prices?: { type?: string | null, days?: number, value?: number, is_best?: boolean, inner_price?: string | null }[] | null }[] | null, short_stay_premium?: number, discount?: { description?: string | null, value?: number } }[] | null, taxes?: number, security_deposit?: number, reservation_deposit?: number, total?: number, warnings?: { type?: Unknown | NoRateDefined | MinStayRequired | BookingStatusUnknown | BookingMessageTypeNotAllowed | BookingNoRooms | BookingCannotChangeStatus | EnquiryAlreadyUpgraded | BookingPaymentNotValid | ArrivalNotValid | DepartureNotValid | PropertyNotAvailable | MaxStayExceeded | CaptchaInvalid | StripeError | ValidationError | PaymentError | BookingReadOnly | ArgumentError | NotFound | NotImplemented | NotAuthorized, message?: string | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "lodgify.api.rates.calendar",
+      "shortPath": "rates.calendar",
+      "description": "Get nightly rates for a property room type and date range",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "houseId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "roomTypeId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendar_items",
+            "optional": true,
+            "type": "{ date?: string | null, is_default?: boolean, prices?: { min_stay?: number, max_stay?: number, price_per_day?: {}, price_per_additional_guest?: {}, additional_guests_starts_from?: number }[] | null }[] | null"
+          },
+          {
+            "key": "rate_settings",
+            "optional": true,
+            "type": "{ bookability?: number, check_in_hour?: number | null, check_out_hour?: number | null, booking_window_days?: number, advance_notice_days?: number, advance_notice_hours?: number | null, preparation_time_days?: number, currency_code?: string | null, vat?: number, is_vat_exclusive?: boolean, fees?: { fee_name?: string | null, fee_type?: string | null, applied_for_nights?: number | null, charge_type?: string | null, frequency?: string | null, price?: { is_vat_exclusive?: boolean, vat_percentage?: number, rate_type?: string | null, amount?: {}, percentage?: number | null } }[] | null, taxes?: { tax_name?: string | null, tax_type?: string | null, charge_type?: string | null, frequency?: string | null, price?: { rate_type?: string | null, amount?: {}, percentage?: number | null } }[] | null, promotions?: { name?: string | null, price?: { rate_type?: string | null, amount?: {}, percentage?: number | null }, early_booker_days?: number | null, last_minute_days?: number | null, minimum_stay_days?: number | null, booking_dates?: { lower?: string, upper?: string }[] | null, stay_dates?: { lower?: string, upper?: string }[] | null, codes?: { code?: string | null, is_active?: boolean }[] | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lodgify.api.rates.calendarSimple",
+      "shortPath": "rates.calendarSimple",
+      "description": "Get the simplified nightly rates calendar for a property room type",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "houseId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "roomTypeId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "startDate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ date?: string | null, is_default?: boolean, prices?: { min_stay?: number, max_stay?: number, price_per_day?: {} }[] | null }[]"
+      }
+    },
+    {
+      "path": "lodgify.api.rates.settings",
+      "shortPath": "rates.settings",
+      "description": "Get rate settings for a Lodgify property",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "houseId",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "bookability",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "check_in_hour",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "check_out_hour",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "booking_window_days",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "advance_notice_days",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "advance_notice_hours",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "preparation_time_days",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "currency_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "vat",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "is_vat_exclusive",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "fees",
+            "optional": true,
+            "type": "{ fee_name?: string | null, fee_type?: string | null, applied_for_nights?: number | null, charge_type?: string | null, frequency?: string | null, price?: { is_vat_exclusive?: boolean, vat_percentage?: number, rate_type?: string | null, amount?: {}, percentage?: number | null } }[] | null"
+          },
+          {
+            "key": "taxes",
+            "optional": true,
+            "type": "{ tax_name?: string | null, tax_type?: string | null, charge_type?: string | null, frequency?: string | null, price?: { rate_type?: string | null, amount?: {}, percentage?: number | null } }[] | null"
+          },
+          {
+            "key": "promotions",
+            "optional": true,
+            "type": "{ name?: string | null, price?: { rate_type?: string | null, amount?: {}, percentage?: number | null }, early_booker_days?: number | null, last_minute_days?: number | null, minimum_stay_days?: number | null, booking_dates?: { lower?: string, upper?: string }[] | null, stay_dates?: { lower?: string, upper?: string }[] | null, codes?: { code?: string | null, is_active?: boolean }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lodgify.api.rates.update",
+      "shortPath": "rates.update",
+      "description": "Update nightly rates for a property room type",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "property_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "room_type_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "rates",
+            "optional": true,
+            "type": "{ is_default?: boolean, start_date?: string, end_date?: string, price_per_day?: number, min_stay?: number, max_stay?: number, price_per_additional_guest?: number, additional_guests_starts_from?: number }[] | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "boolean"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.bookBooking",
+      "shortPath": "reservations.bookBooking",
+      "description": "Confirm a booking and update its availability",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "requestPayment",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "undefined"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.checkIn",
+      "shortPath": "reservations.checkIn",
+      "description": "Set the check-in time using the v2 API",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "undefined"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.checkInV1",
+      "shortPath": "reservations.checkInV1",
+      "description": "Set the check-in time using the legacy v1 API",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "undefined"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.checkOut",
+      "shortPath": "reservations.checkOut",
+      "description": "Set the check-out time using the v2 API",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "undefined"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.checkOutV1",
+      "shortPath": "reservations.checkOutV1",
+      "description": "Set the check-out time using the legacy v1 API",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "time",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "undefined"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.create",
+      "shortPath": "reservations.create",
+      "description": "Create a new reservation or booking",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "property_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "arrival",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "departure",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "rooms",
+            "optional": false,
+            "type": "{ room_type_id: number, guest_breakdown: { adults?: number, children?: number, infants?: number, pets?: number }, people?: number, key_code?: string | null }[]"
+          },
+          {
+            "key": "guest",
+            "optional": true,
+            "type": "{ guest_name: { first_name?: string | null, last_name?: string | null }, name?: string | null, external_id?: string | null, email?: string | null, phone?: string | null, has_temporary_phone_numbers?: boolean, suggested_door_code?: string | null, locale?: string | null, street_address1?: string | null, street_address2?: string | null, city?: string | null, country_code?: string | null, postal_code?: string | null, state?: string | null }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "Open | Booked | Declined | Tentative"
+          },
+          {
+            "key": "source_text",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "payment_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "payment_address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "payment_website_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "bookability",
+            "optional": true,
+            "type": "InstantBooking | BookingRequest | EnquiryOnly"
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ subject?: string | null, message?: string | null, type?: Owner | Comment | Renter, send_notification?: boolean }[] | null"
+          },
+          {
+            "key": "ip_created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "currency_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "origin",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "thread_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.createCallMeBack",
+      "shortPath": "reservations.createCallMeBack",
+      "description": "Create a call-back enquiry and notify the property owner",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "time_zone_info_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source_text",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source_address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "arrival",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "departure",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "guest_breakdown",
+            "optional": false,
+            "type": "{ adults?: number, children?: number, infants?: number, pets?: number }"
+          },
+          {
+            "key": "people",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "property_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "room_type_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "guest",
+            "optional": true,
+            "type": "{ guest_name: { first_name?: string | null, last_name?: string | null }, name?: string | null, external_id?: string | null, email?: string | null, phone?: string | null, has_temporary_phone_numbers?: boolean, suggested_door_code?: string | null, locale?: string | null, street_address1?: string | null, street_address2?: string | null, city?: string | null, country_code?: string | null, postal_code?: string | null, state?: string | null }"
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ subject?: string | null, message?: string | null, type?: Owner | Comment | Renter, send_notification?: boolean }[] | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_privacy_consent",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "ip_created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "origin",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "thread_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.createEnquiry",
+      "shortPath": "reservations.createEnquiry",
+      "description": "Create a guest enquiry with guest and stay details",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "arrival",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "departure",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "guest_breakdown",
+            "optional": false,
+            "type": "{ adults?: number, children?: number, infants?: number, pets?: number }"
+          },
+          {
+            "key": "people",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "property_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "room_type_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "guest",
+            "optional": true,
+            "type": "{ guest_name: { first_name?: string | null, last_name?: string | null }, name?: string | null, external_id?: string | null, email?: string | null, phone?: string | null, has_temporary_phone_numbers?: boolean, suggested_door_code?: string | null, locale?: string | null, street_address1?: string | null, street_address2?: string | null, city?: string | null, country_code?: string | null, postal_code?: string | null, state?: string | null }"
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ subject?: string | null, message?: string | null, type?: Owner | Comment | Renter, send_notification?: boolean }[] | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_privacy_consent",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "origin",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "thread_id",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.createQuote",
+      "shortPath": "reservations.createQuote",
+      "description": "Create a quote for a booking",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "is_policy_active",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "promotion_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "add_ons",
+            "optional": true,
+            "type": "{ add_on_id: number, units?: number | null }[] | null"
+          },
+          {
+            "key": "room_types",
+            "optional": true,
+            "type": "{ room_type_id: number }[] | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.declineBooking",
+      "shortPath": "reservations.declineBooking",
+      "description": "Decline a booking",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "undefined"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.declineEnquiry",
+      "shortPath": "reservations.declineEnquiry",
+      "description": "Decline an enquiry",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "undefined"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.deleteBooking",
+      "shortPath": "reservations.deleteBooking",
+      "description": "Move a booking to the trash",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "undefined"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.deleteEnquiry",
+      "shortPath": "reservations.deleteEnquiry",
+      "description": "Move an enquiry to the trash",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "undefined"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.deleteMany",
+      "shortPath": "reservations.deleteMany",
+      "description": "Move a batch of bookings and enquiries to the trash",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "inline",
+        "type": "{ id: number, type: Booking | Enquiry }[]"
+      },
+      "output": {
+        "kind": "inline",
+        "type": "undefined"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.get",
+      "shortPath": "reservations.get",
+      "description": "Get reservation or booking details by ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "arrival",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "departure",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "property_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "rooms",
+            "optional": true,
+            "type": "{ room_type_id?: number, guest_breakdown: { adults?: number, children?: number, infants?: number, pets?: number }, people?: number, key_code?: string | null }[] | null"
+          },
+          {
+            "key": "guest",
+            "optional": true,
+            "type": "{ name?: string | null, email?: string | null, phone?: string | null, has_temporary_phone?: boolean, country_code?: string | null }"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "Open | Tentative | Booked | Declined"
+          },
+          {
+            "key": "is_unavailable",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_overbooked",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "tentative_expires_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "Manual | OH | NineFlats | Airbnb | AirbnbIntegration | HomeAway | BookingCom | Expedia | ICal | Email | FacebookMessenger | PublicApi | Other"
+          },
+          {
+            "key": "source_text",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_from_ip",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "canceled_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_new",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_deleted",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "currency_code",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_amount",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "subtotals",
+            "optional": true,
+            "type": "{ stay?: {}, promotions?: {}, fees?: {}, taxes?: {}, addons?: {}, vat?: {} }"
+          },
+          {
+            "key": "amount_paid",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "amount_due",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "quote",
+            "optional": true,
+            "type": "{ id?: number, policy?: { name?: string | null, payments?: string | null, cancellation?: string | null, damage_deposit?: string | null }, status?: Null | NotScheduled | NotSent | Agreed | CancelledByOwner | CancelledByGuest | Rejected | Deactivated | ExpiredByGuest | ExpiredByOwner | PendingForOwner | PendingForGuest | PendingForPayment | RedirectedToOffsitePayment | ChangeRequested | Changed | Disconnected, scheduled_transactions?: { id?: number, type?: PrePayment | InterimPayment | BalancePayment | PrecedingPayment | Cancellation | DamageDepositAuthorization | DamageDepositVoid | SecurityDepositCharge | SecurityDepositRefund, status?: Scheduled | Overdue | Pending | Partial | Completing | Aborted | Paid | Refunded | Authorized | Voided, amount?: {}, due_at?: string | null }[] | null, scheduled_damage_protection?: { id?: number, type?: PrePayment | InterimPayment | BalancePayment | PrecedingPayment | Cancellation | DamageDepositAuthorization | DamageDepositVoid | SecurityDepositCharge | SecurityDepositRefund, status?: Scheduled | Overdue | Pending | Partial | Completing | Aborted | Paid | Refunded | Authorized | Voided, amount?: {}, due_at?: string | null }[] | null, room_type_items?: { room_type_id?: number, subtotal?: {}, prices?: { type?: string | null, amount?: {}, description?: string | null }[] | null }[] | null, addon_items?: { type?: string | null, amount?: {}, description?: string | null }[] | null, other_items?: { type?: string | null, amount?: {}, description?: string | null }[] | null, vat_items?: { type?: string | null, amount?: {}, description?: string | null }[] | null, rental_contract_uid?: { hash?: string, uid?: string } }"
+          },
+          {
+            "key": "transactions",
+            "optional": true,
+            "type": "{ id?: number, type?: Payment | Refund | Authorization | Void | Capture, status?: Requested | Processing | Done | Failed | Canceled | Abandoned | Unknown, payment_type?: None | PaypalWallet | BankAccount | StripeSpreedly | Payyo | AuthorizeNetSpreedly | BraintreeSpreedly | PayPalProSpreedly | PciProxy | SpreedlyTestSpreedly | StripeSca | LodgifyPaymentsStripe, description?: string | null, amount?: {}, processed_at?: string | null }[] | null"
+          },
+          {
+            "key": "damage_protection",
+            "optional": true,
+            "type": "{ id?: number, type?: Payment | Refund | Authorization | Void | Capture, status?: Requested | Processing | Done | Failed | Canceled | Abandoned | Unknown, payment_type?: None | PaypalWallet | BankAccount | StripeSpreedly | Payyo | AuthorizeNetSpreedly | BraintreeSpreedly | PayPalProSpreedly | PciProxy | SpreedlyTestSpreedly | StripeSca | LodgifyPaymentsStripe, description?: string | null, amount?: {}, processed_at?: string | null }[] | null"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "thread_uid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "external_booking",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "check_in",
+            "optional": true,
+            "type": "{ time?: string | null, initiator?: string | null }"
+          },
+          {
+            "key": "check_out",
+            "optional": true,
+            "type": "{ time?: string | null, initiator?: string | null }"
+          },
+          {
+            "key": "upgraded_enquiry_id",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.getBookingV1",
+      "shortPath": "reservations.getBookingV1",
+      "description": "Get full legacy v1 booking details by ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "booking_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source_text",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "guest",
+            "optional": true,
+            "type": "{ guest_name?: { first_name?: string | null, last_name?: string | null, full_name?: string | null }, name?: string | null, external_id?: string | null, email?: string | null, phone_numbers?: string[] | null, has_temporary_phone_numbers?: boolean, suggested_door_code?: string | null, phone?: string | null, locale?: string | null, street_address1?: string | null, street_address2?: string | null, city?: string | null, country_code?: string | null, postal_code?: string | null, state?: string | null, id?: string | null, country_name?: string | null } | null"
+          },
+          {
+            "key": "arrival",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "departure",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "people",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_guest_breakdown",
+            "optional": true,
+            "type": "{ adults?: number, children?: number, infants?: number, pets?: number } | null"
+          },
+          {
+            "key": "property_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "property_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rooms",
+            "optional": true,
+            "type": "{ room_type_id?: number, guest_breakdown?: { adults?: number, children?: number, infants?: number, pets?: number }, people?: number, key_code?: string | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "is_replied",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "is_deleted",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "date_deleted",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_amount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_paid",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "amount_to_pay",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "thread_uid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "{ id?: number, code?: string | null, name?: string | null, euro_forex?: number, symbol?: string | null }"
+          },
+          {
+            "key": "upgraded_enquiry_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "payment_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "payment_address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "payment_website_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "check_in",
+            "optional": true,
+            "type": "{ time?: string | null, initiator?: string | null }"
+          },
+          {
+            "key": "check_out",
+            "optional": true,
+            "type": "{ time?: string | null, initiator?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.getEnquiry",
+      "shortPath": "reservations.getEnquiry",
+      "description": "Get guest enquiry details by ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "booking_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source_text",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "guest",
+            "optional": true,
+            "type": "{ guest_name?: { first_name?: string | null, last_name?: string | null, full_name?: string | null }, name?: string | null, external_id?: string | null, email?: string | null, phone_numbers?: string[] | null, has_temporary_phone_numbers?: boolean, suggested_door_code?: string | null, phone?: string | null, locale?: string | null, street_address1?: string | null, street_address2?: string | null, city?: string | null, country_code?: string | null, postal_code?: string | null, state?: string | null, id?: string | null, country_name?: string | null } | null"
+          },
+          {
+            "key": "arrival",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "departure",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "people",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_guest_breakdown",
+            "optional": true,
+            "type": "{ adults?: number, children?: number, infants?: number, pets?: number } | null"
+          },
+          {
+            "key": "property_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "property_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rooms",
+            "optional": true,
+            "type": "{ room_type_id?: number, guest_breakdown?: { adults?: number, children?: number, infants?: number, pets?: number }, people?: number, key_code?: string | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "is_replied",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "is_deleted",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "date_deleted",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_amount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_paid",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "amount_to_pay",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "thread_uid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "{ id?: number, code?: string | null, name?: string | null, euro_forex?: number, symbol?: string | null }"
+          },
+          {
+            "key": "upgraded_enquiry_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "upgraded_booking_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "payment_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "payment_address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "payment_website_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "check_in",
+            "optional": true,
+            "type": "{ time?: string | null, initiator?: string | null }"
+          },
+          {
+            "key": "check_out",
+            "optional": true,
+            "type": "{ time?: string | null, initiator?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.getExternalBookings",
+      "shortPath": "reservations.getExternalBookings",
+      "description": "List external bookings associated with a booking",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "external_bookings",
+            "optional": true,
+            "type": "{ created_at?: string, content?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.getPaymentLink",
+      "shortPath": "reservations.getPaymentLink",
+      "description": "Get the next booking payment link using the v2 API",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.getPaymentLinkV1",
+      "shortPath": "reservations.getPaymentLinkV1",
+      "description": "Get the current quote payment link using the v1 API",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.getQuote",
+      "shortPath": "reservations.getQuote",
+      "description": "Get the current quote associated with a booking",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "arrival",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "departure",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "property_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "{ id?: number, code?: string | null, name?: string | null, euro_forex?: number, symbol?: string | null }"
+          },
+          {
+            "key": "amount_gross",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "amount_net",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "date_cancelled",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "amount_cancelled",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "date_agreed",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_policy_active",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "rate_policy_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expiration_hours",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "guest_expiration_hours",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "owner_expiration_hours",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "expiration_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rental_agreement",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rental_agreement_accepted",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "room_type_items",
+            "optional": true,
+            "type": "{ room_type_id?: number, subtotal?: {}, subtotal_details?: { net_amount?: {}, gross_amount?: {} }, prices?: { type?: string | null, amount?: {}, amount_details?: { net_amount?: {}, gross_amount?: {} }, description?: string | null }[] | null }[] | null"
+          },
+          {
+            "key": "add_on_items",
+            "optional": true,
+            "type": "{ type?: string | null, amount?: {}, amount_details?: { net_amount?: {}, gross_amount?: {} }, description?: string | null }[] | null"
+          },
+          {
+            "key": "other_items",
+            "optional": true,
+            "type": "{ type?: string | null, amount?: {}, amount_details?: { net_amount?: {}, gross_amount?: {} }, description?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.list",
+      "shortPath": "reservations.list",
+      "description": "List reservations and bookings",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "stayFilter",
+            "optional": true,
+            "type": "Upcoming | Current | Historic | All | ArrivalDate | DepartureDate"
+          },
+          {
+            "key": "updatedSince",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "includeCount",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeTransactions",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeExternal",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeQuoteDetails",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "trash",
+            "optional": true,
+            "type": "False | True | All"
+          },
+          {
+            "key": "stayFilterDate",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ id: number, user_id?: number, arrival?: string, departure?: string, property_id?: number, rooms?: { room_type_id?: number, guest_breakdown: { adults?: number, children?: number, infants?: number, pets?: number }, people?: number, key_code?: string | null }[] | null, guest?: { name?: string | null, email?: string | null, phone?: string | null, has_temporary_phone?: boolean, country_code?: string | null }, language?: string | null, status?: Open | Tentative | Booked | Declined, is_unavailable?: boolean, is_overbooked?: boolean, tentative_expires_at?: string | null, source?: Manual | OH | NineFlats | Airbnb | AirbnbIntegration | HomeAway | BookingCom | Expedia | ICal | Email | FacebookMessenger | PublicApi | Other, source_text?: string | null, created_from_ip?: string | null, created_at?: string, updated_at?: string, canceled_at?: string | null, is_new?: boolean, is_deleted?: boolean, currency_code?: string | null, total_amount?: {}, subtotals?: { stay?: {}, promotions?: {}, fees?: {}, taxes?: {}, addons?: {}, vat?: {} }, amount_paid?: {}, amount_due?: {}, quote?: { id?: number, policy?: { name?: string | null, payments?: string | null, cancellation?: string | null, damage_deposit?: string | null }, status?: Null | NotScheduled | NotSent | Agreed | CancelledByOwner | CancelledByGuest | Rejected | Deactivated | ExpiredByGuest | ExpiredByOwner | PendingForOwner | PendingForGuest | PendingForPayment | RedirectedToOffsitePayment | ChangeRequested | Changed | Disconnected, scheduled_transactions?: { id?: number, type?: PrePayment | InterimPayment | BalancePayment | PrecedingPayment | Cancellation | DamageDepositAuthorization | DamageDepositVoid | SecurityDepositCharge | SecurityDepositRefund, status?: Scheduled | Overdue | Pending | Partial | Completing | Aborted | Paid | Refunded | Authorized | Voided, amount?: {}, due_at?: string | null }[] | null, scheduled_damage_protection?: { id?: number, type?: PrePayment | InterimPayment | BalancePayment | PrecedingPayment | Cancellation | DamageDepositAuthorization | DamageDepositVoid | SecurityDepositCharge | SecurityDepositRefund, status?: Scheduled | Overdue | Pending | Partial | Completing | Aborted | Paid | Refunded | Authorized | Voided, amount?: {}, due_at?: string | null }[] | null, room_type_items?: { room_type_id?: number, subtotal?: {}, prices?: { type?: string | null, amount?: {}, description?: string | null }[] | null }[] | null, addon_items?: { type?: string | null, amount?: {}, description?: string | null }[] | null, other_items?: { type?: string | null, amount?: {}, description?: string | null }[] | null, vat_items?: { type?: string | null, amount?: {}, description?: string | null }[] | null, rental_contract_uid?: { hash?: string, uid?: string } }, transactions?: { id?: number, type?: Payment | Refund | Authorization | Void | Capture, status?: Requested | Processing | Done | Failed | Canceled | Abandoned | Unknown, payment_type?: None | PaypalWallet | BankAccount | StripeSpreedly | Payyo | AuthorizeNetSpreedly | BraintreeSpreedly | PayPalProSpreedly | PciProxy | SpreedlyTestSpreedly | StripeSca | LodgifyPaymentsStripe, description?: string | null, amount?: {}, processed_at?: string | null }[] | null, damage_protection?: { id?: number, type?: Payment | Refund | Authorization | Void | Capture, status?: Requested | Processing | Done | Failed | Canceled | Abandoned | Unknown, payment_type?: None | PaypalWallet | BankAccount | StripeSpreedly | Payyo | AuthorizeNetSpreedly | BraintreeSpreedly | PayPalProSpreedly | PciProxy | SpreedlyTestSpreedly | StripeSca | LodgifyPaymentsStripe, description?: string | null, amount?: {}, processed_at?: string | null }[] | null, notes?: string | null, thread_uid?: string, external_booking?: string | null, check_in?: { time?: string | null, initiator?: string | null }, check_out?: { time?: string | null, initiator?: string | null }, upgraded_enquiry_id?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.listInbox",
+      "shortPath": "reservations.listInbox",
+      "description": "List bookings and enquiries in the Lodgify inbox",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "trash",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "propertyId",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "periodStart",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "periodEnd",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "modifiedSince",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ id: number, type?: string | null, booking_type?: string | null, status?: string | null, source?: string | null, source_text?: string | null, guest?: { guest_name?: { first_name?: string | null, last_name?: string | null, full_name?: string | null }, name?: string | null, external_id?: string | null, email?: string | null, phone_numbers?: string[] | null, has_temporary_phone_numbers?: boolean, suggested_door_code?: string | null, phone?: string | null, locale?: string | null, street_address1?: string | null, street_address2?: string | null, city?: string | null, country_code?: string | null, postal_code?: string | null, state?: string | null, id?: string | null, country_name?: string | null } | null, arrival?: string | null, departure?: string | null, people?: number | null, total_guest_breakdown?: { adults?: number, children?: number, infants?: number, pets?: number } | null, property_id?: number | null, property_name?: string | null, rooms?: { room_type_id?: number, guest_breakdown?: { adults?: number, children?: number, infants?: number, pets?: number }, people?: number, key_code?: string | null, name?: string | null }[] | null, created_at?: string, is_replied?: boolean, updated_at?: string, is_deleted?: boolean, date_deleted?: string | null, total_amount?: number | null, total_paid?: number, amount_to_pay?: number | null, thread_uid?: string, upgraded_enquiry_id?: number | null }[] | null"
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.markBookingNotReplied",
+      "shortPath": "reservations.markBookingNotReplied",
+      "description": "Mark a booking as not replied",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "undefined"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.markBookingReplied",
+      "shortPath": "reservations.markBookingReplied",
+      "description": "Mark a booking as replied",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "undefined"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.markEnquiryNotReplied",
+      "shortPath": "reservations.markEnquiryNotReplied",
+      "description": "Mark an enquiry as not replied",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "undefined"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.markEnquiryReplied",
+      "shortPath": "reservations.markEnquiryReplied",
+      "description": "Mark an enquiry as replied",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "undefined"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.markManyNotReplied",
+      "shortPath": "reservations.markManyNotReplied",
+      "description": "Mark a batch of bookings and enquiries as not replied",
+      "riskLevel": "write",
+      "input": {
+        "kind": "inline",
+        "type": "{ id: number, type: Booking | Enquiry }[]"
+      },
+      "output": {
+        "kind": "inline",
+        "type": "undefined"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.markManyReplied",
+      "shortPath": "reservations.markManyReplied",
+      "description": "Mark a batch of bookings and enquiries as replied",
+      "riskLevel": "write",
+      "input": {
+        "kind": "inline",
+        "type": "{ id: number, type: Booking | Enquiry }[]"
+      },
+      "output": {
+        "kind": "inline",
+        "type": "undefined"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.recoverBooking",
+      "shortPath": "reservations.recoverBooking",
+      "description": "Restore a booking from the trash",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "undefined"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.recoverEnquiry",
+      "shortPath": "reservations.recoverEnquiry",
+      "description": "Restore an enquiry from the trash",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "undefined"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.reopenBooking",
+      "shortPath": "reservations.reopenBooking",
+      "description": "Reopen a booking and release its booked availability",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "undefined"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.reopenEnquiry",
+      "shortPath": "reservations.reopenEnquiry",
+      "description": "Reopen an enquiry",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "undefined"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.requestPayment",
+      "shortPath": "reservations.requestPayment",
+      "description": "Send a guest a payment request for a booking",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "undefined"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.tentativeBooking",
+      "shortPath": "reservations.tentativeBooking",
+      "description": "Set a booking to tentative and optionally request payment",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "requestPayment",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "undefined"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.unreadCount",
+      "shortPath": "reservations.unreadCount",
+      "description": "Get the count of unread booking and enquiry messages",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "number"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.updateBooking",
+      "shortPath": "reservations.updateBooking",
+      "description": "Update documented details for a booking",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "booking",
+            "optional": false,
+            "type": "{ id?: number, type?: string | null, booking_type?: string | null, status?: string | null, source?: string | null, source_text?: string | null, guest?: { id?: string | null, country_name?: string | null, guest_name: { first_name?: string | null, last_name?: string | null }, name?: string | null, external_id?: string | null, email?: string | null, phone?: string | null, phone_numbers?: string[] | null, has_temporary_phone_numbers?: boolean, suggested_door_code?: string | null, locale?: string | null, street_address1?: string | null, street_address2?: string | null, city?: string | null, country_code?: string | null, postal_code?: string | null, state?: string | null }, arrival?: string | null, departure?: string | null, people?: number | null, property_id?: number | null, property_name?: string | null, rooms?: { room_type_id: number, guest_breakdown: { adults?: number, children?: number, infants?: number, pets?: number }, people?: number, key_code?: string | null }[] | null, created_at?: string, is_replied?: boolean, updated_at?: string, is_deleted?: boolean, date_deleted?: string | null, total_amount?: number | null, total_paid?: number, amount_to_pay?: number | null, thread_uid?: string, currency?: { id?: number, code?: string | null, name?: string | null, euro_forex?: number, symbol?: string | null }, note?: string | null, messages?: { subject?: string | null, message?: string | null, type?: Owner | Comment | Renter, send_notification?: boolean }[] | null, payment_type?: string | null, payment_address?: string | null, payment_website_id?: number | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "undefined"
+      }
+    },
+    {
+      "path": "lodgify.api.reservations.updateKeyCodes",
+      "shortPath": "reservations.updateKeyCodes",
+      "description": "Change the access codes for rooms in a booking",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "rooms",
+            "optional": true,
+            "type": "{ room_type_id?: number, key_code?: string | null }[] | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rooms",
+            "optional": true,
+            "type": "{ room_type_id?: number, key_code?: string | null }[] | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [],
+  "category": "commerce"
+}

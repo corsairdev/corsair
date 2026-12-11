@@ -1,0 +1,136 @@
+---
+title: "Braze API: Events"
+sidebarTitle: "Events"
+description: "Braze API reference for Events: 3 `braze.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braze API reference](/plugins/braze/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`events.list`
+
+Export custom events list.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.events.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page of event names to return, defaults to 0 (returns the first set of up to 250). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Status of the export. Returns `success` when completed without errors. |
+| `events` | `string[] \| null` | No | List of custom event names on this page. |
+
+
+
+---
+
+## listDataSeries
+
+`events.listDataSeries`
+
+Export custom events analytics.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.events.listDataSeries({ event: 'purchase_completed', length: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `string` | Yes | The name of the custom event for which to return analytics. |
+| `length` | `number` | Yes | Maximum number of units (days or hours) before `ending_at` to include in the returned series. Must be between 1 and 100 (inclusive). |
+| `unit` | `day \| hour` | No | Unit of time between data points. Can be `day` or `hour`, defaults to `day`. |
+| `ending_at` | `string` | No | Date on which the data series should end. Defaults to time of the request. Format: [ISO-8601](https://en.wikipedia.org/wiki/ISO_8601) datetime string. |
+| `app_id` | `string` | No | App API identifier retrieved from the [API Keys](&#123;&#123;site.baseurl&#125;&#125;/user_guide/administer/global/workspace_settings/apis_and_identifiers/) page to limit analytics to a specific app. |
+| `segment_id` | `string` | No | See [Segment API identifier](&#123;&#123;site.baseurl&#125;&#125;/api/identifier_types/). Segment ID indicating the analytics-enabled segment for which event analytics should be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Returns 'success' when the request completes without errors. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  time?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDetails
+
+`events.listDetails`
+
+Export custom events.
+
+**Risk:** `read`
+
+```ts
+await corsair.braze.api.events.listDetails({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Determines the pagination of the custom events. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Returns 'success' when the request completes without errors. |
+| `events` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Cursor from the Link header. Pass as cursor for the next page. Null on the last page. |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  included_in_analytics_report?: boolean | null,
+  status?: string | null,
+  tag_names?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,91 @@
+---
+title: "NocoDB API: Permissions List"
+sidebarTitle: "Permissions List"
+description: "NocoDB API reference for Permissions List: 1 `nocodb.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [NocoDB API reference](/plugins/nocodb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## permissionsList
+
+`permissionsList`
+
+List permissions. Note: Table and field permissions are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments. Listing grants works on every plan, so a downgraded workspace can still see the grants in place.
+
+**Risk:** `read`
+
+```ts
+await corsair.nocodb.api.permissionsList({
+	path: { baseId: 'sample-baseId' },
+	query: { tableId: 'sample', entity: 'table' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+Note: Table and field permissions are available on cloud-hosted Business plans and above, and on licensed self-hosted deployments. Listing grants works on every plan, so a downgraded workspace can still see the grants in place.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  baseId: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  tableId?: string,
+  entity?: table | field
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string,
+  entity?: table | field,
+  entity_id?: string,
+  permission?: TABLE_VISIBILITY | TABLE_RECORD_ADD | TABLE_RECORD_DELETE | TABLE_DATA_DOWNLOAD | RECORD_FIELD_EDIT,
+  granted_type?: role | user | nobody,
+  granted_role?: string | null,
+  subjects?: {
+    type?: user | team | appTeam | agent,
+    id?: string,
+    hierarchy_scope?: self_only | self_and_descendants
+  }[],
+  enforce_for_automation?: boolean,
+  enforce_for_form?: boolean,
+  created_by?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

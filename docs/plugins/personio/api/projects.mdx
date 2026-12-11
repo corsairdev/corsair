@@ -1,0 +1,377 @@
+---
+title: "Personio API: Projects"
+sidebarTitle: "Projects"
+description: "Personio API reference for Projects: 5 `personio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Personio API reference](/plugins/personio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Create a project and return the newly created project ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.personio.api.projects.create({ name: 'Engineering', status: 'ACTIVE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the project. |
+| `status` | `ACTIVE \| ARCHIVED` | Yes | Status of the project. |
+| `project_code` | `string \| null` | No | Optional project code. This field needs to be unique across all projects (regardless of top level or sub project). It can be used as a reference to the projects in another system. |
+| `description` | `string` | No | Optional project description. |
+| `cost_center` | `object \| null` | No | Optional cost center ID pointing to an existing Personio cost center ID. Sub projects (projects with a parent project) can't have a cost center. |
+| `assigned_to_all` | `boolean \| null` | No | Flag to assign the project to all employees. Projects assigned to all employees can't have members. If set to true, every employee in the company is able to track time against this project. If set to false, only members of the project can track time against this project. If not provided, the default value is false. Sub projects (projects with a parent project) always have the same assigment as their parent project. This field shouldn't be provided for sub projects. |
+| `parent_project` | `object \| null` | No | Optional parent project reference by Personio project ID. Sub projects can't be the parent of another sub project (at most one level of nesting). |
+| `start` | `object \| null` | No | An optional start date of the project (inclusive). |
+| `end` | `object \| null` | No | An optional end date of the project (exclusive). |
+| `billable` | `boolean \| null` | No | Flag to mark project as billable. If not provided, the default value is false. Sub projects (projects with a parent project) always have the same billable flag as their parent project. This field shouldn't be provided for sub projects. |
+| `client_name` | `string \| null` | No | Optional client name for the project. Sub projects (projects with a parent project) can't have a client name. |
+| `project_type` | `string \| null` | No | Optional project type. This is a free text field defined by the customer. Sub projects (projects with a parent project) can't have a project type. |
+
+<AccordionGroup>
+<Accordion title="cost_center full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+
+<Accordion title="parent_project full type">
+
+```text
+{
+  id: string
+} | null
+```
+</Accordion>
+
+<Accordion title="start full type">
+
+```text
+{
+  date: string
+} | null
+```
+</Accordion>
+
+<Accordion title="end full type">
+
+```text
+{
+  date: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the created resource. |
+| `_meta` | `object \| null` | No | This object represents the metadata information for an object. It's a set of arbitrary key/value attributes such as `links`. |
+
+<AccordionGroup>
+<Accordion title="_meta full type">
+
+```text
+{
+  links?: Record<string, {
+    href?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Delete a project by given project ID. All its sub projects will be deleted as well. If the project or any of its sub projects have attendances, the request will fail with a 422 response.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.personio.api.projects.delete({ id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Personio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`projects.get`
+
+Retrieves a project by given project ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.personio.api.projects.get({ id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `include` | `(tracked_minutes \| sub_projects_tracked_minutes \| sub_projects_count \| tracked_periods_count)[]` | No | Include additional information in the response. Multiple values should be comma-separated. These fields are not included by default for performance reasons. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | Name of the project. |
+| `status` | `string \| null` | No | Status of the project. |
+| `project_code` | `string \| null \| null` | No | Optional project code. This field needs to be unique across all projects (regardless of top level or sub project). It can be used as a reference to the projects in another system. |
+| `description` | `string \| null \| null` | No | Optional project description. |
+| `cost_center` | `object \| null` | No | Optional cost center ID pointing to an existing Personio cost center ID. |
+| `assigned_to_all` | `boolean \| null` | No | Flag to assign the project to all employees. Projects assigned to all employees can't have members. If set to true, every employee in the company is able to track time against this project. If set to false, only members of the project can track time against this project. |
+| `parent_project` | `object \| null` | No | Optional parent project reference by Personio project ID. Sub projects can't be the parent of another sub project (at most one level of nesting). |
+| `start` | `object \| null` | No | An optional start date of the project (inclusive). |
+| `end` | `object \| null` | No | An optional end date of the project (exclusive). |
+| `billable` | `boolean \| null` | No | Flag to mark project as billable. |
+| `client_name` | `string \| null \| null` | No | Optional client name for the project. |
+| `project_type` | `string \| null \| null` | No | Optional project type. This is a free text field defined by the customer. |
+| `created_at` | `string \| null` | No | Date and time when the project was created. |
+| `updated_at` | `string \| null` | No | Date and time when the project was last updated. |
+| `tracked_minutes` | `number \| null \| null` | No | Total tracked minutes for the project and its subprojects. Rejected periods are not included. This field is only set when explicitly requested in the `include` parameter. |
+| `sub_projects_tracked_minutes` | `number \| null \| null` | No | Total tracked minutes for the project's subprojects. Rejected periods are not included. This field is only set when explicitly requested in the `include` parameter. |
+| `sub_projects_count` | `number \| null \| null` | No | Number of subprojects. This field is only set when explicitly requested in the `include` parameter. |
+| `tracked_periods_count` | `number \| null \| null` | No | Number of tracked periods for the project and its subprojects. Attendance periods are counted even if they are rejected. This field is only set when explicitly requested in the `include` parameter. |
+
+<AccordionGroup>
+<Accordion title="cost_center full type">
+
+```text
+{
+  id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="parent_project full type">
+
+```text
+{
+  id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="start full type">
+
+```text
+{
+  date?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="end full type">
+
+```text
+{
+  date?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projects.list`
+
+List all projects by given filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.personio.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | The pagination cursor to navigate over to the next list of resources. If you pass a specific limit to your request, or you rely on the default value of the number of resources to be returned, then your subsequent call has to include the cursor in order to retrieve the next list of resources. If cursor is missing, the first page is returned. |
+| `limit` | `number` | No | The maximum number of projects returned per request. |
+| `id` | `string[]` | No | Filter results matching any of the provided projects' ids. |
+| `name` | `string[]` | No | Filter results matching any of the provided project names. Multiple names should be comma-separated. |
+| `status` | `ACTIVE \| ARCHIVED` | No | The status of the projects to filter by. |
+| `project_code` | `string[]` | No | Filter results matching any of the provided project codes. Multiple codes should be comma-separated. |
+| `parent_project.id` | `string[]` | No | Filter results matching any of the provided parent project ids. Multiple ids should be comma-separated. |
+| `top_level_only` | `boolean` | No | Filter results to only include top level projects (Projects without a parent project). |
+| `include` | `(tracked_minutes \| sub_projects_tracked_minutes \| sub_projects_count \| tracked_periods_count)[]` | No | Include additional information in the response. Multiple values should be comma-separated. These fields are not included by default for performance reasons. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object[] \| null` | No | — |
+| `_meta` | `object \| null` | No | This object represents the metadata information for an object. It's a set of arbitrary key/value attributes such as `links`. |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  project_code?: string | null | null,
+  description?: string | null | null,
+  cost_center?: {
+    id?: string | null
+  } | null | null,
+  assigned_to_all?: boolean | null,
+  parent_project?: {
+    id?: string | null
+  } | null | null,
+  start?: {
+    date?: string | null
+  } | null | null,
+  end?: {
+    date?: string | null
+  } | null | null,
+  billable?: boolean | null,
+  client_name?: string | null | null,
+  project_type?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  tracked_minutes?: number | null | null,
+  sub_projects_tracked_minutes?: number | null | null,
+  sub_projects_count?: number | null | null,
+  tracked_periods_count?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  links?: Record<string, {
+    href?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Update a project by given project ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.personio.api.projects.update({ id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string \| null` | No | Name of the project. |
+| `status` | `ACTIVE \| ARCHIVED \| null` | No | Status of the project. |
+| `project_code` | `string \| null` | No | Optional project code. This field needs to be unique across all projects (regardless of top level or sub project). It can be used as a reference to the projects in another system. |
+| `description` | `string \| null` | No | Optional project description. |
+| `cost_center` | `object \| null` | No | Optional cost center ID pointing to an existing Personio cost center ID. Sub projects (projects with a parent project) can't have a cost center. |
+| `assigned_to_all` | `boolean \| null` | No | Flag to assign the project to all employees. Projects assigned to all employees can't have members. If set to true, every employee in the company is able to track time against this project. If set to false, only members of the project can track time against this project. When this field is updated from false to true, all the project's existing members are removed. Sub projects (projects with a parent project) always have the same assigment as their parent project. This field shouldn't be provided for sub projects. |
+| `start` | `object \| null` | No | An optional start date of the project (inclusive). |
+| `end` | `object \| null` | No | An optional end date of the project (exclusive). |
+| `billable` | `boolean \| null` | No | Flag to mark project as billable. Sub projects (projects with a parent project) always have the same billable flag as their parent project. This field shouldn't be provided for sub projects. |
+| `client_name` | `string \| null` | No | Optional client name for the project. Sub projects (projects with a parent project) can't have a client name. |
+| `project_type` | `string \| null` | No | Optional project type. This is a free text field defined by the customer. Sub projects (projects with a parent project) can't have a project type. |
+
+<AccordionGroup>
+<Accordion title="cost_center full type">
+
+```text
+{
+  id: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="start full type">
+
+```text
+{
+  date: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="end full type">
+
+```text
+{
+  date: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Personio accepted the call; it answered with no body. |
+
+
+
+---
+

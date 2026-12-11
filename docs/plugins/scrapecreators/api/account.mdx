@@ -1,0 +1,162 @@
+---
+title: "ScrapeCreators API: Account"
+sidebarTitle: "Account"
+description: "ScrapeCreators API reference for Account: 4 `scrapecreators.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ScrapeCreators API reference](/plugins/scrapecreators/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## apiUsage
+
+`account.apiUsage`
+
+Returns a paginated list of your API requests, including the endpoint called, status code, credits used, and timestamp
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.account.apiUsage({ page: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoint` | `string` | No | Filter by endpoint name (partial match) |
+| `statusCode` | `string` | No | Filter by HTTP status code |
+| `page` | `string \| number` | No | Page number for pagination (max 100) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  endpoint?: string | number | null,
+  status_code?: string | number | null,
+  duration_ms?: string | number | null,
+  success?: boolean | null,
+  response_time?: string | number | null,
+  request_time?: string | number | null,
+  request_payload?: Record<string, any> | null,
+  http_method?: string | number | null,
+  created_at?: string | number | null,
+  duration_secs?: string | number | null,
+  credits?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## creditBalance
+
+`account.creditBalance`
+
+Returns your remaining credits in creditCount
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.account.creditBalance({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `credits_remaining` | `number \| null` | No | Credits left on the account. Removed under managed pricing (Corsair's account). |
+| `credits_charged` | `number \| null` | No | Credits this call cost (0 for cache hits and errors; some routes also charge 0 for an empty page). |
+| `cached` | `boolean \| null` | No | True when `cache_max_age` returned a cached response. |
+| `cached_at` | `string \| null` | No | — |
+| `creditCount` | `string \| number \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## dailyUsageCount
+
+`account.dailyUsageCount`
+
+Returns aggregated daily usage statistics for the last 30 days, including total credits consumed and number of requests per day
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.account.dailyUsageCount({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  usage_date?: string | number | null,
+  total_credits?: string | number | null,
+  request_count?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## mostUsedRoutes
+
+`account.mostUsedRoutes`
+
+Returns your top 20 most called API endpoints ranked by call count, along with total credits consumed per endpoint
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapecreators.api.account.mostUsedRoutes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `string` | No | Start of time range (ISO 8601 format) |
+| `end_time` | `string` | No | End of time range (ISO 8601 format) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  base_endpoint?: string | number | null,
+  call_count?: string | number | null,
+  total_credits?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

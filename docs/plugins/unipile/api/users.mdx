@@ -1,0 +1,1150 @@
+---
+title: "Unipile API: Users"
+sidebarTitle: "Users"
+description: "Unipile API reference for Users: 15 `unipile.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Unipile API reference](/plugins/unipile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## follow
+
+`users.follow`
+
+Follow a user on LinkedIn or Instagram (a private profile gets a follow request). Does not create a LinkedIn connection; fails if already followed
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.users.follow({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The ID of the User to follow. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `type` | `string \| null` | No | Type of the relation / follow request. - `sent` if the current user has asked another one to be in his relations. |
+| `id` | `string \| null` | No | The unique identifier of the invitation for the provider. |
+| `created_at` | `string \| null` | No | Uses ISO 8601 UTC datetime (YYYY-MM-DDTHH:MM:SS.sssZ). |
+| `message` | `string \| null` | No | Any message that comes with the invitation. |
+| `user` | `object \| null` | No | The user who is the target of the relation / follow request. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id: string,
+  object: string,
+  type: string,
+  public_identifier?: string | null,
+  display_name: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  profile_url?: string | null,
+  public_picture_url?: string | null,
+  private_picture_download_url?: string | null,
+  description?: string | null,
+  specifics?: {
+    contact_name?: string | null,
+    messaging_identifier?: string | null,
+    location?: string | null,
+    network_distance?: string | null,
+    industry?: string | null,
+    is_following?: boolean | null,
+    followers_count?: number | null,
+    relations_count?: number | null,
+    shared_relations_count?: number | null,
+    website_url?: string | null,
+    portfolio_url?: string | null,
+    services_page_url?: string | null,
+    is_premium?: boolean | null,
+    is_verified?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getChat
+
+`users.getChat`
+
+Find the existing chats with a user by their provider ID, on any provider, to send into instead of starting a new one. Can return several chats across inboxes
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.users.getChat({ account_id: 'acc_9f2c1d7e', user_id: 'ACoAAB1cDeFgHiJkLmNoPqRsTuVwXyZ0123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `user_id` | `string` | Yes | Provider user ID. For LinkedIn, the member ID (ACo…) or public identifier from a profile URL; `me` is the account owner |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  chat_id: string,
+  inbox_id?: string | null,
+  has_history?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPicture
+
+`users.getPicture`
+
+Download a user's profile picture (Telegram only; me for the owner). Returns the type and size only, unless include_content is set
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.users.getPicture({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_content` | `boolean` | No | Return the file itself as base64 in content_base64. Off by default: only the type and size come back |
+| `max_bytes` | `number` | No | Largest file to return with include_content (default 5 MB); bigger files come back without content |
+| `user_id` | `string` | Yes | — |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_type` | `string` | Yes | MIME type Unipile sent |
+| `size_bytes` | `number` | Yes | Size of the file in bytes |
+| `filename` | `string \| null` | No | File name from Content-Disposition, when sent |
+| `content_base64` | `string \| null` | No | The file as base64, only with include_content |
+| `content_omitted` | `string \| null` | No | Why content_base64 is missing although include_content was set |
+
+
+
+---
+
+## getPresence
+
+`users.getPresence`
+
+Get whether a user is online and when they were last seen (Instagram, LinkedIn, Telegram, WhatsApp). unknown means not shared, not offline
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.users.getPresence({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The ID of the User whose presence must be retrieved, as returned by the provider. Use `me` to specify the owner of the connected account, although providers do not always report the presence of the ac… |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `user_id` | `string` | Yes | The ID of the User this presence belongs to. |
+| `presence` | `string` | Yes | Whether the user is currently connected to the provider. - `online` if the user is connected right now. - `offline` if the user is not connected. |
+| `last_online_at` | `string \| null` | No | Date and time when the user was last online. Only set when the user is offline and the provider exposes the exact date. |
+| `provider` | `string` | Yes | The provider's of the Account. - `mock` is mock. - `whatsapp` is WhatsApp. - `linkedin` is LinkedIn. - `instagram` is Instagram. - `google` is Google. |
+
+
+
+---
+
+## getProfile
+
+`users.getProfile`
+
+Get a LinkedIn profile by member ID or public identifier: headline, location, network distance, invitation status, and optional experience, education and skills. Each call counts toward LinkedIn's profile-view limit (about 80-100 a day), so it is not retried after a timeout or 5xx, only after Unipile's own rate limit
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.users.getProfile({ account_id: 'acc_9f2c1d7e', user_id: 'williamhgates', with_sections: ['linkedin_experience'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `user_id` | `string` | Yes | Provider user ID. For LinkedIn, the member ID (ACo…) or public identifier from a profile URL; `me` is the account owner |
+| `with_sections` | `(linkedin_* \| linkedin_experience \| linkedin_education \| linkedin_languages \| linkedin_skills \| linkedin_certifications \| linkedin_volunteer_experience \| linkedin_projects \| linkedin_recommendations \| linkedin_recruiting_activity \| linkedin_interests \| linkedin_*_preview \| linkedin_experience_preview \| linkedin_education_preview \| linkedin_languages_preview \| linkedin_skills_preview \| linkedin_certifications_preview \| linkedin_volunteer_experience_preview \| linkedin_projects_preview \| linkedin_recommendations_preview \| linkedin_recruiting_activity_preview \| linkedin_interests_preview)[]` | No | Extra LinkedIn sections to load, e.g. linkedin_experience. Each one is another request to LinkedIn |
+| `variant` | `linkedin_classic \| linkedin_recruiter \| linkedin_sales_navigator` | No | Which LinkedIn product to read the profile through |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `provider` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `public_identifier` | `string \| null` | No | — |
+| `display_name` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `profile_url` | `string \| null` | No | — |
+| `public_picture_url` | `string \| null` | No | — |
+| `description` | `string \| null` | No | Headline on LinkedIn |
+| `bio` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `followers_count` | `number \| null` | No | — |
+| `relations_count` | `number \| null` | No | — |
+| `shared_relations_count` | `number \| null` | No | — |
+| `is_premium` | `boolean \| null` | No | — |
+| `is_blocked` | `boolean \| null` | No | — |
+| `emails` | `string[] \| null` | No | — |
+| `phone_numbers` | `string[] \| null` | No | — |
+| `websites` | `string[] \| null` | No | — |
+| `specifics` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="specifics full type">
+
+```text
+{
+  member_id?: string | null,
+  industry?: string | null,
+  network_distance?: string | null,
+  relation_request_status?: string | null,
+  can_send_inmail?: boolean | null,
+  is_open_profile?: boolean | null,
+  is_premium?: boolean | null,
+  is_open_to_work?: boolean | null,
+  is_hiring?: boolean | null,
+  notify_visit_token?: string | null,
+  experience?: any[] | null,
+  education?: any[] | null,
+  skills?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listComments
+
+`users.listComments`
+
+List a user's comments on posts (the account owner's by default), with each post
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.users.listComments({ account_id: 'acc_9f2c1d7e', user_id: 'ACoAAB1cDeFgHiJkLmNoPqRsTuVwXyZ0123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `user_id` | `string` | No | Provider user ID. For LinkedIn, the member ID (ACo…) or public identifier from a profile URL; `me` is the account owner. Defaults to "me". |
+| `offset` | `number` | No | Offset pagination: add the previous limit to get the next page. Use `cursor` instead when the previous page returned next_cursor |
+| `cursor` | `string` | No | next_cursor from the previous page. Send it alone, without offset |
+| `limit` | `number` | No | Page size. Leave unset to use the provider's own page size, which Unipile recommends |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | Pass as cursor to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id: string,
+  thread_id?: string | null,
+  created_at?: string | null,
+  text?: string | null,
+  is_sender?: boolean | null,
+  reply_counter?: number | null,
+  author?: {
+    id: string,
+    object?: string | null,
+    type?: string | null,
+    public_identifier?: string | null,
+    display_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    profile_url?: string | null,
+    public_picture_url?: string | null,
+    description?: string | null,
+    specifics?: {
+      location?: string | null,
+      network_distance?: string | null,
+      industry?: string | null,
+      is_following?: boolean | null,
+      followers_count?: number | null,
+      relations_count?: number | null,
+      shared_relations_count?: number | null,
+      is_premium?: boolean | null,
+      is_verified?: boolean | null
+    } | null
+  } | null,
+  parent_post?: {
+    object?: string | null,
+    id: string,
+    share_url?: string | null,
+    created_at?: string | null,
+    title?: string | null,
+    text?: string | null,
+    author?: {
+      id: string,
+      object?: string | null,
+      type?: string | null,
+      public_identifier?: string | null,
+      display_name?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      profile_url?: string | null,
+      public_picture_url?: string | null,
+      description?: string | null,
+      specifics?: {
+        location?: string | null,
+        network_distance?: string | null,
+        industry?: string | null,
+        is_following?: boolean | null,
+        followers_count?: number | null,
+        relations_count?: number | null,
+        shared_relations_count?: number | null,
+        is_premium?: boolean | null,
+        is_verified?: boolean | null
+      } | null
+    } | null,
+    is_repost?: boolean | null,
+    comments_counter?: number | null,
+    reposts_counter?: number | null,
+    reactions_counter?: {
+      reaction: string,
+      count: number
+    }[] | null,
+    attachments?: any[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFollowers
+
+`users.listFollowers`
+
+List a user's followers on LinkedIn or Instagram (me for the owner); LinkedIn pages by offset
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.users.listFollowers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The ID of the User to get the followers from. Use `me` to get the followers of the account owner. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `offset` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  object: string,
+  type: string,
+  public_identifier?: string | null,
+  display_name: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  profile_url?: string | null,
+  public_picture_url?: string | null,
+  private_picture_download_url?: string | null,
+  description?: string | null,
+  specifics?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFollowing
+
+`users.listFollowing`
+
+List the accounts a user follows on LinkedIn or Instagram. LinkedIn accepts only user_id me; pages by offset
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.users.listFollowing({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The ID of the User to get the followed users from. Use `me` to get the followed users of the account owner. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `offset` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  object: string,
+  type: string,
+  public_identifier?: string | null,
+  display_name: string,
+  first_name?: string | null,
+  last_name?: string | null,
+  profile_url?: string | null,
+  public_picture_url?: string | null,
+  private_picture_download_url?: string | null,
+  description?: string | null,
+  specifics?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReactions
+
+`users.listReactions`
+
+List the posts a user reacted to (the account owner's by default), with each post
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.users.listReactions({ account_id: 'acc_9f2c1d7e', user_id: 'ACoAAB1cDeFgHiJkLmNoPqRsTuVwXyZ0123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `user_id` | `string` | No | Provider user ID. For LinkedIn, the member ID (ACo…) or public identifier from a profile URL; `me` is the account owner. Defaults to "me". |
+| `offset` | `number` | No | Offset pagination: add the previous limit to get the next page. Use `cursor` instead when the previous page returned next_cursor |
+| `cursor` | `string` | No | next_cursor from the previous page. Send it alone, without offset |
+| `limit` | `number` | No | Page size. Leave unset to use the provider's own page size, which Unipile recommends |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | Pass as cursor to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  value: string,
+  is_sender?: boolean | null,
+  sender: {
+    id: string,
+    object?: string | null,
+    type?: string | null,
+    public_identifier?: string | null,
+    display_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    profile_url?: string | null,
+    public_picture_url?: string | null,
+    description?: string | null,
+    specifics?: {
+      location?: string | null,
+      network_distance?: string | null,
+      industry?: string | null,
+      is_following?: boolean | null,
+      followers_count?: number | null,
+      relations_count?: number | null,
+      shared_relations_count?: number | null,
+      is_premium?: boolean | null,
+      is_verified?: boolean | null
+    } | null
+  },
+  parent_post?: {
+    object?: string | null,
+    id: string,
+    share_url?: string | null,
+    created_at?: string | null,
+    title?: string | null,
+    text?: string | null,
+    author?: {
+      id: string,
+      object?: string | null,
+      type?: string | null,
+      public_identifier?: string | null,
+      display_name?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      profile_url?: string | null,
+      public_picture_url?: string | null,
+      description?: string | null,
+      specifics?: {
+        location?: string | null,
+        network_distance?: string | null,
+        industry?: string | null,
+        is_following?: boolean | null,
+        followers_count?: number | null,
+        relations_count?: number | null,
+        shared_relations_count?: number | null,
+        is_premium?: boolean | null,
+        is_verified?: boolean | null
+      } | null
+    } | null,
+    is_repost?: boolean | null,
+    comments_counter?: number | null,
+    reposts_counter?: number | null,
+    reactions_counter?: {
+      reaction: string,
+      count: number
+    }[] | null,
+    attachments?: any[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRelations
+
+`users.listRelations`
+
+List a user's 1st-degree connections (the account owner's by default), with optional name search and paging
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.users.listRelations({ account_id: 'acc_9f2c1d7e', search: 'Maya' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `user_id` | `string` | No | Provider user ID. For LinkedIn, the member ID (ACo…) or public identifier from a profile URL; `me` is the account owner. Defaults to "me". |
+| `search` | `string` | No | Filter relations by name |
+| `offset` | `number` | No | Offset pagination: add the previous limit to get the next page. Use `cursor` instead when the previous page returned next_cursor |
+| `cursor` | `string` | No | next_cursor from the previous page. Send it alone, without offset |
+| `limit` | `number` | No | Page size. Leave unset to use the provider's own page size, which Unipile recommends |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | — |
+| `next_cursor` | `string \| null` | No | Pass as cursor to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id: string,
+  created_at?: string | null,
+  user: {
+    id: string,
+    object?: string | null,
+    type?: string | null,
+    public_identifier?: string | null,
+    display_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    profile_url?: string | null,
+    public_picture_url?: string | null,
+    description?: string | null,
+    specifics?: {
+      location?: string | null,
+      network_distance?: string | null,
+      industry?: string | null,
+      is_following?: boolean | null,
+      followers_count?: number | null,
+      relations_count?: number | null,
+      shared_relations_count?: number | null,
+      is_premium?: boolean | null,
+      is_verified?: boolean | null
+    } | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeRelation
+
+`users.removeRelation`
+
+Remove a LinkedIn connection (1st-degree relation). Use users.unfollow for one-way follows; reconnecting needs a new invitation
+
+**Risk:** `destructive`
+
+```ts
+await corsair.unipile.api.users.removeRelation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The ID of the User to delete the relation with. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## setPresence
+
+`users.setPresence`
+
+Set the account's own presence: online, offline, away or restricted_online. LinkedIn Classic, WhatsApp, Telegram and Instagram
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.users.setPresence({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `presence` | `online \| restricted_online \| offline \| away` | Yes | The presence of the user. - `online` if the user is online / available. _ `restricted_online` if the user is online to a restricted set of contacts. - `offline` if the user is offline / unavailable. - `away` if the user is away / busy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+
+
+
+---
+
+## unfollow
+
+`users.unfollow`
+
+Stop following a user on LinkedIn or Instagram; fails if not followed
+
+**Risk:** `destructive`
+
+```ts
+await corsair.unipile.api.users.unfollow({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The ID of the User to unfollow. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+
+
+
+---
+
+## updateProfile
+
+`users.updateProfile`
+
+Update the account owner's own LinkedIn or Instagram profile (user_id me): headline, about, location, skills and similar. Changes are public, and notify_network announces them
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.users.updateProfile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The ID of the User to update. Use `me` to update the account owner profile. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `first_name` | `string` | No | The first name of the User. Updating this field is not supported by LinkedIn and Instagram. |
+| `last_name` | `string` | No | The last name of the User. Updating this field is not supported by LinkedIn and Instagram. |
+| `description` | `string` | No | Description of the User. Updating this field is not supported by LinkedIn and Instagram. |
+| `location` | `string` | No | Location of the User. Omit it to leave it unchanged. Updating this field is not supported by Instagram. |
+| `bio` | `string` | No | Bio / About section. Omit it to leave it unchanged or use an empty string to clear it. |
+| `picture` | `object` | No | A file to be uploaded. |
+| `background_picture` | `object` | No | A file to be uploaded. |
+| `specifics` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="picture full type">
+
+```text
+{
+  content: string,
+  content_type: string,
+  filename: string,
+  metadata?: {
+    duration?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="background_picture full type">
+
+```text
+{
+  content: string,
+  content_type: string,
+  filename: string,
+  metadata?: {
+    duration?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="specifics full type">
+
+```text
+{
+  linkedin?: {
+    skills?: {
+      name: string,
+      id?: string
+    }[],
+    skills_follow?: boolean,
+    postal_code?: string,
+    headline?: string,
+    experience?: {
+      notify_network?: boolean,
+      job_title: {
+        name: string,
+        id?: string
+      },
+      employment_type?: string,
+      company: {
+        name: string,
+        id?: string
+      },
+      location?: {
+        name: string,
+        id?: string
+      },
+      workplace_type?: ON_SITE | HYBRID | REMOTE,
+      start_date: {
+        month: number,
+        year: number
+      },
+      end_date?: {
+        month: number,
+        year: number
+      },
+      description?: string,
+      source_of_hire?: INDEED | LINKEDIN | COMPANY_WEBSITE | OTHER_JOB_SITES | REFERRAL | CONTACTED_BY_RECRUITER | STAFFING_AGENCY | OTHER,
+      skills?: {
+        name: any,
+        id?: any
+      }[],
+      media?: {
+        title?: any,
+        description?: any,
+        type: any,
+        attachment: any
+      } | {
+        title?: any,
+        description?: any,
+        type: any,
+        url: any,
+        thumbnail?: any
+      },
+      operation: create
+    } | {
+      notify_network?: boolean,
+      job_title?: {
+        name: string,
+        id?: string
+      },
+      employment_type?: string,
+      company?: {
+        name: string,
+        id?: string
+      },
+      location?: {
+        name: string,
+        id?: string
+      },
+      workplace_type?: ON_SITE | HYBRID | REMOTE,
+      start_date?: {
+        month: number,
+        year: number
+      },
+      end_date?: {
+        month: number,
+        year: number
+      },
+      description?: string,
+      source_of_hire?: INDEED | LINKEDIN | COMPANY_WEBSITE | OTHER_JOB_SITES | REFERRAL | CONTACTED_BY_RECRUITER | STAFFING_AGENCY | OTHER,
+      skills?: {
+        name: any,
+        id?: any
+      }[],
+      media?: {
+        title?: any,
+        description?: any,
+        type: any,
+        attachment: any
+      } | {
+        title?: any,
+        description?: any,
+        type: any,
+        url: any,
+        thumbnail?: any
+      },
+      operation: edit,
+      id: string
+    } | {
+      operation: delete,
+      id: string
+    },
+    education?: {
+      notify_network?: boolean,
+      school: {
+        name: string,
+        id?: string
+      },
+      degree?: {
+        name: string,
+        id?: string
+      },
+      field_of_study?: {
+        name: string,
+        id?: string
+      },
+      start_date: {
+        month: number,
+        year: number
+      },
+      end_date?: {
+        month: number,
+        year: number
+      },
+      grade?: string,
+      activities?: string,
+      description?: string,
+      skills?: {
+        name: any,
+        id?: any
+      }[],
+      media?: {
+        title?: any,
+        description?: any,
+        type: any,
+        attachment: any
+      } | {
+        title?: any,
+        description?: any,
+        type: any,
+        url: any,
+        thumbnail?: any
+      },
+      operation: create
+    } | {
+      notify_network?: boolean,
+      school?: {
+        name: string,
+        id?: string
+      },
+      degree?: {
+        name: string,
+        id?: string
+      },
+      field_of_study?: {
+        name: string,
+        id?: string
+      },
+      start_date?: {
+        month: number,
+        year: number
+      },
+      end_date?: {
+        month: number,
+        year: number
+      },
+      grade?: string,
+      activities?: string,
+      description?: string,
+      skills?: {
+        name: any,
+        id?: any
+      }[],
+      media?: {
+        title?: any,
+        description?: any,
+        type: any,
+        attachment: any
+      } | {
+        title?: any,
+        description?: any,
+        type: any,
+        url: any,
+        thumbnail?: any
+      },
+      operation: edit,
+      id: string
+    } | {
+      operation: delete,
+      id: string
+    },
+    picture_options?: {
+      filter?: original | studio | spotlight | prime | classic | edge | luminate,
+      layout?: {
+        bottom_left?: {
+          x: number,
+          y: number
+        },
+        bottom_right?: {
+          x: number,
+          y: number
+        },
+        top_left?: {
+          x: number,
+          y: number
+        },
+        top_right?: {
+          x: number,
+          y: number
+        }
+      },
+      contrast?: number,
+      vignette?: number,
+      saturation?: number,
+      brightness?: number
+    },
+    background_picture_options?: {
+      filter?: original | studio | spotlight | prime | classic | edge | luminate,
+      layout?: {
+        bottom_left?: {
+          x: number,
+          y: number
+        },
+        bottom_right?: {
+          x: number,
+          y: number
+        },
+        top_left?: {
+          x: number,
+          y: number
+        },
+        top_right?: {
+          x: number,
+          y: number
+        }
+      },
+      contrast?: number,
+      vignette?: number,
+      saturation?: number,
+      brightness?: number
+    },
+    custom_link?: {
+      type: STORE | WEBSITE | PORTFOLIO | BLOG | NEWSLETTER,
+      url: string,
+      display_on?: PROFILE_ONLY | EVERYWHERE
+    } | null,
+    open_to_work?: {
+      job_title: {
+        title: string,
+        id: string
+      }[],
+      workplace: {
+        type: ON_SITE | HYBRID | REMOTE,
+        location: any[]
+      }[],
+      start_date?: IMMEDIATELY | FLEXIBLE,
+      employment_type?: (FULL_TIME | PART_TIME | CONTRACT | INTERNSHIP | TEMPORARY)[],
+      visibility: ALL | RECRUITERS_ONLY
+    } | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+
+
+
+---
+
+## visitProfile
+
+`users.visitProfile`
+
+Report a profile visit to LinkedIn so the member sees you in 'Who viewed your profile', using the notify_visit_token from users.getProfile. Counts toward LinkedIn's profile-view limit and is not retried after a timeout or 5xx
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.users.visitProfile({ account_id: 'acc_9f2c1d7e', token: 'notify-visit-token-from-getProfile' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `token` | `string` | Yes | specifics.notify_visit_token from users.getProfile |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+
+
+
+---
+

@@ -1,0 +1,1265 @@
+{
+  "id": "yelp",
+  "displayName": "Yelp",
+  "description": "Search Yelp businesses and read their details, review excerpts, events, and categories with 13 Places API operations.",
+  "npmPackageName": "@corsair-dev/yelp",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 13,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "yelp.api.businesses.get",
+      "shortPath": "businesses.get",
+      "description": "Read details for a business by Yelp ID or alias.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessIdOrAlias",
+            "optional": false,
+            "type": "string",
+            "description": "A unique identifier for a Yelp Business. Can be either a 22-character Yelp Business ID, or a Yelp Business Alias."
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Locale code in the format of {language code}_{country code}. See the [list of supported locales](https://docs.developer.yelp.com/docs/resources-supported-locales)."
+          },
+          {
+            "key": "device_platform",
+            "optional": true,
+            "type": "android | ios | mobile-generic",
+            "description": "Determines the platform for mobile_link"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Yelp Encrypted Business ID."
+          },
+          {
+            "key": "alias",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique Yelp alias of this business. Can contain unicode characters. Example: 'yelp-san-francisco'. Also see <a href=\"https://docs.developer.yelp.com/docs/fusion-faq#whats-the-difference-between-the-yelp-business-id-and-business-alias\" target=\"_blank\">What's the difference between the Yelp business ID and business alias?</a>"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of this business."
+          },
+          {
+            "key": "image_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "URL of photo for this business"
+          },
+          {
+            "key": "is_closed",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether business has been (permanently) closed"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "URL for business page on Yelp."
+          },
+          {
+            "key": "review_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of reviews for this business."
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "{ alias?: string | null, title?: string | null }[] | null",
+            "description": "List of category title and alias pairs associated with this business."
+          },
+          {
+            "key": "rating",
+            "optional": true,
+            "type": "number | null",
+            "description": "Rating for this business (value ranges from 1, 1.5, ... 4.5, 5)."
+          },
+          {
+            "key": "coordinates",
+            "optional": true,
+            "type": "{ latitude?: number | null, longitude?: number | null } | null",
+            "description": "Coordinates of this business."
+          },
+          {
+            "key": "transactions",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "List of Yelp transactions that the business is registered for. Current supported values are **pickup**, **delivery** and **restaurant_reservation**."
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "string | null",
+            "description": "Price level of the business. Uses the currency symbol of the provided <code>locale</code>. Value for <code>en_US</code> is one of *$*, *$$*, *$$$* or *$$$$*."
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ address1?: string | null, address2?: string | null, address3?: string | null, city?: string | null, zip_code?: string | null, country?: string | null, state?: string | null, display_address?: string[] | null, cross_streets?: string | null | null } | null",
+            "description": "Location of this business, including address, city, state, zip code and country."
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null",
+            "description": "Phone number of the business."
+          },
+          {
+            "key": "display_phone",
+            "optional": true,
+            "type": "string | null",
+            "description": "Phone number of the business formatted nicely to be displayed to users. The format is the standard phone number format for the business's country."
+          },
+          {
+            "key": "distance",
+            "optional": true,
+            "type": "number | null",
+            "description": "Distance in meters from the search location. This value is in meters(m) regardless of the locale."
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Various features or facilities provided by the business. **Yelp Places Premium tier** attributes, please apply [here](https://business.yelp.com/data/products/fusion/): * *liked_by_vegetarians* - is the business liked by vegetarians * *liked_by_vegans* - is the business liked by vegans * *hot_and_new* - has the business recently joined Yelp"
+          },
+          {
+            "key": "is_claimed",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether business has been claimed by a business owner"
+          },
+          {
+            "key": "date_opened",
+            "optional": true,
+            "type": "string | null",
+            "description": "Business opening date"
+          },
+          {
+            "key": "date_closed",
+            "optional": true,
+            "type": "string | null",
+            "description": "Business closing date"
+          },
+          {
+            "key": "photos",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "URLs of up to three photos of the business. <p> URLs of up to twelve photos of the business are available for **[Yelp Places Premium tier](https://business.yelp.com/data/products/fusion/)** users </p>"
+          },
+          {
+            "key": "special_hours",
+            "optional": true,
+            "type": "{ date?: string | null, start?: string | null, end?: string | null, is_overnight?: boolean | null, is_closed?: boolean | null }[] | null",
+            "description": "Out of the ordinary hours for the business that apply on certain dates. Whenever these are set, they will override the regular business hours found in the 'hours' field."
+          },
+          {
+            "key": "messaging",
+            "optional": true,
+            "type": "{ url?: string | null, use_case_text?: string | null, response_rate?: number | null, response_time?: number | null, is_enabled?: boolean | null } | null",
+            "description": "Information and action links for messaging with this business via Yelp, including requesting quotes."
+          },
+          {
+            "key": "photo_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of photos <p>Yelp Places Premium tier, please apply [here](https://business.yelp.com/data/products/fusion/)</p>"
+          },
+          {
+            "key": "photo_details",
+            "optional": true,
+            "type": "{ photo_id?: string | null, url?: string | null, caption?: string | null, width?: number | null, height?: number | null, is_user_submitted?: boolean | null, user_id?: string | null, label?: string | null }[] | null",
+            "description": "List of photo details <p>Yelp Places Premium tier, please apply [here](https://business.yelp.com/data/products/fusion/)</p>"
+          },
+          {
+            "key": "yelp_menu_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Business menu URL <p>Yelp Places Premium tier, please apply [here](https://business.yelp.com/data/products/fusion/)</p>"
+          },
+          {
+            "key": "cbsa",
+            "optional": true,
+            "type": "string | null",
+            "description": "Core based statistical area. <p>Yelp Insights Premium attribute, please apply [here](https://business.yelp.com/data/products/fusion-insights/)</p>"
+          },
+          {
+            "key": "popularity_score",
+            "optional": true,
+            "type": "{ primary_category?: string | null, score?: number | null } | null",
+            "description": "Indicates popularity of a business with respect to other businesses belonging to the same primary category. <p>Yelp Insights Premium attributes, please apply [here](https://business.yelp.com/data/products/fusion-insights/)</p>"
+          },
+          {
+            "key": "rapc",
+            "optional": true,
+            "type": "{ is_enabled?: boolean | null, is_eligible?: boolean | null } | null",
+            "description": "Information about Request a Phone Call for this business. Access is disabled by default. See [Yelp Partner APIs](https://docs.developer.yelp.com/docs/yelp-partner-apis) on how to get access."
+          },
+          {
+            "key": "raq",
+            "optional": true,
+            "type": "{ is_enabled?: boolean | null } | null",
+            "description": "Information about Request a Quote for this business. Access is disabled by default. See [Yelp Partner APIs](https://docs.developer.yelp.com/docs/yelp-partner-apis) on how to get access."
+          },
+          {
+            "key": "licenses",
+            "optional": true,
+            "type": "{ license_type?: string | null, verification_date?: string | null, expiration_date?: string | null, issuing_authority?: string | null, license_number?: string | null }[] | null",
+            "description": "List of verified licenses for the business. Access is disabled by default. To have access, please [contact us](https://business.yelp.com/data/products/places-api/#form)."
+          },
+          {
+            "key": "hours",
+            "optional": true,
+            "type": "{ hour_type?: string | null, open?: { day?: number | null, start?: string | null, end?: string | null, is_overnight?: boolean | null }[] | null, is_open_now?: boolean | null }[] | null",
+            "description": "Regular business hours."
+          },
+          {
+            "key": "online_reservation",
+            "optional": true,
+            "type": "{ url?: string | null } | null",
+            "description": "Present when the business supports online reservations through Yelp."
+          }
+        ]
+      }
+    },
+    {
+      "path": "yelp.api.businesses.match",
+      "shortPath": "businesses.match",
+      "description": "Match a business name and address to Yelp listings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the business. Only digits, letters, spaces, and !#$%&+,./:?@'are allowed."
+          },
+          {
+            "key": "address1",
+            "optional": false,
+            "type": "string",
+            "description": "The first line of the business's address. Only digits, letters, spaces, and '/#&,.: are allowed. An empty string is allowed; this will specifically match certain service businesses that have no street address."
+          },
+          {
+            "key": "address2",
+            "optional": true,
+            "type": "string",
+            "description": "The second line of the business's address. Only digits, letters, spaces, and '/#&,.: are allowed."
+          },
+          {
+            "key": "address3",
+            "optional": true,
+            "type": "string",
+            "description": "The third line of the business's address. Only digits, letters, spaces, and '/#&,.: are allowed."
+          },
+          {
+            "key": "city",
+            "optional": false,
+            "type": "string",
+            "description": "The city of the business. Only digits, letters, spaces, and '.() are allowed."
+          },
+          {
+            "key": "state",
+            "optional": false,
+            "type": "string",
+            "description": "The [ISO 3166-2](https://en.wikipedia.org/wiki/ISO_3166-2) (with a few [exceptions](https://docs.developer.yelp.com/docs/resources-state-codes)) state code of this business."
+          },
+          {
+            "key": "country",
+            "optional": false,
+            "type": "string",
+            "description": "The [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) country code of this business."
+          },
+          {
+            "key": "postal_code",
+            "optional": true,
+            "type": "string",
+            "description": "The [Zip code](https://en.wikipedia.org/wiki/Postal_code) of this business."
+          },
+          {
+            "key": "latitude",
+            "optional": true,
+            "type": "number",
+            "description": "Required, if _location_ is not provided. Latitude of the location to search from. If latitude is provided, longitude is required too."
+          },
+          {
+            "key": "longitude",
+            "optional": true,
+            "type": "number",
+            "description": "Required if _location_ is not provided. Longitude of the location to search from. If longitude is provided, latitude is required too."
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string",
+            "description": "The phone number of the business which can be submitted as (a) locally formatted with digits only (e.g., 016703080) or (b) internationally formatted with a leading + sign and digits only after (+35316703080)."
+          },
+          {
+            "key": "yelp_business_id",
+            "optional": true,
+            "type": "string",
+            "description": "Unique Yelp identifier of the business if available. Used as a hint when finding a matching business."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return."
+          },
+          {
+            "key": "match_threshold",
+            "optional": true,
+            "type": "none | default | strict",
+            "description": "Specifies whether a match quality threshold should be applied to the matched businesses. Must be one of the following. **none:** Do not apply any match quality threshold; all potential business matches will be returned. **default:** Apply a match quality threshold such that only very closely matching businesses will be returned. **strict:** Apply a very strict match quality threshold."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businesses",
+            "optional": true,
+            "type": "{ id?: string | null, alias?: string | null, name?: string | null, coordinates?: { latitude?: number | null, longitude?: number | null } | null, location?: { address1?: string | null, address2?: string | null, address3?: string | null, city?: string | null, zip_code?: string | null, country?: string | null, state?: string | null, display_address?: string[] | null, cross_streets?: string | null | null } | null, phone?: string | null, display_phone?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "yelp.api.businesses.search",
+      "shortPath": "businesses.search",
+      "description": "Search for nearby businesses by area, category, and other available filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string",
+            "description": "Required if either *latitude* or *longitude* is not provided. This string indicates the geographic area to be used when searching for businesses. Examples: \"New York City\", \"NYC\", \"350 5th Ave, New York, NY 10118\". Businesses returned in the response may not be strictly within the specified location."
+          },
+          {
+            "key": "latitude",
+            "optional": true,
+            "type": "number",
+            "description": "Required, if _location_ is not provided. Latitude of the location to search from. If latitude is provided, longitude is required too."
+          },
+          {
+            "key": "longitude",
+            "optional": true,
+            "type": "number",
+            "description": "Required if _location_ is not provided. Longitude of the location to search from. If longitude is provided, latitude is required too."
+          },
+          {
+            "key": "term",
+            "optional": true,
+            "type": "string",
+            "description": "Search term, e.g. \"food\" or \"restaurants\". The term may also be the business's name, such as \"Starbucks\". If term is not included the endpoint will default to searching across businesses from a small number of popular categories."
+          },
+          {
+            "key": "radius",
+            "optional": true,
+            "type": "number",
+            "description": "A suggested search radius in meters. This field is used as a suggestion to the search. The actual search radius may be lower than the suggested radius in dense urban areas, and higher in regions of less business density. If the specified value is too large, a AREA_TOO_LARGE error may be returned. The max value is 40,000 meters (about 25 miles)."
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "string[]",
+            "description": "Categories to filter the search results with. See the list of supported categories. The category filter can be a list of comma delimited categories. e.g., \"bars,french\" will filter by Bars OR French. The category alias should be used (e.g. \"discgolf\", not \"Disc Golf\")."
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Locale code in the format of {language code}_{country code}. See the [list of supported locales](https://docs.developer.yelp.com/docs/resources-supported-locales)."
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "number[]",
+            "description": "Pricing levels to filter the search result with: 1 = $, 2 = $$, 3 = $$$, 4 = $$$$. The price filter can be a list of comma delimited pricing levels. e.g., \"1, 2, 3\" will filter the results to show the ones that are $, $$, or $$$."
+          },
+          {
+            "key": "open_now",
+            "optional": true,
+            "type": "boolean",
+            "description": "When set to true, only return the businesses that are open now. Notice that _open_at_ and _open_now_ cannot be used together."
+          },
+          {
+            "key": "open_at",
+            "optional": true,
+            "type": "number",
+            "description": "An integer representing the Unix time in the timezone of the search location. If specified, it will return businesses open at the given time. Notice that *open_at* and *open_now* cannot be used together."
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "string[]",
+            "description": "Try these additional filters to return specific search results! - *hot_and_new* - popular businesses which recently joined Yelp - *request_a_quote* - businesses which actively reply to Request a Quote inquiries - *reservation* - businesses with Yelp Reservations bookings enabled on their profile page - *waitlist_reservation* - businesses with Yelp _Wait List_ bookings enabled on their profile screen (iOS/Android) - *gender_neutral_restrooms* - businesses which provide gender neutral restrooms - *open_to_all* - businesses which are Open To All - *wheelchair_accessible* - businesses which are Wheelchair Accessible **Premium Search Filters, available to users with a [Yelp Places Premium Plan](https://business.yelp.com/data/products/fusion/): - *accepts_credit_cards* - businesses which accepts credit cards - Ambience - *ambience* - ambience of the business - *ambience_casual* - is the ambience at the business casual - *ambience_classy* - is the ambience at the business classy - *ambience_divey* - is the ambience at the business divey - *ambience_hipster* - is the ambience at the business hippy - *ambience_intimate* - is the ambience at the business intimate - *ambience_romantic* - is the ambience at the business romantic - *ambience_touristy* - is the ambience at the business touristy - *ambience_trendy* - is the ambience at the business trendy - *ambience_upscale* - is the ambience at the business upscale - *dogs_allowed* - dog-friendly businesses - *good_for_dancing* - businesses which are good for dancing - *happy_hour* - businesses which have happy hour specials - Liked by - *liked_by_beer* - businesses liked by people who drink beer - *liked_by_dates* - businesses liked by people who are on a date - *liked_by_fifties* - businesses liked by people who are in their fiftees - *liked_by_forties* - businesses liked by people who are in their forties - *liked_by_genx* - businesses liked by people who belong to Generation X - *liked_by_thirties* - businesses liked by people who are in their thirties - *liked_by_twenties* - businesses liked by people who are in their twenties - *liked_by_men* - businesses liked by men - *liked_by_students* - businesses liked by Students - *liked_by_travelers* - businesses liked by people who are travelling - *liked_by_vegetarians* - businesses which are liked by vegetarians - *liked_by_wine* - businesses liked by people who drink wine - *liked_by_women* - businesses liked by women - *liked_by_young_professionals* - businesses liked by young prefessionals - Noise level - *noise_level* - noise level at the business - *noise_level_average* - is the noise level average - *noise_level_loud* - is the noise level loud - *noise_level_quiet* - is the noise level quiet - *noise_level_very_loud* - is the noise level very loud - *outdoor_seating* - businesses with outdoor seating areas - Parking - *parking* - businesses with parking - *parking_garage* - businesses which itself has a garage or there is a parking garage nearby - *parking_lot* - businesses which have a parking lot - *parking_street* - businesses with street parking available nearby - *parking_valet* - businesses which offer a valet parking - *parking_validated* - businesses which can validate a parking ticket from an external parking - *parking_bike* - businesses with bike parking type - *restaurants_delivery* - restaurants which offer delivery service - *restaurants_takeout* - restaurants with take-out option - WiFi - *wifi* - businesses with WiFi - *wifi_free* - businesses with free WiFi - *wifi_paid* - businesses with paid WiFi You can combine multiple attributes by providing a comma separated like \"attribute1,attribute2\". If multiple attributes are used, only businesses that satisfy all the attributes will be returned in search results. e.g., the attributes \"*hot_and_new*,*request_a_quote*\" will return businesses that are 'Hot and New', and offer 'Request a Quote'."
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "best_match | rating | review_count | distance",
+            "description": "Suggestion to the search algorithm that the results be sorted by one of the these modes: *best_match*, *rating*, *review_count* or *distance*. The default is *best_match*. Note that specifying the sort_by is a suggestion (not strictly enforced) to Yelp's search, which considers multiple input parameters to return the most relevant results. e.g., the *rating* sort is not strictly sorted by the rating value, but by an adjusted rating value that takes into account the number of ratings, similar to a Bayesian average. This is to prevent skewing results to businesses with a single review."
+          },
+          {
+            "key": "device_platform",
+            "optional": true,
+            "type": "android | ios | mobile-generic",
+            "description": "Determines the platform for mobile_link"
+          },
+          {
+            "key": "reservation_date",
+            "optional": true,
+            "type": "string",
+            "description": "The date for the reservation, format is YYYY-mm-dd"
+          },
+          {
+            "key": "reservation_time",
+            "optional": true,
+            "type": "string",
+            "description": "The time of the requested reservation, format is HH:MM"
+          },
+          {
+            "key": "reservation_covers",
+            "optional": true,
+            "type": "number",
+            "description": "How many people are attending the reservation"
+          },
+          {
+            "key": "matches_party_size_param",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to filter out results that don't have openings matching the params"
+          },
+          {
+            "key": "job_alias",
+            "optional": true,
+            "type": "string",
+            "description": "Return only businesses that service this job type (e.g. plumbing, HVAC repair). Acceptable job aliases can be found via the [Get Jobs](https://docs.developer.yelp.com/reference/v3_get_jobs) endpoint. If you need access to [Get Jobs](https://docs.developer.yelp.com/reference/v3_get_jobs), please [contact us](https://business.yelp.com/data/products/places-api/#form)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Offset the list of returned results by this amount."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businesses",
+            "optional": true,
+            "type": "{ id?: string | null, alias?: string | null, name?: string | null, image_url?: string | null, is_closed?: boolean | null, url?: string | null, review_count?: number | null, categories?: { alias?: string | null, title?: string | null }[] | null, rating?: number | null, coordinates?: { latitude?: number | null, longitude?: number | null } | null, transactions?: string[] | null, price?: string | null, location?: { address1?: string | null, address2?: string | null, address3?: string | null, city?: string | null, zip_code?: string | null, country?: string | null, state?: string | null, display_address?: string[] | null, cross_streets?: string | null | null } | null, phone?: string | null, display_phone?: string | null, distance?: number | null, attributes?: {} | null, business_hours?: { hour_type?: string | null, open?: { day?: number | null, start?: string | null, end?: string | null, is_overnight?: boolean | null }[] | null, is_open_now?: boolean | null }[] | null }[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of businesses Yelp finds based on the search criteria. Sometimes, the value may exceed 240. In such case, you still can only get up to 240 businesses using multiple queries and combinations of the \"limit\" and \"offset\" parameters."
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "{ center?: { latitude?: number | null, longitude?: number | null } | null } | null",
+            "description": "Suggested area in a map to display results in."
+          }
+        ]
+      }
+    },
+    {
+      "path": "yelp.api.businesses.searchByPhone",
+      "shortPath": "businesses.searchByPhone",
+      "description": "Find Yelp businesses with a given phone number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone",
+            "optional": false,
+            "type": "string",
+            "description": "Phone number of the business you want to search for. It must start with + and include the country code, like +14159083801."
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Locale code in the format of {language code}_{country code}. See the [list of supported locales](https://docs.developer.yelp.com/docs/resources-supported-locales)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businesses",
+            "optional": true,
+            "type": "{ id?: string | null, alias?: string | null, name?: string | null, image_url?: string | null, is_closed?: boolean | null, url?: string | null, review_count?: number | null, categories?: { alias?: string | null, title?: string | null }[] | null, rating?: number | null, coordinates?: { latitude?: number | null, longitude?: number | null } | null, transactions?: string[] | null, price?: string | null, location?: { address1?: string | null, address2?: string | null, address3?: string | null, city?: string | null, zip_code?: string | null, country?: string | null, state?: string | null, display_address?: string[] | null, cross_streets?: string | null | null } | null, phone?: string | null, display_phone?: string | null, distance?: number | null, attributes?: {} | null }[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of businesses Yelp found for the request."
+          }
+        ]
+      }
+    },
+    {
+      "path": "yelp.api.businesses.searchByTransaction",
+      "shortPath": "businesses.searchByTransaction",
+      "description": "Find businesses that support a transaction type, such as food delivery.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transactionType",
+            "optional": false,
+            "type": "delivery",
+            "description": "Type of transaction supported by the business"
+          },
+          {
+            "key": "latitude",
+            "optional": true,
+            "type": "number",
+            "description": "Required, if _location_ is not provided. Latitude of the location to search from. If latitude is provided, longitude is required too."
+          },
+          {
+            "key": "longitude",
+            "optional": true,
+            "type": "number",
+            "description": "Required if _location_ is not provided. Longitude of the location to search from. If longitude is provided, latitude is required too."
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string",
+            "description": "Required if either *latitude* or *longitude* is not provided. This string indicates the geographic area to be used when searching for businesses. Examples: \"New York City\", \"NYC\", \"350 5th Ave, New York, NY 10118\". Businesses returned in the response may not be strictly within the specified location."
+          },
+          {
+            "key": "term",
+            "optional": true,
+            "type": "string",
+            "description": "Search term, e.g. \"food\" or \"restaurants\". The term may also be the business's name, such as \"Starbucks\". If term is not included the endpoint will default to searching across businesses from a small number of popular categories."
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "string[]",
+            "description": "Categories to filter the search results with. See the list of supported categories. The category filter can be a list of comma delimited categories. e.g., \"bars,french\" will filter by Bars OR French. The category alias should be used (e.g. \"discgolf\", not \"Disc Golf\")."
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "number[]",
+            "description": "Pricing levels to filter the search result with: 1 = $, 2 = $$, 3 = $$$, 4 = $$$$. The price filter can be a list of comma delimited pricing levels. e.g., \"1, 2, 3\" will filter the results to show the ones that are $, $$, or $$$."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businesses",
+            "optional": true,
+            "type": "{ id?: string | null, alias?: string | null, name?: string | null, image_url?: string | null, is_closed?: boolean | null, url?: string | null, review_count?: number | null, categories?: { alias?: string | null, title?: string | null }[] | null, rating?: number | null, coordinates?: { latitude?: number | null, longitude?: number | null } | null, transactions?: string[] | null, price?: string | null, location?: { address1?: string | null, address2?: string | null, address3?: string | null, city?: string | null, zip_code?: string | null, country?: string | null, state?: string | null, display_address?: string[] | null, cross_streets?: string | null | null } | null, phone?: string | null, display_phone?: string | null, distance?: number | null, attributes?: {} | null }[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of businesses Yelp found for the request."
+          }
+        ]
+      }
+    },
+    {
+      "path": "yelp.api.categories.get",
+      "shortPath": "categories.get",
+      "description": "Read details for a Yelp category by alias.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alias",
+            "optional": false,
+            "type": "string",
+            "description": "Category Alias"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Specify the locale to filter the categories returned to only those available in that locale, and to translate the names of the categories appropriately. See the <a href=\"https://docs.developer.yelp.com/docs/resources-supported-locales\" target=\"_blank\">list of supported locales</a>. If not included, all categories across all locales will be returned and the category names will be in English."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "category",
+            "optional": true,
+            "type": "{ alias?: string | null, title?: string | null, parent_aliases?: string[] | null, country_whitelist?: string[] | null, country_blacklist?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "yelp.api.categories.list",
+      "shortPath": "categories.list",
+      "description": "List business categories, optionally filtered by locale.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Specify the locale to filter the categories returned to only those available in that locale, and to translate the names of the categories appropriately. See the <a href=\"https://docs.developer.yelp.com/docs/resources-supported-locales\" target=\"_blank\">list of supported locales</a>. If not included, all categories across all locales will be returned and the category names will be in English."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "{ alias?: string | null, title?: string | null, parent_aliases?: string[] | null, country_whitelist?: string[] | null, country_blacklist?: string[] | null }[] | null",
+            "description": "List of categories"
+          }
+        ]
+      }
+    },
+    {
+      "path": "yelp.api.events.get",
+      "shortPath": "events.get",
+      "description": "Read the details for a Yelp event by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "Id of the event"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Locale code in the format of {language code}_{country code}. See the [list of supported locales](https://docs.developer.yelp.com/docs/resources-supported-locales)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique ID of the event."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Name of the event."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Description excerpt of this event."
+          },
+          {
+            "key": "business_id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Yelp Business ID of this event. No ID is returned if a business is not associated with an event."
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The category of the event."
+          },
+          {
+            "key": "cost",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Cost of attending the event."
+          },
+          {
+            "key": "cost_max",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Maximum cost of attending the event."
+          },
+          {
+            "key": "event_site_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Yelp page of the event."
+          },
+          {
+            "key": "image_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Yelp image URL of the event."
+          },
+          {
+            "key": "tickets_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL to buy tickets for the event."
+          },
+          {
+            "key": "attending_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of Yelp users attending the event."
+          },
+          {
+            "key": "interested_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of Yelp users interested in attending the event."
+          },
+          {
+            "key": "is_canceled",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the event is canceled."
+          },
+          {
+            "key": "is_free",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the event is free."
+          },
+          {
+            "key": "is_official",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the event is created by a Yelp community manager."
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ address1?: string | null | null, address2?: string | null | null, address3?: string | null | null, city?: string | null | null, state?: string | null | null, zip_code?: string | null | null, country?: string | null | null, display_address?: string[] | null | null, cross_streets?: string | null | null } | null | null",
+            "description": "Location object of the event. Includes address, city, state, zip code and country."
+          },
+          {
+            "key": "latitude",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Latitude of the event location."
+          },
+          {
+            "key": "longitude",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Longitude of the event location."
+          },
+          {
+            "key": "time_start",
+            "optional": true,
+            "type": "string | null",
+            "description": "Time the event starts. Returns date and time in ISO 8601 format."
+          },
+          {
+            "key": "time_end",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Time the event ends. Returns date and time in ISO 8601 format."
+          }
+        ]
+      }
+    },
+    {
+      "path": "yelp.api.events.getFeatured",
+      "shortPath": "events.getFeatured",
+      "description": "Read the featured event for a location.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string",
+            "description": "Required if either *latitude* or *longitude* is not provided. This string indicates the geographic area to be used when searching for events. Examples: \"New York City\", \"NYC\", \"350 5th Ave, New York, NY 10118\". Events returned in the response may not be strictly within the specified location."
+          },
+          {
+            "key": "latitude",
+            "optional": true,
+            "type": "number",
+            "description": "Required, if _location_ is not provided. Latitude of the location to search from. If latitude is provided, longitude is required too."
+          },
+          {
+            "key": "longitude",
+            "optional": true,
+            "type": "number",
+            "description": "Required if _location_ is not provided. Longitude of the location to search from. If longitude is provided, latitude is required too."
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Locale code in the format of {language code}_{country code}. See the [list of supported locales](https://docs.developer.yelp.com/docs/resources-supported-locales)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique ID of the event."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Name of the event."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Description excerpt of this event."
+          },
+          {
+            "key": "business_id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Yelp Business ID of this event. No ID is returned if a business is not associated with an event."
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The category of the event."
+          },
+          {
+            "key": "cost",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Cost of attending the event."
+          },
+          {
+            "key": "cost_max",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Maximum cost of attending the event."
+          },
+          {
+            "key": "event_site_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Yelp page of the event."
+          },
+          {
+            "key": "image_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Yelp image URL of the event."
+          },
+          {
+            "key": "tickets_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL to buy tickets for the event."
+          },
+          {
+            "key": "attending_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of Yelp users attending the event."
+          },
+          {
+            "key": "interested_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of Yelp users interested in attending the event."
+          },
+          {
+            "key": "is_canceled",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the event is canceled."
+          },
+          {
+            "key": "is_free",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the event is free."
+          },
+          {
+            "key": "is_official",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the event is created by a Yelp community manager."
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ address1?: string | null | null, address2?: string | null | null, address3?: string | null | null, city?: string | null | null, state?: string | null | null, zip_code?: string | null | null, country?: string | null | null, display_address?: string[] | null | null, cross_streets?: string | null | null } | null | null",
+            "description": "Location object of the event. Includes address, city, state, zip code and country."
+          },
+          {
+            "key": "latitude",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Latitude of the event location."
+          },
+          {
+            "key": "longitude",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Longitude of the event location."
+          },
+          {
+            "key": "time_start",
+            "optional": true,
+            "type": "string | null",
+            "description": "Time the event starts. Returns date and time in ISO 8601 format."
+          },
+          {
+            "key": "time_end",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Time the event ends. Returns date and time in ISO 8601 format."
+          }
+        ]
+      }
+    },
+    {
+      "path": "yelp.api.events.search",
+      "shortPath": "events.search",
+      "description": "List events that match a location or date range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Locale code in the format of {language code}_{country code}. See the [list of supported locales](https://docs.developer.yelp.com/docs/resources-supported-locales)."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Offset the list of returned results by this amount."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of events results to return. By default, it will return 3. Maximum is 50."
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sort by either descending or ascending order."
+          },
+          {
+            "key": "sort_on",
+            "optional": true,
+            "type": "popularity | time_start",
+            "description": "Sort on popularity or time start."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "number",
+            "description": "Unix timestamp. Will return events that only begin at or after the specified time."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "number",
+            "description": "Unix timestamp. Will return events that only end at or before the specified time."
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "string[]",
+            "description": "List of category aliases."
+          },
+          {
+            "key": "is_free",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter whether the events are free to attend. By default no filter is applied so both free and paid events will be returned."
+          },
+          {
+            "key": "excluded_events",
+            "optional": true,
+            "type": "string[]",
+            "description": "List of event ids. Events associated with these event ids in this list will not show up in the response."
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string",
+            "description": "Required if either *latitude* or *longitude* is not provided. This string indicates the geographic area to be used when searching for events. Examples: \"New York City\", \"NYC\", \"350 5th Ave, New York, NY 10118\". Events returned in the response may not be strictly within the specified location."
+          },
+          {
+            "key": "latitude",
+            "optional": true,
+            "type": "number",
+            "description": "Required, if _location_ is not provided. Latitude of the location to search from. If latitude is provided, longitude is required too."
+          },
+          {
+            "key": "longitude",
+            "optional": true,
+            "type": "number",
+            "description": "Required if _location_ is not provided. Longitude of the location to search from. If longitude is provided, latitude is required too."
+          },
+          {
+            "key": "radius",
+            "optional": true,
+            "type": "number",
+            "description": "Search radius in meters. If the value is too large, a AREA_TOO_LARGE error may be returned. The max value is 40000 meters (about 25 miles)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null | null, description?: string | null | null, business_id?: string | null | null, category?: string | null | null, cost?: number | null | null, cost_max?: number | null | null, event_site_url?: string | null | null, image_url?: string | null | null, tickets_url?: string | null | null, attending_count?: number | null, interested_count?: number | null, is_canceled?: boolean | null, is_free?: boolean | null, is_official?: boolean | null, location?: { address1?: string | null | null, address2?: string | null | null, address3?: string | null | null, city?: string | null | null, state?: string | null | null, zip_code?: string | null | null, country?: string | null | null, display_address?: string[] | null | null, cross_streets?: string | null | null } | null | null, latitude?: number | null | null, longitude?: number | null | null, time_start?: string | null, time_end?: string | null | null }[] | null",
+            "description": "List of events found matching search criteria."
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of events returned based on search criteria."
+          }
+        ]
+      }
+    },
+    {
+      "path": "yelp.api.reviews.list",
+      "shortPath": "reviews.list",
+      "description": "Read the review excerpts available for a business.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessIdOrAlias",
+            "optional": false,
+            "type": "string",
+            "description": "A unique identifier for a Yelp Business. Can be either a 22-character Yelp Business ID, or a Yelp Business Alias."
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Locale code in the format of {language code}_{country code}. See the [list of supported locales](https://docs.developer.yelp.com/docs/resources-supported-locales)."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Offset the list of returned results by this amount."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of reviews to return."
+          },
+          {
+            "key": "sort_by",
+            "optional": true,
+            "type": "yelp_sort",
+            "description": "Sort reviews by."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of reviews returned"
+          },
+          {
+            "key": "reviews",
+            "optional": true,
+            "type": "{ id?: string | null, url?: string | null, text?: string | null, rating?: number | null, time_created?: string | null, user?: { id?: string | null, profile_url?: string | null, image_url?: string | null | null, name?: string | null } | null }[] | null",
+            "description": "List of reviews"
+          },
+          {
+            "key": "possible_languages",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "A list of languages for which the business has at least one review."
+          }
+        ]
+      }
+    },
+    {
+      "path": "yelp.api.reviews.listHighlights",
+      "shortPath": "reviews.listHighlights",
+      "description": "Read the review highlights available for a business.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "businessIdOrAlias",
+            "optional": false,
+            "type": "string",
+            "description": "A unique identifier for a Yelp Business. Can be either a 22-character Yelp Business ID, or a Yelp Business Alias."
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number",
+            "description": "Number of review highlights per business. A maximum of 5 highlights will be returned."
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Locale code in the format of {language code}_{country code}. See the [list of supported locales](https://docs.developer.yelp.com/docs/resources-supported-locales)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "review_highlights",
+            "optional": true,
+            "type": "{ photo?: string | null, sentence?: string | null, review_count?: number | null }[] | null",
+            "description": "List of Highlights"
+          }
+        ]
+      }
+    },
+    {
+      "path": "yelp.api.suggestions.autocomplete",
+      "shortPath": "suggestions.autocomplete",
+      "description": "Suggest matching businesses, categories, and search terms.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "Search text"
+          },
+          {
+            "key": "locale",
+            "optional": true,
+            "type": "string",
+            "description": "Locale code in the format of {language code}_{country code}. See the [list of supported locales](https://docs.developer.yelp.com/docs/resources-supported-locales)."
+          },
+          {
+            "key": "latitude",
+            "optional": true,
+            "type": "number",
+            "description": "Required, if _location_ is not provided. Latitude of the location to search from. If latitude is provided, longitude is required too."
+          },
+          {
+            "key": "longitude",
+            "optional": true,
+            "type": "number",
+            "description": "Required if _location_ is not provided. Longitude of the location to search from. If longitude is provided, latitude is required too."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "{ alias?: string | null, title?: string | null }[] | null",
+            "description": "List of categories matching the search term"
+          },
+          {
+            "key": "businesses",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null }[] | null",
+            "description": "List of businesses Id and Name matching the search term"
+          },
+          {
+            "key": "terms",
+            "optional": true,
+            "type": "{ text?: string | null }[] | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [],
+  "category": "data"
+}

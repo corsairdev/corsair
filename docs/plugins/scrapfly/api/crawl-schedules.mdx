@@ -1,0 +1,569 @@
+---
+title: "Scrapfly API: Crawl Schedules"
+sidebarTitle: "Crawl Schedules"
+description: "Scrapfly API reference for Crawl Schedules: 8 `scrapfly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Scrapfly API reference](/plugins/scrapfly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`crawlSchedules.cancel`
+
+Cancel a crawl schedule for good (it cannot be resumed).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.crawlSchedules.cancel({ id: '4e7f7470-923d-4193-8b87-4503a0ccd224' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The schedule id (`id` from the create or list call). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Scrapfly accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`crawlSchedules.create`
+
+Create a recurring crawl schedule that posts each result to a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.crawlSchedules.create({
+	crawler_config: { url: 'https://web-scraping.dev/products' },
+	webhook_name: 'my-webhook',
+	recurrence: { cron: '0 */6 * * *' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crawler_config` | `object` | Yes | The crawl configuration each fire replays: the same parameters crawl calls take (snake_case, as the API names them). |
+| `webhook_name` | `string` | Yes | The webhook (created in the Scrapfly dashboard) that receives each fire's result. Required: schedules run in the background. |
+| `recurrence` | `object` | No | When the schedule fires, in UTC: `{"cron": "0 */6 * * *"}` (5-field cron, wins when set) or `{"interval": 6, "unit": "hour"}`. Either can end with `ends`: `{"type": "date", "date": "2027-01-01T00:00:00Z"}` or `{"type": "count", "count": 10}`. |
+| `scheduled_date` | `string` | No | First fire, an RFC 3339 UTC timestamp such as `2026-04-27T09:00:00Z`. Left out, the schedule fires at once and then follows the recurrence. |
+| `allow_concurrency` | `boolean` | No | Fire even when the previous fire is still running. Default: false. |
+| `retry_on_failure` | `boolean` | No | Retry a fire whose run could not be started. |
+| `max_retries` | `number` | No | Retries of a fire that could not start. |
+| `notes` | `string` | No | A note shown with the schedule. |
+
+<AccordionGroup>
+<Accordion title="crawler_config full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="recurrence full type">
+
+```text
+{
+  cron?: string,
+  interval?: number,
+  unit?: minute | hour | day | week | month,
+  ends?: {
+    type?: date | count,
+    date?: string,
+    count?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `kind` | `any \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `next_scheduled_date` | `any \| null` | No | — |
+| `scheduled_date` | `any \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `notes` | `any \| null` | No | — |
+| `created_by` | `any \| null` | No | — |
+| `created_at` | `any \| null` | No | — |
+| `updated_at` | `any \| null` | No | — |
+| `cancelled_at` | `any \| null` | No | — |
+| `allow_concurrency` | `any \| null` | No | — |
+| `retry_on_failure` | `any \| null` | No | — |
+| `max_retries` | `any \| null` | No | — |
+| `consecutive_failures` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```text
+{
+  cron?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  scrape_config?: {
+    url?: any | null,
+    render_js?: any | null,
+    country?: any | null,
+    asp?: any | null
+  } | null,
+  webhook_name?: any | null,
+  user_uuid?: any | null,
+  project_uuid?: any | null,
+  env?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## execute
+
+`crawlSchedules.execute`
+
+Fire a crawl schedule now, outside its recurrence.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.crawlSchedules.execute({ id: '4e7f7470-923d-4193-8b87-4503a0ccd224' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The schedule id (`id` from the create or list call). |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`crawlSchedules.get`
+
+Get one crawl schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.crawlSchedules.get({ id: '4e7f7470-923d-4193-8b87-4503a0ccd224' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The schedule id (`id` from the create or list call). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `kind` | `any \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `next_scheduled_date` | `any \| null` | No | — |
+| `scheduled_date` | `any \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `notes` | `any \| null` | No | — |
+| `created_by` | `any \| null` | No | — |
+| `created_at` | `any \| null` | No | — |
+| `updated_at` | `any \| null` | No | — |
+| `cancelled_at` | `any \| null` | No | — |
+| `allow_concurrency` | `any \| null` | No | — |
+| `retry_on_failure` | `any \| null` | No | — |
+| `max_retries` | `any \| null` | No | — |
+| `consecutive_failures` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```text
+{
+  cron?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  scrape_config?: {
+    url?: any | null,
+    render_js?: any | null,
+    country?: any | null,
+    asp?: any | null
+  } | null,
+  webhook_name?: any | null,
+  user_uuid?: any | null,
+  project_uuid?: any | null,
+  env?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`crawlSchedules.list`
+
+List the crawl schedules of the key's project and environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.scrapfly.api.crawlSchedules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `ACTIVE \| PAUSED \| CANCELLED` | No | Only schedules with this status. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: any | null,
+  kind?: any | null,
+  status?: any | null,
+  next_scheduled_date?: any | null,
+  scheduled_date?: any | null,
+  recurrence?: {
+    cron?: any | null
+  } | null,
+  metadata?: {
+    scrape_config?: {
+      url?: any | null,
+      render_js?: any | null,
+      country?: any | null,
+      asp?: any | null
+    } | null,
+    webhook_name?: any | null,
+    user_uuid?: any | null,
+    project_uuid?: any | null,
+    env?: any | null
+  } | null,
+  notes?: any | null,
+  created_by?: any | null,
+  created_at?: any | null,
+  updated_at?: any | null,
+  cancelled_at?: any | null,
+  allow_concurrency?: any | null,
+  retry_on_failure?: any | null,
+  max_retries?: any | null,
+  consecutive_failures?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pause
+
+`crawlSchedules.pause`
+
+Pause a crawl schedule; missed fires are not replayed.
+
+**Risk:** `write`
+
+```ts
+await corsair.scrapfly.api.crawlSchedules.pause({ id: '4e7f7470-923d-4193-8b87-4503a0ccd224' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The schedule id (`id` from the create or list call). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `kind` | `any \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `next_scheduled_date` | `any \| null` | No | — |
+| `scheduled_date` | `any \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `notes` | `any \| null` | No | — |
+| `created_by` | `any \| null` | No | — |
+| `created_at` | `any \| null` | No | — |
+| `updated_at` | `any \| null` | No | — |
+| `cancelled_at` | `any \| null` | No | — |
+| `allow_concurrency` | `any \| null` | No | — |
+| `retry_on_failure` | `any \| null` | No | — |
+| `max_retries` | `any \| null` | No | — |
+| `consecutive_failures` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```text
+{
+  cron?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  scrape_config?: {
+    url?: any | null,
+    render_js?: any | null,
+    country?: any | null,
+    asp?: any | null
+  } | null,
+  webhook_name?: any | null,
+  user_uuid?: any | null,
+  project_uuid?: any | null,
+  env?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resume
+
+`crawlSchedules.resume`
+
+Resume a paused crawl schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.crawlSchedules.resume({ id: '4e7f7470-923d-4193-8b87-4503a0ccd224' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The schedule id (`id` from the create or list call). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `kind` | `any \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `next_scheduled_date` | `any \| null` | No | — |
+| `scheduled_date` | `any \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `notes` | `any \| null` | No | — |
+| `created_by` | `any \| null` | No | — |
+| `created_at` | `any \| null` | No | — |
+| `updated_at` | `any \| null` | No | — |
+| `cancelled_at` | `any \| null` | No | — |
+| `allow_concurrency` | `any \| null` | No | — |
+| `retry_on_failure` | `any \| null` | No | — |
+| `max_retries` | `any \| null` | No | — |
+| `consecutive_failures` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```text
+{
+  cron?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  scrape_config?: {
+    url?: any | null,
+    render_js?: any | null,
+    country?: any | null,
+    asp?: any | null
+  } | null,
+  webhook_name?: any | null,
+  user_uuid?: any | null,
+  project_uuid?: any | null,
+  env?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`crawlSchedules.update`
+
+Change an active crawl schedule's recurrence, configuration, retries or notes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.scrapfly.api.crawlSchedules.update({ id: '4e7f7470-923d-4193-8b87-4503a0ccd224', max_retries: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The schedule id (`id` from the create or list call). |
+| `crawler_config` | `object` | No | The crawl configuration each fire replays: the same parameters crawl calls take (snake_case, as the API names them). |
+| `recurrence` | `object` | No | When the schedule fires, in UTC: `{"cron": "0 */6 * * *"}` (5-field cron, wins when set) or `{"interval": 6, "unit": "hour"}`. Either can end with `ends`: `{"type": "date", "date": "2027-01-01T00:00:00Z"}` or `{"type": "count", "count": 10}`. |
+| `scheduled_date` | `string` | No | First fire, an RFC 3339 UTC timestamp such as `2026-04-27T09:00:00Z`. Left out, the schedule fires at once and then follows the recurrence. |
+| `allow_concurrency` | `boolean` | No | Fire even when the previous fire is still running. Default: false. |
+| `retry_on_failure` | `boolean` | No | Retry a fire whose run could not be started. |
+| `max_retries` | `number` | No | Retries of a fire that could not start. |
+| `notes` | `string` | No | A note shown with the schedule. |
+
+<AccordionGroup>
+<Accordion title="crawler_config full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="recurrence full type">
+
+```text
+{
+  cron?: string,
+  interval?: number,
+  unit?: minute | hour | day | week | month,
+  ends?: {
+    type?: date | count,
+    date?: string,
+    count?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `any \| null` | No | — |
+| `kind` | `any \| null` | No | — |
+| `status` | `any \| null` | No | — |
+| `next_scheduled_date` | `any \| null` | No | — |
+| `scheduled_date` | `any \| null` | No | — |
+| `recurrence` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `notes` | `any \| null` | No | — |
+| `created_by` | `any \| null` | No | — |
+| `created_at` | `any \| null` | No | — |
+| `updated_at` | `any \| null` | No | — |
+| `cancelled_at` | `any \| null` | No | — |
+| `allow_concurrency` | `any \| null` | No | — |
+| `retry_on_failure` | `any \| null` | No | — |
+| `max_retries` | `any \| null` | No | — |
+| `consecutive_failures` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recurrence full type">
+
+```text
+{
+  cron?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  scrape_config?: {
+    url?: any | null,
+    render_js?: any | null,
+    country?: any | null,
+    asp?: any | null
+  } | null,
+  webhook_name?: any | null,
+  user_uuid?: any | null,
+  project_uuid?: any | null,
+  env?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

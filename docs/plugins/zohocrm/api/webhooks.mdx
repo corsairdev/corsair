@@ -1,0 +1,929 @@
+---
+title: "Zoho CRM API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Zoho CRM API reference for Webhooks: 10 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Webhooks. To create a webhook action that fires an HTTP request to an external URL in your Zoho CRM organization when an automation trigger fires. The http_method value controls which optional request fields are accepted.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.webhooks.create({
+	webhooks: [{
+		name: 'example',
+		module: { api_name: 'example', id: '4876876000000333001' },
+		url: 'https://example.com/article',
+		http_method: 'POST',
+		authentication: { type: 'general' },
+		feature_type: 'workflow',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object[]` | Yes | Represents the list containing exactly one webhook object to create. |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  name: string,
+  module: {
+    api_name: string,
+    id: string
+  },
+  url: string,
+  http_method: POST | GET | PUT | DELETE,
+  authentication: {
+    connection_name?: string | null,
+    type: general | connection
+  },
+  description?: string | null,
+  related_module?: {
+    api_name?: string,
+    id?: string
+  } | null,
+  feature_type: workflow | approval_process | blueprint_transition | blueprint_state | assignment_rules | kiosk | commandcenter_service,
+  headers?: {
+    custom_parameters?: {
+      name?: string,
+      value?: string
+    }[] | null,
+    module_parameters?: {
+      name?: string,
+      value?: string
+    }[] | null
+  },
+  url_parameters?: {
+    custom_parameters?: {
+      name?: string,
+      value?: string
+    }[],
+    module_parameters?: {
+      name?: string,
+      value?: string
+    }[],
+    user_defined_parameters?: {
+      name?: string,
+      value?: string
+    }
+  } | null,
+  body?: {
+    format: JSON | XML | Text | HTML | null,
+    raw_data_content?: string | null,
+    type: form_data | raw | none,
+    form_data_content?: {
+      module_parameters?: {
+        name?: string,
+        value?: string
+      }[],
+      user_defined_parameter?: {
+        name?: string,
+        value?: string
+      },
+      custom_parameters?: {
+        name?: string,
+        value?: string
+      }[]
+    }
+  },
+  date_time_format?: {
+    datetime_format?: string,
+    date_format?: string,
+    time_zone?: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object[] \| null` | No | Represents the list containing the operation result for the created webhook, including the new webhook ID. |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook by ID. To delete a specific webhook configured in your Zoho CRM organization using its unique ID. Read-only webhooks created by Marketplace extensions cannot be deleted. Webhooks associated with active Workflow Rules, Approval Processes, Blueprints, or Command Center also cannot be deleted. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.webhooks.delete({ webhookId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | Specify the unique ID of the webhook to delete. Refer to the [Get Webhooks](webhooks.yaml#$.paths./settings/automation/webhooks.get) resource for valid values. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object[] \| null` | No | Represents the list containing the operation result for the deleted webhook. |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`webhooks.deleteMany`
+
+Delete one or more webhooks. To delete one or more webhook actions configured in your Zoho CRM account. Up to 10 webhooks can be deleted in a single API call using the ids query parameter. Read-only webhooks created by Zoho extensions cannot be deleted. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.webhooks.deleteMany({ ids: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | Yes | Specify the comma-separated list of webhook IDs to delete. Accepts comma-separated values. Refer to the [Get Webhooks](webhooks.yaml#$.paths./settings/automation/webhooks.get) resource for valid values. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  webhooks?: {
+    code?: string | null,
+    details?: {
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  webhooks?: {
+    code?: string | null,
+    details?: {
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get webhook by ID. To retrieve the configuration of a specific webhook in your Zoho CRM organization using its ID. Use the Get Webhooks API first to discover webhook IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.webhooks.get({ webhookId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | Specify the ID of the webhook to retrieve. Refer to the [Get Webhooks](webhooks.yaml#$.paths./settings/automation/webhooks.get) resource for valid values. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  webhooks?: {
+    created_time?: string | null,
+    headers?: {
+      custom_parameters?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null | null,
+      module_parameters?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null | null
+    } | null,
+    lock_status?: {
+      locked?: boolean | null,
+      message?: string | null | null
+    } | null,
+    editable?: boolean | null,
+    module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null,
+    related_module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null | null,
+    url_parameters?: {
+      custom_parameters?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      module_parameters?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      user_defined_parameters?: {
+        name?: string | null,
+        value?: string | null
+      } | null
+    } | null | null,
+    deletable?: boolean | null,
+    description?: string | null | null,
+    source?: string | null | null,
+    body?: {
+      format?: string | null | null,
+      raw_data_content?: string | null | null,
+      type?: string | null,
+      form_data_content?: {
+        module_parameters?: {
+          name?: string | null,
+          value?: string | null
+        }[] | null,
+        user_defined_parameter?: {
+          name?: string | null,
+          value?: string | null
+        } | null,
+        custom_parameters?: {
+          name?: string | null,
+          value?: string | null
+        }[] | null
+      } | null
+    } | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    url?: string | null,
+    feature_type?: string | null,
+    http_method?: string | null,
+    modified_time?: string | null,
+    associated?: boolean | null,
+    name?: string | null,
+    modified_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    id?: string | null,
+    date_time_format?: {
+      datetime_format?: string | null,
+      date_format?: string | null,
+      time_zone?: string | null
+    } | null | null,
+    authentication?: {
+      connection_name?: string | null | null,
+      type?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAssociatedModules
+
+`webhooks.getAssociatedModules`
+
+Get webhook-associated modules. To retrieve the list of CRM modules that have at least one webhook currently associated in your Zoho CRM organization. Results are filtered based on the requesting user's module access permissions. Use these module API names as valid values for the module filter when querying webhook failures.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.webhooks.getAssociatedModules({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  associated_modules?: {
+    api_name?: string | null,
+    id?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getFailures
+
+`webhooks.getFailures`
+
+Get webhook execution failure records. To retrieve detailed information about webhook execution failures in your Zoho CRM organization. Optionally filter results by module, webhook ID, and date range. If the from and to parameters are not specified, the API returns webhook failures from the last 30 days by default.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.webhooks.getFailures({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | No | Specify the unique identifier of the webhook whose failure records to retrieve. Refer to the [Get Webhooks](webhooks.yaml#$.paths./settings/automation/webhooks.get) resource for valid values. When omitted, failure records for all webhooks are returned. |
+| `module` | `string` | No | Specify the API name of the parent CRM module to filter webhooks. When omitted, webhooks across all modules are returned. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+| `from` | `string` | No | Specify the start date (inclusive) for the query window in YYYY-MM-DD format, evaluated in the organization's time zone. For webhook_failures, defaults to 30 days before **to**; earlier dates are clamped to that 30-day window. For usage_reports, defaults to 30 days before **to**. Future dates return 400 INVALID_DATA. |
+| `to` | `string` | No | Specify the end date (inclusive) for the query window in YYYY-MM-DD format, evaluated in the organization's time zone. Defaults to the current date at 23:59:59 when omitted. Must be on or after the **from** date. Future dates are rejected. |
+| `page` | `number \| string` | No | Specify the page number for paginated results. Defaults to 1 when omitted. Use together with per_page to navigate large result sets. |
+| `per_page` | `number \| string` | No | Specify the number of records to return per page. Default and maximum is **200**. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  webhook_failures?: {
+    webhook?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    entity_details?: {
+      module?: {
+        api_name?: string | null,
+        id?: string | null
+      } | null,
+      name?: string | null,
+      id?: string | null
+    } | null,
+    failure_time?: string | null,
+    failure_reason?: string | null,
+    id?: string | null,
+    workflow_rule?: {
+      name?: string | null,
+      id?: string | null
+    } | null
+  }[] | null,
+  info?: {
+    max_limit?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    page?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getUsageReports
+
+`webhooks.getUsageReports`
+
+Get webhook action usage reports. To retrieve usage statistics for webhook actions executed in your Zoho CRM organization. Specify the group_by parameter to control the granularity of results; optionally filter by automation feature type and date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.webhooks.getUsageReports({ group_by: 'date' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_by` | `date \| date,resource \| date,resource,type` | Yes | Specify the grouping criteria for usage data. Must include date. Possible values: **date** - Returns daily totals; the resource object is omitted from each row. **date,resource** - Returns per-action rows including resource.id and resource.name. **date,resource,type** - Returns per-action rows grouped by resource and type. |
+| `type` | `workflow_rules \| approval_process \| blueprint \| orchestrations \| wizards \| modules \| webhooks \| kiosks` | No | Specify the automation feature type to filter usage data. When omitted, usage across all supported feature types is returned. Possible values: **workflow_rules** - Workflow Rules. **approval_process** - Approval Process. **blueprint** - Blueprint. **orchestrations** - Orchestrations. **wizards** - Wizards. **modules** - Modules. **webhooks** - Webhooks. **kiosks** - Kiosks. |
+| `from` | `string` | No | Specify the start date (inclusive) for the query window in YYYY-MM-DD format, evaluated in the organization's time zone. For webhook_failures, defaults to 30 days before **to**; earlier dates are clamped to that 30-day window. For usage_reports, defaults to 30 days before **to**. Future dates return 400 INVALID_DATA. |
+| `to` | `string` | No | Specify the end date (inclusive) for the query window in YYYY-MM-DD format, evaluated in the organization's time zone. Defaults to the current date at 23:59:59 when omitted. Must be on or after the **from** date. Future dates are rejected. |
+| `page` | `number \| string` | No | Specify the page number for paginated results. Defaults to 1 when omitted. Use together with per_page to navigate large result sets. |
+| `per_page` | `number \| string` | No | Specify the number of records to return per page. Default and maximum is **200**. |
+| `sort_order` | `asc \| desc` | No | Specify the sort direction for list results. Defaults to desc when omitted. Possible values: **asc** - Ascending order. **desc** - Descending order. |
+| `include_inner_details` | `string` | No | Specify to request additional nested fields within usage report resource objects. Currently, only resource.layout_id is recognized; it adds layout_id inside the resource object when available, primarily for wizard usage rows. Other values are silently ignored. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data_usage?: {
+    date?: string | null,
+    resource?: {
+      id?: string | null,
+      name?: string | null,
+      layout_id?: string | null
+    } | null,
+    count?: number | null,
+    type?: string | null
+  }[] | null,
+  info?: {
+    per_page?: number | null,
+    count?: number | null,
+    page?: number | null,
+    more_records?: boolean | null,
+    max_limit?: number | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Get webhooks. To retrieve the list of all webhook action configurations available in your Zoho CRM organization. The response contains summary-level data for each webhook, including the module, URL, HTTP method, feature type, and audit metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | No | Specify the API name of the parent CRM module to filter webhooks. When omitted, webhooks across all modules are returned. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+| `page` | `number \| string` | No | Specify the page number for paginated results. Defaults to 1 when omitted. Use together with per_page to navigate large result sets. |
+| `per_page` | `number \| string` | No | Specify the number of records to return per page. Default and maximum is **200**. |
+| `sort_by` | `string` | No | Specify the field used to sort the webhook list. Currently only Modified_Time is accepted. Possible values: **Modified_Time** - Sort by the last modified timestamp. |
+| `sort_order` | `asc \| desc` | No | Specify the sort direction for list results. Defaults to desc when omitted. Possible values: **asc** - Ascending order. **desc** - Descending order. |
+| `feature_type` | `workflow \| approval_process \| blueprint_transition \| blueprint_state \| assignment_rules \| kiosk \| commandcenter_service` | No | Specify the automation feature type to filter webhooks. When omitted, webhooks of all feature types are returned. Possible values: **workflow** - Workflow Rule. **approval_process** - Approval Process. **blueprint_transition** - Blueprint transition. **blueprint_state** - Blueprint state. **assignment_rules** - Assignment Rules. **kiosk** - Kiosk feature. **commandcenter_service** - CommandCenter service. |
+| `related_module` | `string` | No | Specify the API name of a child or dependent module linked to the parent module (for example, Notes or Attachments). When omitted, webhooks across all related modules are returned. |
+| `filters` | `string` | No | Specify the JSON filter expression to narrow webhook results by name. The object must include field (with api_name), comparator, and value keys. The only supported comparator is contains, which performs a case-insensitive partial match on the webhook name. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  webhooks?: {
+    created_time?: string | null,
+    headers?: {
+      custom_parameters?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null | null,
+      module_parameters?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null | null
+    } | null,
+    lock_status?: {
+      locked?: boolean | null,
+      message?: string | null | null
+    } | null,
+    editable?: boolean | null,
+    module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null,
+    related_module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null | null,
+    url_parameters?: {
+      custom_parameters?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      module_parameters?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      user_defined_parameters?: {
+        name?: string | null,
+        value?: string | null
+      } | null
+    } | null | null,
+    deletable?: boolean | null,
+    description?: string | null | null,
+    source?: string | null | null,
+    body?: {
+      format?: string | null | null,
+      raw_data_content?: string | null | null,
+      type?: string | null,
+      form_data_content?: {
+        module_parameters?: {
+          name?: string | null,
+          value?: string | null
+        }[] | null,
+        user_defined_parameter?: {
+          name?: string | null,
+          value?: string | null
+        } | null,
+        custom_parameters?: {
+          name?: string | null,
+          value?: string | null
+        }[] | null
+      } | null
+    } | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    url?: string | null,
+    feature_type?: string | null,
+    http_method?: string | null,
+    modified_time?: string | null,
+    associated?: boolean | null,
+    name?: string | null,
+    modified_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    id?: string | null,
+    date_time_format?: {
+      datetime_format?: string | null,
+      date_format?: string | null,
+      time_zone?: string | null
+    } | null | null,
+    authentication?: {
+      connection_name?: string | null | null,
+      type?: string | null
+    } | null
+  }[] | null,
+  info?: {
+    max_limit?: number | null,
+    per_page?: number | null,
+    count?: number | null,
+    page?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update webhook by ID. To update the configuration of a specific webhook in your Zoho CRM organization using its ID. The module field cannot be changed after webhook creation. Read-only webhooks created by Marketplace extensions cannot be updated.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.webhooks.update({
+	webhookId: 'example',
+	webhooks: [{
+		name: 'example',
+		module: { api_name: 'example', id: '4876876000000333001' },
+		url: 'https://example.com/article',
+		http_method: 'POST',
+		authentication: { type: 'general' },
+		feature_type: 'workflow',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookId` | `string` | Yes | Specify the unique ID of the webhook to update. Refer to the [Get Webhooks](webhooks.yaml#$.paths./settings/automation/webhooks.get) resource for valid values. |
+| `webhooks` | `object[]` | Yes | Represents the list containing exactly one webhook object with the full replacement configuration. |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  id?: string,
+  name: string,
+  module: {
+    api_name: string,
+    id: string
+  },
+  url: string,
+  http_method: POST | GET | PUT | DELETE,
+  authentication: {
+    connection_name?: string | null,
+    type: general | connection
+  },
+  description?: string | null,
+  related_module?: {
+    api_name?: string,
+    id?: string
+  } | null,
+  feature_type: workflow | approval_process | blueprint_transition | blueprint_state | assignment_rules | kiosk | commandcenter_service,
+  headers?: {
+    custom_parameters?: {
+      name?: string,
+      value?: string
+    }[] | null,
+    module_parameters?: {
+      name?: string,
+      value?: string
+    }[] | null
+  },
+  url_parameters?: {
+    custom_parameters?: {
+      name?: string,
+      value?: string
+    }[],
+    module_parameters?: {
+      name?: string,
+      value?: string
+    }[],
+    user_defined_parameters?: {
+      name?: string,
+      value?: string
+    }
+  } | null,
+  body?: {
+    format: JSON | XML | Text | HTML | null,
+    raw_data_content?: string | null,
+    type: form_data | raw | none,
+    form_data_content?: {
+      module_parameters?: {
+        name?: string,
+        value?: string
+      }[],
+      user_defined_parameter?: {
+        name?: string,
+        value?: string
+      },
+      custom_parameters?: {
+        name?: string,
+        value?: string
+      }[]
+    }
+  },
+  date_time_format?: {
+    datetime_format?: string,
+    date_format?: string,
+    time_zone?: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object[] \| null` | No | Represents the list containing the operation result for the updated webhook. |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`webhooks.updateMany`
+
+Update webhooks. To update the configuration of an existing webhook in your Zoho CRM organization. The module field cannot be changed after creation. The request body must contain a webhooks array with exactly one webhook object. To retrieve valid module API names, refer to the Get Modules resource.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.webhooks.updateMany({
+	webhooks: [{
+		name: 'example',
+		module: { api_name: 'example', id: '4876876000000333001' },
+		url: 'https://example.com/article',
+		http_method: 'POST',
+		authentication: { type: 'general' },
+		feature_type: 'workflow',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object[]` | Yes | Represents the list containing exactly one webhook object with the full replacement configuration. |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  id?: string,
+  name: string,
+  module: {
+    api_name: string,
+    id: string
+  },
+  url: string,
+  http_method: POST | GET | PUT | DELETE,
+  authentication: {
+    connection_name?: string | null,
+    type: general | connection
+  },
+  description?: string | null,
+  related_module?: {
+    api_name?: string,
+    id?: string
+  } | null,
+  feature_type: workflow | approval_process | blueprint_transition | blueprint_state | assignment_rules | kiosk | commandcenter_service,
+  headers?: {
+    custom_parameters?: {
+      name?: string,
+      value?: string
+    }[] | null,
+    module_parameters?: {
+      name?: string,
+      value?: string
+    }[] | null
+  },
+  url_parameters?: {
+    custom_parameters?: {
+      name?: string,
+      value?: string
+    }[],
+    module_parameters?: {
+      name?: string,
+      value?: string
+    }[],
+    user_defined_parameters?: {
+      name?: string,
+      value?: string
+    }
+  } | null,
+  body?: {
+    format: JSON | XML | Text | HTML | null,
+    raw_data_content?: string | null,
+    type: form_data | raw | none,
+    form_data_content?: {
+      module_parameters?: {
+        name?: string,
+        value?: string
+      }[],
+      user_defined_parameter?: {
+        name?: string,
+        value?: string
+      },
+      custom_parameters?: {
+        name?: string,
+        value?: string
+      }[]
+    }
+  },
+  date_time_format?: {
+    datetime_format?: string,
+    date_format?: string,
+    time_zone?: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object[] \| null` | No | Represents the list containing the operation result for the updated webhook. |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

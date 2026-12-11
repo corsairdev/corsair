@@ -1,0 +1,1049 @@
+---
+title: "MailerLite API: Orders"
+sidebarTitle: "Orders"
+description: "MailerLite API reference for Orders: 6 `mailerlite.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MailerLite API reference](/plugins/mailerlite/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`orders.count`
+
+MailerLite count orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailerlite.api.orders.count({ shopId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+
+
+
+---
+
+## create
+
+`orders.create`
+
+MailerLite create orders.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailerlite.api.orders.create({
+	shopId: 'shop-1',
+	body: {
+		customer: { email: 'buyer@mailerlite.test', accepts_marketing: false },
+		cart: {
+			items: [{ ecommerce_product_id: 'product-1' }],
+		},
+		status: 'pending',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+Orders marked complete can trigger purchase automations and revenue attribution.
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  with_resource_id?: true
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  resource_id?: string,
+  customer: {
+    email: string,
+    resource_id?: string,
+    accepts_marketing?: boolean,
+    total_spent?: number,
+    create_subscriber?: boolean,
+    name?: string | null,
+    last_name?: string | null
+  },
+  cart: {
+    resource_id?: string,
+    items: {
+      resource_id?: string,
+      ecommerce_product_id?: string | number,
+      product_resource_id?: string,
+      ecommerce_product_variant_id?: string | number,
+      variant?: string,
+      quantity?: number,
+      price?: number
+    }[]
+  },
+  status?: pending | complete,
+  total_price?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  status?: pending | complete | null,
+  total?: number | string | null,
+  total_price?: number | string | null,
+  shop?: {
+    id: string | number,
+    name?: string | null,
+    url?: string | null,
+    currency?: string | null,
+    platform?: string | null,
+    group_id?: string | number | null,
+    group?: {
+      id: string | number,
+      name?: string | null,
+      active_count?: number | null,
+      sent_count?: number | null,
+      opens_count?: number | null,
+      clicks_count?: number | null,
+      open_rate?: number | {
+        float?: number,
+        string: string
+      } | null,
+      click_rate?: number | {
+        float?: number,
+        string: string
+      } | null,
+      total?: number | null,
+      unsubscribed_count?: number | null,
+      unconfirmed_count?: number | null,
+      bounced_count?: number | null,
+      junk_count?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null,
+    enable_popups?: boolean | null,
+    enabled?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  customer?: {
+    id: string | number,
+    email?: string | null,
+    resource_id?: string | null,
+    accepts_marketing?: boolean | null,
+    total_spent?: number | null,
+    orders_count?: number | null,
+    name?: string | null,
+    last_name?: string | null,
+    subscriber?: {
+      id: string | number,
+      email?: string,
+      status?: active | unsubscribed | unconfirmed | bounced | junk,
+      source?: string | null,
+      sent?: number | null,
+      opens_count?: number | null,
+      clicks_count?: number | null,
+      open_rate?: number | null,
+      click_rate?: number | null,
+      ip_address?: string | null,
+      subscribed_at?: string | null,
+      unsubscribed_at?: string | null,
+      opted_in_at?: string | null,
+      optin_ip?: string | null,
+      deleted_at?: string | null,
+      forget_at?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      fields?: Record<string, string | number | boolean | null>,
+      groups?: {
+        id: string | number,
+        name?: string | null,
+        active_count?: number | null,
+        sent_count?: number | null,
+        opens_count?: number | null,
+        clicks_count?: number | null,
+        open_rate?: number | {
+          float?: number,
+          string: string
+        } | null,
+        click_rate?: number | {
+          float?: number,
+          string: string
+        } | null,
+        total?: number | null,
+        unsubscribed_count?: number | null,
+        unconfirmed_count?: number | null,
+        bounced_count?: number | null,
+        junk_count?: number | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }[] | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  cart?: {
+    items?: {
+      id?: string | number,
+      ecommerce_product_id?: string | number,
+      ecommerce_product_variant_id?: string | number | null,
+      product?: {
+        id: string | number,
+        name?: string | null,
+        price?: number | string | null,
+        url?: string | null,
+        image?: string | null,
+        exclude_from_automations?: boolean | null,
+        enabled?: boolean | null,
+        categories?: {
+          id: string | number,
+          name?: string | null,
+          exclude_from_automations?: boolean | null,
+          products_count?: number | null,
+          created_at?: string | null,
+          updated_at?: string | null
+        }[] | null
+      } | null,
+      variant?: string | null,
+      quantity?: number | null,
+      price?: number | string | null
+    }[]
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  completed_at?: string | null,
+  attribution?: {
+    email_id: string | number,
+    type: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`orders.delete`
+
+MailerLite delete orders.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailerlite.api.orders.delete({ shopId: '1', orderId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | — |
+| `orderId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  with_resource_id?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  status?: pending | complete | null,
+  total?: number | string | null,
+  total_price?: number | string | null,
+  shop?: {
+    id: string | number,
+    name?: string | null,
+    url?: string | null,
+    currency?: string | null,
+    platform?: string | null,
+    group_id?: string | number | null,
+    group?: {
+      id: string | number,
+      name?: string | null,
+      active_count?: number | null,
+      sent_count?: number | null,
+      opens_count?: number | null,
+      clicks_count?: number | null,
+      open_rate?: number | {
+        float?: number,
+        string: string
+      } | null,
+      click_rate?: number | {
+        float?: number,
+        string: string
+      } | null,
+      total?: number | null,
+      unsubscribed_count?: number | null,
+      unconfirmed_count?: number | null,
+      bounced_count?: number | null,
+      junk_count?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null,
+    enable_popups?: boolean | null,
+    enabled?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  customer?: {
+    id: string | number,
+    email?: string | null,
+    resource_id?: string | null,
+    accepts_marketing?: boolean | null,
+    total_spent?: number | null,
+    orders_count?: number | null,
+    name?: string | null,
+    last_name?: string | null,
+    subscriber?: {
+      id: string | number,
+      email?: string,
+      status?: active | unsubscribed | unconfirmed | bounced | junk,
+      source?: string | null,
+      sent?: number | null,
+      opens_count?: number | null,
+      clicks_count?: number | null,
+      open_rate?: number | null,
+      click_rate?: number | null,
+      ip_address?: string | null,
+      subscribed_at?: string | null,
+      unsubscribed_at?: string | null,
+      opted_in_at?: string | null,
+      optin_ip?: string | null,
+      deleted_at?: string | null,
+      forget_at?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      fields?: Record<string, string | number | boolean | null>,
+      groups?: {
+        id: string | number,
+        name?: string | null,
+        active_count?: number | null,
+        sent_count?: number | null,
+        opens_count?: number | null,
+        clicks_count?: number | null,
+        open_rate?: number | {
+          float?: number,
+          string: string
+        } | null,
+        click_rate?: number | {
+          float?: number,
+          string: string
+        } | null,
+        total?: number | null,
+        unsubscribed_count?: number | null,
+        unconfirmed_count?: number | null,
+        bounced_count?: number | null,
+        junk_count?: number | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }[] | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  cart?: {
+    items?: {
+      id?: string | number,
+      ecommerce_product_id?: string | number,
+      ecommerce_product_variant_id?: string | number | null,
+      product?: {
+        id: string | number,
+        name?: string | null,
+        price?: number | string | null,
+        url?: string | null,
+        image?: string | null,
+        exclude_from_automations?: boolean | null,
+        enabled?: boolean | null,
+        categories?: {
+          id: string | number,
+          name?: string | null,
+          exclude_from_automations?: boolean | null,
+          products_count?: number | null,
+          created_at?: string | null,
+          updated_at?: string | null
+        }[] | null
+      } | null,
+      variant?: string | null,
+      quantity?: number | null,
+      price?: number | string | null
+    }[]
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  completed_at?: string | null,
+  attribution?: {
+    email_id: string | number,
+    type: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`orders.get`
+
+MailerLite get orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailerlite.api.orders.get({ shopId: '1', orderId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | — |
+| `orderId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  with_resource_id?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  status?: pending | complete | null,
+  total?: number | string | null,
+  total_price?: number | string | null,
+  shop?: {
+    id: string | number,
+    name?: string | null,
+    url?: string | null,
+    currency?: string | null,
+    platform?: string | null,
+    group_id?: string | number | null,
+    group?: {
+      id: string | number,
+      name?: string | null,
+      active_count?: number | null,
+      sent_count?: number | null,
+      opens_count?: number | null,
+      clicks_count?: number | null,
+      open_rate?: number | {
+        float?: number,
+        string: string
+      } | null,
+      click_rate?: number | {
+        float?: number,
+        string: string
+      } | null,
+      total?: number | null,
+      unsubscribed_count?: number | null,
+      unconfirmed_count?: number | null,
+      bounced_count?: number | null,
+      junk_count?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null,
+    enable_popups?: boolean | null,
+    enabled?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  customer?: {
+    id: string | number,
+    email?: string | null,
+    resource_id?: string | null,
+    accepts_marketing?: boolean | null,
+    total_spent?: number | null,
+    orders_count?: number | null,
+    name?: string | null,
+    last_name?: string | null,
+    subscriber?: {
+      id: string | number,
+      email?: string,
+      status?: active | unsubscribed | unconfirmed | bounced | junk,
+      source?: string | null,
+      sent?: number | null,
+      opens_count?: number | null,
+      clicks_count?: number | null,
+      open_rate?: number | null,
+      click_rate?: number | null,
+      ip_address?: string | null,
+      subscribed_at?: string | null,
+      unsubscribed_at?: string | null,
+      opted_in_at?: string | null,
+      optin_ip?: string | null,
+      deleted_at?: string | null,
+      forget_at?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      fields?: Record<string, string | number | boolean | null>,
+      groups?: {
+        id: string | number,
+        name?: string | null,
+        active_count?: number | null,
+        sent_count?: number | null,
+        opens_count?: number | null,
+        clicks_count?: number | null,
+        open_rate?: number | {
+          float?: number,
+          string: string
+        } | null,
+        click_rate?: number | {
+          float?: number,
+          string: string
+        } | null,
+        total?: number | null,
+        unsubscribed_count?: number | null,
+        unconfirmed_count?: number | null,
+        bounced_count?: number | null,
+        junk_count?: number | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }[] | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  cart?: {
+    items?: {
+      id?: string | number,
+      ecommerce_product_id?: string | number,
+      ecommerce_product_variant_id?: string | number | null,
+      product?: {
+        id: string | number,
+        name?: string | null,
+        price?: number | string | null,
+        url?: string | null,
+        image?: string | null,
+        exclude_from_automations?: boolean | null,
+        enabled?: boolean | null,
+        categories?: {
+          id: string | number,
+          name?: string | null,
+          exclude_from_automations?: boolean | null,
+          products_count?: number | null,
+          created_at?: string | null,
+          updated_at?: string | null
+        }[] | null
+      } | null,
+      variant?: string | null,
+      quantity?: number | null,
+      price?: number | string | null
+    }[]
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  completed_at?: string | null,
+  attribution?: {
+    email_id: string | number,
+    type: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orders.list`
+
+MailerLite list orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailerlite.api.orders.list({ shopId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  limit?: number,
+  page?: number,
+  sort?: id | created_at | -id | -created_at,
+  filter[
+    status
+  ]?: pending | complete,
+  filter[
+    customer
+  ]?: number,
+  filter[
+    attributed
+  ]?: boolean,
+  filter[
+    email_id
+  ]?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  status?: pending | complete | null,
+  total?: number | string | null,
+  total_price?: number | string | null,
+  shop?: {
+    id: string | number,
+    name?: string | null,
+    url?: string | null,
+    currency?: string | null,
+    platform?: string | null,
+    group_id?: string | number | null,
+    group?: {
+      id: string | number,
+      name?: string | null,
+      active_count?: number | null,
+      sent_count?: number | null,
+      opens_count?: number | null,
+      clicks_count?: number | null,
+      open_rate?: number | {
+        float?: number,
+        string: string
+      } | null,
+      click_rate?: number | {
+        float?: number,
+        string: string
+      } | null,
+      total?: number | null,
+      unsubscribed_count?: number | null,
+      unconfirmed_count?: number | null,
+      bounced_count?: number | null,
+      junk_count?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null,
+    enable_popups?: boolean | null,
+    enabled?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  customer?: {
+    id: string | number,
+    email?: string | null,
+    resource_id?: string | null,
+    accepts_marketing?: boolean | null,
+    total_spent?: number | null,
+    orders_count?: number | null,
+    name?: string | null,
+    last_name?: string | null,
+    subscriber?: {
+      id: string | number,
+      email?: string,
+      status?: active | unsubscribed | unconfirmed | bounced | junk,
+      source?: string | null,
+      sent?: number | null,
+      opens_count?: number | null,
+      clicks_count?: number | null,
+      open_rate?: number | null,
+      click_rate?: number | null,
+      ip_address?: string | null,
+      subscribed_at?: string | null,
+      unsubscribed_at?: string | null,
+      opted_in_at?: string | null,
+      optin_ip?: string | null,
+      deleted_at?: string | null,
+      forget_at?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      fields?: Record<string, string | number | boolean | null>,
+      groups?: {
+        id: string | number,
+        name?: string | null,
+        active_count?: number | null,
+        sent_count?: number | null,
+        opens_count?: number | null,
+        clicks_count?: number | null,
+        open_rate?: number | {
+          float?: number,
+          string: string
+        } | null,
+        click_rate?: number | {
+          float?: number,
+          string: string
+        } | null,
+        total?: number | null,
+        unsubscribed_count?: number | null,
+        unconfirmed_count?: number | null,
+        bounced_count?: number | null,
+        junk_count?: number | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }[] | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  cart?: {
+    items?: {
+      id?: string | number,
+      ecommerce_product_id?: string | number,
+      ecommerce_product_variant_id?: string | number | null,
+      product?: {
+        id: string | number,
+        name?: string | null,
+        price?: number | string | null,
+        url?: string | null,
+        image?: string | null,
+        exclude_from_automations?: boolean | null,
+        enabled?: boolean | null,
+        categories?: {
+          id: string | number,
+          name?: string | null,
+          exclude_from_automations?: boolean | null,
+          products_count?: number | null,
+          created_at?: string | null,
+          updated_at?: string | null
+        }[] | null
+      } | null,
+      variant?: string | null,
+      quantity?: number | null,
+      price?: number | string | null
+    }[]
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  completed_at?: string | null,
+  attribution?: {
+    email_id: string | number,
+    type: string
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number,
+  last_page?: number,
+  per_page?: number,
+  total?: number,
+  next_cursor?: string | null,
+  prev_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`orders.update`
+
+MailerLite update orders.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailerlite.api.orders.update({
+	shopId: '1',
+	orderId: '1',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shopId` | `string` | Yes | — |
+| `orderId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  with_resource_id?: true
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  status?: pending | complete,
+  total_price?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  status?: pending | complete | null,
+  total?: number | string | null,
+  total_price?: number | string | null,
+  shop?: {
+    id: string | number,
+    name?: string | null,
+    url?: string | null,
+    currency?: string | null,
+    platform?: string | null,
+    group_id?: string | number | null,
+    group?: {
+      id: string | number,
+      name?: string | null,
+      active_count?: number | null,
+      sent_count?: number | null,
+      opens_count?: number | null,
+      clicks_count?: number | null,
+      open_rate?: number | {
+        float?: number,
+        string: string
+      } | null,
+      click_rate?: number | {
+        float?: number,
+        string: string
+      } | null,
+      total?: number | null,
+      unsubscribed_count?: number | null,
+      unconfirmed_count?: number | null,
+      bounced_count?: number | null,
+      junk_count?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null,
+    enable_popups?: boolean | null,
+    enabled?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  customer?: {
+    id: string | number,
+    email?: string | null,
+    resource_id?: string | null,
+    accepts_marketing?: boolean | null,
+    total_spent?: number | null,
+    orders_count?: number | null,
+    name?: string | null,
+    last_name?: string | null,
+    subscriber?: {
+      id: string | number,
+      email?: string,
+      status?: active | unsubscribed | unconfirmed | bounced | junk,
+      source?: string | null,
+      sent?: number | null,
+      opens_count?: number | null,
+      clicks_count?: number | null,
+      open_rate?: number | null,
+      click_rate?: number | null,
+      ip_address?: string | null,
+      subscribed_at?: string | null,
+      unsubscribed_at?: string | null,
+      opted_in_at?: string | null,
+      optin_ip?: string | null,
+      deleted_at?: string | null,
+      forget_at?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      fields?: Record<string, string | number | boolean | null>,
+      groups?: {
+        id: string | number,
+        name?: string | null,
+        active_count?: number | null,
+        sent_count?: number | null,
+        opens_count?: number | null,
+        clicks_count?: number | null,
+        open_rate?: number | {
+          float?: number,
+          string: string
+        } | null,
+        click_rate?: number | {
+          float?: number,
+          string: string
+        } | null,
+        total?: number | null,
+        unsubscribed_count?: number | null,
+        unconfirmed_count?: number | null,
+        bounced_count?: number | null,
+        junk_count?: number | null,
+        created_at?: string | null,
+        updated_at?: string | null
+      }[] | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  cart?: {
+    items?: {
+      id?: string | number,
+      ecommerce_product_id?: string | number,
+      ecommerce_product_variant_id?: string | number | null,
+      product?: {
+        id: string | number,
+        name?: string | null,
+        price?: number | string | null,
+        url?: string | null,
+        image?: string | null,
+        exclude_from_automations?: boolean | null,
+        enabled?: boolean | null,
+        categories?: {
+          id: string | number,
+          name?: string | null,
+          exclude_from_automations?: boolean | null,
+          products_count?: number | null,
+          created_at?: string | null,
+          updated_at?: string | null
+        }[] | null
+      } | null,
+      variant?: string | null,
+      quantity?: number | null,
+      price?: number | string | null
+    }[]
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  completed_at?: string | null,
+  attribution?: {
+    email_id: string | number,
+    type: string
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

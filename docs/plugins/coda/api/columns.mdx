@@ -1,0 +1,331 @@
+---
+title: "Coda API: Columns"
+sidebarTitle: "Columns"
+description: "Coda API reference for Columns: 2 `coda.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Coda API reference](/plugins/coda/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`columns.get`
+
+Get details about a column
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.columns.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `tableIdOrName` | `string` | Yes | ID or name of the table. Names are discouraged because they're easily prone to being changed by users. If you're using a name, be sure to URI-encode it. |
+| `columnIdOrName` | `string` | Yes | ID or name of the column. Names are discouraged because they're easily prone to being changed by users. If you're using a name, be sure to URI-encode it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `column` | Yes | — |
+| `href` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `display` | `boolean` | No | — |
+| `calculated` | `boolean` | No | — |
+| `formula` | `string` | No | — |
+| `defaultValue` | `string` | No | — |
+| `format` | `object` | Yes | — |
+| `parent` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="format full type">
+
+```text
+{
+  type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+  isArray: boolean,
+  label?: string,
+  disableIf?: string,
+  action?: string
+} | {
+  type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+  isArray: boolean,
+  displayType: toggle | check
+} | {
+  type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+  isArray: boolean,
+  format?: string
+} | {
+  type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+  isArray: boolean,
+  dateFormat?: string,
+  timeFormat?: string
+} | {
+  type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+  isArray: boolean,
+  precision?: number,
+  maxUnit?: days | hours | minutes | seconds
+} | {
+  type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+  isArray: boolean,
+  display?: iconAndEmail | iconOnly | emailOnly,
+  autocomplete?: boolean
+} | {
+  type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+  isArray: boolean,
+  display?: iconOnly | url | title | card | embed,
+  force?: boolean
+} | {
+  type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+  isArray: boolean,
+  currencyCode?: string,
+  precision?: number,
+  format?: currency | accounting | financial
+} | {
+  type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+  isArray: boolean,
+  width: number | string,
+  height: number | string,
+  style: auto | circle
+} | {
+  type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+  isArray: boolean,
+  precision?: number,
+  useThousandsSeparator?: boolean
+} | {
+  type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+  isArray: boolean,
+  table: {
+    id: string,
+    type: table,
+    tableType: table | view | database,
+    href: string,
+    browserLink: string,
+    name: string,
+    parent?: {
+      id: string,
+      type: page,
+      href: string,
+      browserLink: string,
+      name: string
+    }
+  }
+} | {
+  type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+  isArray: boolean,
+  options?: {
+    name: string,
+    backgroundColor?: string,
+    foregroundColor?: string
+  }[]
+} | {
+  type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+  isArray: boolean
+} | {
+  type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+  isArray: boolean,
+  maximum: number,
+  icon: star | circle | fire | bug | diamond | bell | thumbsup | heart | chili | smiley | lightning | currency | coffee | person | battery | cocktail | cloud | sun | checkmark | lightbulb
+} | {
+  type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+  isArray: boolean,
+  minimum?: number | string,
+  maximum?: number | string,
+  step?: number | string,
+  displayType?: slider | progress,
+  showValue?: boolean
+} | {
+  type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+  isArray: boolean,
+  format?: string
+}
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  id: string,
+  type: table,
+  tableType: table | view | database,
+  href: string,
+  browserLink: string,
+  name: string,
+  parent?: {
+    id: string,
+    type: page,
+    href: string,
+    browserLink: string,
+    name: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`columns.list`
+
+List columns in a table
+
+**Risk:** `read`
+
+```ts
+await corsair.coda.api.columns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `docId` | `string` | Yes | ID of the doc. |
+| `tableIdOrName` | `string` | Yes | ID or name of the table. Names are discouraged because they're easily prone to being changed by users. If you're using a name, be sure to URI-encode it. |
+| `limit` | `number` | No | Maximum number of results to return in this query. |
+| `pageToken` | `string` | No | An opaque token used to fetch the next page of results. |
+| `visibleOnly` | `boolean` | No | If true, returns only visible columns for the table. This parameter only applies to base tables, and not views. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `href` | `string` | No | — |
+| `nextPageToken` | `string` | No | — |
+| `nextPageLink` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  type: column,
+  href: string,
+  name: string,
+  display?: boolean,
+  calculated?: boolean,
+  formula?: string,
+  defaultValue?: string,
+  format: {
+    type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+    isArray: boolean,
+    label?: string,
+    disableIf?: string,
+    action?: string
+  } | {
+    type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+    isArray: boolean,
+    displayType: toggle | check
+  } | {
+    type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+    isArray: boolean,
+    format?: string
+  } | {
+    type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+    isArray: boolean,
+    dateFormat?: string,
+    timeFormat?: string
+  } | {
+    type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+    isArray: boolean,
+    precision?: number,
+    maxUnit?: days | hours | minutes | seconds
+  } | {
+    type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+    isArray: boolean,
+    display?: iconAndEmail | iconOnly | emailOnly,
+    autocomplete?: boolean
+  } | {
+    type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+    isArray: boolean,
+    display?: iconOnly | url | title | card | embed,
+    force?: boolean
+  } | {
+    type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+    isArray: boolean,
+    currencyCode?: string,
+    precision?: number,
+    format?: currency | accounting | financial
+  } | {
+    type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+    isArray: boolean,
+    width: number | string,
+    height: number | string,
+    style: auto | circle
+  } | {
+    type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+    isArray: boolean,
+    precision?: number,
+    useThousandsSeparator?: boolean
+  } | {
+    type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+    isArray: boolean,
+    table: {
+      id: string,
+      type: table,
+      tableType: table | view | database,
+      href: string,
+      browserLink: string,
+      name: string,
+      parent?: {
+        id: string,
+        type: page,
+        href: string,
+        browserLink: string,
+        name: string
+      }
+    }
+  } | {
+    type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+    isArray: boolean,
+    options?: {
+      name: string,
+      backgroundColor?: string,
+      foregroundColor?: string
+    }[]
+  } | {
+    type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+    isArray: boolean
+  } | {
+    type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+    isArray: boolean,
+    maximum: number,
+    icon: star | circle | fire | bug | diamond | bell | thumbsup | heart | chili | smiley | lightning | currency | coffee | person | battery | cocktail | cloud | sun | checkmark | lightbulb
+  } | {
+    type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+    isArray: boolean,
+    minimum?: number | string,
+    maximum?: number | string,
+    step?: number | string,
+    displayType?: slider | progress,
+    showValue?: boolean
+  } | {
+    type: text | person | lookup | number | percent | currency | date | dateTime | time | duration | email | link | slider | scale | image | imageReference | attachments | button | checkbox | select | packObject | reaction | canvas | other,
+    isArray: boolean,
+    format?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

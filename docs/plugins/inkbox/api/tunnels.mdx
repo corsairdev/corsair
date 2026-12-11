@@ -1,0 +1,223 @@
+---
+title: "Inkbox API: Tunnels"
+sidebarTitle: "Tunnels"
+description: "Inkbox API reference for Tunnels: 4 `inkbox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Inkbox API reference](/plugins/inkbox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`tunnels.get`
+
+Returns one tunnel by `tunnel_id`, with its public host, TLS mode, certificate details and whether it is connected right now.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.tunnels.get({ tunnel_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tunnel_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `tunnel_name` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null \| null` | No | Identifier of the identity associated with this tunnel, when available. |
+| `tls_mode` | `string \| null` | No | — |
+| `cert_pem` | `string \| null \| null` | No | — |
+| `cert_fingerprint_sha256` | `string \| null \| null` | No | — |
+| `cert_expires_at` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `last_connected_at` | `string \| null \| null` | No | — |
+| `last_connected_ip_addr` | `string \| null \| null` | No | Caller IP (leftmost X-Forwarded-For hop, falling back to the direct peer) recorded at the most recent /_system/hello. |
+| `last_disconnected_at` | `string \| null \| null` | No | Best-effort timestamp of the most recently observed transition from connected to disconnected. Null means no disconnect has been recorded. Use ``currently_connected`` for current liveness. |
+| `currently_connected` | `boolean \| null` | No | Live agent-connection state at read time: true if at least one agent connection is registered in Redis. Always resolved live on every tunnels endpoint — runtime state never appears as a stale placeholder. Identity payloads embed ``TunnelSummaryResponse`` instead, which carries no liveness. |
+| `public_host` | `string \| null` | No | Per-tunnel public hostname, e.g. ``my-agent.inkboxwire.com`` in production (non-production environments include the environment label in the tunnel zone, e.g. ``my-agent.beta.inkboxwire.com``). Use this for constructing the public URL the third party hits. |
+| `zone` | `string \| null` | No | Tunnel zone host, e.g. ``inkboxwire.com`` in production. Use this as the data-plane h2 endpoint — the agent connects to ``https://{zone}/_system/connect``, not to ``https://{public_host}/_system/connect``. |
+| `metadata` | `object \| null` | No | Customer-supplied free-form metadata, set via ``PATCH /tunnels/{id}`` with ``metadata={...}``. Returned as-is on read. Empty dict (``{}``) when unset or cleared. Capped at 4 KB serialized JSON; over-limit writes return 422. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tunnels.list`
+
+Lists all tunnels in the organization, each with its public host and whether it is connected right now.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.tunnels.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tunnels` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tunnels full type">
+
+```text
+{
+  id?: string | null,
+  organization_id?: string | null,
+  tunnel_name?: string | null,
+  agent_identity_id?: string | null | null,
+  tls_mode?: string | null,
+  cert_pem?: string | null | null,
+  cert_fingerprint_sha256?: string | null | null,
+  cert_expires_at?: string | null | null,
+  status?: string | null,
+  last_connected_at?: string | null | null,
+  last_connected_ip_addr?: string | null | null,
+  last_disconnected_at?: string | null | null,
+  currently_connected?: boolean | null,
+  public_host?: string | null,
+  zone?: string | null,
+  metadata?: {
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## signCsr
+
+`tunnels.signCsr`
+
+Signs a certificate signing request (`csr_pem`, CN = tunnel hostname) for a passthrough-TLS tunnel and returns the certificate and chain.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.tunnels.signCsr({ tunnel_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', csr_pem: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tunnel_id` | `string` | Yes | — |
+| `csr_pem` | `string` | Yes | PEM-encoded CSR. CN must equal the tunnel hostname. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cert_pem` | `string \| null` | No | — |
+| `chain_pem` | `string \| null` | No | — |
+| `cert_fingerprint_sha256` | `string \| null` | No | — |
+| `cert_expires_at` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`tunnels.update`
+
+Updates a tunnel's free-form `metadata` (null or &#123;&#125; clears it). The tunnel name and TLS mode cannot change.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.tunnels.update({ tunnel_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tunnel_id` | `string` | Yes | — |
+| `metadata` | `object \| null` | No | Free-form metadata dict; pass ``null`` or ``{}`` to clear (both clear to ``{}`` since the underlying column is non-nullable). Capped at 4 KB serialized JSON. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `organization_id` | `string \| null` | No | — |
+| `tunnel_name` | `string \| null` | No | — |
+| `agent_identity_id` | `string \| null \| null` | No | Identifier of the identity associated with this tunnel, when available. |
+| `tls_mode` | `string \| null` | No | — |
+| `cert_pem` | `string \| null \| null` | No | — |
+| `cert_fingerprint_sha256` | `string \| null \| null` | No | — |
+| `cert_expires_at` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `last_connected_at` | `string \| null \| null` | No | — |
+| `last_connected_ip_addr` | `string \| null \| null` | No | Caller IP (leftmost X-Forwarded-For hop, falling back to the direct peer) recorded at the most recent /_system/hello. |
+| `last_disconnected_at` | `string \| null \| null` | No | Best-effort timestamp of the most recently observed transition from connected to disconnected. Null means no disconnect has been recorded. Use ``currently_connected`` for current liveness. |
+| `currently_connected` | `boolean \| null` | No | Live agent-connection state at read time: true if at least one agent connection is registered in Redis. Always resolved live on every tunnels endpoint — runtime state never appears as a stale placeholder. Identity payloads embed ``TunnelSummaryResponse`` instead, which carries no liveness. |
+| `public_host` | `string \| null` | No | Per-tunnel public hostname, e.g. ``my-agent.inkboxwire.com`` in production (non-production environments include the environment label in the tunnel zone, e.g. ``my-agent.beta.inkboxwire.com``). Use this for constructing the public URL the third party hits. |
+| `zone` | `string \| null` | No | Tunnel zone host, e.g. ``inkboxwire.com`` in production. Use this as the data-plane h2 endpoint — the agent connects to ``https://{zone}/_system/connect``, not to ``https://{public_host}/_system/connect``. |
+| `metadata` | `object \| null` | No | Customer-supplied free-form metadata, set via ``PATCH /tunnels/{id}`` with ``metadata={...}``. Returned as-is on read. Empty dict (``{}``) when unset or cleared. Capped at 4 KB serialized JSON; over-limit writes return 422. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

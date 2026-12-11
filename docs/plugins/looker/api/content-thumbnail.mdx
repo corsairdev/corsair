@@ -1,0 +1,52 @@
+---
+title: "Looker API: Content Thumbnail"
+sidebarTitle: "Content Thumbnail"
+description: "Looker API reference for Content Thumbnail: 1 `looker.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Looker API reference](/plugins/looker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`contentThumbnail.get`
+
+Get Content Thumbnail.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.contentThumbnail.get({ type: 'boolean', resource_id: '107' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | Either dashboard or look |
+| `resource_id` | `string` | Yes | ID of the dashboard or look to render |
+| `reload` | `string` | No | Whether or not to refresh the rendered image with the latest content |
+| `theme` | `string` | No | Light or dark background. Default is "light" |
+| `format` | `string` | No | A value of png produces a thumbnail in PNG format instead of SVG (default) |
+| `width` | `number` | No | The width of the image if format is supplied |
+| `height` | `number` | No | The height of the image if format is supplied |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+

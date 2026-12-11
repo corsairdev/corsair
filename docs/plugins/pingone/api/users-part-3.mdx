@@ -1,0 +1,2301 @@
+---
+title: "PingOne API: Users, part 3 of 3"
+sidebarTitle: "Users (3/3)"
+description: "PingOne API reference for Users, part 3 of 3: 28 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `users.verifyDeviceOwnership` to `users.verifyTransactions.updateDocument`. Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## verifyDeviceOwnership
+
+`users.verifyDeviceOwnership`
+
+Compares full name or first name and last name, email, and mobile phone number with thousands of commercial databases and hundreds of fraud alerts. The service returns match-level indicators for phone to name, email to name, and email to phone. Needs the PingOne permission `idverifications:create:deviceOwnershipVerification`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.users.verifyDeviceOwnership({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae',
+	requirements: {
+		name: { value: 'Edith Xylander' },
+		email: { value: 'edith.xylander@pingidentity.com' },
+		phone: { value: '512-992-6419' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+| `requirements` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requirements full type">
+
+```text
+{
+  name?: {
+    value?: string
+  },
+  email?: {
+    value?: string
+  },
+  phone?: {
+    value?: string
+  },
+  given_name?: {
+    value?: string
+  },
+  family_name?: {
+    value?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nsr` | `string \| null` | No | — |
+| `transid` | `string \| null` | No | — |
+| `errorcode` | `string \| null` | No | — |
+| `identityRisk` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="identityRisk full type">
+
+```text
+{
+  identityVerification?: {
+    verifiedComponents?: string | null,
+    unverifiedComponents?: string | null,
+    phoneToName?: string[] | null,
+    phoneToFirstName?: string[] | null,
+    addressToPhone?: string[] | null,
+    emailToPhone?: string[] | null,
+    addressToName?: string | null,
+    emailToName?: string | null,
+    emailToAddress?: string | null,
+    addressCurrent?: string | null
+  } | null,
+  phoneToName?: string[] | null,
+  phoneToFirstName?: string[] | null,
+  addressToPhone?: string[] | null,
+  emailToPhone?: string[] | null,
+  addressToName?: string | null,
+  emailToName?: string | null,
+  emailToAddress?: string | null,
+  addressCurrent?: string | null,
+  phone?: {
+    prepaid?: string | null,
+    techType?: string | null,
+    phoneType?: string | null,
+    mvno?: string | null,
+    carrier?: string | null,
+    spn?: number | null,
+    usage?: {
+      serviceTenure?: string | null,
+      usage2mo?: string | null,
+      usage12mo?: string | null
+    } | null,
+    nameChange?: {
+      nameChange?: string | null,
+      nameChangeType?: string | null,
+      numNameChange?: string | null,
+      source?: string | null
+    } | null,
+    indicators?: {
+      phoneComp?: {
+        1?: {
+          decision?: string | null
+        } | null
+      } | null
+    } | null
+  }[] | null,
+  email?: {
+    validation?: string | null,
+    emailFound?: string | null,
+    firstActive?: string | null,
+    lastActive?: string | null,
+    activeTenure?: string | null
+  } | null,
+  useCase?: string | null,
+  correlationID?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyEmail
+
+`users.verifyEmail`
+
+Verifies a user's email using a verification code. The request body requires the `verificationCode` attribute identifying the verification code sent to the user's email address to check the account. This operation uses the `application/vnd.pingidentity.user.emailVerification.verify+json` custom content type in the request header. After the request completes successfully, the `emailVerified` property is set to `true`. Needs the PingOne permission `dir:verify:user`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.users.verifyEmail({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae', verificationCode: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+| `verificationCode` | `string` | Yes | The verification code PingOne sent to the user's email address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `identityProvider` | `object \| null` | No | — |
+| `population` | `object \| null` | No | — |
+| `lifecycle` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `emailVerified` | `boolean \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `verifyStatus` | `string \| null` | No | — |
+| `emailVerifiedAt` | `string \| null` | No | — |
+| `mfaEnabled` | `boolean \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  population?: {
+    href?: string | null
+  } | null,
+  devices?: {
+    href?: string | null
+  } | null,
+  roleAssignments?: {
+    href?: string | null
+  } | null,
+  password?: {
+    href?: string | null
+  } | null,
+  password.reset?: {
+    href?: string | null
+  } | null,
+  password.set?: {
+    href?: string | null
+  } | null,
+  password.check?: {
+    href?: string | null
+  } | null,
+  password.recover?: {
+    href?: string | null
+  } | null,
+  linkedAccounts?: {
+    href?: string | null
+  } | null,
+  account.sendVerificationCode?: {
+    href?: string | null
+  } | null,
+  memberOfGroups?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="identityProvider full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="population full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lifecycle full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="account full type">
+
+```text
+{
+  canAuthenticate?: boolean | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyIdentityData
+
+`users.verifyIdentityData`
+
+Compares the following information against thousands of commercial databases and hundreds of fraud alerts: first name, last name, current addresses, Social Security number, national identity card number or Australian Medicare card details, date of birth, and mobile phone number. The service returns a confidence level of the match, raw data from the vendor, and data from best match source if available. Needs the PingOne permission `idverifications:create:dataBasedIdentityVerification`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.users.verifyIdentityData({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae',
+	requirements: {
+		given_name: { value: 'Edith' },
+		family_name: { value: 'Xylander' },
+		address_street: { value: '4471 Sundown Lane' },
+		address_city: { value: 'Austin' },
+		address_state: { value: 'TX' },
+		address_zip: { value: '78746' },
+		birth_date: { value: '1991-09-29' },
+		national_id_number: { value: '123456789' },
+		phone: { value: '512-992-6419' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+| `requirements` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requirements full type">
+
+```text
+{
+  given_name?: {
+    value: string
+  },
+  family_name?: {
+    value: string
+  },
+  address_street?: {
+    value?: string
+  },
+  address_city?: {
+    value?: string
+  },
+  address_state?: {
+    value?: string
+  },
+  address_zip?: {
+    value?: string
+  },
+  birth_date?: {
+    value?: string
+  },
+  national_id_number?: {
+    value?: string
+  },
+  phone?: {
+    value?: string
+  },
+  address_street_line2?: {
+    value?: string
+  },
+  country_code?: {
+    value?: string
+  },
+  medicare_card_no?: {
+    value?: string
+  },
+  medicare_card_type?: {
+    value?: string
+  },
+  medicare_expiry?: {
+    value?: string
+  },
+  medicare_reference_no?: {
+    value?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `confidence` | `string \| null` | No | — |
+| `bestMatch` | `object \| null` | No | — |
+| `creditBureau` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bestMatch full type">
+
+```text
+{
+  firstName?: string | null,
+  lastName?: string | null,
+  fullName?: string | null,
+  addressQualifier?: string | null,
+  addressStatus?: string | null,
+  addressStreet?: string | null,
+  addressCity?: string | null,
+  addressState?: string | null,
+  addressZip?: string | null,
+  birthDate?: string | null,
+  nationalIdNumber?: string | null,
+  phoneQualifier?: string | null,
+  phoneType?: string | null,
+  phone?: string | null,
+  source?: string | null,
+  sourceIsBestMatch?: string | null,
+  additionalHistory?: {
+    address?: {
+      qualifier?: string | null,
+      status?: string | null,
+      addressStreet?: string | null,
+      addressCity?: string | null,
+      addressState?: string | null,
+      addressZip?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="creditBureau full type">
+
+```text
+{
+  document?: string | null,
+  version?: string | null,
+  transactionControl?: {
+    subscriber?: {
+      industryCode?: string | null,
+      memberCode?: string | null,
+      inquirySubscriberPrefixCode?: string | null,
+      name?: {
+        unparsed?: string | null
+      } | null
+    } | null,
+    options?: {
+      country?: string | null,
+      language?: string | null
+    } | null,
+    tracking?: {
+      id?: string | null,
+      transactionTimeStamp?: string | null
+    } | null
+  } | null,
+  product?: {
+    code?: string | null,
+    subject?: {
+      number?: number | null,
+      subjectRecord?: {
+        fileNumber?: string | null,
+        fileSummary?: {
+          fileHitIndicator?: string | null,
+          creditDataStatus?: {
+            suppressed?: boolean | null,
+            doNotPromote?: {
+              indicator?: boolean | null
+            } | null,
+            freeze?: {
+              indicator?: boolean | null
+            } | null,
+            minor?: boolean | null,
+            disputed?: boolean | null
+          } | null
+        } | null,
+        indicative?: {
+          name?: {
+            source?: string | null,
+            person?: {
+              first?: string | null,
+              last?: string | null,
+              middle?: string | null,
+              generationalSuffix?: string | null
+            } | null,
+            qualifier?: string | null
+          }[] | null,
+          address?: {
+            source?: string | null,
+            status?: string | null,
+            qualifier?: string | null,
+            street?: {
+              number?: string | null,
+              name?: string | null,
+              type?: string | null,
+              unit?: {
+                number?: string | null
+              } | null
+            } | null,
+            location?: {
+              city?: string | null,
+              state?: string | null,
+              zipCode?: string | null
+            } | null,
+            dateReported?: {
+              estimatedDay?: boolean | null,
+              estimatedMonth?: boolean | null,
+              estimatedCentury?: boolean | null,
+              estimatedYear?: boolean | null,
+              value?: string | null
+            } | null,
+            classification?: {
+              usps?: string | null,
+              type?: string | null
+            } | null
+          }[] | null,
+          socialSecurity?: {
+            source?: string | null,
+            masked?: string | null,
+            number?: string | null,
+            identificationIssuance?: {
+              type?: string | null,
+              status?: string | null,
+              yearRange?: {
+                startYear?: string | null,
+                endYear?: string | null
+              } | null,
+              state?: string | null,
+              ageObtained?: {
+                rangeStart?: string | null,
+                rangeEnd?: string | null
+              } | null
+            } | null
+          }[] | null,
+          dateOfBirth?: {
+            source?: string | null,
+            estimatedDay?: boolean | null,
+            estimatedMonth?: boolean | null,
+            estimatedCentury?: boolean | null,
+            estimatedYear?: boolean | null,
+            value?: string | null
+          }[] | null,
+          age?: {
+            source?: string | null,
+            value?: string | null
+          }[] | null,
+          phone?: {
+            source?: string | null,
+            number?: {
+              qualifier?: string | null,
+              type?: string | null,
+              areaCode?: string | null,
+              exchange?: string | null,
+              suffix?: string | null
+            } | null
+          }[] | null,
+          gender?: {
+            source?: string | null,
+            value?: string | null
+          }[] | null
+        } | null,
+        custom?: {
+          idmanagerVerAnalysisV2?: {
+            verificationSummary?: {
+              riskIndicator?: string | null,
+              bestMatch?: string | null,
+              verificationPoint?: number | null,
+              lowerThreshold?: number | null,
+              upperThreshold?: number | null
+            } | null,
+            fraudAnalysis?: {
+              location?: {
+              } | null,
+              employment?: {
+              } | null
+            } | null,
+            verificationAnalysis?: {
+              source?: string | null,
+              verificationStatus?: string | null,
+              firstNameVerification?: string | null,
+              middleNameVerification?: string | null,
+              lastNameVerification?: string | null,
+              nameSuffixVerification?: string | null,
+              currentAddressVerification?: string | null,
+              previousAddressVerification?: string | null,
+              phoneNumberVerification?: string | null,
+              ssnVerification?: string | null,
+              dateOfBirthVerification?: string | null
+            }[] | null
+          } | null
+        } | null,
+        addOnProduct?: {
+          code?: string | null,
+          status?: string | null,
+          idManagerVerification?: {
+            searchStatus?: string | null
+          } | null
+        } | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyTransactions.addDocument
+
+`users.verifyTransactions.addDocument`
+
+Submits a document to a verification transaction. Needs the PingOne permission `idverifications:create:document`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.users.verifyTransactions.addDocument({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae',
+	transactionID: 'f181037f-23d7-52e4-b612-01500626b31b',
+	type: 'Selfie',
+	value: 'SGVsbG8gZnJvbSBDb3JzYWly',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+| `transactionID` | `string` | Yes | The ID of the transaction. |
+| `type` | `string` | Yes | — |
+| `value` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `verifyTransaction` | `object \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `value` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `source` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  user?: {
+    href?: string | null
+  } | null,
+  verifyTransaction?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="verifyTransaction full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  provider?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyTransactions.completeDocuments
+
+`users.verifyTransactions.completeDocuments`
+
+Use this call with a Content-Type of `application/vnd.pingidentity.documents.complete+json` to have the service complete processing all documents submitted to a verification transaction. This request requires no body. Note: This completes processing documents that have been collected and prohibits submitting more documents. This returns an error if not enough documents have been provided for the required verification types. For a list of permitted document types and the format of their values, refer to Document types and values. Needs the PingOne permission `idverifications:update:document`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.users.verifyTransactions.completeDocuments({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae', transactionID: 'f181037f-23d7-52e4-b612-01500626b31b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+| `transactionID` | `string` | Yes | The ID of the transaction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `verifyTransaction` | `object \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `value` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `source` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  user?: {
+    href?: string | null
+  } | null,
+  verifyTransaction?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="verifyTransaction full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  provider?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyTransactions.create
+
+`users.verifyTransactions.create`
+
+Create a new verify transaction for the specified user with this call. Needs the PingOne permission `idverifications:create:verifyTransactions`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.users.verifyTransactions.create({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## verifyTransactions.delete
+
+`users.verifyTransactions.delete`
+
+Deletes the specified verify transaction for the user in the environment. The request returns `204 No Content` if successful. Needs the PingOne permission `idverifications:delete:verifyTransactions`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.users.verifyTransactions.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae', transactionID: 'f181037f-23d7-52e4-b612-01500626b31b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+| `transactionID` | `string` | Yes | The ID of the transaction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## verifyTransactions.deleteAllMetadata
+
+`users.verifyTransactions.deleteAllMetadata`
+
+Delete all the results of identity data submitted by, and returned from verification for, a specified user with this call. Needs the PingOne permission `idverifications:delete:verifiedUserData`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.users.verifyTransactions.deleteAllMetadata({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae', transactionID: 'f181037f-23d7-52e4-b612-01500626b31b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+| `transactionID` | `string` | Yes | The ID of the transaction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## verifyTransactions.deleteAllVerifiedData
+
+`users.verifyTransactions.deleteAllVerifiedData`
+
+Delete all verified data submitted by the specified user with this call. Needs the PingOne permission `idverifications:delete:verifiedUserData`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.users.verifyTransactions.deleteAllVerifiedData({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae', transactionID: 'f181037f-23d7-52e4-b612-01500626b31b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+| `transactionID` | `string` | Yes | The ID of the transaction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## verifyTransactions.deleteAppEvent
+
+`users.verifyTransactions.deleteAppEvent`
+
+Deletes the specified verify transaction metric in the environment for the specified user for the specified transaction. Needs the PingOne permission `idverifications:delete:verifiedUserData`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.users.verifyTransactions.deleteAppEvent({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae',
+	transactionID: 'f181037f-23d7-52e4-b612-01500626b31b',
+	appEventID: '7b8df4b6-a1a6-587c-b182-cdccd4ae8e32',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+| `transactionID` | `string` | Yes | The ID of the transaction. |
+| `appEventID` | `string` | Yes | The ID of the app event. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## verifyTransactions.deleteAppEvents
+
+`users.verifyTransactions.deleteAppEvents`
+
+Deletes the collection of all verify transaction metrics in the environment for the specified user for the specified transaction. Needs the PingOne permission `idverifications:delete:verifiedUserData`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.users.verifyTransactions.deleteAppEvents({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae', transactionID: 'f181037f-23d7-52e4-b612-01500626b31b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+| `transactionID` | `string` | Yes | The ID of the transaction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## verifyTransactions.deleteDocument
+
+`users.verifyTransactions.deleteDocument`
+
+Deletes a document from a verification transaction. Needs the PingOne permission `idverifications:delete:document`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.users.verifyTransactions.deleteDocument({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae',
+	transactionID: 'f181037f-23d7-52e4-b612-01500626b31b',
+	documentID: 'e1ae2723-88dd-52a3-89c8-13f8eb96e38e',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+| `transactionID` | `string` | Yes | The ID of the transaction. |
+| `documentID` | `string` | Yes | The ID of the document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## verifyTransactions.deleteMetadata
+
+`users.verifyTransactions.deleteMetadata`
+
+Delete one result of identity data submitted by, and returned from verification for, a specified user with this call. Needs the PingOne permission `idverifications:delete:verifiedUserData`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.users.verifyTransactions.deleteMetadata({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae',
+	transactionID: 'f181037f-23d7-52e4-b612-01500626b31b',
+	metaDataID: '6a36cb30-e755-52d3-9b44-dc7c6912a84b',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+| `transactionID` | `string` | Yes | The ID of the transaction. |
+| `metaDataID` | `string` | Yes | The ID of the metadata. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## verifyTransactions.deleteVerifiedData
+
+`users.verifyTransactions.deleteVerifiedData`
+
+Delete one type of verified data submitted by the specified user with this call. Use Read all user verified data to get all verified data for the `{transactionID}` to find the `id` of the `type` sought. Needs the PingOne permission `idverifications:delete:verifiedUserData`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.users.verifyTransactions.deleteVerifiedData({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae',
+	transactionID: 'f181037f-23d7-52e4-b612-01500626b31b',
+	verifiedDataID: 'd6ceb40b-9dd7-58cf-9cfb-f39126dceb8d',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+| `transactionID` | `string` | Yes | The ID of the transaction. |
+| `verifiedDataID` | `string` | Yes | The ID of the verified data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## verifyTransactions.get
+
+`users.verifyTransactions.get`
+
+Returns the specified verify transaction for the user in the environment. This verify transaction contains information, including the status, regarding this particular verify transaction. Needs the PingOne permission `idverifications:read:verifyTransactions`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.users.verifyTransactions.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae', transactionID: 'f181037f-23d7-52e4-b612-01500626b31b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+| `transactionID` | `string` | Yes | The ID of the transaction. |
+| `expand` | `string` | No | Property to expand to show all its properties. Must be `verifyPolicy` |
+
+
+
+**Output:** `any`
+
+
+---
+
+## verifyTransactions.getAppEvent
+
+`users.verifyTransactions.getAppEvent`
+
+Returns the specified verify transaction metric in the environment for the specified user for the specified transaction. Needs the PingOne permission `idverifications:get:verifiedUserData`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.users.verifyTransactions.getAppEvent({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae',
+	transactionID: 'f181037f-23d7-52e4-b612-01500626b31b',
+	appEventID: '7b8df4b6-a1a6-587c-b182-cdccd4ae8e32',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+| `transactionID` | `string` | Yes | The ID of the transaction. |
+| `appEventID` | `string` | Yes | The ID of the app event. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `collectionDate` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  user?: {
+    href?: string | null
+  } | null,
+  verifyTransaction?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  DEVICE_METADATA?: {
+    device_model?: string | null,
+    app_package?: string | null,
+    os_version?: string | null,
+    sdk_version?: string | null,
+    device_type?: string | null,
+    device_manufacturer?: string | null
+  } | null,
+  ERRORS?: {
+    app_event_error?: string | null
+  } | null,
+  ADDITIONAL_INFORMATION?: {
+    resuming_flow?: string | null,
+    sdk_initialization_type?: string | null
+  } | null,
+  CAMERA?: {
+    permission_granted?: string | null,
+    config_resolution?: string | null
+  } | null,
+  QR_SCANNER?: {
+    result?: string | null,
+    stop?: string | null,
+    start?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyTransactions.getDocument
+
+`users.verifyTransactions.getDocument`
+
+Get one document submitted for a specified user for a specified verification transaction with this call. For a list of documents that can be submitted, refer to Document types and values. Needs the PingOne permission `idverifications:get:document`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.users.verifyTransactions.getDocument({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae',
+	transactionID: 'f181037f-23d7-52e4-b612-01500626b31b',
+	documentID: 'e1ae2723-88dd-52a3-89c8-13f8eb96e38e',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+| `transactionID` | `string` | Yes | The ID of the transaction. |
+| `documentID` | `string` | Yes | The ID of the document. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `source` | `object \| null` | No | — |
+| `value` | `string \| null` | No | — |
+| `retry` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  user?: {
+    href?: string | null
+  } | null,
+  verifyTransaction?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  provider?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retry full type">
+
+```text
+{
+  attempt?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyTransactions.getMetadata
+
+`users.verifyTransactions.getMetadata`
+
+Returns one verification metadata result of a user's PingOne Verify transaction: the identity data the user submitted and what the verification provider returned. The response differs by `type` and `provider`, for example facial comparison, liveness or injection attack detection, document authentication, biographic matching, data-based identity verification or device ownership verification. Needs the PingOne permission `idverifications:get:verifiedUserData`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.users.verifyTransactions.getMetadata({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae',
+	transactionID: 'f181037f-23d7-52e4-b612-01500626b31b',
+	metaDataID: '6a36cb30-e755-52d3-9b44-dc7c6912a84b',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+| `transactionID` | `string` | Yes | The ID of the transaction. |
+| `metaDataID` | `string` | Yes | The ID of the metadata. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `provider` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  user?: {
+    href?: string | null
+  } | null,
+  verifyTransaction?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  similarity?: number | null,
+  confidence?: number | null,
+  quality?: {
+    brightness?: number | null,
+    sharpness?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyTransactions.getVerifiedData
+
+`users.verifyTransactions.getVerifiedData`
+
+Returns the complete data of one verified data item the user submitted in a PingOne Verify transaction. Its `type` decides the properties returned, for example a government identity document, biographic matching, an Aadhaar, phone or email verification, an NFC document or OpenID Connect for Identity Assurance claims. users.verifyTransactions.listVerifiedData returns the `id` of each type in the transaction. Needs the PingOne permission `idverifications:get:verifiedUserData`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.users.verifyTransactions.getVerifiedData({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae',
+	transactionID: 'f181037f-23d7-52e4-b612-01500626b31b',
+	verifiedDataID: 'd6ceb40b-9dd7-58cf-9cfb-f39126dceb8d',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+| `transactionID` | `string` | Yes | The ID of the transaction. |
+| `verifiedDataID` | `string` | Yes | The ID of the verified data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `retry` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  user?: {
+    href?: string | null
+  } | null,
+  transaction?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  addressCity?: string | null,
+  addressState?: string | null,
+  addressZip?: string | null,
+  birthDate?: string | null,
+  country?: string | null,
+  expirationDate?: string | null,
+  firstName?: string | null,
+  gender?: string | null,
+  idNumber?: string | null,
+  issueDate?: string | null,
+  issuingCountry?: string | null,
+  lastName?: string | null,
+  nationality?: string | null,
+  weight?: string | null,
+  documentSubtype?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retry full type">
+
+```text
+{
+  attempt?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyTransactions.list
+
+`users.verifyTransactions.list`
+
+Returns all verify transactions in the environment for the specified user. Needs the PingOne permission `idverifications:read:verifyTransactions`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.users.verifyTransactions.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## verifyTransactions.listAppEvents
+
+`users.verifyTransactions.listAppEvents`
+
+Returns a collection of all verify transaction metrics in the environment for the specified user for the specified transaction. Needs the PingOne permission `idverifications:get:verifiedUserData`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.users.verifyTransactions.listAppEvents({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae', transactionID: 'f181037f-23d7-52e4-b612-01500626b31b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+| `transactionID` | `string` | Yes | The ID of the transaction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  user?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  verifyTransaction?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  appEvents?: {
+    _links?: {
+      self?: {
+        href?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    data?: {
+      DEVICE_METADATA?: {
+        device_model?: string | null,
+        app_package?: string | null,
+        os_version?: string | null,
+        sdk_version?: string | null,
+        device_type?: string | null,
+        device_manufacturer?: string | null
+      } | null,
+      ERRORS?: {
+        app_event_error?: string | null
+      } | null,
+      ADDITIONAL_INFORMATION?: {
+        resuming_flow?: string | null,
+        sdk_initialization_type?: string | null
+      } | null,
+      CAMERA?: {
+        permission_granted?: string | null,
+        config_resolution?: string | null
+      } | null,
+      QR_SCANNER?: {
+        result?: string | null,
+        stop?: string | null,
+        start?: string | null
+      } | null,
+      DATA_CAPTURE?: {
+        requirements?: string | null,
+        otp_stop?: string | null,
+        stop?: string | null,
+        otp_tries?: string | null,
+        start?: string | null,
+        otp_result?: string | null,
+        otp_start?: string | null,
+        number_of_otp?: string | null
+      } | null
+    } | null,
+    collectionDate?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyTransactions.listDocuments
+
+`users.verifyTransactions.listDocuments`
+
+Get a list of documents submitted for a specified user for a specified verification transaction with this call. For a list of documents that can be submitted, refer to Document types and values. Needs the PingOne permission `idverifications:get:document`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.users.verifyTransactions.listDocuments({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae', transactionID: 'f181037f-23d7-52e4-b612-01500626b31b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+| `transactionID` | `string` | Yes | The ID of the transaction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  user?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  verifyTransaction?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  documents?: {
+    _links?: {
+      self?: {
+        href?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    type?: string | null,
+    status?: string | null,
+    source?: {
+      provider?: string | null
+    } | null,
+    value?: string | null,
+    retry?: {
+      attempt?: number | null
+    } | null
+  }[] | null,
+  previousAttempts?: {
+    _links?: {
+      self?: {
+        href?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    type?: string | null,
+    status?: string | null,
+    source?: {
+      provider?: string | null
+    } | null,
+    value?: string | null,
+    retry?: {
+      attempt?: number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyTransactions.listMetadata
+
+`users.verifyTransactions.listMetadata`
+
+Get all the results of identity data submitted by, and returned from verification for, a specified user with this call. The examples show metaData from: 1. government identity metaData 2. Aadhaar metaData 3. Government identity document verification with facial comparison to both the document portrait and a reference selfie Needs the PingOne permission `idverifications:get:verifiedUserData`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.users.verifyTransactions.listMetadata({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae', transactionID: 'f181037f-23d7-52e4-b612-01500626b31b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+| `transactionID` | `string` | Yes | The ID of the transaction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `previousAttempts` | `object[] \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  user?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  verifyTransaction?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  metaData?: {
+    _links?: {
+      self?: {
+        href?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    provider?: string | null,
+    type?: string | null,
+    status?: string | null,
+    data?: {
+      score?: number | null,
+      probability?: number | null,
+      quality?: any | null,
+      similarity?: number | null,
+      confidence?: number | null,
+      biographic_match_results?: {
+        identifier?: string | null,
+        match?: string | null
+      }[] | null,
+      mitekVerifications?: {
+        name?: string | null,
+        judgement?: string | null,
+        verificationType?: number | null,
+        probability?: number | null,
+        version?: string | null,
+        documentId?: string | null
+      }[] | null,
+      frontImageDocumentId?: string | null,
+      documentEvidenceId?: string | null,
+      retry?: {
+        attempt?: number | null
+      } | null
+    } | null,
+    retry?: {
+      attempt?: number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="previousAttempts full type">
+
+```text
+{
+  _links?: {
+    self?: {
+      href?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  provider?: string | null,
+  type?: string | null,
+  status?: string | null,
+  data?: {
+    score?: number | null,
+    probability?: number | null,
+    quality?: number | null
+  } | null,
+  retry?: {
+    attempt?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyTransactions.listVerifiedData
+
+`users.verifyTransactions.listVerifiedData`
+
+Get a list of verified data submitted by the specified user with this call. Because the size of the data for some types can be quite large, the response to this request only includes the `id` and `type` of each. To retrieve the complete data for a type, use Read one user verified data to get that specific type of verified data. Needs the PingOne permission `idverifications:get:verifiedUserData`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.users.verifyTransactions.listVerifiedData({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae', transactionID: 'f181037f-23d7-52e4-b612-01500626b31b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+| `transactionID` | `string` | Yes | The ID of the transaction. |
+| `type` | `string` | No | Value is a case-insensitive, comma-delimited string (no spaces permitted) of types to return. |
+| `attempt` | `string` | No | Value defines which attempt or attempts to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  user?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  transaction?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  verifiedData?: {
+    _links?: {
+      self?: {
+        href?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    type?: string | null,
+    createdAt?: string | null,
+    retry?: {
+      attempt?: number | null
+    } | null
+  }[] | null,
+  previousAttempts?: {
+    _links?: {
+      self?: {
+        href?: string | null
+      } | null
+    } | null,
+    id?: string | null,
+    type?: string | null,
+    createdAt?: string | null,
+    retry?: {
+      attempt?: number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyTransactions.processDocuments
+
+`users.verifyTransactions.processDocuments`
+
+Use this call with a Content-Type of `application/vnd.pingidentity.documents.process+json` to have the service process all documents submitted to a verification transaction. This request requires no body. Note: This processes documents that have been collected but still permits submitting more documents. For a list of permitted document types and the format of their values, refer to Document types and values. Needs the PingOne permission `idverifications:update:document`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.users.verifyTransactions.processDocuments({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae', transactionID: 'f181037f-23d7-52e4-b612-01500626b31b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+| `transactionID` | `string` | Yes | The ID of the transaction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `verifyTransaction` | `object \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `value` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `source` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  user?: {
+    href?: string | null
+  } | null,
+  verifyTransaction?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="verifyTransaction full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  provider?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyTransactions.replaceSelfieBackground
+
+`users.verifyTransactions.replaceSelfieBackground`
+
+Updates the background of the specified self portrait (selfie) on the specified verify transaction for the user in the environment. This request, in effect, crops the face out of the selfie and drops it on a uniform background of the color defined in the `backgroundColor` object. This request requires a custom `Content-Type` of `application/vnd.pingidentity.replace.background+json`. This request can only be called after verification of the user. Needs the PingOne permission `idverifications:update:verifiedUserData`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.users.verifyTransactions.replaceSelfieBackground({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae',
+	transactionID: 'f181037f-23d7-52e4-b612-01500626b31b',
+	selfieID: 'e294e75c-a3e7-5d09-b0f4-654fdf371316',
+	backgroundColor: { red: 179, green: 40, blue: 45 },
+	aspectRatio: { aspectHeight: 4, aspectWidth: 3 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+| `transactionID` | `string` | Yes | The ID of the transaction. |
+| `selfieID` | `string` | Yes | The ID of the selfie verified data. |
+| `backgroundColor` | `object` | Yes | — |
+| `aspectRatio` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="backgroundColor full type">
+
+```text
+{
+  red: number,
+  green: number,
+  blue: number
+}
+```
+</Accordion>
+
+<Accordion title="aspectRatio full type">
+
+```text
+{
+  aspectHeight: number,
+  aspectWidth: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  user?: {
+    href?: string | null
+  } | null,
+  verifyTransaction?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  format?: string | null,
+  image?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyTransactions.update
+
+`users.verifyTransactions.update`
+
+Updates the specified verify transaction for the user in the environment. This command is used only by a PingOne administrator to manually set the transaction status. Only `APPROVED_MANUALLY` or `APPROVED_NO_REQUEST` is accepted as the `status` value. Needs the PingOne permission `idverifications:update:verifyTransactions`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.users.verifyTransactions.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae',
+	transactionID: 'f181037f-23d7-52e4-b612-01500626b31b',
+	transactionStatus: { status: 'APPROVED_NO_REQUEST' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+| `transactionID` | `string` | Yes | The ID of the transaction. |
+| `transactionStatus` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="transactionStatus full type">
+
+```text
+{
+  status: APPROVED_MANUALLY | APPROVED_NO_REQUEST
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## verifyTransactions.updateDocument
+
+`users.verifyTransactions.updateDocument`
+
+Updates a document on a verification transaction. Needs the PingOne permission `idverifications:update:document`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.users.verifyTransactions.updateDocument({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	userID: 'bf9aae7f-612d-5d77-8f67-e5aaecd376ae',
+	transactionID: 'f181037f-23d7-52e4-b612-01500626b31b',
+	documentID: 'e1ae2723-88dd-52a3-89c8-13f8eb96e38e',
+	type: 'Selfie',
+	value: 'SGVsbG8gZnJvbSBDb3JzYWly',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `userID` | `string` | Yes | The ID of the user. |
+| `transactionID` | `string` | Yes | The ID of the transaction. |
+| `documentID` | `string` | Yes | The ID of the document. |
+| `type` | `string` | Yes | — |
+| `value` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `verifyTransaction` | `object \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `value` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `source` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null,
+  environment?: {
+    href?: string | null
+  } | null,
+  user?: {
+    href?: string | null
+  } | null,
+  verifyTransaction?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="verifyTransaction full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  provider?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

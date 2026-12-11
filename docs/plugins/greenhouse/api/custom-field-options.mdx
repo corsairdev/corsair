@@ -1,0 +1,339 @@
+---
+title: "Greenhouse API: Custom Field Options"
+sidebarTitle: "Custom Field Options"
+description: "Greenhouse API reference for Custom Field Options: 7 `greenhouse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customFieldOptions.create`
+
+Creates an option on a `single_select` or `multi_select` custom field and returns it. Sending an archived option's `name` restores that option under its original `id`. Requires harvest:custom_field_options:create.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.customFieldOptions.create({ name: 'Engineering', sort_order: 1, custom_field_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Display label for the option. Must be unique among active options on the same custom field. If an archived option on the field already has this name, the create reactivates that option under its original id instead of adding a duplicate. |
+| `sort_order` | `number` | Yes | Display position within the dropdown. Lower values render first. Greenhouse does not normalize gaps, so partners managing reorderings typically space values (e.g. 10, 20, 30) to leave room for inserts. |
+| `custom_field_id` | `number` | Yes | Id of the parent custom field. Must be a `single_select` or `multi_select` field in the caller's organization. From `GET /v3/custom_fields`. |
+| `external_id` | `string` | No | Optional caller-supplied identifier from the partner's source system (e.g. an HRIS row id). Stored verbatim and returned on subsequent reads as `external_id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `custom_field_id` | `number \| null` | No | Id of the parent custom field this option belongs to. Only fields with `value_type` of `single_select` or `multi_select` carry options. |
+| `name` | `string \| null` | No | Display label shown to recruiters and hiring managers in dropdowns (e.g. `Engineering`, `Bachelor's`, `Stanford University`). Unique among active options on the same parent custom field. |
+| `external_id` | `string \| null \| null` | No | Caller-supplied identifier from the partner's source system (typically an HRIS row id or legacy ATS id). Persisted verbatim as the column `offsite_hris_id` and not interpreted by Greenhouse. |
+| `sort_order` | `number \| null` | No | Display position within the parent custom field's dropdown. Lower values render first; ties fall back to insertion order. Alias of `priority` in V1/V2. |
+| `active` | `boolean \| null` | No | `true` while the option is selectable. Set to `false` after deletion — historical selections on candidates, jobs, and offers are preserved so the value still resolves on existing records. |
+
+
+
+---
+
+## createMany
+
+`customFieldOptions.createMany`
+
+Queues the creation of many options and returns a `bulk_action_uuid` before any option is created. Each row works like `POST /v3/custom_field_options` and succeeds or fails on its own. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Requires harvest:custom_field_options:create.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.customFieldOptions.createMany({
+	data: [{ name: 'Engineering', sort_order: 1, custom_field_id: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callback_url` | `string` | No | Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. |
+| `data` | `object[]` | Yes | Array of single-resource create payloads to process. Each item must match the schema of the matching non-bulk POST endpoint. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name: string,
+  sort_order: number,
+  custom_field_id: number,
+  external_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_action_uuid` | `string \| null` | No | UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. |
+| `status` | `string \| null` | No | Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. |
+| `status_url` | `string \| null` | No | Relative path that returns the current status of the bulk request. Append this to your Harvest base URL to fetch the latest state. |
+
+
+
+---
+
+## delete
+
+`customFieldOptions.delete`
+
+Archives an option so it cannot be selected. Records that already have the option selected keep it. Archiving also clears the option as a default value and removes its dependency mappings. To restore it, use `POST /v3/custom_field_options` with the same `name`. Deleting an already archived option succeeds and changes nothing, so retries are safe. Archived options still appear in `GET /v3/custom_field_options` unless you pass `active=true`. Requires harvest:custom_field_options:destroy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.greenhouse.api.customFieldOptions.delete({ id: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteMany
+
+`customFieldOptions.deleteMany`
+
+Queues the archiving of many options by id and returns a `bulk_action_uuid` before any option is archived. Each row works like `DELETE /v3/custom_field_options/{id}`. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Requires harvest:custom_field_options:destroy.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.greenhouse.api.customFieldOptions.deleteMany({
+	data: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callback_url` | `string` | No | Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. |
+| `data` | `number[]` | Yes | Array of integer ids identifying the records to delete. Each id is dispatched to the matching non-bulk DELETE endpoint in its own Sidekiq job. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_action_uuid` | `string \| null` | No | UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. |
+| `status` | `string \| null` | No | Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. |
+| `status_url` | `string \| null` | No | Relative path that returns the current status of the bulk request. Append this to your Harvest base URL to fetch the latest state. |
+
+
+
+---
+
+## list
+
+`customFieldOptions.list`
+
+Lists the options of select custom fields, including archived options. Filter by `custom_field_ids` or `custom_field_key` to get the options of one field. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:custom_field_options:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.customFieldOptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `custom_field_ids` | `number[]` | No | Comma separated list |
+| `fields` | `(active \| created_at \| custom_field_id \| external_id \| id \| name \| sort_order \| updated_at)[]` | No | Comma separated list of fields to return |
+| `active` | `boolean` | No | Filter by selectability. `true` returns options currently usable in the UI; `false` returns archived (soft-deleted) options. Omit to return both. |
+| `custom_field_key` | `string` | No | Filter options to a single custom field by its `name_key` (e.g. `school_name`, `degree`, `discipline`, `cost_center`). Use this when you know the field's stable key but not its id — these are the V3 replacement for V1's `/schools`, `/degrees`, and `/disciplines` endpoints. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  custom_field_id?: number | null,
+  name?: string | null,
+  external_id?: string | null | null,
+  sort_order?: number | null,
+  active?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customFieldOptions.update`
+
+Updates an option's `name`, `sort_order` or `external_id` and returns it. A request for an archived option returns a not-found error. To restore one, use `POST /v3/custom_field_options` with its `name`. Requires harvest:custom_field_options:update.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.customFieldOptions.update({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | No | New display label for the option. Must be unique among active options on the same custom field. |
+| `sort_order` | `number` | No | New display position within the dropdown. Lower values render first. Partners reorganizing dropdowns typically PATCH `sort_order` on every affected option in a single bulk update. |
+| `external_id` | `string` | No | New caller-supplied identifier from the partner's source system. Send an empty string to clear a previously stored value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `custom_field_id` | `number \| null` | No | Id of the parent custom field this option belongs to. Only fields with `value_type` of `single_select` or `multi_select` carry options. |
+| `name` | `string \| null` | No | Display label shown to recruiters and hiring managers in dropdowns (e.g. `Engineering`, `Bachelor's`, `Stanford University`). Unique among active options on the same parent custom field. |
+| `external_id` | `string \| null \| null` | No | Caller-supplied identifier from the partner's source system (typically an HRIS row id or legacy ATS id). Persisted verbatim as the column `offsite_hris_id` and not interpreted by Greenhouse. |
+| `sort_order` | `number \| null` | No | Display position within the parent custom field's dropdown. Lower values render first; ties fall back to insertion order. Alias of `priority` in V1/V2. |
+| `active` | `boolean \| null` | No | `true` while the option is selectable. Set to `false` after deletion — historical selections on candidates, jobs, and offers are preserved so the value still resolves on existing records. |
+
+
+
+---
+
+## updateMany
+
+`customFieldOptions.updateMany`
+
+Queues updates to many options and returns a `bulk_action_uuid` before any update runs. Each row succeeds or fails on its own. Read the outcome from `GET /v3/bulk_requests/{bulk_action_uuid}`. Requires harvest:custom_field_options:update.
+
+**Risk:** `write`
+
+```ts
+await corsair.greenhouse.api.customFieldOptions.updateMany({
+	data: [{ id: 42 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callback_url` | `string` | No | Optional HTTPS URL Greenhouse will POST to when every row in `data` has finished. Omit to poll `GET /v3/bulk_requests/{bulk_action_uuid}` instead. |
+| `data` | `object[]` | Yes | Array of single-resource update payloads to process. Each item must include the integer `id` of the record to update and otherwise match the schema of the matching non-bulk PATCH endpoint; rows are validated and executed independently. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string,
+  sort_order?: number,
+  external_id?: string,
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bulk_action_uuid` | `string \| null` | No | UUID assigned to the new bulk request. Use this with `GET /v3/bulk_requests/{bulk_action_uuid}` to monitor progress and retrieve per-row results. |
+| `status` | `string \| null` | No | Initial lifecycle state of the new bulk request, typically `building` immediately after creation. See the bulk request response schema for the full set of values. |
+| `status_url` | `string \| null` | No | Relative path that returns the current status of the bulk request. Append this to your Harvest base URL to fetch the latest state. |
+
+
+
+---
+

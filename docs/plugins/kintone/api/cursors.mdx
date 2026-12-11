@@ -1,0 +1,332 @@
+---
+title: "Kintone API: Cursors"
+sidebarTitle: "Cursors"
+description: "Kintone API reference for Cursors: 3 `kintone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kintone API reference](/plugins/kintone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`cursors.create`
+
+Adds a cursor so that large amount of records can be obtained from an App. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.cursors.create({ app: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+| `app` | `number` | Yes | The App ID. |
+| `size` | `number` | No | The maximum number of records the Get Cursor API can retrieve from this cursor with one request. The maximum number is 500 records. If ignored, the default number of records to be retrieved is 100. To retrieve all records, repeatedly call the Get Cursor API. For more information, refer to the [Get Cursor](https://kintone.dev/en/docs/kintone/rest-api/records/get-cursor/) article. |
+| `query` | `string` | No | The search condition for the records the cursor will walk over, written in Kintone's own query syntax. The operators and functions are the same as for the `query` parameter of `GET /k/v1/records.json` — see that parameter for the table of operators each field type allows. **`order by`, `limit` and `offset` cannot be used here.** The cursor manages paging itself: set the batch size with the `size` parameter, then call `GET /k/v1/records/cursor.json` repeatedly until it reports `next: false`. Ignoring this parameter creates a cursor over all records that the credential can access. |
+| `fields` | `string[]` | No | The field codes to be included in the response when using the Get Cursor API. For more information, refer to the following document: [Get Cursor](https://kintone.dev/en/docs/kintone/rest-api/records/get-cursor/) If ignored, all accessible fields in the app will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `totalCount` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`cursors.delete`
+
+Deletes a cursor by specifying the cursor ID. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kintone.api.cursors.delete({ id: '9a9716fe-1394-4677-a1c7-2199a5d28215' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+| `id` | `string` | Yes | The cursor ID. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getRecords
+
+`cursors.getRecords`
+
+Retrieves multiple records from an App by specifying the cursor ID. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.cursors.getRecords({ id: '9a9716fe-1394-4677-a1c7-2199a5d28215' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The cursor ID. |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `boolean \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+Record<string, {
+  type?: string | null,
+  value?: string | null
+} | {
+  type?: string | null,
+  value?: string[] | null
+} | {
+  type?: string | null,
+  value?: string[] | null
+} | {
+  type?: string | null,
+  value?: string | null
+} | {
+  type?: string | null,
+  value?: {
+    code?: string | null,
+    name?: string | null
+  } | null
+} | {
+  type?: string | null,
+  value?: string | null | null
+} | {
+  type?: string | null,
+  value?: string | null | null
+} | {
+  type?: string | null,
+  value?: string | null
+} | {
+  type?: string | null,
+  value?: string | null
+} | {
+  type?: string | null,
+  value?: {
+    size?: string | null,
+    name?: string | null,
+    fileKey?: string | null,
+    contentType?: string | null
+  }[] | null
+} | {
+  type?: string | null,
+  value?: {
+    code?: string | null,
+    name?: string | null
+  }[] | null
+} | {
+  type?: string | null,
+  value?: string | null
+} | {
+  type?: string | null,
+  value?: string | null
+} | {
+  type?: string | null,
+  value?: {
+    code?: string | null,
+    name?: string | null
+  } | null
+} | {
+  type?: string | null,
+  value?: string | null
+} | {
+  type?: string | null,
+  value?: string[] | null
+} | {
+  type?: string | null,
+  value?: {
+    code?: string | null,
+    name?: string | null
+  }[] | null
+} | {
+  type?: string | null,
+  value?: string | null
+} | {
+  type?: string | null,
+  value?: string | null
+} | {
+  type?: string | null,
+  value?: string | null
+} | {
+  type?: string | null,
+  value?: string | null
+} | {
+  type?: string | null,
+  value?: {
+    id?: string | null,
+    value?: Record<string, {
+      type?: string | null,
+      value?: string | null
+    } | {
+      type?: string | null,
+      value?: string[] | null
+    } | {
+      type?: string | null,
+      value?: string[] | null
+    } | {
+      type?: string | null,
+      value?: string | null
+    } | {
+      type?: string | null,
+      value?: {
+        code?: string | null,
+        name?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      value?: string | null | null
+    } | {
+      type?: string | null,
+      value?: string | null | null
+    } | {
+      type?: string | null,
+      value?: string | null
+    } | {
+      type?: string | null,
+      value?: string | null
+    } | {
+      type?: string | null,
+      value?: {
+        size?: string | null,
+        name?: string | null,
+        fileKey?: string | null,
+        contentType?: string | null
+      }[] | null
+    } | {
+      type?: string | null,
+      value?: {
+        code?: string | null,
+        name?: string | null
+      }[] | null
+    } | {
+      type?: string | null,
+      value?: string | null
+    } | {
+      type?: string | null,
+      value?: string | null
+    } | {
+      type?: string | null,
+      value?: {
+        code?: string | null,
+        name?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      value?: string | null
+    } | {
+      type?: string | null,
+      value?: string[] | null
+    } | {
+      type?: string | null,
+      value?: {
+        code?: string | null,
+        name?: string | null
+      }[] | null
+    } | {
+      type?: string | null,
+      value?: string | null
+    } | {
+      type?: string | null,
+      value?: string | null
+    } | {
+      type?: string | null,
+      value?: string | null
+    } | {
+      type?: string | null,
+      value?: string | null
+    } | {
+      type?: string | null,
+      value?: {
+        id?: string | null,
+        value?: Record<string, (recursive)> | null
+      }[] | null
+    } | {
+      type?: string | null,
+      value?: string | null
+    } | {
+      type?: string | null,
+      value?: string | null | null
+    } | {
+      type?: string | null,
+      value?: {
+        code?: string | null,
+        name?: string | null
+      }[] | null
+    } | {
+      type?: string | null,
+      value?: string | null
+    } | {
+      type?: string | null,
+      value?: string | null | null
+    } | {
+      type?: string | null,
+      value?: {
+        code?: string | null,
+        name?: string | null
+      }[] | null
+    }> | null
+  }[] | null
+} | {
+  type?: string | null,
+  value?: string | null
+} | {
+  type?: string | null,
+  value?: string | null | null
+} | {
+  type?: string | null,
+  value?: {
+    code?: string | null,
+    name?: string | null
+  }[] | null
+} | {
+  type?: string | null,
+  value?: string | null
+} | {
+  type?: string | null,
+  value?: string | null | null
+} | {
+  type?: string | null,
+  value?: {
+    code?: string | null,
+    name?: string | null
+  }[] | null
+}>[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

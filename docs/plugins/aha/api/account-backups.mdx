@@ -1,0 +1,173 @@
+---
+title: "Aha! API: Account Backups"
+sidebarTitle: "Account Backups"
+description: "Aha! API reference for Account Backups: 4 `aha.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aha! API reference](/plugins/aha/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`accountBackups.create`
+
+Create an account backup.
+
+**Risk:** `write`
+
+```ts
+await corsair.aha.api.accountBackups.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `disable_mailers` | `boolean` | No | Request suppression of notification emails for record types that support it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_backup` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account_backup full type">
+
+```text
+{
+  id?: string | null,
+  status_code?: number | null,
+  status_description?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## download
+
+`accountBackups.download`
+
+Download an account backup.
+
+**Risk:** `read`
+
+```ts
+await corsair.aha.api.accountBackups.download({ id: 'APP-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`accountBackups.get`
+
+Get a specific account backup.
+
+**Risk:** `read`
+
+```ts
+await corsair.aha.api.accountBackups.get({ id: 'APP-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Id identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_backup` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account_backup full type">
+
+```text
+{
+  id?: string | null,
+  status_code?: number | null,
+  status_description?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accountBackups.list`
+
+List account backups.
+
+**Risk:** `read`
+
+```ts
+await corsair.aha.api.accountBackups.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_backup` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account_backup full type">
+
+```text
+{
+  id?: string | null,
+  status_code?: number | null,
+  status_description?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,123 @@
+---
+title: "Publora API: Analytics"
+sidebarTitle: "Analytics"
+description: "Publora API reference for Analytics: 2 `publora.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Publora API reference](/plugins/publora/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## postStatistics
+
+`analytics.postStatistics`
+
+Engagement counters (reactions, comments, reposts, quotes, saves and more) for up to 50 published Mastodon or Bluesky posts. Cached for about 2 hours; needs a plan with analytics.
+
+**Risk:** `read`
+
+```ts
+await corsair.publora.api.analytics.postStatistics({ posts: [{ platform: 'bluesky', platformId: 'bluesky-ABC123', postedId: 'POSTED_ID' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `posts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="posts full type">
+
+```text
+{
+  platform: mastodon | bluesky,
+  platformId: string,
+  postedId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `stats` | `object \| null` | No | — |
+| `rateLimited` | `boolean \| null` | No | — |
+| `issues` | `Record<string, string> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stats full type">
+
+```text
+Record<string, {
+  reactions?: number | null,
+  comments?: number | null,
+  reposts?: number | null,
+  quotes?: number | null,
+  saves?: number | null,
+  impressions?: number | null,
+  reach?: number | null,
+  clicks?: number | null
+} | null> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## profileStatistics
+
+`analytics.profileStatistics`
+
+Followers, following and post count of one connected Mastodon or Bluesky account. Cached for about 2 hours; needs a plan with analytics.
+
+**Risk:** `read`
+
+```ts
+await corsair.publora.api.analytics.profileStatistics({ platform: 'mastodon', platformId: 'mastodon-ABC123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `mastodon \| bluesky` | Yes | — |
+| `platformId` | `string` | Yes | Connection id from accounts.list (platformId) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `profile` | `object \| null` | No | — |
+| `cached` | `boolean \| null` | No | — |
+| `fetchedAt` | `string \| null` | No | — |
+| `rateLimited` | `boolean \| null` | No | — |
+| `unavailable` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+  followers?: number | null,
+  following?: number | null,
+  posts?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

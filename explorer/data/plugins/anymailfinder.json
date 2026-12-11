@@ -1,0 +1,1056 @@
+{
+  "id": "anymailfinder",
+  "displayName": "Anymail Finder",
+  "description": "Find verified work emails from a name and company, a company domain, a role or a LinkedIn URL, verify emails, look up the person behind an email, and run bulk and GeoLead searches through the Anymail Finder API.",
+  "npmPackageName": "@corsair-dev/anymailfinder",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 13,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "anymailfinder.api.account.getCredits",
+      "shortPath": "account.getCredits",
+      "description": "Read the credits left on the account and the email of the account that owns the key. Free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits_left",
+            "optional": true,
+            "type": "any | null",
+            "description": "How many credits are left."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "any | null",
+            "description": "The email address associated with the account that owns the API key used to make the call."
+          }
+        ]
+      }
+    },
+    {
+      "path": "anymailfinder.api.bulkSearches.create",
+      "shortPath": "bulkSearches.create",
+      "description": "Start a bulk search over a table of up to 100,000 rows. The columns mapped decide the search: names with a company (or a LinkedIn URL) find people, a domain or company with decision_maker_category finds decision makers, a domain or company alone finds company emails, and an email column alone verifies emails. Free to start; credits are charged when the results are first downloaded, up to 2 a row: at worst 200,000 credits for 100,000 decision-maker rows. bulkSearches.get shows the amount first. Follow it with bulkSearches.get. Anymail Finder keeps the search and its results in the account for good.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string[][]",
+            "description": "The table to search: a list of rows, each a list of cells. The first row holds the column names unless has_header is false. Up to 100,000 rows."
+          },
+          {
+            "key": "has_header",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the first row holds column names. Defaults to true."
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "string",
+            "description": "A label for the bulk search."
+          },
+          {
+            "key": "domain_field_index",
+            "optional": true,
+            "type": "number",
+            "description": "The zero-based column holding the company domain (preferred over the company name)."
+          },
+          {
+            "key": "company_name_field_index",
+            "optional": true,
+            "type": "number",
+            "description": "The zero-based column holding the company name."
+          },
+          {
+            "key": "full_name_field_index",
+            "optional": true,
+            "type": "number",
+            "description": "The zero-based column holding the full name."
+          },
+          {
+            "key": "first_name_field_index",
+            "optional": true,
+            "type": "number",
+            "description": "The zero-based column holding the first name."
+          },
+          {
+            "key": "last_name_field_index",
+            "optional": true,
+            "type": "number",
+            "description": "The zero-based column holding the last name."
+          },
+          {
+            "key": "linkedin_url_field_index",
+            "optional": true,
+            "type": "number",
+            "description": "The zero-based column holding the LinkedIn profile URL."
+          },
+          {
+            "key": "email_field_index",
+            "optional": true,
+            "type": "number",
+            "description": "The zero-based column holding the emails to verify (a verification bulk: map this column only)."
+          },
+          {
+            "key": "decision_maker_category",
+            "optional": true,
+            "type": "string[]",
+            "description": "With a domain or company column: search for a decision maker in these 1 to 5 categories, tried in order. Built-in values: ceo (CEO / owner / president / founder), engineering, finance, hr, it, logistics, marketing, operations (operations / administration), buyer (procurement), sales. A custom category from the account's search settings is sent as its API value."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "any | null",
+            "description": "The current status of the bulk operation. Each status represents a specific stage in the bulk operation lifecycle: - \"on_deck\": Indicates the bulk file has been uploaded through the UI, but the columns have not been mapped yet. This status is internal and typically not encountered by API users. - \"queued\": The bulk operation is queued and will be processed soon. This status implies that the operation is in the waiting list and will be picked up by the processing system. - \"running\": The bulk operation is currently in progress. This status indicates that the processing of the bulk file is actively ongoing. - \"paused\": The operation has been temporarily paused. - \"completed\": The bulk operation has been completed successfully. All records in the bulk file have been processed as intended. - \"failed\": The bulk operation has failed. This status indicates that there was an error during the processing which prevented the operation from completing successfully. Note: The status flow typically progresses from \"queued\" to \"running\", and then to either \"completed\" or \"failed\", but can also include \"paused\"."
+          },
+          {
+            "key": "counts",
+            "optional": true,
+            "type": "{ failed?: any | null, found_unknown?: any | null, found_valid?: any | null, not_found?: any | null, total?: any | null } | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "credits_needed",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "decision_maker_category",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "paid",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "started_running_at",
+            "optional": true,
+            "type": "any | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "anymailfinder.api.bulkSearches.download",
+      "shortPath": "bulkSearches.download",
+      "description": "Download the results of a completed bulk search as JSON rows. The first full download charges per row with a valid email (1 credit for person, company and LinkedIn searches, 2 for decision makers); later downloads are free, and preview_only \"true\" is a free preview without the paid data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "searchId",
+            "optional": false,
+            "type": "string",
+            "description": "The bulk search id that bulkSearches.create returned (e.g. blk_123a4b5c)."
+          },
+          {
+            "key": "download_as",
+            "optional": true,
+            "type": "json_obj | json_arr",
+            "description": "json_obj (default): one object per row, keyed by column name. json_arr: a list of rows, the column names first."
+          },
+          {
+            "key": "preview_only",
+            "optional": true,
+            "type": "true | false",
+            "description": "\"true\": a free preview without the paid data (emails and the like), no credits charged. Defaults to \"false\": the full results, charged the first time."
+          },
+          {
+            "key": "partially_verified",
+            "optional": true,
+            "type": "0 | 1",
+            "description": "Verification bulks only: \"1\" (default) keeps rows with a risky email; \"0\" leaves them out."
+          },
+          {
+            "key": "fully_verified",
+            "optional": true,
+            "type": "0 | 1",
+            "description": "\"1\" (default) keeps rows with a valid email; \"0\" leaves them out."
+          },
+          {
+            "key": "not_found",
+            "optional": true,
+            "type": "0 | 1",
+            "description": "\"1\" (default) keeps rows where no email was found; \"0\" leaves them out."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "default | company-one-email-per-line",
+            "description": "default, or company-one-email-per-line: for company searches, one email per row instead of all of a company's emails in one row."
+          },
+          {
+            "key": "file_name_column_name",
+            "optional": true,
+            "type": "string",
+            "description": "Adds a column with the search label under this column name."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any[]"
+      }
+    },
+    {
+      "path": "anymailfinder.api.bulkSearches.get",
+      "shortPath": "bulkSearches.get",
+      "description": "Read a bulk search's status (queued, running, paused, completed, failed), row counts (valid, not found, failed) and the credits its download will need. Free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "searchId",
+            "optional": false,
+            "type": "string",
+            "description": "The bulk search id that bulkSearches.create returned (e.g. blk_123a4b5c)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "any | null",
+            "description": "The current status of the bulk operation. Each status represents a specific stage in the bulk operation lifecycle: - \"on_deck\": Indicates the bulk file has been uploaded through the UI, but the columns have not been mapped yet. This status is internal and typically not encountered by API users. - \"queued\": The bulk operation is queued and will be processed soon. This status implies that the operation is in the waiting list and will be picked up by the processing system. - \"running\": The bulk operation is currently in progress. This status indicates that the processing of the bulk file is actively ongoing. - \"paused\": The operation has been temporarily paused. - \"completed\": The bulk operation has been completed successfully. All records in the bulk file have been processed as intended. - \"failed\": The bulk operation has failed. This status indicates that there was an error during the processing which prevented the operation from completing successfully. Note: The status flow typically progresses from \"queued\" to \"running\", and then to either \"completed\" or \"failed\", but can also include \"paused\"."
+          },
+          {
+            "key": "counts",
+            "optional": true,
+            "type": "{ failed?: any | null, found_unknown?: any | null, found_valid?: any | null, not_found?: any | null, total?: any | null } | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "credits_needed",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "decision_maker_category",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "paid",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "started_running_at",
+            "optional": true,
+            "type": "any | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "anymailfinder.api.emails.findCompany",
+      "shortPath": "emails.findCompany",
+      "description": "Find up to 20 verified emails at a company from its domain or name, all emails or only generic or personal ones. Costs 1 credit for the whole search only when a verified email is returned; a repeat within 30 days is free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string",
+            "description": "The company domain, e.g. microsoft.com. Preferred over company_name; a company name sent here is resolved to a domain."
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string",
+            "description": "The company name, when the domain is not known. Anymail Finder resolves it to a domain."
+          },
+          {
+            "key": "email_type",
+            "optional": true,
+            "type": "any | generic | personal",
+            "description": "Which emails to return: any (default), generic (role addresses such as info@ or sales@) or personal (one person each)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Your request original input."
+          },
+          {
+            "key": "credits_charged",
+            "optional": true,
+            "type": "any | null",
+            "description": "Number of credits charged for this request."
+          },
+          {
+            "key": "email_status",
+            "optional": true,
+            "type": "any | null",
+            "description": "The email status. One of the following: valid, not_found, blacklisted."
+          },
+          {
+            "key": "emails",
+            "optional": true,
+            "type": "any[] | null",
+            "description": "An array containing up to 20 email addresses found for the specified company."
+          },
+          {
+            "key": "mx_domain",
+            "optional": true,
+            "type": "any | null",
+            "description": "The root domain of the MX hostname, e.g. google.com or outlook.com. null when mx_host is null."
+          },
+          {
+            "key": "mx_host",
+            "optional": true,
+            "type": "any | null",
+            "description": "The domain's primary MX hostname, or null if no email was found."
+          },
+          {
+            "key": "valid_emails",
+            "optional": true,
+            "type": "any[] | null",
+            "description": "An array containing up to 20 email addresses found for the company, only when email_status is valid. Otherwise, this array is empty."
+          }
+        ]
+      }
+    },
+    {
+      "path": "anymailfinder.api.emails.findDecisionMaker",
+      "shortPath": "emails.findDecisionMaker",
+      "description": "Find the decision maker in a role (ceo, sales, marketing, hr and more) at a company and their verified email, name, job title and LinkedIn URL. Costs 2 credits only when a verified email is returned; a repeat finding the same person within 30 days is free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "decision_maker_category",
+            "optional": false,
+            "type": "string[]",
+            "description": "1 to 5 decision-maker categories, tried in order: the search returns the first one that resolves to a valid email. Built-in values: ceo (CEO / owner / president / founder), engineering, finance, hr, it, logistics, marketing, operations (operations / administration), buyer (procurement), sales. A custom category from the account's search settings is sent as its API value."
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string",
+            "description": "The company domain, e.g. microsoft.com. Preferred over company_name; a company name sent here is resolved to a domain."
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string",
+            "description": "The company name, when the domain is not known. Anymail Finder resolves it to a domain."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Your request original input."
+          },
+          {
+            "key": "credits_charged",
+            "optional": true,
+            "type": "any | null",
+            "description": "Number of credits charged for this request."
+          },
+          {
+            "key": "decision_maker_category",
+            "optional": true,
+            "type": "any | null",
+            "description": "The decision maker category that matched, or null if not found."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "any | null",
+            "description": "The email found, or null if not found."
+          },
+          {
+            "key": "email_status",
+            "optional": true,
+            "type": "any | null",
+            "description": "The email status. One of the following: valid, not_found, blacklisted."
+          },
+          {
+            "key": "mx_domain",
+            "optional": true,
+            "type": "any | null",
+            "description": "The root domain of the MX hostname, e.g. google.com or outlook.com. null when mx_host is null."
+          },
+          {
+            "key": "mx_host",
+            "optional": true,
+            "type": "any | null",
+            "description": "The domain's primary MX hostname, or null if no email was found."
+          },
+          {
+            "key": "person_first_name",
+            "optional": true,
+            "type": "any | null",
+            "description": "The decision maker's first (given) name. Null when the full name could not be confidently split into first and last name."
+          },
+          {
+            "key": "person_full_name",
+            "optional": true,
+            "type": "any | null",
+            "description": "The full name of the decision maker."
+          },
+          {
+            "key": "person_job_title",
+            "optional": true,
+            "type": "any | null",
+            "description": "The job title of the decision maker."
+          },
+          {
+            "key": "person_last_name",
+            "optional": true,
+            "type": "any | null",
+            "description": "The decision maker's last (family) name. Null when the full name could not be confidently split into first and last name."
+          },
+          {
+            "key": "person_linkedin_url",
+            "optional": true,
+            "type": "any | null",
+            "description": "The LinkedIn profile URL of the decision maker, if available."
+          },
+          {
+            "key": "valid_email",
+            "optional": true,
+            "type": "any | null",
+            "description": "The email only when email_status is valid. Otherwise null."
+          }
+        ]
+      }
+    },
+    {
+      "path": "anymailfinder.api.emails.findPerson",
+      "shortPath": "emails.findPerson",
+      "description": "Find one person's verified work email from their name and company (domain or company name), or from their LinkedIn profile URL. Costs 1 credit only when a verified email is returned; a miss, a blacklisted result and a repeat within 30 days are free. Answers in 5-15 seconds, longer when the company's mail server is slow.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "linkedin_url",
+            "optional": true,
+            "type": "string",
+            "description": "The person's LinkedIn profile URL. It can be sent alone. With a name and company too, the name and company are tried first and the profile is the fallback, which may return an email at another company."
+          },
+          {
+            "key": "full_name",
+            "optional": true,
+            "type": "string",
+            "description": "The person's full name; or send first_name and last_name."
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string",
+            "description": "The person's first name, sent with last_name."
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string",
+            "description": "The person's last name, sent with first_name."
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string",
+            "description": "The company domain, e.g. microsoft.com. Preferred over company_name; a company name sent here is resolved to a domain."
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string",
+            "description": "The company name, when the domain is not known. Anymail Finder resolves it to a domain."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Your request original input."
+          },
+          {
+            "key": "credits_charged",
+            "optional": true,
+            "type": "any | null",
+            "description": "Number of credits charged for this request."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "any | null",
+            "description": "The email found, or null if not found."
+          },
+          {
+            "key": "email_status",
+            "optional": true,
+            "type": "any | null",
+            "description": "The email status. One of the following: valid, not_found, blacklisted."
+          },
+          {
+            "key": "mx_domain",
+            "optional": true,
+            "type": "any | null",
+            "description": "The root domain of the MX hostname, e.g. google.com or outlook.com. null when mx_host is null."
+          },
+          {
+            "key": "mx_host",
+            "optional": true,
+            "type": "any | null",
+            "description": "The domain's primary MX hostname, or null if no email was found."
+          },
+          {
+            "key": "person_company_name",
+            "optional": true,
+            "type": "any | null",
+            "description": "Name of the company at which the returned email lives. Populated when email_status is valid, otherwise null."
+          },
+          {
+            "key": "person_full_name",
+            "optional": true,
+            "type": "any | null",
+            "description": "Full name of the person we found the email for. May reflect a LinkedIn-extended version of the supplied name. Populated when email_status is valid, otherwise null."
+          },
+          {
+            "key": "person_job_title",
+            "optional": true,
+            "type": "any | null",
+            "description": "Job title of the person, sourced from LinkedIn. Populated when email_status is valid AND a LinkedIn URL was provided whose profile we successfully fetched. Otherwise null."
+          },
+          {
+            "key": "valid_email",
+            "optional": true,
+            "type": "any | null",
+            "description": "The email only when email_status is valid. Otherwise null."
+          }
+        ]
+      }
+    },
+    {
+      "path": "anymailfinder.api.emails.reportBad",
+      "shortPath": "emails.reportBad",
+      "description": "Report an email Anymail Finder returned as valid that bounced, with the reason and the bounce message. Anymail Finder reviews it and may refund the credit. Free.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "The email Anymail Finder returned as valid that bounced."
+          },
+          {
+            "key": "additional_info",
+            "optional": false,
+            "type": "string",
+            "description": "Why the email is bad, e.g. \"Email bounced with error: mailbox not found\"."
+          },
+          {
+            "key": "bounce_message",
+            "optional": true,
+            "type": "string",
+            "description": "The bounce message the mail server sent, e.g. \"550 5.1.1 User unknown\"."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Your request original input."
+          }
+        ]
+      }
+    },
+    {
+      "path": "anymailfinder.api.emails.reverseLookup",
+      "shortPath": "emails.reverseLookup",
+      "description": "Find the person behind an email: LinkedIn profile URL, name, job title and company. Costs 2 credits when the person is found; a repeat within 30 days is free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "The email of the person to look up."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Your request original input."
+          },
+          {
+            "key": "credits_charged",
+            "optional": true,
+            "type": "any | null",
+            "description": "Number of credits charged for this request."
+          },
+          {
+            "key": "person_company_name",
+            "optional": true,
+            "type": "any | null",
+            "description": "The person's company name."
+          },
+          {
+            "key": "person_full_name",
+            "optional": true,
+            "type": "any | null",
+            "description": "The full name of the person."
+          },
+          {
+            "key": "person_job_title",
+            "optional": true,
+            "type": "any | null",
+            "description": "The job title of the person."
+          },
+          {
+            "key": "person_linkedin_url",
+            "optional": true,
+            "type": "any | null",
+            "description": "The LinkedIn profile URL of the person, or null if not found."
+          },
+          {
+            "key": "person_status",
+            "optional": true,
+            "type": "any | null",
+            "description": "The lookup status. One of the following: found, not_found."
+          }
+        ]
+      }
+    },
+    {
+      "path": "anymailfinder.api.emails.verify",
+      "shortPath": "emails.verify",
+      "description": "Verify one email address: valid (deliverable), risky (inconclusive, may bounce) or invalid, catch-all domains included. Costs 0.2 credits whatever the result; a repeat within 30 days is free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "The email address to verify."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Your request original input."
+          },
+          {
+            "key": "credits_charged",
+            "optional": true,
+            "type": "any | null",
+            "description": "Number of credits charged for this request."
+          },
+          {
+            "key": "email_status",
+            "optional": true,
+            "type": "any | null",
+            "description": "The result of the email validation: 'valid', 'risky' or 'invalid'."
+          },
+          {
+            "key": "mx_domain",
+            "optional": true,
+            "type": "any | null",
+            "description": "The root domain of the MX hostname, e.g. google.com or outlook.com. null if mx_host is null."
+          },
+          {
+            "key": "mx_host",
+            "optional": true,
+            "type": "any | null",
+            "description": "The domain's primary MX hostname, or null if none found."
+          }
+        ]
+      }
+    },
+    {
+      "path": "anymailfinder.api.geoLeads.create",
+      "shortPath": "geoLeads.create",
+      "description": "Start a GeoLead search: find businesses matching a query (e.g. \"restaurants\") within 1-25 km of a point, then their company and decision-maker emails. Free to start; credits are charged when the results are first downloaded. Follow it with geoLeads.get. Anymail Finder keeps the search and its results in the account for good.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "The kind of business to find, e.g. \"restaurants\"."
+          },
+          {
+            "key": "latitude",
+            "optional": false,
+            "type": "number",
+            "description": "Latitude of the search center."
+          },
+          {
+            "key": "longitude",
+            "optional": false,
+            "type": "number",
+            "description": "Longitude of the search center."
+          },
+          {
+            "key": "radius_km",
+            "optional": false,
+            "type": "number",
+            "description": "Search radius in km from the center, 1 to 25."
+          },
+          {
+            "key": "find_company_emails",
+            "optional": false,
+            "type": "boolean",
+            "description": "Whether to search for company emails of each business found."
+          },
+          {
+            "key": "find_decision_maker_categories",
+            "optional": false,
+            "type": "string[]",
+            "description": "Decision-maker categories to search for at each business; an empty list turns the decision-maker search off. Built-in values: ceo (CEO / owner / president / founder), engineering, finance, hr, it, logistics, marketing, operations (operations / administration), buyer (procurement), sales. A custom category from the account's search settings is sent as its API value."
+          },
+          {
+            "key": "result_limit",
+            "optional": true,
+            "type": "number",
+            "description": "Stop after this many businesses. Left out, every match is kept."
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "string",
+            "description": "A label for the GeoLead search."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "any | null",
+            "description": "The current status of the GeoLead search: - \"extraction_queued\": The search for companies matching the specified criteria is queued and will start soon. - \"extraction_running\": The search for companies is in progress. - \"queued\": The search for emails of the found companies is queued and will start soon. - \"running\": The search for emails of the found companies is in progress. - \"paused\": The GeoLead search has been temporarily paused. - \"completed\": The GeoLead search has finished successfully. - \"failed\": The GeoLead search has failed. This indicates that an error occurred during processing and the operation could not complete."
+          },
+          {
+            "key": "counts",
+            "optional": true,
+            "type": "{ failed?: any | null, found_unknown?: any | null, found_valid?: any | null, not_found?: any | null, total?: any | null } | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "credits_needed",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "find_company_emails",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "find_decision_maker_categories",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "latitude",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "longitude",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "paid",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "radius_km",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "result_limit",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "started_running_at",
+            "optional": true,
+            "type": "any | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "anymailfinder.api.geoLeads.download",
+      "shortPath": "geoLeads.download",
+      "description": "Download the results of a completed GeoLead search as JSON rows. The first full download charges per row: 1 credit with only company emails, 2 with decision-maker emails; rows without an email are free, and preview_only \"true\" is a free preview.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "searchId",
+            "optional": false,
+            "type": "string",
+            "description": "The geo search id that geoLeads.create returned (e.g. blk_9x8y7z6w)."
+          },
+          {
+            "key": "download_as",
+            "optional": true,
+            "type": "json_obj | json_arr",
+            "description": "json_obj (default): one object per row, keyed by column name. json_arr: a list of rows, the column names first."
+          },
+          {
+            "key": "preview_only",
+            "optional": true,
+            "type": "true | false",
+            "description": "\"true\": a free preview without the paid data (emails and the like), no credits charged. Defaults to \"false\": the full results, charged the first time."
+          },
+          {
+            "key": "fully_verified",
+            "optional": true,
+            "type": "0 | 1",
+            "description": "\"1\" (default) keeps rows with a valid email; \"0\" leaves them out."
+          },
+          {
+            "key": "not_found",
+            "optional": true,
+            "type": "0 | 1",
+            "description": "\"1\" (default) keeps rows where no email was found; \"0\" leaves them out."
+          },
+          {
+            "key": "file_name_column_name",
+            "optional": true,
+            "type": "string",
+            "description": "Adds a column with the search label under this column name."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any[]"
+      }
+    },
+    {
+      "path": "anymailfinder.api.geoLeads.get",
+      "shortPath": "geoLeads.get",
+      "description": "Read a GeoLead search's status (extraction_queued, extraction_running, queued, running, paused, completed, failed), row counts and the credits its download will need. Free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "searchId",
+            "optional": false,
+            "type": "string",
+            "description": "The geo search id that geoLeads.create returned (e.g. blk_9x8y7z6w)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "any | null",
+            "description": "The current status of the GeoLead search: - \"extraction_queued\": The search for companies matching the specified criteria is queued and will start soon. - \"extraction_running\": The search for companies is in progress. - \"queued\": The search for emails of the found companies is queued and will start soon. - \"running\": The search for emails of the found companies is in progress. - \"paused\": The GeoLead search has been temporarily paused. - \"completed\": The GeoLead search has finished successfully. - \"failed\": The GeoLead search has failed. This indicates that an error occurred during processing and the operation could not complete."
+          },
+          {
+            "key": "counts",
+            "optional": true,
+            "type": "{ failed?: any | null, found_unknown?: any | null, found_valid?: any | null, not_found?: any | null, total?: any | null } | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "credits_needed",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "find_company_emails",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "find_decision_maker_categories",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "latitude",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "longitude",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "paid",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "radius_km",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "result_limit",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "started_running_at",
+            "optional": true,
+            "type": "any | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [],
+  "category": "crm"
+}

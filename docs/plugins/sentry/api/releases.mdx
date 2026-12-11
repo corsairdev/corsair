@@ -1,0 +1,1832 @@
+---
+title: "Sentry API: Releases"
+sidebarTitle: "Releases"
+description: "Sentry API reference for Releases: 23 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assembleArtifactBundle
+
+`releases.assembleArtifactBundle`
+
+Assemble an Artifact Bundle. Assemble previously uploaded chunks into an artifact bundle, such as source maps, and store its debug IDs. The response reports the bundle's `state`. If chunks are missing, upload them and send the request again. Repeat the request to poll until the state is `ok` or `error`. Experimental in Sentry's API: it may change without notice. Token scopes (any one): org:ci, project:admin, project:releases, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.releases.assembleArtifactBundle({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `projects` | `string[]` | Yes | The IDs or slugs of the projects the bundle belongs to. |
+| `checksum` | `string` | Yes | The SHA-1 checksum of the whole bundle. |
+| `chunks` | `string[]` | Yes | The SHA-1 checksums of the bundle's chunks, in order. Upload missing chunks with the chunk upload endpoint. Send an empty list to poll the bundle's state. |
+| `version` | `string` | No | The release to associate the bundle with. |
+| `dist` | `string` | No | The distribution to associate the bundle with. Requires `version`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | State of the bundle: ok, not_found, created, assembling or error |
+| `missingChunks` | `(string \| null)[] \| null` | No | Checksums of the chunks the server doesn't have yet |
+| `detail` | `string \| null \| null` | No | Error message when the state is error |
+
+
+
+---
+
+## create
+
+`releases.create`
+
+Create a new release
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.releases.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+| `ref` | `string` | No | — |
+| `url` | `string` | No | — |
+| `projects` | `string[]` | Yes | — |
+| `dateReleased` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `version` | `string` | Yes | — |
+| `shortVersion` | `string \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `dateReleased` | `string \| null` | No | — |
+| `firstEvent` | `string \| null` | No | — |
+| `lastEvent` | `string \| null` | No | — |
+| `newGroups` | `number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `ref` | `string \| null` | No | — |
+| `projects` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  id: number,
+  slug: string,
+  name: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`releases.delete`
+
+Delete a release
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.releases.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## deleteFile
+
+`releases.deleteFile`
+
+Delete an Organization Release's File. Permanently remove a file from a release. Also removes the physical file from storage. Token scopes (any one): project:admin, project:releases.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.releases.deleteFile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `version` | `string` | Yes | The version identifier of the release |
+| `file_id` | `string` | Yes | The ID of the release file. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteFileForProject
+
+`releases.deleteFileForProject`
+
+Delete a Project Release's File. Permanently remove a file from a release. Also removes the physical file from storage, unless it is stored as part of an artifact bundle. Token scopes (any one): project:admin, project:releases.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.releases.deleteFileForProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `version` | `string` | Yes | The version identifier of the release |
+| `file_id` | `string` | Yes | The ID of the release file. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`releases.get`
+
+Get a release by version ID
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.releases.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `version` | `string` | Yes | — |
+| `shortVersion` | `string \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `dateReleased` | `string \| null` | No | — |
+| `firstEvent` | `string \| null` | No | — |
+| `lastEvent` | `string \| null` | No | — |
+| `newGroups` | `number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `ref` | `string \| null` | No | — |
+| `projects` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  id: number,
+  slug: string,
+  name: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFile
+
+`releases.getFile`
+
+Retrieve an Organization Release's File. Return metadata for an individual file within a release. Does not return the file contents unless `download` is set. Token scopes (any one): org:ci, project:admin, project:read, project:releases, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.releases.getFile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `version` | `string` | Yes | The version identifier of the release |
+| `file_id` | `string` | Yes | The ID of the release file. |
+| `download` | `string` | No | If set, download the file contents instead of returning metadata. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  id?: string | string | null | null,
+  name?: string | null,
+  dist?: string | null | null,
+  headers?: {
+  } | null,
+  size?: number | null | null,
+  sha1?: string | null | null,
+  dateCreated?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getFileForProject
+
+`releases.getFileForProject`
+
+Retrieve a Project Release's File. Return metadata for an individual file within a release. Does not return the file contents unless `download` is set. Token scopes (any one): org:ci, project:admin, project:read, project:releases, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.releases.getFileForProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `version` | `string` | Yes | The version identifier of the release |
+| `file_id` | `string` | Yes | The ID of the release file. |
+| `download` | `string` | No | If set, download the file contents instead of returning metadata. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  id?: string | string | null | null,
+  name?: string | null,
+  dist?: string | null | null,
+  headers?: {
+  } | null,
+  size?: number | null | null,
+  sha1?: string | null | null,
+  dateCreated?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPreviousWithCommits
+
+`releases.getPreviousWithCommits`
+
+Retrieve an Organization's Previous Release with Commits. Return the most recent release with commits that was released at or before the given release, in the same projects. The given release is returned when it has commits itself. Pass `project` to narrow the search to some of the release's projects. Token scopes (any one): org:ci, project:admin, project:read, project:releases, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.releases.getPreviousWithCommits({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `version` | `string` | Yes | The version identifier of the release |
+| `project` | `(number \| string)[] \| number \| string` | No | The IDs or slugs of projects to filter by. Project slugs are unique within each organization. Omit this parameter to include all accessible projects. `-1` is also accepted to include all accessible projects. For example, the following are valid parameters: - `/?project=1234&project=56789` - `/?project=android&project=javascript-react` - `/?project=-1` |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ref?: string | null | null,
+  url?: string | null | null,
+  dateReleased?: string | null | null,
+  dateCreated?: string | null | null,
+  dateStarted?: string | null | null,
+  owner?: {
+    identities?: (
+      {
+      } | null
+    )[] | null,
+    avatar?: {
+      avatarType?: letter_avatar | upload | gravatar | string | null,
+      avatarUuid?: string | null | null,
+      avatarUrl?: string | null | null
+    } | null,
+    authenticators?: (
+      {
+      } | null
+    )[] | null,
+    canReset2fa?: boolean | null,
+    id?: string | null,
+    name?: string | null,
+    username?: string | null,
+    email?: string | null,
+    avatarUrl?: string | null,
+    isActive?: boolean | null,
+    isSuspended?: boolean | null,
+    hasPasswordAuth?: boolean | null,
+    isManaged?: boolean | null,
+    dateJoined?: string | null,
+    lastLogin?: string | null | null,
+    has2fa?: boolean | null,
+    lastActive?: string | null | null,
+    isSuperuser?: boolean | null,
+    isStaff?: boolean | null,
+    experiments?: {
+    } | null,
+    emails?: (
+      {
+        id?: string | null,
+        email?: string | null,
+        is_verified?: boolean | null
+      } | null
+    )[] | null
+  } | null | null,
+  lastCommit?: {
+    id?: string | null,
+    message?: string | null | null,
+    dateCreated?: string | null,
+    pullRequest?: {
+      id?: string | null,
+      title?: string | null | null,
+      message?: string | null | null,
+      dateCreated?: string | null,
+      mergedAt?: string | null | null,
+      status?: merged | open | closed | draft | unknown | string | null | null | null,
+      repository?: {
+      } | null,
+      author?: {
+        identities?: (
+          {
+            id?: string | null,
+            name?: string | null,
+            organization?: {
+              slug?: string | null,
+              name?: string | null
+            } | null,
+            provider?: {
+              id?: string | null,
+              name?: string | null
+            } | null,
+            dateVerified?: string | null,
+            dateSynced?: string | null
+          } | null
+        )[] | null,
+        avatar?: {
+          avatarType?: letter_avatar | upload | gravatar | string | null,
+          avatarUuid?: string | null | null,
+          avatarUrl?: string | null | null
+        } | null,
+        authenticators?: (
+          {
+            id?: string | null,
+            type?: string | null,
+            name?: string | null,
+            dateCreated?: string | null,
+            dateUsed?: string | null | null
+          } | null
+        )[] | null,
+        canReset2fa?: boolean | null,
+        id?: string | null,
+        name?: string | null,
+        username?: string | null,
+        email?: string | null,
+        avatarUrl?: string | null,
+        isActive?: boolean | null,
+        isSuspended?: boolean | null,
+        hasPasswordAuth?: boolean | null,
+        isManaged?: boolean | null,
+        dateJoined?: string | null,
+        lastLogin?: string | null | null,
+        has2fa?: boolean | null,
+        lastActive?: string | null | null,
+        isSuperuser?: boolean | null,
+        isStaff?: boolean | null,
+        experiments?: {
+        } | null,
+        emails?: (
+          {
+            id?: string | null,
+            email?: string | null,
+            is_verified?: boolean | null
+          } | null
+        )[] | null
+      } | {
+        name?: string | null | null,
+        email?: string | null
+      } | {
+      } | null,
+      externalUrl?: string | null | null
+    } | null | null,
+    suspectCommitType?: string | null,
+    repository?: {
+      url?: string | null | null,
+      provider?: {
+      } | null,
+      status?: active | disabled | pending_deletion | deletion_in_progress | string | null,
+      integrationId?: string | null | null,
+      externalSlug?: string | null | null,
+      externalId?: string | null | null,
+      settings?: {
+      } | null,
+      id?: string | null,
+      name?: string | null,
+      dateCreated?: string | null
+    } | null,
+    author?: {
+    } | {
+      name?: string | null | null,
+      email?: string | null
+    } | {
+    } | null
+  } | null | null,
+  lastDeploy?: {
+    dateStarted?: string | null | null,
+    url?: string | null | null,
+    id?: string | null,
+    environment?: string | null,
+    dateFinished?: string | null,
+    name?: string | null | null
+  } | null | null,
+  firstEvent?: string | null | null,
+  lastEvent?: string | null | null,
+  currentProjectMeta?: {
+    sessionsLowerBound?: string | null | null,
+    sessionsUpperBound?: string | null | null,
+    nextReleaseVersion?: string | null | null,
+    prevReleaseVersion?: string | null | null,
+    firstReleaseVersion?: string | null | null,
+    lastReleaseVersion?: string | null | null
+  } | null | null,
+  userAgent?: string | null | null,
+  adoptionStages?: {
+  } | null | null,
+  id?: number | null,
+  version?: string | null,
+  newGroups?: number | null,
+  status?: open | archived | string | null,
+  shortVersion?: string | null,
+  versionInfo?: {
+    description?: string | null,
+    package?: string | null | null,
+    version?: {
+      major?: number | null,
+      minor?: number | null,
+      patch?: number | null,
+      pre?: string | null | null,
+      buildCode?: string | null | null,
+      components?: number | null,
+      raw?: string | null
+    } | null,
+    buildHash?: string | null | null
+  } | null | null,
+  data?: {
+  } | null,
+  commitCount?: number | null,
+  deployCount?: number | null,
+  authors?: (
+    {
+      identities?: (
+        {
+        } | null
+      )[] | null,
+      avatar?: {
+      } | null,
+      authenticators?: (
+        {
+        } | null
+      )[] | null,
+      canReset2fa?: boolean | null,
+      id?: string | null,
+      name?: string | null,
+      username?: string | null,
+      email?: string | null,
+      avatarUrl?: string | null,
+      isActive?: boolean | null,
+      isSuspended?: boolean | null,
+      hasPasswordAuth?: boolean | null,
+      isManaged?: boolean | null,
+      dateJoined?: string | null,
+      lastLogin?: string | null | null,
+      has2fa?: boolean | null,
+      lastActive?: string | null | null,
+      isSuperuser?: boolean | null,
+      isStaff?: boolean | null,
+      experiments?: {
+      } | null,
+      emails?: (
+        {
+          id?: string | null,
+          email?: string | null,
+          is_verified?: boolean | null
+        } | null
+      )[] | null
+    } | {
+      name?: string | null | null,
+      email?: string | null
+    } | null
+  )[] | null,
+  projects?: (
+    {
+      healthData?: {
+        durationP50?: number | null | null,
+        durationP90?: number | null | null,
+        crashFreeUsers?: number | null | null,
+        crashFreeSessions?: number | null | null,
+        totalUsers?: number | null | null,
+        totalUsers24h?: number | null | null,
+        totalProjectUsers24h?: number | null | null,
+        totalSessions?: number | null | null,
+        totalSessions24h?: number | null | null,
+        totalProjectSessions24h?: number | null | null,
+        adoption?: number | null | null,
+        sessionsAdoption?: number | null | null,
+        sessionsCrashed?: number | null,
+        sessionsErrored?: number | null,
+        hasHealthData?: boolean | null,
+        stats?: {
+        } | null
+      } | null | null,
+      dateReleased?: string | null | null,
+      dateCreated?: string | null | null,
+      dateStarted?: string | null | null,
+      id?: number | null,
+      slug?: string | null,
+      name?: string | null,
+      platform?: string | null | null,
+      platforms?: (string | null)[] | null | null,
+      hasHealthData?: boolean | null,
+      newGroups?: number | null
+    } | null
+  )[] | null
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSetupCompletion
+
+`releases.getSetupCompletion`
+
+Retrieve a Project's Release Setup Progress. Return the project's release-setup progress for these steps: - `tag`: The project has an issue with a recorded first release. - `repo`: The organization has at least one repository. - `commit`: At least one of the project's 1,000 most recent releases (by release ID) has an associated commit. Token scopes (any one): org:ci, project:admin, project:read, project:releases, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.releases.getSetupCompletion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    step?: tag | repo | commit | deploy | string | null,
+    complete?: boolean | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`releases.list`
+
+List releases for an organization
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.releases.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string` | Yes | — |
+| `query` | `string` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  version: string,
+  shortVersion?: string | null,
+  dateCreated?: string | null,
+  dateReleased?: string | null,
+  firstEvent?: string | null,
+  lastEvent?: string | null,
+  newGroups?: number | null,
+  url?: string | null,
+  ref?: string | null,
+  projects?: {
+    id: number,
+    slug: string,
+    name: string
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCommitFiles
+
+`releases.listCommitFiles`
+
+Retrieve files changed in a release's commits. Token scopes (any one): project:releases.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.releases.listCommitFiles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the release belongs to. |
+| `version` | `string` | Yes | The version identifier of the release. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCommits
+
+`releases.listCommits`
+
+List an Organization Release's Commits. Retrieve a list of commits for a given release. Token scopes (any one): org:ci, project:admin, project:read, project:releases, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.releases.listCommits({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `version` | `string` | Yes | The version identifier of the release |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | null,
+    message?: string | null | null,
+    dateCreated?: string | null,
+    pullRequest?: {
+      id?: string | null,
+      title?: string | null | null,
+      message?: string | null | null,
+      dateCreated?: string | null,
+      mergedAt?: string | null | null,
+      status?: merged | open | closed | draft | unknown | string | null | null | null,
+      repository?: {
+      } | null,
+      author?: {
+        identities?: (
+          {
+            id?: string | null,
+            name?: string | null,
+            organization?: {
+              slug?: string | null,
+              name?: string | null
+            } | null,
+            provider?: {
+              id?: string | null,
+              name?: string | null
+            } | null,
+            dateVerified?: string | null,
+            dateSynced?: string | null
+          } | null
+        )[] | null,
+        avatar?: {
+          avatarType?: letter_avatar | upload | gravatar | string | null,
+          avatarUuid?: string | null | null,
+          avatarUrl?: string | null | null
+        } | null,
+        authenticators?: (
+          {
+            id?: string | null,
+            type?: string | null,
+            name?: string | null,
+            dateCreated?: string | null,
+            dateUsed?: string | null | null
+          } | null
+        )[] | null,
+        canReset2fa?: boolean | null,
+        id?: string | null,
+        name?: string | null,
+        username?: string | null,
+        email?: string | null,
+        avatarUrl?: string | null,
+        isActive?: boolean | null,
+        isSuspended?: boolean | null,
+        hasPasswordAuth?: boolean | null,
+        isManaged?: boolean | null,
+        dateJoined?: string | null,
+        lastLogin?: string | null | null,
+        has2fa?: boolean | null,
+        lastActive?: string | null | null,
+        isSuperuser?: boolean | null,
+        isStaff?: boolean | null,
+        experiments?: {
+        } | null,
+        emails?: (
+          {
+            id?: string | null,
+            email?: string | null,
+            is_verified?: boolean | null
+          } | null
+        )[] | null
+      } | {
+        name?: string | null | null,
+        email?: string | null
+      } | {
+      } | null,
+      externalUrl?: string | null | null
+    } | null | null,
+    suspectCommitType?: string | null,
+    repository?: {
+      url?: string | null | null,
+      provider?: {
+      } | null,
+      status?: active | disabled | pending_deletion | deletion_in_progress | string | null,
+      integrationId?: string | null | null,
+      externalSlug?: string | null | null,
+      externalId?: string | null | null,
+      settings?: {
+      } | null,
+      id?: string | null,
+      name?: string | null,
+      dateCreated?: string | null
+    } | null,
+    author?: {
+    } | {
+      name?: string | null | null,
+      email?: string | null
+    } | {
+    } | null,
+    releases?: (
+      {
+        version?: string | null,
+        shortVersion?: string | null,
+        ref?: string | null | null,
+        url?: string | null | null,
+        dateReleased?: string | null | null,
+        dateCreated?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCommitsForProject
+
+`releases.listCommitsForProject`
+
+List a Project Release's Commits. Retrieve a list of commits for a given release. Token scopes (any one): org:ci, project:admin, project:read, project:releases, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.releases.listCommitsForProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `version` | `string` | Yes | The version identifier of the release |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | null,
+    message?: string | null | null,
+    dateCreated?: string | null,
+    pullRequest?: {
+      id?: string | null,
+      title?: string | null | null,
+      message?: string | null | null,
+      dateCreated?: string | null,
+      mergedAt?: string | null | null,
+      status?: merged | open | closed | draft | unknown | string | null | null | null,
+      repository?: {
+      } | null,
+      author?: {
+        identities?: (
+          {
+            id?: string | null,
+            name?: string | null,
+            organization?: {
+              slug?: string | null,
+              name?: string | null
+            } | null,
+            provider?: {
+              id?: string | null,
+              name?: string | null
+            } | null,
+            dateVerified?: string | null,
+            dateSynced?: string | null
+          } | null
+        )[] | null,
+        avatar?: {
+          avatarType?: letter_avatar | upload | gravatar | string | null,
+          avatarUuid?: string | null | null,
+          avatarUrl?: string | null | null
+        } | null,
+        authenticators?: (
+          {
+            id?: string | null,
+            type?: string | null,
+            name?: string | null,
+            dateCreated?: string | null,
+            dateUsed?: string | null | null
+          } | null
+        )[] | null,
+        canReset2fa?: boolean | null,
+        id?: string | null,
+        name?: string | null,
+        username?: string | null,
+        email?: string | null,
+        avatarUrl?: string | null,
+        isActive?: boolean | null,
+        isSuspended?: boolean | null,
+        hasPasswordAuth?: boolean | null,
+        isManaged?: boolean | null,
+        dateJoined?: string | null,
+        lastLogin?: string | null | null,
+        has2fa?: boolean | null,
+        lastActive?: string | null | null,
+        isSuperuser?: boolean | null,
+        isStaff?: boolean | null,
+        experiments?: {
+        } | null,
+        emails?: (
+          {
+            id?: string | null,
+            email?: string | null,
+            is_verified?: boolean | null
+          } | null
+        )[] | null
+      } | {
+        name?: string | null | null,
+        email?: string | null
+      } | {
+      } | null,
+      externalUrl?: string | null | null
+    } | null | null,
+    suspectCommitType?: string | null,
+    repository?: {
+      url?: string | null | null,
+      provider?: {
+      } | null,
+      status?: active | disabled | pending_deletion | deletion_in_progress | string | null,
+      integrationId?: string | null | null,
+      externalSlug?: string | null | null,
+      externalId?: string | null | null,
+      settings?: {
+      } | null,
+      id?: string | null,
+      name?: string | null,
+      dateCreated?: string | null
+    } | null,
+    author?: {
+    } | {
+      name?: string | null | null,
+      email?: string | null
+    } | {
+    } | null,
+    releases?: (
+      {
+        version?: string | null,
+        shortVersion?: string | null,
+        ref?: string | null | null,
+        url?: string | null | null,
+        dateReleased?: string | null | null,
+        dateCreated?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFiles
+
+`releases.listFiles`
+
+List an Organization's Release Files. Retrieve a list of files for a given release. Token scopes (any one): org:ci, project:admin, project:read, project:releases, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.releases.listFiles({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `version` | `string` | Yes | The version identifier of the release |
+| `query` | `string[] \| string` | No | If set, only files with these partial names will be returned. |
+| `checksum` | `string[] \| string` | No | If set, only files with these exact checksums will be returned. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | string | null | null,
+    name?: string | null,
+    dist?: string | null | null,
+    headers?: {
+    } | null,
+    size?: number | null | null,
+    sha1?: string | null | null,
+    dateCreated?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFilesForProject
+
+`releases.listFilesForProject`
+
+List a Project's Release Files. Retrieve a list of files for a given release. Token scopes (any one): org:ci, project:admin, project:read, project:releases, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.releases.listFilesForProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `version` | `string` | Yes | The version identifier of the release |
+| `query` | `string[] \| string` | No | If set, only files with these partial names will be returned. |
+| `checksum` | `string[] \| string` | No | If set, only files with these exact checksums will be returned. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: string | string | null | null,
+    name?: string | null,
+    dist?: string | null | null,
+    headers?: {
+    } | null,
+    size?: number | null | null,
+    sha1?: string | null | null,
+    dateCreated?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForProject
+
+`releases.listForProject`
+
+List a Project's Releases. Retrieve a list of releases for a given project. Token scopes (any one): org:ci, project:admin, project:read, project:releases, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.releases.listForProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `environment` | `string[] \| string` | No | The name of environments to filter by. |
+| `query` | `string` | No | Case-insensitive substring match against the release version. |
+| `per_page` | `number \| string` | No | Limit the number of rows to return in the result. Default and maximum allowed is 100. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    ref?: string | null | null,
+    url?: string | null | null,
+    dateReleased?: string | null | null,
+    dateCreated?: string | null | null,
+    dateStarted?: string | null | null,
+    owner?: {
+      identities?: (
+        {
+        } | null
+      )[] | null,
+      avatar?: {
+        avatarType?: letter_avatar | upload | gravatar | string | null,
+        avatarUuid?: string | null | null,
+        avatarUrl?: string | null | null
+      } | null,
+      authenticators?: (
+        {
+        } | null
+      )[] | null,
+      canReset2fa?: boolean | null,
+      id?: string | null,
+      name?: string | null,
+      username?: string | null,
+      email?: string | null,
+      avatarUrl?: string | null,
+      isActive?: boolean | null,
+      isSuspended?: boolean | null,
+      hasPasswordAuth?: boolean | null,
+      isManaged?: boolean | null,
+      dateJoined?: string | null,
+      lastLogin?: string | null | null,
+      has2fa?: boolean | null,
+      lastActive?: string | null | null,
+      isSuperuser?: boolean | null,
+      isStaff?: boolean | null,
+      experiments?: {
+      } | null,
+      emails?: (
+        {
+          id?: string | null,
+          email?: string | null,
+          is_verified?: boolean | null
+        } | null
+      )[] | null
+    } | null | null,
+    lastCommit?: {
+      id?: string | null,
+      message?: string | null | null,
+      dateCreated?: string | null,
+      pullRequest?: {
+        id?: string | null,
+        title?: string | null | null,
+        message?: string | null | null,
+        dateCreated?: string | null,
+        mergedAt?: string | null | null,
+        status?: merged | open | closed | draft | unknown | string | null | null | null,
+        repository?: {
+        } | null,
+        author?: {
+          identities?: (
+            {
+              id?: string | null,
+              name?: string | null,
+              organization?: {
+                slug?: string | null,
+                name?: string | null
+              } | null,
+              provider?: {
+                id?: string | null,
+                name?: string | null
+              } | null,
+              dateVerified?: string | null,
+              dateSynced?: string | null
+            } | null
+          )[] | null,
+          avatar?: {
+            avatarType?: letter_avatar | upload | gravatar | string | null,
+            avatarUuid?: string | null | null,
+            avatarUrl?: string | null | null
+          } | null,
+          authenticators?: (
+            {
+              id?: string | null,
+              type?: string | null,
+              name?: string | null,
+              dateCreated?: string | null,
+              dateUsed?: string | null | null
+            } | null
+          )[] | null,
+          canReset2fa?: boolean | null,
+          id?: string | null,
+          name?: string | null,
+          username?: string | null,
+          email?: string | null,
+          avatarUrl?: string | null,
+          isActive?: boolean | null,
+          isSuspended?: boolean | null,
+          hasPasswordAuth?: boolean | null,
+          isManaged?: boolean | null,
+          dateJoined?: string | null,
+          lastLogin?: string | null | null,
+          has2fa?: boolean | null,
+          lastActive?: string | null | null,
+          isSuperuser?: boolean | null,
+          isStaff?: boolean | null,
+          experiments?: {
+          } | null,
+          emails?: (
+            {
+              id?: string | null,
+              email?: string | null,
+              is_verified?: boolean | null
+            } | null
+          )[] | null
+        } | {
+          name?: string | null | null,
+          email?: string | null
+        } | {
+        } | null,
+        externalUrl?: string | null | null
+      } | null | null,
+      suspectCommitType?: string | null,
+      repository?: {
+        url?: string | null | null,
+        provider?: {
+        } | null,
+        status?: active | disabled | pending_deletion | deletion_in_progress | string | null,
+        integrationId?: string | null | null,
+        externalSlug?: string | null | null,
+        externalId?: string | null | null,
+        settings?: {
+        } | null,
+        id?: string | null,
+        name?: string | null,
+        dateCreated?: string | null
+      } | null,
+      author?: {
+      } | {
+        name?: string | null | null,
+        email?: string | null
+      } | {
+      } | null
+    } | null | null,
+    lastDeploy?: {
+      dateStarted?: string | null | null,
+      url?: string | null | null,
+      id?: string | null,
+      environment?: string | null,
+      dateFinished?: string | null,
+      name?: string | null | null
+    } | null | null,
+    firstEvent?: string | null | null,
+    lastEvent?: string | null | null,
+    currentProjectMeta?: {
+      sessionsLowerBound?: string | null | null,
+      sessionsUpperBound?: string | null | null,
+      nextReleaseVersion?: string | null | null,
+      prevReleaseVersion?: string | null | null,
+      firstReleaseVersion?: string | null | null,
+      lastReleaseVersion?: string | null | null
+    } | null | null,
+    userAgent?: string | null | null,
+    adoptionStages?: {
+    } | null | null,
+    id?: number | null,
+    version?: string | null,
+    newGroups?: number | null,
+    status?: open | archived | string | null,
+    shortVersion?: string | null,
+    versionInfo?: {
+      description?: string | null,
+      package?: string | null | null,
+      version?: {
+        major?: number | null,
+        minor?: number | null,
+        patch?: number | null,
+        pre?: string | null | null,
+        buildCode?: string | null | null,
+        components?: number | null,
+        raw?: string | null
+      } | null,
+      buildHash?: string | null | null
+    } | null | null,
+    data?: {
+    } | null,
+    commitCount?: number | null,
+    deployCount?: number | null,
+    authors?: (
+      {
+        identities?: (
+          {
+          } | null
+        )[] | null,
+        avatar?: {
+        } | null,
+        authenticators?: (
+          {
+          } | null
+        )[] | null,
+        canReset2fa?: boolean | null,
+        id?: string | null,
+        name?: string | null,
+        username?: string | null,
+        email?: string | null,
+        avatarUrl?: string | null,
+        isActive?: boolean | null,
+        isSuspended?: boolean | null,
+        hasPasswordAuth?: boolean | null,
+        isManaged?: boolean | null,
+        dateJoined?: string | null,
+        lastLogin?: string | null | null,
+        has2fa?: boolean | null,
+        lastActive?: string | null | null,
+        isSuperuser?: boolean | null,
+        isStaff?: boolean | null,
+        experiments?: {
+        } | null,
+        emails?: (
+          {
+            id?: string | null,
+            email?: string | null,
+            is_verified?: boolean | null
+          } | null
+        )[] | null
+      } | {
+        name?: string | null | null,
+        email?: string | null
+      } | null
+    )[] | null,
+    projects?: (
+      {
+        healthData?: {
+          durationP50?: number | null | null,
+          durationP90?: number | null | null,
+          crashFreeUsers?: number | null | null,
+          crashFreeSessions?: number | null | null,
+          totalUsers?: number | null | null,
+          totalUsers24h?: number | null | null,
+          totalProjectUsers24h?: number | null | null,
+          totalSessions?: number | null | null,
+          totalSessions24h?: number | null | null,
+          totalProjectSessions24h?: number | null | null,
+          adoption?: number | null | null,
+          sessionsAdoption?: number | null | null,
+          sessionsCrashed?: number | null,
+          sessionsErrored?: number | null,
+          hasHealthData?: boolean | null,
+          stats?: {
+          } | null
+        } | null | null,
+        dateReleased?: string | null | null,
+        dateCreated?: string | null | null,
+        dateStarted?: string | null | null,
+        id?: number | null,
+        slug?: string | null,
+        name?: string | null,
+        platform?: string | null | null,
+        platforms?: (string | null)[] | null | null,
+        hasHealthData?: boolean | null,
+        newGroups?: number | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listThresholdStatuses
+
+`releases.listThresholdStatuses`
+
+Retrieve Statuses of Release Thresholds (Alpha). List all derived statuses of releases that fall within the provided start/end datetimes. Constructs a response key'd off \&#123;`release_version`\&#125;-\&#123;`project_slug`\&#125; that lists thresholds with their status for *specified* projects. Experimental in Sentry's API: it may change without notice. Token scopes (any one): org:ci, project:admin, project:read, project:releases, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.releases.listThresholdStatuses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `start` | `string` | Yes | The start of the time series range as an explicit datetime, either in UTC ISO8601 or epoch seconds. Use along with `end`. |
+| `end` | `string` | Yes | The inclusive end of the time series range as an explicit datetime, either in UTC ISO8601 or epoch seconds. Use along with `start`. |
+| `environment` | `string[] \| string` | No | A list of environment names to filter your results by. |
+| `projectSlug` | `string[] \| string` | No | A list of project slugs to filter your results by. |
+| `release` | `string[] \| string` | No | A list of release versions to filter your results by. |
+| `project` | `(number \| string)[] \| number \| string` | No | A list of project IDs or slugs to filter your results by. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## update
+
+`releases.update`
+
+Update a release
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.releases.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationSlug` | `string` | Yes | — |
+| `version` | `string` | Yes | — |
+| `ref` | `string` | No | — |
+| `url` | `string` | No | — |
+| `dateReleased` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `version` | `string` | Yes | — |
+| `shortVersion` | `string \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `dateReleased` | `string \| null` | No | — |
+| `firstEvent` | `string \| null` | No | — |
+| `lastEvent` | `string \| null` | No | — |
+| `newGroups` | `number \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `ref` | `string \| null` | No | — |
+| `projects` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  id: number,
+  slug: string,
+  name: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFile
+
+`releases.updateFile`
+
+Update an Organization Release File. Update metadata of an existing release file. Currently only the name of the file can be changed. Token scopes (any one): org:ci, project:admin, project:releases, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.releases.updateFile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `version` | `string` | Yes | The version identifier of the release |
+| `file_id` | `string` | Yes | The ID of the release file. |
+| `name` | `string` | Yes | The new name (full path) of the file. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| string \| null \| null` | No | ID of the release file. Files that only exist in an artifact bundle get a base64-encoded ID built from the dist and file name |
+| `name` | `string \| null` | No | Name of the file, usually its URL |
+| `dist` | `string \| null \| null` | No | Name of the distribution the file belongs to |
+| `headers` | `object \| null` | No | HTTP headers stored with the file, such as Content-Type and Sourcemap |
+| `size` | `number \| null \| null` | No | Size of the file in bytes |
+| `sha1` | `string \| null \| null` | No | SHA-1 checksum of the file |
+| `dateCreated` | `string \| null` | No | When the file was uploaded (ISO 8601) |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFileForProject
+
+`releases.updateFileForProject`
+
+Update a Project Release File. Update metadata of an existing release file. Currently only the name of the file can be changed. Token scopes (any one): org:ci, project:admin, project:releases, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.releases.updateFileForProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `version` | `string` | Yes | The version identifier of the release |
+| `file_id` | `string` | Yes | The ID of the release file. |
+| `name` | `string` | Yes | The new name (full path) of the file. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| string \| null \| null` | No | ID of the release file. Files that only exist in an artifact bundle get a base64-encoded ID built from the dist and file name |
+| `name` | `string \| null` | No | Name of the file, usually its URL |
+| `dist` | `string \| null \| null` | No | Name of the distribution the file belongs to |
+| `headers` | `object \| null` | No | HTTP headers stored with the file, such as Content-Type and Sourcemap |
+| `size` | `number \| null \| null` | No | Size of the file in bytes |
+| `sha1` | `string \| null \| null` | No | SHA-1 checksum of the file |
+| `dateCreated` | `string \| null` | No | When the file was uploaded (ISO 8601) |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadFile
+
+`releases.uploadFile`
+
+Upload a New Organization Release File. Upload a new file for the given release. Files must be uploaded using the `multipart/form-data` content type, against the region-specific domain (e.g. `us.sentry.io` or `de.sentry.io`). Token scopes (any one): org:ci, project:admin, project:releases, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.releases.uploadFile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `version` | `string` | Yes | The version identifier of the release |
+| `file` | `string \| object \| custom` | Yes | The multipart-encoded file contents to upload. |
+| `name` | `string` | No | The name (full path) the file will be referenced as, e.g. the full web URI of a JavaScript file. Defaults to the uploaded file's name. |
+| `dist` | `string` | No | The name of the distribution to associate the file with. |
+| `header` | `string[]` | No | Headers to attach to the file, each formatted as a `"key:value"` string (for example, to define a content type). May be supplied multiple times. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| string \| null \| null` | No | ID of the release file. Files that only exist in an artifact bundle get a base64-encoded ID built from the dist and file name |
+| `name` | `string \| null` | No | Name of the file, usually its URL |
+| `dist` | `string \| null \| null` | No | Name of the distribution the file belongs to |
+| `headers` | `object \| null` | No | HTTP headers stored with the file, such as Content-Type and Sourcemap |
+| `size` | `number \| null \| null` | No | Size of the file in bytes |
+| `sha1` | `string \| null \| null` | No | SHA-1 checksum of the file |
+| `dateCreated` | `string \| null` | No | When the file was uploaded (ISO 8601) |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadFileForProject
+
+`releases.uploadFileForProject`
+
+Upload a New Project Release File. Upload a new file for the given release. Files must be uploaded using the `multipart/form-data` content type, against the region-specific domain (e.g. `us.sentry.io` or `de.sentry.io`). Token scopes (any one): org:ci, project:admin, project:releases, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.releases.uploadFileForProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `project_id_or_slug` | `string` | Yes | The ID or slug of the project the resource belongs to. Project slugs are unique within each organization. |
+| `version` | `string` | Yes | The version identifier of the release |
+| `file` | `string \| object \| custom` | Yes | The multipart-encoded file contents to upload. |
+| `name` | `string` | No | The name (full path) the file will be referenced as, e.g. the full web URI of a JavaScript file. Defaults to the uploaded file's name. |
+| `dist` | `string` | No | The name of the distribution to associate the file with. |
+| `header` | `string[]` | No | Headers to attach to the file, each formatted as a `"key:value"` string (for example, to define a content type). May be supplied multiple times. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| string \| null \| null` | No | ID of the release file. Files that only exist in an artifact bundle get a base64-encoded ID built from the dist and file name |
+| `name` | `string \| null` | No | Name of the file, usually its URL |
+| `dist` | `string \| null \| null` | No | Name of the distribution the file belongs to |
+| `headers` | `object \| null` | No | HTTP headers stored with the file, such as Content-Type and Sourcemap |
+| `size` | `number \| null \| null` | No | Size of the file in bytes |
+| `sha1` | `string \| null \| null` | No | SHA-1 checksum of the file |
+| `dateCreated` | `string \| null` | No | When the file was uploaded (ISO 8601) |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,293 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Dify's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Dify
+domain: dify.ai
+description: "Run Dify apps (chat, completion and workflow), manage their conversations, annotations and files, and manage Dify knowledge bases: documents, chunks, metadata, tags, sources and research tasks."
+recommendedAuth: api_key
+overviewNote: |
+  Every call uses one Dify API key, and a key reaches only its own kind of route; the wrong kind gets 401. An app API key reaches its own app: `app`, `chat`, `completions`, `workflows`, `conversations`, `messages`, `annotations`, `files`, `feedback`, `audio`, `humanInput` and `endUsers`. A classic knowledge base API key reaches `knowledgeBases`, `documents`, `segments`, `childChunks`, `metadata`, `tags`, `pipeline` and `models`. An Agent Knowledge Base (Beta) has its own key, which reaches `sources`, `sourceRuns`, `documentFiles`, `logicalDocuments`, `indexingTasks`, `deletionJobs`, `queryRecords`, `researchTasks` and `spaceSettings`. A tenant holds one Dify key: connecting another key, or `keys.set_api_key`, replaces the one it has. To use more than one key, give each its own tenant, such as `acme` for the app key and `acme-knowledge` for the knowledge base key, and call through `corsair.withTenant('acme-knowledge').dify`. Self-hosted Dify: store the API base, such as `https://dify.example.com/v1`, on each tenant with `corsair.withTenant(id).dify.keys.set_base_url(url)`. `dify({ baseUrl })` sets it for the default tenant only, and a tenant without one calls Dify Cloud. Chat, completion, workflow and pipeline runs use blocking mode only: the plugin doesn't read Dify's streaming events. Running an app, a workflow, a pipeline, a research task or audio conversion spends model credits, and deletes are permanent: those operations are marked destructive.
+examples:
+  read:
+    path: app.getInfo
+    title: Read the app's name, mode and tags
+    args: {}
+  write:
+    path: knowledgeBases.create
+    title: Create an empty knowledge base
+    args: {"name": "Product handbook", "description": "Internal product documentation for the support assistant"}
+apiExamples:
+  annotations.create:
+    args: {"question": "What are your support hours?", "answer": "Our support team is available Monday to Friday, 9am to 6pm CET."}
+  annotations.delete:
+    args: {"annotation_id": "69a807a1-a71c-4ae8-a6c2-b5d2a1f48d25"}
+  annotations.getReplyJobStatus:
+    args: {"action": "enable", "job_id": "b15c2a6e-3f8d-4c1a-9e7b-5d4c3b2a1f0e"}
+  annotations.list:
+    args: {}
+  annotations.setReply:
+    args: {"action": "enable", "score_threshold": 0.9, "embedding_provider_name": "openai", "embedding_model_name": "text-embedding-3-small"}
+  annotations.update:
+    args: {"annotation_id": "69a807a1-a71c-4ae8-a6c2-b5d2a1f48d25", "question": "What are your support hours?", "answer": "Our support team is available Monday to Friday, 9am to 6pm CET."}
+  app.getInfo:
+    args: {}
+  app.getMeta:
+    args: {}
+  app.getParameters:
+    args: {}
+  app.getWebAppSettings:
+    args: {}
+  audio.synthesize:
+    args: {"text": "Your order shipped this morning and should arrive on Thursday.", "user": "customer-10482"}
+  audio.transcribe:
+    args: {"file": {"base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=", "filename": "voice-note.wav", "contentType": "audio/wav"}, "user": "customer-10482"}
+  chat.getSuggestedQuestions:
+    args: {"message_id": "9da23599-e713-473b-982c-4328d4f5c78a", "user": "customer-10482"}
+  chat.send:
+    args: {"inputs": {}, "query": "How do I reset my password?", "user": "customer-10482"}
+  chat.stop:
+    args: {"task_id": "c3800678-a077-43df-a102-53f23ed20b88", "user": "customer-10482"}
+  childChunks.create:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "document_id": "a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a", "segment_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e", "content": "Refunds are issued to the original payment method within 5 business days."}
+  childChunks.delete:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "document_id": "a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a", "segment_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e", "child_chunk_id": "a3f1c2d4-5e6b-4c7d-8e9f-0a1b2c3d4e5f"}
+  childChunks.list:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "document_id": "a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a", "segment_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e"}
+  childChunks.update:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "document_id": "a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a", "segment_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e", "child_chunk_id": "a3f1c2d4-5e6b-4c7d-8e9f-0a1b2c3d4e5f", "content": "Refunds are issued to the original payment method within 5 business days."}
+  completions.create:
+    args: {"inputs": {}, "user": "customer-10482"}
+  completions.stop:
+    args: {"task_id": "c3800678-a077-43df-a102-53f23ed20b88", "user": "customer-10482"}
+  conversations.delete:
+    args: {"conversation_id": "45701982-8118-4bc5-8e9b-64562b4555f2"}
+  conversations.list:
+    args: {}
+  conversations.listVariables:
+    args: {"conversation_id": "45701982-8118-4bc5-8e9b-64562b4555f2"}
+  conversations.rename:
+    args: {"conversation_id": "45701982-8118-4bc5-8e9b-64562b4555f2", "name": "Order 10482 delivery question", "user": "customer-10482"}
+  conversations.updateVariable:
+    args: {"conversation_id": "45701982-8118-4bc5-8e9b-64562b4555f2", "variable_id": "cfacc8a4-2b4e-4b8e-9a4c-1d2f3e4a5b6c", "value": "premium"}
+  deletionJobs.get:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "deletion_job_id": "e7f8a9b0-c1d2-4e3f-a4b5-c6d7e8f9a0b1"}
+  deletionJobs.getBatch:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "deletion_batch_id": "d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6"}
+  documentFiles.delete:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "document_file_id": "9c0e6b73-6f2a-4d1b-8e5c-3a7f2d1b0c94", "expectedRevision": 1, "idempotencyKey": "delete-refund-policy-2026-11-28"}
+  documentFiles.deleteMany:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "documents": [{"documentId": "9c0e6b73-6f2a-4d1b-8e5c-3a7f2d1b0c94", "expectedRevision": 1}], "idempotencyKey": "delete-handbook-files-2026-11-28"}
+  documentFiles.get:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "document_file_id": "9c0e6b73-6f2a-4d1b-8e5c-3a7f2d1b0c94"}
+  documentFiles.getChunk:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "document_id": "a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a", "revision": 1, "chunk_id": "4d2c8b1e-7f3a-4e9d-b6c5-1a2f3e4d5c6b"}
+  documentFiles.getOutline:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "document_file_id": "9c0e6b73-6f2a-4d1b-8e5c-3a7f2d1b0c94"}
+  documentFiles.list:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47"}
+  documentFiles.listChunks:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "document_id": "a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a", "revision": 1}
+  documentFiles.listRevisions:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "document_id": "a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a"}
+  documentFiles.reindex:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "idempotencyKey": "reindex-refund-policy-2026-12-08", "documentIds": ["9c0e6b73-6f2a-4d1b-8e5c-3a7f2d1b0c94"]}
+  documentFiles.resolve:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "document_asset_id": "9c0e6b73-6f2a-4d1b-8e5c-3a7f2d1b0c94", "document_asset_version": 1}
+  documentFiles.updateMetadata:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "document_file_id": "9c0e6b73-6f2a-4d1b-8e5c-3a7f2d1b0c94", "expectedRowVersion": 3, "patch": {}}
+  documents.createFromFile:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "file": {"base64": "UmVmdW5kcyBhcmUgaXNzdWVkIHRvIHRoZSBvcmlnaW5hbCBwYXltZW50IG1ldGhvZCB3aXRoaW4gNSBidXNpbmVzcyBkYXlzIG9mIGFwcHJvdmFsLgo=", "filename": "refund-policy.txt", "contentType": "text/plain"}, "data": "{\"indexing_technique\": \"high_quality\", \"process_rule\": {\"mode\": \"automatic\"}}"}
+  documents.createFromText:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "name": "Refund policy", "text": "Refunds are issued to the original payment method within 5 business days of approval.", "indexing_technique": "high_quality", "process_rule": {"mode": "automatic"}}
+  documents.delete:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "document_id": "a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a"}
+  documents.download:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "document_id": "a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a"}
+  documents.downloadZip:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "document_ids": ["a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a"]}
+  documents.get:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "document_id": "a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a"}
+  documents.getIndexingStatus:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "batch": "20251128151937129185"}
+  documents.list:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47"}
+  documents.update:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "document_id": "a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a", "file": {"base64": "UmVmdW5kcyBhcmUgaXNzdWVkIHRvIHRoZSBvcmlnaW5hbCBwYXltZW50IG1ldGhvZCB3aXRoaW4gNyBidXNpbmVzcyBkYXlzIG9mIGFwcHJvdmFsLgo=", "filename": "refund-policy.txt", "contentType": "text/plain"}, "data": "{\"doc_form\": \"text_model\", \"process_rule\": {\"mode\": \"automatic\"}}"}
+  documents.updateFromText:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "document_id": "a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a", "name": "Refund policy", "text": "Refunds are issued to the original payment method within 7 business days of approval."}
+  documents.updateStatus:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "action": "enable", "document_ids": ["a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a"]}
+  endUsers.get:
+    args: {"end_user_id": "6ad1ab0a-73ff-4ac1-b9e4-cdb312f71f13"}
+  feedback.list:
+    args: {}
+  feedback.submit:
+    args: {"message_id": "9da23599-e713-473b-982c-4328d4f5c78a", "rating": "like", "content": "The tracking link it gave me worked.", "user": "customer-10482"}
+  files.preview:
+    args: {"file_id": "72fa9618-8f89-4a37-9b33-7e1178a24a67"}
+  files.upload:
+    args: {"file": {"base64": "T3JkZXIgMTA0ODI6IDIgeCB3aXJlbGVzcyBoZWFkcGhvbmVzLCBzaGlwcGVkIDIwMjYtMTItMDEgd2l0aCBVUFMuCg==", "filename": "order-10482.txt", "contentType": "text/plain"}, "user": "customer-10482"}
+  humanInput.getForm:
+    args: {"form_token": "hif_6b0d8f2c9a4e4f1b8c7d3e2a1f0b9c8d"}
+  humanInput.submitForm:
+    args: {"form_token": "hif_6b0d8f2c9a4e4f1b8c7d3e2a1f0b9c8d", "inputs": {}, "action": "approve", "user": "customer-10482"}
+  indexingTasks.cancel:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "task_id": "c3800678-a077-43df-a102-53f23ed20b88"}
+  indexingTasks.get:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "task_id": "c3800678-a077-43df-a102-53f23ed20b88"}
+  indexingTasks.getBulk:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "bulk_task_id": "b7c3e1f0-2a54-4d8e-9f61-0c3a5d7e8b92"}
+  indexingTasks.getForDocument:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "document_id": "a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a", "task_id": "c3800678-a077-43df-a102-53f23ed20b88"}
+  indexingTasks.listBackground:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47"}
+  indexingTasks.listForDocument:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "document_id": "a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a"}
+  indexingTasks.retry:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "task_id": "c3800678-a077-43df-a102-53f23ed20b88"}
+  knowledgeBases.create:
+    args: {"name": "Product handbook"}
+  knowledgeBases.delete:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47"}
+  knowledgeBases.get:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47"}
+  knowledgeBases.list:
+    args: {}
+  knowledgeBases.retrieve:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "query": "How do I reset my password?"}
+  knowledgeBases.update:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "name": "Support handbook", "description": "Refund, shipping and warranty answers for the support assistant."}
+  logicalDocuments.delete:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "document_id": "a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a", "expectedRevision": 1, "idempotencyKey": "delete-onboarding-guide-2026-11-28"}
+  logicalDocuments.get:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "document_id": "a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a"}
+  logicalDocuments.list:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47"}
+  messages.list:
+    args: {"conversation_id": "45701982-8118-4bc5-8e9b-64562b4555f2"}
+  metadata.create:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "type": "string", "name": "department"}
+  metadata.delete:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "metadata_id": "f3b6c2d1-8e4a-4f7b-9c5d-2a1e0f9b8c7d"}
+  metadata.list:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47"}
+  metadata.listBuiltIn:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47"}
+  metadata.toggleBuiltIn:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "action": "enable"}
+  metadata.update:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "metadata_id": "f3b6c2d1-8e4a-4f7b-9c5d-2a1e0f9b8c7d", "name": "team"}
+  metadata.updateDocuments:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "operation_data": [{"document_id": "a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a", "metadata_list": [{"id": "f3b6c2d1-8e4a-4f7b-9c5d-2a1e0f9b8c7d", "name": "department", "value": "Billing"}], "partial_update": true}]}
+  models.list:
+    args: {"model_type": "text-embedding"}
+  pipeline.listDatasourcePlugins:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47"}
+  pipeline.run:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "inputs": {}, "datasource_type": "local_file", "datasource_info_list": [{"reference": "72fa9618-8f89-4a37-9b33-7e1178a24a67"}], "start_node_id": "1751336942081", "is_published": true, "response_mode": "blocking"}
+  pipeline.uploadFile:
+    args: {"file": {"base64": "IyBQcmljaW5nIEZBUQoKQW5udWFsIHBsYW5zIGFyZSBiaWxsZWQgb25jZSBhIHllYXIgYW5kIGNhbiBiZSBjYW5jZWxsZWQgYXQgYW55IHRpbWUuCg==", "filename": "pricing-faq.md", "contentType": "text/markdown"}}
+  queryRecords.get:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "query_record_id": "0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e"}
+  queryRecords.list:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47"}
+  queryRecords.listConflicts:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "query_record_id": "0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e"}
+  queryRecords.listEvidence:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "query_record_id": "0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e"}
+  queryRecords.listMissing:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "query_record_id": "0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e"}
+  researchTasks.cancel:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "research_task_id": "8e9f0a1b-2c3d-4e5f-a6b7-c8d9e0f1a2b3"}
+  researchTasks.create:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "idempotencyKey": "research-password-reset-2026-12-08", "query": "How do I reset my password?"}
+  researchTasks.get:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "research_task_id": "8e9f0a1b-2c3d-4e5f-a6b7-c8d9e0f1a2b3"}
+  researchTasks.list:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47"}
+  researchTasks.listPartials:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "research_task_id": "8e9f0a1b-2c3d-4e5f-a6b7-c8d9e0f1a2b3"}
+  researchTasks.plan:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "query": "How do I reset my password?"}
+  segments.create:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "document_id": "a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a", "segments": [{"content": "Refunds are issued to the original payment method within 5 business days."}]}
+  segments.delete:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "document_id": "a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a", "segment_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e"}
+  segments.get:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "document_id": "a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a", "segment_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e"}
+  segments.list:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "document_id": "a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a"}
+  segments.update:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "document_id": "a1d5e7c9-3b4f-4a2e-9d8c-6f5e4d3c2b1a", "segment_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e", "segment": {}}
+  sourceRuns.cancel:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "run_id": "3c4d5e6f-7a8b-4c9d-a0e1-f2a3b4c5d6e7"}
+  sourceRuns.get:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "run_id": "3c4d5e6f-7a8b-4c9d-a0e1-f2a3b4c5d6e7"}
+  sourceRuns.importSelected:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "run_id": "3c4d5e6f-7a8b-4c9d-a0e1-f2a3b4c5d6e7", "pageIds": ["1f2e3d4c5b6a47980a1b2c3d4e5f6a7b"], "idempotencyKey": "import-help-center-pages-2026-11-28"}
+  sourceRuns.list:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47"}
+  sourceRuns.listPreviewPages:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "run_id": "3c4d5e6f-7a8b-4c9d-a0e1-f2a3b4c5d6e7"}
+  sourceRuns.retry:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "run_id": "3c4d5e6f-7a8b-4c9d-a0e1-f2a3b4c5d6e7"}
+  sources.create:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "name": "Dify docs", "type": "web", "uri": "https://docs.dify.ai/en/introduction"}
+  sources.delete:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "source_id": "7d8e9f0a-1b2c-4d3e-b4f5-a6b7c8d9e0f1", "expectedRevision": 1, "idempotencyKey": "delete-docs-source-2026-11-28"}
+  sources.get:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "source_id": "7d8e9f0a-1b2c-4d3e-b4f5-a6b7c8d9e0f1"}
+  sources.getSyncPolicy:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "source_id": "7d8e9f0a-1b2c-4d3e-b4f5-a6b7c8d9e0f1"}
+  sources.importItems:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "source_id": "7d8e9f0a-1b2c-4d3e-b4f5-a6b7c8d9e0f1", "items": [{"pageId": "1f2e3d4c5b6a47980a1b2c3d4e5f6a7b", "providerItemId": "[\"c8f1e2d3-4b5a-4c6d-9e7f-0a1b2c3d4e5f\",\"1f2e3d4c5b6a47980a1b2c3d4e5f6a7b\"]", "type": "page", "workspaceId": "c8f1e2d3-4b5a-4c6d-9e7f-0a1b2c3d4e5f"}], "kind": "online-document-import", "idempotencyKey": "import-notion-pages-2026-11-28"}
+  sources.importWebsite:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "source_id": "7d8e9f0a-1b2c-4d3e-b4f5-a6b7c8d9e0f1", "sourceUrls": ["https://docs.dify.ai/en/introduction"], "idempotencyKey": "import-docs-site-2026-11-28"}
+  sources.list:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47"}
+  sources.listConnections:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47"}
+  sources.listFiles:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "source_id": "7d8e9f0a-1b2c-4d3e-b4f5-a6b7c8d9e0f1"}
+  sources.listPages:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "source_id": "7d8e9f0a-1b2c-4d3e-b4f5-a6b7c8d9e0f1"}
+  sources.previewCrawl:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "source_id": "7d8e9f0a-1b2c-4d3e-b4f5-a6b7c8d9e0f1", "idempotencyKey": "preview-docs-site-2026-11-28"}
+  sources.sync:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "source_id": "7d8e9f0a-1b2c-4d3e-b4f5-a6b7c8d9e0f1", "idempotencyKey": "sync-docs-source-2026-11-28"}
+  sources.testCredentials:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "source_id": "7d8e9f0a-1b2c-4d3e-b4f5-a6b7c8d9e0f1"}
+  sources.update:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "source_id": "7d8e9f0a-1b2c-4d3e-b4f5-a6b7c8d9e0f1", "name": "Dify docs (English)", "syncAfterUpdate": false}
+  sources.updateSyncPolicy:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "source_id": "7d8e9f0a-1b2c-4d3e-b4f5-a6b7c8d9e0f1", "enabled": true, "expectedRevision": 1, "expectedSourceVersion": 2, "mode": "manual"}
+  spaceSettings.get:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47"}
+  spaceSettings.getMigration:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "migration_id": "5e4d3c2b-1a0f-4e9d-8c7b-6a5f4e3d2c1b"}
+  spaceSettings.update:
+    args: {"knowledge_base_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47", "expectedRevision": 1, "embedding": {"pluginId": "langgenius/openai", "provider": "openai", "model": "text-embedding-3-small"}}
+  tags.bind:
+    args: {"tag_ids": ["e5f6a7b8-c9d0-4e1f-a2b3-c4d5e6f7a8b9"], "target_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47"}
+  tags.create:
+    args: {"name": "Customer support"}
+  tags.delete:
+    args: {"tag_id": "e5f6a7b8-c9d0-4e1f-a2b3-c4d5e6f7a8b9"}
+  tags.list:
+    args: {}
+  tags.listForKnowledgeBase:
+    args: {"dataset_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47"}
+  tags.unbind:
+    args: {"tag_id": "e5f6a7b8-c9d0-4e1f-a2b3-c4d5e6f7a8b9", "target_id": "c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47"}
+  tags.update:
+    args: {"tag_id": "e5f6a7b8-c9d0-4e1f-a2b3-c4d5e6f7a8b9", "name": "Support"}
+  workflows.getRun:
+    args: {"workflow_run_id": "fb47b2e6-0e1b-4b8c-a7d3-1f2e3d4c5b6a"}
+  workflows.listLogs:
+    args: {}
+  workflows.run:
+    args: {"inputs": {}, "user": "customer-10482"}
+  workflows.runVersion:
+    args: {"workflow_id": "fa6e2d7b-3c41-4f8a-9b2e-0d5c6a7b8e91", "inputs": {}, "user": "customer-10482"}
+  workflows.stop:
+    args: {"task_id": "c3800678-a077-43df-a102-53f23ed20b88", "user": "customer-10482"}

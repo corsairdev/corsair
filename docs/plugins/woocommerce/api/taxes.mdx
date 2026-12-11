@@ -1,0 +1,302 @@
+---
+title: "WooCommerce API: Taxes"
+sidebarTitle: "Taxes"
+description: "WooCommerce API reference for Taxes: 10 `woocommerce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [WooCommerce API reference](/plugins/woocommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batch
+
+`taxes.batch`
+
+Create, update and delete up to 100 tax rates in one call
+
+**Risk:** `destructive`
+
+```ts
+await corsair.woocommerce.api.taxes.batch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `create` | `Record<string, any>[]` | No | Records to create, each with the same fields as the create operation. |
+| `update` | `Record<string, any>[]` | No | Records to update, each with its `id` (settings: `id` and `value`) and the fields to change. |
+| `delete` | `number[]` | No | Ids of records to delete (permanently). |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## classes.create
+
+`taxes.classes.create`
+
+Create a tax class for a tax rate
+
+**Risk:** `write`
+
+```ts
+await corsair.woocommerce.api.taxes.classes.create({ name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Tax class name. |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## classes.delete
+
+`taxes.classes.delete`
+
+Delete a tax class (WooCommerce needs force true)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.woocommerce.api.taxes.classes.delete({ slug: 'reduced-rate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | Unique slug for the resource. |
+| `force` | `boolean` | No | Required to be true, as resource does not support trashing. |
+
+
+
+**Output:** `unknown \| unknown`
+
+
+---
+
+## classes.get
+
+`taxes.classes.get`
+
+Get one tax class
+
+**Risk:** `read`
+
+```ts
+await corsair.woocommerce.api.taxes.classes.get({ slug: 'reduced-rate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | Unique slug for the resource. |
+
+
+
+**Output:** `unknown[]`
+
+
+---
+
+## classes.list
+
+`taxes.classes.list`
+
+List the tax classes of a tax rate
+
+**Risk:** `read`
+
+```ts
+await corsair.woocommerce.api.taxes.classes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `view \| edit` | No | Scope under which the request is made; determines fields present in response. |
+
+
+
+**Output:** `unknown[]`
+
+
+---
+
+## create
+
+`taxes.create`
+
+Create a tax rate
+
+**Risk:** `write`
+
+```ts
+await corsair.woocommerce.api.taxes.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | No | Country ISO 3166 code. |
+| `state` | `string` | No | State code. |
+| `postcode` | `string` | No | Postcode/ZIP, it doesn't support multiple values. Deprecated as of WooCommerce 5.3, 'postcodes' should be used instead. |
+| `city` | `string` | No | City name, it doesn't support multiple values. Deprecated as of WooCommerce 5.3, 'cities' should be used instead. |
+| `rate` | `string` | No | Tax rate. |
+| `name` | `string` | No | Tax rate name. |
+| `priority` | `number` | No | Tax priority. |
+| `compound` | `boolean` | No | Whether or not this is a compound rate. |
+| `shipping` | `boolean` | No | Whether or not this tax rate also gets applied to shipping. |
+| `order` | `number` | No | Indicates the order that will appear in queries. |
+| `class` | `standard \| reduced-rate \| zero-rate` | No | Tax class. |
+| `postcodes` | `string[]` | No | List of postcodes / ZIPs. Introduced in WooCommerce 5.3. |
+| `cities` | `string[]` | No | List of city names. Introduced in WooCommerce 5.3. |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## delete
+
+`taxes.delete`
+
+Delete a tax rate (WooCommerce needs force true)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.woocommerce.api.taxes.delete({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the resource. |
+| `force` | `boolean` | No | Required to be true, as resource does not support trashing. |
+
+
+
+**Output:** `unknown \| unknown`
+
+
+---
+
+## get
+
+`taxes.get`
+
+Get one tax rate
+
+**Risk:** `read`
+
+```ts
+await corsair.woocommerce.api.taxes.get({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the resource. |
+| `context` | `view \| edit` | No | Scope under which the request is made; determines fields present in response. |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## list
+
+`taxes.list`
+
+List tax rates, one page at a time
+
+**Risk:** `read`
+
+```ts
+await corsair.woocommerce.api.taxes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `view \| edit` | No | Scope under which the request is made; determines fields present in response. |
+| `page` | `number` | No | Current page of the collection. |
+| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
+| `offset` | `number` | No | Offset the result set by a specific number of items. |
+| `order` | `asc \| desc` | No | Order sort attribute ascending or descending. |
+| `orderby` | `id \| order \| priority` | No | Sort collection by object attribute. |
+| `class` | `standard \| reduced-rate \| zero-rate` | No | Sort by tax class. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `unknown[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
+
+
+
+---
+
+## update
+
+`taxes.update`
+
+Update a tax rate: only the fields you pass change
+
+**Risk:** `write`
+
+```ts
+await corsair.woocommerce.api.taxes.update({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the resource. |
+| `country` | `string` | No | Country ISO 3166 code. |
+| `state` | `string` | No | State code. |
+| `postcode` | `string` | No | Postcode/ZIP, it doesn't support multiple values. Deprecated as of WooCommerce 5.3, 'postcodes' should be used instead. |
+| `city` | `string` | No | City name, it doesn't support multiple values. Deprecated as of WooCommerce 5.3, 'cities' should be used instead. |
+| `rate` | `string` | No | Tax rate. |
+| `name` | `string` | No | Tax rate name. |
+| `priority` | `number` | No | Tax priority. |
+| `compound` | `boolean` | No | Whether or not this is a compound rate. |
+| `shipping` | `boolean` | No | Whether or not this tax rate also gets applied to shipping. |
+| `order` | `number` | No | Indicates the order that will appear in queries. |
+| `class` | `standard \| reduced-rate \| zero-rate` | No | Tax class. |
+| `postcodes` | `string[]` | No | List of postcodes / ZIPs. Introduced in WooCommerce 5.3. |
+| `cities` | `string[]` | No | List of city names. Introduced in WooCommerce 5.3. |
+
+
+
+**Output:** `unknown`
+
+
+---
+

@@ -1,0 +1,1381 @@
+---
+title: "MailerLite API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "MailerLite API reference for Campaigns: 10 `mailerlite.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MailerLite API reference](/plugins/mailerlite/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`campaigns.cancel`
+
+MailerLite cancel campaigns.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailerlite.api.campaigns.cancel({ campaignId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  account_id?: string | number | null,
+  name?: string | null,
+  type?: string | null,
+  status?: string | null,
+  missing_data?: string[] | null,
+  settings?: {
+    track_opens?: boolean | null,
+    use_google_analytics?: boolean | null,
+    ecommerce_tracking?: boolean | null
+  } | null,
+  delivery_schedule?: string | null,
+  language_id?: string | number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  scheduled_for?: string | null,
+  queued_at?: string | null,
+  started_at?: string | null,
+  scheduled_at?: string | null,
+  stopped_at?: string | null,
+  finished_at?: string | null,
+  default_email_id?: string | number | null,
+  emails?: {
+    id?: string | number,
+    account_id?: string | number,
+    emailable_id?: string | number,
+    emailable_type?: string | null,
+    type?: string | null,
+    name?: string | null,
+    subject?: string | null,
+    from_name?: string | null,
+    from?: string | null,
+    reply_to?: string | null,
+    content?: string | null,
+    plain_text?: string | null,
+    screenshot_url?: string | null,
+    preview_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    is_designed?: boolean | null,
+    language_id?: string | number | null,
+    is_winner?: boolean | null,
+    stats?: Record<string, JsonValue>,
+    send_after?: string | null,
+    track_opens?: boolean | null
+  }[] | null,
+  groups?: (string | number)[] | null,
+  segments?: (string | number)[] | null,
+  stats?: {
+    sent?: number | null,
+    opens_count?: number | null,
+    unique_opens_count?: number | null,
+    open_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    clicks_count?: number | null,
+    unique_clicks_count?: number | null,
+    click_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    unsubscribes_count?: number | null,
+    unsubscribe_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    spam_count?: number | null,
+    spam_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    hard_bounces_count?: number | null,
+    hard_bounce_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    soft_bounces_count?: number | null,
+    soft_bounce_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    forwards_count?: number | null,
+    forward_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    click_to_open_rate?: number | {
+      float?: number,
+      string: string
+    } | null
+  } | null,
+  is_stopped?: boolean | null,
+  has_winner?: boolean | null,
+  uses_ecommerce?: boolean | null,
+  uses_survey?: boolean | null,
+  can_be_scheduled?: boolean | null,
+  warnings?: string[] | null,
+  initial_created_at?: string | null,
+  is_currently_sending_out?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`campaigns.create`
+
+MailerLite create campaigns.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailerlite.api.campaigns.create({
+	body: {
+		name: 'Welcome note',
+		type: 'regular',
+		emails: [{ subject: 'Welcome', from_name: 'Team', from: 'sender@mailerlite.test' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: regular | ab | resend | multivariate,
+  language_id?: number,
+  emails?: {
+    subject?: string,
+    from_name?: string,
+    from?: string,
+    reply_to?: string,
+    content?: string,
+    editor?: simple,
+    template_id?: number | string
+  }[],
+  groups?: (string | number)[],
+  segments?: (string | number)[],
+  ab_settings?: {
+    test_type: subject | sender | sending_time,
+    select_winner_by?: o | c,
+    after_time_amount?: number,
+    after_time_unit?: h | d,
+    test_split: number,
+    b_value?: {
+      subject?: string,
+      from_name?: string,
+      from?: string
+    }
+  },
+  resend_settings?: {
+    test_type: subject,
+    select_winner_by: o | c,
+    b_value: {
+      subject: string
+    }
+  },
+  multivariate_settings?: {
+    test_variants: {
+      subject: string[],
+      sender: {
+        from: string,
+        from_name: string
+      }[],
+      content: number,
+      sending_time: number
+    },
+    select_winner_by?: o | c,
+    after_time_amount?: number,
+    after_time_unit?: h | d,
+    test_split?: number
+  },
+  settings?: {
+    ecommerce_tracking?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  account_id?: string | number | null,
+  name?: string | null,
+  type?: string | null,
+  status?: string | null,
+  missing_data?: string[] | null,
+  settings?: {
+    track_opens?: boolean | null,
+    use_google_analytics?: boolean | null,
+    ecommerce_tracking?: boolean | null
+  } | null,
+  delivery_schedule?: string | null,
+  language_id?: string | number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  scheduled_for?: string | null,
+  queued_at?: string | null,
+  started_at?: string | null,
+  scheduled_at?: string | null,
+  stopped_at?: string | null,
+  finished_at?: string | null,
+  default_email_id?: string | number | null,
+  emails?: {
+    id?: string | number,
+    account_id?: string | number,
+    emailable_id?: string | number,
+    emailable_type?: string | null,
+    type?: string | null,
+    name?: string | null,
+    subject?: string | null,
+    from_name?: string | null,
+    from?: string | null,
+    reply_to?: string | null,
+    content?: string | null,
+    plain_text?: string | null,
+    screenshot_url?: string | null,
+    preview_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    is_designed?: boolean | null,
+    language_id?: string | number | null,
+    is_winner?: boolean | null,
+    stats?: Record<string, JsonValue>,
+    send_after?: string | null,
+    track_opens?: boolean | null
+  }[] | null,
+  groups?: (string | number)[] | null,
+  segments?: (string | number)[] | null,
+  stats?: {
+    sent?: number | null,
+    opens_count?: number | null,
+    unique_opens_count?: number | null,
+    open_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    clicks_count?: number | null,
+    unique_clicks_count?: number | null,
+    click_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    unsubscribes_count?: number | null,
+    unsubscribe_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    spam_count?: number | null,
+    spam_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    hard_bounces_count?: number | null,
+    hard_bounce_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    soft_bounces_count?: number | null,
+    soft_bounce_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    forwards_count?: number | null,
+    forward_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    click_to_open_rate?: number | {
+      float?: number,
+      string: string
+    } | null
+  } | null,
+  is_stopped?: boolean | null,
+  has_winner?: boolean | null,
+  uses_ecommerce?: boolean | null,
+  uses_survey?: boolean | null,
+  can_be_scheduled?: boolean | null,
+  warnings?: string[] | null,
+  initial_created_at?: string | null,
+  is_currently_sending_out?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`campaigns.delete`
+
+MailerLite delete campaigns.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailerlite.api.campaigns.delete({ campaignId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## ecommerceOrders
+
+`campaigns.ecommerceOrders`
+
+MailerLite ecommerce orders campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailerlite.api.campaigns.ecommerceOrders({ campaignId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  shop_id: number,
+  limit?: number,
+  page?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  subscriber: {
+    id: string | number,
+    email: string
+  },
+  total: number,
+  updated_at: string,
+  order: string
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number,
+  last_page?: number,
+  per_page?: number,
+  total?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ecommerceReport
+
+`campaigns.ecommerceReport`
+
+MailerLite ecommerce report campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailerlite.api.campaigns.ecommerceReport({ campaignId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `query` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  shop_id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  ecommerce: {
+    orders_count: number,
+    revenue: number,
+    average_order_value: number,
+    conversion_rate: string
+  },
+  best_performing_email: {
+    id: string | number
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`campaigns.get`
+
+MailerLite get campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailerlite.api.campaigns.get({ campaignId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  account_id?: string | number | null,
+  name?: string | null,
+  type?: string | null,
+  status?: string | null,
+  missing_data?: string[] | null,
+  settings?: {
+    track_opens?: boolean | null,
+    use_google_analytics?: boolean | null,
+    ecommerce_tracking?: boolean | null
+  } | null,
+  delivery_schedule?: string | null,
+  language_id?: string | number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  scheduled_for?: string | null,
+  queued_at?: string | null,
+  started_at?: string | null,
+  scheduled_at?: string | null,
+  stopped_at?: string | null,
+  finished_at?: string | null,
+  default_email_id?: string | number | null,
+  emails?: {
+    id?: string | number,
+    account_id?: string | number,
+    emailable_id?: string | number,
+    emailable_type?: string | null,
+    type?: string | null,
+    name?: string | null,
+    subject?: string | null,
+    from_name?: string | null,
+    from?: string | null,
+    reply_to?: string | null,
+    content?: string | null,
+    plain_text?: string | null,
+    screenshot_url?: string | null,
+    preview_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    is_designed?: boolean | null,
+    language_id?: string | number | null,
+    is_winner?: boolean | null,
+    stats?: Record<string, JsonValue>,
+    send_after?: string | null,
+    track_opens?: boolean | null
+  }[] | null,
+  groups?: (string | number)[] | null,
+  segments?: (string | number)[] | null,
+  stats?: {
+    sent?: number | null,
+    opens_count?: number | null,
+    unique_opens_count?: number | null,
+    open_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    clicks_count?: number | null,
+    unique_clicks_count?: number | null,
+    click_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    unsubscribes_count?: number | null,
+    unsubscribe_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    spam_count?: number | null,
+    spam_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    hard_bounces_count?: number | null,
+    hard_bounce_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    soft_bounces_count?: number | null,
+    soft_bounce_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    forwards_count?: number | null,
+    forward_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    click_to_open_rate?: number | {
+      float?: number,
+      string: string
+    } | null
+  } | null,
+  is_stopped?: boolean | null,
+  has_winner?: boolean | null,
+  uses_ecommerce?: boolean | null,
+  uses_survey?: boolean | null,
+  can_be_scheduled?: boolean | null,
+  warnings?: string[] | null,
+  initial_created_at?: string | null,
+  is_currently_sending_out?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+MailerLite list campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailerlite.api.campaigns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  filter[
+    status
+  ]?: sent | draft | ready,
+  filter[
+    type
+  ]?: regular | ab | resend | rss | multivariate | all,
+  filter[
+    date_from
+  ]?: string,
+  filter[
+    date_to
+  ]?: string,
+  filter[
+    folder
+  ]?: number,
+  filter[
+    subject
+  ]?: string,
+  limit?: number,
+  page?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  account_id?: string | number | null,
+  name?: string | null,
+  type?: string | null,
+  status?: string | null,
+  missing_data?: string[] | null,
+  settings?: {
+    track_opens?: boolean | null,
+    use_google_analytics?: boolean | null,
+    ecommerce_tracking?: boolean | null
+  } | null,
+  delivery_schedule?: string | null,
+  language_id?: string | number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  scheduled_for?: string | null,
+  queued_at?: string | null,
+  started_at?: string | null,
+  scheduled_at?: string | null,
+  stopped_at?: string | null,
+  finished_at?: string | null,
+  default_email_id?: string | number | null,
+  emails?: {
+    id?: string | number,
+    account_id?: string | number,
+    emailable_id?: string | number,
+    emailable_type?: string | null,
+    type?: string | null,
+    name?: string | null,
+    subject?: string | null,
+    from_name?: string | null,
+    from?: string | null,
+    reply_to?: string | null,
+    content?: string | null,
+    plain_text?: string | null,
+    screenshot_url?: string | null,
+    preview_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    is_designed?: boolean | null,
+    language_id?: string | number | null,
+    is_winner?: boolean | null,
+    stats?: Record<string, JsonValue>,
+    send_after?: string | null,
+    track_opens?: boolean | null
+  }[] | null,
+  groups?: (string | number)[] | null,
+  segments?: (string | number)[] | null,
+  stats?: {
+    sent?: number | null,
+    opens_count?: number | null,
+    unique_opens_count?: number | null,
+    open_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    clicks_count?: number | null,
+    unique_clicks_count?: number | null,
+    click_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    unsubscribes_count?: number | null,
+    unsubscribe_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    spam_count?: number | null,
+    spam_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    hard_bounces_count?: number | null,
+    hard_bounce_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    soft_bounces_count?: number | null,
+    soft_bounce_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    forwards_count?: number | null,
+    forward_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    click_to_open_rate?: number | {
+      float?: number,
+      string: string
+    } | null
+  } | null,
+  is_stopped?: boolean | null,
+  has_winner?: boolean | null,
+  uses_ecommerce?: boolean | null,
+  uses_survey?: boolean | null,
+  can_be_scheduled?: boolean | null,
+  warnings?: string[] | null,
+  initial_created_at?: string | null,
+  is_currently_sending_out?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number,
+  last_page?: number,
+  per_page?: number,
+  total?: number,
+  next_cursor?: string | null,
+  prev_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedule
+
+`campaigns.schedule`
+
+MailerLite schedule campaigns.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailerlite.api.campaigns.schedule({
+	campaignId: '1',
+	body: { delivery: 'instant' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+Scheduling with delivery=instant sends the campaign immediately; scheduled and timezone-based delivery also sends once MailerLite reaches the configured time.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  delivery?: instant | scheduled | timezone_based | smart_sending,
+  schedule?: {
+    date?: string,
+    hours?: string,
+    minutes?: string,
+    timezone_id?: number
+  },
+  resend?: {
+    delivery?: day | scheduled,
+    date?: string,
+    hours?: string,
+    minutes?: string,
+    timezone_id?: number
+  },
+  sending_time_test_schedule?: {
+    date: string,
+    hours: string,
+    minutes: string,
+    timezone_id?: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  account_id?: string | number | null,
+  name?: string | null,
+  type?: string | null,
+  status?: string | null,
+  missing_data?: string[] | null,
+  settings?: {
+    track_opens?: boolean | null,
+    use_google_analytics?: boolean | null,
+    ecommerce_tracking?: boolean | null
+  } | null,
+  delivery_schedule?: string | null,
+  language_id?: string | number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  scheduled_for?: string | null,
+  queued_at?: string | null,
+  started_at?: string | null,
+  scheduled_at?: string | null,
+  stopped_at?: string | null,
+  finished_at?: string | null,
+  default_email_id?: string | number | null,
+  emails?: {
+    id?: string | number,
+    account_id?: string | number,
+    emailable_id?: string | number,
+    emailable_type?: string | null,
+    type?: string | null,
+    name?: string | null,
+    subject?: string | null,
+    from_name?: string | null,
+    from?: string | null,
+    reply_to?: string | null,
+    content?: string | null,
+    plain_text?: string | null,
+    screenshot_url?: string | null,
+    preview_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    is_designed?: boolean | null,
+    language_id?: string | number | null,
+    is_winner?: boolean | null,
+    stats?: Record<string, JsonValue>,
+    send_after?: string | null,
+    track_opens?: boolean | null
+  }[] | null,
+  groups?: (string | number)[] | null,
+  segments?: (string | number)[] | null,
+  stats?: {
+    sent?: number | null,
+    opens_count?: number | null,
+    unique_opens_count?: number | null,
+    open_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    clicks_count?: number | null,
+    unique_clicks_count?: number | null,
+    click_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    unsubscribes_count?: number | null,
+    unsubscribe_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    spam_count?: number | null,
+    spam_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    hard_bounces_count?: number | null,
+    hard_bounce_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    soft_bounces_count?: number | null,
+    soft_bounce_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    forwards_count?: number | null,
+    forward_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    click_to_open_rate?: number | {
+      float?: number,
+      string: string
+    } | null
+  } | null,
+  is_stopped?: boolean | null,
+  has_winner?: boolean | null,
+  uses_ecommerce?: boolean | null,
+  uses_survey?: boolean | null,
+  can_be_scheduled?: boolean | null,
+  warnings?: string[] | null,
+  initial_created_at?: string | null,
+  is_currently_sending_out?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriberActivity
+
+`campaigns.subscriberActivity`
+
+MailerLite subscriber activity campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailerlite.api.campaigns.subscriberActivity({ campaignId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  filter[
+    type
+  ]?: opened | unopened | clicked | unsubscribed | forwarded | hardbounced | softbounced | junk | sent | social_interaction,
+  filter[
+    search
+  ]?: string,
+  limit?: 10 | 25 | 50 | 100,
+  page?: number,
+  sort?: id | clicks_count | opens_count | -id | -clicks_count | -opens_count,
+  include?: subscriber | subscriber.groups
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  opens_count?: number,
+  clicks_count?: number,
+  subscriber?: {
+    id: string | number,
+    email?: string,
+    status?: active | unsubscribed | unconfirmed | bounced | junk,
+    source?: string | null,
+    sent?: number | null,
+    opens_count?: number | null,
+    clicks_count?: number | null,
+    open_rate?: number | null,
+    click_rate?: number | null,
+    ip_address?: string | null,
+    subscribed_at?: string | null,
+    unsubscribed_at?: string | null,
+    opted_in_at?: string | null,
+    optin_ip?: string | null,
+    deleted_at?: string | null,
+    forget_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    fields?: Record<string, string | number | boolean | null>,
+    groups?: {
+      id: string | number,
+      name?: string | null,
+      active_count?: number | null,
+      sent_count?: number | null,
+      opens_count?: number | null,
+      clicks_count?: number | null,
+      open_rate?: number | {
+        float?: number,
+        string: string
+      } | null,
+      click_rate?: number | {
+        float?: number,
+        string: string
+      } | null,
+      total?: number | null,
+      unsubscribed_count?: number | null,
+      unconfirmed_count?: number | null,
+      bounced_count?: number | null,
+      junk_count?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number,
+  last_page?: number,
+  per_page?: number,
+  total?: number,
+  next_cursor?: string | null,
+  prev_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`campaigns.update`
+
+MailerLite update campaigns.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailerlite.api.campaigns.update({
+	campaignId: '1',
+	body: { name: '1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  language_id?: number,
+  emails?: {
+    subject?: string,
+    from_name?: string,
+    from?: string,
+    reply_to?: string,
+    content?: string,
+    editor?: simple,
+    template_id?: number | string
+  }[],
+  groups?: (string | number)[],
+  segments?: (string | number)[],
+  ab_settings?: {
+    test_type: subject | sender | sending_time,
+    select_winner_by?: o | c,
+    after_time_amount?: number,
+    after_time_unit?: h | d,
+    test_split: number,
+    b_value?: {
+      subject?: string,
+      from_name?: string,
+      from?: string
+    }
+  },
+  resend_settings?: {
+    test_type: subject,
+    select_winner_by: o | c,
+    b_value: {
+      subject: string
+    }
+  },
+  multivariate_settings?: {
+    test_variants: {
+      subject: string[],
+      sender: {
+        from: string,
+        from_name: string
+      }[],
+      content: number,
+      sending_time: number
+    },
+    select_winner_by?: o | c,
+    after_time_amount?: number,
+    after_time_unit?: h | d,
+    test_split?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  account_id?: string | number | null,
+  name?: string | null,
+  type?: string | null,
+  status?: string | null,
+  missing_data?: string[] | null,
+  settings?: {
+    track_opens?: boolean | null,
+    use_google_analytics?: boolean | null,
+    ecommerce_tracking?: boolean | null
+  } | null,
+  delivery_schedule?: string | null,
+  language_id?: string | number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  scheduled_for?: string | null,
+  queued_at?: string | null,
+  started_at?: string | null,
+  scheduled_at?: string | null,
+  stopped_at?: string | null,
+  finished_at?: string | null,
+  default_email_id?: string | number | null,
+  emails?: {
+    id?: string | number,
+    account_id?: string | number,
+    emailable_id?: string | number,
+    emailable_type?: string | null,
+    type?: string | null,
+    name?: string | null,
+    subject?: string | null,
+    from_name?: string | null,
+    from?: string | null,
+    reply_to?: string | null,
+    content?: string | null,
+    plain_text?: string | null,
+    screenshot_url?: string | null,
+    preview_url?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    is_designed?: boolean | null,
+    language_id?: string | number | null,
+    is_winner?: boolean | null,
+    stats?: Record<string, JsonValue>,
+    send_after?: string | null,
+    track_opens?: boolean | null
+  }[] | null,
+  groups?: (string | number)[] | null,
+  segments?: (string | number)[] | null,
+  stats?: {
+    sent?: number | null,
+    opens_count?: number | null,
+    unique_opens_count?: number | null,
+    open_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    clicks_count?: number | null,
+    unique_clicks_count?: number | null,
+    click_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    unsubscribes_count?: number | null,
+    unsubscribe_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    spam_count?: number | null,
+    spam_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    hard_bounces_count?: number | null,
+    hard_bounce_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    soft_bounces_count?: number | null,
+    soft_bounce_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    forwards_count?: number | null,
+    forward_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    click_to_open_rate?: number | {
+      float?: number,
+      string: string
+    } | null
+  } | null,
+  is_stopped?: boolean | null,
+  has_winner?: boolean | null,
+  uses_ecommerce?: boolean | null,
+  uses_survey?: boolean | null,
+  can_be_scheduled?: boolean | null,
+  warnings?: string[] | null,
+  initial_created_at?: string | null,
+  is_currently_sending_out?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

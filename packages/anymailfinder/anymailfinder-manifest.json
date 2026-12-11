@@ -1,0 +1,879 @@
+{
+  "source": "https://api.anymailfinder.com/openapi.json",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "account.getCredits",
+      "method": "GET",
+      "path": "/account",
+      "tag": "account",
+      "summary": "Read the credits left on the account and the email of the account that owns the key",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "credits_left": {
+            "description": "How many credits are left."
+          },
+          "email": {
+            "description": "The email address associated with the account that owns the API key used to make the call."
+          }
+        }
+      }
+    },
+    {
+      "id": "bulkSearches.create",
+      "method": "POST",
+      "path": "/bulk/json",
+      "tag": "bulk",
+      "summary": "Start a bulk search over a table of up to 100,000 rows",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100001,
+            "items": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1001,
+              "items": {
+                "type": "string",
+                "maxLength": 2000
+              }
+            },
+            "description": "The table to search: a list of rows, each a list of cells. The first row holds the column names unless has_header is false. Up to 100,000 rows."
+          },
+          "has_header": {
+            "type": "boolean",
+            "description": "Whether the first row holds column names. Defaults to true."
+          },
+          "file_name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A label for the bulk search.",
+            "maxLength": 200
+          },
+          "domain_field_index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000,
+            "description": "The zero-based column holding the company domain (preferred over the company name)."
+          },
+          "company_name_field_index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000,
+            "description": "The zero-based column holding the company name."
+          },
+          "full_name_field_index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000,
+            "description": "The zero-based column holding the full name."
+          },
+          "first_name_field_index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000,
+            "description": "The zero-based column holding the first name."
+          },
+          "last_name_field_index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000,
+            "description": "The zero-based column holding the last name."
+          },
+          "linkedin_url_field_index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000,
+            "description": "The zero-based column holding the LinkedIn profile URL."
+          },
+          "email_field_index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000,
+            "description": "The zero-based column holding the emails to verify (a verification bulk: map this column only)."
+          },
+          "decision_maker_category": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "description": "With a domain or company column: search for a decision maker in these 1 to 5 categories, tried in order. Built-in values: ceo (CEO / owner / president / founder), engineering, finance, hr, it, logistics, marketing, operations (operations / administration), buyer (procurement), sales. A custom category from the account's search settings is sent as its API value."
+          }
+        },
+        "required": ["data"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "description": "The current status of the bulk operation. Each status represents a specific stage in the bulk operation lifecycle: - \"on_deck\": Indicates the bulk file has been uploaded through the UI, but the columns have not been mapped yet. This status is internal and typically not encountered by API users. - \"queued\": The bulk operation is queued and will be processed soon. This status implies that the operation is in the waiting list and will be picked up by the processing system. - \"running\": The bulk operation is currently in progress. This status indicates that the processing of the bulk file is actively ongoing. - \"paused\": The operation has been temporarily paused. - \"completed\": The bulk operation has been completed successfully. All records in the bulk file have been processed as intended. - \"failed\": The bulk operation has failed. This status indicates that there was an error during the processing which prevented the operation from completing successfully. Note: The status flow typically progresses from \"queued\" to \"running\", and then to either \"completed\" or \"failed\", but can also include \"paused\"."
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "failed": {},
+              "found_unknown": {},
+              "found_valid": {},
+              "not_found": {},
+              "total": {}
+            }
+          },
+          "created_at": {},
+          "credits_needed": {},
+          "decision_maker_category": {},
+          "file_name": {},
+          "id": {},
+          "paid": {},
+          "started_running_at": {}
+        }
+      }
+    },
+    {
+      "id": "bulkSearches.download",
+      "method": "GET",
+      "path": "/bulk/{searchId}/download",
+      "tag": "bulk",
+      "summary": "Download the results of a completed bulk search as JSON rows",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "searchId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "description": "The bulk search id that bulkSearches.create returned (e.g. blk_123a4b5c).",
+            "x-corsair-in": "path"
+          },
+          "download_as": {
+            "type": "string",
+            "enum": ["json_obj", "json_arr"],
+            "description": "json_obj (default): one object per row, keyed by column name. json_arr: a list of rows, the column names first.",
+            "x-corsair-in": "query"
+          },
+          "preview_only": {
+            "type": "string",
+            "enum": ["true", "false"],
+            "description": "\"true\": a free preview without the paid data (emails and the like), no credits charged. Defaults to \"false\": the full results, charged the first time.",
+            "x-corsair-in": "query"
+          },
+          "partially_verified": {
+            "type": "string",
+            "enum": ["1", "0"],
+            "description": "Verification bulks only: \"1\" (default) keeps rows with a risky email; \"0\" leaves them out.",
+            "x-corsair-in": "query"
+          },
+          "fully_verified": {
+            "type": "string",
+            "enum": ["1", "0"],
+            "description": "\"1\" (default) keeps rows with a valid email; \"0\" leaves them out.",
+            "x-corsair-in": "query"
+          },
+          "not_found": {
+            "type": "string",
+            "enum": ["1", "0"],
+            "description": "\"1\" (default) keeps rows where no email was found; \"0\" leaves them out.",
+            "x-corsair-in": "query"
+          },
+          "format": {
+            "type": "string",
+            "enum": ["default", "company-one-email-per-line"],
+            "description": "default, or company-one-email-per-line: for company searches, one email per row instead of all of a company's emails in one row.",
+            "x-corsair-in": "query"
+          },
+          "file_name_column_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Adds a column with the search label under this column name.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["searchId"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "description": "The result rows: with json_obj one object per row keyed by column name (the input columns plus Anymail Finder's, such as email, email_type and valid_email_only), with json_arr lists of cells, the column names first."
+      }
+    },
+    {
+      "id": "bulkSearches.get",
+      "method": "GET",
+      "path": "/bulk/{searchId}",
+      "tag": "bulk",
+      "summary": "Read a bulk search's status (queued, running, paused, completed, failed), row counts (valid, not found, failed) and the credits its download will need",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "searchId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "description": "The bulk search id that bulkSearches.create returned (e.g. blk_123a4b5c).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["searchId"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "description": "The current status of the bulk operation. Each status represents a specific stage in the bulk operation lifecycle: - \"on_deck\": Indicates the bulk file has been uploaded through the UI, but the columns have not been mapped yet. This status is internal and typically not encountered by API users. - \"queued\": The bulk operation is queued and will be processed soon. This status implies that the operation is in the waiting list and will be picked up by the processing system. - \"running\": The bulk operation is currently in progress. This status indicates that the processing of the bulk file is actively ongoing. - \"paused\": The operation has been temporarily paused. - \"completed\": The bulk operation has been completed successfully. All records in the bulk file have been processed as intended. - \"failed\": The bulk operation has failed. This status indicates that there was an error during the processing which prevented the operation from completing successfully. Note: The status flow typically progresses from \"queued\" to \"running\", and then to either \"completed\" or \"failed\", but can also include \"paused\"."
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "failed": {},
+              "found_unknown": {},
+              "found_valid": {},
+              "not_found": {},
+              "total": {}
+            }
+          },
+          "created_at": {},
+          "credits_needed": {},
+          "decision_maker_category": {},
+          "file_name": {},
+          "id": {},
+          "paid": {},
+          "started_running_at": {}
+        }
+      }
+    },
+    {
+      "id": "emails.findCompany",
+      "method": "POST",
+      "path": "/find-email/company",
+      "tag": "find-email",
+      "summary": "Find up to 20 verified emails at a company from its domain or name, all emails or only generic or personal ones",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The company domain, e.g. microsoft.com. Preferred over company_name; a company name sent here is resolved to a domain.",
+            "maxLength": 253
+          },
+          "company_name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The company name, when the domain is not known. Anymail Finder resolves it to a domain.",
+            "maxLength": 200
+          },
+          "email_type": {
+            "type": "string",
+            "enum": ["any", "generic", "personal"],
+            "description": "Which emails to return: any (default), generic (role addresses such as info@ or sales@) or personal (one person each)."
+          }
+        },
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": ["domain"]
+          },
+          {
+            "required": ["company_name"]
+          }
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "description": "Your request original input.",
+            "type": "object"
+          },
+          "credits_charged": {
+            "description": "Number of credits charged for this request."
+          },
+          "email_status": {
+            "description": "The email status. One of the following: valid, not_found, blacklisted."
+          },
+          "emails": {
+            "description": "An array containing up to 20 email addresses found for the specified company.",
+            "type": "array",
+            "items": {}
+          },
+          "mx_domain": {
+            "description": "The root domain of the MX hostname, e.g. google.com or outlook.com. null when mx_host is null."
+          },
+          "mx_host": {
+            "description": "The domain's primary MX hostname, or null if no email was found."
+          },
+          "valid_emails": {
+            "description": "An array containing up to 20 email addresses found for the company, only when email_status is valid. Otherwise, this array is empty.",
+            "type": "array",
+            "items": {}
+          }
+        }
+      },
+      "timeoutMs": 180000
+    },
+    {
+      "id": "emails.findDecisionMaker",
+      "method": "POST",
+      "path": "/find-email/decision-maker",
+      "tag": "find-email",
+      "summary": "Find the decision maker in a role (ceo, sales, marketing, hr and more) at a company and their verified email, name, job title and LinkedIn URL",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "decision_maker_category": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "description": "1 to 5 decision-maker categories, tried in order: the search returns the first one that resolves to a valid email. Built-in values: ceo (CEO / owner / president / founder), engineering, finance, hr, it, logistics, marketing, operations (operations / administration), buyer (procurement), sales. A custom category from the account's search settings is sent as its API value."
+          },
+          "domain": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The company domain, e.g. microsoft.com. Preferred over company_name; a company name sent here is resolved to a domain.",
+            "maxLength": 253
+          },
+          "company_name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The company name, when the domain is not known. Anymail Finder resolves it to a domain.",
+            "maxLength": 200
+          }
+        },
+        "required": ["decision_maker_category"],
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": ["domain"]
+          },
+          {
+            "required": ["company_name"]
+          }
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "description": "Your request original input.",
+            "type": "object"
+          },
+          "credits_charged": {
+            "description": "Number of credits charged for this request."
+          },
+          "decision_maker_category": {
+            "description": "The decision maker category that matched, or null if not found."
+          },
+          "email": {
+            "description": "The email found, or null if not found."
+          },
+          "email_status": {
+            "description": "The email status. One of the following: valid, not_found, blacklisted."
+          },
+          "mx_domain": {
+            "description": "The root domain of the MX hostname, e.g. google.com or outlook.com. null when mx_host is null."
+          },
+          "mx_host": {
+            "description": "The domain's primary MX hostname, or null if no email was found."
+          },
+          "person_first_name": {
+            "description": "The decision maker's first (given) name. Null when the full name could not be confidently split into first and last name."
+          },
+          "person_full_name": {
+            "description": "The full name of the decision maker."
+          },
+          "person_job_title": {
+            "description": "The job title of the decision maker."
+          },
+          "person_last_name": {
+            "description": "The decision maker's last (family) name. Null when the full name could not be confidently split into first and last name."
+          },
+          "person_linkedin_url": {
+            "description": "The LinkedIn profile URL of the decision maker, if available."
+          },
+          "valid_email": {
+            "description": "The email only when email_status is valid. Otherwise null."
+          }
+        }
+      },
+      "timeoutMs": 180000
+    },
+    {
+      "id": "emails.findPerson",
+      "method": "POST",
+      "path": "/find-email/person",
+      "tag": "find-email",
+      "summary": "Find one person's verified work email from their name and company (domain or company name), or from their LinkedIn profile URL",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "linkedin_url": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The person's LinkedIn profile URL. It can be sent alone. With a name and company too, the name and company are tried first and the profile is the fallback, which may return an email at another company.",
+            "maxLength": 500
+          },
+          "full_name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The person's full name; or send first_name and last_name.",
+            "maxLength": 200
+          },
+          "first_name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The person's first name, sent with last_name.",
+            "maxLength": 100
+          },
+          "last_name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The person's last name, sent with first_name.",
+            "maxLength": 100
+          },
+          "domain": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The company domain, e.g. microsoft.com. Preferred over company_name; a company name sent here is resolved to a domain.",
+            "maxLength": 253
+          },
+          "company_name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The company name, when the domain is not known. Anymail Finder resolves it to a domain.",
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "description": "Your request original input.",
+            "type": "object"
+          },
+          "credits_charged": {
+            "description": "Number of credits charged for this request."
+          },
+          "email": {
+            "description": "The email found, or null if not found."
+          },
+          "email_status": {
+            "description": "The email status. One of the following: valid, not_found, blacklisted."
+          },
+          "mx_domain": {
+            "description": "The root domain of the MX hostname, e.g. google.com or outlook.com. null when mx_host is null."
+          },
+          "mx_host": {
+            "description": "The domain's primary MX hostname, or null if no email was found."
+          },
+          "person_company_name": {
+            "description": "Name of the company at which the returned email lives. Populated when email_status is valid, otherwise null."
+          },
+          "person_full_name": {
+            "description": "Full name of the person we found the email for. May reflect a LinkedIn-extended version of the supplied name. Populated when email_status is valid, otherwise null."
+          },
+          "person_job_title": {
+            "description": "Job title of the person, sourced from LinkedIn. Populated when email_status is valid AND a LinkedIn URL was provided whose profile we successfully fetched. Otherwise null."
+          },
+          "valid_email": {
+            "description": "The email only when email_status is valid. Otherwise null."
+          }
+        }
+      },
+      "timeoutMs": 180000
+    },
+    {
+      "id": "emails.reportBad",
+      "method": "POST",
+      "path": "/report/bad-email",
+      "tag": "report",
+      "summary": "Report an email Anymail Finder returned as valid that bounced, with the reason and the bounce message",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 254,
+            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+            "description": "The email Anymail Finder returned as valid that bounced."
+          },
+          "additional_info": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why the email is bad, e.g. \"Email bounced with error: mailbox not found\".",
+            "maxLength": 500
+          },
+          "bounce_message": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The bounce message the mail server sent, e.g. \"550 5.1.1 User unknown\".",
+            "maxLength": 2000
+          }
+        },
+        "required": ["email", "additional_info"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "description": "Your request original input.",
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "id": "emails.reverseLookup",
+      "method": "POST",
+      "path": "/reverse-email-lookup",
+      "tag": "reverse-email-lookup",
+      "summary": "Find the person behind an email",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 254,
+            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+            "description": "The email of the person to look up."
+          }
+        },
+        "required": ["email"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "description": "Your request original input.",
+            "type": "object"
+          },
+          "credits_charged": {
+            "description": "Number of credits charged for this request."
+          },
+          "person_company_name": {
+            "description": "The person's company name."
+          },
+          "person_full_name": {
+            "description": "The full name of the person."
+          },
+          "person_job_title": {
+            "description": "The job title of the person."
+          },
+          "person_linkedin_url": {
+            "description": "The LinkedIn profile URL of the person, or null if not found."
+          },
+          "person_status": {
+            "description": "The lookup status. One of the following: found, not_found."
+          }
+        }
+      },
+      "timeoutMs": 180000
+    },
+    {
+      "id": "emails.verify",
+      "method": "POST",
+      "path": "/verify-email",
+      "tag": "verify-email",
+      "summary": "Verify one email address",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 254,
+            "pattern": "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$",
+            "description": "The email address to verify."
+          }
+        },
+        "required": ["email"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "description": "Your request original input.",
+            "type": "object"
+          },
+          "credits_charged": {
+            "description": "Number of credits charged for this request."
+          },
+          "email_status": {
+            "description": "The result of the email validation: 'valid', 'risky' or 'invalid'."
+          },
+          "mx_domain": {
+            "description": "The root domain of the MX hostname, e.g. google.com or outlook.com. null if mx_host is null."
+          },
+          "mx_host": {
+            "description": "The domain's primary MX hostname, or null if none found."
+          }
+        }
+      },
+      "timeoutMs": 180000
+    },
+    {
+      "id": "geoLeads.create",
+      "method": "POST",
+      "path": "/geo-lead",
+      "tag": "geo-lead",
+      "summary": "Start a GeoLead search",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The kind of business to find, e.g. \"restaurants\".",
+            "maxLength": 200
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90,
+            "description": "Latitude of the search center."
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180,
+            "description": "Longitude of the search center."
+          },
+          "radius_km": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 25,
+            "description": "Search radius in km from the center, 1 to 25."
+          },
+          "find_company_emails": {
+            "type": "boolean",
+            "description": "Whether to search for company emails of each business found."
+          },
+          "find_decision_maker_categories": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "description": "Decision-maker categories to search for at each business; an empty list turns the decision-maker search off. Built-in values: ceo (CEO / owner / president / founder), engineering, finance, hr, it, logistics, marketing, operations (operations / administration), buyer (procurement), sales. A custom category from the account's search settings is sent as its API value."
+          },
+          "result_limit": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Stop after this many businesses. Left out, every match is kept."
+          },
+          "file_name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A label for the GeoLead search.",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "query",
+          "latitude",
+          "longitude",
+          "radius_km",
+          "find_company_emails",
+          "find_decision_maker_categories"
+        ],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "description": "The current status of the GeoLead search: - \"extraction_queued\": The search for companies matching the specified criteria is queued and will start soon. - \"extraction_running\": The search for companies is in progress. - \"queued\": The search for emails of the found companies is queued and will start soon. - \"running\": The search for emails of the found companies is in progress. - \"paused\": The GeoLead search has been temporarily paused. - \"completed\": The GeoLead search has finished successfully. - \"failed\": The GeoLead search has failed. This indicates that an error occurred during processing and the operation could not complete."
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "failed": {},
+              "found_unknown": {},
+              "found_valid": {},
+              "not_found": {},
+              "total": {}
+            }
+          },
+          "created_at": {},
+          "credits_needed": {},
+          "file_name": {},
+          "find_company_emails": {},
+          "find_decision_maker_categories": {
+            "type": "array",
+            "items": {}
+          },
+          "id": {},
+          "latitude": {},
+          "longitude": {},
+          "paid": {},
+          "query": {},
+          "radius_km": {},
+          "result_limit": {},
+          "started_running_at": {}
+        }
+      }
+    },
+    {
+      "id": "geoLeads.download",
+      "method": "GET",
+      "path": "/geo-lead/{searchId}/download",
+      "tag": "geo-lead",
+      "summary": "Download the results of a completed GeoLead search as JSON rows",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "searchId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "description": "The geo search id that geoLeads.create returned (e.g. blk_9x8y7z6w).",
+            "x-corsair-in": "path"
+          },
+          "download_as": {
+            "type": "string",
+            "enum": ["json_obj", "json_arr"],
+            "description": "json_obj (default): one object per row, keyed by column name. json_arr: a list of rows, the column names first.",
+            "x-corsair-in": "query"
+          },
+          "preview_only": {
+            "type": "string",
+            "enum": ["true", "false"],
+            "description": "\"true\": a free preview without the paid data (emails and the like), no credits charged. Defaults to \"false\": the full results, charged the first time.",
+            "x-corsair-in": "query"
+          },
+          "fully_verified": {
+            "type": "string",
+            "enum": ["1", "0"],
+            "description": "\"1\" (default) keeps rows with a valid email; \"0\" leaves them out.",
+            "x-corsair-in": "query"
+          },
+          "not_found": {
+            "type": "string",
+            "enum": ["1", "0"],
+            "description": "\"1\" (default) keeps rows where no email was found; \"0\" leaves them out.",
+            "x-corsair-in": "query"
+          },
+          "file_name_column_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Adds a column with the search label under this column name.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["searchId"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "description": "The result rows: with json_obj one object per row keyed by column name (the input columns plus Anymail Finder's, such as email, email_type and valid_email_only), with json_arr lists of cells, the column names first."
+      }
+    },
+    {
+      "id": "geoLeads.get",
+      "method": "GET",
+      "path": "/geo-lead/{searchId}",
+      "tag": "geo-lead",
+      "summary": "Read a GeoLead search's status (extraction_queued, extraction_running, queued, running, paused, completed, failed), row counts and the credits its download will need",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "searchId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "description": "The geo search id that geoLeads.create returned (e.g. blk_9x8y7z6w).",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["searchId"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "description": "The current status of the GeoLead search: - \"extraction_queued\": The search for companies matching the specified criteria is queued and will start soon. - \"extraction_running\": The search for companies is in progress. - \"queued\": The search for emails of the found companies is queued and will start soon. - \"running\": The search for emails of the found companies is in progress. - \"paused\": The GeoLead search has been temporarily paused. - \"completed\": The GeoLead search has finished successfully. - \"failed\": The GeoLead search has failed. This indicates that an error occurred during processing and the operation could not complete."
+          },
+          "counts": {
+            "type": "object",
+            "properties": {
+              "failed": {},
+              "found_unknown": {},
+              "found_valid": {},
+              "not_found": {},
+              "total": {}
+            }
+          },
+          "created_at": {},
+          "credits_needed": {},
+          "file_name": {},
+          "find_company_emails": {},
+          "find_decision_maker_categories": {
+            "type": "array",
+            "items": {}
+          },
+          "id": {},
+          "latitude": {},
+          "longitude": {},
+          "paid": {},
+          "query": {},
+          "radius_km": {},
+          "result_limit": {},
+          "started_running_at": {}
+        }
+      }
+    }
+  ],
+  "definitions": {}
+}

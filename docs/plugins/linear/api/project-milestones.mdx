@@ -1,0 +1,508 @@
+---
+title: "Linear API: Project Milestones"
+sidebarTitle: "Project Milestones"
+description: "Linear API reference for Project Milestones: 6 `linear.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Linear API reference](/plugins/linear/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projectMilestones.create`
+
+Creates a milestone in a project you can edit. Its name must be unique among the project’s active milestones. A milestone starts without issues; assign issues to it separately.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.projectMilestones.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | The project milestone to create. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  description?: string | null,
+  id?: string | null,
+  name: string,
+  projectId: string,
+  sortOrder?: number | null,
+  targetDate?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `projectMilestone` | `object \| null` | No | The project milestone that was created or updated. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="projectMilestone full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  description?: string | null,
+  documentContent?: {
+    id?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  progress?: number | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  sortOrder?: number | null,
+  status?: string | null,
+  targetDate?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`projectMilestones.delete`
+
+Permanently deletes a milestone from a project you can edit. The issues are kept in the project, but their milestone association is removed.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.linear.api.projectMilestones.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the project milestone to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityId` | `string \| null` | No | The ID of the resource targeted by the delete operation. Use this to remove the resource from your local state after a successful mutation. |
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+
+
+---
+
+## get
+
+`projectMilestones.get`
+
+Fetches a milestone by UUID, including archived milestones.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.projectMilestones.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The UUID of the milestone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archivedAt` | `string \| null` | No | When the resource was archived, in UTC. Null while active, including after unarchiving. Archived resources still exist but are normally excluded from lists unless `includeArchived` is true. |
+| `createdAt` | `string \| null` | No | The resource’s recorded creation time, in UTC. Imports may preserve an earlier creation time. |
+| `description` | `string \| null` | No | The milestone description in Markdown. Null if no description has been set. |
+| `documentContent` | `object \| null` | No | The rich-text content of the milestone description. Null if no description has been set. |
+| `id` | `string \| null` | No | The resource's unique UUID. This stays unchanged when the resource is renamed or moved; use it for stored references and mutations. |
+| `name` | `string \| null` | No | The milestone name, unique among active milestones in the project. |
+| `progress` | `number \| null` | No | Issue-based completion as a percentage from 0 to 100, rounded to two decimal places. Completed issues contribute their full estimate and started issues contribute 25%. When total estimates are zero, issue counts are used instead. Triage, canceled, and duplicate issues are excluded. Returns 0 when no issues remain in the calculation, and 99.9 instead of 100 when unfinished issues with zero estimates remain. |
+| `project` | `object \| null` | No | The project that this milestone belongs to. |
+| `sortOrder` | `number \| null` | No | The milestone’s manual position within its project. Lower values appear first. |
+| `status` | `string \| null` | No | The milestone’s calculated status. An incomplete milestone past its target date is overdue. Otherwise, the first incomplete milestone by sortOrder is next, later incomplete milestones are unstarted, and complete milestones are done. |
+| `targetDate` | `string \| null` | No | The planned completion date of the milestone. Null if no target date is set. |
+| `updatedAt` | `string \| null` | No | When the resource was last meaningfully updated, in UTC. Some background or housekeeping changes do not advance this timestamp. |
+
+<AccordionGroup>
+<Accordion title="documentContent full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projectMilestones.list`
+
+Returns all project milestones in the workspace, with optional filtering. Returns &#123; nodes, pageInfo &#125;; page with first/after.
+
+**Risk:** `read`
+
+```ts
+await corsair.linear.api.projectMilestones.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string \| null` | No | Returns results after this cursor. Pair with `first` and the previous page's `endCursor` to fetch the next page. Keep the filters and ordering unchanged between pages. Cannot be combined with `last` or `before`. |
+| `before` | `string \| null` | No | Returns results before this cursor. Pair with `last` to paginate backward, using a cursor returned by the same connection. Keep the filters and ordering unchanged between pages. Cannot be combined with `first` or `after`. |
+| `filter` | `object \| null` | No | Filter returned project milestones. |
+| `first` | `number \| null` | No | The maximum number of results to return, starting after `after` if supplied. Between 1 and 250. Defaults to 50 when neither `first` nor `last` is supplied. Cannot be combined with `last` or `before`. |
+| `includeArchived` | `boolean \| null` | No | Includes archived resources alongside active ones. Defaults to false, which returns only active resources. This does not include deleted resources. |
+| `last` | `number \| null` | No | The maximum number of results to return, ending before `before` if supplied. Between 1 and 250. Cannot be combined with `first` or `after`. |
+| `orderBy` | `createdAt \| updatedAt \| null` | No | Orders results by creation time or last meaningful update time. Defaults to `createdAt`. Results are newest first with `first` and oldest first with `last`; use the returned `endCursor` as `before` to continue backward. Cannot be combined with custom `sort` options on fields that support them. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  and?: Record<string, any>[] | null,
+  createdAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null,
+  id?: {
+    eq?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    nin?: string[] | null
+  } | null,
+  name?: {
+    contains?: string | null,
+    containsIgnoreCase?: string | null,
+    containsIgnoreCaseAndAccent?: string | null,
+    endsWith?: string | null,
+    eq?: string | null,
+    eqIgnoreCase?: string | null,
+    in?: string[] | null,
+    neq?: string | null,
+    neqIgnoreCase?: string | null,
+    nin?: string[] | null,
+    notContains?: string | null,
+    notContainsIgnoreCase?: string | null,
+    notEndsWith?: string | null,
+    notStartsWith?: string | null,
+    null?: boolean | null,
+    startsWith?: string | null,
+    startsWithIgnoreCase?: string | null
+  } | null,
+  or?: Record<string, any>[] | null,
+  project?: Record<string, any> | null,
+  targetDate?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    null?: boolean | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null,
+  updatedAt?: {
+    eq?: string | null,
+    gt?: string | null,
+    gte?: string | null,
+    in?: string[] | null,
+    lt?: string | null,
+    lte?: string | null,
+    neq?: string | null,
+    nin?: string[] | null,
+    timezone?: string | null,
+    today?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | The resources on this page, in the same order as `edges`. Empty when no results match or no more results remain in the requested direction. |
+| `pageInfo` | `object \| null` | No | Cursors and availability of pages before and after this one. |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  description?: string | null,
+  documentContent?: {
+    id?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  progress?: number | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  sortOrder?: number | null,
+  status?: string | null,
+  targetDate?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null,
+  startCursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`projectMilestones.move`
+
+Moves a milestone and its issues to another project, including archived issues. The caller must have access to every issue in the milestone, and the milestone and destination project must be writable. If an issue's team is not part of the destination project, provide newIssueTeamId or addIssueTeamToProject.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.projectMilestones.move({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the project milestone to move. |
+| `input` | `object` | Yes | The project to move the milestone to, as well as any additional options need to make a successful move, or undo a previous move. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  addIssueTeamToProject?: boolean | null,
+  newIssueTeamId?: string | null,
+  projectId: string,
+  undoIssueTeamIds?: {
+    issueId: string,
+    teamId: string
+  }[] | null,
+  undoProjectTeamIds?: {
+    projectId: string,
+    teamIds: string[]
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `previousIssueTeamIds` | `object[] \| null` | No | A snapshot of the issues that were moved to new teams, if the user selected to do it, containing an array of mappings between an issue and its previous team. Store on the client to use for undoing a previous milestone move. |
+| `previousProjectTeamIds` | `object \| null` | No | A snapshot of the project that had new teams added to it, if the user selected to do it, containing an array of mappings between a project and its previous teams. Store on the client to use for undoing a previous milestone move. |
+| `projectMilestone` | `object \| null` | No | The project milestone that was created or updated. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="previousIssueTeamIds full type">
+
+```text
+{
+  issueId?: string | null,
+  teamId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="previousProjectTeamIds full type">
+
+```text
+{
+  projectId?: string | null,
+  teamIds?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="projectMilestone full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  description?: string | null,
+  documentContent?: {
+    id?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  progress?: number | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  sortOrder?: number | null,
+  status?: string | null,
+  targetDate?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projectMilestones.update`
+
+Updates a milestone in a project you can edit, including an archived milestone. Omitted fields keep their current values. Changing projectId moves the milestone and clears its links from issue drafts in the previous project.
+
+**Risk:** `write`
+
+```ts
+await corsair.linear.api.projectMilestones.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The identifier of the project milestone to update. Also the identifier from the URL is accepted. |
+| `input` | `object` | Yes | A partial object to update the project milestone with. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  description?: string | null,
+  name?: string | null,
+  projectId?: string | null,
+  sortOrder?: number | null,
+  targetDate?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastSyncId` | `number \| null` | No | Synchronization cursor used by Linear clients. External integrations can ignore this field. |
+| `projectMilestone` | `object \| null` | No | The project milestone that was created or updated. |
+| `success` | `boolean \| null` | No | Whether the operation was successful. |
+
+<AccordionGroup>
+<Accordion title="projectMilestone full type">
+
+```text
+{
+  archivedAt?: string | null,
+  createdAt?: string | null,
+  description?: string | null,
+  documentContent?: {
+    id?: string | null
+  } | null,
+  id?: string | null,
+  name?: string | null,
+  progress?: number | null,
+  project?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  sortOrder?: number | null,
+  status?: string | null,
+  targetDate?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,412 @@
+---
+title: "Dify API: Source Runs"
+sidebarTitle: "Source Runs"
+description: "Dify API reference for Source Runs: 6 `dify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dify API reference](/plugins/dify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`sourceRuns.cancel`
+
+Cancels a source run that has not finished and returns it. A canceled run stops before it updates the source's page list. Items it finished stay until the next sync, which removes any not on the page list. Documents of items left out of an import aren't deleted, unless the cancel came while they were being removed. A run that already ended `completed`, `zero_results`, or `canceled` comes back unchanged. For how to follow, retry, and cancel runs, see Follow Source Runs. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `write`
+
+```ts
+await corsair.dify.api.sourceRuns.cancel({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', run_id: '3c4d5e6f-7a8b-4c9d-a0e1-f2a3b4c5d6e7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `run_id` | `string` | Yes | Run ID: `id` from the response that started the run, or from [List Source Runs](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/list-source-runs). |
+| `reason` | `string` | No | Why you canceled the run. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canceled_at` | `string \| null \| null` | No | When the run was canceled. `null` unless `state` is `canceled`. |
+| `checkpoint` | `string \| null` | No | Last step the run reached: `queued`, `provider-read`, `preview-staged`, `selection-frozen`, `materialized`, `cleanup-staging`, or `source-committed`. [Retry Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/retry-source-run) starts the run over whatever its checkpoint. |
+| `completed_at` | `string \| null \| null` | No | When the run ended (`completed`, `zero_results`, `failed`, or `canceled`), ISO 8601. `null` while it runs. |
+| `created_at` | `string \| null` | No | Creation time, ISO 8601. |
+| `cursor` | `string \| null \| null` | No | Provider cursor the run resumes from. `null` when the run has not paged. |
+| `execution_attempts` | `number \| null` | No | Times a worker has picked up the run, including after [Retry Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/retry-source-run), which does not reset it. |
+| `failure` | `object \| null` | No | Error details when `state` is `failed`. `stage` is the run's `checkpoint` at the failure, and `traceId` is the run ID. `null` otherwise. |
+| `id` | `string \| null` | No | Run ID. Pass it to [Get Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/get-source-run), [Cancel Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/cancel-source-run), or [Retry Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/retry-source-run). |
+| `kind` | `string \| null` | No | What the run does: - `sync`: started by [Sync Source](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/sync-source), [Update Source](https://docs.dify.ai/en/api-reference/sources/update-source), a schedule, or Dify. - `crawl-preview`: started by [Preview Website Crawl](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/preview-website-crawl). It keeps this kind while [Import Selected Pages](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-selected-pages) imports from it. - `crawl-import`: started by [Import Website Pages](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-website-pages). - `online-document-import`, `online-drive-import`: started by [Import Source Items](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-source-items). Dify also starts previews and imports when a source is added or edited there. |
+| `knowledge_space_id` | `string \| null` | No | Internal ID of the knowledge base. Not the knowledge base ID in the path. |
+| `last_error_code` | `string \| null \| null` | No | `failure.code` when `state` is `failed`. `null` otherwise. |
+| `max_execution_attempts` | `number \| null` | No | Limit on `execution_attempts`. Once it is reached, [Retry Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/retry-source-run) answers `409`. |
+| `progress_completed` | `number \| null` | No | Items finished, including unchanged items a sync checked. |
+| `progress_failed` | `number \| null` | No | Always `0` for source runs: a failing item fails the whole run. |
+| `progress_skipped` | `number \| null` | No | Always `0` for source runs. |
+| `progress_total` | `number \| null \| null` | No | Items the run expects to process: the pages or items an import requested, the pages a crawl preview has staged so far, or the source's items once a sync has listed them. `null` until known. While an [Import Website Pages](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-website-pages) run crawls its URLs, `progress_completed` and `progress_total` both count the pages crawled so far. Once every URL is crawled, they restart at `0` of the number of URLs. |
+| `source_id` | `string \| null \| null` | No | Source the run belongs to. |
+| `state` | `string \| null` | No | Progress of the run. Live states: - `queued`: waiting for a worker - `crawling`: a crawl preview is fetching pages - `preview_ready`: a crawl preview is waiting for [Import Selected Pages](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-selected-pages) or [Cancel Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/cancel-source-run) - `importing`: importing and indexing items - `syncing`: refreshing the source's documents Terminal states: - `completed`: every item was imported or refreshed, indexed, and made active - `zero_results`: a crawl preview found no pages - `failed`: see `failure` - `canceled` After `failed` or `canceled`, [Retry Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/retry-source-run) runs it again, and [Sync Source](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/sync-source) starts a new sync. |
+| `updated_at` | `string \| null` | No | Last change, ISO 8601. |
+
+<AccordionGroup>
+<Accordion title="failure full type">
+
+```text
+{
+  action?: string | null | null,
+  category?: string | null,
+  code?: string | null,
+  message?: string | null,
+  parameters?: {
+  } | null | null,
+  retryPolicy?: string | null,
+  stage?: string | null | null,
+  traceId?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`sourceRuns.get`
+
+Returns one source run. Use it to follow any run by ID, including crawl previews and imports from them, which List Sources does not show. A run that ends `completed` has imported or refreshed every item, indexed it, and made it active. The run waits up to 10 minutes for each document's indexing, and a document that takes longer fails it. After `failed`, read `failure`, then call Retry Source Run or start a new run with a new `Idempotency-Key`. For how to follow, retry, and cancel runs, see Follow Source Runs. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.sourceRuns.get({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', run_id: '3c4d5e6f-7a8b-4c9d-a0e1-f2a3b4c5d6e7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `run_id` | `string` | Yes | Run ID, from the response that started the run (`id`), from [Update Source](https://docs.dify.ai/en/api-reference/sources/update-source) (`sync_workflow.id`), or from [List Source Runs](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/list-source-runs) (`id`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canceled_at` | `string \| null \| null` | No | When the run was canceled. `null` unless `state` is `canceled`. |
+| `checkpoint` | `string \| null` | No | Last step the run reached: `queued`, `provider-read`, `preview-staged`, `selection-frozen`, `materialized`, `cleanup-staging`, or `source-committed`. [Retry Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/retry-source-run) starts the run over whatever its checkpoint. |
+| `completed_at` | `string \| null \| null` | No | When the run ended (`completed`, `zero_results`, `failed`, or `canceled`), ISO 8601. `null` while it runs. |
+| `created_at` | `string \| null` | No | Creation time, ISO 8601. |
+| `cursor` | `string \| null \| null` | No | Provider cursor the run resumes from. `null` when the run has not paged. |
+| `execution_attempts` | `number \| null` | No | Times a worker has picked up the run, including after [Retry Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/retry-source-run), which does not reset it. |
+| `failure` | `object \| null` | No | Error details when `state` is `failed`. `stage` is the run's `checkpoint` at the failure, and `traceId` is the run ID. `null` otherwise. |
+| `id` | `string \| null` | No | Run ID. Pass it to [Get Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/get-source-run), [Cancel Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/cancel-source-run), or [Retry Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/retry-source-run). |
+| `kind` | `string \| null` | No | What the run does: - `sync`: started by [Sync Source](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/sync-source), [Update Source](https://docs.dify.ai/en/api-reference/sources/update-source), a schedule, or Dify. - `crawl-preview`: started by [Preview Website Crawl](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/preview-website-crawl). It keeps this kind while [Import Selected Pages](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-selected-pages) imports from it. - `crawl-import`: started by [Import Website Pages](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-website-pages). - `online-document-import`, `online-drive-import`: started by [Import Source Items](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-source-items). Dify also starts previews and imports when a source is added or edited there. |
+| `knowledge_space_id` | `string \| null` | No | Internal ID of the knowledge base. Not the knowledge base ID in the path. |
+| `last_error_code` | `string \| null \| null` | No | `failure.code` when `state` is `failed`. `null` otherwise. |
+| `max_execution_attempts` | `number \| null` | No | Limit on `execution_attempts`. Once it is reached, [Retry Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/retry-source-run) answers `409`. |
+| `progress_completed` | `number \| null` | No | Items finished, including unchanged items a sync checked. |
+| `progress_failed` | `number \| null` | No | Always `0` for source runs: a failing item fails the whole run. |
+| `progress_skipped` | `number \| null` | No | Always `0` for source runs. |
+| `progress_total` | `number \| null \| null` | No | Items the run expects to process: the pages or items an import requested, the pages a crawl preview has staged so far, or the source's items once a sync has listed them. `null` until known. While an [Import Website Pages](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-website-pages) run crawls its URLs, `progress_completed` and `progress_total` both count the pages crawled so far. Once every URL is crawled, they restart at `0` of the number of URLs. |
+| `source_id` | `string \| null \| null` | No | Source the run belongs to. |
+| `state` | `string \| null` | No | Progress of the run. Live states: - `queued`: waiting for a worker - `crawling`: a crawl preview is fetching pages - `preview_ready`: a crawl preview is waiting for [Import Selected Pages](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-selected-pages) or [Cancel Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/cancel-source-run) - `importing`: importing and indexing items - `syncing`: refreshing the source's documents Terminal states: - `completed`: every item was imported or refreshed, indexed, and made active - `zero_results`: a crawl preview found no pages - `failed`: see `failure` - `canceled` After `failed` or `canceled`, [Retry Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/retry-source-run) runs it again, and [Sync Source](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/sync-source) starts a new sync. |
+| `updated_at` | `string \| null` | No | Last change, ISO 8601. |
+
+<AccordionGroup>
+<Accordion title="failure full type">
+
+```text
+{
+  action?: string | null | null,
+  category?: string | null,
+  code?: string | null,
+  message?: string | null,
+  parameters?: {
+  } | null | null,
+  retryPolicy?: string | null,
+  stage?: string | null | null,
+  traceId?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importSelected
+
+`sourceRuns.importSelected`
+
+Imports pages from a crawl preview into documents and returns the same run, now queued to import. Poll Get Source Run with the same `id` until `state` is `completed`, `failed`, or `canceled`. The pages are imported from what the preview staged, without crawling again. When the run completes, these pages become the source's page list. Each import sets the whole list, so include every page you want the source to keep. For the preview-and-import flow, see Import Website Pages. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.sourceRuns.importSelected({
+	knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47',
+	run_id: '3c4d5e6f-7a8b-4c9d-a0e1-f2a3b4c5d6e7',
+	pageIds: ['1f2e3d4c5b6a47980a1b2c3d4e5f6a7b'],
+	idempotencyKey: 'import-help-center-pages-2026-11-28',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `run_id` | `string` | Yes | Run ID of a crawl preview whose `state` is `preview_ready`: `id` from [Preview Website Crawl](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/preview-website-crawl). |
+| `idempotencyKey` | `string` | Yes | Repeating the same key and page set returns the run instead of importing again. Once the run has a selection, any other key or page set answers `409`. Use printable ASCII characters without leading or trailing whitespace. |
+| `pageIds` | `string[]` | Yes | `page_id` values from [List Crawl Preview Pages](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/list-crawl-preview-pages). Duplicates are collapsed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canceled_at` | `string \| null \| null` | No | When the run was canceled. `null` unless `state` is `canceled`. |
+| `checkpoint` | `string \| null` | No | Last step the run reached: `queued`, `provider-read`, `preview-staged`, `selection-frozen`, `materialized`, `cleanup-staging`, or `source-committed`. [Retry Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/retry-source-run) starts the run over whatever its checkpoint. |
+| `completed_at` | `string \| null \| null` | No | When the run ended (`completed`, `zero_results`, `failed`, or `canceled`), ISO 8601. `null` while it runs. |
+| `created_at` | `string \| null` | No | Creation time, ISO 8601. |
+| `cursor` | `string \| null \| null` | No | Provider cursor the run resumes from. `null` when the run has not paged. |
+| `execution_attempts` | `number \| null` | No | Times a worker has picked up the run, including after [Retry Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/retry-source-run), which does not reset it. |
+| `failure` | `object \| null` | No | Error details when `state` is `failed`. `stage` is the run's `checkpoint` at the failure, and `traceId` is the run ID. `null` otherwise. |
+| `id` | `string \| null` | No | Run ID. Pass it to [Get Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/get-source-run), [Cancel Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/cancel-source-run), or [Retry Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/retry-source-run). |
+| `kind` | `string \| null` | No | What the run does: - `sync`: started by [Sync Source](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/sync-source), [Update Source](https://docs.dify.ai/en/api-reference/sources/update-source), a schedule, or Dify. - `crawl-preview`: started by [Preview Website Crawl](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/preview-website-crawl). It keeps this kind while [Import Selected Pages](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-selected-pages) imports from it. - `crawl-import`: started by [Import Website Pages](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-website-pages). - `online-document-import`, `online-drive-import`: started by [Import Source Items](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-source-items). Dify also starts previews and imports when a source is added or edited there. |
+| `knowledge_space_id` | `string \| null` | No | Internal ID of the knowledge base. Not the knowledge base ID in the path. |
+| `last_error_code` | `string \| null \| null` | No | `failure.code` when `state` is `failed`. `null` otherwise. |
+| `max_execution_attempts` | `number \| null` | No | Limit on `execution_attempts`. Once it is reached, [Retry Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/retry-source-run) answers `409`. |
+| `progress_completed` | `number \| null` | No | Items finished, including unchanged items a sync checked. |
+| `progress_failed` | `number \| null` | No | Always `0` for source runs: a failing item fails the whole run. |
+| `progress_skipped` | `number \| null` | No | Always `0` for source runs. |
+| `progress_total` | `number \| null \| null` | No | Items the run expects to process: the pages or items an import requested, the pages a crawl preview has staged so far, or the source's items once a sync has listed them. `null` until known. While an [Import Website Pages](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-website-pages) run crawls its URLs, `progress_completed` and `progress_total` both count the pages crawled so far. Once every URL is crawled, they restart at `0` of the number of URLs. |
+| `source_id` | `string \| null \| null` | No | Source the run belongs to. |
+| `state` | `string \| null` | No | Progress of the run. Live states: - `queued`: waiting for a worker - `crawling`: a crawl preview is fetching pages - `preview_ready`: a crawl preview is waiting for [Import Selected Pages](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-selected-pages) or [Cancel Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/cancel-source-run) - `importing`: importing and indexing items - `syncing`: refreshing the source's documents Terminal states: - `completed`: every item was imported or refreshed, indexed, and made active - `zero_results`: a crawl preview found no pages - `failed`: see `failure` - `canceled` After `failed` or `canceled`, [Retry Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/retry-source-run) runs it again, and [Sync Source](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/sync-source) starts a new sync. |
+| `updated_at` | `string \| null` | No | Last change, ISO 8601. |
+
+<AccordionGroup>
+<Accordion title="failure full type">
+
+```text
+{
+  action?: string | null | null,
+  category?: string | null,
+  code?: string | null,
+  message?: string | null,
+  parameters?: {
+  } | null | null,
+  retryPolicy?: string | null,
+  stage?: string | null | null,
+  traceId?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sourceRuns.list`
+
+Lists the knowledge base's source runs (syncs, crawl previews, and imports), including those started by a schedule or in Dify. Only runs of sources this key can read are listed. To follow a run you started, keep its `id` and call Get Source Run. For how to follow, retry, and cancel runs, see Follow Source Runs. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.sourceRuns.list({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `sourceId` | `string` | No | Source ID from [List Sources](https://docs.dify.ai/en/api-reference/sources/list-sources), to list only that source's runs. Must be a UUID. |
+| `cursor` | `string` | No | Cursor from the previous page's `next_cursor`. |
+| `limit` | `number` | No | Runs per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Runs on this page. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page, or `null` on the last page. Send it back as `cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  canceled_at?: string | null | null,
+  checkpoint?: string | null,
+  completed_at?: string | null | null,
+  created_at?: string | null,
+  cursor?: string | null | null,
+  execution_attempts?: number | null,
+  failure?: {
+    action?: string | null | null,
+    category?: string | null,
+    code?: string | null,
+    message?: string | null,
+    parameters?: {
+    } | null | null,
+    retryPolicy?: string | null,
+    stage?: string | null | null,
+    traceId?: string | null | null
+  } | null | null,
+  id?: string | null,
+  kind?: string | null,
+  knowledge_space_id?: string | null,
+  last_error_code?: string | null | null,
+  max_execution_attempts?: number | null,
+  progress_completed?: number | null,
+  progress_failed?: number | null,
+  progress_skipped?: number | null,
+  progress_total?: number | null | null,
+  source_id?: string | null | null,
+  state?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPreviewPages
+
+`sourceRuns.listPreviewPages`
+
+Lists the pages a crawl preview found, with the `page_id` to pass to Import Selected Pages. Page content is not returned. Pages are ordered by `page_id`, not by their place on the site. While the preview is still `crawling`, the list is partial. For the preview-and-import flow, see Import Website Pages. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.sourceRuns.listPreviewPages({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', run_id: '3c4d5e6f-7a8b-4c9d-a0e1-f2a3b4c5d6e7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `run_id` | `string` | Yes | Run ID of a crawl preview: `id` from [Preview Website Crawl](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/preview-website-crawl), [List Source Runs](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/list-source-runs), or [Get Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/get-source-run). |
+| `cursor` | `string` | No | Cursor from the previous page's `next_cursor`. |
+| `limit` | `number` | No | Pages per response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Crawled pages, ordered by `page_id`. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page, or `null` on the last page. Send it back as `cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  description?: string | null | null,
+  etag?: string | null | null,
+  page_id?: string | null,
+  source_url?: string | null,
+  title?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retry
+
+`sourceRuns.retry`
+
+Runs a `failed` or `canceled` source run again from the start, under the same run ID, and returns it queued. Progress is reset, so an import fetches every item again and a sync starts over. A crawl preview whose pages were already selected imports them again without crawling. To repeat a canceled crawl preview or a failed Import Website Pages run, don't retry it: start a new preview or import with a new `Idempotency-Key`. No request body. For how to follow, retry, and cancel runs, see Follow Source Runs. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.sourceRuns.retry({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', run_id: '3c4d5e6f-7a8b-4c9d-a0e1-f2a3b4c5d6e7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `run_id` | `string` | Yes | Run ID: `id` from the response that started the run, or from [List Source Runs](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/list-source-runs). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canceled_at` | `string \| null \| null` | No | When the run was canceled. `null` unless `state` is `canceled`. |
+| `checkpoint` | `string \| null` | No | Last step the run reached: `queued`, `provider-read`, `preview-staged`, `selection-frozen`, `materialized`, `cleanup-staging`, or `source-committed`. [Retry Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/retry-source-run) starts the run over whatever its checkpoint. |
+| `completed_at` | `string \| null \| null` | No | When the run ended (`completed`, `zero_results`, `failed`, or `canceled`), ISO 8601. `null` while it runs. |
+| `created_at` | `string \| null` | No | Creation time, ISO 8601. |
+| `cursor` | `string \| null \| null` | No | Provider cursor the run resumes from. `null` when the run has not paged. |
+| `execution_attempts` | `number \| null` | No | Times a worker has picked up the run, including after [Retry Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/retry-source-run), which does not reset it. |
+| `failure` | `object \| null` | No | Error details when `state` is `failed`. `stage` is the run's `checkpoint` at the failure, and `traceId` is the run ID. `null` otherwise. |
+| `id` | `string \| null` | No | Run ID. Pass it to [Get Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/get-source-run), [Cancel Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/cancel-source-run), or [Retry Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/retry-source-run). |
+| `kind` | `string \| null` | No | What the run does: - `sync`: started by [Sync Source](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/sync-source), [Update Source](https://docs.dify.ai/en/api-reference/sources/update-source), a schedule, or Dify. - `crawl-preview`: started by [Preview Website Crawl](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/preview-website-crawl). It keeps this kind while [Import Selected Pages](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-selected-pages) imports from it. - `crawl-import`: started by [Import Website Pages](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-website-pages). - `online-document-import`, `online-drive-import`: started by [Import Source Items](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-source-items). Dify also starts previews and imports when a source is added or edited there. |
+| `knowledge_space_id` | `string \| null` | No | Internal ID of the knowledge base. Not the knowledge base ID in the path. |
+| `last_error_code` | `string \| null \| null` | No | `failure.code` when `state` is `failed`. `null` otherwise. |
+| `max_execution_attempts` | `number \| null` | No | Limit on `execution_attempts`. Once it is reached, [Retry Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/retry-source-run) answers `409`. |
+| `progress_completed` | `number \| null` | No | Items finished, including unchanged items a sync checked. |
+| `progress_failed` | `number \| null` | No | Always `0` for source runs: a failing item fails the whole run. |
+| `progress_skipped` | `number \| null` | No | Always `0` for source runs. |
+| `progress_total` | `number \| null \| null` | No | Items the run expects to process: the pages or items an import requested, the pages a crawl preview has staged so far, or the source's items once a sync has listed them. `null` until known. While an [Import Website Pages](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-website-pages) run crawls its URLs, `progress_completed` and `progress_total` both count the pages crawled so far. Once every URL is crawled, they restart at `0` of the number of URLs. |
+| `source_id` | `string \| null \| null` | No | Source the run belongs to. |
+| `state` | `string \| null` | No | Progress of the run. Live states: - `queued`: waiting for a worker - `crawling`: a crawl preview is fetching pages - `preview_ready`: a crawl preview is waiting for [Import Selected Pages](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/import-selected-pages) or [Cancel Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/cancel-source-run) - `importing`: importing and indexing items - `syncing`: refreshing the source's documents Terminal states: - `completed`: every item was imported or refreshed, indexed, and made active - `zero_results`: a crawl preview found no pages - `failed`: see `failure` - `canceled` After `failed` or `canceled`, [Retry Source Run](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/retry-source-run) runs it again, and [Sync Source](https://docs.dify.ai/en/api-reference/source-syncs-and-imports/sync-source) starts a new sync. |
+| `updated_at` | `string \| null` | No | Last change, ISO 8601. |
+
+<AccordionGroup>
+<Accordion title="failure full type">
+
+```text
+{
+  action?: string | null | null,
+  category?: string | null,
+  code?: string | null,
+  message?: string | null,
+  parameters?: {
+  } | null | null,
+  retryPolicy?: string | null,
+  stage?: string | null | null,
+  traceId?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

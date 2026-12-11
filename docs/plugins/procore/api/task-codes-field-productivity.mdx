@@ -1,0 +1,139 @@
+---
+title: "Procore API: Task Codes Field Productivity"
+sidebarTitle: "Task Codes Field Productivity"
+description: "Procore API reference for Task Codes Field Productivity: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listProjectWbs
+
+`taskCodesFieldProductivity.listProjectWbs`
+
+List Project WBS Task codes. All Work Breakdown Structure task codes for a given project, sorted by flat code. NOTE, this endpoint is currently in the experimental stage and is subject to change. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.taskCodesFieldProductivity.listProjectWbs({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `type` | `labor (default) \| equipment \| all (returns both labor and equipment task codes in a single request)` | No | Type of task codes to return |
+| `per_page` | `number` | No | Elements per page |
+| `page` | `number` | No | Page |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `serializer_view` | `string` | No | Selects the response blueprint. Defaults to `task_code_entity` (full detail); `id_only` returns only identifiers. Takes precedence over the `view` parameter. |
+| `view` | `string` | No | Selects the response blueprint. Defaults to `task_code_entity` (full detail); `id_only` returns only identifiers. Ignored when `serializer_view` is also provided. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. Filter criteria for WBS task codes. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: number[],
+  updated_at?: string,
+  budgeted?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  budgeted?: boolean | null,
+  cost_code?: {
+    id?: number | string | null,
+    biller?: string | number | null,
+    biller_id?: string | number | null | null,
+    biller_type?: string | null,
+    biller_origin_id?: string | number | null | null,
+    budgeted?: boolean | null,
+    code?: string | number | null | null,
+    created_at?: string | number | null | null,
+    deleted_at?: string | number | null | null,
+    full_code?: string | number | null,
+    name?: string | number | null,
+    origin_data?: string | number | null | null,
+    origin_id?: string | number | null | null,
+    parent?: {
+      id?: string | number | null | null
+    } | null,
+    position?: number | string | null | null,
+    sortable_code?: string | number | null,
+    standard_cost_code_id?: string | number | null | null,
+    updated_at?: string | number | null | null,
+    line_item_types?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      code?: string | number | null,
+      base_type?: string | null,
+      origin_data?: string | number | null,
+      origin_id?: string | number | null | null
+    }[] | null
+  } | null,
+  description?: string | number | null,
+  flat_code?: string | number | null,
+  flat_name?: string | number | null,
+  production_quantity_code_id?: number | string | null,
+  segment_items?: {
+    id?: number | string | null,
+    code?: string | number | null,
+    name?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    parent_id?: number | string | null | null,
+    path_ids?: (number | string)[] | null,
+    path_code?: string | number | null,
+    is_parent?: boolean | null,
+    path_codes?: (string | number)[] | null,
+    path_names?: (string | number)[] | null,
+    in_use?: boolean | null,
+    segment?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      type?: string | number | null,
+      position?: number | string | null,
+      delimiter?: string | number | null,
+      required?: boolean | null,
+      segment_items_count?: number | string | null,
+      project_can_modify_origin_project?: boolean | null,
+      project_can_delete_origin_company?: boolean | null,
+      structure?: string | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      wbs_pattern_id?: number | string | null
+    } | null,
+    status?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

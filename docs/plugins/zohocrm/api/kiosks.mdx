@@ -1,0 +1,4187 @@
+---
+title: "Zoho CRM API: Kiosks"
+sidebarTitle: "Kiosks"
+description: "Zoho CRM API reference for Kiosks: 30 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`kiosks.activate`
+
+Activate Kiosk. To activate a Kiosk that is in draft or inactive state in Zoho CRM. The Kiosk must contain at least one screen before it can be activated. Once activated, the Kiosk becomes active and can be used for data collection.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.kiosks.activate({ kioskId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kioskId` | `string` | Yes | Specify the unique identifier of the kiosk. Use the [Get Kiosks API](kiosks.yaml#$.paths./settings/kiosks.get) to retrieve Kiosk ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kiosks` | `object \| null` | No | Represents the status of a kiosk activation operation, including the status code, message, and details of the activated kiosk. |
+
+<AccordionGroup>
+<Accordion title="kiosks full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## clone
+
+`kiosks.clone`
+
+Clone a Kiosk. To clone an existing kiosk in Zoho CRM and create a new one from it. Cloning lets you reuse the full structure and configuration of a kiosk — including all its states, transitions, screens, actions, and decisions — without rebuilding it from scratch.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.kiosks.clone({
+	kioskId: 'example',
+	kiosks: [{ type: 'dependent' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kioskId` | `string` | Yes | Specify the unique identifier of the kiosk. Use the [Get Kiosks API](kiosks.yaml#$.paths./settings/kiosks.get) to retrieve Kiosk ID. |
+| `delete_kiosk_id` | `string` | No | ID of the kiosk to delete after cloning (for replace-clone operations). |
+| `kiosk_clone` | `string` | No | Indicates the clone mode for the kiosk clone operation. |
+| `kiosks` | `object[]` | Yes | Contains the details for the kiosk to be cloned. |
+
+<AccordionGroup>
+<Accordion title="kiosks full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  type: dependent | standalone,
+  group_api_name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kiosks` | `object \| null` | No | Represents the status of a kiosk clone operation, including the status code, message, and item details. |
+
+<AccordionGroup>
+<Accordion title="kiosks full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`kiosks.create`
+
+Create a Kiosk. To create a new Kiosk in the draft state in your Zoho CRM organization. After creating the Kiosk, use the Create a Kiosk State API to configure screens and then use the Activate Kiosk API to publish it. Available in the Standard, Professional, Enterprise, and Ultimate editions.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.kiosks.create({
+	kiosks: [{ name: 'example', status: 'examp' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kiosks` | `object[]` | Yes | Contains the details of the kiosk to be created. Although the field is an array, only one kiosk can be created per request. |
+
+<AccordionGroup>
+<Accordion title="kiosks full type">
+
+```text
+{
+  current_record_module?: {
+    api_name?: string | null,
+    id?: string | null
+  },
+  name: string,
+  description?: string | null,
+  group_api_name?: string | null,
+  status: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kiosks` | `object[] \| null` | No | Contains the list of kiosk objects created. |
+
+<AccordionGroup>
+<Accordion title="kiosks full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`kiosks.deactivate`
+
+Deactivate a Kiosk. To deactivate an active Kiosk in your Zoho CRM account. Once deactivated, the Kiosk will no longer be accessible for users. Use the Get All Kiosks API to retrieve the Kiosk ID. Note - A Kiosk must be in the Active (Published) state before it can be deactivated. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.kiosks.deactivate({ kioskId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kioskId` | `string` | Yes | Specify the unique identifier of the kiosk. Use the [Get Kiosks API](kiosks.yaml#$.paths./settings/kiosks.get) to retrieve Kiosk ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kiosks` | `object \| null` | No | Represents the status of a kiosk deactivation operation, including the status code, message, and details of the deactivated kiosk. |
+
+<AccordionGroup>
+<Accordion title="kiosks full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`kiosks.delete`
+
+Delete a kiosk. To delete an existing Kiosk from your Zoho CRM organization. The deletion removes the entire Kiosk entry, including all states created within it, along with any related data. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.kiosks.delete({ kioskId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kioskId` | `string` | Yes | Specify the unique identifier of the kiosk. Use the [Get Kiosks API](kiosks.yaml#$.paths./settings/kiosks.get) to retrieve Kiosk ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kiosks` | `object[] \| null` | No | Contains the list of kiosk result objects from the delete operation. |
+
+<AccordionGroup>
+<Accordion title="kiosks full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`kiosks.deleteMany`
+
+Kiosk Deletion. To delete one or more Kiosks from your Zoho CRM account. Use the Get Kiosks API to retrieve Kiosk IDs. Note: You can delete: - Draft Kiosks. - Deactivated Kiosks. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.kiosks.deleteMany({ ids: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string` | Yes | Comma-separated list of kiosk IDs to delete in bulk. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kiosks` | `object[] \| null` | No | Contains the list of kiosk result objects. |
+
+<AccordionGroup>
+<Accordion title="kiosks full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## execute
+
+`kiosks.execute`
+
+Execute a Kiosk. The execute Kiosk API is used to trigger the execution of a published Kiosk in Zoho CRM. This API returns only the first executable state of the Kiosk. To continue the execution through the remaining states, call the Update a Kiosk Execution API until the execution is complete.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.kiosks.execute({
+	kioskId: 'example',
+	kiosk_execute: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kioskId` | `string` | Yes | Specify the unique identifier of the kiosk for which you want to perform the operation. |
+| `kiosk_execute` | `object[]` | Yes | The request body must be a JSON object containing the kiosk_execute array. The array contains the data required to execute the Kiosk. |
+
+<AccordionGroup>
+<Accordion title="kiosk_execute full type">
+
+```text
+{
+  data?: {
+    Current_Record?: {
+      id?: string | null
+    },
+    id?: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kiosk_execute` | `object[] \| null` | No | Contains the result of the execute action, including the status, message, and details of the next executable state. |
+
+<AccordionGroup>
+<Accordion title="kiosk_execute full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    next_executable_state?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    executed_dependent_states?: {
+      name?: string | null,
+      id?: string | null,
+      rid?: string | null,
+      type?: string | null,
+      transition?: {
+        name?: string | null,
+        id?: string | null,
+        rid?: string | null
+      } | null,
+      details?: {
+      } | null
+    }[] | null | null,
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## executeState
+
+`kiosks.executeState`
+
+Update a Kiosk Execution. Submits the transition and runtime data for the current step of an ongoing kiosk execution and moves it to the next step. Zoho documents a published kiosk as required here (it answers "Kiosk not published" otherwise), although its test-run page sends test runs on to this operation. The actions run on live records (emails, record changes) and are not undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.kiosks.executeState({
+	kioskId: 'example',
+	executionId: 'example',
+	kiosk_executions: [{
+		transition: { id: '4876876000000333001' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kioskId` | `string` | Yes | Specify the unique identifier of the kiosk for which you want to perform the operation. |
+| `executionId` | `string` | Yes | Specify the unique ID of the execution. |
+| `kiosk_executions` | `object[]` | Yes | Contains one or more execution action entries, each specifying the transition and data context for advancing the kiosk execution to the next state. |
+
+<AccordionGroup>
+<Accordion title="kiosk_executions full type">
+
+```text
+{
+  data?: {
+    Current_Record?: {
+      id?: string | null
+    },
+    id?: string | null
+  },
+  transition: {
+    name?: string | null,
+    id: string
+  },
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kiosk_executions` | `object[] \| null` | No | Contains the result of the execution action, including the status, message, and details of the next executable state. |
+
+<AccordionGroup>
+<Accordion title="kiosk_executions full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    next_executable_state?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    executed_dependent_states?: {
+      name?: string | null,
+      id?: string | null,
+      rid?: string | null,
+      type?: string | null,
+      transition?: {
+        name?: string | null,
+        id?: string | null,
+        rid?: string | null
+      } | null,
+      details?: {
+      } | null
+    }[] | null | null,
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`kiosks.get`
+
+Get a Specific Kiosk. To retrieve the details of a specific kiosk in your Zoho CRM organization, identified by its unique kiosk ID. Use the Get Kiosks API to retrieve Kiosk ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.kiosks.get({ kioskId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kioskId` | `string` | Yes | Specify the unique identifier of the kiosk. Use the [Get Kiosks API](kiosks.yaml#$.paths./settings/kiosks.get) to retrieve Kiosk ID. |
+| `include_inner_details` | `string` | No | Controls additional inner details to include in the response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  kiosks?: {
+    created_time?: string | null,
+    version_details?: {
+      parent_id?: null | null,
+      version_number?: number | null
+    } | null,
+    module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null,
+    description?: string | null | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    sequence_number?: number | null,
+    modified_time?: string | null,
+    group_id?: string | null,
+    current_record_module?: {
+      plural_label?: string | null,
+      api_name?: string | null,
+      id?: string | null
+    } | null | null | null,
+    associated?: boolean | null,
+    name?: string | null,
+    modified_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    id?: string | null,
+    status?: string | null,
+    group_api_name?: string | null,
+    chart_data?: {
+    } | null,
+    transitions?: {
+    }[] | null,
+    states?: {
+    }[] | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAssociations
+
+`kiosks.getAssociations`
+
+Get Kiosk Associations. Retrieves all associations configured for a specific Kiosk in Zoho CRM, including the associated resources and, their additional details. Use the Get All Kiosks API to retrieve the Kiosk ID. Note: - The structure of each resource object is mostly consistent, but _details can vary.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.kiosks.getAssociations({ kioskId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kioskId` | `string` | Yes | Unique identifier of the kiosk. Use the [Get Kiosks API](kiosks.yaml#$.paths./settings/kiosks.get) to retrieve the Kiosk ID. |
+| `include_inner_details` | `string` | No | Controls additional inner details to include in the response. |
+| `include` | `string` | No | Specifies additional properties to include in the response. |
+| `module` | `string` | No | Filters associations by the specified module API name. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  kiosks?: {
+    _associations?: {
+      resources?: null | null,
+      type?: string | null,
+      detail_view_page?: {
+        sequence_number?: number | null,
+        name?: string | null,
+        id?: string | null
+      }[] | null
+    }[] | null,
+    id?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCurrentRecordAssociations
+
+`kiosks.getCurrentRecordAssociations`
+
+Kiosk CurrentRecords Associations. To retrieve all associations configured for the current record of the specified kiosk in your Zoho CRM organization. Use this API to retrieve all the associations configured for the CurrentRecord lookup field in a specific Kiosk.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.kiosks.getCurrentRecordAssociations({ kioskId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kioskId` | `string` | Yes | Unique identifier of the kiosk. Use the [Get Kiosks API](kiosks.yaml#$.paths./settings/kiosks.get) to retrieve the Kiosk ID. |
+| `include_inner_details` | `string` | No | Controls additional inner details to include in the response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  current_record?: {
+    _associations?: {
+      resources?: {
+        name?: string | null,
+        id?: string | null,
+        _details?: {
+          type?: string | null
+        } | null
+      }[] | null,
+      type?: string | null
+    }[] | null,
+    id?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getExecution
+
+`kiosks.getExecution`
+
+Retrieve a kiosk execution record. To retrieve the details of a specific kiosk execution in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.kiosks.getExecution({ kioskId: 'example', executionId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kioskId` | `string` | Yes | Specify the unique identifier of the kiosk for which you want to perform the operation. |
+| `executionId` | `string` | Yes | Specify the unique ID of the execution. |
+| `include_inner_details` | `string` | No | Specify additional inner details to include in the response. Accepts a comma-separated list of dot-notation paths indicating which nested properties should return extended information. |
+| `navigated_from_back` | `boolean` | No | Indicates whether the execution was navigated from a back action. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  kiosk_executions?: {
+    executable_info?: {
+      state?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      transitions?: {
+        prop_name?: string | null,
+        is_connected_end?: boolean | null,
+        name?: string | null,
+        id?: string | null
+      }[] | null
+    } | null,
+    data?: {
+      Kiosk_End_Time?: string | null,
+      Owner?: {
+        name?: string | null,
+        id?: string | null,
+        email?: string | null
+      } | null,
+      id?: string | null,
+      Kiosk_Start_Time?: string | null
+    } | null,
+    elements?: {
+      type?: string | null,
+      value?: string | null
+    }[] | null,
+    width?: string | null | null,
+    id?: string | null,
+    kiosk?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    title?: string | null,
+    button_align?: string | null | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRecordSteps.create
+
+`kiosks.getRecordSteps.create`
+
+Kiosk GetRecord. To create a GetRecords configuration associated with a Kiosk. It defines how records should be fetched from a module, including criteria, selection behavior, and sorting. Use the Get All Kiosks API to retrieve the Kiosk ID. Note: - You can configure GetRecords only for Kiosks in the draft state.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.kiosks.getRecordSteps.create({
+	kioskId: 'example',
+	get_records: [{
+		criteria: {
+			field: { api_name: 'example' },
+			comparator: 'example',
+			value: 'example',
+		},
+		module: { id: '4876876000000333001' },
+		name: 'example',
+		sort_order: {},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kioskId` | `string` | Yes | Unique identifier of the kiosk. Use the [Get Kiosks API](kiosks.yaml#$.paths./settings/kiosks.get) to retrieve the Kiosk ID. |
+| `get_records` | `object[]` | Yes | Array containing the get_record configuration to create. |
+
+<AccordionGroup>
+<Accordion title="get_records full type">
+
+```text
+{
+  name: string,
+  module: {
+    name?: string | null,
+    id: string,
+    api_name?: string | null
+  },
+  criteria: {
+    field: {
+      id?: string,
+      api_name: string
+    },
+    comparator: string,
+    value: (string | number | {
+      id: string & any,
+      name?: string
+    } | {
+      name: string
+    } | {
+      id: string,
+      name?: string
+    })[] | string | number | boolean | {
+      id: string & any,
+      name?: string
+    } | {
+      name: string
+    } | {
+      id: string,
+      name?: string
+    } | ${
+      EMPTY
+    } | ${
+      NOTEMPTY
+    } | ${
+      TODAY
+    } | ${
+      TOMORROW
+    } | ${
+      TOMORROWPLUS
+    } | ${
+      YESTERDAY
+    } | ${
+      YESTERDAYMINUS
+    } | ${
+      LASTMONTH
+    } | ${
+      THISMONTH
+    } | ${
+      NEXTMONTH
+    } | ${
+      LASTWEEK
+    } | ${
+      THISWEEK
+    } | ${
+      NEXTWEEK
+    } | ${
+      THISYEAR
+    } | ${
+      THISFY
+    } | ${
+      THISFQ
+    } | ${
+      LASTYEAR
+    } | ${
+      PREVFY
+    } | ${
+      PREVFQ
+    } | ${
+      NEXTYEAR
+    } | ${
+      NEXTFY
+    } | ${
+      NEXTFQ
+    } | ${
+      EMPTY
+    } | ${
+      NOTEMPTY
+    } | string | string,
+    type?: merge_field | pre_defined | value | field
+  } | {
+    field: {
+      id?: string,
+      api_name: string
+    },
+    comparator: string,
+    value: (string | number | {
+      id: string & any,
+      name?: string
+    } | {
+      name: string
+    } | {
+      id: string,
+      name?: string
+    })[] | string | number | boolean | {
+      id: string & any,
+      name?: string
+    } | {
+      name: string
+    } | {
+      id: string,
+      name?: string
+    } | string,
+    type?: merge_field | pre_defined | value | field
+  } | {
+    field: {
+      id?: string,
+      api_name: string
+    },
+    comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+    value: string[] | string,
+    type?: merge_field | pre_defined | value | field
+  } | {
+    field: {
+      id?: string,
+      api_name: string
+    },
+    comparator: less_than | less_equal | greater_than | greater_equal,
+    value: string | number | string,
+    type?: merge_field | pre_defined | value | field
+  } | {
+    field: {
+      id?: string,
+      api_name: string
+    },
+    comparator: between | not_between,
+    value: (string | number)[],
+    type?: merge_field | pre_defined | value | field
+  } | {
+    field: {
+      id?: string,
+      api_name: string
+    },
+    comparator: in | not_in,
+    value: (string | number)[],
+    type?: merge_field | pre_defined | value | field
+  } | {
+    field: {
+      id?: string,
+      api_name: string
+    },
+    comparator: include_all | include_any | exclude_all | exclude_any,
+    value: {
+      id: string & any,
+      name?: string
+    }[],
+    type?: merge_field | pre_defined | value | field
+  } | {
+    group: (
+      {
+        field: {
+          id?: string,
+          api_name: string
+        },
+        comparator: string,
+        value: (string | number | {
+          id: string & any,
+          name?: string
+        } | {
+          name: string
+        } | {
+          id: string,
+          name?: string
+        })[] | string | number | boolean | {
+          id: string & any,
+          name?: string
+        } | {
+          name: string
+        } | {
+          id: string,
+          name?: string
+        } | ${
+          EMPTY
+        } | ${
+          NOTEMPTY
+        } | ${
+          TODAY
+        } | ${
+          TOMORROW
+        } | ${
+          TOMORROWPLUS
+        } | ${
+          YESTERDAY
+        } | ${
+          YESTERDAYMINUS
+        } | ${
+          LASTMONTH
+        } | ${
+          THISMONTH
+        } | ${
+          NEXTMONTH
+        } | ${
+          LASTWEEK
+        } | ${
+          THISWEEK
+        } | ${
+          NEXTWEEK
+        } | ${
+          THISYEAR
+        } | ${
+          THISFY
+        } | ${
+          THISFQ
+        } | ${
+          LASTYEAR
+        } | ${
+          PREVFY
+        } | ${
+          PREVFQ
+        } | ${
+          NEXTYEAR
+        } | ${
+          NEXTFY
+        } | ${
+          NEXTFQ
+        } | ${
+          EMPTY
+        } | ${
+          NOTEMPTY
+        } | string | string,
+        type?: merge_field | pre_defined | value | field
+      } | {
+        field: {
+          id?: string,
+          api_name: string
+        },
+        comparator: string,
+        value: (string | number | {
+          id: string & any,
+          name?: string
+        } | {
+          name: string
+        } | {
+          id: string,
+          name?: string
+        })[] | string | number | boolean | {
+          id: string & any,
+          name?: string
+        } | {
+          name: string
+        } | {
+          id: string,
+          name?: string
+        } | string,
+        type?: merge_field | pre_defined | value | field
+      } | {
+        field: {
+          id?: string,
+          api_name: string
+        },
+        comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+        value: string[] | string,
+        type?: merge_field | pre_defined | value | field
+      } | {
+        field: {
+          id?: string,
+          api_name: string
+        },
+        comparator: less_than | less_equal | greater_than | greater_equal,
+        value: string | number | string,
+        type?: merge_field | pre_defined | value | field
+      } | {
+        field: {
+          id?: string,
+          api_name: string
+        },
+        comparator: between | not_between,
+        value: (string | number)[],
+        type?: merge_field | pre_defined | value | field
+      } | {
+        field: {
+          id?: string,
+          api_name: string
+        },
+        comparator: in | not_in,
+        value: (string | number)[],
+        type?: merge_field | pre_defined | value | field
+      } | {
+        field: {
+          id?: string,
+          api_name: string
+        },
+        comparator: include_all | include_any | exclude_all | exclude_any,
+        value: {
+          id: string & any,
+          name?: string
+        }[],
+        type?: merge_field | pre_defined | value | field
+      } | {
+        group: (
+          {
+            field: {
+              id?: string,
+              api_name: string
+            },
+            comparator: string,
+            value: (string | number | {
+              id: string & any,
+              name?: string
+            } | {
+              name: string
+            } | {
+              id: string,
+              name?: string
+            })[] | string | number | boolean | {
+              id: string & any,
+              name?: string
+            } | {
+              name: string
+            } | {
+              id: string,
+              name?: string
+            } | ${
+              EMPTY
+            } | ${
+              NOTEMPTY
+            } | ${
+              TODAY
+            } | ${
+              TOMORROW
+            } | ${
+              TOMORROWPLUS
+            } | ${
+              YESTERDAY
+            } | ${
+              YESTERDAYMINUS
+            } | ${
+              LASTMONTH
+            } | ${
+              THISMONTH
+            } | ${
+              NEXTMONTH
+            } | ${
+              LASTWEEK
+            } | ${
+              THISWEEK
+            } | ${
+              NEXTWEEK
+            } | ${
+              THISYEAR
+            } | ${
+              THISFY
+            } | ${
+              THISFQ
+            } | ${
+              LASTYEAR
+            } | ${
+              PREVFY
+            } | ${
+              PREVFQ
+            } | ${
+              NEXTYEAR
+            } | ${
+              NEXTFY
+            } | ${
+              NEXTFQ
+            } | ${
+              EMPTY
+            } | ${
+              NOTEMPTY
+            } | string | string,
+            type?: merge_field | pre_defined | value | field
+          } | {
+            field: {
+              id?: string,
+              api_name: string
+            },
+            comparator: string,
+            value: (string | number | {
+              id: string & any,
+              name?: string
+            } | {
+              name: string
+            } | {
+              id: string,
+              name?: string
+            })[] | string | number | boolean | {
+              id: string & any,
+              name?: string
+            } | {
+              name: string
+            } | {
+              id: string,
+              name?: string
+            } | string,
+            type?: merge_field | pre_defined | value | field
+          } | {
+            field: {
+              id?: string,
+              api_name: string
+            },
+            comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+            value: string[] | string,
+            type?: merge_field | pre_defined | value | field
+          } | {
+            field: {
+              id?: string,
+              api_name: string
+            },
+            comparator: less_than | less_equal | greater_than | greater_equal,
+            value: string | number | string,
+            type?: merge_field | pre_defined | value | field
+          } | {
+            field: {
+              id?: string,
+              api_name: string
+            },
+            comparator: between | not_between,
+            value: (string | number)[],
+            type?: merge_field | pre_defined | value | field
+          } | {
+            field: {
+              id?: string,
+              api_name: string
+            },
+            comparator: in | not_in,
+            value: (string | number)[],
+            type?: merge_field | pre_defined | value | field
+          } | {
+            field: {
+              id?: string,
+              api_name: string
+            },
+            comparator: include_all | include_any | exclude_all | exclude_any,
+            value: {
+              id: string & any,
+              name?: string
+            }[],
+            type?: merge_field | pre_defined | value | field
+          } | (recursive)
+        )[],
+        group_operator: AND | OR | and | or
+      }
+    )[],
+    group_operator: AND | OR | and | or
+  },
+  sort_order: any,
+  selection_details?: (any & any)& any,
+  selected_fields?: string[] | null,
+  type?: parent | child | null,
+  parent_record_field?: {
+    id: string
+  },
+  child_relationship?: {
+    display_label?: string | null,
+    id: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `get_records` | `object[] \| null` | No | Array of operation results. |
+
+<AccordionGroup>
+<Accordion title="get_records full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecordSteps.delete
+
+`kiosks.getRecordSteps.delete`
+
+Kiosk GetRecord. To delete a specific GetRecords configuration associated with a Kiosk. Use the GetRecords Associations API to identify all associations of the GetRecords configuration. Remove the associations from the respective Kiosk components, and then delete the GetRecords configuration. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.kiosks.getRecordSteps.delete({ kioskId: 'example', getRecordId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kioskId` | `string` | Yes | Unique identifier of the kiosk. Use the [Get Kiosks API](kiosks.yaml#$.paths./settings/kiosks.get) to retrieve the Kiosk ID. |
+| `getRecordId` | `string` | Yes | Unique identifier of the [GetRecord](kiosks_get_records.yaml#$.paths./settings/kiosks/&#123;kioskId&#125;/get_records/&#123;getRecordId&#125;.get) component. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `get_records` | `object[] \| null` | No | Array of operation results. |
+
+<AccordionGroup>
+<Accordion title="get_records full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecordSteps.get
+
+`kiosks.getRecordSteps.get`
+
+Retrieve a specific get_record component from a Kiosk. To retrieve the details of a specific GetRecords configuration associated with a Kiosk using its GetRecords ID. Use the Get All Kiosks API to retrieve the Kiosk ID and the Kiosk GetRecords API to retrieve the GetRecords ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.kiosks.getRecordSteps.get({ kioskId: 'example', getRecordId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kioskId` | `string` | Yes | Unique identifier of the kiosk. Use the [Get Kiosks API](kiosks.yaml#$.paths./settings/kiosks.get) to retrieve the Kiosk ID. |
+| `getRecordId` | `string` | Yes | Unique identifier of the [GetRecord](kiosks_get_records.yaml#$.paths./settings/kiosks/&#123;kioskId&#125;/get_records/&#123;getRecordId&#125;.get) component. |
+| `include_inner_details` | `string` | No | Controls additional inner details to include in the response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  get_records?: {
+    selection_details?: {
+      selection_type?: string | null | null,
+      result_type?: string | null,
+      limit?: number | null,
+      range?: number | null
+    } | null,
+    criteria?: {
+      field?: {
+        id?: string | null,
+        api_name?: string | null
+      } | null,
+      comparator?: string | null,
+      value?: (string | number | {
+        id?: string & any | null,
+        name?: string & any | null
+      } | {
+        name?: string | null
+      } | {
+        id?: string | null,
+        name?: string | null
+      })[] | string | number | boolean | {
+        id?: string & any | null,
+        name?: string & any | null
+      } | {
+        name?: string | null
+      } | {
+        id?: string | null,
+        name?: string | null
+      } | string | string | string | string | null,
+      type?: string | null,
+      $disrupted?: boolean | null
+    } | {
+      field?: {
+        id?: string | null,
+        api_name?: string | null
+      } | null,
+      comparator?: string | null,
+      value?: (string | number | {
+        id?: string & any | null,
+        name?: string & any | null
+      } | {
+        name?: string | null
+      } | {
+        id?: string | null,
+        name?: string | null
+      })[] | string | number | boolean | {
+        id?: string & any | null,
+        name?: string & any | null
+      } | {
+        name?: string | null
+      } | {
+        id?: string | null,
+        name?: string | null
+      } | string | null,
+      type?: string | null,
+      $disrupted?: boolean | null
+    } | {
+      field?: {
+        id?: string | null,
+        api_name?: string | null
+      } | null,
+      comparator?: string | null,
+      value?: string[] | string | null,
+      type?: string | null,
+      $disrupted?: boolean | null
+    } | {
+      field?: {
+        id?: string | null,
+        api_name?: string | null
+      } | null,
+      comparator?: string | null,
+      value?: string | number | string | null,
+      type?: string | null,
+      $disrupted?: boolean | null
+    } | {
+      field?: {
+        id?: string | null,
+        api_name?: string | null
+      } | null,
+      comparator?: string | null,
+      value?: (string | number)[] | null,
+      type?: string | null,
+      $disrupted?: boolean | null
+    } | {
+      field?: {
+        id?: string | null,
+        api_name?: string | null
+      } | null,
+      comparator?: string | null,
+      value?: (string | number)[] | null,
+      type?: string | null,
+      $disrupted?: boolean | null
+    } | {
+      field?: {
+        id?: string | null,
+        api_name?: string | null
+      } | null,
+      comparator?: string | null,
+      value?: {
+        id?: string & any | null,
+        name?: string & any | null
+      }[] | null,
+      type?: string | null,
+      $disrupted?: boolean | null
+    } | {
+      group?: (
+        {
+          field?: {
+            id?: string | null,
+            api_name?: string | null
+          } | null,
+          comparator?: string | null,
+          value?: (string | number | {
+            id?: string & any | null,
+            name?: string & any | null
+          } | {
+            name?: string | null
+          } | {
+            id?: string | null,
+            name?: string | null
+          })[] | string | number | boolean | {
+            id?: string & any | null,
+            name?: string & any | null
+          } | {
+            name?: string | null
+          } | {
+            id?: string | null,
+            name?: string | null
+          } | string | string | string | string | null,
+          type?: string | null,
+          $disrupted?: boolean | null
+        } | {
+          field?: {
+            id?: string | null,
+            api_name?: string | null
+          } | null,
+          comparator?: string | null,
+          value?: (string | number | {
+            id?: string & any | null,
+            name?: string & any | null
+          } | {
+            name?: string | null
+          } | {
+            id?: string | null,
+            name?: string | null
+          })[] | string | number | boolean | {
+            id?: string & any | null,
+            name?: string & any | null
+          } | {
+            name?: string | null
+          } | {
+            id?: string | null,
+            name?: string | null
+          } | string | null,
+          type?: string | null,
+          $disrupted?: boolean | null
+        } | {
+          field?: {
+            id?: string | null,
+            api_name?: string | null
+          } | null,
+          comparator?: string | null,
+          value?: string[] | string | null,
+          type?: string | null,
+          $disrupted?: boolean | null
+        } | {
+          field?: {
+            id?: string | null,
+            api_name?: string | null
+          } | null,
+          comparator?: string | null,
+          value?: string | number | string | null,
+          type?: string | null,
+          $disrupted?: boolean | null
+        } | {
+          field?: {
+            id?: string | null,
+            api_name?: string | null
+          } | null,
+          comparator?: string | null,
+          value?: (string | number)[] | null,
+          type?: string | null,
+          $disrupted?: boolean | null
+        } | {
+          field?: {
+            id?: string | null,
+            api_name?: string | null
+          } | null,
+          comparator?: string | null,
+          value?: (string | number)[] | null,
+          type?: string | null,
+          $disrupted?: boolean | null
+        } | {
+          field?: {
+            id?: string | null,
+            api_name?: string | null
+          } | null,
+          comparator?: string | null,
+          value?: {
+            id?: string & any | null,
+            name?: string & any | null
+          }[] | null,
+          type?: string | null,
+          $disrupted?: boolean | null
+        } | {
+          group?: (
+            {
+              field?: {
+                id?: string | null,
+                api_name?: string | null
+              } | null,
+              comparator?: string | null,
+              value?: (string | number | {
+                id?: string & any | null,
+                name?: string & any | null
+              } | {
+                name?: string | null
+              } | {
+                id?: string | null,
+                name?: string | null
+              })[] | string | number | boolean | {
+                id?: string & any | null,
+                name?: string & any | null
+              } | {
+                name?: string | null
+              } | {
+                id?: string | null,
+                name?: string | null
+              } | string | string | string | string | null,
+              type?: string | null,
+              $disrupted?: boolean | null
+            } | {
+              field?: {
+                id?: string | null,
+                api_name?: string | null
+              } | null,
+              comparator?: string | null,
+              value?: (string | number | {
+                id?: string & any | null,
+                name?: string & any | null
+              } | {
+                name?: string | null
+              } | {
+                id?: string | null,
+                name?: string | null
+              })[] | string | number | boolean | {
+                id?: string & any | null,
+                name?: string & any | null
+              } | {
+                name?: string | null
+              } | {
+                id?: string | null,
+                name?: string | null
+              } | string | null,
+              type?: string | null,
+              $disrupted?: boolean | null
+            } | {
+              field?: {
+                id?: string | null,
+                api_name?: string | null
+              } | null,
+              comparator?: string | null,
+              value?: string[] | string | null,
+              type?: string | null,
+              $disrupted?: boolean | null
+            } | {
+              field?: {
+                id?: string | null,
+                api_name?: string | null
+              } | null,
+              comparator?: string | null,
+              value?: string | number | string | null,
+              type?: string | null,
+              $disrupted?: boolean | null
+            } | {
+              field?: {
+                id?: string | null,
+                api_name?: string | null
+              } | null,
+              comparator?: string | null,
+              value?: (string | number)[] | null,
+              type?: string | null,
+              $disrupted?: boolean | null
+            } | {
+              field?: {
+                id?: string | null,
+                api_name?: string | null
+              } | null,
+              comparator?: string | null,
+              value?: (string | number)[] | null,
+              type?: string | null,
+              $disrupted?: boolean | null
+            } | {
+              field?: {
+                id?: string | null,
+                api_name?: string | null
+              } | null,
+              comparator?: string | null,
+              value?: {
+                id?: string & any | null,
+                name?: string & any | null
+              }[] | null,
+              type?: string | null,
+              $disrupted?: boolean | null
+            } | (recursive)
+          )[] | null,
+          group_operator?: string | null,
+          $disrupted?: boolean | null
+        }
+      )[] | null,
+      group_operator?: string | null,
+      $disrupted?: boolean | null
+    } | null,
+    module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null,
+    name?: string | null,
+    id?: string | null,
+    type?: string | null,
+    selected_fields?: string[] | null | null,
+    sort_order?: any | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRecordSteps.getAssociations
+
+`kiosks.getRecordSteps.getAssociations`
+
+GetRecords Associations. This API returns all the associations of a specific GetRecords configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.kiosks.getRecordSteps.getAssociations({ kioskId: 'example', getRecordId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kioskId` | `string` | Yes | Unique identifier of the kiosk. Use the [Get Kiosks API](kiosks.yaml#$.paths./settings/kiosks.get) to retrieve the Kiosk ID. |
+| `getRecordId` | `string` | Yes | Unique identifier of the [GetRecord](kiosks_get_records.yaml#$.paths./settings/kiosks/&#123;kioskId&#125;/get_records/&#123;getRecordId&#125;.get) component. |
+| `include_inner_details` | `string` | No | Controls additional inner details to include in the response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  get_records?: {
+    _associations?: {
+      resources?: {
+        name?: string | null,
+        id?: string | null,
+        _details?: {
+          type?: string | null
+        } | null
+      }[] | null,
+      type?: string | null
+    }[] | null,
+    id?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRecordSteps.list
+
+`kiosks.getRecordSteps.list`
+
+Kiosk GetRecords. To retrieve all GetRecords configurations associated with a Kiosk. The response includes details such as criteria, selection configuration, selected fields, module information, and sorting preferences. Use the Get All Kiosks API to retrieve the Kiosk ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.kiosks.getRecordSteps.list({ kioskId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kioskId` | `string` | Yes | Unique identifier of the kiosk. Use the [Get Kiosks API](kiosks.yaml#$.paths./settings/kiosks.get) to retrieve the Kiosk ID. |
+| `include_inner_details` | `string` | No | Controls additional inner details to include in the response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  get_records?: {
+    selection_details?: {
+      selection_type?: string | null | null,
+      result_type?: string | null,
+      limit?: number | null,
+      range?: number | null
+    } | null,
+    criteria?: {
+      field?: {
+        id?: string | null,
+        api_name?: string | null
+      } | null,
+      comparator?: string | null,
+      value?: (string | number | {
+        id?: string & any | null,
+        name?: string & any | null
+      } | {
+        name?: string | null
+      } | {
+        id?: string | null,
+        name?: string | null
+      })[] | string | number | boolean | {
+        id?: string & any | null,
+        name?: string & any | null
+      } | {
+        name?: string | null
+      } | {
+        id?: string | null,
+        name?: string | null
+      } | string | string | string | string | null,
+      type?: string | null,
+      $disrupted?: boolean | null
+    } | {
+      field?: {
+        id?: string | null,
+        api_name?: string | null
+      } | null,
+      comparator?: string | null,
+      value?: (string | number | {
+        id?: string & any | null,
+        name?: string & any | null
+      } | {
+        name?: string | null
+      } | {
+        id?: string | null,
+        name?: string | null
+      })[] | string | number | boolean | {
+        id?: string & any | null,
+        name?: string & any | null
+      } | {
+        name?: string | null
+      } | {
+        id?: string | null,
+        name?: string | null
+      } | string | null,
+      type?: string | null,
+      $disrupted?: boolean | null
+    } | {
+      field?: {
+        id?: string | null,
+        api_name?: string | null
+      } | null,
+      comparator?: string | null,
+      value?: string[] | string | null,
+      type?: string | null,
+      $disrupted?: boolean | null
+    } | {
+      field?: {
+        id?: string | null,
+        api_name?: string | null
+      } | null,
+      comparator?: string | null,
+      value?: string | number | string | null,
+      type?: string | null,
+      $disrupted?: boolean | null
+    } | {
+      field?: {
+        id?: string | null,
+        api_name?: string | null
+      } | null,
+      comparator?: string | null,
+      value?: (string | number)[] | null,
+      type?: string | null,
+      $disrupted?: boolean | null
+    } | {
+      field?: {
+        id?: string | null,
+        api_name?: string | null
+      } | null,
+      comparator?: string | null,
+      value?: (string | number)[] | null,
+      type?: string | null,
+      $disrupted?: boolean | null
+    } | {
+      field?: {
+        id?: string | null,
+        api_name?: string | null
+      } | null,
+      comparator?: string | null,
+      value?: {
+        id?: string & any | null,
+        name?: string & any | null
+      }[] | null,
+      type?: string | null,
+      $disrupted?: boolean | null
+    } | {
+      group?: (
+        {
+          field?: {
+            id?: string | null,
+            api_name?: string | null
+          } | null,
+          comparator?: string | null,
+          value?: (string | number | {
+            id?: string & any | null,
+            name?: string & any | null
+          } | {
+            name?: string | null
+          } | {
+            id?: string | null,
+            name?: string | null
+          })[] | string | number | boolean | {
+            id?: string & any | null,
+            name?: string & any | null
+          } | {
+            name?: string | null
+          } | {
+            id?: string | null,
+            name?: string | null
+          } | string | string | string | string | null,
+          type?: string | null,
+          $disrupted?: boolean | null
+        } | {
+          field?: {
+            id?: string | null,
+            api_name?: string | null
+          } | null,
+          comparator?: string | null,
+          value?: (string | number | {
+            id?: string & any | null,
+            name?: string & any | null
+          } | {
+            name?: string | null
+          } | {
+            id?: string | null,
+            name?: string | null
+          })[] | string | number | boolean | {
+            id?: string & any | null,
+            name?: string & any | null
+          } | {
+            name?: string | null
+          } | {
+            id?: string | null,
+            name?: string | null
+          } | string | null,
+          type?: string | null,
+          $disrupted?: boolean | null
+        } | {
+          field?: {
+            id?: string | null,
+            api_name?: string | null
+          } | null,
+          comparator?: string | null,
+          value?: string[] | string | null,
+          type?: string | null,
+          $disrupted?: boolean | null
+        } | {
+          field?: {
+            id?: string | null,
+            api_name?: string | null
+          } | null,
+          comparator?: string | null,
+          value?: string | number | string | null,
+          type?: string | null,
+          $disrupted?: boolean | null
+        } | {
+          field?: {
+            id?: string | null,
+            api_name?: string | null
+          } | null,
+          comparator?: string | null,
+          value?: (string | number)[] | null,
+          type?: string | null,
+          $disrupted?: boolean | null
+        } | {
+          field?: {
+            id?: string | null,
+            api_name?: string | null
+          } | null,
+          comparator?: string | null,
+          value?: (string | number)[] | null,
+          type?: string | null,
+          $disrupted?: boolean | null
+        } | {
+          field?: {
+            id?: string | null,
+            api_name?: string | null
+          } | null,
+          comparator?: string | null,
+          value?: {
+            id?: string & any | null,
+            name?: string & any | null
+          }[] | null,
+          type?: string | null,
+          $disrupted?: boolean | null
+        } | {
+          group?: (
+            {
+              field?: {
+                id?: string | null,
+                api_name?: string | null
+              } | null,
+              comparator?: string | null,
+              value?: (string | number | {
+                id?: string & any | null,
+                name?: string & any | null
+              } | {
+                name?: string | null
+              } | {
+                id?: string | null,
+                name?: string | null
+              })[] | string | number | boolean | {
+                id?: string & any | null,
+                name?: string & any | null
+              } | {
+                name?: string | null
+              } | {
+                id?: string | null,
+                name?: string | null
+              } | string | string | string | string | null,
+              type?: string | null,
+              $disrupted?: boolean | null
+            } | {
+              field?: {
+                id?: string | null,
+                api_name?: string | null
+              } | null,
+              comparator?: string | null,
+              value?: (string | number | {
+                id?: string & any | null,
+                name?: string & any | null
+              } | {
+                name?: string | null
+              } | {
+                id?: string | null,
+                name?: string | null
+              })[] | string | number | boolean | {
+                id?: string & any | null,
+                name?: string & any | null
+              } | {
+                name?: string | null
+              } | {
+                id?: string | null,
+                name?: string | null
+              } | string | null,
+              type?: string | null,
+              $disrupted?: boolean | null
+            } | {
+              field?: {
+                id?: string | null,
+                api_name?: string | null
+              } | null,
+              comparator?: string | null,
+              value?: string[] | string | null,
+              type?: string | null,
+              $disrupted?: boolean | null
+            } | {
+              field?: {
+                id?: string | null,
+                api_name?: string | null
+              } | null,
+              comparator?: string | null,
+              value?: string | number | string | null,
+              type?: string | null,
+              $disrupted?: boolean | null
+            } | {
+              field?: {
+                id?: string | null,
+                api_name?: string | null
+              } | null,
+              comparator?: string | null,
+              value?: (string | number)[] | null,
+              type?: string | null,
+              $disrupted?: boolean | null
+            } | {
+              field?: {
+                id?: string | null,
+                api_name?: string | null
+              } | null,
+              comparator?: string | null,
+              value?: (string | number)[] | null,
+              type?: string | null,
+              $disrupted?: boolean | null
+            } | {
+              field?: {
+                id?: string | null,
+                api_name?: string | null
+              } | null,
+              comparator?: string | null,
+              value?: {
+                id?: string & any | null,
+                name?: string & any | null
+              }[] | null,
+              type?: string | null,
+              $disrupted?: boolean | null
+            } | (recursive)
+          )[] | null,
+          group_operator?: string | null,
+          $disrupted?: boolean | null
+        }
+      )[] | null,
+      group_operator?: string | null,
+      $disrupted?: boolean | null
+    } | null,
+    module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null,
+    name?: string | null,
+    id?: string | null,
+    type?: string | null,
+    selected_fields?: string[] | null | null,
+    sort_order?: any | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRecordSteps.update
+
+`kiosks.getRecordSteps.update`
+
+Kiosk GetRecord. To update an existing GetRecords configuration associated with a Kiosk. This API supports only draft Kiosks.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.kiosks.getRecordSteps.update({
+	kioskId: 'example',
+	getRecordId: 'example',
+	get_records: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kioskId` | `string` | Yes | Unique identifier of the kiosk. Use the [Get Kiosks API](kiosks.yaml#$.paths./settings/kiosks.get) to retrieve the Kiosk ID. |
+| `getRecordId` | `string` | Yes | Unique identifier of the [GetRecord](kiosks_get_records.yaml#$.paths./settings/kiosks/&#123;kioskId&#125;/get_records/&#123;getRecordId&#125;.get) component. |
+| `get_records` | `object[]` | Yes | Array containing the get_record update payload. |
+
+<AccordionGroup>
+<Accordion title="get_records full type">
+
+```text
+{
+  name?: string | null,
+  module?: {
+    name?: string | null,
+    id?: string | null,
+    api_name?: string | null
+  },
+  criteria?: {
+    field: {
+      id?: string,
+      api_name: string
+    },
+    comparator: string,
+    value: (string | number | {
+      id: string & any,
+      name?: string
+    } | {
+      name: string
+    } | {
+      id: string,
+      name?: string
+    })[] | string | number | boolean | {
+      id: string & any,
+      name?: string
+    } | {
+      name: string
+    } | {
+      id: string,
+      name?: string
+    } | ${
+      EMPTY
+    } | ${
+      NOTEMPTY
+    } | ${
+      TODAY
+    } | ${
+      TOMORROW
+    } | ${
+      TOMORROWPLUS
+    } | ${
+      YESTERDAY
+    } | ${
+      YESTERDAYMINUS
+    } | ${
+      LASTMONTH
+    } | ${
+      THISMONTH
+    } | ${
+      NEXTMONTH
+    } | ${
+      LASTWEEK
+    } | ${
+      THISWEEK
+    } | ${
+      NEXTWEEK
+    } | ${
+      THISYEAR
+    } | ${
+      THISFY
+    } | ${
+      THISFQ
+    } | ${
+      LASTYEAR
+    } | ${
+      PREVFY
+    } | ${
+      PREVFQ
+    } | ${
+      NEXTYEAR
+    } | ${
+      NEXTFY
+    } | ${
+      NEXTFQ
+    } | ${
+      EMPTY
+    } | ${
+      NOTEMPTY
+    } | string | string,
+    type?: merge_field | pre_defined | value | field
+  } | {
+    field: {
+      id?: string,
+      api_name: string
+    },
+    comparator: string,
+    value: (string | number | {
+      id: string & any,
+      name?: string
+    } | {
+      name: string
+    } | {
+      id: string,
+      name?: string
+    })[] | string | number | boolean | {
+      id: string & any,
+      name?: string
+    } | {
+      name: string
+    } | {
+      id: string,
+      name?: string
+    } | string,
+    type?: merge_field | pre_defined | value | field
+  } | {
+    field: {
+      id?: string,
+      api_name: string
+    },
+    comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+    value: string[] | string,
+    type?: merge_field | pre_defined | value | field
+  } | {
+    field: {
+      id?: string,
+      api_name: string
+    },
+    comparator: less_than | less_equal | greater_than | greater_equal,
+    value: string | number | string,
+    type?: merge_field | pre_defined | value | field
+  } | {
+    field: {
+      id?: string,
+      api_name: string
+    },
+    comparator: between | not_between,
+    value: (string | number)[],
+    type?: merge_field | pre_defined | value | field
+  } | {
+    field: {
+      id?: string,
+      api_name: string
+    },
+    comparator: in | not_in,
+    value: (string | number)[],
+    type?: merge_field | pre_defined | value | field
+  } | {
+    field: {
+      id?: string,
+      api_name: string
+    },
+    comparator: include_all | include_any | exclude_all | exclude_any,
+    value: {
+      id: string & any,
+      name?: string
+    }[],
+    type?: merge_field | pre_defined | value | field
+  } | {
+    group: (
+      {
+        field: {
+          id?: string,
+          api_name: string
+        },
+        comparator: string,
+        value: (string | number | {
+          id: string & any,
+          name?: string
+        } | {
+          name: string
+        } | {
+          id: string,
+          name?: string
+        })[] | string | number | boolean | {
+          id: string & any,
+          name?: string
+        } | {
+          name: string
+        } | {
+          id: string,
+          name?: string
+        } | ${
+          EMPTY
+        } | ${
+          NOTEMPTY
+        } | ${
+          TODAY
+        } | ${
+          TOMORROW
+        } | ${
+          TOMORROWPLUS
+        } | ${
+          YESTERDAY
+        } | ${
+          YESTERDAYMINUS
+        } | ${
+          LASTMONTH
+        } | ${
+          THISMONTH
+        } | ${
+          NEXTMONTH
+        } | ${
+          LASTWEEK
+        } | ${
+          THISWEEK
+        } | ${
+          NEXTWEEK
+        } | ${
+          THISYEAR
+        } | ${
+          THISFY
+        } | ${
+          THISFQ
+        } | ${
+          LASTYEAR
+        } | ${
+          PREVFY
+        } | ${
+          PREVFQ
+        } | ${
+          NEXTYEAR
+        } | ${
+          NEXTFY
+        } | ${
+          NEXTFQ
+        } | ${
+          EMPTY
+        } | ${
+          NOTEMPTY
+        } | string | string,
+        type?: merge_field | pre_defined | value | field
+      } | {
+        field: {
+          id?: string,
+          api_name: string
+        },
+        comparator: string,
+        value: (string | number | {
+          id: string & any,
+          name?: string
+        } | {
+          name: string
+        } | {
+          id: string,
+          name?: string
+        })[] | string | number | boolean | {
+          id: string & any,
+          name?: string
+        } | {
+          name: string
+        } | {
+          id: string,
+          name?: string
+        } | string,
+        type?: merge_field | pre_defined | value | field
+      } | {
+        field: {
+          id?: string,
+          api_name: string
+        },
+        comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+        value: string[] | string,
+        type?: merge_field | pre_defined | value | field
+      } | {
+        field: {
+          id?: string,
+          api_name: string
+        },
+        comparator: less_than | less_equal | greater_than | greater_equal,
+        value: string | number | string,
+        type?: merge_field | pre_defined | value | field
+      } | {
+        field: {
+          id?: string,
+          api_name: string
+        },
+        comparator: between | not_between,
+        value: (string | number)[],
+        type?: merge_field | pre_defined | value | field
+      } | {
+        field: {
+          id?: string,
+          api_name: string
+        },
+        comparator: in | not_in,
+        value: (string | number)[],
+        type?: merge_field | pre_defined | value | field
+      } | {
+        field: {
+          id?: string,
+          api_name: string
+        },
+        comparator: include_all | include_any | exclude_all | exclude_any,
+        value: {
+          id: string & any,
+          name?: string
+        }[],
+        type?: merge_field | pre_defined | value | field
+      } | {
+        group: (
+          {
+            field: {
+              id?: string,
+              api_name: string
+            },
+            comparator: string,
+            value: (string | number | {
+              id: string & any,
+              name?: string
+            } | {
+              name: string
+            } | {
+              id: string,
+              name?: string
+            })[] | string | number | boolean | {
+              id: string & any,
+              name?: string
+            } | {
+              name: string
+            } | {
+              id: string,
+              name?: string
+            } | ${
+              EMPTY
+            } | ${
+              NOTEMPTY
+            } | ${
+              TODAY
+            } | ${
+              TOMORROW
+            } | ${
+              TOMORROWPLUS
+            } | ${
+              YESTERDAY
+            } | ${
+              YESTERDAYMINUS
+            } | ${
+              LASTMONTH
+            } | ${
+              THISMONTH
+            } | ${
+              NEXTMONTH
+            } | ${
+              LASTWEEK
+            } | ${
+              THISWEEK
+            } | ${
+              NEXTWEEK
+            } | ${
+              THISYEAR
+            } | ${
+              THISFY
+            } | ${
+              THISFQ
+            } | ${
+              LASTYEAR
+            } | ${
+              PREVFY
+            } | ${
+              PREVFQ
+            } | ${
+              NEXTYEAR
+            } | ${
+              NEXTFY
+            } | ${
+              NEXTFQ
+            } | ${
+              EMPTY
+            } | ${
+              NOTEMPTY
+            } | string | string,
+            type?: merge_field | pre_defined | value | field
+          } | {
+            field: {
+              id?: string,
+              api_name: string
+            },
+            comparator: string,
+            value: (string | number | {
+              id: string & any,
+              name?: string
+            } | {
+              name: string
+            } | {
+              id: string,
+              name?: string
+            })[] | string | number | boolean | {
+              id: string & any,
+              name?: string
+            } | {
+              name: string
+            } | {
+              id: string,
+              name?: string
+            } | string,
+            type?: merge_field | pre_defined | value | field
+          } | {
+            field: {
+              id?: string,
+              api_name: string
+            },
+            comparator: like | not_like | starts_with | ends_with | contains | not_contains,
+            value: string[] | string,
+            type?: merge_field | pre_defined | value | field
+          } | {
+            field: {
+              id?: string,
+              api_name: string
+            },
+            comparator: less_than | less_equal | greater_than | greater_equal,
+            value: string | number | string,
+            type?: merge_field | pre_defined | value | field
+          } | {
+            field: {
+              id?: string,
+              api_name: string
+            },
+            comparator: between | not_between,
+            value: (string | number)[],
+            type?: merge_field | pre_defined | value | field
+          } | {
+            field: {
+              id?: string,
+              api_name: string
+            },
+            comparator: in | not_in,
+            value: (string | number)[],
+            type?: merge_field | pre_defined | value | field
+          } | {
+            field: {
+              id?: string,
+              api_name: string
+            },
+            comparator: include_all | include_any | exclude_all | exclude_any,
+            value: {
+              id: string & any,
+              name?: string
+            }[],
+            type?: merge_field | pre_defined | value | field
+          } | (recursive)
+        )[],
+        group_operator: AND | OR | and | or
+      }
+    )[],
+    group_operator: AND | OR | and | or
+  },
+  sort_order?: any & any,
+  selection_details?: any & any,
+  selected_fields?: string[] | null,
+  type?: parent | child | null,
+  parent_record_field?: {
+    id?: string | null
+  },
+  child_relationship?: {
+    display_label?: string | null,
+    id?: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `get_records` | `object[] \| null` | No | Array of operation results. |
+
+<AccordionGroup>
+<Accordion title="get_records full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`kiosks.list`
+
+Get All Kiosks. To retrieve all the available Kiosks in your Zoho CRM organization. The response includes metadata for each Kiosk, such as version information, associated module, current status, creator and modifier details, and record context, if configured.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.kiosks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_inner_details` | `string` | No | Controls additional inner details to include in the response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  kiosks?: {
+    created_time?: string | null,
+    version_details?: {
+      parent_id?: null | null,
+      version_number?: number | null
+    } | null,
+    module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null,
+    description?: string | null | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    sequence_number?: number | null,
+    modified_time?: string | null,
+    group_id?: string | null,
+    current_record_module?: {
+      plural_label?: string | null,
+      api_name?: string | null,
+      id?: string | null
+    } | null | null | null,
+    associated?: boolean | null,
+    name?: string | null,
+    modified_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    id?: string | null,
+    status?: string | null,
+    group_api_name?: string | null,
+    chart_data?: {
+    } | null,
+    transitions?: {
+    }[] | null,
+    states?: {
+    }[] | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAssociations
+
+`kiosks.listAssociations`
+
+Kiosk Associations. To retrieve association information for all kiosks in your Zoho CRM organization, including detail view page associations with linked layout and module details. Use the Get All Kiosks API to retrieve the Kiosk ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.kiosks.listAssociations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_inner_details` | `string` | No | Controls additional inner details to include in the response. |
+| `module` | `string` | No | Filters associations by the specified module API name. |
+| `include` | `string` | No | Specifies additional properties to include in the response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  kiosks?: {
+    _associations?: {
+      resources?: null | null,
+      type?: string | null,
+      detail_view_page?: {
+        sequence_number?: number | null,
+        layout?: {
+          name?: string | null,
+          id?: string | null,
+          status?: string | null
+        } | null,
+        module?: {
+          display_label?: string | null,
+          api_name?: string | null,
+          name?: string | null,
+          id?: string | null
+        } | null,
+        name?: string | null,
+        id?: string | null
+      }[] | null
+    }[] | null,
+    id?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listExecutions
+
+`kiosks.listExecutions`
+
+List kiosk executions. To retrieve all active executions for a specific kiosk in your Zoho CRM organization. For each execution, the response includes the user who ran the kiosk, the execution start and end times, the current or most recently visited state, and the transition available to execute next.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.kiosks.listExecutions({ kioskId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kioskId` | `string` | Yes | Specify the unique identifier of the kiosk for which you want to perform the operation. |
+| `page` | `number \| string` | No | Page number for pagination. |
+| `per_page` | `number \| string` | No | Number of results per page. |
+| `include_inner_details` | `string` | No | Specify additional inner details to include in the response. Accepts a comma-separated list of dot-notation paths indicating which nested properties should return extended information. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  kiosk_executions?: {
+    Kiosk_End_Time?: string | null,
+    Owner?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    executable_info?: {
+      state?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      transitions?: {
+        id?: string | null
+      }[] | null
+    } | null,
+    id?: string | null,
+    Kiosk_Start_Time?: string | null
+  }[] | null,
+  info?: {
+    per_page?: number | null,
+    count?: number | null,
+    page?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## preview
+
+`kiosks.preview`
+
+Retrieve the Preview of a Specified Kiosk. Retrieves the configuration and details of the first screen state for a specified Kiosk in Zoho CRM. This API returns only the first screen data required to render the Kiosk and does not trigger any actions or require user interaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.kiosks.preview({ kioskId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `current_record_id` | `string` | No | Specifies the ID of the record to use as the Current Record context while previewing the Kiosk. The record must belong to the module configured as the Current Record in the Kiosk. If this parameter is not provided, merge fields that reference the Current Record are not evaluated during the Kiosk preview and will return empty values. |
+| `invoked_from` | `detail_view \| home_page \| cscript \| canvas` | No | Specify the context from which the kiosk preview is being invoked. Possible values: detail_view - The kiosk is invoked from the CRM record detail view. home_page - The Kiosk is invoked from the home page. cscript - The Kiosk is invoked from a Client Script. canvas - The Kiosk is invoked from a Canvas view. |
+| `kioskId` | `string` | Yes | Specify the unique identifier of the kiosk for which you want to perform the operation. |
+| `include_inner_details` | `string` | No | Specify additional inner details to include in the response. Accepts a comma-separated list of dot-notation paths indicating which nested properties should return extended information. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  kiosk_preview?: {
+    executable_info?: {
+      state?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      transitions?: {
+        prop_name?: string | null,
+        is_connected_end?: boolean | null,
+        name?: string | null,
+        id?: string | null
+      }[] | null
+    } | null,
+    data?: {
+      GetRecords_1?: {
+        name?: string | null,
+        id?: string | null
+      }[] | null
+    } | null,
+    elements?: (
+      {
+        get_record?: {
+          selection_details?: {
+            selection_type?: string | null,
+            result_type?: string | null,
+            limit?: number | null
+          } | null,
+          open_record?: boolean | null,
+          api_name?: string | null,
+          module?: {
+            display_label?: string | null,
+            api_name?: string | null,
+            name?: string | null,
+            id?: string | null
+          } | null,
+          name?: string | null,
+          id?: string | null,
+          selected_fields?: {
+            ui_type?: number | null,
+            api_name?: string | null,
+            field_label?: string | null,
+            data_type?: string | null,
+            id?: string | null
+          }[] | null
+        } | null,
+        type?: string | null,
+        value?: null | null,
+        get_record_data?: {
+          First_Name?: string | null | null,
+          Company?: string | null,
+          Owner?: {
+            name?: string | null,
+            id?: string | null
+          } | null,
+          id?: string | null
+        }[] | null,
+        more_records?: boolean | null
+      } | {
+        field?: {
+          allow_multiple_upload?: null | null,
+          field_label?: string | null,
+          length?: number | null,
+          tooltip?: null | null,
+          _merge_field?: string | null,
+          number_separator?: boolean | null,
+          required?: boolean | null,
+          ui_type?: number | null,
+          read_only?: boolean | null,
+          api_name?: string | null,
+          data_type?: string | null,
+          currency?: null | null,
+          id?: string | null,
+          _pick_list_type?: string | null | null,
+          decimal_place?: null | null,
+          pick_list_values?: null | null
+        } | null,
+        type?: string | null,
+        value?: string | null
+      }
+    )[] | null,
+    width?: string | null,
+    kiosk?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    title?: string | null,
+    previous_states?: {
+      name?: string | null,
+      id?: string | null,
+      type?: string | null
+    }[] | null,
+    button_align?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## states.create
+
+`kiosks.states.create`
+
+Create a kiosk state. Creates a state (screen, action, decision, or GetRecords) in a Kiosk identified by Kiosk ID. Only one state can be created per request. The Kiosk must be in draft status; use the Clone a Kiosk API if it is published or inactive.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.kiosks.states.create({
+	kioskId: 'example',
+	states: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kioskId` | `string` | Yes | Specify the unique identifier of the Kiosk. |
+| `states` | `(((any & any) & any) & any)[]` | Yes | Represents the array containing exactly one state object to create. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `states` | `object[] \| null` | No | Represents the array of operation result objects for the created kiosk states. |
+
+<AccordionGroup>
+<Accordion title="states full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null,
+    rid?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## states.delete
+
+`kiosks.states.delete`
+
+Delete a kiosk state. To delete a specific state from a kiosk configuration in your Zoho CRM account. Removing a state eliminates all its associated configurations, transitions, and connected elements. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.kiosks.states.delete({ kioskId: 'example', stateId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delete_dependent_states` | `string` | No | When a state is deleted, all its associated configurations, transitions, and connected elements are removed. Use the delete_dependent_states query parameter to control whether dependent/child states should also be deleted or left as disconnected components. The default value is true. Possible values: true false |
+| `kioskId` | `string` | Yes | Specify the unique identifier of the Kiosk. |
+| `stateId` | `string` | Yes | Specify the unique identifier of the kiosk state. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `states` | `object \| null` | No | Represents the operation result for a single kiosk state in a create or update response. Contains the result code, status, message, and state details. |
+
+<AccordionGroup>
+<Accordion title="states full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null,
+    rid?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## states.get
+
+`kiosks.states.get`
+
+Get a specific kiosk state by ID. To retrieve the complete configuration of one specific state within a kiosk in Zoho CRM, including its transitions, associated fields, and configured properties. Use the include_inner_details query parameter to expand nested type information.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.kiosks.states.get({ kioskId: 'example', stateId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_inner_details` | `string` | No | Specify to include additional inner details in the GET response for the kiosk state. |
+| `include` | `string` | No | Specify additional properties to be included in the response for each Kiosk state. By default, the response returns only the basic metadata of each state which includes each state's id, name, and associated_fields. **Possible values:** **configured_properties** - Includes the configured_properties key in the response for each state, which holds the list of merge fields and other dynamic references that have been configured within that state. When a state has no such configured properties, the value is returned as null. |
+| `kioskId` | `string` | Yes | Specify the unique identifier of the Kiosk. |
+| `stateId` | `string` | Yes | Specify the unique identifier of the kiosk state. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  states?: (
+    {
+      associated_fields?: {
+        api_name?: string | null,
+        id?: string | null,
+        type?: string | null
+      }[] | null,
+      configured_properties?: {
+        details?: {
+          name?: string | null,
+          component_name?: string | null
+        } | null,
+        type?: string | null
+      }[] | null | null,
+      from_transition?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      name?: string | null,
+      details?: {
+        screen_details?: {
+          buttons?: {
+            prop_name?: string | null,
+            name?: string | null,
+            id?: string | null
+          }[] | null,
+          elements?: (
+            {
+              type?: string | null,
+              value?: string | null
+            } | {
+              get_record?: {
+                selection_details?: {
+                  selection_type?: string | null,
+                  result_type?: string | null,
+                  limit?: number | null,
+                  range?: number | null
+                } | null,
+                open_record?: boolean | null,
+                module?: {
+                  api_name?: string | null,
+                  id?: string | null
+                } | null,
+                name?: string | null,
+                id?: string | null,
+                selected_fields?: {
+                  api_name?: string | null,
+                  id?: string | null
+                }[] | null
+              } | null,
+              ui_type?: number | null,
+              type?: string | null,
+              value?: null | null
+            } | {
+              field?: {
+                allow_multiple_upload?: null | null,
+                field_label?: string | null,
+                length?: number | null | null,
+                tooltip?: null | null,
+                _merge_field?: null | null,
+                number_separator?: boolean | null,
+                required?: boolean | null,
+                ui_type?: number | null,
+                read_only?: boolean | null,
+                api_name?: string | null,
+                data_type?: string | null,
+                currency?: null | null,
+                id?: string | null,
+                _pick_list_type?: null | null,
+                decimal_place?: null | null,
+                pick_list_values?: null | null
+              } | null,
+              type?: string | null,
+              value?: null | null
+            } | {
+              field?: {
+                allow_multiple_upload?: null | null,
+                field_label?: string | null,
+                length?: number | null,
+                tooltip?: null | null,
+                _merge_field?: null | null,
+                number_separator?: boolean | null,
+                required?: boolean | null,
+                ui_type?: number | null,
+                read_only?: boolean | null,
+                api_name?: string | null,
+                data_type?: string | null,
+                currency?: {
+                  rounding_option?: string | null,
+                  precision?: number | null
+                } | null | null,
+                id?: string | null,
+                _pick_list_type?: null | null,
+                decimal_place?: number | null,
+                pick_list_values?: null | null
+              } | null,
+              type?: string | null,
+              value?: null | null
+            } | {
+              field?: {
+                allow_multiple_upload?: null | null,
+                field_label?: string | null,
+                length?: number | null,
+                tooltip?: null | null,
+                _merge_field?: null | null,
+                number_separator?: boolean | null,
+                required?: boolean | null,
+                ui_type?: number | null,
+                read_only?: boolean | null,
+                api_name?: string | null,
+                data_type?: string | null,
+                currency?: null | null,
+                _pick_list_type?: string | null | null,
+                id?: string | null,
+                decimal_place?: null | null,
+                pick_list_values?: {
+                  display_value?: string | null,
+                  sequence_number?: number | null,
+                  actual_value?: string | null,
+                  id?: string | null
+                }[] | null
+              } | null,
+              type?: string | null,
+              value?: null | null
+            } | {
+              data_hub?: {
+                selection_details?: {
+                  selection_type?: string | null | null,
+                  result_type?: string | null,
+                  limit?: number | null,
+                  range?: number | null | null
+                } | null,
+                module?: {
+                  api_name?: string | null,
+                  id?: string | null
+                } | null,
+                name?: string | null,
+                id?: string | null,
+                selected_fields?: {
+                  api_name?: string | null,
+                  id?: string | null
+                }[] | null
+              } | null,
+              type?: string | null,
+              value?: null | null
+            }
+          )[] | null,
+          width?: string | null,
+          title?: string | null,
+          button_align?: string | null
+        } | null
+      } | null,
+      id?: string | null,
+      type?: string | null,
+      transitions?: {
+        name?: string | null,
+        id?: string | null
+      }[] | null
+    } | {
+      associated_fields?: {
+        path_details?: {
+          name?: string | null,
+          id?: string | null
+        }[] | null,
+        api_name?: string | null,
+        id?: string | null
+      }[] | null,
+      configured_properties?: {
+        details?: {
+          name?: string | null,
+          component_name?: string | null
+        } | null,
+        type?: string | null
+      }[] | null,
+      from_transition?: {
+        name?: string | null,
+        id?: string | null
+      } | null,
+      name?: string | null,
+      details?: {
+        path_details?: {
+          default?: boolean | null,
+          name?: string | null,
+          id?: string | null,
+          filter_conditions?: {
+            criteria_groupings?: (
+              {
+                sequence_number?: number | null,
+                resource?: null | null,
+                criteria?: {
+                  field?: {
+                    id?: string | null,
+                    api_name?: string | null
+                  } | null,
+                  comparator?: string | null,
+                  value?: (string | number | {
+                    id?: string & any | null,
+                    name?: string & any | null
+                  } | {
+                    name?: string | null
+                  } | {
+                    id?: string | null,
+                    name?: string | null
+                  })[] | string | number | boolean | {
+                    id?: string & any | null,
+                    name?: string & any | null
+                  } | {
+                    name?: string | null
+                  } | {
+                    id?: string | null,
+                    name?: string | null
+                  } | string | string | string | string | null,
+                  type?: string | null,
+                  $disrupted?: boolean | null
+                } | {
+                  field?: {
+                    id?: string | null,
+                    api_name?: string | null
+                  } | null,
+                  comparator?: string | null,
+                  value?: (string | number | {
+                    id?: string & any | null,
+                    name?: string & any | null
+                  } | {
+                    name?: string | null
+                  } | {
+                    id?: string | null,
+                    name?: string | null
+                  })[] | string | number | boolean | {
+                    id?: string & any | null,
+                    name?: string & any | null
+                  } | {
+                    name?: string | null
+                  } | {
+                    id?: string | null,
+                    name?: string | null
+                  } | string | null,
+                  type?: string | null,
+                  $disrupted?: boolean | null
+                } | {
+                  field?: {
+                    id?: string | null,
+                    api_name?: string | null
+                  } | null,
+                  comparator?: string | null,
+                  value?: string[] | string | null,
+                  type?: string | null,
+                  $disrupted?: boolean | null
+                } | {
+                  field?: {
+                    id?: string | null,
+                    api_name?: string | null
+                  } | null,
+                  comparator?: string | null,
+                  value?: string | number | string | null,
+                  type?: string | null,
+                  $disrupted?: boolean | null
+                } | {
+                  field?: {
+                    id?: string | null,
+                    api_name?: string | null
+                  } | null,
+                  comparator?: string | null,
+                  value?: (string | number)[] | null,
+                  type?: string | null,
+                  $disrupted?: boolean | null
+                } | {
+                  field?: {
+                    id?: string | null,
+                    api_name?: string | null
+                  } | null,
+                  comparator?: string | null,
+                  value?: (string | number)[] | null,
+                  type?: string | null,
+                  $disrupted?: boolean | null
+                } | {
+                  field?: {
+                    id?: string | null,
+                    api_name?: string | null
+                  } | null,
+                  comparator?: string | null,
+                  value?: {
+                    id?: string & any | null,
+                    name?: string & any | null
+                  }[] | null,
+                  type?: string | null,
+                  $disrupted?: boolean | null
+                } | {
+                  group?: (
+                    {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: (string | number | {
+                        id?: string & any | null,
+                        name?: string & any | null
+                      } | {
+                        name?: string | null
+                      } | {
+                        id?: string | null,
+                        name?: string | null
+                      })[] | string | number | boolean | {
+                        id?: string & any | null,
+                        name?: string & any | null
+                      } | {
+                        name?: string | null
+                      } | {
+                        id?: string | null,
+                        name?: string | null
+                      } | string | string | string | string | null,
+                      type?: string | null,
+                      $disrupted?: boolean | null
+                    } | {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: (string | number | {
+                        id?: string & any | null,
+                        name?: string & any | null
+                      } | {
+                        name?: string | null
+                      } | {
+                        id?: string | null,
+                        name?: string | null
+                      })[] | string | number | boolean | {
+                        id?: string & any | null,
+                        name?: string & any | null
+                      } | {
+                        name?: string | null
+                      } | {
+                        id?: string | null,
+                        name?: string | null
+                      } | string | null,
+                      type?: string | null,
+                      $disrupted?: boolean | null
+                    } | {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: string[] | string | null,
+                      type?: string | null,
+                      $disrupted?: boolean | null
+                    } | {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: string | number | string | null,
+                      type?: string | null,
+                      $disrupted?: boolean | null
+                    } | {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: (string | number)[] | null,
+                      type?: string | null,
+                      $disrupted?: boolean | null
+                    } | {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: (string | number)[] | null,
+                      type?: string | null,
+                      $disrupted?: boolean | null
+                    } | {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: {
+                        id?: string & any | null,
+                        name?: string & any | null
+                      }[] | null,
+                      type?: string | null,
+                      $disrupted?: boolean | null
+                    } | {
+                      group?: (
+                        {
+                          field?: {
+                            id?: string | null,
+                            api_name?: string | null
+                          } | null,
+                          comparator?: string | null,
+                          value?: (string | number | {
+                            id?: string & any | null,
+                            name?: string & any | null
+                          } | {
+                            name?: string | null
+                          } | {
+                            id?: string | null,
+                            name?: string | null
+                          })[] | string | number | boolean | {
+                            id?: string & any | null,
+                            name?: string & any | null
+                          } | {
+                            name?: string | null
+                          } | {
+                            id?: string | null,
+                            name?: string | null
+                          } | string | string | string | string | null,
+                          type?: string | null,
+                          $disrupted?: boolean | null
+                        } | {
+                          field?: {
+                            id?: string | null,
+                            api_name?: string | null
+                          } | null,
+                          comparator?: string | null,
+                          value?: (string | number | {
+                            id?: string & any | null,
+                            name?: string & any | null
+                          } | {
+                            name?: string | null
+                          } | {
+                            id?: string | null,
+                            name?: string | null
+                          })[] | string | number | boolean | {
+                            id?: string & any | null,
+                            name?: string & any | null
+                          } | {
+                            name?: string | null
+                          } | {
+                            id?: string | null,
+                            name?: string | null
+                          } | string | null,
+                          type?: string | null,
+                          $disrupted?: boolean | null
+                        } | {
+                          field?: {
+                            id?: string | null,
+                            api_name?: string | null
+                          } | null,
+                          comparator?: string | null,
+                          value?: string[] | string | null,
+                          type?: string | null,
+                          $disrupted?: boolean | null
+                        } | {
+                          field?: {
+                            id?: string | null,
+                            api_name?: string | null
+                          } | null,
+                          comparator?: string | null,
+                          value?: string | number | string | null,
+                          type?: string | null,
+                          $disrupted?: boolean | null
+                        } | {
+                          field?: {
+                            id?: string | null,
+                            api_name?: string | null
+                          } | null,
+                          comparator?: string | null,
+                          value?: (string | number)[] | null,
+                          type?: string | null,
+                          $disrupted?: boolean | null
+                        } | {
+                          field?: {
+                            id?: string | null,
+                            api_name?: string | null
+                          } | null,
+                          comparator?: string | null,
+                          value?: (string | number)[] | null,
+                          type?: string | null,
+                          $disrupted?: boolean | null
+                        } | {
+                          field?: {
+                            id?: string | null,
+                            api_name?: string | null
+                          } | null,
+                          comparator?: string | null,
+                          value?: {
+                            id?: string & any | null,
+                            name?: string & any | null
+                          }[] | null,
+                          type?: string | null,
+                          $disrupted?: boolean | null
+                        } | (recursive)
+                      )[] | null,
+                      group_operator?: string | null,
+                      $disrupted?: boolean | null
+                    }
+                  )[] | null,
+                  group_operator?: string | null,
+                  $disrupted?: boolean | null
+                } | null,
+                type?: string | null,
+                value?: string | null | null
+              } | {
+                sequence_number?: number | null,
+                resource?: {
+                  name?: string | null,
+                  id?: string | null
+                } | null,
+                criteria?: {
+                  field?: {
+                    id?: string | null,
+                    api_name?: string | null
+                  } | null,
+                  comparator?: string | null,
+                  value?: (string | number | {
+                    id?: string & any | null,
+                    name?: string & any | null
+                  } | {
+                    name?: string | null
+                  } | {
+                    id?: string | null,
+                    name?: string | null
+                  })[] | string | number | boolean | {
+                    id?: string & any | null,
+                    name?: string & any | null
+                  } | {
+                    name?: string | null
+                  } | {
+                    id?: string | null,
+                    name?: string | null
+                  } | string | string | string | string | null,
+                  type?: string | null,
+                  $disrupted?: boolean | null
+                } | {
+                  field?: {
+                    id?: string | null,
+                    api_name?: string | null
+                  } | null,
+                  comparator?: string | null,
+                  value?: (string | number | {
+                    id?: string & any | null,
+                    name?: string & any | null
+                  } | {
+                    name?: string | null
+                  } | {
+                    id?: string | null,
+                    name?: string | null
+                  })[] | string | number | boolean | {
+                    id?: string & any | null,
+                    name?: string & any | null
+                  } | {
+                    name?: string | null
+                  } | {
+                    id?: string | null,
+                    name?: string | null
+                  } | string | null,
+                  type?: string | null,
+                  $disrupted?: boolean | null
+                } | {
+                  field?: {
+                    id?: string | null,
+                    api_name?: string | null
+                  } | null,
+                  comparator?: string | null,
+                  value?: string[] | string | null,
+                  type?: string | null,
+                  $disrupted?: boolean | null
+                } | {
+                  field?: {
+                    id?: string | null,
+                    api_name?: string | null
+                  } | null,
+                  comparator?: string | null,
+                  value?: string | number | string | null,
+                  type?: string | null,
+                  $disrupted?: boolean | null
+                } | {
+                  field?: {
+                    id?: string | null,
+                    api_name?: string | null
+                  } | null,
+                  comparator?: string | null,
+                  value?: (string | number)[] | null,
+                  type?: string | null,
+                  $disrupted?: boolean | null
+                } | {
+                  field?: {
+                    id?: string | null,
+                    api_name?: string | null
+                  } | null,
+                  comparator?: string | null,
+                  value?: (string | number)[] | null,
+                  type?: string | null,
+                  $disrupted?: boolean | null
+                } | {
+                  field?: {
+                    id?: string | null,
+                    api_name?: string | null
+                  } | null,
+                  comparator?: string | null,
+                  value?: {
+                    id?: string & any | null,
+                    name?: string & any | null
+                  }[] | null,
+                  type?: string | null,
+                  $disrupted?: boolean | null
+                } | {
+                  group?: (
+                    {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: (string | number | {
+                        id?: string & any | null,
+                        name?: string & any | null
+                      } | {
+                        name?: string | null
+                      } | {
+                        id?: string | null,
+                        name?: string | null
+                      })[] | string | number | boolean | {
+                        id?: string & any | null,
+                        name?: string & any | null
+                      } | {
+                        name?: string | null
+                      } | {
+                        id?: string | null,
+                        name?: string | null
+                      } | string | string | string | string | null,
+                      type?: string | null,
+                      $disrupted?: boolean | null
+                    } | {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: (string | number | {
+                        id?: string & any | null,
+                        name?: string & any | null
+                      } | {
+                        name?: string | null
+                      } | {
+                        id?: string | null,
+                        name?: string | null
+                      })[] | string | number | boolean | {
+                        id?: string & any | null,
+                        name?: string & any | null
+                      } | {
+                        name?: string | null
+                      } | {
+                        id?: string | null,
+                        name?: string | null
+                      } | string | null,
+                      type?: string | null,
+                      $disrupted?: boolean | null
+                    } | {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: string[] | string | null,
+                      type?: string | null,
+                      $disrupted?: boolean | null
+                    } | {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: string | number | string | null,
+                      type?: string | null,
+                      $disrupted?: boolean | null
+                    } | {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: (string | number)[] | null,
+                      type?: string | null,
+                      $disrupted?: boolean | null
+                    } | {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: (string | number)[] | null,
+                      type?: string | null,
+                      $disrupted?: boolean | null
+                    } | {
+                      field?: {
+                        id?: string | null,
+                        api_name?: string | null
+                      } | null,
+                      comparator?: string | null,
+                      value?: {
+                        id?: string & any | null,
+                        name?: string & any | null
+                      }[] | null,
+                      type?: string | null,
+                      $disrupted?: boolean | null
+                    } | {
+                      group?: (
+                        {
+                          field?: {
+                            id?: string | null,
+                            api_name?: string | null
+                          } | null,
+                          comparator?: string | null,
+                          value?: (string | number | {
+                            id?: string & any | null,
+                            name?: string & any | null
+                          } | {
+                            name?: string | null
+                          } | {
+                            id?: string | null,
+                            name?: string | null
+                          })[] | string | number | boolean | {
+                            id?: string & any | null,
+                            name?: string & any | null
+                          } | {
+                            name?: string | null
+                          } | {
+                            id?: string | null,
+                            name?: string | null
+                          } | string | string | string | string | null,
+                          type?: string | null,
+                          $disrupted?: boolean | null
+                        } | {
+                          field?: {
+                            id?: string | null,
+                            api_name?: string | null
+                          } | null,
+                          comparator?: string | null,
+                          value?: (string | number | {
+                            id?: string & any | null,
+                            name?: string & any | null
+                          } | {
+                            name?: string | null
+                          } | {
+                            id?: string | null,
+                            name?: string | null
+                          })[] | string | number | boolean | {
+                            id?: string & any | null,
+                            name?: string & any | null
+                          } | {
+                            name?: string | null
+                          } | {
+                            id?: string | null,
+                            name?: string | null
+                          } | string | null,
+… 125 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## states.list
+
+`kiosks.states.list`
+
+Get all states of a kiosk. To retrieve all the states configured in a kiosk in your Zoho CRM organization, along with their transition details and basic metadata such as name, type, and associated fields. Each state represents a screen, action, decision, or GetRecords.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.kiosks.states.list({ kioskId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `string` | No | Specify additional properties to be included in the response for each Kiosk state. By default, the response returns only the basic metadata of each state which includes each state's id, name, and associated_fields. **Possible values:** **configured_properties** - Includes the configured_properties key in the response for each state, which holds the list of merge fields and other dynamic references that have been configured within that state. When a state has no such configured properties, the value is returned as null. |
+| `include_inner_details` | `string` | No | Specify to include additional inner details in the GET response for the kiosk state. |
+| `kioskId` | `string` | Yes | Specify the unique identifier of the Kiosk. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  states?: {
+    associated_fields?: {
+      api_name?: string | null,
+      id?: string | null,
+      type?: string | null
+    }[] | null | null,
+    name?: string | null,
+    details?: {
+      screen_details?: {
+        width?: string | null,
+        title?: string | null,
+        button_align?: string | null
+      } | null
+    } | null | null,
+    id?: string | null,
+    type?: string | null,
+    from_transition?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    configured_properties?: {
+      details?: {
+        name?: string | null,
+        component_name?: string | null
+      } | null,
+      type?: string | null
+    }[] | null | null,
+    transitions?: {
+      name?: string | null,
+      id?: string | null
+    }[] | null | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## states.update
+
+`kiosks.states.update`
+
+Kiosk State. To update a particular state in a specific Kiosk in Zoho CRM using the Kiosk ID and state ID. Each state represents a screen, action, decision, or GetRecords. A Kiosk must be in the draft status to update a state.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.kiosks.states.update({
+	kioskId: 'example',
+	stateId: 'example',
+	states: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kioskId` | `string` | Yes | Specify the unique identifier of the Kiosk. |
+| `stateId` | `string` | Yes | Specify the unique identifier of the kiosk state. |
+| `states` | `(((any & any) & any) & any)[]` | Yes | Represents the array containing exactly one state object to update. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `states` | `object[] \| null` | No | Represents the array of operation result objects for the updated kiosk states. |
+
+<AccordionGroup>
+<Accordion title="states full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null,
+    rid?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## testRun
+
+`kiosks.testRun`
+
+Initiate a Test Run for a Kiosk. Starts a test run of a kiosk, draft or published, and returns its first state. The remaining states go through kiosks.executeState, which Zoho documents for published kiosks only, so a test run of a draft may not continue past its first state. The actions run on live records (emails, record changes) and are not undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.kiosks.testRun({
+	kioskId: 'example',
+	kiosk_test_run: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kioskId` | `string` | Yes | Specify the unique identifier of the kiosk for which you want to perform the operation. |
+| `kiosk_test_run` | `object[]` | Yes | Contains one or more test run entries, each providing the data context for initiating a kiosk test run. |
+
+<AccordionGroup>
+<Accordion title="kiosk_test_run full type">
+
+```text
+{
+  data?: {
+    Current_Record?: {
+      id?: string | null
+    },
+    id?: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kiosk_test_run` | `object[] \| null` | No | Contains the result of the test run, including status, message, and details of the next executable state. |
+
+<AccordionGroup>
+<Accordion title="kiosk_test_run full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    next_executable_state?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    executed_dependent_states?: {
+      name?: string | null,
+      id?: string | null,
+      rid?: string | null,
+      type?: string | null,
+      transition?: {
+        name?: string | null,
+        id?: string | null,
+        rid?: string | null
+      } | null,
+      details?: {
+      } | null
+    }[] | null | null,
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`kiosks.update`
+
+Update a Kiosk. To update an existing draft Kiosk in Zoho CRM. This API allows you to update the Kiosk's name, description, group API name, and current record module. Use the Get All Kiosks API to retrieve the Kiosk ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.kiosks.update({
+	kioskId: 'example',
+	kiosks: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kioskId` | `string` | Yes | Specify the unique identifier of the kiosk. Use the [Get Kiosks API](kiosks.yaml#$.paths./settings/kiosks.get) to retrieve Kiosk ID. |
+| `kiosks` | `object[]` | Yes | Contains the details of the kiosk to be updated. Although the field is an array, only one kiosk can be updated per request. |
+
+<AccordionGroup>
+<Accordion title="kiosks full type">
+
+```text
+{
+  name?: string | null,
+  group_api_name?: string | null,
+  description?: string | null,
+  current_record_module?: {
+    api_name?: string | null,
+    id?: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kiosks` | `object[] \| null` | No | Contains the list of kiosk result objects from the update operation. |
+
+<AccordionGroup>
+<Accordion title="kiosks full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAssociations
+
+`kiosks.updateAssociations`
+
+Kiosk Associations. This API allows you to associate an active Kiosk with the Record Detail View Page of a module. Once associated, the Kiosk will be available within the selected module's Record Detail View Page based on the specified layout. Use the Get All Kiosks API to retrieve the Kiosk ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.kiosks.updateAssociations({
+	kioskId: 'example',
+	kiosks: [{
+		_associations: [{
+			detail_view_page: [{
+				layout: { id: '4876876000000333001' },
+				module: {},
+				name: 'example',
+			}],
+			type: 'example',
+		}],
+		id: '4876876000000333001',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kioskId` | `string` | Yes | Unique identifier of the kiosk. Use the [Get Kiosks API](kiosks.yaml#$.paths./settings/kiosks.get) to retrieve the Kiosk ID. |
+| `kiosks` | `object[]` | Yes | Array of kiosk association configurations. |
+
+<AccordionGroup>
+<Accordion title="kiosks full type">
+
+```text
+{
+  _associations: {
+    type: string,
+    detail_view_page: {
+      layout: {
+        id: string
+      },
+      name: string,
+      _delete?: string | null,
+      module: {
+        name?: string | null,
+        id?: string | null,
+        api_name?: string | null
+      }
+    }[]
+  }[],
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kiosks` | `object[] \| null` | No | Array of operation results. |
+
+<AccordionGroup>
+<Accordion title="kiosks full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

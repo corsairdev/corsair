@@ -1,0 +1,298 @@
+---
+title: "PayPal API: Transactions"
+sidebarTitle: "Transactions"
+description: "PayPal API reference for Transactions: 1 `paypal.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [PayPal API reference](/plugins/paypal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`transactions.list`
+
+List transactions for up to 31 days, with filters (transaction id or type, status, amount, currency, dates)
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.transactions.list({
+	start_date: '2026-11-01T00:00:00-07:00',
+	end_date: '2026-11-27T23:59:59-07:00',
+	fields: 'all',
+	page_size: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `string` | No | Filters the transactions in the response by a PayPal transaction ID. A valid transaction ID is 17 characters long, except for an order ID, which is 19 characters long.Note: A transaction ID is not unique in the reporting system. The response can list two transactions with the same ID. One transaction can be balance affecting while the other is non-balance affecting. |
+| `transaction_type` | `string` | No | Filters the transactions in the response by a PayPal transaction event code. See [Transaction event codes](/docs/integration/direct/transaction-search/transaction-event-codes/). |
+| `transaction_status` | `string` | No | Filters the transactions in the response by a PayPal transaction status code. Value is:Status&nbsp;codeDescriptionDPayPal or merchant rules denied the transaction.PThe transaction is pending. The transaction was created but waits for another payment process to complete, such as an ACH transaction, before the status changes to S.SThe transaction successfully completed without a denial and after any pending statuses.VA successful transaction was reversed and funds were refunded to the original sender. |
+| `transaction_amount` | `string` | No | Filters the transactions in the response by a gross transaction amount range. Specify the range as ` TO `, where `` is the lower limit of the gross PayPal transaction amount and `` is the upper limit of the gross transaction amount. Specify the amounts in lower denominations. For example, to search for transactions from $5.00 to $10.05, specify `[500 TO 1005]`.Note:The values must be URL encoded. |
+| `transaction_currency` | `string` | No | Filters the transactions in the response by a [three-character ISO-4217 currency code](/api/rest/reference/currency-codes/) for the PayPal transaction currency. |
+| `start_date` | `string` | Yes | Filters the transactions in the response by a start date and time, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6). Seconds are required. Fractional seconds are optional. |
+| `end_date` | `string` | Yes | Filters the transactions in the response by an end date and time, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6). Seconds are required. Fractional seconds are optional. The maximum supported range is 31 days. |
+| `payment_instrument_type` | `string` | No | Filters the transactions in the response by a payment instrument type. Value is either:CREDITCARD. Returns a direct credit card transaction with a corresponding value.DEBITCARD. Returns a debit card transaction with a corresponding value.If you omit this parameter, the API does not apply this filter. |
+| `store_id` | `string` | No | Filters the transactions in the response by a store ID. |
+| `terminal_id` | `string` | No | Filters the transactions in the response by a terminal ID. |
+| `fields` | `string` | No | Indicates which fields appear in the response. Value is a single field or a comma-separated list of fields. The transaction_info value returns only the transaction details in the response. To include all fields in the response, specify fields=all. Valid fields are:transaction_info. The transaction information. Includes the ID of the PayPal account of the payee, the PayPal-generated transaction ID, the PayPal-generated base ID, the PayPal reference ID type, the transaction event code, the date and time when the transaction was initiated and was last updated, the transaction amounts including the PayPal fee, any discounts, insurance, the transaction status, and other information about the transaction.payer_info. The payer information. Includes the PayPal customer account ID and the payer's email address, primary phone number, name, country code, address, and whether the payer is verified or unverified.shipping_info. The shipping information. Includes the recipient's name, the shipping method for this order, the shipping address for this order, and the secondary address associated with this order.auction_info. The auction information. Includes the name of the auction site, the auction site URL, the ID of the customer who makes the purchase in the auction, and the date and time when the auction closes.cart_info. The cart information. Includes an array of item details, whether the item amount or the shipping amount already includes tax, and the ID of the invoice for PayPal-generated invoices.incentive_info. An array of incentive detail objects. Each object includes the incentive, such as a special offer or coupon, the incentive amount, and the incentive program code that identifies a merchant loyalty or incentive program.store_info. The store information. Includes the ID of the merchant store and the terminal ID for the checkout stand in the merchant store. |
+| `balance_affecting_records_only` | `string` | No | Indicates whether the response includes only balance-impacting transactions or all transactions. Value is either:Y. The default. The response includes only balance transactions.N. The response includes all transactions. |
+| `page_size` | `number` | No | The number of items to return in the response. So, the combination of `page=1` and `page_size=20` returns the first 20 items. The combination of `page=2` and `page_size=20` returns the next 20 items. |
+| `page` | `number` | No | The zero-relative start index of the entire list of items that are returned in the response. So, the combination of `page=1` and `page_size=20` returns the first 20 items. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_details` | `object[] \| null` | No | An array of transaction detail objects. |
+| `account_number` | `string \| null` | No | The merchant account number. |
+| `start_date` | `string \| null` | No | The date and time, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6). Seconds are required while fractional seconds are optional.Note: The regular expression provides guidance but does not reject all invalid dates. |
+| `end_date` | `string \| null` | No | The date and time, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6). Seconds are required while fractional seconds are optional.Note: The regular expression provides guidance but does not reject all invalid dates. |
+| `last_refreshed_datetime` | `string \| null` | No | The date and time, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6). Seconds are required while fractional seconds are optional.Note: The regular expression provides guidance but does not reject all invalid dates. |
+| `page` | `number \| null` | No | A zero-relative index of transactions. |
+| `total_items` | `number \| null` | No | The total number of transactions as an integer beginning with the specified `page` in the full result and not just in this response. |
+| `total_pages` | `number \| null` | No | The total number of pages, as an `integer`, when the `total_items` is divided into pages of the specified `page_size`. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/api/rest/responses/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="transaction_details full type">
+
+```text
+{
+  transaction_info?: {
+    paypal_account_id?: string | null,
+    transaction_id?: string | null,
+    paypal_reference_id?: string | null,
+    paypal_reference_id_type?: string | null,
+    transaction_event_code?: string | null,
+    transaction_initiation_date?: string | null,
+    transaction_updated_date?: string | null,
+    transaction_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    fee_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    discount_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    insurance_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    sales_tax_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    shipping_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    shipping_discount_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    shipping_tax_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    other_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    tip_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    transaction_status?: string | null,
+    transaction_subject?: string | null,
+    transaction_note?: string | null,
+    payment_tracking_id?: string | null,
+    bank_reference_id?: string | null,
+    ending_balance?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    available_balance?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    invoice_id?: string | null,
+    custom_field?: string | null,
+    protection_eligibility?: string | null,
+    credit_term?: string | null,
+    credit_transactional_fee?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    credit_promotional_fee?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    annual_percentage_rate?: string | null,
+    payment_method_type?: string | null,
+    instrument_type?: string | null,
+    instrument_sub_type?: string | null
+  } | null,
+  payer_info?: {
+    account_id?: string | null,
+    email_address?: string | null,
+    phone_number?: {
+      country_code?: string | null,
+      national_number?: string | null,
+      extension_number?: string | null
+    } | null,
+    address_status?: string | null,
+    payer_status?: string | null,
+    payer_name?: {
+      prefix?: string | null,
+      given_name?: string | null,
+      surname?: string | null,
+      middle_name?: string | null,
+      suffix?: string | null,
+      alternate_full_name?: string | null,
+      full_name?: string | null
+    } | null,
+    country_code?: string | null,
+    address?: {
+      line1?: string | null,
+      line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      country_code?: string | null,
+      postal_code?: string | null
+    } | null
+  } | null,
+  shipping_info?: {
+    name?: string | null,
+    method?: string | null,
+    address?: {
+      line1?: string | null,
+      line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      country_code?: string | null,
+      postal_code?: string | null
+    } | null,
+    secondary_shipping_address?: {
+      line1?: string | null,
+      line2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      country_code?: string | null,
+      postal_code?: string | null
+    } | null
+  } | null,
+  cart_info?: {
+    item_details?: {
+      item_code?: string | null,
+      item_name?: string | null,
+      item_description?: string | null,
+      item_options?: string | null,
+      item_quantity?: string | null,
+      item_unit_price?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      item_amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      discount_amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      adjustment_amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      gift_wrap_amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      tax_percentage?: string | null,
+      tax_amounts?: {
+        tax_amount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null
+      }[] | null,
+      basic_shipping_amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      extra_shipping_amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      handling_amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      insurance_amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      total_item_amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      invoice_number?: string | null,
+      checkout_options?: {
+        checkout_option_name?: string | null,
+        checkout_option_value?: string | null
+      }[] | null
+    }[] | null,
+    tax_inclusive?: boolean | null,
+    paypal_invoice_id?: string | null
+  } | null,
+  store_info?: {
+    store_id?: string | null,
+    terminal_id?: string | null
+  } | null,
+  auction_info?: {
+    auction_site?: string | null,
+    auction_item_site?: string | null,
+    auction_buyer_id?: string | null,
+    auction_closing_date?: string | null
+  } | null,
+  incentive_info?: {
+    incentive_details?: {
+      incentive_type?: string | null,
+      incentive_code?: string | null,
+      incentive_amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      incentive_program_code?: string | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

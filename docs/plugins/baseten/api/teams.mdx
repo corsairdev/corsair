@@ -1,0 +1,1444 @@
+---
+title: "Baseten API: Teams"
+sidebarTitle: "Teams"
+description: "Baseten API reference for Teams: 20 `baseten.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baseten API reference](/plugins/baseten/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createApiKey
+
+`teams.createApiKey`
+
+Creates a team API key. Creates a team API key with the provided name and type. The API key is returned in the response. Returns the new key's secret once.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.teams.createApiKey({ team_id: 'team1234', type: 'PERSONAL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | Optional name for the API key |
+| `type` | `PERSONAL \| GRID \| WORKSPACE_MANAGE_ALL \| WORKSPACE_EXPORT_METRICS \| WORKSPACE_INVOKE \| WORKSPACE_MANAGE_API_KEYS` | Yes | Enum representing the category of an API key. |
+| `model_ids` | `string[] \| null` | No | List of model IDs to scope the API key to, only present if type is 'WORKSPACE_EXPORT_METRICS' or 'WORKSPACE_INVOKE' |
+| `expires_at` | `string \| null` | No | Expiration time in UTC. Must be in the future. Personal keys must expire within 90 days, or sooner if your organization sets a lower limit. Team and organization keys require an expiration within your organization's limit when one is set; otherwise they may omit it or use null. Organization lifetime limits do not apply to Grid keys. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_key` | `string \| null` | No | The API key string |
+
+
+
+---
+
+## environmentGroups.get
+
+`teams.environmentGroups.get`
+
+Gets an environment group by name. Gets a single environment group by name. The team-scoped path targets the team in the path; the top-level path targets the caller's organization default team.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.teams.environmentGroups.get({ team_id: 'team1234', env_name: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `env_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Name of the environment group, matching the environment name it governs. |
+| `team_id` | `string \| null` | No | Unique identifier of the team the environment group belongs to. |
+| `team_name` | `string \| null` | No | Name of the team the environment group belongs to. |
+| `manage_access` | `object \| null` | No | Who is allowed to manage an environment group. |
+
+<AccordionGroup>
+<Accordion title="manage_access full type">
+
+```text
+{
+  is_restricted?: boolean | null,
+  users?: {
+    user_id?: string | null,
+    email?: string | null | null,
+    name?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## environmentGroups.list
+
+`teams.environmentGroups.list`
+
+Lists environment groups. Lists environment groups. The team-scoped path targets the team in the path; the top-level path targets the caller's organization default team.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.teams.environmentGroups.list({ team_id: 'team1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Items in this page. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null,
+  team_id?: string | null,
+  team_name?: string | null,
+  manage_access?: {
+    is_restricted?: boolean | null,
+    users?: {
+      user_id?: string | null,
+      email?: string | null | null,
+      name?: string | null | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## environmentGroups.update
+
+`teams.environmentGroups.update`
+
+Updates an environment group's restriction settings. Sets whether the environment is restricted and replaces the list of users granted manage access. The team-scoped path targets the team in the path; the top-level path targets the caller's organization default team.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.teams.environmentGroups.update({ team_id: 'team1234', env_name: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `env_name` | `string` | Yes | — |
+| `manage_access` | `object \| null` | No | Manage-access settings to apply. Omit to leave manage access unchanged. |
+
+<AccordionGroup>
+<Accordion title="manage_access full type">
+
+```text
+{
+  is_restricted: boolean,
+  user_ids?: string[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Name of the environment group, matching the environment name it governs. |
+| `team_id` | `string \| null` | No | Unique identifier of the team the environment group belongs to. |
+| `team_name` | `string \| null` | No | Name of the team the environment group belongs to. |
+| `manage_access` | `object \| null` | No | Who is allowed to manage an environment group. |
+
+<AccordionGroup>
+<Accordion title="manage_access full type">
+
+```text
+{
+  is_restricted?: boolean | null,
+  users?: {
+    user_id?: string | null,
+    email?: string | null | null,
+    name?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`teams.get`
+
+Gets a team by ID. Returns a team the authenticated user has access to.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.teams.get({ team_id: 'team1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the team |
+| `name` | `string \| null` | No | Name of the team |
+| `default` | `boolean \| null` | No | Whether this is the default team for the organization |
+| `created_at` | `string \| null` | No | Time the team was created in ISO 8601 format |
+
+
+
+---
+
+## list
+
+`teams.list`
+
+Lists all teams. Returns a list of all teams the authenticated user has access to.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.teams.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | When set, returns only the team with this exact name, if any. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teams` | `object[] \| null` | No | A list of teams |
+
+<AccordionGroup>
+<Accordion title="teams full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  default?: boolean | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## llmModels.create
+
+`teams.llmModels.create`
+
+Creates a new BIS-LLM deployment. (POST /v1/teams/&#123;team_id&#125;/llm_models)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.teams.llmModels.create({
+	team_id: 'team1234',
+	resources: {},
+	name: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `resources` | `object` | Yes | Resources allocated to the model |
+| `deployment_name` | `string \| null` | No | Name of the deployment, unique within the model. Use only A-Z, a-z, 0-9, '-', '_', and '.'. The name 'development' is reserved. If omitted or empty, a name is generated automatically. |
+| `region` | `string \| null` | No | Region in which to deploy the model |
+| `llm_version` | `string \| null` | No | Version of the helm chart to use. |
+| `llm_config` | `object` | No | Configuration specific to the LLM model |
+| `environment_variables` | `object` | No | Environment variables for the model |
+| `model_metadata` | `object \| null` | No | Model metadata persisted into model_config |
+| `autoscaling_settings` | `object \| null` | No | Autoscaling settings for the model |
+| `additional_autoscaling_config` | `object \| null` | No | Additional autoscaling configuration (e.g. target in-flight tokens) |
+| `metadata` | `object \| null` | No | User-defined metadata for the deployment |
+| `weights` | `object[] \| null` | No | Weight configurations for BDN model weight distribution |
+| `bdn` | `object \| null` | No | BDN configuration: read-only sealed volume mounts, and Hot Load at /bdn on worker pods |
+| `egress_restrictions` | `object \| null` | No | Restricts this deployment's egress to the specified FQDNs and IP addresses; an empty block allows none. Requires the organization to have egress restrictions enabled. |
+| `runtime` | `object \| null` | No | Runtime configuration for the deployment |
+| `name` | `string` | Yes | Name of the model |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="llm_config full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="environment_variables full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="model_metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="autoscaling_settings full type">
+
+```text
+{
+  min_replica?: number | null,
+  max_replica?: number | null,
+  autoscaling_window?: number | null,
+  scale_down_delay?: number | null,
+  concurrency_target?: number | null,
+  target_utilization_percentage?: number | null,
+  target_in_flight_tokens?: number | null,
+  max_scale_down_rate?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="additional_autoscaling_config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="weights full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bdn full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="egress_restrictions full type">
+
+```text
+{
+  fqdn_allow_list?: string[] | null,
+  ip_allow_list?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="runtime full type">
+
+```text
+{
+  oidc?: {
+    enabled?: boolean | null,
+    byok?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string \| null` | No | Unique identifier of the model |
+| `version_id` | `string \| null` | No | Unique identifier of the model version |
+| `hostname` | `string \| null` | No | Hostname used to invoke the model |
+| `instance_type_name` | `string \| null \| null` | No | Name of the instance type the model deployment is running on |
+
+
+
+---
+
+## loops.runs.create
+
+`teams.loops.runs.create`
+
+Creates a Loops run in a team. Creates a Loops run with an associated sampler in the given session; the run's infrastructure belongs to the given team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.teams.loops.runs.create({ team_id: 'team1234', session_id: 'example', base_model: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `session_id` | `string` | Yes | ID of the Loops session this run belongs to. |
+| `base_model` | `string` | Yes | Base model ID (e.g. 'Qwen/Qwen3-8B'). |
+| `name` | `string \| null` | No | Optional display name for the run. Defaults to the base model name when omitted. |
+| `max_seq_len` | `number \| null` | No | Maximum prompt length (in tokens) the run must handle. Set this to the longest training example you plan to send. Defaults to the maximum supported by the model configuration. |
+| `lora_rank` | `number` | No | LoRA rank. |
+| `seed` | `number \| null` | No | Random seed for reproducibility. |
+| `scale_down_delay_seconds` | `number` | No | Seconds of inactivity before the run scales to zero. Must be between 1 and 3600 (1 hour). Defaults to 900 (15 minutes). |
+| `availability_model` | `standard \| spot` | No | Capacity a training job or Loops trainer runs on. |
+| `replicas` | `number` | No | Number of data-parallel trainer replicas. Each replica is one full copy of the model's preset node group, so the trainer deployment runs (preset node_count * replicas) nodes (e.g. replicas=4 on a 4-node preset → 16 nodes, 4 DP workers). Must be a positive integer. Defaults to 1. |
+| `path` | `string \| null` | No | Optional bt:// URI of an existing checkpoint to load weights from on startup. Form: bt://loops:&lt;run_id&gt;/weights/&lt;checkpoint_name&gt;. |
+| `reuse_from_run_id` | `string \| null` | No | Optional ID of a prior Loops run whose trainer and/or sampler should be reused for this run instead of provisioning fresh. The prior run must use the same base model and belong to the same team. |
+| `reuse_from_session_id` | `string \| null` | No | Optional ID of a prior Loops session whose trainer and/or sampler should be reused for this run. Deprecated in favor of reuse_from_run_id. |
+| `base_checkpoint` | `string \| null` | No | Optional checkpoint to start training from instead of the base model's weights: a Hugging Face repo (hf://&lt;org&gt;/&lt;repo&gt;[@&lt;revision&gt;]), an object store path (s3://, gs://, r2://, cw://, or azure://), or a full Baseten Training checkpoint in the run's team (bt://&lt;project&gt;@&lt;job_id&gt;/&lt;checkpoint&gt;, with the checkpoint named). It must be a complete, merged checkpoint in safetensors format with the same architecture as base_model, which still selects the hardware and training configuration. It must include tokenizer files: the run's sampler loads the tokenizer and chat template from the checkpoint. A Hugging Face revision is pinned to a commit when the run is created, and its files are checked then. Any other source is read again by each sampler and resumed run, so do not change it while the run is in use. Checkpoints from a run on a source outside Hugging Face cannot be deployed yet. Cannot be combined with path, reuse_from_run_id, or reuse_from_session_id. |
+| `base_checkpoint_auth` | `object \| null` | No | Optional credentials that read base_checkpoint. Only CUSTOM_SECRET is supported: set auth_secret_name to the team secret that holds a Hugging Face token for a Hugging Face repo, or the credentials for an object store. A Baseten Training checkpoint takes no auth. The run, its samplers, resumed runs, and checkpoint deployments all use this secret. When omitted, a Hugging Face repo is read with the team secret hf_access_token if it exists. Requires base_checkpoint. |
+| `sampler_num_replicas` | `number \| null` | No | Number of replicas the run's sampler runs, applied as both its minimum and maximum. Must be at least 1. If omitted, a new sampler uses the platform defaults and a sampler reused from an earlier run keeps its settings. A run that already has a sampler keeps it unchanged. When the run ends, its sampler is scaled down. |
+
+<AccordionGroup>
+<Accordion title="base_checkpoint_auth full type">
+
+```text
+{
+  auth_method: CUSTOM_SECRET | AWS_OIDC | GCP_OIDC | HUGGING_FACE_OIDC | AWS_ASSUME_ROLE,
+  auth_secret_name?: string | null,
+  aws_oidc_role_arn?: string | null,
+  aws_oidc_region?: string | null,
+  gcp_oidc_service_account?: string | null,
+  gcp_oidc_workload_id_provider?: string | null,
+  aws_assume_role_arn?: string | null,
+  aws_assume_role_region?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="run full type">
+
+```text
+{
+  id?: string | null,
+  session_id?: string | null,
+  deployment_id?: string | null | null,
+  name?: string | null,
+  base_model?: string | null,
+  lora_config_version?: string | null | null,
+  base_checkpoint?: string | null | null,
+  base_url?: string | null,
+  created_at?: string | null,
+  status?: {
+    name?: string | null
+  } | null,
+  user?: {
+    email?: string | null | null
+  } | null,
+  sampler?: {
+    id?: string | null,
+    session_id?: string | null,
+    base_url?: string | null,
+    base_model?: string | null,
+    created_at?: string | null,
+    model_id?: string | null | null,
+    deployment_id?: string | null | null,
+    status?: {
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null | null
+    } | null,
+    instance_type?: {
+      id?: string | null,
+      name?: string | null,
+      memory_limit_mib?: number | null,
+      millicpu_limit?: number | null,
+      gpu_count?: number | null,
+      gpu_type?: string | null | null,
+      gpu_memory_limit_mib?: number | null | null
+    } | null | null,
+    node_count?: number | null,
+    base_checkpoint?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## loops.runs.list
+
+`teams.loops.runs.list`
+
+Lists a team's Loops runs. Lists Loops runs in the given team, visible to the requesting user, optionally filtered by run id, base model, and/or session.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.teams.loops.runs.list({ team_id: 'team1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `run_id` | `string \| null` | No | Filter by run ID. |
+| `base_model` | `string \| null` | No | Filter runs by base model name. |
+| `session_id` | `string \| null` | No | Filter runs by the session that created them. An unknown or inaccessible session returns an empty list. |
+| `scope` | `string \| null` | No | Defaults to the caller's own runs; pass 'org' to list every run in the caller's organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `runs` | `object[] \| null` | No | List of runs. |
+
+<AccordionGroup>
+<Accordion title="runs full type">
+
+```text
+{
+  id?: string | null,
+  session_id?: string | null,
+  deployment_id?: string | null | null,
+  name?: string | null,
+  base_model?: string | null,
+  lora_config_version?: string | null | null,
+  base_checkpoint?: string | null | null,
+  base_url?: string | null,
+  created_at?: string | null,
+  status?: {
+    name?: string | null
+  } | null,
+  user?: {
+    email?: string | null | null
+  } | null,
+  sampler?: {
+    id?: string | null,
+    session_id?: string | null,
+    base_url?: string | null,
+    base_model?: string | null,
+    created_at?: string | null,
+    model_id?: string | null | null,
+    deployment_id?: string | null | null,
+    status?: {
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null | null
+    } | null,
+    instance_type?: {
+      id?: string | null,
+      name?: string | null,
+      memory_limit_mib?: number | null,
+      millicpu_limit?: number | null,
+      gpu_count?: number | null,
+      gpu_type?: string | null | null,
+      gpu_memory_limit_mib?: number | null | null
+    } | null | null,
+    node_count?: number | null,
+    base_checkpoint?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## loops.samplers.create
+
+`teams.loops.samplers.create`
+
+Creates a Loops sampler in a team. Creates a standalone Loops sampler not linked to a run; the sampler belongs to the given team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.teams.loops.samplers.create({ team_id: 'team1234', session_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `availability_model` | `standard \| spot \| null` | No | Capacity the sampler runs on. 'spot' allows preemption when its GPUs are reclaimed. Defaults to 'standard' for standalone samplers. Paired samplers inherit their run's availability model; an explicit value must match it. |
+| `session_id` | `string` | Yes | ID of the Loops session this sampler belongs to. |
+| `base_model` | `string \| null` | No | Base model ID for a standalone sampler (for example, a baseline). |
+| `run_id` | `string \| null` | No | ID of an existing run to attach this sampler to. When set, the sampler is paired to the run and weight-syncs from its trainer, and base_model is inherited from the run. Omit to create a standalone sampler. |
+| `max_seq_length` | `number \| null` | No | Maximum prompt length (in tokens) the sampler must handle. Set this to the longest prompt you plan to send. |
+| `model_path` | `string \| null` | No | bt:// URI of an existing sampler checkpoint to serve. Form: bt://loops:&lt;run_id&gt;/sampler_weights/&lt;checkpoint_name&gt;. |
+| `reuse_from_session_id` | `string \| null` | No | Optional ID of a prior Loops session to reuse a trainer and/or sampler from. Deprecated. |
+| `num_replicas` | `number \| null` | No | Number of replicas the sampler runs, applied as both its minimum and maximum. Must be at least 1. If omitted, a new sampler uses the platform defaults and a paired sampler reused from an earlier run keeps its settings. A run that already has a sampler keeps it unchanged, and when a run ends, its sampler is scaled down. |
+| `scope` | `default \| serverless \| dedicated` | No | Where a Loops run's trainer or a standalone sampler runs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sampler` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sampler full type">
+
+```text
+{
+  id?: string | null,
+  session_id?: string | null,
+  base_url?: string | null,
+  base_model?: string | null,
+  created_at?: string | null,
+  model_id?: string | null | null,
+  deployment_id?: string | null | null,
+  status?: {
+    name?: string | null
+  } | null,
+  user?: {
+    email?: string | null | null
+  } | null,
+  instance_type?: {
+    id?: string | null,
+    name?: string | null,
+    memory_limit_mib?: number | null,
+    millicpu_limit?: number | null,
+    gpu_count?: number | null,
+    gpu_type?: string | null | null,
+    gpu_memory_limit_mib?: number | null | null
+  } | null | null,
+  node_count?: number | null,
+  base_checkpoint?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## loops.samplers.list
+
+`teams.loops.samplers.list`
+
+Lists a team's Loops samplers. Lists Loops samplers (paired and standalone) in the given team, visible to the requesting user, optionally filtered by session. Defaults to the caller's own; pass ?scope=org to list every sampler in the team.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.teams.loops.samplers.list({ team_id: 'team1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `session_id` | `string \| null` | No | Filter samplers by the session that created them. An unknown or inaccessible session returns an empty list. |
+| `scope` | `string \| null` | No | Defaults to the caller's own samplers; pass 'org' to include samplers owned by other users in the caller's organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `samplers` | `object[] \| null` | No | List of samplers. |
+
+<AccordionGroup>
+<Accordion title="samplers full type">
+
+```text
+{
+  id?: string | null,
+  session_id?: string | null,
+  base_url?: string | null,
+  base_model?: string | null,
+  created_at?: string | null,
+  model_id?: string | null | null,
+  deployment_id?: string | null | null,
+  status?: {
+    name?: string | null
+  } | null,
+  user?: {
+    email?: string | null | null
+  } | null,
+  instance_type?: {
+    id?: string | null,
+    name?: string | null,
+    memory_limit_mib?: number | null,
+    millicpu_limit?: number | null,
+    gpu_count?: number | null,
+    gpu_type?: string | null | null,
+    gpu_memory_limit_mib?: number | null | null
+  } | null | null,
+  node_count?: number | null,
+  base_checkpoint?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## loops.sessions.create
+
+`teams.loops.sessions.create`
+
+Creates a Loops session. Creates a Loops session scoped to the calling org.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.teams.loops.sessions.create({ team_id: 'team1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="session full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## loops.trainers.create
+
+`teams.loops.trainers.create`
+
+Creates a Loops trainer. Creates a trainer-only Loops run in the given session, without a sampler. To sample from it, create a sampler with POST /v1/loops/samplers and pass this run's ID as run_id to pair the two. List and read the trainer through the /v1/loops/runs endpoints.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.teams.loops.trainers.create({ team_id: 'team1234', session_id: 'example', base_model: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `session_id` | `string` | Yes | ID of the Loops session this run belongs to. |
+| `base_model` | `string` | Yes | Base model ID (e.g. 'Qwen/Qwen3-8B'). |
+| `name` | `string \| null` | No | Optional display name for the run. Defaults to the base model name when omitted. |
+| `max_seq_len` | `number \| null` | No | Maximum prompt length (in tokens) the run must handle. Set this to the longest training example you plan to send. Defaults to the maximum supported by the model configuration. |
+| `lora_rank` | `number` | No | LoRA rank. |
+| `seed` | `number \| null` | No | Random seed for reproducibility. |
+| `scale_down_delay_seconds` | `number` | No | Seconds of inactivity before the run scales to zero. Must be between 1 and 3600 (1 hour). Defaults to 900 (15 minutes). |
+| `availability_model` | `standard \| spot` | No | Capacity a training job or Loops trainer runs on. |
+| `replicas` | `number` | No | Number of data-parallel trainer replicas. Each replica is one full copy of the model's preset node group, so the trainer deployment runs (preset node_count * replicas) nodes (e.g. replicas=4 on a 4-node preset → 16 nodes, 4 DP workers). Must be a positive integer. Defaults to 1. |
+| `path` | `string \| null` | No | Optional bt:// URI of an existing checkpoint to load weights from on startup. Form: bt://loops:&lt;run_id&gt;/weights/&lt;checkpoint_name&gt;. |
+| `reuse_from_run_id` | `string \| null` | No | Optional ID of a prior Loops run whose trainer and/or sampler should be reused for this run instead of provisioning fresh. The prior run must use the same base model and belong to the same team. |
+| `reuse_from_session_id` | `string \| null` | No | Optional ID of a prior Loops session whose trainer and/or sampler should be reused for this run. Deprecated in favor of reuse_from_run_id. |
+| `base_checkpoint` | `string \| null` | No | Optional checkpoint to start training from instead of the base model's weights: a Hugging Face repo (hf://&lt;org&gt;/&lt;repo&gt;[@&lt;revision&gt;]), an object store path (s3://, gs://, r2://, cw://, or azure://), or a full Baseten Training checkpoint in the run's team (bt://&lt;project&gt;@&lt;job_id&gt;/&lt;checkpoint&gt;, with the checkpoint named). It must be a complete, merged checkpoint in safetensors format with the same architecture as base_model, which still selects the hardware and training configuration. It must include tokenizer files: the run's sampler loads the tokenizer and chat template from the checkpoint. A Hugging Face revision is pinned to a commit when the run is created, and its files are checked then. Any other source is read again by each sampler and resumed run, so do not change it while the run is in use. Checkpoints from a run on a source outside Hugging Face cannot be deployed yet. Cannot be combined with path, reuse_from_run_id, or reuse_from_session_id. |
+| `base_checkpoint_auth` | `object \| null` | No | Optional credentials that read base_checkpoint. Only CUSTOM_SECRET is supported: set auth_secret_name to the team secret that holds a Hugging Face token for a Hugging Face repo, or the credentials for an object store. A Baseten Training checkpoint takes no auth. The run, its samplers, resumed runs, and checkpoint deployments all use this secret. When omitted, a Hugging Face repo is read with the team secret hf_access_token if it exists. Requires base_checkpoint. |
+| `scope` | `default \| serverless \| dedicated` | No | Where a Loops run's trainer or a standalone sampler runs. |
+
+<AccordionGroup>
+<Accordion title="base_checkpoint_auth full type">
+
+```text
+{
+  auth_method: CUSTOM_SECRET | AWS_OIDC | GCP_OIDC | HUGGING_FACE_OIDC | AWS_ASSUME_ROLE,
+  auth_secret_name?: string | null,
+  aws_oidc_role_arn?: string | null,
+  aws_oidc_region?: string | null,
+  gcp_oidc_service_account?: string | null,
+  gcp_oidc_workload_id_provider?: string | null,
+  aws_assume_role_arn?: string | null,
+  aws_assume_role_region?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="run full type">
+
+```text
+{
+  id?: string | null,
+  session_id?: string | null,
+  deployment_id?: string | null | null,
+  name?: string | null,
+  base_model?: string | null,
+  lora_config_version?: string | null | null,
+  base_checkpoint?: string | null | null,
+  base_url?: string | null,
+  created_at?: string | null,
+  status?: {
+    name?: string | null
+  } | null,
+  user?: {
+    email?: string | null | null
+  } | null,
+  sampler?: {
+    id?: string | null,
+    session_id?: string | null,
+    base_url?: string | null,
+    base_model?: string | null,
+    created_at?: string | null,
+    model_id?: string | null | null,
+    deployment_id?: string | null | null,
+    status?: {
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null | null
+    } | null,
+    instance_type?: {
+      id?: string | null,
+      name?: string | null,
+      memory_limit_mib?: number | null,
+      millicpu_limit?: number | null,
+      gpu_count?: number | null,
+      gpu_type?: string | null | null,
+      gpu_memory_limit_mib?: number | null | null
+    } | null | null,
+    node_count?: number | null,
+    base_checkpoint?: string | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## models.create
+
+`teams.models.create`
+
+Creates a new model from a source. Creates a new model in the caller's organization. The source field selects how the model is constructed (currently library_listing, which forks an accessible listing from GET /v1/library_models). The deployment isn't instantly ready; poll the GET endpoint until status is ACTIVE.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.teams.models.create({
+	team_id: 'team1234',
+	source: { lab_display_name: 'example', user_defined_listing_id: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `source` | `object` | Yes | Where the new model is created from. |
+
+<AccordionGroup>
+<Accordion title="source full type">
+
+```text
+{
+  kind?: library_listing,
+  lab_display_name: string,
+  user_defined_listing_id: string,
+  deployed_model_name?: string | null
+} | {
+  kind?: model_archive,
+  name: string,
+  deployment: {
+    config: {
+    },
+    raw_config?: string | null,
+    user_env?: {
+    } | null,
+    environment_name?: string | null,
+    create_environment_if_missing?: boolean,
+    region?: string | null,
+    preserve_env_instance_type?: boolean,
+    deploy_timeout_minutes?: number | null,
+    deployment_name?: string | null,
+    labels?: {
+    } | null,
+    is_development?: boolean,
+    autoscaling_settings?: {
+      min_replica?: number | null,
+      max_replica?: number | null,
+      autoscaling_window?: number | null,
+      scale_down_delay?: number | null,
+      concurrency_target?: number | null,
+      target_utilization_percentage?: number | null,
+      target_in_flight_tokens?: number | null,
+      max_scale_down_rate?: number | null
+    } | null,
+    request_backpressure_settings?: {
+      policy?: QUEUE_ON_FULL | REJECT_ON_FULL | null
+    } | null,
+    autoscaling_schedule_settings?: {
+      timezone?: string | null,
+      schedules?: (
+        {
+          id?: string | null,
+          name: string,
+          enabled: boolean,
+          autoscaling_settings: {
+            min_replica: number,
+            max_replica: number,
+            autoscaling_window: number | null,
+            scale_down_delay: number | null,
+            concurrency_target: number | null,
+            target_utilization_percentage: number | null,
+            target_in_flight_tokens: number | null,
+            max_scale_down_rate: number | null
+          },
+          cadence: DAILY | HOURLY,
+          weekdays: (SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY)[],
+          start_hour?: number | null,
+          start_minute: number,
+          end_hour?: number | null,
+          end_minute: number
+        } | {
+          id?: string | null,
+          name: string,
+          enabled: boolean,
+          autoscaling_settings: {
+            min_replica: number,
+            max_replica: number,
+            autoscaling_window: number | null,
+            scale_down_delay: number | null,
+            concurrency_target: number | null,
+            target_utilization_percentage: number | null,
+            target_in_flight_tokens: number | null,
+            max_scale_down_rate: number | null
+          },
+          cadence: ONE_TIME,
+          start_at: string,
+          end_at: string
+        }
+      )[],
+      delete_schedules?: string[]
+    } | null,
+    promotion_settings_override?: {
+      redeploy_on_promotion?: boolean | null,
+      rolling_deploy?: boolean | null,
+      promotion_cleanup_strategy?: KEEP | SCALE_TO_ZERO | DEACTIVATE | null,
+      rolling_deploy_config?: {
+        rolling_deploy_strategy?: REPLICA | null,
+        max_surge_percent?: number | null,
+        max_unavailable_percent?: number | null,
+        stabilization_time_seconds?: number | null,
+        replica_overhead_percent?: number | null
+      } | null,
+      ramp_up_while_promoting?: boolean | null,
+      ramp_up_duration_seconds?: number | null
+    } | null,
+    instance_type_id?: string | null
+  },
+  s3_key?: string | null,
+  disable_archive_download?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `object \| null` | No | A model. |
+| `deployment` | `object \| null` | No | A deployment of a model. |
+
+<AccordionGroup>
+<Accordion title="model full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  name?: string | null,
+  deployments_count?: number | null,
+  production_deployment_id?: string | null | null,
+  development_deployment_id?: string | null | null,
+  instance_type_name?: string | null,
+  team_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deployment full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  name?: string | null,
+  model_id?: string | null,
+  is_production?: boolean | null,
+  is_development?: boolean | null,
+  status?: string | null,
+  active_replica_count?: number | null,
+  autoscaling_settings?: {
+    min_replica?: number | null,
+    max_replica?: number | null,
+    autoscaling_window?: number | null | null,
+    scale_down_delay?: number | null | null,
+    concurrency_target?: number | null,
+    target_utilization_percentage?: number | null | null,
+    target_in_flight_tokens?: number | null | null,
+    max_scale_down_rate?: number | null | null
+  } | null | null,
+  instance_type_name?: string | null | null,
+  environment?: string | null | null,
+  labels?: {
+  } | null | null,
+  region?: {
+    slug?: string | null,
+    display_name?: string | null
+  } | null | null,
+  request_backpressure_settings?: {
+    policy?: string | null | null
+  } | null,
+  failure_reason?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## models.list
+
+`teams.models.list`
+
+Gets all models. (GET /v1/teams/&#123;team_id&#125;/models)
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.teams.models.list({ team_id: 'team1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `name` | `string \| null` | No | When set, returns only models with this exact name, if any. On a team-scoped route this matches at most one model; on the org-wide route it may match models in multiple teams, since names are unique only within a team. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `models` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="models full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  name?: string | null,
+  deployments_count?: number | null,
+  production_deployment_id?: string | null | null,
+  development_deployment_id?: string | null | null,
+  instance_type_name?: string | null,
+  team_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## regions.list
+
+`teams.regions.list`
+
+Lists regions available to a team. Lists the regions the team specified in the path can place deployments in.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.teams.regions.list({ team_id: 'team1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `regions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="regions full type">
+
+```text
+{
+  slug?: string | null,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## secrets.delete
+
+`teams.secrets.delete`
+
+Deletes a secret by name. Deletes a secret by name in the specified team, or in the caller's organization default team when no team is specified. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.teams.secrets.delete({ team_id: 'team1234', secret_name: 'corsair_example_secret' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `secret_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Name of the deleted secret |
+
+
+
+---
+
+## secrets.list
+
+`teams.secrets.list`
+
+Gets all secrets for a team (metadata only, no plain text keys).
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.teams.secrets.list({ team_id: 'team1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secrets` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="secrets full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  name?: string | null,
+  team_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## secrets.upsert
+
+`teams.secrets.upsert`
+
+Upserts a secret in a team. Creates a new secret or updates an existing secret if one with the provided name already exists. The name and creation date of the created or updated secret is returned. This secret belongs to the specified team. Replaces the value of an existing secret with the same name.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.teams.secrets.upsert({ team_id: 'team1234', name: 'example', value: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `name` | `string` | Yes | Name of the new or existing secret |
+| `value` | `string` | Yes | Value of the secret |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Stable identifier for the secret. Unchanged across rotation. |
+| `created_at` | `string \| null` | No | Time the secret was created in ISO 8601 format |
+| `name` | `string \| null` | No | Name of the secret |
+| `team_name` | `string \| null` | No | Name of the team the secret belongs to |
+
+
+
+---
+
+## trainingProjects.upsert
+
+`teams.trainingProjects.upsert`
+
+Upserts a training project in a specific team. Upserts a training project with the specified metadata for a team.
+
+**Risk:** `write`
+
+```ts
+await corsair.baseten.api.teams.trainingProjects.upsert({
+	team_id: 'team1234',
+	training_project: { name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+| `training_project` | `object` | Yes | Fields that can be upserted on a training project. |
+
+<AccordionGroup>
+<Accordion title="training_project full type">
+
+```text
+{
+  name: string,
+  project_accelerator?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `training_project` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="training_project full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  project_accelerator?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  team_name?: string | null | null,
+  latest_job?: {
+    bdn?: {
+      mounts?: {
+        source?: string | null,
+        path?: string | null,
+        include?: string[] | null,
+        exclude?: string[] | null
+      }[] | null
+    } | null,
+    id?: string | null,
+    created_at?: string | null,
+    current_status?: string | null,
+    error_message?: string | null | null,
+    instance_type?: {
+      id?: string | null,
+      name?: string | null,
+      memory_limit_mib?: number | null,
+      millicpu_limit?: number | null,
+      gpu_count?: number | null,
+      gpu_type?: string | null | null,
+      gpu_memory_limit_mib?: number | null | null
+    } | null,
+    node_count?: number | null,
+    updated_at?: string | null,
+    training_project_id?: string | null,
+    training_project?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    name?: string | null | null,
+    checkpoint_sync_status?: string | null | null,
+    priority?: number | null,
+    availability_model?: string | null,
+    user?: {
+      email?: string | null | null
+    } | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

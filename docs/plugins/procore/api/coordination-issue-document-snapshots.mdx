@@ -1,0 +1,239 @@
+---
+title: "Procore API: Coordination Issue Document Snapshots"
+sidebarTitle: "Coordination Issue Document Snapshots"
+description: "Procore API reference for Coordination Issue Document Snapshots: 4 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOnRestV20
+
+`coordinationIssueDocumentSnapshots.createOnRestV20`
+
+Create a document snapshot on a coordination issue (REST v2.0). Creates a new document snapshot linked to the coordination issue. The `snapshot_upload_uuid` must reference a previously uploaded file (via the Procore upload flow). The `DocumentSnapshotCreator` service creates a `ProstoreFile` from the upload UUID using `ProstoreFileCreator`. The snapshot record is then created with the resolved file and the provided document container/revision identifiers. A uniqueness constraint prevents duplicate snapshots for the same `prostore_file` on the same coordination issue (scoped to non-deleted records). Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.coordinationIssueDocumentSnapshots.createOnRestV20({
+	company_id: '8',
+	project_id: '6778',
+	coordination_issue_id: '725092',
+	snapshot_upload_uuid: '7b3c8752-e03e-417f-bb57-46bb5aca1139',
+	document_container_id: '1001',
+	document_revision_id: '2001',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `coordination_issue_id` | `string` | Yes | Coordination Issue ID (numeric) |
+| `snapshot_upload_uuid` | `string` | Yes | UUID of the previously uploaded snapshot file. The server creates the corresponding `ProstoreFile` using `ProstoreFileCreator`. |
+| `document_container_id` | `string` | Yes | The document container (folder) the source document belongs to. |
+| `document_name` | `string` | No | Human-readable name of the source document. Surfaced as the coordination issue's source file for outside-workflow (document snapshot) issues. Optional; limited to 255 characters by a database check constraint. |
+| `document_revision_id` | `string` | Yes | The document revision id from which the snapshot was taken. |
+| `document_revision_version_id` | `string` | No | The specific document revision version id for this snapshot (optional). |
+| `viewer_doc_id` | `string` | No | Identifier for the document viewer type associated with this snapshot. Used to determine which viewer to use when displaying the document. Optional. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  document_container_id?: string | number | null,
+  document_name?: string | number | null,
+  document_revision_id?: string | number | null,
+  document_revision_version_id?: string | number | null,
+  viewer_doc_id?: string | number | null | null,
+  created_at?: string | number | null,
+  prostore_file?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    url?: string | number | null,
+    content_type?: string | number | null,
+    viewable?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteFromRestV20
+
+`coordinationIssueDocumentSnapshots.deleteFromRestV20`
+
+Delete a document snapshot from a coordination issue (REST v2.0). Soft-deletes the document snapshot (`acts_as_paranoid` — sets `deleted_at`). The snapshot must belong to the specified coordination issue. Success response: `head :ok` — HTTP 200 with no response body.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.coordinationIssueDocumentSnapshots.deleteFromRestV20({
+	company_id: '8',
+	project_id: '6778',
+	coordination_issue_id: '725092',
+	id: '762537',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `coordination_issue_id` | `string` | Yes | Coordination Issue ID (numeric) |
+| `id` | `string` | Yes | Document Snapshot ID (numeric) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## listForRestV20
+
+`coordinationIssueDocumentSnapshots.listForRestV20`
+
+List document snapshots for a coordination issue (REST v2.0). Returns all document snapshots associated with the coordination issue. Each snapshot represents a point-in-time capture of a document revision linked to the issue. The response includes the snapshot metadata (`document_container_id`, `document_revision_id`, `document_revision_version_id`, `viewer_doc_id`, `created_at`) and the nested `prostore_file` object with file URL, name, content type, and viewable status. No pagination — all snapshots for the issue are returned in a single response. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.coordinationIssueDocumentSnapshots.listForRestV20({ company_id: '8', project_id: '6778', coordination_issue_id: '725092' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `coordination_issue_id` | `string` | Yes | Coordination Issue ID (numeric) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  document_container_id?: string | number | null,
+  document_name?: string | number | null,
+  document_revision_id?: string | number | null,
+  document_revision_version_id?: string | number | null,
+  viewer_doc_id?: string | number | null | null,
+  created_at?: string | number | null,
+  prostore_file?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    url?: string | number | null,
+    content_type?: string | number | null,
+    viewable?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateOnRestV20
+
+`coordinationIssueDocumentSnapshots.updateOnRestV20`
+
+Update a document snapshot on a coordination issue (REST v2.0). Updates the document snapshot by replacing the existing `ProstoreFile` with a new one created from the provided `snapshot_upload_uuid`. The old `ProstoreFile` is destroyed after the snapshot is updated. The `DocumentSnapshotUpdater` service validates the upload UUID, creates a new `ProstoreFile` using `ProstoreFileCreator`, updates the snapshot record, and then destroys the old file. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.coordinationIssueDocumentSnapshots.updateOnRestV20({
+	company_id: '8',
+	project_id: '6778',
+	coordination_issue_id: '725092',
+	id: '762537',
+	snapshot_upload_uuid: '8c4d9863-f14f-528a-cc68-57cc6bdb2240',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `coordination_issue_id` | `string` | Yes | Coordination Issue ID (numeric) |
+| `id` | `string` | Yes | Document Snapshot ID (numeric) |
+| `snapshot_upload_uuid` | `string` | Yes | UUID of the new uploaded snapshot file. The server creates a new `ProstoreFile` from this upload, replaces the existing file on the snapshot, and destroys the old `ProstoreFile`. |
+| `document_name` | `string` | No | Human-readable name of the source document. Optional; when provided it updates the snapshot's stored name. Limited to 255 characters by a database check constraint. |
+| `viewer_doc_id` | `string` | No | Identifier for the document viewer type associated with this snapshot. Used to determine which viewer to use when displaying the document. Optional; when provided it updates the snapshot's viewer doc id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  document_container_id?: string | number | null,
+  document_name?: string | number | null,
+  document_revision_id?: string | number | null,
+  document_revision_version_id?: string | number | null,
+  viewer_doc_id?: string | number | null | null,
+  created_at?: string | number | null,
+  prostore_file?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    url?: string | number | null,
+    content_type?: string | number | null,
+    viewable?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

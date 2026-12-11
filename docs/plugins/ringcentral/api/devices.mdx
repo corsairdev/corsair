@@ -1,0 +1,1729 @@
+---
+title: "RingCentral API: Devices"
+sidebarTitle: "Devices"
+description: "RingCentral API reference for Devices: 9 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMany
+
+`devices.addMany`
+
+Add BYOD Devices. Adds multiple BYOD (customer provided) devices to an account. It adds devices (and their lines) to the account, which RingCentral bills. App permission: EditAccounts. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.devices.addMany({
+	accountId: '~',
+	records: [{
+		extension: { id: '1724279001' },
+		type: 'OtherPhone',
+		emergency: {
+			address: {
+				street: '20 Davis Dr',
+				city: 'Belmont',
+				state: 'CA',
+				zip: '94002',
+				country: 'US',
+			},
+		},
+		phoneInfo: { tollType: 'Toll' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `records` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  costCenterId?: string,
+  extension: {
+    id: string
+  },
+  type: OtherPhone | WebRTC,
+  emergency: {
+    address: {
+      street: string,
+      street2?: string,
+      city: string,
+      state?: string,
+      zip: string,
+      country: string
+    }
+  } | {
+    location: {
+      id: string
+    }
+  },
+  phoneInfo: {
+    tollType: Toll | TollFree
+  } | {
+    preferredAreaCode: string
+  } | {
+    phoneNumber: string,
+    reservationId?: string
+  } | {
+    phoneNumberId: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+(
+  {
+    successful?: boolean | null,
+    id?: string | null,
+    extension?: {
+      id?: string | null
+    } | null,
+    phoneNumber?: string | null
+  } | {
+    successful?: boolean | null,
+    errors?: {
+      errorCode?: string | null,
+      message?: string | null,
+      parameterName?: string | null,
+      parameterValue?: string | null
+    }[] | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`devices.delete`
+
+Remove phone line. Disassociates a phone line (DL & Device) from an extension: if the value of `keepAssetsInInventory` is `true`, the given device is moved to unassigned devices and the number is moved to the number inventory; if the value of `keepAssetsInInventory` is `false`, the given device and number is removed from the account; if the parameter `keepAssetsInInventory` is not set (empty body), default value `true` is set. App permission: EditAccounts. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.devices.delete({ accountId: '~', deviceId: '65462346462', keepAssetsInInventory: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `deviceId` | `string` | Yes | Internal identifier of a source device |
+| `keepAssetsInInventory` | `boolean` | Yes | The flag that controls what to do with the number and device: - if the value of `keepAssetsInInventory` is `true`, the given device is moved to unassigned devices and the number is moved to the number inventory; - if the value of `keepAssetsInInventory` is `false`, the given device and number is removed from the account; - if the parameter `keepAssetsInInventory` is not set (empty body) or the value of the parameter is empty, default value `true` is set. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  name?: string | null,
+  serial?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`devices.get`
+
+Get Device. Returns account device(s) by their ID(s). App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.devices.get({ accountId: '~', deviceId: '65462346462' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `deviceId` | `string` | Yes | Internal identifier of a device |
+| `syncEmergencyAddress` | `boolean` | No | Specifies if an emergency address should be synchronized or not |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a device |
+| `uri` | `string \| null` | No | Canonical URI of a device |
+| `sku` | `string \| null` | No | Device identification number (SKU, Stock Keeping Unit) in the format TP-ID [-AT-AC], where TP is device type (HP for RC desk phones, DV for all other devices including soft phones); ID - device model ID; AT - add-on type ID; AC - add-on count (if any). For example 'HP-56-2-2' |
+| `type` | `string \| null` | No | Device type |
+| `name` | `string \| null` | No | Device name. Mandatory if ordering SoftPhone or OtherPhone. Optional for HardPhone. If not specified for HardPhone, then a device model is used as a device name |
+| `serial` | `string \| null` | No | Serial number for HardPhone (is returned only when the phone is shipped and provisioned); endpoint ID for SoftPhone and mobile applications |
+| `status` | `string \| null` | No | Device status |
+| `computerName` | `string \| null` | No | Computer name (for devices of `SoftPhone` type only) |
+| `model` | `object \| null` | No | HardPhone model information |
+| `extension` | `object \| null` | No | This attribute can be omitted for unassigned devices |
+| `emergency` | `object \| null` | No | Device emergency settings |
+| `emergencyServiceAddress` | `object \| null` | No | Address for emergency cases. The same emergency address is assigned to all the numbers of one device |
+| `phoneLines` | `object[] \| null` | No | Phone lines information |
+| `shipping` | `object \| null` | No | Shipping information, according to which devices (in case of HardPhone) or e911 stickers (in case of SoftPhone and OtherPhone) will be delivered to the customer |
+| `boxBillingId` | `number \| null` | No | Box billing identifier of a device. Applicable only for devices of `HardPhone` type. It is an alternative way to identify the device to be ordered. Either `model` structure, or `boxBillingId` must be specified |
+| `useAsCommonPhone` | `boolean \| null` | No | Supported only for devices assigned to Limited extensions. If true, enables users to log in to this phone as a common phone. |
+| `hotDeskDevice` | `boolean \| null` | No | This flag indicates whether this device is used for hot desking or not |
+| `inCompanyNet` | `boolean \| null` | No | Network location status. `true` if the device is located in the configured corporate network (On-Net); `false` for Off-Net location. Parameter is not returned if `EmergencyAddressAutoUpdate` feature is not enabled for the account/user, or if device network location is not determined |
+| `site` | `object \| null` | No | Site data |
+| `lastLocationReportTime` | `string \| null` | No | Date/time of receiving last location report in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format including timezone, for example *2016-03-10T18:07:52.534Z |
+| `linePooling` | `string \| null` | No | Pooling type of device: - `Host` - device with a standalone paid phone line which can be linked to soft phone client instance; - `Guest` - device with a linked phone line; - `None` - device without a phone line or with a specific line (free, BLA, etc.) |
+| `billingStatement` | `object \| null` | No | Billing information. Returned for device update request if `prestatement` query parameter is set to 'true' |
+
+<AccordionGroup>
+<Accordion title="model full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  addons?: {
+    id?: string | null,
+    name?: string | null,
+    count?: number | null
+  }[] | null,
+  deviceClass?: string | null,
+  features?: string[] | null,
+  lineCount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extension full type">
+
+```text
+{
+  id?: number | null,
+  uri?: string | null,
+  extensionNumber?: string | null,
+  partnerId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="emergency full type">
+
+```text
+{
+  address?: {
+    country?: string | null,
+    countryId?: string | null,
+    countryIsoCode?: string | null,
+    countryName?: string | null,
+    state?: string | null,
+    stateId?: string | null,
+    stateIsoCode?: string | null,
+    stateName?: string | null,
+    city?: string | null,
+    street?: string | null,
+    street2?: string | null,
+    zip?: string | null,
+    customerName?: string | null
+  } | null,
+  location?: {
+    id?: string | null,
+    name?: string | null,
+    addressFormatId?: string | null
+  } | null,
+  outOfCountry?: boolean | null,
+  addressStatus?: string | null,
+  visibility?: string | null,
+  syncStatus?: string | null,
+  addressEditableStatus?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="emergencyServiceAddress full type">
+
+```text
+{
+  street?: string | null,
+  street2?: string | null,
+  city?: string | null,
+  zip?: string | null,
+  customerName?: string | null,
+  state?: string | null,
+  stateId?: string | null,
+  stateIsoCode?: string | null,
+  stateName?: string | null,
+  countryId?: string | null,
+  countryIsoCode?: string | null,
+  country?: string | null,
+  countryName?: string | null,
+  outOfCountry?: boolean | null,
+  syncStatus?: string | null,
+  additionalCustomerName?: string | null,
+  customerEmail?: string | null,
+  additionalCustomerEmail?: string | null,
+  customerPhone?: string | null,
+  additionalCustomerPhone?: string | null,
+  lineProvisioningStatus?: string | null,
+  taxId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phoneLines full type">
+
+```text
+{
+  id?: string | null,
+  lineType?: string | null,
+  phoneInfo?: {
+    id?: number | null,
+    country?: {
+      id?: string | null,
+      uri?: string | null,
+      name?: string | null
+    } | null,
+    extension?: {
+      id?: string | null,
+      uri?: string | null,
+      extensionNumber?: string | null,
+      partnerId?: string | null
+    } | null,
+    label?: string | null,
+    location?: string | null,
+    paymentType?: string | null,
+    phoneNumber?: string | null,
+    status?: string | null,
+    type?: string | null,
+    usageType?: string | null
+  } | null,
+  emergencyAddress?: {
+    required?: boolean | null,
+    localOnly?: boolean | null,
+    lineProvisioningStatus?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  status?: string | null,
+  carrier?: string | null,
+  trackingNumber?: string | null,
+  method?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  address?: {
+    customerName?: string | null,
+    additionalCustomerName?: string | null,
+    customerEmail?: string | null,
+    additionalCustomerEmail?: string | null,
+    customerPhone?: string | null,
+    additionalCustomerPhone?: string | null,
+    street?: string | null,
+    street2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    stateId?: string | null,
+    stateIsoCode?: string | null,
+    stateName?: string | null,
+    countryId?: string | null,
+    countryIsoCode?: string | null,
+    country?: string | null,
+    countryName?: string | null,
+    zip?: string | null,
+    taxId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="site full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billingStatement full type">
+
+```text
+{
+  currency?: string | null,
+  charges?: {
+    description?: string | null,
+    amount?: number | null,
+    feature?: string | null,
+    freeServiceCredit?: number | null
+  }[] | null,
+  fees?: {
+    description?: string | null,
+    amount?: number | null,
+    freeServiceCredit?: number | null
+  }[] | null,
+  totalCharged?: number | null,
+  totalCharges?: number | null,
+  totalFees?: number | null,
+  subtotal?: number | null,
+  totalFreeServiceCredit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSipInfo
+
+`devices.getSipInfo`
+
+Get Device SIP Info. Returns device SIP information. The result has the device's SIP credentials (user name and password). App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.devices.getSipInfo({ accountId: '~', deviceId: '65462346462' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `deviceId` | `string` | Yes | Internal identifier of a device |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string \| null` | No | SIP domain |
+| `outboundProxies` | `object[] \| null` | No | List of outbound proxies |
+| `userName` | `string \| null` | No | User credentials |
+| `password` | `string \| null` | No | User password |
+| `authorizationId` | `string \| null` | No | Internal identifier for SIP authorization |
+
+<AccordionGroup>
+<Accordion title="outboundProxies full type">
+
+```text
+{
+  region?: string | null,
+  proxy?: string | null,
+  proxyTLS?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForExtension
+
+`devices.listForExtension`
+
+List Extension Devices. Returns devices of an extension or multiple extensions by their ID(s). Batch request is supported. App permission: ReadAccounts. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.devices.listForExtension({ accountId: '~', extensionId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `page` | `number` | No | The result set page number (1-indexed) to return |
+| `perPage` | `number` | No | The number of items per page. If provided value in the request is greater than a maximum, the maximum value is applied |
+| `linePooling` | `Host \| Guest \| None` | No | Pooling type of device - Host - a device with standalone paid phone line which can be linked to a soft client instance - Guest - a device with a linked phone line - None - a device without a phone line or with specific line (free, BLA, etc.) |
+| `feature` | `BLA \| CommonPhone \| Intercom \| Paging \| HELD` | No | Device feature |
+| `type` | `HardPhone \| SoftPhone \| OtherPhone \| MobileDevice \| BLA \| Paging \| WebPhone \| WebRTC \| Room` | No | Device type |
+| `lineType` | `Unknown \| Standalone \| StandaloneFree \| BlaPrimary \| BlaSecondary` | No | The type of phone line |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uri` | `string \| null` | No | Link to a list of extension devices |
+| `records` | `object[] \| null` | No | List of extension devices |
+| `navigation` | `object \| null` | No | Links to other pages of the current result set |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  uri?: string | null,
+  sku?: string | null,
+  type?: string | null,
+  name?: string | null,
+  serial?: string | null,
+  status?: string | null,
+  computerName?: string | null,
+  model?: {
+    id?: string | null,
+    name?: string | null,
+    addons?: {
+      id?: string | null,
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    deviceClass?: string | null,
+    features?: string[] | null,
+    lineCount?: number | null
+  } | null,
+  extension?: {
+    id?: number | null,
+    uri?: string | null,
+    extensionNumber?: string | null,
+    partnerId?: string | null
+  } | null,
+  emergency?: {
+    address?: {
+      country?: string | null,
+      countryId?: string | null,
+      countryIsoCode?: string | null,
+      countryName?: string | null,
+      state?: string | null,
+      stateId?: string | null,
+      stateIsoCode?: string | null,
+      stateName?: string | null,
+      city?: string | null,
+      street?: string | null,
+      street2?: string | null,
+      zip?: string | null,
+      customerName?: string | null
+    } | null,
+    location?: {
+      id?: string | null,
+      name?: string | null,
+      addressFormatId?: string | null
+    } | null,
+    outOfCountry?: boolean | null,
+    addressStatus?: string | null,
+    visibility?: string | null,
+    syncStatus?: string | null,
+    addressEditableStatus?: string | null
+  } | null,
+  emergencyServiceAddress?: {
+    street?: string | null,
+    street2?: string | null,
+    city?: string | null,
+    zip?: string | null,
+    customerName?: string | null,
+    state?: string | null,
+    stateId?: string | null,
+    stateIsoCode?: string | null,
+    stateName?: string | null,
+    countryId?: string | null,
+    countryIsoCode?: string | null,
+    country?: string | null,
+    countryName?: string | null,
+    outOfCountry?: boolean | null,
+    syncStatus?: string | null,
+    additionalCustomerName?: string | null,
+    customerEmail?: string | null,
+    additionalCustomerEmail?: string | null,
+    customerPhone?: string | null,
+    additionalCustomerPhone?: string | null,
+    lineProvisioningStatus?: string | null,
+    taxId?: string | null
+  } | null,
+  phoneLines?: {
+    id?: string | null,
+    lineType?: string | null,
+    phoneInfo?: {
+      id?: number | null,
+      country?: {
+        id?: string | null,
+        uri?: string | null,
+        name?: string | null
+      } | null,
+      extension?: {
+        id?: string | null,
+        uri?: string | null,
+        extensionNumber?: string | null,
+        partnerId?: string | null
+      } | null,
+      label?: string | null,
+      location?: string | null,
+      paymentType?: string | null,
+      phoneNumber?: string | null,
+      status?: string | null,
+      type?: string | null,
+      usageType?: string | null
+    } | null,
+    emergencyAddress?: {
+      required?: boolean | null,
+      localOnly?: boolean | null,
+      lineProvisioningStatus?: string | null
+    } | null
+  }[] | null,
+  shipping?: {
+    status?: string | null,
+    carrier?: string | null,
+    trackingNumber?: string | null,
+    method?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    address?: {
+      customerName?: string | null,
+      additionalCustomerName?: string | null,
+      customerEmail?: string | null,
+      additionalCustomerEmail?: string | null,
+      customerPhone?: string | null,
+      additionalCustomerPhone?: string | null,
+      street?: string | null,
+      street2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      stateId?: string | null,
+      stateIsoCode?: string | null,
+      stateName?: string | null,
+      countryId?: string | null,
+      countryIsoCode?: string | null,
+      country?: string | null,
+      countryName?: string | null,
+      zip?: string | null,
+      taxId?: string | null
+    } | null
+  } | null,
+  boxBillingId?: number | null,
+  useAsCommonPhone?: boolean | null,
+  hotDeskDevice?: boolean | null,
+  inCompanyNet?: boolean | null,
+  site?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  lastLocationReportTime?: string | null,
+  linePooling?: string | null,
+  billingStatement?: {
+    currency?: string | null,
+    charges?: {
+      description?: string | null,
+      amount?: number | null,
+      feature?: string | null,
+      freeServiceCredit?: number | null
+    }[] | null,
+    fees?: {
+      description?: string | null,
+      amount?: number | null,
+      freeServiceCredit?: number | null
+    }[] | null,
+    totalCharged?: number | null,
+    totalCharges?: number | null,
+    totalFees?: number | null,
+    subtotal?: number | null,
+    totalFreeServiceCredit?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="navigation full type">
+
+```text
+{
+  firstPage?: {
+    uri?: string | null
+  } | null,
+  nextPage?: {
+    uri?: string | null
+  } | null,
+  previousPage?: {
+    uri?: string | null
+  } | null,
+  lastPage?: {
+    uri?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  perPage?: number | null,
+  page?: number | null,
+  pageStart?: number | null,
+  pageEnd?: number | null,
+  totalPages?: number | null,
+  totalElements?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## registerSip
+
+`devices.registerSip`
+
+Register Device. Creates SIP registration of a device/application (WebPhone, Mobile, Softphone). It provisions a SIP device and returns its SIP credentials (user name and password). App permission: VoipCalling. Rate limit group: Heavy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.devices.registerSip({
+	device: { computerName: 'FRONTDESK-PC' },
+	sipInfo: [{ transport: 'UDP' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device` | `object` | No | Device information |
+| `sipInfo` | `object[]` | No | SIP settings for device |
+| `softPhoneLineReassignment` | `None \| Initialize \| Reassign` | No | Supported for Softphone clients only. If 'SoftphoneLineReassignment' feature is enabled the reassignment process can be initialized, however if there is no DL for the given user's device then SPR-131 error code will be returned. |
+
+<AccordionGroup>
+<Accordion title="device full type">
+
+```text
+{
+  id?: string,
+  appExternalId?: string,
+  computerName?: string,
+  serial?: string
+}
+```
+</Accordion>
+
+<Accordion title="sipInfo full type">
+
+```text
+{
+  transport?: UDP | TCP | TLS | WSS
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `device` | `object \| null` | No | — |
+| `sipInfo` | `object[] \| null` | No | SIP settings for device |
+| `sipInfoPstn` | `object[] \| null` | No | SIP PSTN settings for device |
+| `sipFlags` | `object \| null` | No | SIP flags information |
+| `sipErrorCodes` | `string[] \| null` | No | — |
+| `pollingInterval` | `number \| null` | No | Suggested interval in seconds to periodically call SIP-provision API and update the local cache |
+
+<AccordionGroup>
+<Accordion title="device full type">
+
+```text
+{
+  uri?: string | null,
+  id?: string | null,
+  type?: string | null,
+  sku?: string | null,
+  status?: string | null,
+  name?: string | null,
+  serial?: string | null,
+  computerName?: string | null,
+  model?: {
+    id?: string | null,
+    name?: string | null,
+    addons?: {
+      id?: string | null,
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    features?: string[] | null
+  } | null,
+  extension?: {
+    id?: number | null,
+    uri?: string | null,
+    extensionNumber?: string | null
+  } | null,
+  emergencyServiceAddress?: {
+    street?: string | null,
+    street2?: string | null,
+    city?: string | null,
+    zip?: string | null,
+    customerName?: string | null,
+    state?: string | null,
+    stateId?: string | null,
+    stateIsoCode?: string | null,
+    stateName?: string | null,
+    countryId?: string | null,
+    countryIsoCode?: string | null,
+    country?: string | null,
+    countryName?: string | null,
+    outOfCountry?: boolean | null
+  } | null,
+  emergency?: {
+    address?: {
+      street?: string | null,
+      street2?: string | null,
+      city?: string | null,
+      zip?: string | null,
+      customerName?: string | null,
+      state?: string | null,
+      stateId?: string | null,
+      stateIsoCode?: string | null,
+      stateName?: string | null,
+      countryId?: string | null,
+      countryIsoCode?: string | null,
+      country?: string | null,
+      countryName?: string | null,
+      outOfCountry?: boolean | null
+    } | {
+      street?: string | null,
+      street2?: string | null,
+      city?: string | null,
+      zip?: string | null,
+      customerName?: string | null,
+      state?: string | null,
+      stateId?: string | null,
+      stateIsoCode?: string | null,
+      stateName?: string | null,
+      countryId?: string | null,
+      countryIsoCode?: string | null,
+      country?: string | null,
+      countryName?: string | null,
+      outOfCountry?: boolean | null,
+      buildingName?: string | null,
+      streetType?: string | null,
+      buildingNumber?: string | null
+    } | {
+      street?: string | null,
+      street2?: string | null,
+      city?: string | null,
+      zip?: string | null,
+      customerName?: string | null,
+      state?: string | null,
+      stateId?: string | null,
+      stateIsoCode?: string | null,
+      stateName?: string | null,
+      countryId?: string | null,
+      countryIsoCode?: string | null,
+      country?: string | null,
+      countryName?: string | null,
+      outOfCountry?: boolean | null,
+      buildingName?: string | null,
+      buildingNumber?: string | null
+    } | null,
+    location?: {
+      id?: string | null,
+      name?: string | null,
+      addressFormatId?: string | null
+    } | null,
+    outOfCountry?: boolean | null,
+    addressStatus?: string | null,
+    visibility?: string | null,
+    syncStatus?: string | null,
+    addressEditableStatus?: string | null,
+    addressRequired?: boolean | null,
+    addressLocationOnly?: boolean | null
+  } | null,
+  shipping?: {
+    status?: string | null,
+    carrier?: string | null,
+    trackingNumber?: string | null,
+    method?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    address?: {
+      customerName?: string | null,
+      additionalCustomerName?: string | null,
+      customerEmail?: string | null,
+      additionalCustomerEmail?: string | null,
+      customerPhone?: string | null,
+      additionalCustomerPhone?: string | null,
+      street?: string | null,
+      street2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      stateId?: string | null,
+      stateIsoCode?: string | null,
+      stateName?: string | null,
+      countryId?: string | null,
+      countryIsoCode?: string | null,
+      country?: string | null,
+      countryName?: string | null,
+      zip?: string | null,
+      taxId?: string | null
+    } | null
+  } | null,
+  phoneLines?: {
+    id?: string | null,
+    lineType?: string | null,
+    emergencyAddress?: {
+      required?: boolean | null,
+      localOnly?: boolean | null
+    } | null,
+    phoneInfo?: {
+      id?: number | null,
+      country?: {
+        id?: string | null,
+        uri?: string | null,
+        name?: string | null
+      } | null,
+      paymentType?: string | null,
+      phoneNumber?: string | null,
+      usageType?: string | null,
+      type?: string | null
+    } | null
+  }[] | null,
+  boxBillingId?: number | null,
+  useAsCommonPhone?: boolean | null,
+  linePooling?: string | null,
+  inCompanyNet?: boolean | null,
+  site?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  lastLocationReportTime?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sipInfo full type">
+
+```text
+{
+  username?: string | null,
+  password?: string | null,
+  authorizationTypes?: string[] | null,
+  authorizationId?: string | null,
+  domain?: string | null,
+  outboundProxy?: string | null,
+  outboundProxyIPv6?: string | null,
+  outboundProxyBackup?: string | null,
+  outboundProxyIPv6Backup?: string | null,
+  transport?: string | null,
+  certificate?: string | null,
+  switchBackInterval?: number | null,
+  stunServers?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sipInfoPstn full type">
+
+```text
+{
+  username?: string | null,
+  password?: string | null,
+  authorizationTypes?: string[] | null,
+  authorizationId?: string | null,
+  domain?: string | null,
+  outboundProxy?: string | null,
+  outboundProxyIPv6?: string | null,
+  outboundProxyBackup?: string | null,
+  outboundProxyIPv6Backup?: string | null,
+  transport?: string | null,
+  certificate?: string | null,
+  switchBackInterval?: number | null,
+  stunServers?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sipFlags full type">
+
+```text
+{
+  voipFeatureEnabled?: boolean | null,
+  voipCountryBlocked?: boolean | null,
+  outboundCallsEnabled?: boolean | null,
+  dscpEnabled?: boolean | null,
+  dscpSignaling?: number | null,
+  dscpVoice?: number | null,
+  dscpVideo?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`devices.replace`
+
+Swap Devices. Replaces the user device with another device, which is assigned to an extension or is stored in the inventory of the same account. Currently, the following device types can be swapped - `HardPhone` and `OtherPhone`. Please note: This method allows replacing a device itself, while a phone number, a digital Line and an emergency address associated with this device remain unchanged and will still work together in a chain with the replacement device. If a target device is from the inventory, then a source device will be moved to the inventory, and a target device will be assigned to the current extension. It moves the user's line to another device. App permission: EditAccounts. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.devices.replace({
+	accountId: '~',
+	extensionId: '~',
+	deviceId: '65462346462',
+	targetDeviceId: '8459879873',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `extensionId` | `string` | Yes | Internal identifier of the RingCentral extension/user (can be set to "~" to indicate that the extension associated with current authorization session should be used) |
+| `deviceId` | `string` | Yes | Internal identifier of a source device that is currently assigned to the given extension |
+| `targetDeviceId` | `string` | No | Internal identifier of a target device, to which the current one will be swapped |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RingCentral accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`devices.update`
+
+Update Device. Updates account device(s) by their ID(s). It can change the phone's lines and emergency address. App permission: EditAccounts. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.devices.update({
+	accountId: '~',
+	deviceId: '65462346462',
+	emergencyServiceAddress: { stateId: '16', countryId: '1' },
+	emergency: {
+		address: { countryId: '1', stateId: '16' },
+	},
+	name: 'Reception desk phone',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `deviceId` | `string` | Yes | Internal identifier of a device |
+| `prestatement` | `boolean` | No | — |
+| `emergencyServiceAddress` | `object` | No | Address for emergency cases. The same emergency address is assigned to all numbers of a single device. If the emergency address is also specified in `emergency` resource, then this value is ignored |
+| `emergency` | `object` | No | Device emergency settings |
+| `extension` | `object` | No | Information on extension that the device is assigned to |
+| `phoneLines` | `object` | No | Information on phone lines added to a device |
+| `useAsCommonPhone` | `boolean` | No | Supported only for devices assigned to Limited extensions. If true, enables users to log in to this phone as a common phone |
+| `name` | `string` | No | Device label, maximum number of symbols is 64 |
+
+<AccordionGroup>
+<Accordion title="emergencyServiceAddress full type">
+
+```text
+{
+  street?: string,
+  street2?: string,
+  city?: string,
+  zip?: string,
+  customerName?: string,
+  state?: string,
+  stateId?: string,
+  country?: string,
+  countryId?: string
+}
+```
+</Accordion>
+
+<Accordion title="emergency full type">
+
+```text
+{
+  address?: {
+    country?: string,
+    countryId?: string,
+    countryIsoCode?: string,
+    countryName?: string,
+    state?: string,
+    stateId?: string,
+    stateIsoCode?: string,
+    stateName?: string,
+    city?: string,
+    street?: string,
+    street2?: string,
+    zip?: string,
+    customerName?: string
+  },
+  location?: {
+    id?: string,
+    name?: string,
+    addressFormatId?: string
+  },
+  outOfCountry?: boolean,
+  addressStatus?: Valid | Invalid | Provisioning,
+  visibility?: Private | Public,
+  syncStatus?: Verified | Updated | Deleted | NotRequired | Unsupported | Failed,
+  addressEditableStatus?: MainDevice | AnyDevice
+}
+```
+</Accordion>
+
+<Accordion title="extension full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="phoneLines full type">
+
+```text
+{
+  phoneLines?: {
+    id?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a device |
+| `uri` | `string \| null` | No | Canonical URI of a device |
+| `sku` | `string \| null` | No | Device identification number (SKU, Stock Keeping Unit) in the format TP-ID [-AT-AC], where TP is device type (HP for RC desk phones, DV for all other devices including soft phones); ID - device model ID; AT - add-on type ID; AC - add-on count (if any). For example 'HP-56-2-2' |
+| `type` | `string \| null` | No | Device type |
+| `name` | `string \| null` | No | Device name. Mandatory if ordering SoftPhone or OtherPhone. Optional for HardPhone. If not specified for HardPhone, then a device model is used as a device name |
+| `serial` | `string \| null` | No | Serial number for HardPhone (is returned only when the phone is shipped and provisioned); endpoint ID for SoftPhone and mobile applications |
+| `status` | `string \| null` | No | Device status |
+| `computerName` | `string \| null` | No | Computer name (for devices of `SoftPhone` type only) |
+| `model` | `object \| null` | No | HardPhone model information |
+| `extension` | `object \| null` | No | This attribute can be omitted for unassigned devices |
+| `emergency` | `object \| null` | No | Device emergency settings |
+| `emergencyServiceAddress` | `object \| null` | No | Address for emergency cases. The same emergency address is assigned to all the numbers of one device |
+| `phoneLines` | `object[] \| null` | No | Phone lines information |
+| `shipping` | `object \| null` | No | Shipping information, according to which devices (in case of HardPhone) or e911 stickers (in case of SoftPhone and OtherPhone) will be delivered to the customer |
+| `boxBillingId` | `number \| null` | No | Box billing identifier of a device. Applicable only for devices of `HardPhone` type. It is an alternative way to identify the device to be ordered. Either `model` structure, or `boxBillingId` must be specified |
+| `useAsCommonPhone` | `boolean \| null` | No | Supported only for devices assigned to Limited extensions. If true, enables users to log in to this phone as a common phone. |
+| `hotDeskDevice` | `boolean \| null` | No | This flag indicates whether this device is used for hot desking or not |
+| `inCompanyNet` | `boolean \| null` | No | Network location status. `true` if the device is located in the configured corporate network (On-Net); `false` for Off-Net location. Parameter is not returned if `EmergencyAddressAutoUpdate` feature is not enabled for the account/user, or if device network location is not determined |
+| `site` | `object \| null` | No | Site data |
+| `lastLocationReportTime` | `string \| null` | No | Date/time of receiving last location report in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format including timezone, for example *2016-03-10T18:07:52.534Z |
+| `linePooling` | `string \| null` | No | Pooling type of device: - `Host` - device with a standalone paid phone line which can be linked to soft phone client instance; - `Guest` - device with a linked phone line; - `None` - device without a phone line or with a specific line (free, BLA, etc.) |
+| `billingStatement` | `object \| null` | No | Billing information. Returned for device update request if `prestatement` query parameter is set to 'true' |
+
+<AccordionGroup>
+<Accordion title="model full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  addons?: {
+    id?: string | null,
+    name?: string | null,
+    count?: number | null
+  }[] | null,
+  deviceClass?: string | null,
+  features?: string[] | null,
+  lineCount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extension full type">
+
+```text
+{
+  id?: number | null,
+  uri?: string | null,
+  extensionNumber?: string | null,
+  partnerId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="emergency full type">
+
+```text
+{
+  address?: {
+    country?: string | null,
+    countryId?: string | null,
+    countryIsoCode?: string | null,
+    countryName?: string | null,
+    state?: string | null,
+    stateId?: string | null,
+    stateIsoCode?: string | null,
+    stateName?: string | null,
+    city?: string | null,
+    street?: string | null,
+    street2?: string | null,
+    zip?: string | null,
+    customerName?: string | null
+  } | null,
+  location?: {
+    id?: string | null,
+    name?: string | null,
+    addressFormatId?: string | null
+  } | null,
+  outOfCountry?: boolean | null,
+  addressStatus?: string | null,
+  visibility?: string | null,
+  syncStatus?: string | null,
+  addressEditableStatus?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="emergencyServiceAddress full type">
+
+```text
+{
+  street?: string | null,
+  street2?: string | null,
+  city?: string | null,
+  zip?: string | null,
+  customerName?: string | null,
+  state?: string | null,
+  stateId?: string | null,
+  stateIsoCode?: string | null,
+  stateName?: string | null,
+  countryId?: string | null,
+  countryIsoCode?: string | null,
+  country?: string | null,
+  countryName?: string | null,
+  outOfCountry?: boolean | null,
+  syncStatus?: string | null,
+  additionalCustomerName?: string | null,
+  customerEmail?: string | null,
+  additionalCustomerEmail?: string | null,
+  customerPhone?: string | null,
+  additionalCustomerPhone?: string | null,
+  lineProvisioningStatus?: string | null,
+  taxId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phoneLines full type">
+
+```text
+{
+  id?: string | null,
+  lineType?: string | null,
+  phoneInfo?: {
+    id?: number | null,
+    country?: {
+      id?: string | null,
+      uri?: string | null,
+      name?: string | null
+    } | null,
+    extension?: {
+      id?: string | null,
+      uri?: string | null,
+      extensionNumber?: string | null,
+      partnerId?: string | null
+    } | null,
+    label?: string | null,
+    location?: string | null,
+    paymentType?: string | null,
+    phoneNumber?: string | null,
+    status?: string | null,
+    type?: string | null,
+    usageType?: string | null
+  } | null,
+  emergencyAddress?: {
+    required?: boolean | null,
+    localOnly?: boolean | null,
+    lineProvisioningStatus?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  status?: string | null,
+  carrier?: string | null,
+  trackingNumber?: string | null,
+  method?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  address?: {
+    customerName?: string | null,
+    additionalCustomerName?: string | null,
+    customerEmail?: string | null,
+    additionalCustomerEmail?: string | null,
+    customerPhone?: string | null,
+    additionalCustomerPhone?: string | null,
+    street?: string | null,
+    street2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    stateId?: string | null,
+    stateIsoCode?: string | null,
+    stateName?: string | null,
+    countryId?: string | null,
+    countryIsoCode?: string | null,
+    country?: string | null,
+    countryName?: string | null,
+    zip?: string | null,
+    taxId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="site full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billingStatement full type">
+
+```text
+{
+  currency?: string | null,
+  charges?: {
+    description?: string | null,
+    amount?: number | null,
+    feature?: string | null,
+    freeServiceCredit?: number | null
+  }[] | null,
+  fees?: {
+    description?: string | null,
+    amount?: number | null,
+    freeServiceCredit?: number | null
+  }[] | null,
+  totalCharged?: number | null,
+  totalCharges?: number | null,
+  totalFees?: number | null,
+  subtotal?: number | null,
+  totalFreeServiceCredit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEmergency
+
+`devices.updateEmergency`
+
+Update Device Emergency Info. Updates account device emergency information. The emergency address is where 911 dispatches help for calls from the device. App permission: EditAccounts. Rate limit group: Medium.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.devices.updateEmergency({
+	accountId: '~',
+	deviceId: '65462346462',
+	emergencyServiceAddress: { stateId: '16', countryId: '1' },
+	emergency: {
+		location: { id: '1263451004' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `deviceId` | `string` | Yes | Internal identifier of a device |
+| `emergencyServiceAddress` | `object` | No | Address for emergency cases. The same emergency address is assigned to all numbers of a single device. If the emergency address is also specified in `emergency` resource, then this value is ignored |
+| `emergency` | `object` | No | Device emergency settings |
+| `extension` | `object` | No | Information on extension that the device is assigned to |
+| `phoneLines` | `object` | No | Information on phone lines added to a device |
+| `useAsCommonPhone` | `boolean` | No | Supported only for devices assigned to Limited extensions. If true, enables users to log in to this phone as a common phone |
+| `name` | `string` | No | Device label, maximum number of symbols is 64 |
+
+<AccordionGroup>
+<Accordion title="emergencyServiceAddress full type">
+
+```text
+{
+  street?: string,
+  street2?: string,
+  city?: string,
+  zip?: string,
+  customerName?: string,
+  state?: string,
+  stateId?: string,
+  country?: string,
+  countryId?: string
+}
+```
+</Accordion>
+
+<Accordion title="emergency full type">
+
+```text
+{
+  address?: {
+    country?: string,
+    countryId?: string,
+    countryIsoCode?: string,
+    countryName?: string,
+    state?: string,
+    stateId?: string,
+    stateIsoCode?: string,
+    stateName?: string,
+    city?: string,
+    street?: string,
+    street2?: string,
+    zip?: string,
+    customerName?: string
+  },
+  location?: {
+    id?: string,
+    name?: string,
+    addressFormatId?: string
+  },
+  outOfCountry?: boolean,
+  addressStatus?: Valid | Invalid | Provisioning,
+  visibility?: Private | Public,
+  syncStatus?: Verified | Updated | Deleted | NotRequired | Unsupported | Failed,
+  addressEditableStatus?: MainDevice | AnyDevice
+}
+```
+</Accordion>
+
+<Accordion title="extension full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="phoneLines full type">
+
+```text
+{
+  phoneLines?: {
+    id?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a device |
+| `uri` | `string \| null` | No | Canonical URI of a device |
+| `sku` | `string \| null` | No | Device identification number (SKU, Stock Keeping Unit) in the format TP-ID [-AT-AC], where TP is device type (HP for RC desk phones, DV for all other devices including soft phones); ID - device model ID; AT - add-on type ID; AC - add-on count (if any). For example 'HP-56-2-2' |
+| `type` | `string \| null` | No | Device type |
+| `name` | `string \| null` | No | Device name. Mandatory if ordering SoftPhone or OtherPhone. Optional for HardPhone. If not specified for HardPhone, then a device model is used as a device name |
+| `serial` | `string \| null` | No | Serial number for HardPhone (is returned only when the phone is shipped and provisioned); endpoint ID for SoftPhone and mobile applications |
+| `status` | `string \| null` | No | Device status |
+| `computerName` | `string \| null` | No | Computer name (for devices of `SoftPhone` type only) |
+| `model` | `object \| null` | No | HardPhone model information |
+| `extension` | `object \| null` | No | This attribute can be omitted for unassigned devices |
+| `emergency` | `object \| null` | No | Device emergency settings |
+| `emergencyServiceAddress` | `object \| null` | No | Address for emergency cases. The same emergency address is assigned to all the numbers of one device |
+| `phoneLines` | `object[] \| null` | No | Phone lines information |
+| `shipping` | `object \| null` | No | Shipping information, according to which devices (in case of HardPhone) or e911 stickers (in case of SoftPhone and OtherPhone) will be delivered to the customer |
+| `boxBillingId` | `number \| null` | No | Box billing identifier of a device. Applicable only for devices of `HardPhone` type. It is an alternative way to identify the device to be ordered. Either `model` structure, or `boxBillingId` must be specified |
+| `useAsCommonPhone` | `boolean \| null` | No | Supported only for devices assigned to Limited extensions. If true, enables users to log in to this phone as a common phone. |
+| `hotDeskDevice` | `boolean \| null` | No | This flag indicates whether this device is used for hot desking or not |
+| `inCompanyNet` | `boolean \| null` | No | Network location status. `true` if the device is located in the configured corporate network (On-Net); `false` for Off-Net location. Parameter is not returned if `EmergencyAddressAutoUpdate` feature is not enabled for the account/user, or if device network location is not determined |
+| `site` | `object \| null` | No | Site data |
+| `lastLocationReportTime` | `string \| null` | No | Date/time of receiving last location report in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format including timezone, for example *2016-03-10T18:07:52.534Z |
+| `linePooling` | `string \| null` | No | Pooling type of device: - `Host` - device with a standalone paid phone line which can be linked to soft phone client instance; - `Guest` - device with a linked phone line; - `None` - device without a phone line or with a specific line (free, BLA, etc.) |
+| `billingStatement` | `object \| null` | No | Billing information. Returned for device update request if `prestatement` query parameter is set to 'true' |
+
+<AccordionGroup>
+<Accordion title="model full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  addons?: {
+    id?: string | null,
+    name?: string | null,
+    count?: number | null
+  }[] | null,
+  deviceClass?: string | null,
+  features?: string[] | null,
+  lineCount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extension full type">
+
+```text
+{
+  id?: number | null,
+  uri?: string | null,
+  extensionNumber?: string | null,
+  partnerId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="emergency full type">
+
+```text
+{
+  address?: {
+    country?: string | null,
+    countryId?: string | null,
+    countryIsoCode?: string | null,
+    countryName?: string | null,
+    state?: string | null,
+    stateId?: string | null,
+    stateIsoCode?: string | null,
+    stateName?: string | null,
+    city?: string | null,
+    street?: string | null,
+    street2?: string | null,
+    zip?: string | null,
+    customerName?: string | null
+  } | null,
+  location?: {
+    id?: string | null,
+    name?: string | null,
+    addressFormatId?: string | null
+  } | null,
+  outOfCountry?: boolean | null,
+  addressStatus?: string | null,
+  visibility?: string | null,
+  syncStatus?: string | null,
+  addressEditableStatus?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="emergencyServiceAddress full type">
+
+```text
+{
+  street?: string | null,
+  street2?: string | null,
+  city?: string | null,
+  zip?: string | null,
+  customerName?: string | null,
+  state?: string | null,
+  stateId?: string | null,
+  stateIsoCode?: string | null,
+  stateName?: string | null,
+  countryId?: string | null,
+  countryIsoCode?: string | null,
+  country?: string | null,
+  countryName?: string | null,
+  outOfCountry?: boolean | null,
+  syncStatus?: string | null,
+  additionalCustomerName?: string | null,
+  customerEmail?: string | null,
+  additionalCustomerEmail?: string | null,
+  customerPhone?: string | null,
+  additionalCustomerPhone?: string | null,
+  lineProvisioningStatus?: string | null,
+  taxId?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phoneLines full type">
+
+```text
+{
+  id?: string | null,
+  lineType?: string | null,
+  phoneInfo?: {
+    id?: number | null,
+    country?: {
+      id?: string | null,
+      uri?: string | null,
+      name?: string | null
+    } | null,
+    extension?: {
+      id?: string | null,
+      uri?: string | null,
+      extensionNumber?: string | null,
+      partnerId?: string | null
+    } | null,
+    label?: string | null,
+    location?: string | null,
+    paymentType?: string | null,
+    phoneNumber?: string | null,
+    status?: string | null,
+    type?: string | null,
+    usageType?: string | null
+  } | null,
+  emergencyAddress?: {
+    required?: boolean | null,
+    localOnly?: boolean | null,
+    lineProvisioningStatus?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  status?: string | null,
+  carrier?: string | null,
+  trackingNumber?: string | null,
+  method?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  address?: {
+    customerName?: string | null,
+    additionalCustomerName?: string | null,
+    customerEmail?: string | null,
+    additionalCustomerEmail?: string | null,
+    customerPhone?: string | null,
+    additionalCustomerPhone?: string | null,
+    street?: string | null,
+    street2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    stateId?: string | null,
+    stateIsoCode?: string | null,
+    stateName?: string | null,
+    countryId?: string | null,
+    countryIsoCode?: string | null,
+    country?: string | null,
+    countryName?: string | null,
+    zip?: string | null,
+    taxId?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="site full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billingStatement full type">
+
+```text
+{
+  currency?: string | null,
+  charges?: {
+    description?: string | null,
+    amount?: number | null,
+    feature?: string | null,
+    freeServiceCredit?: number | null
+  }[] | null,
+  fees?: {
+    description?: string | null,
+    amount?: number | null,
+    freeServiceCredit?: number | null
+  }[] | null,
+  totalCharged?: number | null,
+  totalCharges?: number | null,
+  totalFees?: number | null,
+  subtotal?: number | null,
+  totalFreeServiceCredit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

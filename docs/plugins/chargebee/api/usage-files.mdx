@@ -1,0 +1,136 @@
+---
+title: "Chargebee API: Usage Files"
+sidebarTitle: "Usage Files"
+description: "Chargebee API reference for Usage Files: 2 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getProcessingStatus
+
+`usageFiles.getProcessingStatus`
+
+Retrieve file processing status. Use this endpoint to get the current status and details of a usage events file.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.usageFiles.getProcessingStatus({ usageFileId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `usageFileId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usage_file` | `object \| null` | No | Represents a file containing usage events that has been uploaded for processing. Upload usage events using files &#123;#steps_to_upload_usages_file&#125; -------------------------------------------------------------- Follow these steps to upload usage event files: **Step 1:** Request an [usage_file](/docs/api/usage_files/usage-file-object) object using the upload endpoint. This returns an [url](/docs/api/usage_files/usage_file-object#upload_details). **Step 2:** Create a CSV file containing the usage event records. Ensure that the file meets the expected format and complies with the [file upload constraints](/docs/api/usage_files#file_upload_constraints). Only `text/csv` files are supported. **Step 3:** Upload the CSV file using the returned [url](/docs/api/usage_files/usage_file-object#upload_details). Make an HTTP `PUT` request to the upload URL. Include the file in the request body as binary data (raw file content). **Step 4:** Check the uploaded [usage_file_status](/docs/api/usage_files/usage_file-object#status) using the [retrieve_file_processing_status](/docs/api/usage_files/get-uploaded-file-processing-status) endpoint. **Important** : [Learn more](https://www.chargebee.com/docs/billing/2.0/usage-based-billing/ingesting-usage-from-amazon-s3) about ingesting usage events from Amazon S3. ### Best practices &#123;#best_practices&#125; * We recommend not to create empty files which contain only header rows. * We recommend uploading files in batches of **100,000** events per file or lesser to ensure optimal performance. * We recommend ensuring that no row contains extra columns without corresponding headers. ### File upload constraints &#123;#file_upload_constraints&#125; * File names should not contain any special characters except for underscores `_` and hyphens `-`. * File names must be under **150** characters and include the appropriate extensions, such as `.csv`. * The supported delimiter for CSV file format is **comma(,)**. **See also** * [Limits for Usage-based Billing in Chargebee](https://www.chargebee.com/docs/billing/2.0/usage-based-billing/understanding-usages#usage-based-billing-limits) ### File field constraints &#123;#file_field_constraints&#125; * Make sure your file follows the sample file format: \|----------------------\|---------------------\|---------------------\|------------------\|-------------------\| \| **deduplication_id** \| **subscription_id** \| **usage_timestamp** \| **input_tokens** \| **output_tokens** \| \| 123e4567-e89b-12d3 \| Sub-01 \| 1741156511000 \| 100 \| 100 \| \| 987f6543-b21c-34a5 \| Sub-02 \| 1741156511001 \| 859 \| 194 \| * Learn more about [deduplication_id](/docs/api/usage_events/create-a-usage-event#deduplication_id), [subscription_id](/docs/api/usage_events/create-a-usage-event#subscription_id), and [usage_timestamp](/docs/api/usage_events/create-a-usage-event#usage_timestamp). * Each row must include [deduplication_id](/docs/api/usage_events/create-a-usage-event#deduplication_id), [subscription_id](/docs/api/usage_events/create-a-usage-event#subscription_id), and [usage_timestamp](/docs/api/usage_events/create-a-usage-event#usage_timestamp). Rows missing any of these fields are flagged as failed events. * Any top-level fields in the event row that are not a recognized field ([deduplication_id](/docs/api/usage_events/create-a-usage-event#deduplication_id), [subscription_id](/docs/api/usage_events/create-a-usage-event#subscription_id), and [usage_timestamp](/docs/api/usage_events/create-a-usage-event#usage_timestamp)) will automatically be added to the [properties](/docs/api/usage_events/create-a-usage-event#properties). **Field Naming Guidelines**: Ensure that your file's column headers follow the required naming rules to avoid processing issues: * **Start with:** a lowercase letter (`a-z`) * **May include:** * Lowercase letters (`a-z`) * Numbers (`0-9`) * Underscores (`_`) \|--------------------\|----------------------\| \| **Valid Examples** \| **Invalid Examples** \| \| `input_tokens` \| `InputTokens` \| \| `output_tokens` \| `Output Tokens` \| \| `feature_usage_1` \| `123output` \| \| `output_value` \| `output@value` \| \| `input_value` \| `input-value` \| ### Validating and handling errors &#123;#validating_and_handling_errors&#125; When uploading a usage events file using the API, certain validation checks are performed. If issues are detected, the upload or processing may fail. The following sections explain the possible error scenarios and how they are handled. \| Error Code \| Description \| \|-------------------------\|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `INVALID_FILE` \| This error occurs in the following scenarios: * The file is not in a supported [MIME type](/docs/api/usage_files/get-usages-file-upload-url#mime_type), so the upload [URL](/docs/api/usage_files/usage_file-object#upload_details) is not generated. * The file contains invalid or corrupt content that prevents successful parsing. **Error Message:** "The file format, size, or content is invalid. Please ensure the file is in the correct format and adheres to the size limits." \| \| `DUPLICATE_COLUMNS` \| This error occurs when the file contains duplicate column headers, which must be unique. **Error Message:** "Duplicate columns found: \\[list of duplicates\\]. Please remove duplicates from your file before uploading again." \| \| `RECORD_LIMIT_EXCEEDED` \| This error occurs when the number of records in the uploaded file exceeds the system-defined limit. The `[limit]` placeholder specifies the maximum allowed records. **Error Message:** "The number of records exceeds the allowed limit of \\[limit\\]. Please reduce the number of records in the file and try uploading again." \| \| `PARTIAL_FAILURE` \| This error indicates that some records in the file failed to process, while others were processed successfully. Review the failed records in the UI or failed queue for more details. **Error Message:** "Some records in the file could not be processed successfully. Please check the failed records in the \\[UI/Failed Queue\\] for more details." \| \| `COMPLETE_FAILURE` \| This error indicates that all records in the uploaded file failed to process. Review the file, fix the issues, and try uploading it again. **Error Message:** "All records in the file failed to process. Please check the failed records in the \\[UI/Failed Queue\\] for more details." \| \| `INVALID_COLUMNS` \| This error indicates that the file contains invalid column headers. **Error Message:** "Invalid columns found: \\[list of invalid headers\\]. Please correct column names in your file before uploading again." \| **Note** : Usage events flagged as failed appear in the **Usages** \\&gt; [**Failed Events**](https://www.chargebee.com/docs/billing/2.0/usage-based-billing/ingesting-usage-events-into-chargebee#failed_events) section of the **Admin UI Dashboard**. |
+
+<AccordionGroup>
+<Accordion title="usage_file full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  mime_type?: string | null,
+  error_code?: string | null,
+  error_reason?: string | null,
+  status?: string | null,
+  total_records_count?: number | null,
+  processed_records_count?: number | null,
+  failed_records_count?: number | null,
+  file_size_in_bytes?: number | null,
+  processing_started_at?: number | null,
+  processing_completed_at?: number | null,
+  uploaded_by?: string | null,
+  uploaded_at?: number | null,
+  error_file_path?: string | null,
+  error_file_url?: string | null,
+  upload_details?: {
+    url?: string | null,
+    expires_at?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUploadUrl
+
+`usageFiles.getUploadUrl`
+
+Retrieve usage file upload URL. This endpoint returns an upload URL for uploading usage events files, allowing you to upload files in supported formats. The file is processed asynchronously, and its status can be tracked using the retrieve_file_processing_status endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.chargebee.api.usageFiles.getUploadUrl({ file_name: 'example', mime_type: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `file_name` | `string` | Yes | Name of the file being uploaded. **Note:** No special characters are allowed in the `file_name` except for underscores `_` and hyphens `-` .**Example**: \|---------------------------\|---------------------------\| \| **Valid file name** \| **Invalid file name** \| \| merchant_data.csv \| merchant@data.csv \| \| sales_report-2024.csv \| sales\\&report-2024.csv \| \| customer_details_file.csv \| customer!details#file.csv \| |
+| `mime_type` | `string` | Yes | Indicates the format of a file. **Note:** Currently, only `text/csv` is supported. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usage_file` | `object \| null` | No | Represents a file containing usage events that has been uploaded for processing. Upload usage events using files &#123;#steps_to_upload_usages_file&#125; -------------------------------------------------------------- Follow these steps to upload usage event files: **Step 1:** Request an [usage_file](/docs/api/usage_files/usage-file-object) object using the upload endpoint. This returns an [url](/docs/api/usage_files/usage_file-object#upload_details). **Step 2:** Create a CSV file containing the usage event records. Ensure that the file meets the expected format and complies with the [file upload constraints](/docs/api/usage_files#file_upload_constraints). Only `text/csv` files are supported. **Step 3:** Upload the CSV file using the returned [url](/docs/api/usage_files/usage_file-object#upload_details). Make an HTTP `PUT` request to the upload URL. Include the file in the request body as binary data (raw file content). **Step 4:** Check the uploaded [usage_file_status](/docs/api/usage_files/usage_file-object#status) using the [retrieve_file_processing_status](/docs/api/usage_files/get-uploaded-file-processing-status) endpoint. **Important** : [Learn more](https://www.chargebee.com/docs/billing/2.0/usage-based-billing/ingesting-usage-from-amazon-s3) about ingesting usage events from Amazon S3. ### Best practices &#123;#best_practices&#125; * We recommend not to create empty files which contain only header rows. * We recommend uploading files in batches of **100,000** events per file or lesser to ensure optimal performance. * We recommend ensuring that no row contains extra columns without corresponding headers. ### File upload constraints &#123;#file_upload_constraints&#125; * File names should not contain any special characters except for underscores `_` and hyphens `-`. * File names must be under **150** characters and include the appropriate extensions, such as `.csv`. * The supported delimiter for CSV file format is **comma(,)**. **See also** * [Limits for Usage-based Billing in Chargebee](https://www.chargebee.com/docs/billing/2.0/usage-based-billing/understanding-usages#usage-based-billing-limits) ### File field constraints &#123;#file_field_constraints&#125; * Make sure your file follows the sample file format: \|----------------------\|---------------------\|---------------------\|------------------\|-------------------\| \| **deduplication_id** \| **subscription_id** \| **usage_timestamp** \| **input_tokens** \| **output_tokens** \| \| 123e4567-e89b-12d3 \| Sub-01 \| 1741156511000 \| 100 \| 100 \| \| 987f6543-b21c-34a5 \| Sub-02 \| 1741156511001 \| 859 \| 194 \| * Learn more about [deduplication_id](/docs/api/usage_events/create-a-usage-event#deduplication_id), [subscription_id](/docs/api/usage_events/create-a-usage-event#subscription_id), and [usage_timestamp](/docs/api/usage_events/create-a-usage-event#usage_timestamp). * Each row must include [deduplication_id](/docs/api/usage_events/create-a-usage-event#deduplication_id), [subscription_id](/docs/api/usage_events/create-a-usage-event#subscription_id), and [usage_timestamp](/docs/api/usage_events/create-a-usage-event#usage_timestamp). Rows missing any of these fields are flagged as failed events. * Any top-level fields in the event row that are not a recognized field ([deduplication_id](/docs/api/usage_events/create-a-usage-event#deduplication_id), [subscription_id](/docs/api/usage_events/create-a-usage-event#subscription_id), and [usage_timestamp](/docs/api/usage_events/create-a-usage-event#usage_timestamp)) will automatically be added to the [properties](/docs/api/usage_events/create-a-usage-event#properties). **Field Naming Guidelines**: Ensure that your file's column headers follow the required naming rules to avoid processing issues: * **Start with:** a lowercase letter (`a-z`) * **May include:** * Lowercase letters (`a-z`) * Numbers (`0-9`) * Underscores (`_`) \|--------------------\|----------------------\| \| **Valid Examples** \| **Invalid Examples** \| \| `input_tokens` \| `InputTokens` \| \| `output_tokens` \| `Output Tokens` \| \| `feature_usage_1` \| `123output` \| \| `output_value` \| `output@value` \| \| `input_value` \| `input-value` \| ### Validating and handling errors &#123;#validating_and_handling_errors&#125; When uploading a usage events file using the API, certain validation checks are performed. If issues are detected, the upload or processing may fail. The following sections explain the possible error scenarios and how they are handled. \| Error Code \| Description \| \|-------------------------\|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `INVALID_FILE` \| This error occurs in the following scenarios: * The file is not in a supported [MIME type](/docs/api/usage_files/get-usages-file-upload-url#mime_type), so the upload [URL](/docs/api/usage_files/usage_file-object#upload_details) is not generated. * The file contains invalid or corrupt content that prevents successful parsing. **Error Message:** "The file format, size, or content is invalid. Please ensure the file is in the correct format and adheres to the size limits." \| \| `DUPLICATE_COLUMNS` \| This error occurs when the file contains duplicate column headers, which must be unique. **Error Message:** "Duplicate columns found: \\[list of duplicates\\]. Please remove duplicates from your file before uploading again." \| \| `RECORD_LIMIT_EXCEEDED` \| This error occurs when the number of records in the uploaded file exceeds the system-defined limit. The `[limit]` placeholder specifies the maximum allowed records. **Error Message:** "The number of records exceeds the allowed limit of \\[limit\\]. Please reduce the number of records in the file and try uploading again." \| \| `PARTIAL_FAILURE` \| This error indicates that some records in the file failed to process, while others were processed successfully. Review the failed records in the UI or failed queue for more details. **Error Message:** "Some records in the file could not be processed successfully. Please check the failed records in the \\[UI/Failed Queue\\] for more details." \| \| `COMPLETE_FAILURE` \| This error indicates that all records in the uploaded file failed to process. Review the file, fix the issues, and try uploading it again. **Error Message:** "All records in the file failed to process. Please check the failed records in the \\[UI/Failed Queue\\] for more details." \| \| `INVALID_COLUMNS` \| This error indicates that the file contains invalid column headers. **Error Message:** "Invalid columns found: \\[list of invalid headers\\]. Please correct column names in your file before uploading again." \| **Note** : Usage events flagged as failed appear in the **Usages** \\&gt; [**Failed Events**](https://www.chargebee.com/docs/billing/2.0/usage-based-billing/ingesting-usage-events-into-chargebee#failed_events) section of the **Admin UI Dashboard**. |
+
+<AccordionGroup>
+<Accordion title="usage_file full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  mime_type?: string | null,
+  error_code?: string | null,
+  error_reason?: string | null,
+  status?: string | null,
+  total_records_count?: number | null,
+  processed_records_count?: number | null,
+  failed_records_count?: number | null,
+  file_size_in_bytes?: number | null,
+  processing_started_at?: number | null,
+  processing_completed_at?: number | null,
+  uploaded_by?: string | null,
+  uploaded_at?: number | null,
+  error_file_path?: string | null,
+  error_file_url?: string | null,
+  upload_details?: {
+    url?: string | null,
+    expires_at?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

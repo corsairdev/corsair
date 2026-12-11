@@ -1,0 +1,431 @@
+---
+title: "Rippling API: Supergroup Exclusion Members"
+sidebarTitle: "Supergroup Exclusion Members"
+description: "Rippling API reference for Supergroup Exclusion Members: 2 `rippling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Rippling API reference](/plugins/rippling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`supergroupExclusionMembers.list`
+
+Retrieve supergroup exclusion members matching the input parameters. Rippling scope: supergroups.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.supergroupExclusionMembers.list({ group_id: '4975376a8e599a29a1736a40' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | The unique identifier of the group. |
+| `expand` | `(worker \| worker.user \| worker.manager \| worker.legal_entity \| worker.employment_type \| worker.compensation \| worker.department \| worker.teams \| worker.level \| worker.job_function \| worker.custom_fields \| worker.business_partners)[]` | No | Related records to include in the answer (two levels at most, ten fields at most). |
+| `order_by` | `(id \| id asc \| id desc \| created_at \| created_at asc \| created_at desc \| updated_at \| updated_at asc \| updated_at desc)[]` | No | Sorts results by the listed fields. Append `asc` or `desc` to set the direction. When omitted, the endpoint's default ordering applies. |
+| `limit` | `number` | No | The maximum number of results to return. Defaults to 50. Maximum is 100. |
+| `cursor` | `string` | No | The `next_cursor` of the previous page; send the same `filter` and `order_by`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | A list of redacted fields. |
+| `results` | `object[] \| null` | No | — |
+| `next_link` | `string \| null \| null` | No | A link to the next page of responses, or null if there are no more pages. |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  full_name?: string | null | null,
+  work_email?: string | null | null,
+  worker_id?: string | null | null,
+  worker?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    user_id?: string | null | null,
+    user?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      active?: boolean | null | null,
+      username?: string | null | null,
+      name?: {
+        formatted?: string | null | null,
+        given_name?: string | null | null,
+        middle_name?: string | null | null,
+        family_name?: string | null | null,
+        preferred_given_name?: string | null | null,
+        preferred_family_name?: string | null | null
+      } | null | null,
+      display_name?: string | null | null,
+      emails?: {
+        value?: string | null | null,
+        type?: string | null | null,
+        display?: string | null | null
+      }[] | null | null,
+      phone_numbers?: {
+        value?: string | null | null,
+        type?: string | null | null,
+        display?: string | null | null
+      }[] | null | null,
+      addresses?: {
+        type?: string | null | null,
+        formatted?: string | null | null,
+        street_address?: string | null | null,
+        locality?: string | null | null,
+        region?: string | null | null,
+        postal_code?: string | null | null,
+        country?: string | null | null
+      }[] | null | null,
+      photos?: {
+        value?: string | null | null,
+        type?: string | null | null
+      }[] | null | null,
+      preferred_language?: string | null | null,
+      locale?: string | null | null,
+      timezone?: string | null | null,
+      number?: string | null | null
+    } | null | null,
+    is_manager?: boolean | null | null,
+    manager_id?: string | null | null,
+    manager?: any | null | null,
+    legal_entity_id?: string | null | null,
+    legal_entity?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      country?: {
+        code?: string | null
+      } | null | null,
+      legal_name?: string | null | null,
+      entity_level?: string | null | null,
+      registration_date?: string | null | null,
+      mailing_address?: {
+        type?: string | null | null,
+        formatted?: string | null | null,
+        street_address?: string | null | null,
+        locality?: string | null | null,
+        region?: string | null | null,
+        postal_code?: string | null | null,
+        country?: string | null | null
+      } | null | null,
+      physical_address?: {
+        type?: string | null | null,
+        formatted?: string | null | null,
+        street_address?: string | null | null,
+        locality?: string | null | null,
+        region?: string | null | null,
+        postal_code?: string | null | null,
+        country?: string | null | null
+      } | null | null,
+      parent_id?: string | null | null,
+      parent?: any | null | null,
+      management_type?: string | null | null,
+      company_id?: string | null | null,
+      company?: {
+        id?: string | null | null,
+        created_at?: string | null | null,
+        updated_at?: string | null | null,
+        parent_legal_entity_id?: string | null | null,
+        parent_legal_entity?: any | null | null,
+        legal_entities_id?: string[] | null | null,
+        legal_entities?: any[] | null | null,
+        physical_address?: {
+          type?: string | null | null,
+          formatted?: string | null | null,
+          street_address?: string | null | null,
+          locality?: string | null | null,
+          region?: string | null | null,
+          postal_code?: string | null | null,
+          country?: string | null | null
+        } | null | null,
+        primary_email?: string | null | null,
+        legal_name?: string | null | null,
+        doing_business_as_name?: string | null | null,
+        phone?: string | null | null,
+        name?: string | null
+      } | null | null
+    } | null | null,
+    country?: string | null | null,
+    start_date?: string | null | null,
+    end_date?: string | null | null,
+    number?: number | null | null,
+    work_email?: string | null | null,
+    personal_email?: string | null | null,
+    status?: string | null | null,
+    location?: {
+      type?: string | null | null,
+      work_location_id?: string | null | null
+    } | null | null,
+    employment_type_id?: string | null | null,
+    employment_type?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      label?: string | null | null,
+      name?: string | null | null,
+      type?: string | null | null,
+      compensation_time_period?: string | null | null,
+      amount_worked?: string | null | null
+    } | null | null,
+    gender?: string | null | null,
+    date_of_birth?: string | null | null,
+    race?: string | null | null,
+    ethnicity?: string | null | null,
+    citizenship?: string | null | null,
+    compensation_id?: string | null | null,
+    compensation?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      worker_id?: string | null | null,
+      worker?: any | null | null,
+      annual_compensation?: {
+        currency_type?: string | null,
+        value?: number | null
+      } | null | null,
+      annual_salary_equivalent?: {
+        currency_type?: string | null,
+        value?: number | null
+      } | null | null,
+      hourly_wage?: {
+        currency_type?: string | null,
+        value?: number | null
+      } | null | null,
+      monthly_compensation?: {
+        currency_type?: string | null,
+        value?: number | null
+      } | null | null,
+      on_target_commission?: {
+        currency_type?: string | null,
+        value?: number | null
+      } | null | null,
+      relocation_reimbursement?: {
+        currency_type?: string | null,
+        value?: number | null
+      } | null | null,
+      signing_bonus?: {
+        currency_type?: string | null,
+        value?: number | null
+      } | null | null,
+      target_annual_bonus?: {
+        currency_type?: string | null,
+        value?: number | null
+      } | null | null,
+      weekly_compensation?: {
+        currency_type?: string | null,
+        value?: number | null
+      } | null | null,
+      target_annual_bonus_percent?: number | null | null,
+      bonus_schedule?: string | null | null,
+      payment_type?: string | null | null,
+      payment_terms?: string | null | null,
+      salary_effective_date?: string | null | null
+    } | null | null,
+    overtime_exemption?: string | null | null,
+    department_id?: string | null | null,
+    department?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      name?: string | null | null,
+      parent_id?: string | null | null,
+      parent?: any | null | null,
+      reference_code?: string | null | null,
+      department_hierarchy_id?: string[] | null | null,
+      department_hierarchy?: any[] | null | null,
+      has_pending_change?: boolean | null | null
+    } | null | null,
+    teams_id?: string[] | null | null,
+    teams?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      parent_id?: string | null | null,
+      parent?: any | null | null,
+      name?: string | null | null
+    }[] | null | null,
+    title?: string | null | null,
+    title_effective_date?: string | null | null,
+    level_id?: string | null | null,
+    level?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      name?: string | null | null,
+      parent_id?: string | null | null,
+      parent?: any | null | null,
+      global_level?: number | null | null,
+      description?: string | null | null,
+      scope_of_responsibilities?: string | null | null,
+      experience_requirements?: string | null | null,
+      rank?: number | null | null,
+      track_id?: string | null | null,
+      track?: {
+        id?: string | null | null,
+        created_at?: string | null | null,
+        updated_at?: string | null | null,
+        name?: string | null | null,
+        is_default?: boolean | null | null,
+        order?: number | null | null,
+        start_global_level?: number | null | null
+      } | null | null
+    } | null | null,
+    job_function_id?: string | null | null,
+    job_function?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      name?: string | null | null
+    } | null | null,
+    termination_details?: {
+      type?: string | null | null,
+      reason?: string | null | null
+    } | null | null,
+    pay_schedule_id?: string | null | null,
+    work_schedule?: Record<string, {
+      hours?: number | null
+    }> | null | null,
+    compensation_grade?: {
+      id?: string | null,
+      label?: string | null | null
+    } | null | null,
+    original_start_date?: string | null | null,
+    custom_fields?: {
+    }[] | null | null,
+    country_fields?: {
+      us?: {
+      } | null | null,
+      ca?: {
+      } | null | null,
+      nz?: {
+      } | null | null
+    } | null | null,
+    business_partners_id?: string[] | null | null,
+    business_partners?: {
+      id?: string | null | null,
+      created_at?: string | null | null,
+      updated_at?: string | null | null,
+      business_partner_group_id?: string | null,
+      business_partner_group?: {
+        id?: string | null | null,
+        created_at?: string | null | null,
+        updated_at?: string | null | null,
+        name?: string | null | null,
+        domain?: string | null | null,
+        default_business_partner_id?: string | null | null,
+        default_business_partner?: any | null | null
+      } | null | null,
+      worker_id?: string | null | null,
+      worker?: any | null | null,
+      client_group_id?: string | null | null,
+      client_group?: {
+        id?: string | null | null,
+        created_at?: string | null | null,
+        updated_at?: string | null | null,
+        display_name?: string | null | null,
+        name?: string | null | null,
+        app_owner_id?: string | null | null,
+        group_type?: string | null | null,
+        sub_group_type?: string | null | null,
+        read_only?: boolean | null | null,
+        description?: string | null | null,
+        parent?: string | null | null,
+        mutually_exclusive_key?: string | null | null,
+        cumulatively_exhaustive_default?: boolean | null | null,
+        include_terminated?: boolean | null | null,
+        allow_non_employees?: boolean | null | null,
+        can_override_role_states?: boolean | null | null,
+        priority?: number | null | null,
+        is_invisible?: boolean | null | null,
+        ignore_prov_group_matching?: boolean | null | null
+      } | null | null,
+      client_group_member_count?: number | null | null
+    }[] | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`supergroupExclusionMembers.update`
+
+Update the list of supergroup exclusion members. Supergroups decide app access and policies, so the call is rated destructive. Rippling scope: supergroups.read-write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rippling.api.supergroupExclusionMembers.update({
+	group_id: '4975376a8e599a29a1736a40',
+	Operations: [{
+		op: 'add',
+		value: [{ id: '10f5ebe6acb4467b71602be4' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | The unique identifier of the group. |
+| `Operations` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="Operations full type">
+
+```text
+{
+  op?: string,
+  value?: {
+    id?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | Whether the operation succeeded. |
+
+
+
+---
+

@@ -1,0 +1,3568 @@
+---
+title: "AWS API: Cloudwatch"
+sidebarTitle: "Cloudwatch"
+description: "AWS API reference for Cloudwatch: 59 `aws.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## associateDatasetKmsKey
+
+`cloudwatch.associateDatasetKmsKey`
+
+Associates an Amazon Web Services Key Management Service (Amazon Web Services KMS) customer managed key with the specified dataset. After this operation completes, all data published to the dataset is encrypted at rest using the specified KMS key.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudwatch.associateDatasetKmsKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DatasetIdentifier` | `string` | Yes | Specifies the identifier of the dataset that you want to associate the KMS key with. |
+| `KmsKeyArn` | `string` | Yes | Specifies the Amazon Resource Name (ARN) of the customer managed KMS key to associate with the dataset. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## createResourceMetricsConfiguration
+
+`cloudwatch.createResourceMetricsConfiguration`
+
+Creates a resource metrics configuration for an Amazon Web Services resource. After you create a configuration, Amazon CloudWatch collects detailed metrics for that resource. Each Amazon Web Services resource can have only one resource metrics configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudwatch.createResourceMetricsConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string` | Yes | The Amazon Resource Name (ARN) of the Amazon Web Services resource to enable detailed monitoring for. |
+| `MetricSelections` | `object[]` | No | Specifies which metrics Amazon CloudWatch collects for the resource. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="MetricSelections full type">
+
+```text
+{
+  IncludeMetrics: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceMetricsConfiguration` | `object \| null` | No | The resource metrics configuration that was created by this operation. |
+
+<AccordionGroup>
+<Accordion title="ResourceMetricsConfiguration full type">
+
+```text
+{
+  ResourceArn?: string | null,
+  CreatedAt?: string | null,
+  UpdatedAt?: string | null,
+  MetricSelections?: (
+    {
+      IncludeMetrics?: (string | null)[] | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAlarmMuteRule
+
+`cloudwatch.deleteAlarmMuteRule`
+
+Deletes a specific alarm mute rule. When you delete a mute rule, any alarms that are currently being muted by that rule are immediately unmuted. If those alarms are in an ALARM state, their configured actions will trigger. This operation is idempotent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudwatch.deleteAlarmMuteRule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AlarmMuteRuleName` | `string` | Yes | The name of the alarm mute rule to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteAlarms
+
+`cloudwatch.deleteAlarms`
+
+Deletes the specified alarms. You can delete up to 100 alarms in one operation. However, this total can include no more than one composite alarm. For example, you could delete 99 metric alarms and one composite alarms with one operation, but you can't delete two composite alarms with one operation.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudwatch.deleteAlarms({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AlarmNames` | `string[]` | Yes | The alarms to be deleted. Do not enclose the alarm names in quote marks. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteAnomalyDetector
+
+`cloudwatch.deleteAnomalyDetector`
+
+Deletes the specified anomaly detection model from your account. For more information about how to delete an anomaly detection model, see Deleting an anomaly detection model in the CloudWatch User Guide .
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudwatch.deleteAnomalyDetector({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AnomalyDetectorId` | `string` | No | Specifies the unique identifier of the anomaly detector to delete. |
+| `Namespace` | `string` | No | The namespace associated with the anomaly detection model to delete. |
+| `MetricName` | `string` | No | The metric name associated with the anomaly detection model to delete. |
+| `Dimensions` | `object[]` | No | The metric dimensions associated with the anomaly detection model to delete. |
+| `Stat` | `string` | No | The statistic associated with the anomaly detection model to delete. |
+| `SingleMetricAnomalyDetector` | `object` | No | A single metric anomaly detector to be deleted. When using SingleMetricAnomalyDetector, you cannot include the following parameters in the same operat… |
+| `MetricMathAnomalyDetector` | `object` | No | The metric math anomaly detector to be deleted. When using MetricMathAnomalyDetector, you cannot include following parameters in the same operation: D… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Dimensions full type">
+
+```text
+{
+  Name: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="SingleMetricAnomalyDetector full type">
+
+```text
+{
+  AccountId?: string,
+  Namespace?: string,
+  MetricName?: string,
+  Dimensions?: {
+    Name: string,
+    Value: string
+  }[],
+  Stat?: string
+}
+```
+</Accordion>
+
+<Accordion title="MetricMathAnomalyDetector full type">
+
+```text
+{
+  MetricDataQueries?: {
+    Id: string,
+    MetricStat?: {
+      Metric: {
+        Namespace?: string,
+        MetricName?: string,
+        Dimensions?: {
+          Name: string,
+          Value: string
+        }[]
+      },
+      Period: number,
+      Stat: string,
+      Unit?: string
+    },
+    Expression?: string,
+    Label?: string,
+    ReturnData?: boolean,
+    Period?: number,
+    AccountId?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteDashboards
+
+`cloudwatch.deleteDashboards`
+
+Deletes all dashboards that you specify. You can specify up to 100 dashboards to delete. If there is an error during this call, the operation attempts to delete as many dashboards as possible.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudwatch.deleteDashboards({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DashboardNames` | `string[]` | Yes | The dashboards to be deleted. This parameter is required. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteInsightRules
+
+`cloudwatch.deleteInsightRules`
+
+Permanently deletes the specified Contributor Insights rules. If you create a rule, delete it, and then re-create it with the same name, historical data from the first time the rule was created might not be available.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudwatch.deleteInsightRules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RuleNames` | `string[]` | Yes | An array of the rule names to delete. If you need to find out the names of your rules, use DescribeInsightRules. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Failures` | `object[] \| null` | No | An array listing the rules that could not be deleted. You cannot delete built-in rules. |
+
+<AccordionGroup>
+<Accordion title="Failures full type">
+
+```text
+(
+  {
+    FailureResource?: string | null,
+    ExceptionType?: string | null,
+    FailureCode?: string | null,
+    FailureDescription?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMetricDataQueryDefinition
+
+`cloudwatch.deleteMetricDataQueryDefinition`
+
+Deletes a metric data query definition. This operation is idempotent. If the definition doesn't exist, the operation succeeds without returning an error.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudwatch.deleteMetricDataQueryDefinition({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The ID of the metric data query definition to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteMetricStream
+
+`cloudwatch.deleteMetricStream`
+
+Permanently deletes the metric stream that you specify.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudwatch.deleteMetricStream({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name of the metric stream to delete. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteResourceMetricsConfiguration
+
+`cloudwatch.deleteResourceMetricsConfiguration`
+
+Deletes the resource metrics configuration for an Amazon Web Services resource. After you delete the configuration, Amazon CloudWatch stops collecting detailed metrics for the resource. Metric data that Amazon CloudWatch already collected for the resource is not deleted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aws.api.cloudwatch.deleteResourceMetricsConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string` | Yes | The Amazon Resource Name (ARN) of the Amazon Web Services resource to delete the resource metrics configuration for. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## describeAlarmContributors
+
+`cloudwatch.describeAlarmContributors`
+
+Returns the information of the current alarm contributors that are in ALARM state. This operation returns details about the individual time series that contribute to the alarm's state.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudwatch.describeAlarmContributors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AlarmName` | `string` | Yes | The name of the alarm for which to retrieve contributor information. |
+| `NextToken` | `string` | No | The token returned by a previous call to indicate that there is more data available. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AlarmContributors` | `object[] \| null` | No | A list of alarm contributors that provide details about the individual time series contributing to the alarm's state. |
+| `NextToken` | `string \| null` | No | The token that marks the start of the next batch of returned results. |
+
+<AccordionGroup>
+<Accordion title="AlarmContributors full type">
+
+```text
+(
+  {
+    ContributorId?: string | null,
+    ContributorAttributes?: Record<string, string | null> | null,
+    StateReason?: string | null,
+    StateTransitionedTimestamp?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeAlarmHistory
+
+`cloudwatch.describeAlarmHistory`
+
+Retrieves the history for the specified alarm. You can filter the results by date range or item type. If an alarm name is not specified, the histories for either all metric alarms or all composite alarms are returned. CloudWatch retains the history of an alarm even if you delete the alarm.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudwatch.describeAlarmHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AlarmName` | `string` | No | The name of the alarm. |
+| `AlarmContributorId` | `string` | No | The unique identifier of a specific alarm contributor to filter the alarm history results. |
+| `AlarmTypes` | `string[]` | No | Use this parameter to specify whether you want the operation to return metric alarms, composite alarms, or log alarms. |
+| `HistoryItemType` | `string` | No | The type of alarm histories to retrieve. One of: ConfigurationUpdate, StateUpdate, Action, AlarmContributorStateUpdate, AlarmContributorAction. |
+| `StartDate` | `string \| number \| Date` | No | The starting date to retrieve alarm history. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `EndDate` | `string \| number \| Date` | No | The ending date to retrieve alarm history. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `MaxRecords` | `number` | No | The maximum number of alarm history records to retrieve. |
+| `NextToken` | `string` | No | The token returned by a previous call to indicate that there is more data available. |
+| `ScanBy` | `string` | No | Specified whether to return the newest or oldest alarm history first. One of: TimestampDescending, TimestampAscending. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AlarmHistoryItems` | `object[] \| null` | No | The alarm histories, in JSON format. |
+| `NextToken` | `string \| null` | No | The token that marks the start of the next batch of returned results. |
+
+<AccordionGroup>
+<Accordion title="AlarmHistoryItems full type">
+
+```text
+(
+  {
+    AlarmName?: string | null,
+    AlarmContributorId?: string | null,
+    AlarmType?: string | null,
+    Timestamp?: string | null,
+    HistoryItemType?: string | null,
+    HistorySummary?: string | null,
+    HistoryData?: string | null,
+    AlarmContributorAttributes?: Record<string, string | null> | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeAlarms
+
+`cloudwatch.describeAlarms`
+
+Retrieves the specified alarms. You can filter the results by specifying a prefix for the alarm name, the alarm state, or a prefix for any action.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudwatch.describeAlarms({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AlarmNames` | `string[]` | No | The names of the alarms to retrieve information about. |
+| `AlarmNamePrefix` | `string` | No | An alarm name prefix. If you specify this parameter, you receive information about all alarms that have names that start with this prefix. |
+| `AlarmTypes` | `string[]` | No | Use this parameter to specify whether you want the operation to return metric alarms, composite alarms, or log alarms. |
+| `ChildrenOfAlarmName` | `string` | No | If you use this parameter and specify the name of a composite alarm, the operation returns information about the "children" alarms of the alarm you sp… |
+| `ParentsOfAlarmName` | `string` | No | If you use this parameter and specify the name of a metric or composite alarm, the operation returns information about the "parent" alarms of the alar… |
+| `StateValue` | `string` | No | Specify this parameter to receive information only about alarms that are currently in the state that you specify. One of: OK, ALARM, INSUFFICIENT_DATA. |
+| `ActionPrefix` | `string` | No | Use this parameter to filter the results of the operation to only those alarms that use a certain alarm action. |
+| `MaxRecords` | `number` | No | The maximum number of alarm descriptions to retrieve. |
+| `NextToken` | `string` | No | The token returned by a previous call to indicate that there is more data available. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CompositeAlarms` | `object[] \| null` | No | The information about any composite alarms returned by the operation. |
+| `MetricAlarms` | `object[] \| null` | No | The information about any metric alarms returned by the operation. |
+| `LogAlarms` | `object[] \| null` | No | The information about any log alarms returned by the operation. |
+| `NextToken` | `string \| null` | No | The token that marks the start of the next batch of returned results. |
+
+<AccordionGroup>
+<Accordion title="CompositeAlarms full type">
+
+```text
+(
+  {
+    ActionsEnabled?: boolean | null,
+    AlarmActions?: (string | null)[] | null,
+    AlarmArn?: string | null,
+    AlarmConfigurationUpdatedTimestamp?: string | null,
+    AlarmDescription?: string | null,
+    AlarmName?: string | null,
+    AlarmRule?: string | null,
+    InsufficientDataActions?: (string | null)[] | null,
+    OKActions?: (string | null)[] | null,
+    StateReason?: string | null,
+    StateReasonData?: string | null,
+    StateUpdatedTimestamp?: string | null,
+    StateValue?: string | null,
+    StateTransitionedTimestamp?: string | null,
+    ActionsSuppressedBy?: string | null,
+    ActionsSuppressedReason?: string | null,
+    ActionsSuppressor?: string | null,
+    ActionsSuppressorWaitPeriod?: number | null,
+    ActionsSuppressorExtensionPeriod?: number | null,
+    ActionConfiguration?: {
+      AlarmTagsPropagation?: {
+        Enabled?: boolean | null,
+        IncludedTagKeys?: (string | null)[] | null,
+        ExcludedTagKeys?: (string | null)[] | null
+      } | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="MetricAlarms full type">
+
+```text
+(
+  {
+    AlarmName?: string | null,
+    AlarmArn?: string | null,
+    AlarmDescription?: string | null,
+    AlarmConfigurationUpdatedTimestamp?: string | null,
+    ActionsEnabled?: boolean | null,
+    OKActions?: (string | null)[] | null,
+    AlarmActions?: (string | null)[] | null,
+    InsufficientDataActions?: (string | null)[] | null,
+    StateValue?: string | null,
+    StateReason?: string | null,
+    StateReasonData?: string | null,
+    StateUpdatedTimestamp?: string | null,
+    MetricName?: string | null,
+    Namespace?: string | null,
+    Statistic?: string | null,
+    ExtendedStatistic?: string | null,
+    Dimensions?: (
+      {
+        Name?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    Period?: number | null,
+    Unit?: string | null,
+    EvaluationPeriods?: number | null,
+    DatapointsToAlarm?: number | null,
+    Threshold?: number | null,
+    ComparisonOperator?: string | null,
+    TreatMissingData?: string | null,
+    EvaluateLowSampleCountPercentile?: string | null,
+    Metrics?: (
+      {
+        Id?: string | null,
+        MetricStat?: {
+          Metric?: {
+            Namespace?: string | null,
+            MetricName?: string | null,
+            Dimensions?: (
+              {
+                Name?: string | null,
+                Value?: string | null
+              } | null
+            )[] | null
+          } | null,
+          Period?: number | null,
+          Stat?: string | null,
+          Unit?: string | null
+        } | null,
+        Expression?: string | null,
+        Label?: string | null,
+        ReturnData?: boolean | null,
+        Period?: number | null,
+        AccountId?: string | null
+      } | null
+    )[] | null,
+    ThresholdMetricId?: string | null,
+    EvaluationState?: string | null,
+    StateTransitionedTimestamp?: string | null,
+    EvaluationWindow?: {
+      WallClockWindow?: {
+        Timezone?: string | null
+      } | null,
+      SlidingWindow?: {
+      } | null
+    } | null,
+    WarmUpConfiguration?: {
+      WarmUpPeriodDurationInMinutes?: number | null,
+      OnlyStartEvaluatingAfterWarmUpPeriodEnds?: boolean | null
+    } | null,
+    EvaluationCriteria?: {
+      PromQLCriteria?: {
+        Query?: string | null,
+        PendingPeriod?: number | null,
+        RecoveryPeriod?: number | null
+      } | null
+    } | null,
+    EvaluationInterval?: number | null,
+    ActionConfiguration?: {
+      AlarmTagsPropagation?: {
+        Enabled?: boolean | null,
+        IncludedTagKeys?: (string | null)[] | null,
+        ExcludedTagKeys?: (string | null)[] | null
+      } | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="LogAlarms full type">
+
+```text
+(
+  {
+    AlarmName?: string | null,
+    AlarmArn?: string | null,
+    AlarmDescription?: string | null,
+    AlarmConfigurationUpdatedTimestamp?: string | null,
+    ActionsEnabled?: boolean | null,
+    OKActions?: (string | null)[] | null,
+    AlarmActions?: (string | null)[] | null,
+    InsufficientDataActions?: (string | null)[] | null,
+    StateValue?: string | null,
+    StateReason?: string | null,
+    StateReasonData?: string | null,
+    StateUpdatedTimestamp?: string | null,
+    ScheduledQueryConfiguration?: {
+      QueryString?: string | null,
+      LogGroupIdentifiers?: (string | null)[] | null,
+      QueryARN?: string | null,
+      ScheduledQueryRoleARN?: string | null,
+      ScheduleConfiguration?: {
+        ScheduleExpression?: string | null,
+        StartTimeOffset?: number | null,
+        EndTimeOffset?: number | null
+      } | null,
+      AggregationExpression?: string | null,
+      Tags?: (
+        {
+          Key?: string | null,
+          Value?: string | null
+        } | null
+      )[] | null
+    } | null,
+    QueryResultsToEvaluate?: number | null,
+    QueryResultsToAlarm?: number | null,
+    Threshold?: number | null,
+    ComparisonOperator?: string | null,
+    TreatMissingData?: string | null,
+    StateTransitionedTimestamp?: string | null,
+    EvaluationState?: string | null,
+    ActionLogLineCount?: number | null,
+    ActionLogLineRoleArn?: string | null,
+    WarmUpConfiguration?: {
+      WarmUpPeriodDurationInMinutes?: number | null,
+      OnlyStartEvaluatingAfterWarmUpPeriodEnds?: boolean | null
+    } | null,
+    ActionConfiguration?: {
+      AlarmTagsPropagation?: {
+        Enabled?: boolean | null,
+        IncludedTagKeys?: (string | null)[] | null,
+        ExcludedTagKeys?: (string | null)[] | null
+      } | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeAlarmsForMetric
+
+`cloudwatch.describeAlarmsForMetric`
+
+Retrieves the alarms for the specified metric. To filter the results, specify a statistic, period, or unit. This operation retrieves only standard alarms that are based on the specified metric.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudwatch.describeAlarmsForMetric({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MetricName` | `string` | Yes | The name of the metric. |
+| `Namespace` | `string` | Yes | The namespace of the metric. |
+| `Statistic` | `string` | No | The statistic for the metric, other than percentiles. For percentile statistics, use ExtendedStatistics. One of: SampleCount, Average, Sum, Minimum, Maximum. |
+| `ExtendedStatistic` | `string` | No | The percentile statistic for the metric. Specify a value between p0.0 and p100. |
+| `Dimensions` | `object[]` | No | The dimensions associated with the metric. If the metric has any associated dimensions, you must specify them in order for the call to succeed. |
+| `Period` | `number` | No | The period, in seconds, over which the statistic is applied. |
+| `Unit` | `string` | No | The unit for the metric. One of: Seconds, Microseconds, Milliseconds, Bytes, Kilobytes, Megabytes, Gigabytes, Terabytes, Bits, Kilobits, Megabits, Gigabits, Terabits, Percent, Count, Bytes/Second, Kilobytes/Second, Megabytes/Second, Gigabytes/Second, Terabytes/Second, Bits/Second, Kilobits/Second, Megabits/Second, Gigabits/Second, Terabits/Second, Count/Second, None. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Dimensions full type">
+
+```text
+{
+  Name: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MetricAlarms` | `object[] \| null` | No | The information for each alarm with the specified metric. |
+
+<AccordionGroup>
+<Accordion title="MetricAlarms full type">
+
+```text
+(
+  {
+    AlarmName?: string | null,
+    AlarmArn?: string | null,
+    AlarmDescription?: string | null,
+    AlarmConfigurationUpdatedTimestamp?: string | null,
+    ActionsEnabled?: boolean | null,
+    OKActions?: (string | null)[] | null,
+    AlarmActions?: (string | null)[] | null,
+    InsufficientDataActions?: (string | null)[] | null,
+    StateValue?: string | null,
+    StateReason?: string | null,
+    StateReasonData?: string | null,
+    StateUpdatedTimestamp?: string | null,
+    MetricName?: string | null,
+    Namespace?: string | null,
+    Statistic?: string | null,
+    ExtendedStatistic?: string | null,
+    Dimensions?: (
+      {
+        Name?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    Period?: number | null,
+    Unit?: string | null,
+    EvaluationPeriods?: number | null,
+    DatapointsToAlarm?: number | null,
+    Threshold?: number | null,
+    ComparisonOperator?: string | null,
+    TreatMissingData?: string | null,
+    EvaluateLowSampleCountPercentile?: string | null,
+    Metrics?: (
+      {
+        Id?: string | null,
+        MetricStat?: {
+          Metric?: {
+            Namespace?: string | null,
+            MetricName?: string | null,
+            Dimensions?: (
+              {
+                Name?: string | null,
+                Value?: string | null
+              } | null
+            )[] | null
+          } | null,
+          Period?: number | null,
+          Stat?: string | null,
+          Unit?: string | null
+        } | null,
+        Expression?: string | null,
+        Label?: string | null,
+        ReturnData?: boolean | null,
+        Period?: number | null,
+        AccountId?: string | null
+      } | null
+    )[] | null,
+    ThresholdMetricId?: string | null,
+    EvaluationState?: string | null,
+    StateTransitionedTimestamp?: string | null,
+    EvaluationWindow?: {
+      WallClockWindow?: {
+        Timezone?: string | null
+      } | null,
+      SlidingWindow?: {
+      } | null
+    } | null,
+    WarmUpConfiguration?: {
+      WarmUpPeriodDurationInMinutes?: number | null,
+      OnlyStartEvaluatingAfterWarmUpPeriodEnds?: boolean | null
+    } | null,
+    EvaluationCriteria?: {
+      PromQLCriteria?: {
+        Query?: string | null,
+        PendingPeriod?: number | null,
+        RecoveryPeriod?: number | null
+      } | null
+    } | null,
+    EvaluationInterval?: number | null,
+    ActionConfiguration?: {
+      AlarmTagsPropagation?: {
+        Enabled?: boolean | null,
+        IncludedTagKeys?: (string | null)[] | null,
+        ExcludedTagKeys?: (string | null)[] | null
+      } | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeAnomalyDetectors
+
+`cloudwatch.describeAnomalyDetectors`
+
+Lists the anomaly detection models that you have created in your account. For single metric anomaly detectors, you can list all of the models in your account or filter the results to only the models that are related to a certain namespace, metric name, or metric dimension.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudwatch.describeAnomalyDetectors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AnomalyDetectorIds` | `string[]` | No | Specifies the unique identifiers of the anomaly detectors to describe. You can specify up to 50 identifiers. |
+| `NextToken` | `string` | No | Use the token returned by the previous operation to request the next page of results. |
+| `MaxResults` | `number` | No | The maximum number of results to return in one operation. The maximum value that you can specify is 100. |
+| `Namespace` | `string` | No | Limits the results to only the anomaly detection models that are associated with the specified namespace. |
+| `MetricName` | `string` | No | Limits the results to only the anomaly detection models that are associated with the specified metric name. |
+| `Dimensions` | `object[]` | No | Limits the results to only the anomaly detection models that are associated with the specified metric dimensions. |
+| `AnomalyDetectorTypes` | `string[]` | No | The anomaly detector types to request when using DescribeAnomalyDetectorsInput. If empty, defaults to SINGLE_METRIC. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Dimensions full type">
+
+```text
+{
+  Name: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AnomalyDetectors` | `object[] \| null` | No | The list of anomaly detection models returned by the operation. |
+| `NextToken` | `string \| null` | No | A token that you can use in a subsequent operation to retrieve the next set of results. |
+
+<AccordionGroup>
+<Accordion title="AnomalyDetectors full type">
+
+```text
+(
+  {
+    AnomalyDetectorId?: string | null,
+    Namespace?: string | null,
+    MetricName?: string | null,
+    Dimensions?: (
+      {
+        Name?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null,
+    Stat?: string | null,
+    Configuration?: {
+      ExcludedTimeRanges?: (
+        {
+          StartTime?: string | null,
+          EndTime?: string | null
+        } | null
+      )[] | null,
+      MetricTimezone?: string | null,
+      AdaptationSpeed?: string | null,
+      OutlierFilteringStrength?: string | null
+    } | null,
+    StateValue?: string | null,
+    MetricCharacteristics?: {
+      PeriodicSpikes?: boolean | null
+    } | null,
+    SingleMetricAnomalyDetector?: {
+      AccountId?: string | null,
+      Namespace?: string | null,
+      MetricName?: string | null,
+      Dimensions?: (
+        {
+          Name?: string | null,
+          Value?: string | null
+        } | null
+      )[] | null,
+      Stat?: string | null
+    } | null,
+    MetricMathAnomalyDetector?: {
+      MetricDataQueries?: (
+        {
+          Id?: string | null,
+          MetricStat?: {
+            Metric?: {
+              Namespace?: string | null,
+              MetricName?: string | null,
+              Dimensions?: (
+                {
+                  Name?: string | null,
+                  Value?: string | null
+                } | null
+              )[] | null
+            } | null,
+            Period?: number | null,
+            Stat?: string | null,
+            Unit?: string | null
+          } | null,
+          Expression?: string | null,
+          Label?: string | null,
+          ReturnData?: boolean | null,
+          Period?: number | null,
+          AccountId?: string | null
+        } | null
+      )[] | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## describeInsightRules
+
+`cloudwatch.describeInsightRules`
+
+Returns a list of all the Contributor Insights rules in your account. For more information about Contributor Insights, see Using Contributor Insights to Analyze High-Cardinality Data.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudwatch.describeInsightRules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string` | No | Include this value, if it was returned by the previous operation, to get the next set of rules. |
+| `MaxResults` | `number` | No | The maximum number of results to return in one operation. If you omit this parameter, the default of 500 is used. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string \| null` | No | If this parameter is present, it is a token that marks the start of the next batch of returned results. |
+| `InsightRules` | `object[] \| null` | No | The rules returned by the operation. |
+
+<AccordionGroup>
+<Accordion title="InsightRules full type">
+
+```text
+(
+  {
+    Name?: string | null,
+    State?: string | null,
+    Schema?: string | null,
+    Definition?: string | null,
+    ManagedRule?: boolean | null,
+    ApplyOnTransformedLogs?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disableAlarmActions
+
+`cloudwatch.disableAlarmActions`
+
+Disables the actions for the specified alarms. When an alarm's actions are disabled, the alarm actions do not execute when the alarm state changes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.cloudwatch.disableAlarmActions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AlarmNames` | `string[]` | Yes | The names of the alarms. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## disableInsightRules
+
+`cloudwatch.disableInsightRules`
+
+Disables the specified Contributor Insights rules. When rules are disabled, they do not analyze log groups and do not incur costs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.cloudwatch.disableInsightRules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RuleNames` | `string[]` | Yes | An array of the rule names to disable. If you need to find out the names of your rules, use DescribeInsightRules. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Failures` | `object[] \| null` | No | An array listing the rules that could not be disabled. You cannot disable built-in rules. |
+
+<AccordionGroup>
+<Accordion title="Failures full type">
+
+```text
+(
+  {
+    FailureResource?: string | null,
+    ExceptionType?: string | null,
+    FailureCode?: string | null,
+    FailureDescription?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disassociateDatasetKmsKey
+
+`cloudwatch.disassociateDatasetKmsKey`
+
+Removes the customer managed Amazon Web Services Key Management Service (Amazon Web Services KMS) key association from the specified dataset.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.cloudwatch.disassociateDatasetKmsKey({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DatasetIdentifier` | `string` | Yes | Specifies the identifier of the dataset from which to remove the KMS key association. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## enableAlarmActions
+
+`cloudwatch.enableAlarmActions`
+
+Enables the actions for the specified alarms.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudwatch.enableAlarmActions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AlarmNames` | `string[]` | Yes | The names of the alarms. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## enableInsightRules
+
+`cloudwatch.enableInsightRules`
+
+Enables the specified Contributor Insights rules. When rules are enabled, they immediately begin analyzing log data.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudwatch.enableInsightRules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RuleNames` | `string[]` | Yes | An array of the rule names to enable. If you need to find out the names of your rules, use DescribeInsightRules. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Failures` | `object[] \| null` | No | An array listing the rules that could not be enabled. You cannot disable or enable built-in rules. |
+
+<AccordionGroup>
+<Accordion title="Failures full type">
+
+```text
+(
+  {
+    FailureResource?: string | null,
+    ExceptionType?: string | null,
+    FailureCode?: string | null,
+    FailureDescription?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAlarmMuteRule
+
+`cloudwatch.getAlarmMuteRule`
+
+Retrieves details for a specific alarm mute rule. This operation returns complete information about the mute rule, including its configuration, status, targeted alarms, and metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudwatch.getAlarmMuteRule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AlarmMuteRuleName` | `string` | Yes | The name of the alarm mute rule to retrieve. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string \| null` | No | The name of the alarm mute rule. |
+| `AlarmMuteRuleArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the alarm mute rule. |
+| `Description` | `string \| null` | No | The description of the alarm mute rule. |
+| `Rule` | `object \| null` | No | The configuration that defines when and how long alarms are muted. |
+| `MuteTargets` | `object \| null` | No | Specifies which alarms this rule applies to. |
+| `StartDate` | `string \| null` | No | The date and time when the mute rule becomes active. If not set, the rule is active immediately. ISO 8601 date-time. |
+| `ExpireDate` | `string \| null` | No | The date and time when the mute rule expires and is no longer evaluated. ISO 8601 date-time. |
+| `Status` | `string \| null` | No | The current status of the alarm mute rule. Valid values are SCHEDULED, ACTIVE, or EXPIRED. One of: SCHEDULED, ACTIVE, EXPIRED. |
+| `LastUpdatedTimestamp` | `string \| null` | No | The date and time when the mute rule was last updated. ISO 8601 date-time. |
+| `MuteType` | `string \| null` | No | Indicates whether the mute rule is one-time or recurring. Valid values are ONE_TIME or RECURRING. |
+
+<AccordionGroup>
+<Accordion title="Rule full type">
+
+```text
+{
+  Schedule?: {
+    Expression?: string | null,
+    Duration?: string | null,
+    Timezone?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="MuteTargets full type">
+
+```text
+{
+  AlarmNames?: (string | null)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDashboard
+
+`cloudwatch.getDashboard`
+
+Displays the details of the dashboard that you specify. To copy an existing dashboard, use GetDashboard, and then use the data returned within DashboardBody as the template for the new dashboard when you call PutDashboard to create the copy.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudwatch.getDashboard({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DashboardName` | `string` | Yes | The name of the dashboard to be described. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DashboardArn` | `string \| null` | No | The Amazon Resource Name (ARN) of the dashboard. |
+| `DashboardBody` | `string \| null` | No | The detailed information about the dashboard, including what widgets are included and their location on the dashboard. |
+| `DashboardName` | `string \| null` | No | The name of the dashboard. |
+
+
+
+---
+
+## getDataset
+
+`cloudwatch.getDataset`
+
+Returns information about the specified dataset. This includes its identifier, Amazon Resource Name (ARN), and any customer managed Amazon Web Services Key Management Service (Amazon Web Services KMS) key that is currently associated with it. Only the default dataset is supported.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudwatch.getDataset({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DatasetIdentifier` | `string` | Yes | Specifies the identifier of the dataset to retrieve. For the default dataset, you can specify either default or the full dataset Amazon Resource Name… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DatasetId` | `string \| null` | No | Returns the identifier of the dataset. |
+| `Arn` | `string \| null` | No | Returns the Amazon Resource Name (ARN) of the dataset, in the format arn:aws:cloudwatch: Region : account-id :dataset/ dataset-id . |
+| `KmsKeyArn` | `string \| null` | No | Returns the Amazon Resource Name (ARN) of the customer managed Amazon Web Services KMS key that is currently associated with the dataset, if any. |
+
+
+
+---
+
+## getInsightRuleReport
+
+`cloudwatch.getInsightRuleReport`
+
+This operation returns the time series data collected by a Contributor Insights rule. The data includes the identity and number of contributors to the log group. You can also optionally return one or more statistics about each data point in the time series.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudwatch.getInsightRuleReport({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RuleName` | `string` | Yes | The name of the rule that you want to see data from. |
+| `StartTime` | `string \| number \| Date` | Yes | The start time of the data to use in the report. When used in a raw HTTP Query API, it is formatted as yyyy-MM-dd'T'HH:mm:ss. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `EndTime` | `string \| number \| Date` | Yes | The end time of the data to use in the report. When used in a raw HTTP Query API, it is formatted as yyyy-MM-dd'T'HH:mm:ss. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `Period` | `number` | Yes | The period, in seconds, to use for the statistics in the InsightRuleMetricDatapoint results. |
+| `MaxContributorCount` | `number` | No | The maximum number of contributors to include in the report. The range is 1 to 100. If you omit this, the default of 10 is used. |
+| `Metrics` | `string[]` | No | Specifies which metrics to use for aggregation of contributor values for the report. |
+| `OrderBy` | `string` | No | Determines what statistic to use to rank the contributors. Valid values are Sum and Maximum. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `KeyLabels` | `(string \| null)[] \| null` | No | An array of the strings used as the keys for this rule. The keys are the dimensions used to classify contributors. |
+| `AggregationStatistic` | `string \| null` | No | Specifies whether this rule aggregates contributor data by COUNT or SUM. |
+| `AggregateValue` | `number \| null` | No | The sum of the values from all individual contributors that match the rule. |
+| `ApproximateUniqueCount` | `number \| null` | No | An approximate count of the unique contributors found by this rule in this time period. |
+| `Contributors` | `object[] \| null` | No | An array of the unique contributors found by this rule in this time period. |
+| `MetricDatapoints` | `object[] \| null` | No | A time series of metric data points that matches the time period in the rule request. |
+
+<AccordionGroup>
+<Accordion title="Contributors full type">
+
+```text
+(
+  {
+    Keys?: (string | null)[] | null,
+    ApproximateAggregateValue?: number | null,
+    Datapoints?: (
+      {
+        Timestamp?: string | null,
+        ApproximateValue?: number | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="MetricDatapoints full type">
+
+```text
+(
+  {
+    Timestamp?: string | null,
+    UniqueContributors?: number | null,
+    MaxContributorValue?: number | null,
+    SampleCount?: number | null,
+    Average?: number | null,
+    Sum?: number | null,
+    Minimum?: number | null,
+    Maximum?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetricData
+
+`cloudwatch.getMetricData`
+
+You can use the GetMetricData API to retrieve CloudWatch metric values. The operation can also include a CloudWatch Metrics Insights query, and one or more metric math functions.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudwatch.getMetricData({
+	StartTime: '2026-12-01T00:00:00Z',
+	EndTime: '2026-12-02T00:00:00Z',
+	MetricDataQueries: [{
+		Id: 'cpu',
+		MetricStat: {
+			Metric: {
+				Namespace: 'AWS/EC2',
+				MetricName: 'CPUUtilization',
+				Dimensions: [{ Name: 'InstanceId', Value: 'i-0123456789abcdef0' }],
+			},
+			Period: 3600,
+			Stat: 'Average',
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MetricDataQueries` | `object[]` | Yes | The metric queries to be returned. A single GetMetricData call can include as many as 500 MetricDataQuery structures. |
+| `StartTime` | `string \| number \| Date` | Yes | The time stamp indicating the earliest data to be returned. The value specified is inclusive; results include data points with the specified time stam… An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `EndTime` | `string \| number \| Date` | Yes | The time stamp indicating the latest data to be returned. The value specified is exclusive; results include data points up to the specified time stamp… An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `NextToken` | `string` | No | Include this value, if it was returned by the previous GetMetricData operation, to get the next set of data points. |
+| `ScanBy` | `string` | No | The order in which data points should be returned. TimestampDescending returns the newest data first and paginates when the MaxDatapoints limit is rea… One of: TimestampDescending, TimestampAscending. |
+| `MaxDatapoints` | `number` | No | The maximum number of data points the request should return before paginating. If you omit this, the default of 100,800 is used. |
+| `LabelOptions` | `object` | No | This structure includes the Timezone parameter, which you can use to specify your time zone so that the labels of returned data display the correct ti… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="MetricDataQueries full type">
+
+```text
+{
+  Id: string,
+  MetricStat?: {
+    Metric: {
+      Namespace?: string,
+      MetricName?: string,
+      Dimensions?: {
+        Name: string,
+        Value: string
+      }[]
+    },
+    Period: number,
+    Stat: string,
+    Unit?: string
+  },
+  Expression?: string,
+  Label?: string,
+  ReturnData?: boolean,
+  Period?: number,
+  AccountId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="LabelOptions full type">
+
+```text
+{
+  Timezone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MetricDataResults` | `object[] \| null` | No | The metrics that are returned, including the metric name, namespace, and dimensions. |
+| `NextToken` | `string \| null` | No | A token that marks the next batch of returned results. |
+| `Messages` | `object[] \| null` | No | Contains a message about this GetMetricData operation, if the operation results in such a message. |
+
+<AccordionGroup>
+<Accordion title="MetricDataResults full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    Label?: string | null,
+    Timestamps?: (string | null)[] | null,
+    Values?: (number | null)[] | null,
+    StatusCode?: string | null,
+    Messages?: (
+      {
+        Code?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="Messages full type">
+
+```text
+(
+  {
+    Code?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetricDataQueryDefinition
+
+`cloudwatch.getMetricDataQueryDefinition`
+
+Returns a metric data query definition, including its expression. Permissions To get a definition, you need the cloudwatch:GetMetricDataQueryDefinition permission on the metric data query definition resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudwatch.getMetricDataQueryDefinition({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | Yes | The ID of the metric data query definition to retrieve. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| null` | No | The ID of the metric data query definition. |
+| `Arn` | `string \| null` | No | The Amazon Resource Name (ARN) of the metric data query definition. |
+| `Path` | `string \| null` | No | The path of the metric data query definition. |
+| `Expression` | `string \| null` | No | The query expression. |
+| `Type` | `string \| null` | No | The language of the expression. Valid values are the following: PROMQL – A PromQL query. SQL – A CloudWatch Metrics Insights query. One of: PROMQL, SQL, METRIC_MATH. |
+| `CreatedAt` | `string \| null` | No | The date and time when you created the metric data query definition. ISO 8601 date-time. |
+| `UpdatedAt` | `string \| null` | No | The date and time when you last updated the metric data query definition. ISO 8601 date-time. |
+
+
+
+---
+
+## getMetricStatistics
+
+`cloudwatch.getMetricStatistics`
+
+Gets statistics for the specified metric. The maximum number of data points returned from a single call is 1,440. If you request more than 1,440 data points, CloudWatch returns an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudwatch.getMetricStatistics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Namespace` | `string` | Yes | The namespace of the metric, with or without spaces. |
+| `MetricName` | `string` | Yes | The name of the metric, with or without spaces. |
+| `Dimensions` | `object[]` | No | The dimensions. If the metric contains multiple dimensions, you must include a value for each dimension. |
+| `StartTime` | `string \| number \| Date` | Yes | The time stamp that determines the first data point to return. Start times are evaluated relative to the time that CloudWatch receives the request. An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `EndTime` | `string \| number \| Date` | Yes | The time stamp that determines the last data point to return. The value specified is exclusive; results include data points up to the specified time s… An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `Period` | `number` | Yes | The granularity, in seconds, of the returned data points. For metrics with regular resolution, a period can be as short as one minute (60 seconds) and… |
+| `Statistics` | `string[]` | No | The metric statistics, other than percentile. For percentile statistics, use ExtendedStatistics. |
+| `ExtendedStatistics` | `string[]` | No | The percentile statistics. Specify values between p0.0 and p100. |
+| `Unit` | `string` | No | The unit for a given metric. If you omit Unit, all data that was collected with any unit is returned, along with the corresponding units that were spe… One of: Seconds, Microseconds, Milliseconds, Bytes, Kilobytes, Megabytes, Gigabytes, Terabytes, Bits, Kilobits, Megabits, Gigabits, Terabits, Percent, Count, Bytes/Second, Kilobytes/Second, Megabytes/Second, Gigabytes/Second, Terabytes/Second, Bits/Second, Kilobits/Second, Megabits/Second, Gigabits/Second, Terabits/Second, Count/Second, None. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Dimensions full type">
+
+```text
+{
+  Name: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Label` | `string \| null` | No | A label for the specified metric. |
+| `Datapoints` | `object[] \| null` | No | The data points for the specified metric. |
+
+<AccordionGroup>
+<Accordion title="Datapoints full type">
+
+```text
+(
+  {
+    Timestamp?: string | null,
+    SampleCount?: number | null,
+    Average?: number | null,
+    Sum?: number | null,
+    Minimum?: number | null,
+    Maximum?: number | null,
+    Unit?: string | null,
+    ExtendedStatistics?: Record<string, number | null> | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetricStream
+
+`cloudwatch.getMetricStream`
+
+Returns information about the metric stream that you specify.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudwatch.getMetricStream({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name of the metric stream to retrieve information about. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Arn` | `string \| null` | No | The ARN of the metric stream. |
+| `Name` | `string \| null` | No | The name of the metric stream. |
+| `IncludeFilters` | `object[] \| null` | No | If this array of metric namespaces is present, then these namespaces are the only metric namespaces that are streamed by this metric stream. |
+| `ExcludeFilters` | `object[] \| null` | No | If this array of metric namespaces is present, then these namespaces are the only metric namespaces that are not streamed by this metric stream. |
+| `FirehoseArn` | `string \| null` | No | The ARN of the Amazon Kinesis Data Firehose delivery stream that is used by this metric stream. |
+| `RoleArn` | `string \| null` | No | The ARN of the IAM role that is used by this metric stream. |
+| `State` | `string \| null` | No | The state of the metric stream. The possible values are running and stopped. |
+| `CreationDate` | `string \| null` | No | The date that the metric stream was created. ISO 8601 date-time. |
+| `LastUpdateDate` | `string \| null` | No | The date of the most recent update to the metric stream's configuration. ISO 8601 date-time. |
+| `OutputFormat` | `string \| null` | No | The output format for the stream. Valid values are json, opentelemetry1.0, and opentelemetry0.7. One of: json, opentelemetry0.7, opentelemetry1.0. |
+| `StatisticsConfigurations` | `object[] \| null` | No | Each entry in this array displays information about one or more metrics that include additional statistics in the metric stream. |
+| `IncludeLinkedAccountsMetrics` | `boolean \| null` | No | If this is true and this metric stream is in a monitoring account, then the stream includes metrics from source accounts that the monitoring account i… |
+
+<AccordionGroup>
+<Accordion title="IncludeFilters full type">
+
+```text
+(
+  {
+    Namespace?: string | null,
+    MetricNames?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="ExcludeFilters full type">
+
+```text
+(
+  {
+    Namespace?: string | null,
+    MetricNames?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="StatisticsConfigurations full type">
+
+```text
+(
+  {
+    IncludeMetrics?: (
+      {
+        Namespace?: string | null,
+        MetricName?: string | null
+      } | null
+    )[] | null,
+    AdditionalStatistics?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetricWidgetImage
+
+`cloudwatch.getMetricWidgetImage`
+
+You can use the GetMetricWidgetImage API to retrieve a snapshot graph of one or more Amazon CloudWatch metrics as a bitmap image. You can then embed this image into your services and products, such as wiki pages, reports, and documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudwatch.getMetricWidgetImage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MetricWidget` | `string` | Yes | A JSON string that defines the bitmap graph to be retrieved. The string includes the metrics to include in the graph, statistics, annotations, title,… |
+| `OutputFormat` | `string` | No | The format of the resulting image. Only PNG images are supported. The default is png. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MetricWidgetImage` | `object \| null` | No | The image of the graph, in the output format specified. The output is base64-encoded. The bytes, base64-encoded. |
+
+<AccordionGroup>
+<Accordion title="MetricWidgetImage full type">
+
+```text
+{
+  base64: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOTelEnrichment
+
+`cloudwatch.getOTelEnrichment`
+
+Returns the current status of vended metric enrichment for the account, including whether CloudWatch vended metrics are enriched with resource ARN and resource tag labels and queryable using PromQL. For the list of supported resources, see Supported Amazon Web Services infrastructure metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudwatch.getOTelEnrichment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Status` | `string \| null` | No | The status of OTel enrichment for the account. Valid values are Running (enrichment is enabled) and Stopped (enrichment is disabled). One of: Running, Stopped. |
+| `IncludeFilters` | `object[] \| null` | No | The metric namespaces, and the metric names, that are enriched. |
+| `ExcludeFilters` | `object[] \| null` | No | The metric namespaces, and the metric names, that are left unenriched. |
+| `CreatedAt` | `string \| null` | No | The date and time that enrichment started for the account. This parameter is omitted when enrichment is stopped. ISO 8601 date-time. |
+| `UpdatedAt` | `string \| null` | No | The date and time that the enrichment configuration for the account was last stored. ISO 8601 date-time. |
+| `EnableTagEnrichment` | `boolean \| null` | No | Specifies whether enriched metrics include resource tag labels for the account. This parameter is omitted when enrichment is stopped. |
+
+<AccordionGroup>
+<Accordion title="IncludeFilters full type">
+
+```text
+(
+  {
+    Namespace?: string | null,
+    MetricNames?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="ExcludeFilters full type">
+
+```text
+(
+  {
+    Namespace?: string | null,
+    MetricNames?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getResourceMetricsConfiguration
+
+`cloudwatch.getResourceMetricsConfiguration`
+
+Retrieves the current resource metrics configuration for an Amazon Web Services resource. The response includes the resource ARN, any metric selections, and the times at which the configuration was created and last updated.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudwatch.getResourceMetricsConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string` | Yes | The Amazon Resource Name (ARN) of the Amazon Web Services resource to retrieve the resource metrics configuration for. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceMetricsConfiguration` | `object \| null` | No | The resource metrics configuration for the specified resource. |
+
+<AccordionGroup>
+<Accordion title="ResourceMetricsConfiguration full type">
+
+```text
+{
+  ResourceArn?: string | null,
+  CreatedAt?: string | null,
+  UpdatedAt?: string | null,
+  MetricSelections?: (
+    {
+      IncludeMetrics?: (string | null)[] | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAlarmMuteRules
+
+`cloudwatch.listAlarmMuteRules`
+
+Lists alarm mute rules in your Amazon Web Services account and region. You can filter the results by alarm name to find all mute rules targeting a specific alarm, or by status to find rules that are scheduled, active, or expired. This operation supports pagination for accounts with many mute rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudwatch.listAlarmMuteRules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AlarmName` | `string` | No | Filter results to show only mute rules that target the specified alarm name. |
+| `Statuses` | `string[]` | No | Filter results to show only mute rules with the specified statuses. Valid values are SCHEDULED, ACTIVE, or EXPIRED. |
+| `MaxRecords` | `number` | No | The maximum number of mute rules to return in one call. The default is 50. |
+| `NextToken` | `string` | No | The token returned from a previous call to indicate where to continue retrieving results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AlarmMuteRuleSummaries` | `object[] \| null` | No | A list of alarm mute rule summaries. |
+| `NextToken` | `string \| null` | No | The token to use when requesting the next set of results. If this field is absent, there are no more results to retrieve. |
+
+<AccordionGroup>
+<Accordion title="AlarmMuteRuleSummaries full type">
+
+```text
+(
+  {
+    AlarmMuteRuleArn?: string | null,
+    ExpireDate?: string | null,
+    Status?: string | null,
+    MuteType?: string | null,
+    LastUpdatedTimestamp?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDashboards
+
+`cloudwatch.listDashboards`
+
+Returns a list of the dashboards for your account. If you include DashboardNamePrefix, only those dashboards with names starting with the prefix are listed. Otherwise, all dashboards in your account are listed. ListDashboards returns up to 1000 results on one page.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudwatch.listDashboards({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DashboardNamePrefix` | `string` | No | If you specify this parameter, only the dashboards with names starting with the specified string are listed. |
+| `NextToken` | `string` | No | The token returned by a previous call to indicate that there is more data available. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DashboardEntries` | `object[] \| null` | No | The list of matching dashboards. |
+| `NextToken` | `string \| null` | No | The token that marks the start of the next batch of returned results. |
+
+<AccordionGroup>
+<Accordion title="DashboardEntries full type">
+
+```text
+(
+  {
+    DashboardName?: string | null,
+    DashboardArn?: string | null,
+    LastModified?: string | null,
+    Size?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listManagedInsightRules
+
+`cloudwatch.listManagedInsightRules`
+
+Returns a list that contains the number of managed Contributor Insights rules in your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudwatch.listManagedInsightRules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceARN` | `string` | Yes | The ARN of an Amazon Web Services resource that has managed Contributor Insights rules. |
+| `NextToken` | `string` | No | Include this value to get the next set of rules if the value was returned by the previous operation. |
+| `MaxResults` | `number` | No | The maximum number of results to return in one operation. If you omit this parameter, the default number is used. The default number is 100. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ManagedRules` | `object[] \| null` | No | The managed rules that are available for the specified Amazon Web Services resource. |
+| `NextToken` | `string \| null` | No | Include this value to get the next set of rules if the value was returned by the previous operation. |
+
+<AccordionGroup>
+<Accordion title="ManagedRules full type">
+
+```text
+(
+  {
+    TemplateName?: string | null,
+    ResourceARN?: string | null,
+    RuleState?: {
+      RuleName?: string | null,
+      State?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMetricDataQueryDefinitions
+
+`cloudwatch.listMetricDataQueryDefinitions`
+
+Lists the metric data query definitions in your account and Region. The results are summaries that don't include the expression. To get the full definition, call GetMetricDataQueryDefinition with its ID. This operation supports pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudwatch.listMetricDataQueryDefinitions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MaxResults` | `number` | No | The maximum number of metric data query definitions to return in one call. The default is 100. |
+| `NextToken` | `string` | No | The token returned by a previous call to indicate where to continue retrieving results. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Items` | `object[] \| null` | No | A list of metric data query definition summaries. |
+| `NextToken` | `string \| null` | No | The token to use when requesting the next set of results. If this field is absent, there are no more results to retrieve. |
+
+<AccordionGroup>
+<Accordion title="Items full type">
+
+```text
+(
+  {
+    Id?: string | null,
+    Path?: string | null,
+    Type?: string | null,
+    UpdatedAt?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMetrics
+
+`cloudwatch.listMetrics`
+
+List the specified metrics. You can use the returned metrics with GetMetricData or GetMetricStatistics to get statistical data. Up to 500 results are returned for any one call. To retrieve additional results, use the returned token with subsequent calls.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudwatch.listMetrics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Namespace` | `string` | No | The metric namespace to filter against. Only the namespace that matches exactly will be returned. |
+| `MetricName` | `string` | No | The name of the metric to filter against. Only the metrics with names that match exactly will be returned. |
+| `Dimensions` | `object[]` | No | The dimensions to filter against. Only the dimension with names that match exactly will be returned. |
+| `NextToken` | `string` | No | The token returned by a previous call to indicate that there is more data available. |
+| `RecentlyActive` | `string` | No | To filter the results to show only metrics that have had data points published in the past three hours, specify this parameter with a value of PT3H. One of: PT3H. |
+| `IncludeLinkedAccounts` | `boolean` | No | If you are using this operation in a monitoring account, specify true to include metrics from source accounts in the returned data. |
+| `OwningAccount` | `string` | No | When you use this operation in a monitoring account, use this field to return metrics only from one source account. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Dimensions full type">
+
+```text
+{
+  Name: string,
+  Value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Metrics` | `object[] \| null` | No | The metrics that match your request. |
+| `NextToken` | `string \| null` | No | The token that marks the start of the next batch of returned results. |
+| `OwningAccounts` | `(string \| null)[] \| null` | No | If you are using this operation in a monitoring account, this array contains the account IDs of the source accounts where the metrics in the returned… |
+
+<AccordionGroup>
+<Accordion title="Metrics full type">
+
+```text
+(
+  {
+    Namespace?: string | null,
+    MetricName?: string | null,
+    Dimensions?: (
+      {
+        Name?: string | null,
+        Value?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMetricStreams
+
+`cloudwatch.listMetricStreams`
+
+Returns a list of metric streams in this account.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudwatch.listMetricStreams({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string` | No | Include this value, if it was returned by the previous call, to get the next set of metric streams. |
+| `MaxResults` | `number` | No | The maximum number of results to return in one operation. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NextToken` | `string \| null` | No | The token that marks the start of the next batch of returned results. |
+| `Entries` | `object[] \| null` | No | The array of metric stream information. |
+
+<AccordionGroup>
+<Accordion title="Entries full type">
+
+```text
+(
+  {
+    Arn?: string | null,
+    CreationDate?: string | null,
+    LastUpdateDate?: string | null,
+    Name?: string | null,
+    FirehoseArn?: string | null,
+    State?: string | null,
+    OutputFormat?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTagsForResource
+
+`cloudwatch.listTagsForResource`
+
+Displays the tags associated with a CloudWatch resource. Currently, alarms, dashboards, metric streams and Contributor Insights rules support tagging.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.cloudwatch.listTagsForResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceARN` | `string` | Yes | The ARN of the CloudWatch resource that you want to view tags for. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Tags` | `object[] \| null` | No | The list of tag keys and values associated with the resource you specified. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+(
+  {
+    Key?: string | null,
+    Value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putAlarmMuteRule
+
+`cloudwatch.putAlarmMuteRule`
+
+Creates or updates an alarm mute rule. Alarm mute rules automatically mute alarm actions during predefined time windows. When a mute rule is active, targeted alarms continue to evaluate metrics and transition between states, but their configured actions (such as Amazon SNS notifications or Auto Scal…
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudwatch.putAlarmMuteRule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name of the alarm mute rule. This name must be unique within your Amazon Web Services account and region. |
+| `Description` | `string` | No | A description of the alarm mute rule that helps you identify its purpose. |
+| `Rule` | `object` | Yes | The configuration that defines when and how long alarms should be muted. |
+| `MuteTargets` | `object` | No | Specifies which alarms this rule applies to. |
+| `Tags` | `object[]` | No | A list of key-value pairs to associate with the alarm mute rule. You can use tags to categorize and manage your mute rules. |
+| `StartDate` | `string \| number \| Date` | No | The date and time after which the mute rule takes effect, specified as a timestamp in ISO 8601 format (for example, 2026-04-15T08:00:00Z). An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `ExpireDate` | `string \| number \| Date` | No | The date and time when the mute rule expires and is no longer evaluated, specified as a timestamp in ISO 8601 format (for example, 2026-12-31T23:59:59… An ISO 8601 date-time (2026-01-31T12:00:00Z) or epoch seconds. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Rule full type">
+
+```text
+{
+  Schedule: {
+    Expression: string,
+    Duration: string,
+    Timezone?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="MuteTargets full type">
+
+```text
+{
+  AlarmNames: string[]
+}
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putAnomalyDetector
+
+`cloudwatch.putAnomalyDetector`
+
+Creates an anomaly detection model for a CloudWatch metric. You can use the model to display a band of expected normal values when the metric is graphed.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudwatch.putAnomalyDetector({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Namespace` | `string` | No | The namespace of the metric to create the anomaly detection model for. |
+| `MetricName` | `string` | No | The name of the metric to create the anomaly detection model for. |
+| `Dimensions` | `object[]` | No | The metric dimensions to create the anomaly detection model for. |
+| `Stat` | `string` | No | The statistic to use for the metric and the anomaly detection model. |
+| `Configuration` | `object` | No | The configuration specifies details about how the anomaly detection model is to be trained, including time ranges to exclude when training and updatin… |
+| `MetricCharacteristics` | `object` | No | Use this object to include parameters to provide information about your metric to CloudWatch to help it build more accurate anomaly detection models. |
+| `SingleMetricAnomalyDetector` | `object` | No | A single metric anomaly detector to be created. When using SingleMetricAnomalyDetector, you cannot include the following parameters in the same operat… |
+| `MetricMathAnomalyDetector` | `object` | No | The metric math anomaly detector to be created. When using MetricMathAnomalyDetector, you cannot include the following parameters in the same operatio… |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Dimensions full type">
+
+```text
+{
+  Name: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="Configuration full type">
+
+```text
+{
+  ExcludedTimeRanges?: {
+    StartTime: string | number | Date,
+    EndTime: string | number | Date
+  }[],
+  MetricTimezone?: string,
+  AdaptationSpeed?: string,
+  OutlierFilteringStrength?: string
+}
+```
+</Accordion>
+
+<Accordion title="MetricCharacteristics full type">
+
+```text
+{
+  PeriodicSpikes?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="SingleMetricAnomalyDetector full type">
+
+```text
+{
+  AccountId?: string,
+  Namespace?: string,
+  MetricName?: string,
+  Dimensions?: {
+    Name: string,
+    Value: string
+  }[],
+  Stat?: string
+}
+```
+</Accordion>
+
+<Accordion title="MetricMathAnomalyDetector full type">
+
+```text
+{
+  MetricDataQueries?: {
+    Id: string,
+    MetricStat?: {
+      Metric: {
+        Namespace?: string,
+        MetricName?: string,
+        Dimensions?: {
+          Name: string,
+          Value: string
+        }[]
+      },
+      Period: number,
+      Stat: string,
+      Unit?: string
+    },
+    Expression?: string,
+    Label?: string,
+    ReturnData?: boolean,
+    Period?: number,
+    AccountId?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AnomalyDetectorId` | `string \| null` | No | The unique identifier of the anomaly detector that you created or updated. |
+
+
+
+---
+
+## putCompositeAlarm
+
+`cloudwatch.putCompositeAlarm`
+
+Creates or updates a composite alarm . When you create a composite alarm, you specify a rule expression for the alarm that takes into account the alarm states of other alarms that you have created. The composite alarm goes into ALARM state only if all conditions of the rule are met.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudwatch.putCompositeAlarm({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActionsEnabled` | `boolean` | No | Indicates whether actions should be executed during any changes to the alarm state of the composite alarm. The default is TRUE. |
+| `AlarmActions` | `string[]` | No | The actions to execute when this alarm transitions to the ALARM state from any other state. |
+| `AlarmDescription` | `string` | No | The description for the composite alarm. |
+| `AlarmName` | `string` | Yes | The name for the composite alarm. This name must be unique within the Region. |
+| `AlarmRule` | `string` | Yes | An expression that specifies which other alarms are to be evaluated to determine this composite alarm's state. |
+| `InsufficientDataActions` | `string[]` | No | The actions to execute when this alarm transitions to the INSUFFICIENT_DATA state from any other state. |
+| `OKActions` | `string[]` | No | The actions to execute when this alarm transitions to an OK state from any other state. Each action is specified as an Amazon Resource Name (ARN). |
+| `Tags` | `object[]` | No | A list of key-value pairs to associate with the alarm. You can associate as many as 50 tags with an alarm. |
+| `ActionsSuppressor` | `string` | No | Actions will be suppressed if the suppressor alarm is in the ALARM state. |
+| `ActionsSuppressorWaitPeriod` | `number` | No | The maximum time in seconds that the composite alarm waits for the suppressor alarm to go into the ALARM state. |
+| `ActionsSuppressorExtensionPeriod` | `number` | No | The maximum time in seconds that the composite alarm waits after suppressor alarm goes out of the ALARM state. |
+| `ActionConfiguration` | `object` | No | Settings that change the content of the notifications and events that the alarm sends when its state changes. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="ActionConfiguration full type">
+
+```text
+{
+  AlarmTagsPropagation?: {
+    Enabled: boolean,
+    IncludedTagKeys?: string[],
+    ExcludedTagKeys?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putDashboard
+
+`cloudwatch.putDashboard`
+
+Creates a dashboard if it does not already exist, or updates an existing dashboard. If you update a dashboard, the entire contents are replaced with what you specify here. All dashboards in your account are global, not region-specific.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudwatch.putDashboard({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DashboardName` | `string` | Yes | The name of the dashboard. If a dashboard with this name already exists, this call modifies that dashboard, replacing its current contents. |
+| `DashboardBody` | `string` | Yes | The detailed information about the dashboard in JSON format, including the widgets to include and their location on the dashboard. |
+| `Tags` | `object[]` | No | A list of key-value pairs to associate with the dashboard. You can associate as many as 50 tags with a dashboard. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DashboardValidationMessages` | `object[] \| null` | No | If the input for PutDashboard was correct and the dashboard was successfully created or modified, this result is empty. |
+
+<AccordionGroup>
+<Accordion title="DashboardValidationMessages full type">
+
+```text
+(
+  {
+    DataPath?: string | null,
+    Message?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putInsightRule
+
+`cloudwatch.putInsightRule`
+
+Creates a Contributor Insights rule. Rules evaluate log events in a CloudWatch Logs log group, enabling you to find contributor data for the log events in that log group. For more information, see Using Contributor Insights to Analyze High-Cardinality Data.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudwatch.putInsightRule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RuleName` | `string` | Yes | A unique name for the rule. |
+| `RuleState` | `string` | No | The state of the rule. Valid values are ENABLED and DISABLED. |
+| `RuleDefinition` | `string` | Yes | The definition of the rule, as a JSON object. For details on the valid syntax, see Contributor Insights Rule Syntax. |
+| `Tags` | `object[]` | No | A list of key-value pairs to associate with the Contributor Insights rule. You can associate as many as 50 tags with a rule. |
+| `ApplyOnTransformedLogs` | `boolean` | No | Specify true to have this rule evaluate log events after they have been transformed by Log transformation. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putLogAlarm
+
+`cloudwatch.putLogAlarm`
+
+Creates or updates a log alarm. A log alarm evaluates the results of a CloudWatch Logs scheduled query against the configured threshold and comparison operator to determine its state.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudwatch.putLogAlarm({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AlarmName` | `string` | Yes | The name for the alarm. This name must be unique within the Amazon Web Services account and Region. |
+| `AlarmDescription` | `string` | No | The description for the alarm. |
+| `ScheduledQueryConfiguration` | `object` | Yes | The configuration of the underlying CloudWatch Logs scheduled query that this alarm evaluates, including the query string, log groups, schedule, and a… |
+| `ActionLogLineCount` | `number` | No | The number of log lines from the most recent scheduled query execution to include in alarm action notifications. Valid range is 0 through 50. |
+| `ActionLogLineRoleArn` | `string` | No | The Amazon Resource Name (ARN) of an IAM role that CloudWatch assumes to retrieve log events for inclusion in alarm action notifications. |
+| `ActionsEnabled` | `boolean` | No | Indicates whether actions should be executed during any changes to the alarm state. The default is true. |
+| `OKActions` | `string[]` | No | The actions to execute when this alarm transitions to the OK state from any other state. Each action is specified as an Amazon Resource Name (ARN). |
+| `AlarmActions` | `string[]` | No | The actions to execute when this alarm transitions to the ALARM state from any other state. |
+| `InsufficientDataActions` | `string[]` | No | The actions to execute when this alarm transitions to the INSUFFICIENT_DATA state from any other state. |
+| `QueryResultsToEvaluate` | `number` | Yes | The number of most recent scheduled query results to evaluate against the threshold (the N in M-of-N evaluation). Valid range is 1 through 100. |
+| `QueryResultsToAlarm` | `number` | Yes | The number of query results, out of the most recent QueryResultsToEvaluate results, that must breach the threshold to trigger the alarm to transition… |
+| `Threshold` | `number` | Yes | The value to compare with the aggregated query result. |
+| `ComparisonOperator` | `string` | Yes | The arithmetic operation to use when comparing the aggregated query result and the threshold. One of: GreaterThanOrEqualToThreshold, GreaterThanThreshold, LessThanThreshold, LessThanOrEqualToThreshold, LessThanLowerOrGreaterThanUpperThreshold, LessThanLowerThreshold, GreaterThanUpperThreshold. |
+| `TreatMissingData` | `string` | No | Sets how this alarm is to handle missing data points. Valid values are breaching, notBreaching, ignore, and missing. |
+| `Tags` | `object[]` | No | A list of key-value pairs to associate with the alarm. You can use tags to categorize and manage your alarms. |
+| `WarmUpConfiguration` | `object` | No | The warm-up configuration for the alarm. A warm-up period delays alarm evaluation after you create or update the alarm. |
+| `ActionConfiguration` | `object` | No | Settings that change the content of the notifications and events that the alarm sends when its state changes. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="ScheduledQueryConfiguration full type">
+
+```text
+{
+  QueryString: string,
+  LogGroupIdentifiers?: string[],
+  QueryARN?: string,
+  ScheduledQueryRoleARN: string,
+  ScheduleConfiguration: {
+    ScheduleExpression: string,
+    StartTimeOffset: number,
+    EndTimeOffset?: number
+  },
+  AggregationExpression: string,
+  Tags?: {
+    Key: string,
+    Value: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="WarmUpConfiguration full type">
+
+```text
+{
+  WarmUpPeriodDurationInMinutes: number,
+  OnlyStartEvaluatingAfterWarmUpPeriodEnds?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="ActionConfiguration full type">
+
+```text
+{
+  AlarmTagsPropagation?: {
+    Enabled: boolean,
+    IncludedTagKeys?: string[],
+    ExcludedTagKeys?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putManagedInsightRules
+
+`cloudwatch.putManagedInsightRules`
+
+Creates a managed Contributor Insights rule for a specified Amazon Web Services resource. When you enable a managed rule, you create a Contributor Insights rule that collects data from Amazon Web Services services. You cannot edit these rules with PutInsightRule.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudwatch.putManagedInsightRules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ManagedRules` | `object[]` | Yes | A list of ManagedRules to enable. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="ManagedRules full type">
+
+```text
+{
+  TemplateName: string,
+  ResourceARN: string,
+  Tags?: {
+    Key: string,
+    Value: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Failures` | `object[] \| null` | No | An array that lists the rules that could not be enabled. |
+
+<AccordionGroup>
+<Accordion title="Failures full type">
+
+```text
+(
+  {
+    FailureResource?: string | null,
+    ExceptionType?: string | null,
+    FailureCode?: string | null,
+    FailureDescription?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putMetricAlarm
+
+`cloudwatch.putMetricAlarm`
+
+Creates or updates an alarm and associates it with the specified metric, metric math expression, anomaly detection model, Metrics Insights query, or PromQL query. For more information about using a Metrics Insights query for an alarm, see Create alarms on Metrics Insights queries.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudwatch.putMetricAlarm({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AlarmName` | `string` | Yes | The name for the alarm. This name must be unique within the Region. |
+| `AlarmDescription` | `string` | No | The description for the alarm. |
+| `ActionsEnabled` | `boolean` | No | Indicates whether actions should be executed during any changes to the alarm state. The default is TRUE. |
+| `OKActions` | `string[]` | No | The actions to execute when this alarm transitions to an OK state from any other state. Each action is specified as an Amazon Resource Name (ARN). |
+| `AlarmActions` | `string[]` | No | The actions to execute when this alarm transitions to the ALARM state from any other state. |
+| `InsufficientDataActions` | `string[]` | No | The actions to execute when this alarm transitions to the INSUFFICIENT_DATA state from any other state. |
+| `MetricName` | `string` | No | The name for the metric associated with the alarm. For each PutMetricAlarm operation, you must specify either MetricName, a Metrics array, or an Evalu… |
+| `Namespace` | `string` | No | The namespace for the metric associated specified in MetricName. |
+| `Statistic` | `string` | No | The statistic for the metric specified in MetricName, other than percentile. For percentile statistics, use ExtendedStatistic. One of: SampleCount, Average, Sum, Minimum, Maximum. |
+| `ExtendedStatistic` | `string` | No | The extended statistic for the metric specified in MetricName. |
+| `Dimensions` | `object[]` | No | The dimensions for the metric specified in MetricName. |
+| `Period` | `number` | No | The length, in seconds, used each time the metric specified in MetricName is evaluated. Valid values are 10, 20, 30, and any multiple of 60. |
+| `Unit` | `string` | No | The unit of measure for the statistic. For example, the units for the Amazon EC2 NetworkIn metric are Bytes because NetworkIn tracks the number of byt… One of: Seconds, Microseconds, Milliseconds, Bytes, Kilobytes, Megabytes, Gigabytes, Terabytes, Bits, Kilobits, Megabits, Gigabits, Terabits, Percent, Count, Bytes/Second, Kilobytes/Second, Megabytes/Second, Gigabytes/Second, Terabytes/Second, Bits/Second, Kilobits/Second, Megabits/Second, Gigabits/Second, Terabits/Second, Count/Second, None. |
+| `EvaluationPeriods` | `number` | No | The number of periods over which data is compared to the specified threshold. |
+| `DatapointsToAlarm` | `number` | No | The number of data points that must be breaching to trigger the alarm. This is used only if you are setting an "M out of N" alarm. |
+| `Threshold` | `number` | No | The value against which the specified statistic is compared. This parameter is required for alarms based on static thresholds, but should not be used… |
+| `ComparisonOperator` | `string` | No | The arithmetic operation to use when comparing the specified statistic and threshold. The specified statistic value is used as the first operand. One of: GreaterThanOrEqualToThreshold, GreaterThanThreshold, LessThanThreshold, LessThanOrEqualToThreshold, LessThanLowerOrGreaterThanUpperThreshold, LessThanLowerThreshold, GreaterThanUpperThreshold. |
+| `TreatMissingData` | `string` | No | Sets how this alarm is to handle missing data points. If TreatMissingData is omitted, the default behavior of missing is used. |
+| `EvaluateLowSampleCountPercentile` | `string` | No | Used only for alarms based on percentiles. If you specify ignore, the alarm state does not change during periods with too few data points to be statis… |
+| `Metrics` | `object[]` | No | An array of MetricDataQuery structures that enable you to create an alarm based on the result of a metric math expression. |
+| `Tags` | `object[]` | No | A list of key-value pairs to associate with the alarm. You can associate as many as 50 tags with an alarm. |
+| `ThresholdMetricId` | `string` | No | If this is an alarm based on an anomaly detection model, make this value match the ID of the ANOMALY_DETECTION_BAND function. |
+| `EvaluationWindow` | `object` | No | The evaluation window that the alarm uses to select the range of metric data that it evaluates. Exactly one of: WallClockWindow, SlidingWindow. |
+| `WarmUpConfiguration` | `object` | No | The warm-up configuration for the alarm. A warm-up period delays alarm evaluation after you create or update the alarm. |
+| `EvaluationCriteria` | `object` | No | The evaluation criteria for the alarm. For each PutMetricAlarm operation, you must specify either MetricName, a Metrics array, or an EvaluationCriteri… Exactly one of: PromQLCriteria. |
+| `EvaluationInterval` | `number` | No | The frequency, in seconds, at which the alarm is evaluated. Valid values are 10, 20, 30, and any multiple of 60. |
+| `ActionConfiguration` | `object` | No | Settings that change the content of the notifications and events that the alarm sends when its state changes. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Dimensions full type">
+
+```text
+{
+  Name: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="Metrics full type">
+
+```text
+{
+  Id: string,
+  MetricStat?: {
+    Metric: {
+      Namespace?: string,
+      MetricName?: string,
+      Dimensions?: {
+        Name: string,
+        Value: string
+      }[]
+    },
+    Period: number,
+    Stat: string,
+    Unit?: string
+  },
+  Expression?: string,
+  Label?: string,
+  ReturnData?: boolean,
+  Period?: number,
+  AccountId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="EvaluationWindow full type">
+
+```text
+{
+  WallClockWindow?: {
+    Timezone?: string
+  },
+  SlidingWindow?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="WarmUpConfiguration full type">
+
+```text
+{
+  WarmUpPeriodDurationInMinutes: number,
+  OnlyStartEvaluatingAfterWarmUpPeriodEnds?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="EvaluationCriteria full type">
+
+```text
+{
+  PromQLCriteria?: {
+    Query: string,
+    PendingPeriod?: number,
+    RecoveryPeriod?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="ActionConfiguration full type">
+
+```text
+{
+  AlarmTagsPropagation?: {
+    Enabled: boolean,
+    IncludedTagKeys?: string[],
+    ExcludedTagKeys?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putMetricData
+
+`cloudwatch.putMetricData`
+
+Publishes metric data to Amazon CloudWatch. CloudWatch associates the data with the specified metric. If the specified metric does not exist, CloudWatch creates the metric. When CloudWatch creates a metric, it can take up to fifteen minutes for the metric to appear in calls to ListMetrics.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudwatch.putMetricData({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Namespace` | `string` | Yes | The namespace for the metric data. You can use ASCII characters for the namespace, except for control characters which are not supported. |
+| `MetricData` | `object[]` | No | The data for the metrics. Use this parameter if your metrics do not contain associated entities. |
+| `EntityMetricData` | `object[]` | No | Data for metrics that contain associated entity information. You can include up to two EntityMetricData objects, each of which can contain a single En… |
+| `StrictEntityValidation` | `boolean` | No | Whether to accept valid metric data when an invalid entity is sent. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="MetricData full type">
+
+```text
+{
+  MetricName: string,
+  Dimensions?: {
+    Name: string,
+    Value: string
+  }[],
+  Timestamp?: string | number | Date,
+  Value?: number,
+  StatisticValues?: {
+    SampleCount: number,
+    Sum: number,
+    Minimum: number,
+    Maximum: number
+  },
+  Values?: number[],
+  Counts?: number[],
+  Unit?: string,
+  StorageResolution?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="EntityMetricData full type">
+
+```text
+{
+  Entity?: {
+    KeyAttributes?: Record<string, string>,
+    Attributes?: Record<string, string>
+  },
+  MetricData?: {
+    MetricName: string,
+    Dimensions?: {
+      Name: string,
+      Value: string
+    }[],
+    Timestamp?: string | number | Date,
+    Value?: number,
+    StatisticValues?: {
+      SampleCount: number,
+      Sum: number,
+      Minimum: number,
+      Maximum: number
+    },
+    Values?: number[],
+    Counts?: number[],
+    Unit?: string,
+    StorageResolution?: number
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## putMetricDataQueryDefinition
+
+`cloudwatch.putMetricDataQueryDefinition`
+
+Creates or updates a metric data query definition. A metric data query definition saves a metric query so that you can reuse it later. It includes the query expression, the query language, and a path that names the definition and can organize it into folders.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudwatch.putMetricDataQueryDefinition({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string` | No | The ID of the metric data query definition to update. Omit this parameter to create a definition. |
+| `Path` | `string` | Yes | The name of the metric data query definition. Use slashes (/) to organize definitions into folders, for example team/web/latency. |
+| `Expression` | `string` | Yes | The query expression, in the language that Type specifies. CloudWatch doesn't validate or run the expression when you save it. |
+| `Type` | `string` | Yes | The language of the expression. Valid values are the following: PROMQL – A PromQL query. SQL – A CloudWatch Metrics Insights query. One of: PROMQL, SQL, METRIC_MATH. |
+| `Tags` | `object[]` | No | A list of key-value pairs to associate with the metric data query definition. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| null` | No | The ID of the metric data query definition. |
+| `Arn` | `string \| null` | No | The Amazon Resource Name (ARN) of the metric data query definition. |
+| `Path` | `string \| null` | No | The path of the metric data query definition. |
+| `Expression` | `string \| null` | No | The query expression. |
+| `Type` | `string \| null` | No | The language of the expression. One of: PROMQL, SQL, METRIC_MATH. |
+| `CreatedAt` | `string \| null` | No | The date and time when you created the metric data query definition. ISO 8601 date-time. |
+| `UpdatedAt` | `string \| null` | No | The date and time when you last updated the metric data query definition. ISO 8601 date-time. |
+
+
+
+---
+
+## putMetricStream
+
+`cloudwatch.putMetricStream`
+
+Creates or updates a metric stream. Metric streams can automatically stream CloudWatch metrics to Amazon Web Services destinations, including Amazon S3, and to many third-party solutions. For more information, see Using Metric Streams.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudwatch.putMetricStream({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | If you are creating a new metric stream, this is the name for the new stream. |
+| `IncludeFilters` | `object[]` | No | If you specify this parameter, the stream sends only the metrics from the metric namespaces that you specify here. |
+| `ExcludeFilters` | `object[]` | No | If you specify this parameter, the stream sends metrics from all metric namespaces except for the namespaces that you specify here. |
+| `FirehoseArn` | `string` | Yes | The ARN of the Amazon Kinesis Data Firehose delivery stream to use for this metric stream. |
+| `RoleArn` | `string` | Yes | The ARN of an IAM role that this metric stream will use to access Amazon Kinesis Data Firehose resources. |
+| `OutputFormat` | `string` | Yes | The output format for the stream. Valid values are json, opentelemetry1.0, and opentelemetry0.7. One of: json, opentelemetry0.7, opentelemetry1.0. |
+| `Tags` | `object[]` | No | A list of key-value pairs to associate with the metric stream. You can associate as many as 50 tags with a metric stream. |
+| `StatisticsConfigurations` | `object[]` | No | By default, a metric stream always sends the MAX, MIN, SUM, and SAMPLECOUNT statistics for each metric that is streamed. |
+| `IncludeLinkedAccountsMetrics` | `boolean` | No | If you are creating a metric stream in a monitoring account, specify true to include metrics from source accounts in the metric stream. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="IncludeFilters full type">
+
+```text
+{
+  Namespace?: string,
+  MetricNames?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="ExcludeFilters full type">
+
+```text
+{
+  Namespace?: string,
+  MetricNames?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="StatisticsConfigurations full type">
+
+```text
+{
+  IncludeMetrics: {
+    Namespace: string,
+    MetricName: string
+  }[],
+  AdditionalStatistics: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Arn` | `string \| null` | No | The ARN of the metric stream. |
+
+
+
+---
+
+## setAlarmState
+
+`cloudwatch.setAlarmState`
+
+Temporarily sets the state of an alarm for testing purposes. When the updated state differs from the previous value, the action configured for the appropriate state is invoked.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudwatch.setAlarmState({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `AlarmName` | `string` | Yes | The name of the alarm. |
+| `StateValue` | `string` | Yes | The value of the state. One of: OK, ALARM, INSUFFICIENT_DATA. |
+| `StateReason` | `string` | Yes | The reason that this alarm is set to this specific state, in text format. |
+| `StateReasonData` | `string` | No | The reason that this alarm is set to this specific state, in JSON format. For SNS or EC2 alarm actions, this is just informational. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## startMetricStreams
+
+`cloudwatch.startMetricStreams`
+
+Starts the streaming of metrics for one or more of your metric streams.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.cloudwatch.startMetricStreams({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Names` | `string[]` | Yes | The array of the names of metric streams to start streaming. This is an "all or nothing" operation. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## startOTelEnrichment
+
+`cloudwatch.startOTelEnrichment`
+
+Enables enrichment and PromQL access for CloudWatch vended metrics for supported Amazon Web Services resources in the account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.cloudwatch.startOTelEnrichment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `IncludeFilters` | `object[]` | No | The metric namespaces, and the metric names, to enrich. If this parameter is omitted, every namespace that Amazon CloudWatch supports for enrichment i… |
+| `ExcludeFilters` | `object[]` | No | The metric namespaces, and the metric names, to leave unenriched. If this parameter is omitted, nothing is excluded. |
+| `EnableTagEnrichment` | `boolean` | No | Specifies whether enriched metrics include resource tag labels. If true, enriched metrics include resource tag labels. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="IncludeFilters full type">
+
+```text
+{
+  Namespace: string,
+  MetricNames?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="ExcludeFilters full type">
+
+```text
+{
+  Namespace: string,
+  MetricNames?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `IncludeFilters` | `object[] \| null` | No | The include filters that are stored for the account. |
+| `ExcludeFilters` | `object[] \| null` | No | The exclude filters that are stored for the account. |
+| `CreatedAt` | `string \| null` | No | The date and time that enrichment started for the account. ISO 8601 date-time. |
+| `UpdatedAt` | `string \| null` | No | The date and time that the enrichment configuration for the account was last stored. ISO 8601 date-time. |
+| `EnableTagEnrichment` | `boolean \| null` | No | Specifies whether enriched metrics include resource tag labels for the account. |
+
+<AccordionGroup>
+<Accordion title="IncludeFilters full type">
+
+```text
+(
+  {
+    Namespace?: string | null,
+    MetricNames?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="ExcludeFilters full type">
+
+```text
+(
+  {
+    Namespace?: string | null,
+    MetricNames?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## stopMetricStreams
+
+`cloudwatch.stopMetricStreams`
+
+Stops the streaming of metrics for one or more of your metric streams.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.cloudwatch.stopMetricStreams({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Names` | `string[]` | Yes | The array of the names of metric streams to stop streaming. This is an "all or nothing" operation. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## stopOTelEnrichment
+
+`cloudwatch.stopOTelEnrichment`
+
+Disables enrichment and PromQL access for CloudWatch vended metrics for supported Amazon Web Services resources in the account. After disabling, these metrics are no longer enriched with resource ARN and resource tag labels, and cannot be queried using PromQL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.cloudwatch.stopOTelEnrichment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## tagResource
+
+`cloudwatch.tagResource`
+
+Assigns one or more tags (key-value pairs) to the specified CloudWatch resource. Currently, the only CloudWatch resources that can be tagged are alarms, dashboards, metric streams and Contributor Insights rules. Tags can help you organize and categorize your resources.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudwatch.tagResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceARN` | `string` | Yes | The ARN of the CloudWatch resource that you're adding tags to. |
+| `Tags` | `object[]` | Yes | The list of key-value pairs to associate with the alarm. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="Tags full type">
+
+```text
+{
+  Key: string,
+  Value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## untagResource
+
+`cloudwatch.untagResource`
+
+Removes one or more tags from the specified resource. Currently, alarms, dashboards, metric streams and Contributor Insights rules support tagging.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudwatch.untagResource({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceARN` | `string` | Yes | The ARN of the CloudWatch resource that you're removing tags from. |
+| `TagKeys` | `string[]` | Yes | The list of tag keys to remove from the resource. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## updateOTelEnrichment
+
+`cloudwatch.updateOTelEnrichment`
+
+Replaces the filters that determine which CloudWatch vended metrics are enriched with resource ARN and resource tag labels for the account. Enrichment must already be running for the account. If it is not, this operation returns a ResourceNotFoundException.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudwatch.updateOTelEnrichment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `IncludeFilters` | `object[]` | No | The metric namespaces, and the metric names, to enrich. If this parameter is omitted, every namespace that Amazon CloudWatch supports for enrichment i… |
+| `ExcludeFilters` | `object[]` | No | The metric namespaces, and the metric names, to leave unenriched. If this parameter is omitted, nothing is excluded. |
+| `EnableTagEnrichment` | `boolean` | No | Specifies whether enriched metrics include resource tag labels. If true, enriched metrics include resource tag labels. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="IncludeFilters full type">
+
+```text
+{
+  Namespace: string,
+  MetricNames?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="ExcludeFilters full type">
+
+```text
+{
+  Namespace: string,
+  MetricNames?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `IncludeFilters` | `object[] \| null` | No | The include filters that are stored for the account after the replacement. |
+| `ExcludeFilters` | `object[] \| null` | No | The exclude filters that are stored for the account after the replacement. |
+| `CreatedAt` | `string \| null` | No | The date and time that enrichment started for the account. ISO 8601 date-time. |
+| `UpdatedAt` | `string \| null` | No | The date and time that the enrichment configuration for the account was last stored. ISO 8601 date-time. |
+| `EnableTagEnrichment` | `boolean \| null` | No | Specifies whether enriched metrics include resource tag labels for the account after the update. |
+
+<AccordionGroup>
+<Accordion title="IncludeFilters full type">
+
+```text
+(
+  {
+    Namespace?: string | null,
+    MetricNames?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="ExcludeFilters full type">
+
+```text
+(
+  {
+    Namespace?: string | null,
+    MetricNames?: (string | null)[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateResourceMetricsConfiguration
+
+`cloudwatch.updateResourceMetricsConfiguration`
+
+Updates the resource metrics configuration for an Amazon Web Services resource. The MetricSelections value that you provide replaces any existing metric selections for the resource; it is not merged with them.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.cloudwatch.updateResourceMetricsConfiguration({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceArn` | `string` | Yes | The Amazon Resource Name (ARN) of the Amazon Web Services resource to update the resource metrics configuration for. |
+| `MetricSelections` | `object[]` | No | Specifies which metrics Amazon CloudWatch collects for the resource. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="MetricSelections full type">
+
+```text
+{
+  IncludeMetrics: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ResourceMetricsConfiguration` | `object \| null` | No | The resource metrics configuration after the update was applied. |
+
+<AccordionGroup>
+<Accordion title="ResourceMetricsConfiguration full type">
+
+```text
+{
+  ResourceArn?: string | null,
+  CreatedAt?: string | null,
+  UpdatedAt?: string | null,
+  MetricSelections?: (
+    {
+      IncludeMetrics?: (string | null)[] | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

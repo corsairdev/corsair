@@ -1,0 +1,583 @@
+---
+title: "Semrush API: Local Gbp"
+sidebarTitle: "Local Gbp"
+description: "Semrush API reference for Local Gbp: 9 `semrush.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Semrush API reference](/plugins/semrush/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPost
+
+`localGbp.createPost`
+
+Creates a Google Business Profile (GBP) post. The user must have EDIT or OWNER rights for the location. Returns an error if the location doesn’t have a GBP connection or is frozen or canceled. Publishes or schedules a public post on Google Business Profile.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.semrush.api.localGbp.createPost({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `string` | Yes | Unique identifier of the location associated with the post. |
+| `status` | `string` | Yes | Status of the post after creation. Supported values: DRAFT, SCHEDULED, TO_SEND. |
+| `content` | `string` | No | Text content of the post. Either content or image_urls must be specified. |
+| `image_urls` | `string[]` | No | List of URLs for images included in the post. Either content or image_urls must be specified. Max. is 1. |
+| `call_to_action` | `Record<string, any>` | No | The Call to Action object with the button configuration for the post. |
+| `scheduled_date` | `string \| null` | No | Date and time in UTC when the post is scheduled to be published in the "YYYY-MM-DDThh:mm:ss" format (for example, "2024-05-11T00:28:38"). Required if status is SCHEDULED; must be null otherwise. |
+
+Publishes or schedules a public Google Business Profile post unless `status` is `DRAFT`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  location_id?: string | null,
+  status?: string | null,
+  content?: string | null,
+  image_urls?: any[] | null,
+  call_to_action?: {
+    type?: string | null,
+    url?: string | null
+  } | null,
+  publication_date?: any | null,
+  scheduled_date?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deletePost
+
+`localGbp.deletePost`
+
+Deletes a Google Business Profile (GBP) post. Applies only to posts with the DRAFT, SCHEDULED, or TO_SEND status. The user must have EDIT or OWNER rights for the location. Returns an error if the location is frozen or canceled.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.semrush.api.localGbp.deletePost({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | Unique identifier of the post to delete. |
+| `location_id` | `string` | Yes | Unique identifier of the location associated with the post. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttributes
+
+`localGbp.listAttributes`
+
+Returns a list of GBP attributes for a specific category. They are needed to better describe your business.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.localGbp.listAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gbp_category_id` | `string` | Yes | Unique identifier of the GBP category for which you want to retrieve attributes. Retrieve it with the Get GBP Categories method. |
+| `country` | `string` | Yes | Two-letter country code where the business is located, as defined by the ISO 3166-1 code reference (the Alpha-2 code column). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  values?: {
+    option_id?: string | null,
+    label?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`localGbp.listCategories`
+
+Returns a paginated list of Google Business Profile (GBP) categories supported within a specific country. These categories are used for Google Business Profile management.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.localGbp.listCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `string` | Yes | Two-letter country code where the business is located, as defined by the ISO 3166-1 code reference (the Alpha-2 code column). |
+| `offset` | `number` | No | Starting point for the subset of records to be returned. Default is 0. |
+| `limit` | `number` | No | Maximum number of categories to be returned in a single paginated response. Default is 1000. Max. is 1000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  full_name?: string | null,
+  parent_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPosts
+
+`localGbp.listPosts`
+
+Returns an error if any of the locations does not have a GBP connection or is frozen or canceled.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.localGbp.listPosts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_ids` | `string[]` | Yes | List of identifiers of the locations for which you want to retrieve posts. Min. is 1. Max. is 100. |
+| `status` | `string` | No | Filters the results to posts with the specified status. Supported values: DRAFT, SCHEDULED, TO_SEND, SENDING, PUBLISHED, FAILED. |
+| `offset` | `number` | No | Starting point for the subset of records to be returned. Default is 0. |
+| `limit` | `number` | No | Maximum number of posts to be returned in a single paginated response. Default is 20. Max. is 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  limit?: number | null,
+  offset?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  location_id?: string | null,
+  status?: string | null,
+  content?: string | null,
+  image_urls?: string[] | null,
+  publication_date?: string | null,
+  scheduled_date?: string | null,
+  call_to_action?: {
+    type?: string | null,
+    url?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSuggestions
+
+`localGbp.listSuggestions`
+
+Returns an error if any of the locations does not have a GBP connection or is frozen or canceled.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.localGbp.listSuggestions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_ids` | `string[]` | Yes | List of identifiers of the locations for which you want to retrieve suggestions. Min. is 1. Max. is 100. |
+| `statuses` | `string[]` | No | Filters the results to suggestions with the specified statuses. Supported values: OPEN, ACCEPTING, REJECTING, ACCEPTED, REJECTED, FAILED. |
+| `type` | `string` | No | Filters the results to suggestions of the specified type. Supported values: GBP_USER_EDIT, GBP_DATA_MISMATCH. |
+| `offset` | `number` | No | Starting point for the subset of records to be returned. Default is 0. |
+| `limit` | `number` | No | Maximum number of suggestions to be returned in a single paginated response. Default is 20. Max. is 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null,
+  limit?: number | null,
+  offset?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  location_id?: string | null,
+  status?: string | null,
+  type?: string | null,
+  string_diff?: {
+    field_name?: string | null,
+    current_value?: string | null,
+    proposed_value?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## manageSuggestion
+
+`localGbp.manageSuggestion`
+
+Accepts or rejects a Google Business Profile (GBP) suggestion.
+
+**Risk:** `write`
+
+```ts
+await corsair.semrush.api.localGbp.manageSuggestion({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suggestion_id` | `string` | Yes | Unique identifier of the suggestion to accept or reject. |
+| `location_id` | `string` | Yes | Unique identifier of the location associated with the suggestion. |
+| `decision` | `string` | Yes | Decision to apply to the suggestion. Moves the suggestion to the ACCEPTING or REJECTING status, after which it changes to ACCEPTED, REJECTED, or FAILED.Supported values: ACCEPT, REJECT. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  location_id?: string | null,
+  status?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## metrics
+
+`localGbp.metrics`
+
+Returns an error if any of the locations doesn’t have a GBP connection. If some of the locations are frozen, the data will still be provided.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.localGbp.metrics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_ids` | `string[]` | Yes | List of identifiers of the locations for which you want to retrieve metrics. Min. is 1. Max. is 5. |
+| `date_from` | `string` | Yes | Start date for the metric report. Must be within the last 24 months. Example: 2024-01-01. |
+| `date_to` | `string` | Yes | End date for the metric report. Must be within the last 24 months. Example: 2024-12-01. |
+| `aggregated_metrics` | `string[]` | No | List of metrics to include in the response, aggregated by the specified aggregation_mode. At least one of aggregated_metrics or total_metrics must be specified. |
+| `total_metrics` | `string[]` | No | List of metrics to include in the response, calculated as totals for the entire period. At least one of aggregated_metrics or total_metrics must be specified. |
+| `aggregation_mode` | `string` | No | Aggregation period for the metrics. Supported values: DAILY, WEEKLY, MONTHLY. Default is DAILY. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  location_id?: string | null,
+  review_rating?: number | null,
+  aggregated_metrics?: {
+    report_date?: string | null,
+    metrics?: {
+      metric?: string | null,
+      value?: string | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePost
+
+`localGbp.updatePost`
+
+Updates a Google Business Profile (GBP) post. Applies only to posts with the DRAFT, SCHEDULED, or TO_SEND status. The user must have EDIT or OWNER rights for the location. Returns an error if the location is frozen or canceled. Can move a post to TO_SEND, which publishes it on Google Business Profile.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.semrush.api.localGbp.updatePost({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `post_id` | `string` | Yes | Unique identifier of the post to update. |
+| `update_mask` | `string[]` | Yes | List of fields to be updated. Supported values: status, content, image_urls, call_to_action, call_to_action.type, call_to_action.url, scheduled_date. |
+| `location_id` | `string` | Yes | Unique identifier of the location associated with the post. |
+| `status` | `string` | No | New status of the post. Supported values: DRAFT, SCHEDULED, TO_SEND. |
+| `content` | `string` | No | Text content of the post. Either content or image_urls must be specified. |
+| `image_urls` | `string[]` | No | List of URLs for images included in the post. Either content or image_urls must be specified. Max. is 1. |
+| `call_to_action` | `Record<string, any>` | No | The Call to Action object with the button configuration for the post. |
+| `scheduled_date` | `string \| null` | No | Date and time in UTC when the post is scheduled to be published in the "YYYY-MM-DDThh:mm:ss" format (for example, "2024-05-11T00:28:38"). Required if status is SCHEDULED; must be null otherwise. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  location_id?: string | null,
+  status?: string | null,
+  content?: string | null,
+  image_urls?: string[] | null,
+  call_to_action?: {
+    type?: string | null,
+    url?: string | null
+  } | null,
+  scheduled_date?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

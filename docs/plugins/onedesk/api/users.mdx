@@ -1,0 +1,400 @@
+---
+title: "OneDesk API: Users"
+sidebarTitle: "Users"
+description: "OneDesk API reference for Users: 5 `onedesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [OneDesk API reference](/plugins/onedesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Create a user, which sends them an invitation to the account
+
+**Risk:** `write`
+
+```ts
+await corsair.onedesk.api.users.create({ email: 'new.user@example.com', firstName: 'Ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Login email of the new user. |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `type` | `string` | No | User type name, for example full-time. Read the valid names with organization.userTypes. |
+| `teams` | `string[]` | No | Team external ids. |
+| `isAdmin` | `boolean` | No | — |
+
+Creating a user sends them an invitation to the account.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `data` | `string \| null` | No | — |
+
+
+
+---
+
+## filter
+
+`users.filter`
+
+List user external ids by filter
+
+**Risk:** `read`
+
+```ts
+await corsair.onedesk.api.users.filter({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `object[]` | No | — |
+| `limit` | `number` | No | Rows to return. OneDesk caps this at 200 for id requests and 50 for detail requests. |
+| `offset` | `number` | No | Index of the first row to return. Defaults to 0. |
+| `isAsc` | `boolean` | No | Sort by creation time ascending. OneDesk defaults to false, newest first. |
+| `customFields` | `object[]` | No | Custom field comparisons. Use null as the value to match fields with no value. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `data` | `string[]` | Yes | — |
+| `totalNum` | `number \| null` | No | — |
+| `appliedPropertyFilters` | `object[] \| null` | No | — |
+| `appliedCustomFieldFilters` | `object[] \| null` | No | — |
+| `notAppliedPropertyFilters` | `string[] \| null` | No | — |
+| `notAppliedCustomFieldFilters` | `string[] \| null` | No | — |
+| `nextOffset` | `number \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="appliedPropertyFilters full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="appliedCustomFieldFilters full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## filterDetails
+
+`users.filterDetails`
+
+List users with their profile, address and teams
+
+**Risk:** `read`
+
+```ts
+await corsair.onedesk.api.users.filterDetails({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `object[]` | No | — |
+| `limit` | `number` | No | Rows to return. OneDesk caps this at 200 for id requests and 50 for detail requests. |
+| `offset` | `number` | No | Index of the first row to return. Defaults to 0. |
+| `isAsc` | `boolean` | No | Sort by creation time ascending. OneDesk defaults to false, newest first. |
+| `customFields` | `object[]` | No | Custom field comparisons. Use null as the value to match fields with no value. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `totalNum` | `number \| null` | No | — |
+| `appliedPropertyFilters` | `object[] \| null` | No | — |
+| `appliedCustomFieldFilters` | `object[] \| null` | No | — |
+| `notAppliedPropertyFilters` | `string[] \| null` | No | — |
+| `notAppliedCustomFieldFilters` | `string[] \| null` | No | — |
+| `nextOffset` | `number \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  externalId?: string | null,
+  userType?: string | null,
+  created?: string | null,
+  priority?: number | null,
+  registered?: boolean | null,
+  profile?: {
+    firstName?: string | null,
+    lastName?: string | null,
+    email?: string | null,
+    phoneWork?: string | null,
+    title?: string | null,
+    language?: string | null
+  } | null,
+  address?: {
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null
+  } | null,
+  customFieldsData?: {
+    name?: string | null,
+    value?: string | number | boolean | (string | number | boolean)[] | null
+  }[] | null,
+  teams?: string[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="appliedPropertyFilters full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="appliedCustomFieldFilters full type">
+
+```text
+{
+  property: string,
+  operation: EQ | NE | GT | LT | GE | LE | CONTAINS | NOT_CONTAINS,
+  value: string | number | boolean | string[] | number[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`users.get`
+
+Read one user by external id or numeric id
+
+**Risk:** `read`
+
+```ts
+await corsair.onedesk.api.users.get({ externalId: '67475168-7241-4a76-8bd5-dc4f26a40eb8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | No | — |
+| `id` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  externalId?: string | null,
+  userType?: string | null,
+  created?: string | null,
+  priority?: number | null,
+  registered?: boolean | null,
+  profile?: {
+    firstName?: string | null,
+    lastName?: string | null,
+    email?: string | null,
+    phoneWork?: string | null,
+    title?: string | null,
+    language?: string | null
+  } | null,
+  address?: {
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    zip?: string | null,
+    country?: string | null
+  } | null,
+  customFieldsData?: {
+    name?: string | null,
+    value?: string | number | boolean | (string | number | boolean)[] | null
+  }[] | null,
+  teams?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`users.update`
+
+Change a user profile, teams or custom fields
+
+**Risk:** `write`
+
+```ts
+await corsair.onedesk.api.users.update({ externalId: '67475168-7241-4a76-8bd5-dc4f26a40eb8', title: 'Engineer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | No | — |
+| `id` | `number` | No | — |
+| `firstName` | `string` | No | — |
+| `lastName` | `string` | No | — |
+| `email` | `string` | No | — |
+| `phoneNumber` | `string` | No | — |
+| `type` | `string` | No | — |
+| `priority` | `0 \| 20 \| 40 \| 60 \| 80 \| 100` | No | Star rating: 0, 20, 40, 60, 80 or 100 for zero to five stars. No other value is accepted. |
+| `address` | `object` | No | — |
+| `title` | `string` | No | — |
+| `pictureAttachmentExternalId` | `string` | No | — |
+| `teamExternalIds` | `object` | No | — |
+| `customFields` | `Record<string, string \| number \| boolean \| string[]>` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  address1?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  state?: string | null,
+  zip?: string | null,
+  country?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="teamExternalIds full type">
+
+```text
+{
+  replace?: boolean,
+  newValue?: string[],
+  add?: string[],
+  remove?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+
+
+
+---
+

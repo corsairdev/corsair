@@ -1,0 +1,1117 @@
+---
+title: "Mindbody API: Sites"
+sidebarTitle: "Sites"
+description: "Mindbody API reference for Sites: 20 `mindbody.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mindbody API reference](/plugins/mindbody/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addClientIndex
+
+`sites.addClientIndex`
+
+Creates a new client index record at the specified business. This endpoint requires staff user credentials.
+
+**Risk:** `write`
+
+```ts
+await corsair.mindbody.api.sites.addClientIndex({ ClientIndexName: 'Referral source' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ClientIndexName` | `string` | Yes | The name of the client index. |
+| `Active` | `boolean` | No | Indicates if Client Index is Active |
+| `ShowOnNewClient` | `boolean` | No | Indicates if Client Index is shown on a new client profile |
+| `ShowOnEnrollmentRoster` | `boolean` | No | Indicates if Client Index is shown on Enrollement Roster |
+| `EditOnEnrollmentRoster` | `boolean` | No | Indicates if Client Index can be edited on Enrollement Roster |
+| `SortOrder` | `number` | No | Indicates sort order |
+| `ShowInConsumerMode` | `boolean` | No | Indicates if Client Index is shown in consumer mode. |
+| `RequiredConsumerMode` | `boolean` | No | Indicates if the index is required when creating profiles in consumer mode. |
+| `RequiredBizMode` | `boolean` | No | Indicates if the index is required when creating profiles in business mode. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ClientIndexID` | `number \| null` | No | ID of the client index. |
+| `ClientIndexName` | `string \| null` | No | The name of the client index. |
+| `Active` | `boolean \| null` | No | Indicates if Client Index is Active |
+| `ShowOnNewClient` | `boolean \| null` | No | Indicates if Client Index is shown on a new client profile |
+| `ShowOnEnrollmentRoster` | `boolean \| null` | No | Indicates if Client Index is shown on Enrollement Roster |
+| `EditOnEnrollmentRoster` | `boolean \| null` | No | Indicates if Client Index can be edited on Enrollement Roster |
+| `SortOrder` | `number \| null` | No | Indicates sort order |
+| `ShowInConsumerMode` | `boolean \| null` | No | Indicates if Client Index is shown in consumer mode. |
+| `RequiredConsumerMode` | `boolean \| null` | No | Indicates if the index is required when creating profiles in consumer mode. |
+| `RequiredBizMode` | `boolean \| null` | No | Indicates if the index is required when creating profiles in business mode. |
+
+
+
+---
+
+## addPromoCode
+
+`sites.addPromoCode`
+
+Creates a new promocode record at the specified business. This endpoint requires staff user credentials. This staff memeber should have enabled the Set up promotions / Semester discounts staff permission. The code takes money off purchases for whoever uses it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mindbody.api.sites.addPromoCode({ Code: 'SPRING15', Name: 'Spring 15% off' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Code` | `string` | Yes | The code of the promocode. |
+| `Name` | `string` | Yes | The name of the promocode. |
+| `Active` | `boolean` | No | Indicates that promocode is active. Default: **true** |
+| `Discount` | `object` | No | Discount for a promo code |
+| `ActivationDate` | `string` | No | The date of the promocode activation. Default: **today’s date** |
+| `ExpirationDate` | `string` | No | The date of the promocode expiration. Default: **a months from today’s date** |
+| `MaxUses` | `number` | No | The maximun number of uses. A use is considered a single sale. |
+| `DaysAfterCloseDate` | `number` | No | The number of days a client has to use a promocode after they are no longer a prospect. |
+| `AllowOnline` | `boolean` | No | Indicates if promocode can be redeemed online in consumer mode. Default: **false** |
+| `DaysValid` | `string[]` | No | Indicates what days of the week promocode is valid. Defaults to 7 days of the week. Possible values are: * Monday * Tuesday * Wednesday * Thursday * Friday * Saturday * Sunday |
+| `ApplicableItems` | `object[]` | No | Contains information about a promocode applicable items. See ApplicableItems for a details of the `ApplicableItems` object. |
+
+<AccordionGroup>
+<Accordion title="Discount full type">
+
+```text
+{
+  Type?: string,
+  Amount?: number
+}
+```
+</Accordion>
+
+<Accordion title="ApplicableItems full type">
+
+```text
+{
+  Type?: string,
+  Id?: number,
+  Name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PromoCode` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PromoCode full type">
+
+```text
+{
+  PromotionID?: number | null,
+  Name?: string | null,
+  Code?: string | null,
+  Active?: boolean | null,
+  Discount?: {
+    Type?: string | null,
+    Amount?: number | null
+  } | null,
+  ActivationDate?: string | null,
+  ExpirationDate?: string | null,
+  MaxUses?: number | null,
+  NumberOfAutopays?: number | null,
+  DaysAfterCloseDate?: number | null,
+  AllowOnline?: boolean | null,
+  LastModifiedDateTime?: string | null,
+  DaysValid?: string[] | null,
+  ApplicableItems?: {
+    Type?: string | null,
+    Id?: number | null,
+    Name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivatePromoCode
+
+`sites.deactivatePromoCode`
+
+Deactivates an existing promocode record at the specified business. This endpoint requires staff user credentials. This staff memeber should have enabled the Set up promotions / Semester discounts staff permission. The code stops working for everyone who has it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mindbody.api.sites.deactivatePromoCode({ PromotionId: 31 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PromotionId` | `number` | Yes | The promocodeID |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getActivationCode
+
+`sites.getActivationCode`
+
+Before you can use this endpoint, MINDBODY must approve your developer account for live access. If you have finished testing in the sandbox and are ready to begin working with MINDBODY customers, log into your account and request to go live. See Accessing Business Data From MINDBODY for more information about the activation code and how to use it. Once you are approved, this endpoint returns an activation code.This endpoint supports only one site per call. The site owner opens the activation link and signs in to give your developer account access to the site.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sites.getActivationCode({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActivationCode` | `string \| null` | No | An activation code used to provide access to a site’s business data through MINDBODY. |
+| `ActivationLink` | `string \| null` | No | A link to the Manage Credentials screen. |
+
+
+
+---
+
+## getLiabilityWaiver
+
+`sites.getLiabilityWaiver`
+
+Gets Liability Waiver content at the specified business. This endpoint requires staff user credentials. The response also includes whether the business requires clients to accept the waiver (`ShowLiability`), when the waiver was last modified in UTC (`ModifiedDateTime`, null when unknown), and how long a client's acceptance stays valid (`ExpireAfter` and `ExpireAfterUnit`, both null when acceptances never expire).
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sites.getLiabilityWaiver({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `LiabilityWaiver` | `string \| null` | No | Contains Liability Waiver text for a site |
+| `ShowLiability` | `boolean \| null` | No | When `true`, the site requires clients to accept the liability waiver. |
+| `ModifiedDateTime` | `string \| null` | No | The date and time, in UTC, when the liability waiver was last modified. Null when the site has no recorded modification date. |
+| `ExpireAfter` | `number \| null` | No | The number of `ExpireAfterUnit` units after which a client's acceptance of the waiver expires. Null when acceptances never expire. |
+| `ExpireAfterUnit` | `string \| null` | No | The unit of `ExpireAfter`. Possible values are: * Day * Month * Year Null when acceptances never expire. |
+
+
+
+---
+
+## list
+
+`sites.list`
+
+Gets a list of sites that the developer has permission to view. * Passing in no `SiteIds` returns all sites that the developer has access to. * Passing in one `SiteIds` returns more detailed information about the specified site. Important Behavior Notice: When calling GetSites without specifying a SiteId, or when passing multiple SiteIds, the response will include only limited data for each site. This is expected behavior designed to help identify accessible sites without returning full site-level configuration details. To retrieve complete information for a specific site, please make a separate GetSites request using a single SiteId. This design helps reduce payload size for multi-site queries, but we recognize it may require additional requests when full detail is needed. If your integration depends on full site-level data, we recommend retrieving the list of site IDs first, then querying each one individually as needed. The sandbox site is -99.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sites.list({
+	siteIds: [-99],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeLeadChannels` | `boolean` | No | This is an optional parameter to get lead channels for a Site. |
+| `includePerStaffPricing` | `boolean` | No | Include whether or not studios have per staff pricing enabled. |
+| `limit` | `number` | No | Number of results to include, defaults to 100 |
+| `offset` | `number` | No | Page offset, defaults to 0. |
+| `siteIds` | `number[]` | No | List of the requested site IDs. When omitted, returns all sites that the source has access to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PaginationResponse` | `object \| null` | No | Contains information about the pagination to use. |
+| `Sites` | `object[] \| null` | No | Contains information about the sites. |
+
+<AccordionGroup>
+<Accordion title="PaginationResponse full type">
+
+```text
+{
+  RequestedLimit?: number | null,
+  RequestedOffset?: number | null,
+  PageSize?: number | null,
+  TotalResults?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Sites full type">
+
+```text
+{
+  AcceptsAmericanExpress?: boolean | null,
+  AcceptsDiscover?: boolean | null,
+  AcceptsMasterCard?: boolean | null,
+  AcceptsVisa?: boolean | null,
+  AllowsDashboardAccess?: boolean | null,
+  ContactEmail?: string | null,
+  Description?: string | null,
+  Id?: number | null,
+  LogoUrl?: string | null,
+  Name?: string | null,
+  PageColor1?: string | null,
+  PageColor2?: string | null,
+  PageColor3?: string | null,
+  PageColor4?: string | null,
+  PricingLevel?: string | null,
+  SmsPackageEnabled?: boolean | null,
+  TaxInclusivePrices?: boolean | null,
+  CurrencyIsoCode?: string | null,
+  CountryCode?: string | null,
+  TimeZone?: string | null,
+  AcceptsDirectDebit?: boolean | null,
+  LeadChannels?: {
+    Id?: number | null,
+    Name?: string | null,
+    SalespipelineId?: number | null,
+    UniversalCustomerId?: string | null,
+    StudioId?: number | null
+  }[] | null,
+  PerStaffPricing?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`sites.listCategories`
+
+Lists the revenue categories and their subcategories for products and services.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sites.listCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean` | No | When `true`, the response only contains categories which are activated. When `false`, only deactivated categories are returned. Default: **All Categories** |
+| `categoryIds` | `number[]` | No | When included, the response only contains details about the specified category Ids. |
+| `limit` | `number` | No | Number of results to include, defaults to 100 |
+| `offset` | `number` | No | Page offset, defaults to 0. |
+| `service` | `boolean` | No | When `true`, the response only contains details about Revenue Categories. When `false`, only Product Revenue Categories are returned. Default: **All Categories** |
+| `subCategoryIds` | `number[]` | No | When included, the response only contains details about the specified subcategory Ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PaginationResponse` | `object \| null` | No | Contains information about the pagination to use. |
+| `Categories` | `object[] \| null` | No | Contains the Category objects, each of which describes the categories for a site. |
+
+<AccordionGroup>
+<Accordion title="PaginationResponse full type">
+
+```text
+{
+  RequestedLimit?: number | null,
+  RequestedOffset?: number | null,
+  PageSize?: number | null,
+  TotalResults?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Categories full type">
+
+```text
+{
+  Id?: number | null,
+  CategoryName?: string | null,
+  Description?: string | null,
+  Service?: boolean | null,
+  Active?: boolean | null,
+  IsPrimary?: boolean | null,
+  IsSecondary?: boolean | null,
+  CreatedDateTimeUTC?: string | null,
+  ModifiedDateTimeUTC?: string | null,
+  SubCategories?: {
+    Id?: number | null,
+    SubCategoryName?: string | null,
+    Active?: boolean | null
+  }[] | null,
+  TotalCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGenders
+
+`sites.listGenders`
+
+The endpoint returns a list of configured client gender options for a site. Custom gender options are assignable to client genders only. Currently, custom values returned from this endpoint cannot be used as input for other endpoints to specify the genders of staff or client preferences.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sites.listGenders({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `GenderOptions` | `object[] \| null` | No | A list of the gender options and their properties at the site |
+
+<AccordionGroup>
+<Accordion title="GenderOptions full type">
+
+```text
+{
+  Id?: number | null,
+  Name?: string | null,
+  IsActive?: boolean | null,
+  IsDefault?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLocations
+
+`sites.listLocations`
+
+Lists the business's locations: address, phone, coordinates, tax rates, amenities and whether they have classes.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sites.listLocations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results to include, defaults to 100 |
+| `offset` | `number` | No | Page offset, defaults to 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PaginationResponse` | `object \| null` | No | Contains information about the pagination to use. |
+| `Locations` | `object[] \| null` | No | Contains information about the locations. |
+
+<AccordionGroup>
+<Accordion title="PaginationResponse full type">
+
+```text
+{
+  RequestedLimit?: number | null,
+  RequestedOffset?: number | null,
+  PageSize?: number | null,
+  TotalResults?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Locations full type">
+
+```text
+{
+  AdditionalImageURLs?: string[] | null,
+  Address?: string | null,
+  Address2?: string | null,
+  Amenities?: {
+    Id?: number | null,
+    Name?: string | null
+  }[] | null,
+  BusinessDescription?: string | null,
+  City?: string | null,
+  Description?: string | null,
+  HasClasses?: boolean | null,
+  Id?: number | null,
+  Latitude?: number | null,
+  Longitude?: number | null,
+  Name?: string | null,
+  Phone?: string | null,
+  PhoneExtension?: string | null,
+  PostalCode?: string | null,
+  SiteID?: number | null,
+  StateProvCode?: string | null,
+  Tax1?: number | null,
+  Tax2?: number | null,
+  Tax3?: number | null,
+  Tax4?: number | null,
+  Tax5?: number | null,
+  TotalNumberOfRatings?: number | null,
+  AverageRating?: number | null,
+  TotalNumberOfDeals?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMemberships
+
+`sites.listMemberships`
+
+Lists the site's memberships: name, priority and the discounts they give.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sites.listMemberships({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `membershipIds` | `number[]` | No | The requested membership IDs.&lt;br /&gt; Default: **all** IDs that the authenticated user’s access level allows. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Memberships` | `object[] \| null` | No | Details about the memberships. |
+
+<AccordionGroup>
+<Accordion title="Memberships full type">
+
+```text
+{
+  MembershipId?: number | null,
+  MembershipName?: string | null,
+  Priority?: number | null,
+  MemberRetailDiscount?: number | null,
+  MemberServiceDiscount?: number | null,
+  AllowClientsToScheduleUnpaid?: boolean | null,
+  OnlineBookingRestrictedToMembersOnly?: {
+    Id?: number | null,
+    Name?: string | null
+  }[] | null,
+  DayOfMonthSchedulingOpensForNextMonth?: number | null,
+  RestrictSelfSignInToMembersOnly?: boolean | null,
+  AllowMembersToBookAppointmentsWithoutPaying?: boolean | null,
+  AllowMembersToPurchaseNonMembersServices?: boolean | null,
+  AllowMembersToPurchaseNonMembersProducts?: boolean | null,
+  IsActive?: boolean | null,
+  EarlyAccessDaysBeforeSchedulingWindow?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMobileProviders
+
+`sites.listMobileProviders`
+
+Get the list of mobile providers that are supported by the business.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sites.listMobileProviders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean` | No | When `true`, the response only contains mobile providers which are activated. When `false`, only deactivated mobile providers are returned. Default: **All Mobile Providers** |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `MobileProviders` | `object[] \| null` | No | A list of mobile providers. |
+
+<AccordionGroup>
+<Accordion title="MobileProviders full type">
+
+```text
+{
+  Id?: number | null,
+  Active?: boolean | null,
+  ProviderName?: string | null,
+  ProviderAddress?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPaymentTypes
+
+`sites.listPaymentTypes`
+
+Lists the payment types the site takes (cash, check, custom ones), active or all.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sites.listPaymentTypes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean` | No | When `true`, the response only contains payment types which are activated. When `false`, only deactivated payment types are returned. Default: **All Payment Types** |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PaymentTypes` | `object[] \| null` | No | The requested payment types. |
+
+<AccordionGroup>
+<Accordion title="PaymentTypes full type">
+
+```text
+{
+  Id?: number | null,
+  PaymentTypeName?: string | null,
+  Active?: boolean | null,
+  Fee?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPrograms
+
+`sites.listPrograms`
+
+Lists the programs (service categories) offered: classes, appointments or enrollments (scheduleType), optionally only those bookable online.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sites.listPrograms({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results to include, defaults to 100 |
+| `offset` | `number` | No | Page offset, defaults to 0. |
+| `onlineOnly` | `boolean` | No | If `true`, filters results to show only those programs that are shown online.&lt;br /&gt; If `false`, all programs are returned.&lt;br /&gt; Default: **false** |
+| `programIds` | `number[]` | No | Program Ids to filter for |
+| `scheduleType` | `All \| Class \| Enrollment \| Appointment \| Resource \| Media \| Arrival` | No | A schedule type used to filter the returned results. Possible values are: * All * Class * Enrollment * Appointment * Resource * Media * Arrival |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PaginationResponse` | `object \| null` | No | Contains information about the pagination to use. |
+| `Programs` | `object[] \| null` | No | Contains information about the programs. |
+
+<AccordionGroup>
+<Accordion title="PaginationResponse full type">
+
+```text
+{
+  RequestedLimit?: number | null,
+  RequestedOffset?: number | null,
+  PageSize?: number | null,
+  TotalResults?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Programs full type">
+
+```text
+{
+  Id?: number | null,
+  Name?: string | null,
+  ScheduleType?: string | null,
+  CancelOffset?: number | null,
+  ContentFormats?: string[] | null,
+  PricingRelationships?: {
+    PaysFor?: number[] | null,
+    PaidBy?: number[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPromoCodes
+
+`sites.listPromoCodes`
+
+Gets a list of promocodes at the specified business. This endpoint requires staff user credentials. This staff member should have enabled the Set up promotions / Semester discounts staff permission. The answer holds the promo codes themselves, which take money off for whoever uses them, so the call needs approval like sites.addPromoCode.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mindbody.api.sites.listPromoCodes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activeOnly` | `boolean` | No | If true, filters results to show only promocodes that are active. If **false**, all promocodes are returned. Default: **true** |
+| `endDate` | `string` | No | Filters results to promocodes that were activated before this date. |
+| `lastModifiedDate` | `string` | No | Filters results to promocodes that were modified on or after this date. |
+| `limit` | `number` | No | Number of results to include, defaults to 100 |
+| `offset` | `number` | No | Page offset, defaults to 0. |
+| `onlineOnly` | `boolean` | No | If `true`, filters results to show only promocodes that can be used for online sale. If `false`, all promocodes are returned. Default: **false** |
+| `startDate` | `string` | No | Filters results to promocodes that were activated after this date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PaginationResponse` | `object \| null` | No | Contains information about the pagination to use. |
+| `PromoCodes` | `object[] \| null` | No | Contains information about Promocodes at a site |
+
+<AccordionGroup>
+<Accordion title="PaginationResponse full type">
+
+```text
+{
+  RequestedLimit?: number | null,
+  RequestedOffset?: number | null,
+  PageSize?: number | null,
+  TotalResults?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="PromoCodes full type">
+
+```text
+{
+  PromotionID?: number | null,
+  Name?: string | null,
+  Code?: string | null,
+  Active?: boolean | null,
+  Discount?: {
+    Type?: string | null,
+    Amount?: number | null
+  } | null,
+  ActivationDate?: string | null,
+  ExpirationDate?: string | null,
+  MaxUses?: number | null,
+  NumberOfAutopays?: number | null,
+  DaysAfterCloseDate?: number | null,
+  AllowOnline?: boolean | null,
+  LastModifiedDateTime?: string | null,
+  DaysValid?: string[] | null,
+  ApplicableItems?: {
+    Type?: string | null,
+    Id?: number | null,
+    Name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProspectStages
+
+`sites.listProspectStages`
+
+Get the list of prospect stages that represent the prospect stage options for prospective clients.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sites.listProspectStages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean` | No | When `true`, the response only contains prospect stages which are activated. When `false`, only deactivated prospect stages are returned. Default: **All Prospect Stages** |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProspectStages` | `object[] \| null` | No | List of Prospect Stages |
+
+<AccordionGroup>
+<Accordion title="ProspectStages full type">
+
+```text
+{
+  Active?: boolean | null,
+  Description?: string | null,
+  Id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRelationships
+
+`sites.listRelationships`
+
+This endpoint retrieves the business site relationships.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sites.listRelationships({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean` | No | When `true`, the response only contains relationships which are activated. When `false`, only deactivated relationships are returned. Default: **All Relationships** |
+| `limit` | `number` | No | Number of results to include, defaults to 100 |
+| `offset` | `number` | No | Page offset, defaults to 0. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PaginationResponse` | `object \| null` | No | Contains information about the pagination to use. |
+| `Relationships` | `object[] \| null` | No | A list of relationships. |
+
+<AccordionGroup>
+<Accordion title="PaginationResponse full type">
+
+```text
+{
+  RequestedLimit?: number | null,
+  RequestedOffset?: number | null,
+  PageSize?: number | null,
+  TotalResults?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Relationships full type">
+
+```text
+{
+  Id?: number | null,
+  RelationshipName1?: string | null,
+  RelationshipName2?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResourceAvailabilities
+
+`sites.listResourceAvailabilities`
+
+Lists when resources (rooms, equipment) are available, in a date range, by resource, location, program or schedule type.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sites.listResourceAvailabilities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endDate` | `string` | No | End date. If default, StartDate is used. |
+| `limit` | `number` | No | Number of results to include, defaults to 100 |
+| `locationIds` | `number[]` | No | Filter by location ids (optional) |
+| `offset` | `number` | No | Page offset, defaults to 0. |
+| `programIds` | `number[]` | No | Filter by program ids (optional) |
+| `resourceIds` | `number[]` | No | Filter on resourceIds |
+| `scheduleTypes` | `(All \| Class \| Enrollment \| Appointment \| Resource \| Media \| Arrival)[]` | No | Filter by schedule types (optional) |
+| `startDate` | `string` | No | Start time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PaginationResponse` | `object \| null` | No | Contains information about the pagination to use. |
+| `ResourceAvailabilities` | `object[] \| null` | No | Contains information about resources as the business. |
+
+<AccordionGroup>
+<Accordion title="PaginationResponse full type">
+
+```text
+{
+  RequestedLimit?: number | null,
+  RequestedOffset?: number | null,
+  PageSize?: number | null,
+  TotalResults?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ResourceAvailabilities full type">
+
+```text
+{
+  ResourceId?: number | null,
+  StartDateTime?: string | null,
+  EndDateTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResources
+
+`sites.listResources`
+
+Lists the resources (rooms, equipment) used for classes and appointments, by location, program or schedule type; includeInactive adds inactive ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sites.listResources({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeInactive` | `boolean` | No | Enable to include inactive |
+| `limit` | `number` | No | Number of results to include, defaults to 100 |
+| `locationIds` | `number[]` | No | Filter by location ids (optional) |
+| `offset` | `number` | No | Page offset, defaults to 0. |
+| `programIds` | `number[]` | No | Filter by program ids (optional) |
+| `resourceIds` | `number[]` | No | Filter on resourceIds |
+| `scheduleTypes` | `(All \| Class \| Enrollment \| Appointment \| Resource \| Media \| Arrival)[]` | No | Filter by schedule types (optional) |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## listSessionTypes
+
+`sites.listSessionTypes`
+
+Lists the session types (the kinds of class or appointment, with their default length and program), optionally only those bookable online or in some programs.
+
+**Risk:** `read`
+
+```ts
+await corsair.mindbody.api.sites.listSessionTypes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results to include, defaults to 100 |
+| `offset` | `number` | No | Page offset, defaults to 0. |
+| `onlineOnly` | `boolean` | No | When `true`, indicates that only the session types that can be booked online should be returned.&lt;br /&gt; Default: **false** |
+| `programIDs` | `number[]` | No | Filters results to session types that belong to one of the given program IDs. If omitted, all program IDs return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PaginationResponse` | `object \| null` | No | Contains information about the pagination to use. |
+| `SessionTypes` | `object[] \| null` | No | Contains information about sessions. |
+
+<AccordionGroup>
+<Accordion title="PaginationResponse full type">
+
+```text
+{
+  RequestedLimit?: number | null,
+  RequestedOffset?: number | null,
+  PageSize?: number | null,
+  TotalResults?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="SessionTypes full type">
+
+```text
+{
+  Type?: string | null,
+  DefaultTimeLength?: number | null,
+  StaffTimeLength?: number | null,
+  Id?: number | null,
+  Name?: string | null,
+  OnlineDescription?: string | null,
+  NumDeducted?: number | null,
+  ProgramId?: number | null,
+  Category?: string | null,
+  CategoryId?: number | null,
+  Subcategory?: string | null,
+  SubcategoryId?: number | null,
+  AvailableForAddOn?: boolean | null,
+  ResourceRequired?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateClientIndex
+
+`sites.updateClientIndex`
+
+Updates an exisitng client index record at the specified business. This endpoint requires staff user credentials.
+
+**Risk:** `write`
+
+```ts
+await corsair.mindbody.api.sites.updateClientIndex({ ClientIndexID: 7, ClientIndexName: 'Referral source' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ClientIndexID` | `number` | Yes | The ID of the client index. |
+| `ClientIndexName` | `string` | Yes | The name of the client index. |
+| `Active` | `boolean` | No | Indicates if Client Index is Active |
+| `ShowOnNewClient` | `boolean` | No | Indicates if Client Index is shown on a new client profile |
+| `ShowOnEnrollmentRoster` | `boolean` | No | Indicates if Client Index is shown on Enrollement Roster |
+| `EditOnEnrollmentRoster` | `boolean` | No | Indicates if Client Index can be edited on Enrollement Roster |
+| `SortOrder` | `number` | No | Indicates sort order |
+| `ShowInConsumerMode` | `boolean` | No | Indicates if Client Index is shown in consumer mode. |
+| `RequiredConsumerMode` | `boolean` | No | Indicates if the index is required when creating profiles in consumer mode. |
+| `RequiredBizMode` | `boolean` | No | Indicates if the index is required when creating profiles in business mode. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ClientIndexID` | `number \| null` | No | ID of the client index. |
+| `ClientIndexName` | `string \| null` | No | The name of the client index. |
+| `Active` | `boolean \| null` | No | Indicates if Client Index is Active |
+| `ShowOnNewClient` | `boolean \| null` | No | Indicates if Client Index is shown on a new client profile |
+| `ShowOnEnrollmentRoster` | `boolean \| null` | No | Indicates if Client Index is shown on Enrollement Roster |
+| `EditOnEnrollmentRoster` | `boolean \| null` | No | Indicates if Client Index can be edited on Enrollement Roster |
+| `SortOrder` | `number \| null` | No | Indicates sort order |
+| `ShowInConsumerMode` | `boolean \| null` | No | Indicates if Client Index is shown in consumer mode. |
+| `RequiredConsumerMode` | `boolean \| null` | No | Indicates if the index is required when creating profiles in consumer mode. |
+| `RequiredBizMode` | `boolean \| null` | No | Indicates if the index is required when creating profiles in business mode. |
+
+
+
+---
+

@@ -1,0 +1,414 @@
+---
+title: "CallRail API: Form Submissions"
+sidebarTitle: "Form Submissions"
+description: "CallRail API reference for Form Submissions: 5 `callrail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CallRail API reference](/plugins/callrail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`formSubmissions.create`
+
+Creating a form submission in CallRail.
+
+**Risk:** `write`
+
+```ts
+await corsair.callrail.api.formSubmissions.create({
+	account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f',
+	company_id: 'COM8154748ae6bd4e278a7cddd38a662f4f',
+	form_url: 'https://northwind.test/contact',
+	form_data: { message: 'Please follow up' },
+	session_id: '1cae9c89-38e8-41dc-94c6-fb2955b616fb',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | Yes | Unique identifier for the company associated with the form submission. |
+| `referrer` | `string` | No | Name of the referring entity, e.g. google_paid. |
+| `referring_url` | `string` | No | URL for the referring entity |
+| `landing_page_url` | `string` | No | The page that user landed on from the referring entity |
+| `form_url` | `string` | Yes | The URL that the form was submitted to |
+| `form_data` | `object` | Yes | Object that captures all of the form fields and values |
+| `session_id` | `string` | No | Unique identifier for the session related to the form submission. A session_id can be provided instead of the referrer, referring_url, and landing_page_url |
+
+<AccordionGroup>
+<Accordion title="form_data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `company_id` | `string \| null` | No | — |
+| `person_id` | `string \| null` | No | — |
+| `form_data` | `object \| null` | No | — |
+| `form_url` | `string \| null` | No | — |
+| `landing_page_url` | `string \| null` | No | — |
+| `referrer` | `string \| null` | No | — |
+| `referring_url` | `string \| null` | No | — |
+| `submitted_at` | `string \| null` | No | — |
+| `first_form` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="form_data full type">
+
+```text
+{
+  phone_number?: string | null,
+  report?: string | null,
+  last_sighting?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ignoreFields
+
+`formSubmissions.ignoreFields`
+
+Ignoring Form Fields in CallRail.
+
+**Risk:** `write`
+
+```ts
+await corsair.callrail.api.formSubmissions.ignoreFields({
+	account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f',
+	company_ids: ['COM8154748ae6bd4e278a7cddd38a662f4f'],
+	field_names: ['Customer kickoff'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_ids` | `string[]` | Yes | List of string company ids to configure the ignored fields for. Passing `["all"]` instead of ids will apply the ignored fields to all companies in the target account |
+| `field_names` | `any[]` | Yes | List of field names to ignore when capturing form submissions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`formSubmissions.list`
+
+Listing All Form Submissions in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.formSubmissions.list({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `date_range` | `string` | No | See [Filtering by Date](https://apidocs.callrail.com/v3/filtering.md) for more info. |
+| `company_id` | `string` | No | any valid company id for which you have access |
+| `person_lead` | `string` | No | set this to true to return only form submissions that have a lead associated with them |
+| `lead_status` | `string` | No | `good_lead`, `not_a_lead`, or `not_scored` |
+| `tags` | `string[]` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `total_records` | `number \| null` | No | — |
+| `form_submissions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="form_submissions full type">
+
+```text
+{
+  id?: string | null,
+  company_id?: string | null,
+  person_id?: string | null,
+  form_data?: {
+    name?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    contact_method?: string | null,
+    best_time_to_call?: string | null
+  } | null,
+  form_url?: string | null,
+  landing_page_url?: string | null,
+  referrer?: string | null,
+  referring_url?: string | null,
+  submitted_at?: string | null,
+  first_form?: boolean | null,
+  customer_phone_number?: string | null,
+  customer_name?: string | null,
+  customer_email?: string | null,
+  formatted_customer_phone_number?: string | null,
+  formatted_customer_name?: string | null,
+  source?: string | null,
+  keywords?: string | null,
+  campaign?: string | null,
+  medium?: string | null,
+  milestones?: {
+    first_touch?: {
+      event_date?: string | null,
+      ad_position?: any | null,
+      campaign?: string | null,
+      device?: string | null,
+      keywords?: string | null,
+      landing?: string | null,
+      landing_page_url_params?: {
+        campaign?: string | null,
+        keywords?: string | null,
+        gclid?: string | null
+      } | null,
+      match_type?: any | null,
+      medium?: string | null,
+      referrer?: string | null,
+      referrer_url_params?: {
+      } | null,
+      session_browser?: string | null,
+      url_utm_params?: {
+      } | null,
+      source?: string | null
+    } | null,
+    lead_created?: {
+      event_date?: string | null,
+      ad_position?: any | null,
+      campaign?: string | null,
+      device?: string | null,
+      keywords?: string | null,
+      landing?: string | null,
+      landing_page_url_params?: {
+        campaign?: string | null,
+        keywords?: string | null,
+        gclid?: string | null
+      } | null,
+      match_type?: any | null,
+      medium?: string | null,
+      referrer?: string | null,
+      referrer_url_params?: {
+      } | null,
+      session_browser?: string | null,
+      url_utm_params?: {
+      } | null,
+      source?: string | null
+    } | null,
+    qualified?: {
+      event_date?: string | null,
+      ad_position?: any | null,
+      campaign?: string | null,
+      device?: string | null,
+      keywords?: string | null,
+      landing?: string | null,
+      landing_page_url_params?: {
+        campaign?: string | null,
+        keywords?: string | null,
+        gclid?: string | null
+      } | null,
+      match_type?: any | null,
+      medium?: string | null,
+      referrer?: string | null,
+      referrer_url_params?: {
+      } | null,
+      session_browser?: string | null,
+      url_utm_params?: {
+      } | null,
+      source?: string | null
+    } | null,
+    last_touch?: {
+      event_date?: string | null,
+      ad_position?: any | null,
+      campaign?: any | null,
+      device?: string | null,
+      keywords?: any | null,
+      landing?: string | null,
+      landing_page_url_params?: {
+      } | null,
+      match_type?: any | null,
+      medium?: string | null,
+      referrer?: string | null,
+      referrer_url_params?: {
+      } | null,
+      session_browser?: string | null,
+      url_utm_params?: {
+      } | null,
+      source?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## summarize
+
+`formSubmissions.summarize`
+
+Summarizing Form Data in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.formSubmissions.summarize({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | No | Accepts a Company ID. If provided, show results for forms to a single Company. |
+| `group_by` | `string` | No | If provided, group call summary data by specific characteristic. One of `source`, `keywords`, `campaign`, `referrer`, `landing_page`, `form_name` or `company` (Note: `company` is only available for the Agency-level endpoint) |
+| `fields` | `string` | No | Specify which data to return in request. Comma-separated list of the following: `total_forms`, `first_forms`, `leads`. Defaults to `total_forms` |
+| `tags` | `string` | No | If provided, only return forms that have had the given tag applied. This parameter can be provided as one or more comma-separated values `tags=A,B` for a single tag, or one or more array parameters `tags[]=A&tags[]=B`. |
+| `custom_form_ids` | `string` | No | If provided, only return forms made to specific custom forms. This parameter can be provided as one or more comma-separated values `custom_form_ids=FORca9e613babbb48b5b984a8732a25d1f8,FORca0e724babbb59b5b984a8733a36d2f0`, or one or more array parameters `custom_form_ids[]=FORca9e613babbb48b5b984a8732a25d1f8&custom_form_ids[]=FORca0e724babbb59b5b984a8733a36d2f0`. |
+| `form_URL` | `string` | No | The URL the form was submitted to. |
+| `lead_status` | `string` | No | Specify results that match a specific Lead Status. One of `good_lead`, `not_a_lead`, `not_scored`. |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+| `total_results` | `object \| null` | No | — |
+| `grouped_by` | `string \| null` | No | — |
+| `grouped_results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="total_results full type">
+
+```text
+{
+  total_forms?: number | null,
+  first_forms?: number | null,
+  leads?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="grouped_results full type">
+
+```text
+{
+  key?: string | null,
+  total_forms?: number | null,
+  first_forms?: number | null,
+  leads?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`formSubmissions.update`
+
+Updating a Form Submission in CallRail.
+
+**Risk:** `write`
+
+```ts
+await corsair.callrail.api.formSubmissions.update({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', form_submission_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `form_submission_id` | `string` | Yes | — |
+| `tags` | `string[]` | No | Array of tag names to associate with this form submission. See the documentation for [Tag](https://apidocs.callrail.com/v3/tags.md). New tags will be created if the request contains a tag that doesn't exist in the company currently. |
+| `note` | `string` | No | Any text notes to associate with this form submission. |
+| `value` | `string` | No | A number representing the monetary value of this form submission. This can be formatted with or without a dollar sign. Both "$1.00" and "1.00" are acceptable. |
+| `lead_status` | `string` | No | A string representing a valid lead status. One of `"good_lead"`, `"not_a_lead"`, or `null`. If a form submission has a lead status of `"previously_marked_good_lead"`, attempting to set the lead_status to `"good_lead"` will result in a 400 error. |
+| `append_tags` | `boolean` | No | When set to true, any tags passed in the parameters will be added to the tags already present on the form submission. When set to false or not specified, any tags passed in the parameters will replace tags already present on the form submission. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `company_id` | `string \| null` | No | — |
+| `person_id` | `string \| null` | No | — |
+| `form_data` | `object \| null` | No | — |
+| `form_url` | `string \| null` | No | — |
+| `landing_page_url` | `string \| null` | No | — |
+| `referrer` | `string \| null` | No | — |
+| `referring_url` | `string \| null` | No | — |
+| `submitted_at` | `string \| null` | No | — |
+| `first_form` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="form_data full type">
+
+```text
+{
+  phone_number?: string | null,
+  report?: string | null,
+  last_sighting?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

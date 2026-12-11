@@ -1,0 +1,267 @@
+---
+title: "Baserow API: Database Tokens"
+sidebarTitle: "Database Tokens"
+description: "Baserow API reference for Database Tokens: 6 `baserow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baserow API reference](/plugins/baserow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## check
+
+`databaseTokens.check`
+
+This endpoint check be used to check if the provided personal API token is valid. If returns a 200 response if so and a 403 is not. This can be used by integrations like Zapier or n8n to test if a token is valid. Takes a database token.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.databaseTokens.check({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`databaseTokens.create`
+
+Creates a new database token for a given workspace and for the authorized user.
+
+**Risk:** `write`
+
+```ts
+await corsair.baserow.api.databaseTokens.create({ name: 'example', workspace: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The human readable name of the database token for the user. |
+| `workspace` | `number` | Yes | Only the tables of the workspace can be accessed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | The human readable name of the database token for the user. |
+| `workspace` | `number \| null` | No | Only the tables of the workspace can be accessed. |
+| `key` | `string \| null` | No | The unique token key that can be used to authorize for the table row endpoints. |
+| `permissions` | `object \| null` | No | Indicates per operation which permissions the database token has within the whole workspace. If the value of for example `create` is `true`, then the token can create rows in all tables related to the workspace. If a list is provided with for example `[["table", 1]]` then the token only has create permissions for the table with id 1. Same goes for if a database references is provided. `[['database', 1]]` means create permissions for all tables in the database with id 1. Example: ```json { "create": true// Allows creating rows in all tables. // Allows reading rows from database 1 and table 10. "read": [["database", 1], ["table", 10]], "update": false // Denies updating rows in all tables. "delete": [] // Denies deleting rows in all tables. } ``` |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  create?: boolean | (string | number)[][] | null,
+  read?: boolean | (string | number)[][] | null,
+  update?: boolean | (string | number)[][] | null,
+  delete?: boolean | (string | number)[][] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`databaseTokens.delete`
+
+Deletes the existing database token if it is owned by the authorized user and ifthe user has access to the related workspace.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.databaseTokens.delete({ token_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token_id` | `number \| string` | Yes | Deletes the database token related to the provided value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Baserow accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`databaseTokens.get`
+
+Returns the requested database token if it is owned by the authorized user andif the user has access to the related workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.databaseTokens.get({ token_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token_id` | `number \| string` | Yes | Returns the database token related to the provided value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | The human readable name of the database token for the user. |
+| `workspace` | `number \| null` | No | Only the tables of the workspace can be accessed. |
+| `key` | `string \| null` | No | The unique token key that can be used to authorize for the table row endpoints. |
+| `permissions` | `object \| null` | No | Indicates per operation which permissions the database token has within the whole workspace. If the value of for example `create` is `true`, then the token can create rows in all tables related to the workspace. If a list is provided with for example `[["table", 1]]` then the token only has create permissions for the table with id 1. Same goes for if a database references is provided. `[['database', 1]]` means create permissions for all tables in the database with id 1. Example: ```json { "create": true// Allows creating rows in all tables. // Allows reading rows from database 1 and table 10. "read": [["database", 1], ["table", 10]], "update": false // Denies updating rows in all tables. "delete": [] // Denies deleting rows in all tables. } ``` |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  create?: boolean | (string | number)[][] | null,
+  read?: boolean | (string | number)[][] | null,
+  update?: boolean | (string | number)[][] | null,
+  delete?: boolean | (string | number)[][] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`databaseTokens.list`
+
+Lists all the database tokens that belong to the authorized user. A token can be used to create, read, update and delete rows in the tables of the token's workspace. It only works on the tables if the token has the correct permissions. The Database table rows endpoints can be used for these….
+
+**Risk:** `read`
+
+```ts
+await corsair.baserow.api.databaseTokens.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  workspace?: number | null,
+  key?: string | null,
+  permissions?: {
+    create?: boolean | (string | number)[][] | null,
+    read?: boolean | (string | number)[][] | null,
+    update?: boolean | (string | number)[][] | null,
+    delete?: boolean | (string | number)[][] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`databaseTokens.update`
+
+Updates the existing database token if it is owned by the authorized user and ifthe user has access to the related workspace.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baserow.api.databaseTokens.update({ token_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token_id` | `number \| string` | Yes | Updates the database token related to the provided value. |
+| `name` | `string` | No | The human readable name of the database token for the user. |
+| `permissions` | `object` | No | Indicates per operation which permissions the database token has within the whole workspace. If the value of for example `create` is `true`, then the token can create rows in all tables related to the workspace. If a list is provided with for example `[["table", 1]]` then the token only has create permissions for the table with id 1. Same goes for if a database references is provided. `[['database', 1]]` means create permissions for all tables in the database with id 1. Example: ```json { "create": true// Allows creating rows in all tables. // Allows reading rows from database 1 and table 10. "read": [["database", 1], ["table", 10]], "update": false // Denies updating rows in all tables. "delete": [] // Denies deleting rows in all tables. } ``` |
+| `rotate_key` | `boolean` | No | Indicates if a new key must be generated. |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  create?: boolean | (string | number)[][],
+  read?: boolean | (string | number)[][],
+  update?: boolean | (string | number)[][],
+  delete?: boolean | (string | number)[][]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | The human readable name of the database token for the user. |
+| `workspace` | `number \| null` | No | Only the tables of the workspace can be accessed. |
+| `key` | `string \| null` | No | The unique token key that can be used to authorize for the table row endpoints. |
+| `permissions` | `object \| null` | No | Indicates per operation which permissions the database token has within the whole workspace. If the value of for example `create` is `true`, then the token can create rows in all tables related to the workspace. If a list is provided with for example `[["table", 1]]` then the token only has create permissions for the table with id 1. Same goes for if a database references is provided. `[['database', 1]]` means create permissions for all tables in the database with id 1. Example: ```json { "create": true// Allows creating rows in all tables. // Allows reading rows from database 1 and table 10. "read": [["database", 1], ["table", 10]], "update": false // Denies updating rows in all tables. "delete": [] // Denies deleting rows in all tables. } ``` |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+  create?: boolean | (string | number)[][] | null,
+  read?: boolean | (string | number)[][] | null,
+  update?: boolean | (string | number)[][] | null,
+  delete?: boolean | (string | number)[][] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

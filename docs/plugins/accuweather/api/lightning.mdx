@@ -1,0 +1,265 @@
+---
+title: "AccuWeather API: Lightning"
+sidebarTitle: "Lightning"
+description: "AccuWeather API reference for Lightning: 4 `accuweather.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AccuWeather API reference](/plugins/accuweather/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getForecast
+
+`lightning.getForecast`
+
+🔒 Lightning forecasts by latitude/longitude.
+
+**Risk:** `read`
+
+```ts
+await corsair.accuweather.api.lightning.getForecast({ q: '40.7128,-74.0060' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | A string that identifies the central location from which to search. Provide the coordinates as latitude,longitude in decimal format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latitude` | `number \| null` | No | The latitude of the location for which the lightning forecast is being provided. |
+| `longitude` | `number \| null` | No | The longitude of the location for which the lightning forecast is being provided. |
+| `initDateTime` | `string \| null \| null` | No | The date and time when the lightning forecast was initialized. |
+| `forecasts` | `object[] \| null` | No | A list of lightning forecast data points, each containing a date and the probability of lightning occurring at that time. |
+
+<AccordionGroup>
+<Accordion title="forecasts full type">
+
+```text
+{
+  startDateTime?: string | null,
+  startEpochTime?: number | null | null,
+  probability?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHistorical
+
+`lightning.listHistorical`
+
+🔒 Historical daily lightning strikes by latitude/longitude and distance radius.
+
+**Risk:** `read`
+
+```ts
+await corsair.accuweather.api.lightning.listHistorical({
+	q: '40.7128,-74.0060',
+	startDate: '2026-11-01T00:00:00Z',
+	offset: 0,
+	distanceRadius: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | A string that identifies the central location from which to search. Provide the coordinates as latitude,longitude in decimal format. |
+| `startDate` | `string` | Yes | The starting date-time value for search results in ISO 8601 format (yyyy-mm-ddThh:mm:ss+hh:mm). |
+| `offset` | `number` | Yes | A numerical value representing the first result to return. Results will be returned in sets of 5000. Offset=0 will return the first 5000 results, Offset=1 will return the second 5000 results, etc. |
+| `distanceRadius` | `number` | Yes | The distance, in miles, from the center of the search area to the circle's outer edge. The maximum radius is 60 miles. |
+| `strikeType` | `string` | No | A code to filter by lightning strike type. Valid values are: intra-cloud (cloud-to-cloud): ic; cloud-to-ground: cg. |
+| `details` | `boolean` | No | A boolean value that specifies whether or not to include extended information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageCount` | `number \| null` | No | An integer that indicates which set of results are displayed. Results are returned in sets of 5000. Offset=0 indicates the first set of 5000 results, Offset=1 indicates the second set of 5000 results, etc. |
+| `totalCount` | `number \| null` | No | An integer that indicates that total number of lightning strikes available with this query. |
+| `resultsCount` | `number \| null` | No | An integer that indicates that total number of lightning strikes returned with this query. |
+| `lightningSummary` | `object \| null` | No | An object that contains an overview of the lightning strike results included with this response. |
+| `lightningStrikes` | `object \| null` | No | An object that contains information about each individual lightning strike. |
+
+<AccordionGroup>
+<Accordion title="lightningSummary full type">
+
+```text
+{
+  positiveStrikes?: number | null,
+  negativeStrikes?: number | null,
+  icStrikes?: number | null,
+  cgStrikes?: number | null,
+  closestStrike?: {
+    type?: string | null | null,
+    features?: {
+      type?: string | null | null,
+      geometry?: {
+        type?: string | null | null,
+        coordinates?: number[] | null | null
+      } | null | null,
+      properties?: {
+        id?: string | null,
+        date?: string | null,
+        sourceId?: number | null,
+        strikeType?: string | null,
+        peakCurrent?: number | null | null
+      } | null | null
+    }[] | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lightningStrikes full type">
+
+```text
+{
+  type?: string | null | null,
+  features?: {
+    type?: string | null | null,
+    geometry?: {
+      type?: string | null | null,
+      coordinates?: number[] | null | null
+    } | null | null,
+    properties?: {
+      id?: string | null,
+      date?: string | null,
+      sourceId?: number | null,
+      strikeType?: string | null,
+      peakCurrent?: number | null | null
+    } | null | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInBounds
+
+`lightning.listInBounds`
+
+🔒 Lightning strikes by time interval and bounding box.
+
+**Risk:** `read`
+
+```ts
+await corsair.accuweather.api.lightning.listInBounds({ upperLeft: '42,-76', lowerRight: '39,-73', timeInterval: 15 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upperLeft` | `string` | Yes | The northwestern-most corner of the bounding box. Provide the coordinates as latitude,longitude in decimal format. |
+| `lowerRight` | `string` | Yes | The southeastern-most corner of the bounding box. Provide the coordinates as latitude,longitude in decimal format. |
+| `timeInterval` | `5 \| 15 \| 30 \| 60 \| 120` | Yes | The total amount of time, in minutes, for which lightning strike data will be returned. Available timespans are 5, 15, 30, 60, and 120. |
+| `offset` | `number` | No | A numerical value representing the first result to return. Results will be returned in sets of 5000. Offset=0 will return the first 5000 results, Offset=1 will return the second 5000 results, etc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null \| null` | No | A string that describes the array following. |
+| `features` | `object[] \| null` | No | An array that contains all lightning strike data for the specified time and location. |
+
+<AccordionGroup>
+<Accordion title="features full type">
+
+```text
+{
+  type?: string | null | null,
+  geometry?: {
+    type?: string | null | null,
+    coordinates?: number[] | null | null
+  } | null | null,
+  properties?: {
+    id?: string | null,
+    date?: string | null,
+    sourceId?: number | null,
+    strikeType?: string | null,
+    peakCurrent?: number | null | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNearPoint
+
+`lightning.listNearPoint`
+
+🔒 Lightning strikes by time interval, latitude/longitude and distance radius.
+
+**Risk:** `read`
+
+```ts
+await corsair.accuweather.api.lightning.listNearPoint({ q: '40.7128,-74.0060', timeInterval: 15 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | A string that identifies the central location from which to search. Provide the coordinates as latitude,longitude in decimal format. |
+| `distanceRadius` | `number` | No | The distance, in miles, from the center of the search area to the circle's outer edge. The maximum radius is 60 miles. |
+| `timeInterval` | `5 \| 15 \| 30 \| 60 \| 120` | Yes | The total amount of time, in minutes, for which lightning strike data will be returned. Available timespans are 5, 15, 30, 60, and 120. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null \| null` | No | A string that describes the array following. |
+| `features` | `object[] \| null` | No | An array that contains all lightning strike data for the specified time and location. |
+
+<AccordionGroup>
+<Accordion title="features full type">
+
+```text
+{
+  type?: string | null | null,
+  geometry?: {
+    type?: string | null | null,
+    coordinates?: number[] | null | null
+  } | null | null,
+  properties?: {
+    id?: string | null,
+    date?: string | null,
+    sourceId?: number | null,
+    strikeType?: string | null,
+    peakCurrent?: number | null | null
+  } | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,151 @@
+---
+title: "Rippling API: Break Types"
+sidebarTitle: "Break Types"
+description: "Rippling API reference for Break Types: 2 `rippling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Rippling API reference](/plugins/rippling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`breakTypes.get`
+
+Retrieve a specific break type. Rippling scope: break-types.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.breakTypes.get({ id: '7fcd719ce4a7a08c18d6ea2c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the resource to return |
+| `expand` | `policy[]` | No | Related records to include in the answer (two levels at most, ten fields at most). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | — |
+| `id` | `string \| null \| null` | No | Identifier field |
+| `created_at` | `string \| null \| null` | No | Record creation date |
+| `updated_at` | `string \| null \| null` | No | Record update date |
+| `name` | `string \| null \| null` | No | The display name of the break type. |
+| `is_paid` | `boolean \| null \| null` | No | Whether this is a paid break (true) or unpaid (false). |
+| `break_category` | `string \| null \| null` | No | The break category. One of: MEAL, REST, or OTHER. |
+| `policy_id` | `string \| null \| null` | No | The ID of the break policy this break type belongs to. |
+| `policy` | `object \| null` | No | The break policy this break type belongs to. Use ?expand=policy to inline the full policy object. Expandable field |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="policy full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  name?: string | null | null,
+  country_code?: string | null | null,
+  is_default?: boolean | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`breakTypes.list`
+
+A list of break types. Rippling scope: break-types.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.rippling.api.breakTypes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | A filter expression in Rippling's syntax: `field eq 'value'`, with `ne`, `gt`, `ge`, `lt`, `le`, `in ('a','b')` and `and`/`or` (dates as `YYYY-MM-DDTHH:MM:SS`, at most 64 nodes). Fields: policy_id. |
+| `expand` | `policy[]` | No | Related records to include in the answer (two levels at most, ten fields at most). |
+| `order_by` | `(id \| id asc \| id desc \| created_at \| created_at asc \| created_at desc \| updated_at \| updated_at asc \| updated_at desc)[]` | No | Sorts results by the listed fields. Append `asc` or `desc` to set the direction. When omitted, the endpoint's default ordering applies. |
+| `limit` | `number` | No | The maximum number of results to return. Defaults to 50. Maximum is 100. |
+| `cursor` | `string` | No | The `next_cursor` of the previous page; send the same `filter` and `order_by`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `__meta` | `object \| null` | No | A list of redacted fields. |
+| `results` | `object[] \| null` | No | — |
+| `next_link` | `string \| null \| null` | No | A link to the next page of responses, or null if there are no more pages. |
+| `next_cursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="__meta full type">
+
+```text
+{
+  redacted_fields?: {
+    name?: string | null,
+    reason?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  name?: string | null | null,
+  is_paid?: boolean | null | null,
+  break_category?: string | null | null,
+  policy_id?: string | null | null,
+  policy?: {
+    id?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    name?: string | null | null,
+    country_code?: string | null | null,
+    is_default?: boolean | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

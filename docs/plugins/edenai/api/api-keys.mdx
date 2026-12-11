@@ -1,0 +1,421 @@
+---
+title: "Eden AI API: Api Keys"
+sidebarTitle: "Api Keys"
+description: "Eden AI API reference for Api Keys: 7 `edenai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Eden AI API reference](/plugins/edenai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apiKeys.create`
+
+Creates a new API key for the organization, optionally attributed to a member, with spending controls and a guardrail. The response includes the key's `secret` exactly once; it cannot be retrieved afterwards. Returns 409 if the name is already used by one of the owner's active keys and 403 if the plan's key limit is reached. Requires the `manage:write` scope. `budget_alert_percent` needs `balance_reset_period` and `balance_reset_amount` (400 otherwise). The response carries the new secret once.
+
+**Risk:** `write`
+
+```ts
+await corsair.edenai.api.apiKeys.create({
+	name: 'support-bot-production',
+	balance: '25.00',
+	active_balance: true,
+	balance_reset_period: 'monthly',
+	balance_reset_amount: '25.00',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `token_type` | `api_token \| sandbox_api_token` | No | * `api_token` - api_token * `sandbox_api_token` - sandbox_api_token |
+| `member` | `string` | No | — |
+| `balance` | `string` | No | — |
+| `expire_time` | `string` | No | — |
+| `active_balance` | `boolean` | No | — |
+| `balance_reset_amount` | `string` | No | — |
+| `balance_reset_period` | `none \| daily \| weekly \| monthly` | No | * `none` - None * `daily` - Daily * `weekly` - Weekly * `monthly` - Monthly |
+| `budget_alert_percent` | `number \| null` | No | — |
+| `default_tags` | `any \| null` | No | — |
+| `guardrail_id` | `number \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | The token name |
+| `token_type` | `string \| null` | No | * `sandbox_api_token` - Sandbox * `api_token` - Back |
+| `member` | `string \| null` | No | — |
+| `masked` | `string \| null` | No | — |
+| `active_balance` | `boolean \| null` | No | Weither to use the balance field or not. |
+| `balance` | `number \| null \| null` | No | — |
+| `balance_reset_amount` | `number \| null \| null` | No | The amount this token's balance is reset to at the start of each balance_reset_period. Null when balance_reset_period is 'none'. |
+| `balance_reset_period` | `string \| null` | No | How often this token's balance is reinitialized to balance_reset_amount. 'none' = one-time balance (default, current behaviour). * `none` - None * `daily` - Daily * `weekly` - Weekly * `monthly` - Monthly |
+| `budget_alert_percent` | `number \| null \| null` | No | Alert the key owner by email when this % of the periodic budget is used. |
+| `expire_time` | `string \| null \| null` | No | — |
+| `default_tags` | `any \| null \| null` | No | Tags added to every call made with this key. A tag the call sends itself wins on the same key. |
+| `guardrail` | `object \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `revoked` | `boolean \| null` | No | — |
+| `revoked_at` | `string \| null \| null` | No | — |
+| `secret` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="guardrail full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`apiKeys.get`
+
+Returns one API key of the organization by its `key_id`. A key that belongs to another organization returns 404. Requires the `manage:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.apiKeys.get({ key_id: 'f183f175-92ee-4666-80ce-c3b6fc662272' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | The token name |
+| `token_type` | `string \| null` | No | * `sandbox_api_token` - Sandbox * `api_token` - Back |
+| `member` | `string \| null` | No | — |
+| `masked` | `string \| null` | No | — |
+| `active_balance` | `boolean \| null` | No | Weither to use the balance field or not. |
+| `balance` | `number \| null \| null` | No | — |
+| `balance_reset_amount` | `number \| null \| null` | No | The amount this token's balance is reset to at the start of each balance_reset_period. Null when balance_reset_period is 'none'. |
+| `balance_reset_period` | `string \| null` | No | How often this token's balance is reinitialized to balance_reset_amount. 'none' = one-time balance (default, current behaviour). * `none` - None * `daily` - Daily * `weekly` - Weekly * `monthly` - Monthly |
+| `budget_alert_percent` | `number \| null \| null` | No | Alert the key owner by email when this % of the periodic budget is used. |
+| `expire_time` | `string \| null \| null` | No | — |
+| `default_tags` | `any \| null \| null` | No | Tags added to every call made with this key. A tag the call sends itself wins on the same key. |
+| `guardrail` | `object \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `revoked` | `boolean \| null` | No | — |
+| `revoked_at` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="guardrail full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsage
+
+`apiKeys.getUsage`
+
+Returns the consumption of one API key over a date window, as a time series at the requested granularity, optionally narrowed by feature, subfeature, provider or phase. A key that belongs to another organization returns 404. Without `begin`/`end` the last 7 days are returned. Requires the `manage:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.apiKeys.getUsage({
+	key_id: 'f183f175-92ee-4666-80ce-c3b6fc662272',
+	step: 1,
+	begin: '2026-11-01',
+	end: '2026-12-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `begin` | `string` | No | First day of the window (inclusive). Provide both `begin` and `end`, or neither to get the last 7 days. Usage before 2026-09-03 is not available here; contact support. |
+| `end` | `string` | No | Day after the last day of the window (exclusive). The window may not exceed 366 days. |
+| `feature` | `string` | No | Only count this feature. |
+| `key_id` | `string` | Yes | — |
+| `phase` | `string` | No | Only count this phase. |
+| `provider` | `string` | No | Only count this provider. |
+| `step` | `number` | Yes | Granularity of the time series: 1 = day, 2 = week, 3 = month, 4 = year. |
+| `subfeature` | `string` | No | Only count this subfeature. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usage` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  token?: string | null,
+  data?: Record<string, Record<string, {
+    total_cost?: number | null,
+    details?: number | null,
+    cost_per_provider?: Record<string, number> | null
+  }>> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`apiKeys.list`
+
+Lists every API key of the organization, including revoked ones (marked with `revoked: true`), oldest first. Filter with `member` for the keys attributed to one member and `revoked=false` for the keys still in use. Secrets are never returned; use `masked` to identify a key. Requires the `manage:read` scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.edenai.api.apiKeys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of results to return per page. |
+| `member` | `string` | No | Only the keys attributed to the member with this email. |
+| `offset` | `number` | No | The initial index from which to return the results. |
+| `revoked` | `boolean` | No | `false` for the keys still in use, `true` for the revoked ones. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `limit` | `number \| null` | No | Page size applied to this response (max 100). |
+| `offset` | `number \| null` | No | Index of the first item in this page. |
+| `total_count` | `number \| null` | No | Total number of items across all pages. |
+| `next` | `string \| null \| null` | No | Absolute URL of the next page, or null on the last page. |
+| `previous` | `string \| null \| null` | No | Absolute URL of the previous page, or null on the first page. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null | null,
+  name?: string | null,
+  token_type?: string | null,
+  member?: string | null,
+  masked?: string | null,
+  active_balance?: boolean | null,
+  balance?: number | null | null,
+  balance_reset_amount?: number | null | null,
+  balance_reset_period?: string | null,
+  budget_alert_percent?: number | null | null,
+  expire_time?: string | null | null,
+  default_tags?: any | null | null,
+  guardrail?: {
+    id?: number | null,
+    name?: string | null
+  } | null | null,
+  created?: string | null,
+  revoked?: boolean | null,
+  revoked_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revoke
+
+`apiKeys.revoke`
+
+Revokes an API key. This is permanent: the key stops authenticating immediately and cannot be re-enabled, but it stays listed with `revoked: true` for your records. Revoking an already revoked key is a no-op. Returns the revoked key. Requires the `manage:write` scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.apiKeys.revoke({ key_id: 'f183f175-92ee-4666-80ce-c3b6fc662272' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | The token name |
+| `token_type` | `string \| null` | No | * `sandbox_api_token` - Sandbox * `api_token` - Back |
+| `member` | `string \| null` | No | — |
+| `masked` | `string \| null` | No | — |
+| `active_balance` | `boolean \| null` | No | Weither to use the balance field or not. |
+| `balance` | `number \| null \| null` | No | — |
+| `balance_reset_amount` | `number \| null \| null` | No | The amount this token's balance is reset to at the start of each balance_reset_period. Null when balance_reset_period is 'none'. |
+| `balance_reset_period` | `string \| null` | No | How often this token's balance is reinitialized to balance_reset_amount. 'none' = one-time balance (default, current behaviour). * `none` - None * `daily` - Daily * `weekly` - Weekly * `monthly` - Monthly |
+| `budget_alert_percent` | `number \| null \| null` | No | Alert the key owner by email when this % of the periodic budget is used. |
+| `expire_time` | `string \| null \| null` | No | — |
+| `default_tags` | `any \| null \| null` | No | Tags added to every call made with this key. A tag the call sends itself wins on the same key. |
+| `guardrail` | `object \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `revoked` | `boolean \| null` | No | — |
+| `revoked_at` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="guardrail full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rotate
+
+`apiKeys.rotate`
+
+Replaces the secret of an API key while keeping its identity, name, budget and settings. The previous secret stops working immediately and the new one is returned exactly once in this response. A revoked key cannot be rotated and returns 404. Requires the `manage:write` scope. The response carries the new secret once; the old one stops working immediately.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.edenai.api.apiKeys.rotate({ key_id: 'f183f175-92ee-4666-80ce-c3b6fc662272' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secret` | `string \| null` | No | The new key value. Shown only in this response; store it securely. |
+| `masked` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`apiKeys.update`
+
+Updates the display name, spending controls, expiry, default tags and guardrail of an API key. Only the fields you send are changed. The environment (`token_type`) cannot be changed. Returns 409 if the new name is already used by one of the owner's active keys. Requires the `manage:write` scope. `budget_alert_percent` needs `balance_reset_period` and `balance_reset_amount` (400 otherwise). `guardrail_id: null` removes the guardrail.
+
+**Risk:** `write`
+
+```ts
+await corsair.edenai.api.apiKeys.update({ key_id: 'f183f175-92ee-4666-80ce-c3b6fc662272', name: 'support-bot-production', guardrail_id: 4182 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key_id` | `string` | Yes | — |
+| `name` | `string` | No | The token name |
+| `active_balance` | `boolean` | No | Weither to use the balance field or not. |
+| `balance` | `string \| null` | No | Optional remaining credits balance for this Token, if `active_balance` is set to True and the balance reaches 0, this token will become unusable |
+| `balance_reset_amount` | `string \| null` | No | The amount this token's balance is reset to at the start of each balance_reset_period. Null when balance_reset_period is 'none'. |
+| `balance_reset_period` | `none \| daily \| weekly \| monthly` | No | How often this token's balance is reinitialized to balance_reset_amount. 'none' = one-time balance (default, current behaviour). * `none` - None * `daily` - Daily * `weekly` - Weekly * `monthly` - Monthly |
+| `budget_alert_percent` | `number \| null` | No | Alert the key owner by email when this % of the periodic budget is used. |
+| `default_tags` | `any \| null` | No | Tags added to every call made with this key. A tag the call sends itself wins on the same key. |
+| `expire_time` | `string \| null` | No | — |
+| `guardrail_id` | `number \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null \| null` | No | — |
+| `name` | `string \| null` | No | The token name |
+| `token_type` | `string \| null` | No | * `sandbox_api_token` - Sandbox * `api_token` - Back |
+| `member` | `string \| null` | No | — |
+| `masked` | `string \| null` | No | — |
+| `active_balance` | `boolean \| null` | No | Weither to use the balance field or not. |
+| `balance` | `number \| null \| null` | No | — |
+| `balance_reset_amount` | `number \| null \| null` | No | The amount this token's balance is reset to at the start of each balance_reset_period. Null when balance_reset_period is 'none'. |
+| `balance_reset_period` | `string \| null` | No | How often this token's balance is reinitialized to balance_reset_amount. 'none' = one-time balance (default, current behaviour). * `none` - None * `daily` - Daily * `weekly` - Weekly * `monthly` - Monthly |
+| `budget_alert_percent` | `number \| null \| null` | No | Alert the key owner by email when this % of the periodic budget is used. |
+| `expire_time` | `string \| null \| null` | No | — |
+| `default_tags` | `any \| null \| null` | No | Tags added to every call made with this key. A tag the call sends itself wins on the same key. |
+| `guardrail` | `object \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `revoked` | `boolean \| null` | No | — |
+| `revoked_at` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="guardrail full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

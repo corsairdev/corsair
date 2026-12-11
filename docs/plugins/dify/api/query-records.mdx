@@ -1,0 +1,452 @@
+---
+title: "Dify API: Query Records"
+sidebarTitle: "Query Records"
+description: "Dify API reference for Query Records: 5 `dify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dify API reference](/plugins/dify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`queryRecords.get`
+
+Returns one query record in full: the query, the retrieval depth, who ran it, and the pipeline steps in execution order with their metadata. The `query.generate` step's metadata embeds every retrieved chunk, so the response can be large (up to 2 MiB). Chunks from documents deleted since the run show as unavailable. For paginated views of the same chunks, use List Query Chunks, List Query Conflicts, and List Missing Chunks. For the models and index versions the run used, read `profile` in List Query Records. For how to read a run's chunks, conflicts, and missing chunks together, see Investigate an Answer. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.queryRecords.get({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', query_record_id: '0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `query_record_id` | `string` | Yes | Query record ID: the `x-query-run-id` response header of [Run Query](https://docs.dify.ai/en/api-reference/queries/run-query), or `id` from [List Query Records](https://docs.dify.ai/en/api-reference/query-records/list-query-records). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | When the run was recorded, ISO 8601. |
+| `evidence_bundle_id` | `string \| null \| null` | No | ID of the set of retrieved chunks the record refers to. No operation takes this ID. The chunks themselves are embedded in the `query.generate` step. `null` when the run recorded none. |
+| `id` | `string \| null` | No | Query record ID. |
+| `knowledge_space_id` | `string \| null` | No | Internal ID of the knowledge base. Not the knowledge base ID in the path. |
+| `mode` | `string \| null` | No | Retrieval depth of the run: `fast`, `deep`, or `research`. |
+| `query` | `string \| null` | No | The query text. |
+| `query_images` | `object[] \| null` | No | Images used in the original query, when present. Omitted for text-only queries. |
+| `source` | `string \| null` | No | Who produced the record: `service_api`, `workflow`, `agent`, `mcp`, or `retrieval_test`. |
+| `steps` | `object[] \| null` | No | Steps of the run, in execution order. |
+
+<AccordionGroup>
+<Accordion title="query_images full type">
+
+```text
+{
+  byte_size?: number | null | null,
+  mime_type?: string | null | null,
+  name?: string | null | null,
+  preview_url?: string | null | null,
+  upload_file_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="steps full type">
+
+```text
+{
+  ended_at?: string | null | null,
+  metadata?: {
+    degraded?: boolean | null,
+    durationMs?: number | null,
+    eventCount?: number | null,
+    evidenceBundle?: {
+      createdAt?: string | null,
+      id?: string | null,
+      items?: {
+        citations?: {
+          documentAssetId?: string | null,
+          documentVersion?: number | null,
+          sectionPath?: string[] | null
+        }[] | null,
+        conflicts?: {
+          reason?: string | null,
+          severity?: string | null,
+          withNodeId?: string | null
+        }[] | null,
+        freshness?: {
+          observedAt?: string | null,
+          sourceUpdatedAt?: string | null,
+          status?: string | null
+        } | null,
+        metadata?: {
+        } | null,
+        nodeId?: string | null,
+        score?: number | null,
+        scores?: {
+          final?: number | null,
+          freshness?: number | null,
+          rerank?: number | null,
+          retrieval?: number | null
+        } | null,
+        text?: string | null
+      }[] | null,
+      missingEvidence?: {
+        expectedEvidenceId?: string | null,
+        metadata?: {
+        } | null,
+        reason?: string | null,
+        text?: string | null
+      }[] | null,
+      query?: string | null,
+      state?: string | null
+    } | null,
+    failedQueryTrigger?: string | null,
+    finishReason?: string | null,
+    itemCount?: number | null,
+    queryOutcome?: string | null,
+    requestedMode?: string | null,
+    resolvedMode?: string | null,
+    resolver?: string | null,
+    selectionSource?: string | null
+  } | null,
+  name?: string | null,
+  started_at?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`queryRecords.list`
+
+Lists the query records of a knowledge base, newest first. Each Run Query call saves a record once its stream opens, including a run that then fails, unless the client disconnected or the run failed with `RETRIEVAL_EXECUTION_LEASE_LOST`. The list contains the records this key produced plus records produced by workflows, agents, MCP clients, and other API keys. A separate key for each tenant does not limit this list to that tenant's runs. Retrieval tests run in Dify are never listed. `source` is the only filter. Capture the `x-query-run-id` header of Run Query at query time to reach one run again. For how to read a run's chunks, conflicts, and missing chunks together, see Investigate an Answer. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.queryRecords.list({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `cursor` | `string` | No | Cursor from the previous page's `next_cursor`. |
+| `source` | `retrieval_test \| workflow \| service_api \| agent \| mcp` | No | Return only records produced by one kind of caller: `service_api` for API keys, `workflow` for workflow nodes, `agent` or `mcp` for those clients. `retrieval_test` is accepted but returns no records through this API. |
+| `limit` | `number` | No | Records per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Query records, newest first. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page, or `null` on the last page. Send it back as `cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  completed?: boolean | null,
+  created_at?: string | null,
+  duration_ms?: number | null | null,
+  evidence_bundle_id?: string | null | null,
+  evidence_state?: string | null | null,
+  final_score?: number | null | null,
+  id?: string | null,
+  mode?: string | null,
+  open_bad_case_id?: string | null | null,
+  profile?: {
+    embedding_model?: string | null | null,
+    embedding_vector_space_id?: string | null | null,
+    projection_publication_id?: string | null | null,
+    projection_version?: number | null | null,
+    reasoning_model?: string | null | null,
+    rerank_model?: string | null | null,
+    retrieval_profile_revision?: number | null | null
+  } | null,
+  query?: string | null,
+  query_images?: {
+    byte_size?: number | null | null,
+    mime_type?: string | null | null,
+    name?: string | null | null,
+    preview_url?: string | null | null,
+    upload_file_id?: string | null
+  }[] | null,
+  result_count?: number | null,
+  scores?: {
+    final?: number | null | null,
+    rerank?: number | null | null,
+    retrieval?: number | null | null
+  } | null,
+  source?: string | null,
+  stages?: {
+    candidate_count?: number | null | null,
+    name?: string | null,
+    status?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConflicts
+
+`queryRecords.listConflicts`
+
+Lists every conflict recorded on the chunks a query run retrieved, one entry per conflict. Entries follow the order of the retrieved chunks, then conflict order within each chunk. An empty `data` with `truncated: false` means the run recorded no conflicts. Conflicts on a chunk that was deleted or is no longer readable are dropped, so this view under-reports once List Query Chunks shows that chunk as `unavailable`. That view reports `conflictCount` `0` for such a chunk, so it cannot recover the dropped total either. A conflict whose other chunk (`withNodeId`) is unavailable stays in this view, with `metadata.availability` `unavailable` and `metadata.unavailableReason` `evidence-unavailable`. For how to read a run's chunks, conflicts, and missing chunks together, see Investigate an Answer. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.queryRecords.listConflicts({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', query_record_id: '0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `query_record_id` | `string` | Yes | Query record ID: the `x-query-run-id` response header of [Run Query](https://docs.dify.ai/en/api-reference/queries/run-query), or `id` from [List Query Records](https://docs.dify.ai/en/api-reference/query-records/list-query-records). |
+| `cursor` | `string` | No | Cursor from the previous page's `next_cursor`. Entries are addressed by offset, so `0` starts from the first entry. |
+| `limit` | `number` | No | Entries per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consistency_class` | `string \| null \| null` | No | Always `null` in these views. |
+| `data` | `object[] \| null` | No | Entries of this page, in the order the run recorded them. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page, or `null` on the last page. Send it back as `cursor`. |
+| `path` | `string \| null` | No | Internal path of the view, for example `/queries/<query_record_id>/evidence`. Informational. This API does not serve it. |
+| `preview` | `boolean \| null \| null` | No | Always `null` in these views. |
+| `truncated` | `boolean \| null` | No | `true` when more entries exist beyond this page. Follow `next_cursor` to read them. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  kind?: string | null,
+  metadata?: {
+    availability?: string | null,
+    citationCount?: number | null,
+    conflictCount?: number | null,
+    documentId?: string | null,
+    documentVersion?: number | null,
+    freshness?: {
+      observedAt?: string | null,
+      sourceUpdatedAt?: string | null,
+      status?: string | null
+    } | null,
+    nodeId?: string | null,
+    reason?: string | null,
+    score?: number | null,
+    scores?: {
+      final?: number | null,
+      freshness?: number | null,
+      rerank?: number | null,
+      retrieval?: number | null
+    } | null,
+    sectionPath?: string[] | null,
+    severity?: string | null,
+    text?: string | null,
+    title?: string | null,
+    unavailableReason?: string | null
+  } | null,
+  name?: string | null,
+  path?: string | null,
+  resource_type?: string | null | null,
+  target_id?: string | null | null,
+  version?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvidence
+
+`queryRecords.listEvidence`
+
+Lists the chunks a query run retrieved, one entry per chunk, with its primary citation, scores, freshness, and text. Entries are in the order the run ranked them. An empty `data` with `truncated: false` means the run recorded no chunks. For how to read a run's chunks, conflicts, and missing chunks together, see Investigate an Answer. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.queryRecords.listEvidence({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', query_record_id: '0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `query_record_id` | `string` | Yes | Query record ID: the `x-query-run-id` response header of [Run Query](https://docs.dify.ai/en/api-reference/queries/run-query), or `id` from [List Query Records](https://docs.dify.ai/en/api-reference/query-records/list-query-records). |
+| `cursor` | `string` | No | Cursor from the previous page's `next_cursor`. Entries are addressed by offset, so `0` starts from the first entry. |
+| `limit` | `number` | No | Entries per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consistency_class` | `string \| null \| null` | No | Always `null` in these views. |
+| `data` | `object[] \| null` | No | Entries of this page, in the order the run recorded them. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page, or `null` on the last page. Send it back as `cursor`. |
+| `path` | `string \| null` | No | Internal path of the view, for example `/queries/<query_record_id>/evidence`. Informational. This API does not serve it. |
+| `preview` | `boolean \| null \| null` | No | Always `null` in these views. |
+| `truncated` | `boolean \| null` | No | `true` when more entries exist beyond this page. Follow `next_cursor` to read them. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  kind?: string | null,
+  metadata?: {
+    availability?: string | null,
+    citationCount?: number | null,
+    conflictCount?: number | null,
+    documentId?: string | null,
+    documentVersion?: number | null,
+    freshness?: {
+      observedAt?: string | null,
+      sourceUpdatedAt?: string | null,
+      status?: string | null
+    } | null,
+    nodeId?: string | null,
+    reason?: string | null,
+    score?: number | null,
+    scores?: {
+      final?: number | null,
+      freshness?: number | null,
+      rerank?: number | null,
+      retrieval?: number | null
+    } | null,
+    sectionPath?: string[] | null,
+    severity?: string | null,
+    text?: string | null,
+    title?: string | null,
+    unavailableReason?: string | null
+  } | null,
+  name?: string | null,
+  path?: string | null,
+  resource_type?: string | null | null,
+  target_id?: string | null | null,
+  version?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMissing
+
+`queryRecords.listMissing`
+
+Lists the chunks a query run expected but could not use, one entry per chunk. An empty `data` with `truncated: false` means the run recorded none. The entries carry the reason and the entry's metadata, not the missing text. To read the text, use Get Query Record and inspect `steps[].metadata.evidenceBundle.missingEvidence`. For how to read a run's chunks, conflicts, and missing chunks together, see Investigate an Answer. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.queryRecords.listMissing({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', query_record_id: '0b1c2d3e-4f5a-4b6c-8d7e-9f0a1b2c3d4e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `query_record_id` | `string` | Yes | Query record ID: the `x-query-run-id` response header of [Run Query](https://docs.dify.ai/en/api-reference/queries/run-query), or `id` from [List Query Records](https://docs.dify.ai/en/api-reference/query-records/list-query-records). |
+| `cursor` | `string` | No | Cursor from the previous page's `next_cursor`. Entries are addressed by offset, so `0` starts from the first entry. |
+| `limit` | `number` | No | Entries per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consistency_class` | `string \| null \| null` | No | Always `null` in these views. |
+| `data` | `object[] \| null` | No | Entries of this page, in the order the run recorded them. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page, or `null` on the last page. Send it back as `cursor`. |
+| `path` | `string \| null` | No | Internal path of the view, for example `/queries/<query_record_id>/evidence`. Informational. This API does not serve it. |
+| `preview` | `boolean \| null \| null` | No | Always `null` in these views. |
+| `truncated` | `boolean \| null` | No | `true` when more entries exist beyond this page. Follow `next_cursor` to read them. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  kind?: string | null,
+  metadata?: {
+    availability?: string | null,
+    citationCount?: number | null,
+    conflictCount?: number | null,
+    documentId?: string | null,
+    documentVersion?: number | null,
+    freshness?: {
+      observedAt?: string | null,
+      sourceUpdatedAt?: string | null,
+      status?: string | null
+    } | null,
+    nodeId?: string | null,
+    reason?: string | null,
+    score?: number | null,
+    scores?: {
+      final?: number | null,
+      freshness?: number | null,
+      rerank?: number | null,
+      retrieval?: number | null
+    } | null,
+    sectionPath?: string[] | null,
+    severity?: string | null,
+    text?: string | null,
+    title?: string | null,
+    unavailableReason?: string | null
+  } | null,
+  name?: string | null,
+  path?: string | null,
+  resource_type?: string | null | null,
+  target_id?: string | null | null,
+  version?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

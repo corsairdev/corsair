@@ -1,0 +1,891 @@
+---
+title: "MailerSend API: Whatsapp"
+sidebarTitle: "Whatsapp"
+description: "MailerSend API reference for Whatsapp: 12 `mailersend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MailerSend API reference](/plugins/mailersend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getInboundMessage
+
+`whatsapp.getInboundMessage`
+
+Get a single inbound message. Returns the record: `id`, `whatsapp_account_id`, `from`, `to`, `type`, `received_at` and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.whatsapp.getInboundMessage({ inbound_message_id: '67f91abd69f79df391e9d78d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inbound_message_id` | `string` | Yes | The `id` of an inbound message, as returned by `GET` /v1/whatsapp/inbound-messages or sent as `data.id` in the `whatsapp.inbound` webhook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  whatsapp_account_id?: string | null,
+  from?: number | string | null,
+  to?: number | string | null,
+  type?: string | null,
+  received_at?: string | null,
+  meta?: {
+    reply_type?: string | null,
+    id?: string | null,
+    title?: string | null,
+    description?: string | null
+  } | null,
+  context?: {
+    message_id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getItem
+
+`whatsapp.getItem`
+
+Get a single item, together with its recipient and every status it moved through.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.whatsapp.getItem({ item_id: '67f91abd69f79df391e9d78d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item_id` | `string` | Yes | The `id` of an item, as returned by `GET` /v1/whatsapp/items or `GET` /v1/whatsapp/messages/\\&#123;message_id\\&#125;, or sent as `data.whatsapp_item_id` in webhooks. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  whatsapp_message_id?: string | null,
+  whatsapp_account_id?: string | null,
+  from?: number | string | null,
+  to?: number | string | null,
+  status?: string | null,
+  template_id?: string | null,
+  template_name?: string | null,
+  error_code?: any | null,
+  error_message?: any | null,
+  created_at?: string | null,
+  recipient?: {
+    id?: string | null,
+    phone_number?: number | string | null,
+    username?: any | null,
+    status?: string | null,
+    created_at?: string | null
+  } | null,
+  activity?: {
+    type?: string | null,
+    created_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMessage
+
+`whatsapp.getMessage`
+
+Get a single WhatsApp message, together with the delivery to each of its recipients.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.whatsapp.getMessage({ message_id: '5ee0b166b251345e407c9207' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | The `id` of a message, as returned by `POST` /v1/whatsapp/send in the response body and the `X-Message-Id` header, or by `GET` /v1/whatsapp/messages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  from?: number | string | null,
+  to?: (number | string)[] | null,
+  whatsapp_account_id?: string | null,
+  template_id?: string | null,
+  created_at?: string | null,
+  items?: {
+    id?: string | null,
+    whatsapp_message_id?: string | null,
+    whatsapp_account_id?: string | null,
+    from?: number | string | null,
+    to?: number | string | null,
+    status?: string | null,
+    template_id?: string | null,
+    template_name?: string | null,
+    error_code?: number | null,
+    error_message?: string | null,
+    created_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRecipient
+
+`whatsapp.getRecipient`
+
+Get information about a specific WhatsApp recipient, together with their latest deliveries.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.whatsapp.getRecipient({ recipient_id: '5ee0b166b251345e407c9201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipient_id` | `string` | Yes | The `id` of a recipient, as returned by `GET` /v1/whatsapp/recipients. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  phone_number?: number | string | null,
+  username?: any | null,
+  status?: string | null,
+  created_at?: string | null,
+  items?: {
+    id?: string | null,
+    whatsapp_message_id?: string | null,
+    whatsapp_account_id?: string | null,
+    from?: number | string | null,
+    to?: number | string | null,
+    status?: string | null,
+    template_id?: string | null,
+    template_name?: string | null,
+    error_code?: any | null,
+    error_message?: any | null,
+    created_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTemplate
+
+`whatsapp.getTemplate`
+
+Get a single WhatsApp template. Returns the record: `id`, `whatsapp_account_id`, `name`, `readable_name`, `category`, `language` and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.whatsapp.getTemplate({ template_id: 'x8emy5o5world01w' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | The `id` of a template, as returned by `GET` /v1/whatsapp/templates. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  whatsapp_account_id?: string | null,
+  name?: string | null,
+  readable_name?: string | null,
+  category?: string | null,
+  language?: string | null,
+  status?: string | null,
+  components?: {
+    header?: {
+      format?: string | null,
+      text?: string | null
+    } | null,
+    body?: {
+      text?: string | null
+    } | null,
+    buttons?: {
+      type?: string | null,
+      text?: string | null,
+      url?: string | null
+    }[] | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActivities
+
+`whatsapp.listActivities`
+
+Get a list of the status events of your WhatsApp messages. Activities are returned newest first. To get the activity of one item in status order (`queued`, `sent`, `delivered`, `read`, `failed`), use `GET` /v1/whatsapp/items/\&#123;item_id\&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.whatsapp.listActivities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `whatsapp_item_id` | `string` | No | The ID of the item the activities belong to. |
+| `whatsapp_message_id` | `string` | No | The ID of the message the activities belong to. |
+| `recipient` | `string` | No | The recipient's phone number in international format, WhatsApp username or BSUID. See Filtering. |
+| `type` | `(queued \| sent \| delivered \| read \| failed)[]` | No | Array only. Multiple values are combined with `OR`. |
+| `date_from` | `number \| string` | No | Unix timestamp: `1791936000`, ISO 8601 datetime: `2026-10-14T00:00:00Z` or datetime: `2026-10-14 00:00:00`. Exclusive. Limits: Timestamp is assumed to be `UTC`. Must be lower than `date_to`. No fractional seconds: `2026-10-14T00:00:00.000Z` is rejected. |
+| `date_to` | `number \| string` | No | Unix timestamp: `1792022400`, ISO 8601 datetime: `2026-10-15T00:00:00Z` or datetime: `2026-10-15 00:00:00`. Exclusive. Limits: Timestamp is assumed to be `UTC`. Must be higher than `date_from`. No fractional seconds: `2026-10-15T00:00:00.000Z` is rejected. |
+| `page` | `number` | No | To reach older activities beyond page `100`, narrow `date_from` and `date_to`. Limits: Min: `1`, Max: `100` |
+| `limit` | `number` | No | Default: `25` Limits: Min: `1`, Max: `100` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  whatsapp_item_id?: string | null,
+  whatsapp_message_id?: string | null,
+  whatsapp_account_id?: string | null,
+  from?: number | string | null,
+  to?: number | string | null,
+  type?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: any | null,
+  prev?: any | null,
+  next?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  current_page_url?: string | null,
+  from?: number | null,
+  path?: string | null,
+  per_page?: number | null,
+  to?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInboundMessages
+
+`whatsapp.listInboundMessages`
+
+Get a list of the WhatsApp messages received by your phone numbers. Inbound messages are returned newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.whatsapp.listInboundMessages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `whatsapp_account_id` | `string` | No | The MailerSend sender ID of the phone number that received the messages. See Sender identifiers. Limits: Must be one of your WhatsApp senders. |
+| `from` | `string` | No | The customer's phone number in international format, or their BSUID. See Filtering. Limits: Max: `255` characters |
+| `type` | `(text \| image \| audio \| video \| document \| sticker \| location \| contacts \| interactive \| button \| order \| reaction \| system \| unknown \| unsupported)[]` | No | Array only. Multiple values are combined with `OR`. |
+| `date_from` | `number \| string` | No | Unix timestamp: `1791936000`, ISO 8601 datetime: `2026-10-14T00:00:00Z` or datetime: `2026-10-14 00:00:00`. Exclusive. Applied to `received_at`. Limits: Timestamp is assumed to be `UTC`. Must be lower than `date_to`. No fractional seconds: `2026-10-14T00:00:00.000Z` is rejected. |
+| `date_to` | `number \| string` | No | Unix timestamp: `1792022400`, ISO 8601 datetime: `2026-10-15T00:00:00Z` or datetime: `2026-10-15 00:00:00`. Exclusive. Applied to `received_at`. Limits: Timestamp is assumed to be `UTC`. Must be higher than `date_from`. No fractional seconds: `2026-10-15T00:00:00.000Z` is rejected. |
+| `page` | `number` | No | To reach older messages beyond page `100`, narrow `date_from` and `date_to`. Limits: Min: `1`, Max: `100` |
+| `limit` | `number` | No | Default: `25` Limits: Min: `1`, Max: `100` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  whatsapp_account_id?: string | null,
+  from?: any | null,
+  to?: number | string | null,
+  type?: string | null,
+  received_at?: string | null,
+  meta?: {
+    body?: string | null,
+    url?: string | null,
+    status?: string | null,
+    mime_type?: string | null,
+    size?: number | null,
+    caption?: string | null
+  } | null,
+  context?: {
+    message_id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: any | null,
+  prev?: any | null,
+  next?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  current_page_url?: string | null,
+  from?: number | null,
+  path?: string | null,
+  per_page?: number | null,
+  to?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listItems
+
+`whatsapp.listItems`
+
+Get a list of the deliveries of your WhatsApp messages. Items are returned newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.whatsapp.listItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipient` | `string` | No | The recipient's phone number in international format, WhatsApp username or BSUID. See Filtering. |
+| `whatsapp_message_id` | `string` | No | The ID of the message the items belong to. |
+| `status` | `(queued \| sent \| delivered \| read \| failed)[]` | No | Array only. Multiple values are combined with `OR`. |
+| `whatsapp_account_id` | `string` | No | The MailerSend sender ID the messages were sent from. A deleted sender is accepted. See Sender identifiers. Limits: Must be one of your WhatsApp senders. |
+| `from` | `string` | No | The sender's phone number in international format. Limits: Max: `32` characters |
+| `template_id` | `string` | No | The ID of the template that was sent. |
+| `date_from` | `number \| string` | No | Unix timestamp: `1791936000`, ISO 8601 datetime: `2026-10-14T00:00:00Z` or datetime: `2026-10-14 00:00:00`. Exclusive. Limits: Timestamp is assumed to be `UTC`. Must be lower than `date_to`. No fractional seconds: `2026-10-14T00:00:00.000Z` is rejected. |
+| `date_to` | `number \| string` | No | Unix timestamp: `1792022400`, ISO 8601 datetime: `2026-10-15T00:00:00Z` or datetime: `2026-10-15 00:00:00`. Exclusive. Limits: Timestamp is assumed to be `UTC`. Must be higher than `date_from`. No fractional seconds: `2026-10-15T00:00:00.000Z` is rejected. |
+| `page` | `number` | No | To reach older items beyond page `100`, narrow `date_from` and `date_to`. Limits: Min: `1`, Max: `100` |
+| `limit` | `number` | No | Default: `25` Limits: Min: `1`, Max: `100` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  whatsapp_message_id?: string | null,
+  whatsapp_account_id?: string | null,
+  from?: number | string | null,
+  to?: number | string | null,
+  status?: string | null,
+  template_id?: string | null,
+  template_name?: string | null,
+  error_code?: number | null,
+  error_message?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: any | null,
+  prev?: any | null,
+  next?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  current_page_url?: string | null,
+  from?: number | null,
+  path?: string | null,
+  per_page?: number | null,
+  to?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMessages
+
+`whatsapp.listMessages`
+
+Get a list of the WhatsApp messages sent from your account. Messages are returned newest first. The list does not include `items`; use `GET` /v1/whatsapp/messages/\&#123;message_id\&#125; or `GET` /v1/whatsapp/items for the delivery to each recipient.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.whatsapp.listMessages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `whatsapp_account_id` | `string` | No | The MailerSend sender ID the messages were sent from. A deleted sender is accepted. See Sender identifiers. Limits: Must be one of your WhatsApp senders. |
+| `from` | `string` | No | The sender's phone number in international format. See Filtering. Limits: Max: `32` characters |
+| `template_id` | `string` | No | The ID of the template that was sent. |
+| `date_from` | `number \| string` | No | Unix timestamp: `1791936000`, ISO 8601 datetime: `2026-10-14T00:00:00Z` or datetime: `2026-10-14 00:00:00`. Exclusive. Limits: Timestamp is assumed to be `UTC`. Must be lower than `date_to`. No fractional seconds: `2026-10-14T00:00:00.000Z` is rejected. |
+| `date_to` | `number \| string` | No | Unix timestamp: `1792022400`, ISO 8601 datetime: `2026-10-15T00:00:00Z` or datetime: `2026-10-15 00:00:00`. Exclusive. Limits: Timestamp is assumed to be `UTC`. Must be higher than `date_from`. No fractional seconds: `2026-10-15T00:00:00.000Z` is rejected. |
+| `page` | `number` | No | To reach older messages beyond page `100`, narrow `date_from` and `date_to`. Limits: Min: `1`, Max: `100` |
+| `limit` | `number` | No | Default: `25` Limits: Min: `1`, Max: `100` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  from?: number | string | null,
+  to?: any[] | null,
+  whatsapp_account_id?: string | null,
+  template_id?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: any | null,
+  prev?: any | null,
+  next?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  current_page_url?: string | null,
+  from?: number | null,
+  path?: string | null,
+  per_page?: number | null,
+  to?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecipients
+
+`whatsapp.listRecipients`
+
+Get a list of WhatsApp recipients. Recipients are returned newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.whatsapp.listRecipients({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | Limits: `active`, `invalid`, `suppressed`, `blocked` |
+| `phone_number` | `string` | No | The recipient's phone number in international format. Spaces, dashes and the leading `+` are ignored, so `+48 600-000-001` and `48600000001` match the same recipient. Limits: Max: `32` characters |
+| `page` | `number` | No | Limits: Min: `1`, Max: `100` |
+| `limit` | `number` | No | Default: `25` Limits: Min: `1`, Max: `100` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  phone_number?: number | string | null,
+  username?: any | null,
+  status?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: any | null,
+  prev?: any | null,
+  next?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  current_page_url?: string | null,
+  from?: number | null,
+  path?: string | null,
+  per_page?: number | null,
+  to?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTemplates
+
+`whatsapp.listTemplates`
+
+Get a list of your WhatsApp templates. Templates are returned newest first. Templates of a deleted sender are not listed.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.whatsapp.listTemplates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `whatsapp_account_id` | `string` | No | The MailerSend sender ID the templates belong to. See Sender identifiers. Limits: Must be one of your WhatsApp senders. |
+| `status` | `draft \| pending \| approved \| rejected \| archived \| deleted \| disabled \| flagged \| in_appeal \| limit_exceeded \| locked \| paused \| reinstated \| pending_deletion` | No | The template's review status. Only `approved` templates can be sent. |
+| `category` | `UTILITY \| AUTHENTICATION \| MARKETING` | No | — |
+| `language` | `string` | No | The template's language code, for example `en_US`. |
+| `page` | `number` | No | Limits: Min: `1`, Max: `100` |
+| `limit` | `number` | No | Default: `25` Limits: Min: `1`, Max: `100` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  whatsapp_account_id?: string | null,
+  name?: string | null,
+  readable_name?: string | null,
+  category?: string | null,
+  language?: string | null,
+  status?: string | null,
+  components?: {
+    header?: {
+      format?: string | null,
+      text?: string | null
+    } | null,
+    body?: {
+      text?: string | null
+    } | null,
+    buttons?: {
+      type?: string | null,
+      text?: string | null,
+      url?: string | null
+    }[] | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: any | null,
+  prev?: any | null,
+  next?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  current_page_url?: string | null,
+  from?: number | null,
+  path?: string | null,
+  per_page?: number | null,
+  to?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`whatsapp.send`
+
+This endpoint sends an asynchronous WhatsApp message to up to 10 recipients. It returns the ID of the created message in the response body and in the `X-Message-Id` header. Send a WhatsApp message.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailersend.api.whatsapp.send({
+	from: '+18335550100',
+	to: ['+12025550123'],
+	template_id: 'x8emy5o5world01w',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | The sender to send from. Must be one of your connected WhatsApp senders. See Sender identifiers. |
+| `to` | `string[]` | Yes | The recipients of the message. Each recipient must be unique within the request. Limits: `min:1`, `max:10` |
+| `template_id` | `string` | Yes | The ID of an approved template that belongs to the sender in `from`. You can find it in WhatsApp → Templates or with `GET` /v1/whatsapp/templates. |
+| `personalization` | `object[]` | No | The values for the template's variables, per recipient. See Personalization. Limits: `max:10` |
+
+<AccordionGroup>
+<Accordion title="personalization full type">
+
+```text
+{
+  to: string,
+  data: {
+    header?: string[] | {
+      link?: string,
+      filename?: string
+    },
+    body?: string[] | {
+    },
+    buttons?: string[] | {
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

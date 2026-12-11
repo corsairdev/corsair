@@ -1,0 +1,148 @@
+---
+title: "Teamleader Focus API: Email Tracking"
+sidebarTitle: "Email Tracking"
+description: "Teamleader Focus API reference for Email Tracking: 2 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`emailTracking.create`
+
+Create a new email tracking. Needs `subject`, `content`. Answers with the new record's `id` and `type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.emailTracking.create({
+	subject: { type: 'contact', id: '36386b05-936e-4cc0-9523-bd20d797ebf5' },
+	content: '<p>the contents of the received email</p>',
+	title: 'an email subject',
+	attachments: ['4f4288b2-c21b-4dac-87f6-a97511309079'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subject` | `object` | Yes | — |
+| `title` | `string` | No | — |
+| `content` | `string` | Yes | — |
+| `attachments` | `string[]` | No | All files must have the same subject as the email tracking subject |
+
+<AccordionGroup>
+<Accordion title="subject full type">
+
+```text
+{
+  id: string,
+  type: string & (contact | company | deal | invoice | creditNote | subscription | product | quotation | nextgenProject)
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`emailTracking.list`
+
+Get a list of all email tracking. Needs `filter`. The filter needs `subject`. Filters: `subject`. Paged with `page.size` (20 by default) and `page.number`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.emailTracking.list({
+	filter: {
+		subject: { type: 'contact', id: '36386b05-936e-4cc0-9523-bd20d797ebf5' },
+	},
+	page: { size: 20, number: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | Yes | — |
+| `page` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  subject: {
+    id: string,
+    type: string & (contact | company | deal | invoice | creditNote | subscription | product | quotation | nextgenProject)
+  }
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  number?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    title?: string | null,
+    content?: string | null,
+    subject?: {
+      id?: string | null,
+      type?: string & string | null
+    } | null,
+    added_at?: string | null,
+    attachments?: {
+      id?: string | null,
+      type?: string | null
+    }[] | null
+  }[] | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

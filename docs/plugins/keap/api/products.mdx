@@ -1,0 +1,1730 @@
+---
+title: "Keap API: Products"
+sidebarTitle: "Products"
+description: "Keap API reference for Products: 23 `keap.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Keap API reference](/plugins/keap/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## adjustInventory
+
+`products.adjustInventory`
+
+Increase or decrease the quantity of the Product.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.products.adjustInventory({ product_id: '12', type: 'INCREASE', quantity: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | product_id |
+| `type` | `INCREASE \| DECREASE` | No | — |
+| `quantity` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The product ID |
+| `name` | `string \| null` | No | Product name |
+| `price` | `object \| null` | No | — |
+| `active` | `boolean \| null` | No | True means active, False means inactive |
+| `description` | `string \| null` | No | Product long description |
+| `sku` | `string \| null` | No | Product SKU |
+| `shippable` | `boolean \| null` | No | If the product requires shipping |
+| `weight` | `number \| null` | No | Product weight |
+| `taxable` | `boolean \| null` | No | Whether or not the product should be taxed |
+| `categories` | `string[] \| null` | No | List of category ids to indicate which categories this product will belong to. Can be empty. |
+| `options` | `object[] \| null` | No | List of product options. Can be empty. |
+| `inventory` | `object \| null` | No | — |
+| `short_description` | `string \| null` | No | Product short description |
+| `subscription_only` | `boolean \| null` | No | If the product is a subscription-only product |
+| `storefront_hidden` | `boolean \| null` | No | If the product should not be shown in the storefront |
+| `country_taxable` | `boolean \| null` | No | If country-based taxes should be applied to this product |
+| `state_taxable` | `boolean \| null` | No | If state-based taxes should be applied to this product |
+| `city_taxable` | `boolean \| null` | No | If city-based taxes should be applied to this product |
+| `subscription_plans` | `object[] \| null` | No | List of subscription plans associated with the product. Can be empty. |
+| `top_html` | `string \| null` | No | — |
+| `bottom_html` | `string \| null` | No | — |
+| `is_package` | `boolean \| null` | No | — |
+| `needs_digital_delivery` | `boolean \| null` | No | — |
+| `has_legacy_image` | `boolean \| null` | No | — |
+| `delivery_description` | `string \| null` | No | — |
+| `create_time` | `string \| null` | No | — |
+| `update_time` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="price full type">
+
+```text
+{
+  amount?: number | null,
+  currency_code?: string | null,
+  formatted_amount?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  required?: boolean | null,
+  fixed_options?: {
+    value?: string | null,
+    code?: string | null,
+    price_adjustment?: number | null
+  }[] | null,
+  variable_setting?: {
+    contains?: string | null,
+    min_chars?: number | null,
+    max_chars?: number | null,
+    contain_spaces?: boolean | null,
+    start_with?: string | null,
+    end_with?: string | null,
+    validation_msg?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="inventory full type">
+
+```text
+{
+  inventory_limit?: number | null,
+  inventory_count?: number | null,
+  out_of_stock_enabled?: boolean | null,
+  email_for_inventory_notifications?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription_plans full type">
+
+```text
+{
+  id?: string | null,
+  active?: boolean | null,
+  prorate?: boolean | null,
+  billing_cycle?: string | null,
+  billing_frequency?: number | null,
+  number_of_cycles?: number | null,
+  plan_price?: {
+    amount?: number | null,
+    currency_code?: string | null,
+    formatted_amount?: string | null
+  } | null,
+  order_index?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`products.create`
+
+Creates a new product.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.products.create({ name: 'Premium widget', price: 1250, short_description: 'Premium widget' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Product name |
+| `sku` | `string` | No | Product SKU |
+| `price` | `number` | Yes | The product price. The value is in the currency's smallest unit. e.g. $12.50 is 1250. Must be greater than or equal to 0. |
+| `active` | `boolean` | No | True means active, False means inactive |
+| `description` | `string` | No | Product long description |
+| `shippable` | `boolean` | No | If the product requires shipping |
+| `weight` | `number` | No | The product weight. Must be greater than or equal to 0. |
+| `taxable` | `boolean` | No | Whether or not the product should be taxed |
+| `inventory` | `object` | No | — |
+| `short_description` | `string` | Yes | Product short description |
+| `subscription_only` | `boolean` | No | If the product is a subscription-only product |
+| `storefront_hidden` | `boolean` | No | If the product should not be shown in the storefront |
+| `country_taxable` | `boolean` | No | If country-based taxes should be applied to this product |
+| `state_taxable` | `boolean` | No | If state-based taxes should be applied to this product |
+| `city_taxable` | `boolean` | No | If city-based taxes should be applied to this product |
+| `top_html` | `string` | No | — |
+| `bottom_html` | `string` | No | — |
+| `is_package` | `boolean` | No | — |
+| `needs_digital_delivery` | `boolean` | No | — |
+| `delivery_description` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="inventory full type">
+
+```text
+{
+  inventory_limit?: number,
+  inventory_count?: number,
+  out_of_stock_enabled?: boolean,
+  email_for_inventory_notifications?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The product ID |
+| `name` | `string \| null` | No | Product name |
+| `price` | `object \| null` | No | — |
+| `active` | `boolean \| null` | No | True means active, False means inactive |
+| `description` | `string \| null` | No | Product long description |
+| `sku` | `string \| null` | No | Product SKU |
+| `shippable` | `boolean \| null` | No | If the product requires shipping |
+| `weight` | `number \| null` | No | Product weight |
+| `taxable` | `boolean \| null` | No | Whether or not the product should be taxed |
+| `categories` | `string[] \| null` | No | List of category ids to indicate which categories this product will belong to. Can be empty. |
+| `options` | `object[] \| null` | No | List of product options. Can be empty. |
+| `inventory` | `object \| null` | No | — |
+| `short_description` | `string \| null` | No | Product short description |
+| `subscription_only` | `boolean \| null` | No | If the product is a subscription-only product |
+| `storefront_hidden` | `boolean \| null` | No | If the product should not be shown in the storefront |
+| `country_taxable` | `boolean \| null` | No | If country-based taxes should be applied to this product |
+| `state_taxable` | `boolean \| null` | No | If state-based taxes should be applied to this product |
+| `city_taxable` | `boolean \| null` | No | If city-based taxes should be applied to this product |
+| `subscription_plans` | `object[] \| null` | No | List of subscription plans associated with the product. Can be empty. |
+| `top_html` | `string \| null` | No | — |
+| `bottom_html` | `string \| null` | No | — |
+| `is_package` | `boolean \| null` | No | — |
+| `needs_digital_delivery` | `boolean \| null` | No | — |
+| `has_legacy_image` | `boolean \| null` | No | — |
+| `delivery_description` | `string \| null` | No | — |
+| `create_time` | `string \| null` | No | — |
+| `update_time` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="price full type">
+
+```text
+{
+  amount?: number | null,
+  currency_code?: string | null,
+  formatted_amount?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  required?: boolean | null,
+  fixed_options?: {
+    value?: string | null,
+    code?: string | null,
+    price_adjustment?: number | null
+  }[] | null,
+  variable_setting?: {
+    contains?: string | null,
+    min_chars?: number | null,
+    max_chars?: number | null,
+    contain_spaces?: boolean | null,
+    start_with?: string | null,
+    end_with?: string | null,
+    validation_msg?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="inventory full type">
+
+```text
+{
+  inventory_limit?: number | null,
+  inventory_count?: number | null,
+  out_of_stock_enabled?: boolean | null,
+  email_for_inventory_notifications?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription_plans full type">
+
+```text
+{
+  id?: string | null,
+  active?: boolean | null,
+  prorate?: boolean | null,
+  billing_cycle?: string | null,
+  billing_frequency?: number | null,
+  number_of_cycles?: number | null,
+  plan_price?: {
+    amount?: number | null,
+    currency_code?: string | null,
+    formatted_amount?: string | null
+  } | null,
+  order_index?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createImage
+
+`products.createImage`
+
+Creates the Product Image file and uploads it to the specified Product. With `legacy: true` the upload replaces the legacy cart image the product already has.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.products.createImage({
+	product_id: '9',
+	file: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', filename: 'banner.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | The product ID |
+| `legacy` | `boolean` | No | Set to 'true' if the product image should also be used in legacy cart features. Only one image is allowed. If an image already exists, it will be replaced by the current image. |
+| `file` | `string \| object \| custom` | Yes | The image file to upload |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## createOption
+
+`products.createOption`
+
+Creates a new product option.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.products.createOption({ product_id: '12', option_type: 'LIST' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | product_id |
+| `required` | `boolean` | No | Whether this option is required for product purchase. |
+| `option_type` | `LIST \| TEXT` | Yes | The type of option. Possible valid values are LIST and TEXT. |
+| `option_label` | `string` | No | The displayable name of the option (e.g. Size). Cannot be whitespace only. |
+| `display_order` | `number` | No | The order in which this option will be displayed among other options. Minimum is 0. Lower values indicate higher priority in order. |
+| `list_items` | `object[]` | No | Appears only for option_type of LIST. A fixed list of available selectable items for this product option. |
+| `text_rules` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="list_items full type">
+
+```text
+{
+  item_label?: string,
+  item_code?: string,
+  item_display_order?: number,
+  price_adjustment?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="text_rules full type">
+
+```text
+{
+  minimum_characters?: number,
+  maximum_characters?: number,
+  allow_spaces?: boolean,
+  only_starts_with?: NONE | LETTER | DIGIT | BOTH,
+  only_ends_with?: NONE | LETTER | DIGIT | BOTH,
+  only_contains?: NONE | LETTER | DIGIT | BOTH,
+  error_message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique id of the product option |
+| `required` | `boolean \| null` | No | Whether this option is required for product purchase. |
+| `option_label` | `string \| null` | No | The displayable name of the option. E.g. Size |
+| `product_id` | `string \| null` | No | The product id that this option belongs to. |
+| `option_type` | `string \| null` | No | The type of option. Possible valid values are LIST and TEXT. |
+| `display_order` | `number \| null` | No | The order in which this option will be displayed among other options. Minimum is 0. Lower values indicate higher priority in order. |
+| `list_items` | `object[] \| null` | No | Appears only for option_type of LIST. A fixed list of available selectable items for this product option. e.g (Medium) |
+| `text_rules` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list_items full type">
+
+```text
+{
+  item_id?: string | null,
+  item_label?: string | null,
+  item_code?: string | null,
+  item_display_order?: number | null,
+  price_adjustment?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="text_rules full type">
+
+```text
+{
+  minimum_characters?: number | null,
+  maximum_characters?: number | null,
+  allow_spaces?: boolean | null,
+  only_starts_with?: string | null,
+  only_ends_with?: string | null,
+  only_contains?: string | null,
+  error_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createOptionListItem
+
+`products.createOptionListItem`
+
+Adds product option values to a product option of type LIST.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.products.createOptionListItem({
+	product_id: '12',
+	product_option_id: '4',
+	items: [{
+		item_label: 'Large',
+		item_code: 'L',
+		item_display_order: 3,
+		price_adjustment: 5,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | product_id |
+| `product_option_id` | `string` | Yes | product_option_id |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  item_label?: string,
+  item_code?: string,
+  item_display_order?: number,
+  price_adjustment?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique id of the product option |
+| `required` | `boolean \| null` | No | Whether this option is required for product purchase. |
+| `option_label` | `string \| null` | No | The displayable name of the option. E.g. Size |
+| `product_id` | `string \| null` | No | The product id that this option belongs to. |
+| `option_type` | `string \| null` | No | The type of option. Possible valid values are LIST and TEXT. |
+| `display_order` | `number \| null` | No | The order in which this option will be displayed among other options. Minimum is 0. Lower values indicate higher priority in order. |
+| `list_items` | `object[] \| null` | No | Appears only for option_type of LIST. A fixed list of available selectable items for this product option. e.g (Medium) |
+| `text_rules` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list_items full type">
+
+```text
+{
+  item_id?: string | null,
+  item_label?: string | null,
+  item_code?: string | null,
+  item_display_order?: number | null,
+  price_adjustment?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="text_rules full type">
+
+```text
+{
+  minimum_characters?: number | null,
+  maximum_characters?: number | null,
+  allow_spaces?: boolean | null,
+  only_starts_with?: string | null,
+  only_ends_with?: string | null,
+  only_contains?: string | null,
+  error_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSubscriptionPlan
+
+`products.createSubscriptionPlan`
+
+Creates a Subscription Plan.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.products.createSubscriptionPlan({ product_id: '12', cycle_type: 'MONTHLY', plan_price: 10000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | — |
+| `active` | `boolean` | No | Whether the subscription plan is active. |
+| `frequency` | `number` | No | The frequency of the subscription plan. Must be greater than 0. Default is 1. |
+| `allow_prorating` | `boolean` | No | Allow prorating of the subscription plan. |
+| `cycle_type` | `DAILY \| WEEKLY \| MONTHLY \| YEARLY` | Yes | The cycle type of the subscription plan. |
+| `display_order_index` | `number` | No | The order that this plan will be displayed to the user. Lower values indicate higher priority in order. |
+| `plan_price` | `number` | Yes | The price of the subscription plan in the smallest currency unit. Must be greater than or equal to 0. |
+| `total_cycles` | `number` | No | How many cycles the subscription plan will have. 0 means infinite. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Subscription plan ID |
+| `frequency` | `number \| null` | No | Interval at which a customer receives a product or service as part of a subscription plan. |
+| `active` | `boolean \| null` | No | If the subscription plan is active or not. |
+| `subscription_plan_name` | `string \| null` | No | Plan name |
+| `cycle_type` | `string \| null` | No | The cycle type of the subscription plan. |
+| `total_cycles` | `number \| null` | No | Total number of cycles the plan will run before ending. Value of 0 indicates plan will never end. |
+| `plan_price` | `object \| null` | No | — |
+| `display_order_index` | `number \| null` | No | The order index where this plan will be displayed on a page against other plans. Smaller number indicates plan will be displayed higher in the list. |
+
+<AccordionGroup>
+<Accordion title="plan_price full type">
+
+```text
+{
+  amount?: number | null,
+  currency_code?: string | null,
+  formatted_amount?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`products.delete`
+
+Deletes a single product.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.products.delete({ product_id: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | product_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteImage
+
+`products.deleteImage`
+
+Deletes the Product Image from the specified Product.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.products.deleteImage({ product_id: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | product_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteOption
+
+`products.deleteOption`
+
+Deletes a single product option.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.products.deleteOption({ product_id: '12', product_option_id: '4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | product_id |
+| `product_option_id` | `string` | Yes | product_option_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteOptionListItem
+
+`products.deleteOptionListItem`
+
+Deletes a single option value in a Product Option of type LIST.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.products.deleteOptionListItem({ product_id: '12', product_option_id: '4', item_id: '9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | product_id |
+| `product_option_id` | `string` | Yes | product_option_id |
+| `item_id` | `string` | Yes | item_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteSubscriptionPlan
+
+`products.deleteSubscriptionPlan`
+
+Deletes a Subscription Plan.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.keap.api.products.deleteSubscriptionPlan({ product_id: '12', subscription_plan_id: '7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | product_id |
+| `subscription_plan_id` | `string` | Yes | subscription_plan_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Keap accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`products.get`
+
+Gets a single Product.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.products.get({ product_id: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | product_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The product ID |
+| `name` | `string \| null` | No | Product name |
+| `price` | `object \| null` | No | — |
+| `active` | `boolean \| null` | No | True means active, False means inactive |
+| `description` | `string \| null` | No | Product long description |
+| `sku` | `string \| null` | No | Product SKU |
+| `shippable` | `boolean \| null` | No | If the product requires shipping |
+| `weight` | `number \| null` | No | Product weight |
+| `taxable` | `boolean \| null` | No | Whether or not the product should be taxed |
+| `categories` | `string[] \| null` | No | List of category ids to indicate which categories this product will belong to. Can be empty. |
+| `options` | `object[] \| null` | No | List of product options. Can be empty. |
+| `inventory` | `object \| null` | No | — |
+| `short_description` | `string \| null` | No | Product short description |
+| `subscription_only` | `boolean \| null` | No | If the product is a subscription-only product |
+| `storefront_hidden` | `boolean \| null` | No | If the product should not be shown in the storefront |
+| `country_taxable` | `boolean \| null` | No | If country-based taxes should be applied to this product |
+| `state_taxable` | `boolean \| null` | No | If state-based taxes should be applied to this product |
+| `city_taxable` | `boolean \| null` | No | If city-based taxes should be applied to this product |
+| `subscription_plans` | `object[] \| null` | No | List of subscription plans associated with the product. Can be empty. |
+| `top_html` | `string \| null` | No | — |
+| `bottom_html` | `string \| null` | No | — |
+| `is_package` | `boolean \| null` | No | — |
+| `needs_digital_delivery` | `boolean \| null` | No | — |
+| `has_legacy_image` | `boolean \| null` | No | — |
+| `delivery_description` | `string \| null` | No | — |
+| `create_time` | `string \| null` | No | — |
+| `update_time` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="price full type">
+
+```text
+{
+  amount?: number | null,
+  currency_code?: string | null,
+  formatted_amount?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  required?: boolean | null,
+  fixed_options?: {
+    value?: string | null,
+    code?: string | null,
+    price_adjustment?: number | null
+  }[] | null,
+  variable_setting?: {
+    contains?: string | null,
+    min_chars?: number | null,
+    max_chars?: number | null,
+    contain_spaces?: boolean | null,
+    start_with?: string | null,
+    end_with?: string | null,
+    validation_msg?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="inventory full type">
+
+```text
+{
+  inventory_limit?: number | null,
+  inventory_count?: number | null,
+  out_of_stock_enabled?: boolean | null,
+  email_for_inventory_notifications?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription_plans full type">
+
+```text
+{
+  id?: string | null,
+  active?: boolean | null,
+  prorate?: boolean | null,
+  billing_cycle?: string | null,
+  billing_frequency?: number | null,
+  number_of_cycles?: number | null,
+  plan_price?: {
+    amount?: number | null,
+    currency_code?: string | null,
+    formatted_amount?: string | null
+  } | null,
+  order_index?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLegacyImageData
+
+`products.getLegacyImageData`
+
+Retrieves the product's legacy image.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.products.getLegacyImageData({ product_id: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | product_id |
+
+
+
+**Output:** `string`
+
+
+---
+
+## getOption
+
+`products.getOption`
+
+Retrieves a Product Option.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.products.getOption({ product_id: '12', product_option_id: '4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | product_id |
+| `product_option_id` | `string` | Yes | product_option_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique id of the product option |
+| `required` | `boolean \| null` | No | Whether this option is required for product purchase. |
+| `option_label` | `string \| null` | No | The displayable name of the option. E.g. Size |
+| `product_id` | `string \| null` | No | The product id that this option belongs to. |
+| `option_type` | `string \| null` | No | The type of option. Possible valid values are LIST and TEXT. |
+| `display_order` | `number \| null` | No | The order in which this option will be displayed among other options. Minimum is 0. Lower values indicate higher priority in order. |
+| `list_items` | `object[] \| null` | No | Appears only for option_type of LIST. A fixed list of available selectable items for this product option. e.g (Medium) |
+| `text_rules` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list_items full type">
+
+```text
+{
+  item_id?: string | null,
+  item_label?: string | null,
+  item_code?: string | null,
+  item_display_order?: number | null,
+  price_adjustment?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="text_rules full type">
+
+```text
+{
+  minimum_characters?: number | null,
+  maximum_characters?: number | null,
+  allow_spaces?: boolean | null,
+  only_starts_with?: string | null,
+  only_ends_with?: string | null,
+  only_contains?: string | null,
+  error_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSubscriptionPlan
+
+`products.getSubscriptionPlan`
+
+Retrieves a Subscription Plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.products.getSubscriptionPlan({ product_id: '12', subscription_plan_id: '7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | product_id |
+| `subscription_plan_id` | `string` | Yes | subscription_plan_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Subscription plan ID |
+| `frequency` | `number \| null` | No | Interval at which a customer receives a product or service as part of a subscription plan. |
+| `active` | `boolean \| null` | No | If the subscription plan is active or not. |
+| `subscription_plan_name` | `string \| null` | No | Plan name |
+| `cycle_type` | `string \| null` | No | The cycle type of the subscription plan. |
+| `total_cycles` | `number \| null` | No | Total number of cycles the plan will run before ending. Value of 0 indicates plan will never end. |
+| `plan_price` | `object \| null` | No | — |
+| `display_order_index` | `number \| null` | No | The order index where this plan will be displayed on a page against other plans. Smaller number indicates plan will be displayed higher in the list. |
+
+<AccordionGroup>
+<Accordion title="plan_price full type">
+
+```text
+{
+  amount?: number | null,
+  currency_code?: string | null,
+  formatted_amount?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`products.list`
+
+Retrieves a list of Products.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.products.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (String) `name` - Wildcard matching allowed - (String) `sku` - Wildcard matching allowed - (String) `description` - Wildcard matching allowed - (String) `short_description` - Wildcard matching allowed - (String) `product_id` - supports comparison operators: `==`, `>`, `<`, `>=`, `<=` - (List[String]) `product_ids` - accepts a comma-separated list of product IDs You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For fields which allow wildcard matching, you may use the * wildcard character (or its encoded form %2A) for case-insensitive partial matching on text fields. Example of a valid pattern of wildcard usage: - `field==foo*` finds anything in `field` that begins with `foo` For the filters listed above, here are some examples: - `filter=name%3D%3Dtestsearch` - `filter=name%3D%3Dtest*` (starts with "test") - `filter=sku%3D%3Dtestsearch` - `filter=sku%3D%3DSKU*` (starts with "SKU") - `filter=product_id>5` (product ID greater than 5) - `filter=product_id>=10` (product ID greater than or equal to 10) - `filter=product_id%3D%3D42` (product ID equals 42) - `filter=product_ids%3D%3D1,2,3,4,5` (products with IDs 1, 2, 3, 4, or 5) - `filter=name%3D%3Dtestsearch%3Bsku%3D%3Dtestsearch` The plugin refuses a term on any other field. |
+| `order_by` | `name \| name asc \| name desc \| sku \| sku asc \| sku desc \| last_updated_time \| last_updated_time asc \| last_updated_time desc` | No | Attribute and direction to order items. One of the following fields: - `name` - `sku` - `last_updated_time` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  price?: {
+    amount?: number | null,
+    currency_code?: string | null,
+    formatted_amount?: string | null
+  } | null,
+  active?: boolean | null,
+  description?: string | null,
+  sku?: string | null,
+  shippable?: boolean | null,
+  weight?: number | null,
+  taxable?: boolean | null,
+  categories?: string[] | null,
+  options?: {
+    name?: string | null,
+    type?: string | null,
+    required?: boolean | null,
+    fixed_options?: {
+      value?: string | null,
+      code?: string | null,
+      price_adjustment?: number | null
+    }[] | null,
+    variable_setting?: {
+      contains?: string | null,
+      min_chars?: number | null,
+      max_chars?: number | null,
+      contain_spaces?: boolean | null,
+      start_with?: string | null,
+      end_with?: string | null,
+      validation_msg?: string | null
+    } | null
+  }[] | null,
+  inventory?: {
+    inventory_limit?: number | null,
+    out_of_stock_enabled?: boolean | null,
+    email_for_inventory_notifications?: string | null
+  } | null,
+  short_description?: string | null,
+  subscription_only?: boolean | null,
+  storefront_hidden?: boolean | null,
+  country_taxable?: boolean | null,
+  state_taxable?: boolean | null,
+  city_taxable?: boolean | null,
+  subscription_plans?: {
+    id?: string | null,
+    active?: boolean | null,
+    prorate?: boolean | null,
+    billing_cycle?: string | null,
+    billing_frequency?: number | null,
+    number_of_cycles?: number | null,
+    plan_price?: {
+      amount?: number | null,
+      currency_code?: string | null,
+      formatted_amount?: string | null
+    } | null,
+    order_index?: number | null
+  }[] | null,
+  top_html?: string | null,
+  bottom_html?: string | null,
+  is_package?: boolean | null,
+  needs_digital_delivery?: boolean | null,
+  has_legacy_image?: boolean | null,
+  delivery_description?: string | null,
+  create_time?: string | null,
+  update_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOptions
+
+`products.listOptions`
+
+Retrieves all options of a Product.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.products.listOptions({ product_id: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | product_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_options` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product_options full type">
+
+```text
+{
+  id?: string | null,
+  required?: boolean | null,
+  option_label?: string | null,
+  product_id?: string | null,
+  option_type?: string | null,
+  display_order?: number | null,
+  list_items?: {
+    item_id?: string | null,
+    item_label?: string | null,
+    item_code?: string | null,
+    item_display_order?: number | null,
+    price_adjustment?: number | null
+  }[] | null,
+  text_rules?: {
+    minimum_characters?: number | null,
+    maximum_characters?: number | null,
+    allow_spaces?: boolean | null,
+    only_starts_with?: string | null,
+    only_ends_with?: string | null,
+    only_contains?: string | null,
+    error_message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubscriptionPlans
+
+`products.listSubscriptionPlans`
+
+Retrieves a list of Subscription Plans.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.products.listSubscriptionPlans({ product_id: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (Boolean) `active`: true or false - (BillingCycle) `cycle_type`: DAILY, WEEKLY, MONTHLY, YEARLY You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=active%3D%3Dtrue` - `filter=cycle_type%3D%3DDAILY` - `filter=active%3D%3Dfalse%3Bcycle_type%3D%3DWEEKLY` The plugin refuses a term on any other field. |
+| `order_by` | `id \| id asc \| id desc \| product_id \| product_id asc \| product_id desc` | No | Attribute and direction to order items. One of the following fields: - `id` - `product_id` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+| `page_token` | `string` | No | Page token |
+| `product_id` | `string` | Yes | product_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptions` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriptions full type">
+
+```text
+{
+  id?: string | null,
+  frequency?: number | null,
+  active?: boolean | null,
+  subscription_plan_name?: string | null,
+  cycle_type?: string | null,
+  total_cycles?: number | null,
+  plan_price?: {
+    amount?: number | null,
+    currency_code?: string | null,
+    formatted_amount?: string | null
+  } | null,
+  display_order_index?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSync
+
+`products.listSync`
+
+Lists the products created, updated or deleted since an earlier call, with a `sync_token` to pass next time. Keap marks this v1 route deprecated, but v2 has no change feed for products.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.products.listSync({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sync_token` | `string` | No | The `sync_token` of the last answer. Leave it out on the first call. |
+| `limit` | `number` | No | How many products to return. |
+| `offset` | `number` | No | How many products to skip. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_statuses` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `sync_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product_statuses full type">
+
+```text
+{
+  status?: string | null,
+  product?: {
+    id?: number | null,
+    sku?: string | null,
+    url?: string | null,
+    status?: number | null,
+    product_name?: string | null,
+    product_desc?: string | null,
+    product_price?: number | null,
+    product_short_desc?: string | null,
+    subscription_only?: boolean | null,
+    product_options?: {
+      id?: number | null,
+      name?: string | null,
+      label?: string | null,
+      required?: boolean | null,
+      type?: string | null,
+      values?: {
+        id?: number | null,
+        label?: string | null,
+        sku?: string | null,
+        index?: number | null,
+        is_default?: boolean | null,
+        price_adjustment?: number | null
+      }[] | null,
+      min_chars?: number | null,
+      max_chars?: number | null,
+      allow_spaces?: boolean | null,
+      can_end_with_character?: boolean | null,
+      can_end_with_number?: boolean | null,
+      can_contain_character?: boolean | null,
+      can_contain_number?: boolean | null,
+      can_start_with_character?: boolean | null,
+      can_start_with_number?: boolean | null,
+      text_message?: string | null,
+      display_index?: number | null
+    }[] | null,
+    subscription_plans?: {
+      id?: number | null,
+      cycle?: number | null,
+      frequency?: number | null,
+      url?: string | null,
+      active?: boolean | null,
+      subscription_plan_name?: string | null,
+      number_of_cycles?: number | null,
+      plan_price?: number | null,
+      subscription_plan_index?: number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`products.update`
+
+Updates the product fields named in `update_mask`: name, SKU, price, description, shipping and tax settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.products.update({
+	product_id: '12',
+	update_mask: ['price'],
+	price: 49,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | product_id |
+| `update_mask` | `(active \| name \| description \| price \| sku \| shippable \| short_description \| subscription_only \| storefront_hidden \| weight \| taxable \| country_taxable \| city_taxable \| state_taxable \| inventory_limit \| out_of_stock_enabled \| email_for_inventory_notifications \| top_html \| bottom_html \| is_package \| needs_digital_delivery \| delivery_description)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
+| `name` | `string` | No | Product name |
+| `sku` | `string` | No | Product SKU |
+| `price` | `number` | No | The product price. The value is in the currency's smallest unit. e.g. $12.50 is 1250. Must be greater than or equal to 0. |
+| `active` | `boolean` | No | True means active, False means inactive |
+| `description` | `string` | No | Product long description |
+| `shippable` | `boolean` | No | If the product requires shipping |
+| `weight` | `number` | No | The product weight. Must be greater than or equal to 0. |
+| `taxable` | `boolean` | No | Whether or not the product should be taxed |
+| `short_description` | `string` | No | Product short description |
+| `subscription_only` | `boolean` | No | If the product is a subscription-only product |
+| `storefront_hidden` | `boolean` | No | If the product should not be shown in the storefront |
+| `country_taxable` | `boolean` | No | If country-based taxes should be applied to this product |
+| `state_taxable` | `boolean` | No | If state-based taxes should be applied to this product |
+| `city_taxable` | `boolean` | No | If city-based taxes should be applied to this product |
+| `inventory_limit` | `number` | No | The inventory limit for this product. Must be greater than or equal to 0. |
+| `out_of_stock_enabled` | `boolean` | No | The flag to enable out of stock inventory |
+| `email_for_inventory_notifications` | `string` | No | The email address for notifications about inventory |
+| `top_html` | `string` | No | — |
+| `bottom_html` | `string` | No | — |
+| `is_package` | `boolean` | No | — |
+| `needs_digital_delivery` | `boolean` | No | — |
+| `delivery_description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The product ID |
+| `name` | `string \| null` | No | Product name |
+| `price` | `object \| null` | No | — |
+| `active` | `boolean \| null` | No | True means active, False means inactive |
+| `description` | `string \| null` | No | Product long description |
+| `sku` | `string \| null` | No | Product SKU |
+| `shippable` | `boolean \| null` | No | If the product requires shipping |
+| `weight` | `number \| null` | No | Product weight |
+| `taxable` | `boolean \| null` | No | Whether or not the product should be taxed |
+| `categories` | `string[] \| null` | No | List of category ids to indicate which categories this product will belong to. Can be empty. |
+| `options` | `object[] \| null` | No | List of product options. Can be empty. |
+| `inventory` | `object \| null` | No | — |
+| `short_description` | `string \| null` | No | Product short description |
+| `subscription_only` | `boolean \| null` | No | If the product is a subscription-only product |
+| `storefront_hidden` | `boolean \| null` | No | If the product should not be shown in the storefront |
+| `country_taxable` | `boolean \| null` | No | If country-based taxes should be applied to this product |
+| `state_taxable` | `boolean \| null` | No | If state-based taxes should be applied to this product |
+| `city_taxable` | `boolean \| null` | No | If city-based taxes should be applied to this product |
+| `subscription_plans` | `object[] \| null` | No | List of subscription plans associated with the product. Can be empty. |
+| `top_html` | `string \| null` | No | — |
+| `bottom_html` | `string \| null` | No | — |
+| `is_package` | `boolean \| null` | No | — |
+| `needs_digital_delivery` | `boolean \| null` | No | — |
+| `has_legacy_image` | `boolean \| null` | No | — |
+| `delivery_description` | `string \| null` | No | — |
+| `create_time` | `string \| null` | No | — |
+| `update_time` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="price full type">
+
+```text
+{
+  amount?: number | null,
+  currency_code?: string | null,
+  formatted_amount?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  required?: boolean | null,
+  fixed_options?: {
+    value?: string | null,
+    code?: string | null,
+    price_adjustment?: number | null
+  }[] | null,
+  variable_setting?: {
+    contains?: string | null,
+    min_chars?: number | null,
+    max_chars?: number | null,
+    contain_spaces?: boolean | null,
+    start_with?: string | null,
+    end_with?: string | null,
+    validation_msg?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="inventory full type">
+
+```text
+{
+  inventory_limit?: number | null,
+  inventory_count?: number | null,
+  out_of_stock_enabled?: boolean | null,
+  email_for_inventory_notifications?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription_plans full type">
+
+```text
+{
+  id?: string | null,
+  active?: boolean | null,
+  prorate?: boolean | null,
+  billing_cycle?: string | null,
+  billing_frequency?: number | null,
+  number_of_cycles?: number | null,
+  plan_price?: {
+    amount?: number | null,
+    currency_code?: string | null,
+    formatted_amount?: string | null
+  } | null,
+  order_index?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateOption
+
+`products.updateOption`
+
+Updates a product option.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.products.updateOption({
+	product_id: '12',
+	product_option_id: '4',
+	update_mask: ['option_label'],
+	option_label: 'Size',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | product_id |
+| `product_option_id` | `string` | Yes | product_option_id |
+| `update_mask` | `(option_label \| display_order \| required \| minimum_characters \| maximum_characters \| allow_spaces \| only_starts_with \| only_ends_with \| only_contains \| error_message)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
+| `required` | `boolean` | No | Whether this option is required for product purchase. |
+| `option_label` | `string` | No | The displayable name of the option (e.g. Size). Cannot be whitespace only. |
+| `display_order` | `number` | No | The order in which this option will be displayed among other options. Minimum is 0. Lower values indicate higher priority in order. |
+| `minimum_characters` | `number` | No | Used only for option_type of `TEXT`. Minimum allowable characters. Minimum is 0. |
+| `maximum_characters` | `number` | No | Used only for option_type of `TEXT`. Maximum allowable characters. Minimum is 0. |
+| `allow_spaces` | `boolean` | No | Used only for option_type of `TEXT`. Whether or not to allow whitespace in the text. |
+| `only_starts_with` | `NONE \| LETTER \| DIGIT \| BOTH` | No | Used only for option_type of `TEXT`. Restricts the text to start with certain character types. Valid values are NONE, LETTER, DIGIT, BOTH. |
+| `only_ends_with` | `NONE \| LETTER \| DIGIT \| BOTH` | No | Used only for option_type of `TEXT`. Restricts the text to end with certain character types. Valid values are NONE, LETTER, DIGIT, BOTH. |
+| `only_contains` | `NONE \| LETTER \| DIGIT \| BOTH` | No | Used only for option_type of `TEXT`. Restricts the text to contain certain character types. Valid values are NONE, LETTER, DIGIT, BOTH. |
+| `error_message` | `string` | No | Used only for option_type of `TEXT`. An error message to display if any rules are broken. Cannot be whitespace only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique id of the product option |
+| `required` | `boolean \| null` | No | Whether this option is required for product purchase. |
+| `option_label` | `string \| null` | No | The displayable name of the option. E.g. Size |
+| `product_id` | `string \| null` | No | The product id that this option belongs to. |
+| `option_type` | `string \| null` | No | The type of option. Possible valid values are LIST and TEXT. |
+| `display_order` | `number \| null` | No | The order in which this option will be displayed among other options. Minimum is 0. Lower values indicate higher priority in order. |
+| `list_items` | `object[] \| null` | No | Appears only for option_type of LIST. A fixed list of available selectable items for this product option. e.g (Medium) |
+| `text_rules` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list_items full type">
+
+```text
+{
+  item_id?: string | null,
+  item_label?: string | null,
+  item_code?: string | null,
+  item_display_order?: number | null,
+  price_adjustment?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="text_rules full type">
+
+```text
+{
+  minimum_characters?: number | null,
+  maximum_characters?: number | null,
+  allow_spaces?: boolean | null,
+  only_starts_with?: string | null,
+  only_ends_with?: string | null,
+  only_contains?: string | null,
+  error_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateOptionListItem
+
+`products.updateOptionListItem`
+
+Updates a single product option value.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.products.updateOptionListItem({
+	product_id: '12',
+	product_option_id: '4',
+	item_id: '9',
+	update_mask: ['price_adjustment'],
+	price_adjustment: 7.5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | product_id |
+| `product_option_id` | `string` | Yes | product_option_id |
+| `item_id` | `string` | Yes | item_id |
+| `update_mask` | `(item_label \| item_code \| item_display_order \| price_adjustment)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
+| `item_label` | `string` | No | The displayable name of the option item. Cannot be whitespace only. |
+| `item_code` | `string` | No | An internal code (e.g. sku) to associate the item option. |
+| `item_display_order` | `number` | No | The order in which this item will be displayed among other items. Minimum is 0. Lower values indicate higher priority in order. |
+| `price_adjustment` | `number` | No | An amount to adjust to the product price is selected. Negative value indicates subtraction from price. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique id of the product option |
+| `required` | `boolean \| null` | No | Whether this option is required for product purchase. |
+| `option_label` | `string \| null` | No | The displayable name of the option. E.g. Size |
+| `product_id` | `string \| null` | No | The product id that this option belongs to. |
+| `option_type` | `string \| null` | No | The type of option. Possible valid values are LIST and TEXT. |
+| `display_order` | `number \| null` | No | The order in which this option will be displayed among other options. Minimum is 0. Lower values indicate higher priority in order. |
+| `list_items` | `object[] \| null` | No | Appears only for option_type of LIST. A fixed list of available selectable items for this product option. e.g (Medium) |
+| `text_rules` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list_items full type">
+
+```text
+{
+  item_id?: string | null,
+  item_label?: string | null,
+  item_code?: string | null,
+  item_display_order?: number | null,
+  price_adjustment?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="text_rules full type">
+
+```text
+{
+  minimum_characters?: number | null,
+  maximum_characters?: number | null,
+  allow_spaces?: boolean | null,
+  only_starts_with?: string | null,
+  only_ends_with?: string | null,
+  only_contains?: string | null,
+  error_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSubscriptionPlan
+
+`products.updateSubscriptionPlan`
+
+Updates a Subscription Plan.
+
+**Risk:** `write`
+
+```ts
+await corsair.keap.api.products.updateSubscriptionPlan({
+	product_id: '12',
+	subscription_plan_id: '7',
+	cycle_type: 'MONTHLY',
+	plan_price: 10000,
+	update_mask: ['cycle_type', 'plan_price'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | product_id |
+| `subscription_plan_id` | `string` | Yes | subscription_plan_id |
+| `update_mask` | `(active \| allow_prorating \| cycle_type \| display_order_index \| frequency \| plan_price \| total_cycles)[]` | No | The fields to change. Only these are updated and the rest are kept (Keap: "If set, only the provided properties will be updated and others will be skipped"); a list field named here is replaced as a whole. |
+| `active` | `boolean` | No | Whether the subscription plan is active. |
+| `frequency` | `number` | No | The frequency of the subscription plan. Must be greater than 0. |
+| `allow_prorating` | `boolean` | No | Allow prorating of the subscription plan. |
+| `cycle_type` | `DAILY \| WEEKLY \| MONTHLY \| YEARLY` | Yes | The cycle type of the subscription plan. |
+| `display_order_index` | `number` | No | The order that this plan will be displayed to the user. |
+| `plan_price` | `number` | Yes | The price of the subscription plan in the smallest currency unit. Must be greater than or equal to 0. |
+| `total_cycles` | `number` | No | How many cycles the subscription plan will have. 0 means infinite. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Subscription plan ID |
+| `frequency` | `number \| null` | No | Interval at which a customer receives a product or service as part of a subscription plan. |
+| `active` | `boolean \| null` | No | If the subscription plan is active or not. |
+| `subscription_plan_name` | `string \| null` | No | Plan name |
+| `cycle_type` | `string \| null` | No | The cycle type of the subscription plan. |
+| `total_cycles` | `number \| null` | No | Total number of cycles the plan will run before ending. Value of 0 indicates plan will never end. |
+| `plan_price` | `object \| null` | No | — |
+| `display_order_index` | `number \| null` | No | The order index where this plan will be displayed on a page against other plans. Smaller number indicates plan will be displayed higher in the list. |
+
+<AccordionGroup>
+<Accordion title="plan_price full type">
+
+```text
+{
+  amount?: number | null,
+  currency_code?: string | null,
+  formatted_amount?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

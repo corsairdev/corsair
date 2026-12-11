@@ -1,0 +1,354 @@
+---
+title: "ZeroBounce API: Warmup Webhooks"
+sidebarTitle: "Warmup Webhooks"
+description: "ZeroBounce API reference for Warmup Webhooks: 10 `zerobounce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ZeroBounce API reference](/plugins/zerobounce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`warmupWebhooks.create`
+
+Register a Warmup webhook endpoint (HTTPS, port 443, a hostname). Answers the signing secret once: save it as webhook_signature so deliveries verify. ZeroBounce sends webhook.test about a minute later; a 2xx activates it.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.warmupWebhooks.create({
+	url: 'https://example.com/zerobounce/warmup',
+	event_types: ['seeds.updated'],
+	interval_minutes: 60,
+	description: 'Seed list changes',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | HTTPS URL on port 443 with a hostname (not an IP or localhost). |
+| `event_types` | `string[]` | Yes | Events to send, such as `seeds.updated`. `webhook.test` is always sent. |
+| `interval_minutes` | `number` | No | Required for paced events such as `seeds.updated`. |
+| `description` | `string` | No | — |
+
+The `secret` comes back once. Save it as `webhook_signature` so deliveries verify.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `status` | `string \| null` | No | pending_verification, active, paused or disabled. |
+| `event_types` | `string[] \| null` | No | — |
+| `interval_minutes` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `secret` | `string \| null` | No | The signing secret (`whsec_…`). Shown once; save it as webhook_signature. |
+
+
+
+---
+
+## delete
+
+`warmupWebhooks.delete`
+
+Delete a Warmup webhook endpoint. Deliveries stop and its secret is gone; this cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zerobounce.api.warmupWebhooks.delete({ id: 'wh_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The webhook endpoint `id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## endPreviousSecret
+
+`warmupWebhooks.endPreviousSecret`
+
+End a Warmup webhook endpoint’s previous signing secret now, after a rotation.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.warmupWebhooks.endPreviousSecret({ id: 'wh_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The webhook endpoint `id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## get
+
+`warmupWebhooks.get`
+
+Get one Warmup webhook endpoint: URL, status, events and interval.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupWebhooks.get({ id: 'wh_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The webhook endpoint `id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `status` | `string \| null` | No | pending_verification, active, paused or disabled. |
+| `event_types` | `string[] \| null` | No | — |
+| `interval_minutes` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`warmupWebhooks.list`
+
+List the team’s Warmup webhook endpoints (at most 5) with their status and events.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupWebhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  url?: string | null,
+  status?: string | null,
+  event_types?: string[] | null,
+  interval_minutes?: number | null,
+  description?: string | null
+}[] | {
+  results: {
+    id: string | number,
+    url?: string | null,
+    status?: string | null,
+    event_types?: string[] | null,
+    interval_minutes?: number | null,
+    description?: string | null
+  }[]
+} | {
+  webhooks: {
+    id: string | number,
+    url?: string | null,
+    status?: string | null,
+    event_types?: string[] | null,
+    interval_minutes?: number | null,
+    description?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listDeliveries
+
+`warmupWebhooks.listDeliveries`
+
+List recent deliveries to a Warmup webhook endpoint with their results.
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupWebhooks.listDeliveries({ id: 'wh_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The webhook endpoint `id`. |
+
+
+
+**Output:** `Record<string, any> \| any[] \| null`
+
+
+---
+
+## listEventTypes
+
+`warmupWebhooks.listEventTypes`
+
+List the Warmup webhook event types (seeds.updated, and webhook.test, which is always sent).
+
+**Risk:** `read`
+
+```ts
+await corsair.zerobounce.api.warmupWebhooks.listEventTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `(string \| Record<string, any>)[] \| Record<string, any>`
+
+
+---
+
+## rotateSecret
+
+`warmupWebhooks.rotateSecret`
+
+Rotate a Warmup webhook endpoint’s signing secret. The old one keeps working for 24 hours unless expire_previous_in_hours says otherwise (0 ends it now).
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.warmupWebhooks.rotateSecret({ id: 'wh_123', expire_previous_in_hours: 24 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The webhook endpoint `id`. |
+| `expire_previous_in_hours` | `number` | No | Hours the old secret keeps working. ZeroBounce defaults to 24; 0 ends it now. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `secret` | `string` | Yes | The new signing secret (`whsec_…`), shown once. Save it as webhook_signature. |
+| `previous_secret_expires_at` | `string \| null` | No | When the old secret stops verifying. |
+
+
+
+---
+
+## sendTest
+
+`warmupWebhooks.sendTest`
+
+Send a webhook.test delivery to a Warmup webhook endpoint.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.warmupWebhooks.sendTest({ id: 'wh_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The webhook endpoint `id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | The `id` the test message arrives with. |
+| `delivery_id` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | `pending` when queued. |
+
+
+
+---
+
+## update
+
+`warmupWebhooks.update`
+
+Change a Warmup webhook endpoint’s URL, events, interval or description, or pause and resume it.
+
+**Risk:** `write`
+
+```ts
+await corsair.zerobounce.api.warmupWebhooks.update({ id: 'wh_123', status: 'paused' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The webhook endpoint `id`. |
+| `url` | `string` | No | — |
+| `event_types` | `string[]` | No | Events to send, such as `seeds.updated`. `webhook.test` is always sent. |
+| `interval_minutes` | `number` | No | Minutes between deliveries of a paced event such as `seeds.updated`. |
+| `description` | `string` | No | — |
+| `status` | `active \| paused` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `url` | `string \| null` | No | — |
+| `status` | `string \| null` | No | pending_verification, active, paused or disabled. |
+| `event_types` | `string[] \| null` | No | — |
+| `interval_minutes` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+---
+

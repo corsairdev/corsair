@@ -1,0 +1,156 @@
+---
+title: "Lucid API: Audit Logs"
+sidebarTitle: "Audit Logs"
+description: "Lucid API reference for Audit Logs: 2 `lucid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lucid API reference](/plugins/lucid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`auditLogs.get`
+
+Get Audit Logs (GET /auditLogs).
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.auditLogs.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | The timestamp from which the audit logs will be returned. Defaults to 180 days prior to the current timestamp. |
+| `to` | `string` | No | The timestamp to which the logs will be returned. Defaults to the current timestamp. |
+| `pageSize` | `number` | No | The number of audit logs to return per request. |
+| `pageToken` | `string` | No | A token used for pagination to retrieve the next page of results when polling audit logs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  accountId?: number | null,
+  eventTimestamp?: string | null,
+  actor?: {
+    actorType?: string | null,
+    actorAccountId?: number | null,
+    actorEmail?: string | null,
+    actorUserId?: number | null,
+    actorClient?: string | null | null,
+    actorIsExternal?: boolean | null,
+    actorIp?: string | null
+  } | null,
+  event?: {
+    eventType?: string | null,
+    documentId?: string | null,
+    product?: string | null,
+    documentOpenedMethod?: {
+      methodType?: string | null
+    } | null
+  } | null,
+  target?: {
+    targetType?: string | null,
+    targetId?: number | string | null,
+    displayName?: string | null,
+    userEmail?: string | null,
+    isExternal?: boolean | null
+  }[] | null,
+  flowId?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query.create
+
+`auditLogs.query.create`
+
+Query Audit Logs (POST /auditLogs/query).
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.auditLogs.query.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | The number of audit logs to return per request. |
+| `pageToken` | `string` | No | A token used for pagination to retrieve the next page of results when polling audit logs. |
+| `from` | `string` | No | The start date for the audit log query range. |
+| `to` | `string` | No | The end date for the audit log query range. |
+| `userIds` | `number[]` | No | Array of user IDs who initiated the logged events. |
+| `eventTypes` | `string[]` | No | Array of event types to filter the audit logs. |
+| `actorIsExternal` | `boolean` | No | Whether the actor is external to the organization. |
+| `actorTypes` | `string[]` | No | Array of actor types to filter the audit logs. See [Actors and Targets](https://developer.lucid.co/reference/actors-and-targets) for more details. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  accountId?: number | null,
+  eventTimestamp?: string | null,
+  actor?: {
+    actorType?: string | null,
+    actorAccountId?: number | null,
+    actorEmail?: string | null,
+    actorUserId?: number | null,
+    actorClient?: string | null | null,
+    actorIsExternal?: boolean | null,
+    actorIp?: string | null
+  } | null,
+  event?: {
+    eventType?: string | null,
+    documentId?: string | null,
+    product?: string | null,
+    documentOpenedMethod?: {
+      methodType?: string | null
+    } | null
+  } | null,
+  target?: {
+    targetType?: string | null,
+    targetId?: number | string | null,
+    displayName?: string | null,
+    userEmail?: string | null,
+    isExternal?: boolean | null
+  }[] | null,
+  flowId?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

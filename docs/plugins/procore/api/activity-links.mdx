@@ -1,0 +1,155 @@
+---
+title: "Procore API: Activity Links"
+sidebarTitle: "Activity Links"
+description: "Procore API reference for Activity Links: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getById
+
+`activityLinks.getById`
+
+Get Activity Link by ID. Get a single activity link by its id.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.activityLinks.getById({
+	company_id: '8',
+	project_id: '6778',
+	schedule_id: '206718',
+	activity_link_id: '34627',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company |
+| `project_id` | `string` | Yes | Unique identifier for the project |
+| `schedule_id` | `string` | Yes | Unique identifier for the schedule |
+| `activity_link_id` | `string` | Yes | Activity Link ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  from_activity?: string | number | null,
+  to_activity?: string | number | null,
+  relationship_type?: string | number | null,
+  lag?: number | string | null,
+  lag_unit?: string | number | null,
+  lag_display_unit?: string | number | null,
+  active?: boolean | null,
+  schedule_id?: string | number | null,
+  project_id?: string | number | null,
+  company_id?: string | number | null,
+  created_at?: string | number | null,
+  created_by?: string | number | null,
+  updated_at?: string | number | null,
+  updated_by?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`activityLinks.list`
+
+List Activity Links. List all activity links in a schedule Takes `company_id`, `project_id`, `schedule_id`; optional `sort`, `page`, `per_page`, `filters`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.activityLinks.list({ company_id: '8', project_id: '6778', schedule_id: '206718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company |
+| `project_id` | `string` | Yes | Unique identifier for the project |
+| `schedule_id` | `string` | Yes | Unique identifier for the schedule |
+| `sort` | `id \| from_activity \| to_activity \| updated_at` | No | Sort by supported fields. Accepts comma separated values to sort by multiple fields. Order is ascending by default, prefix field with '-' for descending |
+| `page` | `number` | No | The page number to retrieve |
+| `per_page` | `number` | No | Number of records per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: string,
+  from_activity?: string,
+  to_activity?: string,
+  updated_at?: {
+    gt?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    from_activity?: string | number | null,
+    to_activity?: string | number | null,
+    relationship_type?: string | number | null,
+    lag?: number | string | null,
+    lag_unit?: string | number | null,
+    lag_display_unit?: string | number | null,
+    active?: boolean | null,
+    schedule_id?: string | number | null,
+    project_id?: string | number | null,
+    company_id?: string | number | null,
+    created_at?: string | number | null,
+    created_by?: string | number | null,
+    updated_at?: string | number | null,
+    updated_by?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

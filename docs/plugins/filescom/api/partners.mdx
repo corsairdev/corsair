@@ -1,0 +1,355 @@
+---
+title: "Files.com API: Partners"
+sidebarTitle: "Partners"
+description: "Files.com API reference for Partners: 5 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`partners.create`
+
+Create Partner (POST /api/rest/v1/partners).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.partners.create({ name: 'Project Alpha', root_folder: 'Quarterly planning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ai_assistant_personality_id` | `number` | No | AI Assistant Personality ID assigned to this Partner, if any. Users in the Partner inherit it unless a direct per-user assignment overrides it. |
+| `allowed_ips` | `string` | No | A list of allowed IPs for this Partner. Newline delimited. Partner User IP access is allowed when the IP matches the Partner, User, or Site allowed IP lists. |
+| `allow_bypassing_2fa_policies` | `boolean` | No | Allow Partner Admins to change Two-Factor Authentication requirements for Partner Users. |
+| `allow_credential_changes` | `boolean` | No | Allow Partner Admins to change or reset credentials for users belonging to this Partner. |
+| `allow_providing_gpg_keys` | `boolean` | No | Allow Partner Admins to provide GPG keys. |
+| `allow_user_creation` | `boolean` | No | Allow Partner Admins to create users. |
+| `cc_emails_to_responsible_party` | `boolean` | No | When `true`, the responsible User or Group receives eligible email copies for Partner Users without their own Responsible Party. Welcome emails trigger a separate onboarding notice. Password recovery links, email verification codes, and signed export links go only to the primary email address. |
+| `notes` | `string` | No | Notes about this Partner. |
+| `partner_channel_template_id` | `number` | No | ID of the Partner Channel Template assigned to this Partner. |
+| `responsible_group_id` | `number` | No | ID of the Group responsible for this Partner. |
+| `responsible_user_id` | `number` | No | ID of the User responsible for this Partner. |
+| `show_partner_channel_home_page` | `boolean` | No | Show Partner users a simplified home page built from this Partner's Channels. |
+| `tags` | `string` | No | Comma-separated list of Tags for this Partner. Tags are used for other features, such as UserLifecycleRules, which can target specific tags. Tags must only contain lowercase letters, numbers, and hyphens. |
+| `name` | `string` | Yes | The name of the Partner. |
+| `root_folder` | `string` | Yes | The root folder path for this Partner. |
+| `workspace_id` | `number` | No | ID of the Workspace associated with this Partner. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow_bypassing_2fa_policies` | `boolean \| null` | No | Allow Partner Admins to change Two-Factor Authentication requirements for Partner Users. |
+| `allowed_ips` | `string \| null` | No | A list of allowed IPs for this Partner. Newline delimited. Partner User IP access is allowed when the IP matches the Partner, User, or Site allowed IP lists. |
+| `allow_credential_changes` | `boolean \| null` | No | Allow Partner Admins to change or reset credentials for users belonging to this Partner. |
+| `allow_providing_gpg_keys` | `boolean \| null` | No | Allow Partner Admins to provide GPG keys. |
+| `allow_user_creation` | `boolean \| null` | No | Allow Partner Admins to create users. |
+| `cc_emails_to_responsible_party` | `boolean \| null` | No | When `true`, the responsible User or Group receives eligible email copies for Partner Users without their own Responsible Party. Welcome emails trigger a separate onboarding notice. Password recovery links, email verification codes, and signed export links go only to the primary email address. |
+| `connections` | `object[] \| null` | No | Approved Connected Sites relationships for this Partner, in both directions. Empty when this Partner has no connections. Read-only. |
+| `id` | `number \| null` | No | The unique ID of the Partner. |
+| `ai_assistant_personality_id` | `number \| null` | No | AI Assistant Personality ID assigned to this Partner, if any. Users in the Partner inherit it unless a direct per-user assignment overrides it. |
+| `workspace_id` | `number \| null` | No | ID of the Workspace associated with this Partner. |
+| `name` | `string \| null` | No | The name of the Partner. |
+| `notes` | `string \| null` | No | Notes about this Partner. |
+| `partner_admin_ids` | `number[] \| null` | No | Array of User IDs that are Partner Admins for this Partner. |
+| `partner_channel_template_id` | `number \| null` | No | ID of the Partner Channel Template assigned to this Partner. |
+| `partnership_role` | `string \| null` | No | This site's role for this Partner in Connected Sites relationships. `host` is a Partner this site configured. `guest` is a Partner created by approving another site's connection request; it has no root folder and cannot hold users, permissions, or Partner Channels, or host a connection. `host_and_guest` is a configured Partner that is also the guest side of a connection. Promote a `guest` Partner by setting this to `host_and_guest` together with a `root_folder`. |
+| `responsible_group_id` | `number \| null` | No | ID of the Group responsible for this Partner. |
+| `responsible_user_id` | `number \| null` | No | ID of the User responsible for this Partner. |
+| `root_folder` | `string \| null` | No | The root folder path for this Partner. |
+| `show_partner_channel_home_page` | `boolean \| null` | No | Show Partner users a simplified home page built from this Partner's Channels. |
+| `tags` | `string \| null` | No | Comma-separated list of Tags for this Partner. Tags are used for other features, such as UserLifecycleRules, which can target specific tags. Tags must only contain lowercase letters, numbers, and hyphens. |
+| `user_ids` | `number[] \| null` | No | Array of User IDs that belong to this Partner. |
+
+<AccordionGroup>
+<Accordion title="connections full type">
+
+```text
+{
+  id?: number | null,
+  role?: string | null,
+  site_id?: number | null,
+  site_name?: string | null,
+  mount_path?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`partners.delete`
+
+Delete Partner (DELETE /api/rest/v1/partners/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.partners.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Partner ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`partners.get`
+
+Show Partner (GET /api/rest/v1/partners/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.partners.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Partner ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow_bypassing_2fa_policies` | `boolean \| null` | No | Allow Partner Admins to change Two-Factor Authentication requirements for Partner Users. |
+| `allowed_ips` | `string \| null` | No | A list of allowed IPs for this Partner. Newline delimited. Partner User IP access is allowed when the IP matches the Partner, User, or Site allowed IP lists. |
+| `allow_credential_changes` | `boolean \| null` | No | Allow Partner Admins to change or reset credentials for users belonging to this Partner. |
+| `allow_providing_gpg_keys` | `boolean \| null` | No | Allow Partner Admins to provide GPG keys. |
+| `allow_user_creation` | `boolean \| null` | No | Allow Partner Admins to create users. |
+| `cc_emails_to_responsible_party` | `boolean \| null` | No | When `true`, the responsible User or Group receives eligible email copies for Partner Users without their own Responsible Party. Welcome emails trigger a separate onboarding notice. Password recovery links, email verification codes, and signed export links go only to the primary email address. |
+| `connections` | `object[] \| null` | No | Approved Connected Sites relationships for this Partner, in both directions. Empty when this Partner has no connections. Read-only. |
+| `id` | `number \| null` | No | The unique ID of the Partner. |
+| `ai_assistant_personality_id` | `number \| null` | No | AI Assistant Personality ID assigned to this Partner, if any. Users in the Partner inherit it unless a direct per-user assignment overrides it. |
+| `workspace_id` | `number \| null` | No | ID of the Workspace associated with this Partner. |
+| `name` | `string \| null` | No | The name of the Partner. |
+| `notes` | `string \| null` | No | Notes about this Partner. |
+| `partner_admin_ids` | `number[] \| null` | No | Array of User IDs that are Partner Admins for this Partner. |
+| `partner_channel_template_id` | `number \| null` | No | ID of the Partner Channel Template assigned to this Partner. |
+| `partnership_role` | `string \| null` | No | This site's role for this Partner in Connected Sites relationships. `host` is a Partner this site configured. `guest` is a Partner created by approving another site's connection request; it has no root folder and cannot hold users, permissions, or Partner Channels, or host a connection. `host_and_guest` is a configured Partner that is also the guest side of a connection. Promote a `guest` Partner by setting this to `host_and_guest` together with a `root_folder`. |
+| `responsible_group_id` | `number \| null` | No | ID of the Group responsible for this Partner. |
+| `responsible_user_id` | `number \| null` | No | ID of the User responsible for this Partner. |
+| `root_folder` | `string \| null` | No | The root folder path for this Partner. |
+| `show_partner_channel_home_page` | `boolean \| null` | No | Show Partner users a simplified home page built from this Partner's Channels. |
+| `tags` | `string \| null` | No | Comma-separated list of Tags for this Partner. Tags are used for other features, such as UserLifecycleRules, which can target specific tags. Tags must only contain lowercase letters, numbers, and hyphens. |
+| `user_ids` | `number[] \| null` | No | Array of User IDs that belong to this Partner. |
+
+<AccordionGroup>
+<Accordion title="connections full type">
+
+```text
+{
+  id?: number | null,
+  role?: string | null,
+  site_id?: number | null,
+  site_name?: string | null,
+  mount_path?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`partners.list`
+
+List Partners (GET /api/rest/v1/partners).
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.partners.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `workspace_id` and `name`. |
+| `filter` | `object` | No | If set, return records where the specified field is equal to the supplied value. Valid fields are `workspace_id`. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  allow_bypassing_2fa_policies?: boolean | null,
+  allowed_ips?: string | null,
+  allow_credential_changes?: boolean | null,
+  allow_providing_gpg_keys?: boolean | null,
+  allow_user_creation?: boolean | null,
+  cc_emails_to_responsible_party?: boolean | null,
+  connections?: {
+    id?: number | null,
+    role?: string | null,
+    site_id?: number | null,
+    site_name?: string | null,
+    mount_path?: string | null
+  }[] | null,
+  id?: number | null,
+  ai_assistant_personality_id?: number | null,
+  workspace_id?: number | null,
+  name?: string | null,
+  notes?: string | null,
+  partner_admin_ids?: number[] | null,
+  partner_channel_template_id?: number | null,
+  partnership_role?: string | null,
+  responsible_group_id?: number | null,
+  responsible_user_id?: number | null,
+  root_folder?: string | null,
+  show_partner_channel_home_page?: boolean | null,
+  tags?: string | null,
+  user_ids?: number[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`partners.update`
+
+Update Partner (PATCH /api/rest/v1/partners/&#123;id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.partners.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Partner ID. |
+| `ai_assistant_personality_id` | `number` | No | AI Assistant Personality ID assigned to this Partner, if any. Users in the Partner inherit it unless a direct per-user assignment overrides it. |
+| `allowed_ips` | `string` | No | A list of allowed IPs for this Partner. Newline delimited. Partner User IP access is allowed when the IP matches the Partner, User, or Site allowed IP lists. |
+| `allow_bypassing_2fa_policies` | `boolean` | No | Allow Partner Admins to change Two-Factor Authentication requirements for Partner Users. |
+| `allow_credential_changes` | `boolean` | No | Allow Partner Admins to change or reset credentials for users belonging to this Partner. |
+| `allow_providing_gpg_keys` | `boolean` | No | Allow Partner Admins to provide GPG keys. |
+| `allow_user_creation` | `boolean` | No | Allow Partner Admins to create users. |
+| `cc_emails_to_responsible_party` | `boolean` | No | When `true`, the responsible User or Group receives eligible email copies for Partner Users without their own Responsible Party. Welcome emails trigger a separate onboarding notice. Password recovery links, email verification codes, and signed export links go only to the primary email address. |
+| `notes` | `string` | No | Notes about this Partner. |
+| `partner_channel_template_id` | `number` | No | ID of the Partner Channel Template assigned to this Partner. |
+| `responsible_group_id` | `number` | No | ID of the Group responsible for this Partner. |
+| `responsible_user_id` | `number` | No | ID of the User responsible for this Partner. |
+| `show_partner_channel_home_page` | `boolean` | No | Show Partner users a simplified home page built from this Partner's Channels. |
+| `tags` | `string` | No | Comma-separated list of Tags for this Partner. Tags are used for other features, such as UserLifecycleRules, which can target specific tags. Tags must only contain lowercase letters, numbers, and hyphens. |
+| `name` | `string` | No | The name of the Partner. |
+| `partnership_role` | `host \| guest \| host_and_guest` | No | This site's role for this Partner in Connected Sites relationships. `host` is a Partner this site configured. `guest` is a Partner created by approving another site's connection request; it has no root folder and cannot hold users, permissions, or Partner Channels, or host a connection. `host_and_guest` is a configured Partner that is also the guest side of a connection. Promote a `guest` Partner by setting this to `host_and_guest` together with a `root_folder`. |
+| `root_folder` | `string` | No | The root folder path for this Partner. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow_bypassing_2fa_policies` | `boolean \| null` | No | Allow Partner Admins to change Two-Factor Authentication requirements for Partner Users. |
+| `allowed_ips` | `string \| null` | No | A list of allowed IPs for this Partner. Newline delimited. Partner User IP access is allowed when the IP matches the Partner, User, or Site allowed IP lists. |
+| `allow_credential_changes` | `boolean \| null` | No | Allow Partner Admins to change or reset credentials for users belonging to this Partner. |
+| `allow_providing_gpg_keys` | `boolean \| null` | No | Allow Partner Admins to provide GPG keys. |
+| `allow_user_creation` | `boolean \| null` | No | Allow Partner Admins to create users. |
+| `cc_emails_to_responsible_party` | `boolean \| null` | No | When `true`, the responsible User or Group receives eligible email copies for Partner Users without their own Responsible Party. Welcome emails trigger a separate onboarding notice. Password recovery links, email verification codes, and signed export links go only to the primary email address. |
+| `connections` | `object[] \| null` | No | Approved Connected Sites relationships for this Partner, in both directions. Empty when this Partner has no connections. Read-only. |
+| `id` | `number \| null` | No | The unique ID of the Partner. |
+| `ai_assistant_personality_id` | `number \| null` | No | AI Assistant Personality ID assigned to this Partner, if any. Users in the Partner inherit it unless a direct per-user assignment overrides it. |
+| `workspace_id` | `number \| null` | No | ID of the Workspace associated with this Partner. |
+| `name` | `string \| null` | No | The name of the Partner. |
+| `notes` | `string \| null` | No | Notes about this Partner. |
+| `partner_admin_ids` | `number[] \| null` | No | Array of User IDs that are Partner Admins for this Partner. |
+| `partner_channel_template_id` | `number \| null` | No | ID of the Partner Channel Template assigned to this Partner. |
+| `partnership_role` | `string \| null` | No | This site's role for this Partner in Connected Sites relationships. `host` is a Partner this site configured. `guest` is a Partner created by approving another site's connection request; it has no root folder and cannot hold users, permissions, or Partner Channels, or host a connection. `host_and_guest` is a configured Partner that is also the guest side of a connection. Promote a `guest` Partner by setting this to `host_and_guest` together with a `root_folder`. |
+| `responsible_group_id` | `number \| null` | No | ID of the Group responsible for this Partner. |
+| `responsible_user_id` | `number \| null` | No | ID of the User responsible for this Partner. |
+| `root_folder` | `string \| null` | No | The root folder path for this Partner. |
+| `show_partner_channel_home_page` | `boolean \| null` | No | Show Partner users a simplified home page built from this Partner's Channels. |
+| `tags` | `string \| null` | No | Comma-separated list of Tags for this Partner. Tags are used for other features, such as UserLifecycleRules, which can target specific tags. Tags must only contain lowercase letters, numbers, and hyphens. |
+| `user_ids` | `number[] \| null` | No | Array of User IDs that belong to this Partner. |
+
+<AccordionGroup>
+<Accordion title="connections full type">
+
+```text
+{
+  id?: number | null,
+  role?: string | null,
+  site_id?: number | null,
+  site_name?: string | null,
+  mount_path?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1208 @@
+---
+title: "Procore API: Bid Forms"
+sidebarTitle: "Bid Forms"
+description: "Procore API reference for Bid Forms: 10 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreate
+
+`bidForms.bulkCreate`
+
+Bulk Create Bid Forms. Creates multiple Bid Forms in one request. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.bidForms.bulkCreate({
+	project_id: 6778,
+	bid_package_id: 898712,
+	bid_forms: [{ title: 'Concrete' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `completion_mode` | `all_or_nothing \| atomic` | No | Whether to update what can be or nothing if one can not be updated. Defaults to "all_or_nothing" |
+| `bid_package_id` | `number` | Yes | Bid Package ID |
+| `medium` | `csv_import \| by_trade` | No | How the Bid Forms were created, used for analytics attribution. Defaults to "csv_import" |
+| `sub_medium` | `create_only \| per_trade \| bulk_add` | No | Refines the "by_trade" medium, used for analytics attribution. Ignored for any other medium |
+| `conflict_resolution` | `add \| combine \| exclude` | No | How to handle a Bid Form whose title exactly matches (case-sensitive) a Bid Form that already exists in the Bid Package. "add" creates it with " - (2)" appended to the title until the title is unique, "combine" appends its Base Bid and Alternates content to the bottom of the existing Bid Form, and "exclude" skips it. Bid Forms without a matching title are always created. When omitted, a Bid Form with a matching title fails with a validation error |
+| `bid_forms` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="bid_forms full type">
+
+```text
+{
+  title: string,
+  proposal_id?: number,
+  lock_unit_fields_base_bid?: boolean,
+  lock_quantity_fields_base_bid?: boolean,
+  lock_unit_fields_alternates?: boolean,
+  lock_quantity_fields_alternates?: boolean,
+  base_bid?: {
+    title?: string,
+    position?: number,
+    header?: boolean,
+    bid_form_items?: {
+      cost_code_id?: number,
+      description?: string,
+      position?: number,
+      content_position?: number | null,
+      subject?: string | null,
+      item_type?: cost_code | plain_text,
+      response_type?: amount | unit | include_exclude,
+      estimated_amount?: number,
+      estimated_quantity?: number,
+      estimated_unit_of_measure?: string,
+      estimated_unit_cost?: number,
+      layer_id?: number,
+      locked_quantity?: number | null,
+      locked_unit_of_measure?: string | null
+    }[],
+    sub_sections?: {
+      title?: string,
+      content_position?: number | null,
+      bid_form_items?: {
+        cost_code_id?: number,
+        description?: string,
+        position?: number,
+        content_position?: number | null,
+        subject?: string | null,
+        item_type?: cost_code | plain_text,
+        response_type?: amount | unit | include_exclude,
+        estimated_amount?: number,
+        estimated_quantity?: number,
+        estimated_unit_of_measure?: string,
+        estimated_unit_cost?: number,
+        layer_id?: number,
+        locked_quantity?: number | null,
+        locked_unit_of_measure?: string | null
+      }[]
+    }[]
+  }[],
+  alternates?: {
+    title?: string,
+    position?: number,
+    header?: boolean,
+    bid_form_items?: {
+      cost_code_id?: number,
+      description?: string,
+      position?: number,
+      content_position?: number | null,
+      subject?: string | null,
+      item_type?: cost_code | plain_text,
+      response_type?: amount | unit | include_exclude,
+      estimated_amount?: number,
+      estimated_quantity?: number,
+      estimated_unit_of_measure?: string,
+      estimated_unit_cost?: number,
+      layer_id?: number,
+      locked_quantity?: number | null,
+      locked_unit_of_measure?: string | null
+    }[],
+    sub_sections?: {
+      title?: string,
+      content_position?: number | null,
+      bid_form_items?: {
+        cost_code_id?: number,
+        description?: string,
+        position?: number,
+        content_position?: number | null,
+        subject?: string | null,
+        item_type?: cost_code | plain_text,
+        response_type?: amount | unit | include_exclude,
+        estimated_amount?: number,
+        estimated_quantity?: number,
+        estimated_unit_of_measure?: string,
+        estimated_unit_cost?: number,
+        layer_id?: number,
+        locked_quantity?: number | null,
+        locked_unit_of_measure?: string | null
+      }[]
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  errors?: {
+  } | null
+}[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## bulkInviteRecipientsFor
+
+`bidForms.bulkInviteRecipientsFor`
+
+Bulk Invite Recipients for a Bid Form. Project-level: takes the project id. Procore marks this endpoint beta. Needs approval: it can email the people named in recipient_ids.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.bidForms.bulkInviteRecipientsFor({
+	project_id: 6778,
+	bid_package_id: 898712,
+	bid_form_id: 102875,
+	bidders_to_invite: [{ bid_id: 12381 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `bid_package_id` | `number` | Yes | Bid Package ID |
+| `bid_form_id` | `number` | Yes | Bid Form ID |
+| `bidders_to_invite` | `object[]` | No | Bidders to Invite |
+
+<AccordionGroup>
+<Accordion title="bidders_to_invite full type">
+
+```text
+{
+  bid_id?: number,
+  recipient_ids?: number[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## copyPreviousPackage
+
+`bidForms.copyPreviousPackage`
+
+Copy Previous Bid Package. Added an endpoint that creates bid forms from an existing bid package. Procore marks this endpoint beta.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.bidForms.copyPreviousPackage({ project_id: 6778, bid_package_id: 898712, content: 'items' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `bid_package_id` | `number` | Yes | Bid Package ID |
+| `content` | `items \| bidders \| all` | No | The type of content to copy from the previous bid package. One of `items`, `bidders`, or `all`. Provide either `content` or `content_types`, but not both. `items` copies base bid and alternate items, `bidders` copies bidders, and `all` copies both. |
+| `content_types` | `(bidders \| base \| alternates)[]` | No | The types of content to copy, in any combination. Provide either `content` or `content_types`, but not both. `base` copies base bid items, `alternates` copies alternate items, and `bidders` copies bidders. An empty array copies bid form names only. |
+| `bid_form_ids` | `number[]` | No | Bid Form IDs from Previous Bid Package |
+| `combine` | `boolean` | No | Whether to combine the bid forms that have the same title or not |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`bidForms.create`
+
+Create a Bid Form for a Bid Package. A bid form is needed to submit a bid, since the bid will be made against the bid form.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.bidForms.create({ project_id: 6778, bid_package_id: 898712, title: 'Concrete' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `bid_package_id` | `number` | Yes | Bid Package ID |
+| `title` | `string` | Yes | Bid Form Title |
+| `proposal_id` | `number` | No | Proposal ID |
+| `lock_unit_fields_base_bid` | `boolean` | No | Lock unit fields for all base bid items. Must be sent explicitly (no inheritance from bid package). Defaults to false if not provided. |
+| `lock_quantity_fields_base_bid` | `boolean` | No | Lock quantity fields for all base bid items. Must be sent explicitly (no inheritance from bid package). Defaults to false if not provided. |
+| `lock_unit_fields_alternates` | `boolean` | No | Lock unit fields for all alternate items. Must be sent explicitly (no inheritance from bid package). Defaults to false if not provided. |
+| `lock_quantity_fields_alternates` | `boolean` | No | Lock quantity fields for all alternate items. Must be sent explicitly (no inheritance from bid package). Defaults to false if not provided. |
+| `base_bid` | `object[]` | No | Base Bids |
+| `alternates` | `object[]` | No | Alternate bids |
+
+<AccordionGroup>
+<Accordion title="base_bid full type">
+
+```text
+{
+  title?: string,
+  position?: number,
+  header?: boolean,
+  bid_form_items?: {
+    cost_code_id?: number,
+    description?: string,
+    position?: number,
+    content_position?: number | null,
+    subject?: string | null,
+    item_type?: cost_code | plain_text,
+    response_type?: amount | unit | include_exclude,
+    estimated_amount?: number,
+    estimated_quantity?: number,
+    estimated_unit_of_measure?: string,
+    estimated_unit_cost?: number,
+    layer_id?: number,
+    locked_quantity?: number | null,
+    locked_unit_of_measure?: string | null
+  }[],
+  sub_sections?: {
+    title?: string,
+    content_position?: number | null,
+    bid_form_items?: {
+      cost_code_id?: number,
+      description?: string,
+      position?: number,
+      content_position?: number | null,
+      subject?: string | null,
+      item_type?: cost_code | plain_text,
+      response_type?: amount | unit | include_exclude,
+      estimated_amount?: number,
+      estimated_quantity?: number,
+      estimated_unit_of_measure?: string,
+      estimated_unit_cost?: number,
+      layer_id?: number,
+      locked_quantity?: number | null,
+      locked_unit_of_measure?: string | null
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="alternates full type">
+
+```text
+{
+  title?: string,
+  position?: number,
+  header?: boolean,
+  bid_form_items?: {
+    cost_code_id?: number,
+    description?: string,
+    position?: number,
+    content_position?: number | null,
+    subject?: string | null,
+    item_type?: cost_code | plain_text,
+    response_type?: amount | unit | include_exclude,
+    estimated_amount?: number,
+    estimated_quantity?: number,
+    estimated_unit_of_measure?: string,
+    estimated_unit_cost?: number,
+    layer_id?: number,
+    locked_quantity?: number | null,
+    locked_unit_of_measure?: string | null
+  }[],
+  sub_sections?: {
+    title?: string,
+    content_position?: number | null,
+    bid_form_items?: {
+      cost_code_id?: number,
+      description?: string,
+      position?: number,
+      content_position?: number | null,
+      subject?: string | null,
+      item_type?: cost_code | plain_text,
+      response_type?: amount | unit | include_exclude,
+      estimated_amount?: number,
+      estimated_quantity?: number,
+      estimated_unit_of_measure?: string,
+      estimated_unit_cost?: number,
+      layer_id?: number,
+      locked_quantity?: number | null,
+      locked_unit_of_measure?: string | null
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `proposal_id` | `number \| string \| null` | No | — |
+| `base_bid` | `object[] \| null` | No | — |
+| `alternates` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="base_bid full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | number | null,
+  position?: number | string | null,
+  header?: boolean | null,
+  bid_form_items?: {
+    id?: number | string | null,
+    cost_code?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      full_code?: string | number | null,
+      is_deleted?: boolean | null
+    } | null,
+    description?: string | number | null | null,
+    position?: number | string | null,
+    content_position?: number | string | null | null,
+    subject?: string | number | null | null,
+    item_type?: string | null,
+    response_type?: string | null,
+    layer_id?: number | string | null,
+    locked_quantity?: number | string | null | null,
+    locked_unit_of_measure?: string | number | null | null
+  }[] | null,
+  sub_sections?: {
+    id?: number | string | null,
+    title?: string | number | null,
+    position?: number | string | null,
+    content_position?: number | string | null | null,
+    bid_form_items?: {
+      id?: number | string | null,
+      cost_code?: {
+        id?: number | string | null,
+        name?: string | number | null,
+        full_code?: string | number | null,
+        is_deleted?: boolean | null
+      } | null,
+      description?: string | number | null | null,
+      position?: number | string | null,
+      content_position?: number | string | null | null,
+      subject?: string | number | null | null,
+      item_type?: string | null,
+      response_type?: string | null,
+      layer_id?: number | string | null,
+      locked_quantity?: number | string | null | null,
+      locked_unit_of_measure?: string | number | null | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="alternates full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | number | null,
+  position?: number | string | null,
+  header?: boolean | null,
+  bid_form_items?: {
+    id?: number | string | null,
+    cost_code?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      full_code?: string | number | null,
+      is_deleted?: boolean | null
+    } | null,
+    description?: string | number | null | null,
+    position?: number | string | null,
+    content_position?: number | string | null | null,
+    subject?: string | number | null | null,
+    item_type?: string | null,
+    response_type?: string | null,
+    layer_id?: number | string | null,
+    locked_quantity?: number | string | null | null,
+    locked_unit_of_measure?: string | number | null | null
+  }[] | null,
+  sub_sections?: {
+    id?: number | string | null,
+    title?: string | number | null,
+    position?: number | string | null,
+    content_position?: number | string | null | null,
+    bid_form_items?: {
+      id?: number | string | null,
+      cost_code?: {
+        id?: number | string | null,
+        name?: string | number | null,
+        full_code?: string | number | null,
+        is_deleted?: boolean | null
+      } | null,
+      description?: string | number | null | null,
+      position?: number | string | null,
+      content_position?: number | string | null | null,
+      subject?: string | number | null | null,
+      item_type?: string | null,
+      response_type?: string | null,
+      layer_id?: number | string | null,
+      locked_quantity?: number | string | null | null,
+      locked_unit_of_measure?: string | number | null | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`bidForms.delete`
+
+Delete Bid Form. Delete a single Bid Form and its associated Sections and Items.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.bidForms.delete({ project_id: 6778, bid_package_id: 898712, bid_form_id: 102875 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `bid_package_id` | `number` | Yes | ID of the bid package that owns the bid form |
+| `bid_form_id` | `number` | Yes | ID of the bid form within the bid package |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## exportWith
+
+`bidForms.exportWith`
+
+Export Forms with Bids. Download a summary of all Bid Forms and their Bids in the Bid Package. Vendors are resolved from both the project directory and PCN Business Registry. Procore marks this endpoint beta.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.bidForms.exportWith({ project_id: 6778, bid_package_id: 898712, export_format: 'csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `bid_package_id` | `number` | Yes | Bid Package ID |
+| `export_format` | `csv` | Yes | Export File Format |
+| `bid_form_id` | `string` | No | Bid Form ID |
+
+
+
+**Output:** `string \| number`
+
+
+---
+
+## get
+
+`bidForms.get`
+
+View Bid Form. View single Bid Form. Takes `project_id`, `bid_package_id`, `bid_form_id`; optional `include_deleted_cost_codes`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.bidForms.get({ project_id: 6778, bid_package_id: 898712, bid_form_id: 102875 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `bid_package_id` | `number` | Yes | ID of the bid package that owns the bid form |
+| `bid_form_id` | `number` | Yes | ID of the bid form within the bid package |
+| `include_deleted_cost_codes` | `boolean` | No | When true, a bid form item whose cost code has been deleted from the project returns that cost code with is_deleted set to true. When false or omitted, such an item returns a null cost_code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `proposal_id` | `number \| string \| null` | No | — |
+| `lock_unit_fields_base_bid` | `boolean \| null` | No | — |
+| `lock_quantity_fields_base_bid` | `boolean \| null` | No | — |
+| `lock_unit_fields_alternates` | `boolean \| null` | No | — |
+| `lock_quantity_fields_alternates` | `boolean \| null` | No | — |
+| `base_bid` | `object[] \| null` | No | — |
+| `alternates` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="base_bid full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | number | null,
+  position?: number | string | null,
+  header?: boolean | null,
+  bid_form_items?: {
+    id?: number | string | null,
+    cost_code?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      full_code?: string | number | null,
+      is_deleted?: boolean | null
+    } | null,
+    description?: string | number | null | null,
+    position?: number | string | null,
+    content_position?: number | string | null | null,
+    subject?: string | number | null | null,
+    item_type?: string | null,
+    response_type?: string | null,
+    layer_id?: number | string | null,
+    locked_quantity?: number | string | null | null,
+    locked_unit_of_measure?: string | number | null | null
+  }[] | null,
+  sub_sections?: {
+    id?: number | string | null,
+    title?: string | number | null,
+    position?: number | string | null,
+    content_position?: number | string | null | null,
+    bid_form_items?: {
+      id?: number | string | null,
+      cost_code?: {
+        id?: number | string | null,
+        name?: string | number | null,
+        full_code?: string | number | null,
+        is_deleted?: boolean | null
+      } | null,
+      description?: string | number | null | null,
+      position?: number | string | null,
+      content_position?: number | string | null | null,
+      subject?: string | number | null | null,
+      item_type?: string | null,
+      response_type?: string | null,
+      layer_id?: number | string | null,
+      locked_quantity?: number | string | null | null,
+      locked_unit_of_measure?: string | number | null | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="alternates full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | number | null,
+  position?: number | string | null,
+  header?: boolean | null,
+  bid_form_items?: {
+    id?: number | string | null,
+    cost_code?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      full_code?: string | number | null,
+      is_deleted?: boolean | null
+    } | null,
+    description?: string | number | null | null,
+    position?: number | string | null,
+    content_position?: number | string | null | null,
+    subject?: string | number | null | null,
+    item_type?: string | null,
+    response_type?: string | null,
+    layer_id?: number | string | null,
+    locked_quantity?: number | string | null | null,
+    locked_unit_of_measure?: string | number | null | null
+  }[] | null,
+  sub_sections?: {
+    id?: number | string | null,
+    title?: string | number | null,
+    position?: number | string | null,
+    content_position?: number | string | null | null,
+    bid_form_items?: {
+      id?: number | string | null,
+      cost_code?: {
+        id?: number | string | null,
+        name?: string | number | null,
+        full_code?: string | number | null,
+        is_deleted?: boolean | null
+      } | null,
+      description?: string | number | null | null,
+      position?: number | string | null,
+      content_position?: number | string | null | null,
+      subject?: string | number | null | null,
+      item_type?: string | null,
+      response_type?: string | null,
+      layer_id?: number | string | null,
+      locked_quantity?: number | string | null | null,
+      locked_unit_of_measure?: string | number | null | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`bidForms.list`
+
+Index Bid Forms. Fetches a list of Bid Forms for a Bid Package.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.bidForms.list({ project_id: 6778, bid_package_id: 898712 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `bid_package_id` | `number` | Yes | ID of the bid package that owns the bid form |
+| `excluded_bid_form_id` | `number` | No | Bid Form Id to exclude |
+| `view` | `use_previous_bidders` | No | View that enables Use Previous Bidders functionality and provides project and bid package name |
+| `search` | `string` | No | Search for a bid form |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `title` | No | Direction (asc/desc) can be controlled by the presence or absence of '-' before the sort parameter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | string | null,
+    title?: string | number | null,
+    position?: number | string | null,
+    proposal_id?: number | string | null
+  } | {
+    id?: number | string | null,
+    title?: string | number | null,
+    position?: number | string | null,
+    proposal_id?: number | string | null,
+    count_of_recipients?: number | string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLevelAcross
+
+`bidForms.listLevelAcross`
+
+Bid Level across a Bid Form. Compare all bids submitted to a bid form. Returns base bid and alternates sections, with each bidder's line items and section totals.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.bidForms.listLevelAcross({ project_id: 6778, bid_package_id: 898712, bid_form_id: 102875 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `bid_package_id` | `number` | Yes | ID of the bid package that owns the bid form |
+| `bid_form_id` | `number` | Yes | ID of the bid form within the bid package |
+| `export_format` | `csv` | No | Export File Format |
+
+
+
+**Output:** `object \| string \| number`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  company_id?: number | string | null,
+  project_id?: number | string | null,
+  accounting_method?: string | null,
+  company_name?: string | number | null,
+  project_name?: string | number | null,
+  base_bid_section?: {
+    id?: number | string | null,
+    title?: string | number | null,
+    position?: number | string | null,
+    section_totals?: {
+      bid_id?: number | string | null,
+      vendor_id?: number | string | null,
+      vendor_name?: string | number | null,
+      total?: number | string | null
+    }[] | null,
+    bid_form_items?: {
+      id?: number | string | null,
+      cost_code_id?: number | string | null,
+      full_code?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null | null,
+      number?: string | number | null,
+      item_type?: string | number | null,
+      subject?: string | number | null,
+      response_type?: string | null,
+      bid_items?: {
+        id?: number | string | null,
+        bid_id?: number | string | null,
+        bid_item_id?: number | string | null,
+        vendor_id?: number | string | null,
+        amount?: number | string | null,
+        unit_cost?: string | number | null,
+        quantity?: string | number | null,
+        uom?: string | number | null,
+        included?: boolean | null
+      }[] | null
+    }[] | null,
+    sub_sections?: {
+      id?: number | string | null,
+      title?: string | number | null,
+      position?: number | string | null,
+      section_totals?: {
+        bid_id?: number | string | null,
+        vendor_id?: number | string | null,
+        vendor_name?: string | number | null,
+        total?: number | string | null
+      }[] | null,
+      bid_form_items?: {
+        id?: number | string | null,
+        cost_code_id?: number | string | null,
+        full_code?: string | number | null,
+        name?: string | number | null,
+        description?: string | number | null | null,
+        number?: string | number | null,
+        item_type?: string | number | null,
+        subject?: string | number | null,
+        response_type?: string | null,
+        bid_items?: {
+          id?: number | string | null,
+          bid_id?: number | string | null,
+          bid_item_id?: number | string | null,
+          vendor_id?: number | string | null,
+          amount?: number | string | null,
+          unit_cost?: string | number | null,
+          quantity?: string | number | null,
+          uom?: string | number | null,
+          included?: boolean | null
+        }[] | null
+      }[] | null
+    }[] | null
+  } | null,
+  alternates_section?: {
+    id?: number | string | null,
+    title?: string | number | null,
+    position?: number | string | null,
+    section_totals?: {
+      bid_id?: number | string | null,
+      vendor_id?: number | string | null,
+      vendor_name?: string | number | null,
+      total?: number | string | null
+    }[] | null,
+    bid_form_items?: {
+      id?: number | string | null,
+      cost_code_id?: number | string | null,
+      full_code?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null | null,
+      number?: string | number | null,
+      item_type?: string | number | null,
+      subject?: string | number | null,
+      response_type?: string | null,
+      bid_items?: {
+        id?: number | string | null,
+        bid_id?: number | string | null,
+        bid_item_id?: number | string | null,
+        vendor_id?: number | string | null,
+        amount?: number | string | null,
+        unit_cost?: string | number | null,
+        quantity?: string | number | null,
+        uom?: string | number | null,
+        included?: boolean | null
+      }[] | null
+    }[] | null,
+    sub_sections?: {
+      id?: number | string | null,
+      title?: string | number | null,
+      position?: number | string | null,
+      section_totals?: {
+        bid_id?: number | string | null,
+        vendor_id?: number | string | null,
+        vendor_name?: string | number | null,
+        total?: number | string | null
+      }[] | null,
+      bid_form_items?: {
+        id?: number | string | null,
+        cost_code_id?: number | string | null,
+        full_code?: string | number | null,
+        name?: string | number | null,
+        description?: string | number | null | null,
+        number?: string | number | null,
+        item_type?: string | number | null,
+        subject?: string | number | null,
+        response_type?: string | null,
+        bid_items?: {
+          id?: number | string | null,
+          bid_id?: number | string | null,
+          bid_item_id?: number | string | null,
+          vendor_id?: number | string | null,
+          amount?: number | string | null,
+          unit_cost?: string | number | null,
+          quantity?: string | number | null,
+          uom?: string | number | null,
+          included?: boolean | null
+        }[] | null
+      }[] | null
+    }[] | null
+  } | null,
+  lump_sum_enabled?: boolean | null,
+  title?: string | number | null
+} | string | number
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`bidForms.update`
+
+Update Bid Form. Update single Bid Form. Takes `project_id`, `bid_package_id`, `bid_form_id`, `title`; optional `proposal_id`, `lock_unit_fields_base_bid`, `lock_quantity_fields_base_bid`, `lock_unit_fields_alternates`, `lock_quantity_fields_alternates`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.bidForms.update({
+	project_id: 6778,
+	bid_package_id: 898712,
+	bid_form_id: 102875,
+	title: 'Concrete',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `bid_package_id` | `number` | Yes | Bid Package ID |
+| `bid_form_id` | `number` | Yes | Bid Form ID |
+| `title` | `string` | Yes | Bid Form Title |
+| `proposal_id` | `number` | No | Proposal ID |
+| `lock_unit_fields_base_bid` | `boolean` | No | Lock unit fields for all base bid items |
+| `lock_quantity_fields_base_bid` | `boolean` | No | Lock quantity fields for all base bid items |
+| `lock_unit_fields_alternates` | `boolean` | No | Lock unit fields for all alternate items |
+| `lock_quantity_fields_alternates` | `boolean` | No | Lock quantity fields for all alternate items |
+| `base_bid` | `object[]` | No | Base Bids |
+| `alternates` | `object[]` | No | Alternate bids |
+
+<AccordionGroup>
+<Accordion title="base_bid full type">
+
+```text
+{
+  title?: string,
+  position?: number,
+  header?: boolean,
+  bid_form_items?: {
+    id?: number,
+    cost_code_id?: number,
+    description?: string,
+    position?: number,
+    subject?: string | null,
+    item_type?: cost_code | plain_text,
+    response_type?: amount | unit | include_exclude,
+    estimated_amount?: number,
+    estimated_quantity?: number,
+    estimated_unit_of_measure?: string,
+    estimated_unit_cost?: number,
+    layer_id?: number,
+    locked_quantity?: number | null,
+    locked_unit_of_measure?: string | null
+  }[],
+  sub_sections?: {
+    id?: number,
+    title?: string,
+    position?: number,
+    bid_form_items?: {
+      id?: number,
+      cost_code_id?: number,
+      description?: string,
+      position?: number,
+      subject?: string | null,
+      item_type?: cost_code | plain_text,
+      response_type?: amount | unit | include_exclude,
+      estimated_amount?: number,
+      estimated_quantity?: number,
+      estimated_unit_of_measure?: string,
+      estimated_unit_cost?: number,
+      layer_id?: number,
+      locked_quantity?: number | null,
+      locked_unit_of_measure?: string | null
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="alternates full type">
+
+```text
+{
+  title?: string,
+  position?: number,
+  header?: boolean,
+  bid_form_items?: {
+    id?: number,
+    cost_code_id?: number,
+    description?: string,
+    position?: number,
+    subject?: string | null,
+    item_type?: cost_code | plain_text,
+    response_type?: amount | unit | include_exclude,
+    estimated_amount?: number,
+    estimated_quantity?: number,
+    estimated_unit_of_measure?: string,
+    estimated_unit_cost?: number,
+    layer_id?: number,
+    locked_quantity?: number | null,
+    locked_unit_of_measure?: string | null
+  }[],
+  sub_sections?: {
+    id?: number,
+    title?: string,
+    position?: number,
+    bid_form_items?: {
+      id?: number,
+      cost_code_id?: number,
+      description?: string,
+      position?: number,
+      subject?: string | null,
+      item_type?: cost_code | plain_text,
+      response_type?: amount | unit | include_exclude,
+      estimated_amount?: number,
+      estimated_quantity?: number,
+      estimated_unit_of_measure?: string,
+      estimated_unit_cost?: number,
+      layer_id?: number,
+      locked_quantity?: number | null,
+      locked_unit_of_measure?: string | null
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `proposal_id` | `number \| string \| null` | No | — |
+| `base_bid` | `object[] \| null` | No | — |
+| `alternates` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="base_bid full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | number | null,
+  position?: number | string | null,
+  header?: boolean | null,
+  bid_form_items?: {
+    id?: number | string | null,
+    cost_code?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      full_code?: string | number | null,
+      is_deleted?: boolean | null
+    } | null,
+    description?: string | number | null | null,
+    position?: number | string | null,
+    content_position?: number | string | null | null,
+    subject?: string | number | null | null,
+    item_type?: string | null,
+    response_type?: string | null,
+    layer_id?: number | string | null,
+    locked_quantity?: number | string | null | null,
+    locked_unit_of_measure?: string | number | null | null
+  }[] | null,
+  sub_sections?: {
+    id?: number | string | null,
+    title?: string | number | null,
+    position?: number | string | null,
+    content_position?: number | string | null | null,
+    bid_form_items?: {
+      id?: number | string | null,
+      cost_code?: {
+        id?: number | string | null,
+        name?: string | number | null,
+        full_code?: string | number | null,
+        is_deleted?: boolean | null
+      } | null,
+      description?: string | number | null | null,
+      position?: number | string | null,
+      content_position?: number | string | null | null,
+      subject?: string | number | null | null,
+      item_type?: string | null,
+      response_type?: string | null,
+      layer_id?: number | string | null,
+      locked_quantity?: number | string | null | null,
+      locked_unit_of_measure?: string | number | null | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="alternates full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | number | null,
+  position?: number | string | null,
+  header?: boolean | null,
+  bid_form_items?: {
+    id?: number | string | null,
+    cost_code?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      full_code?: string | number | null,
+      is_deleted?: boolean | null
+    } | null,
+    description?: string | number | null | null,
+    position?: number | string | null,
+    content_position?: number | string | null | null,
+    subject?: string | number | null | null,
+    item_type?: string | null,
+    response_type?: string | null,
+    layer_id?: number | string | null,
+    locked_quantity?: number | string | null | null,
+    locked_unit_of_measure?: string | number | null | null
+  }[] | null,
+  sub_sections?: {
+    id?: number | string | null,
+    title?: string | number | null,
+    position?: number | string | null,
+    content_position?: number | string | null | null,
+    bid_form_items?: {
+      id?: number | string | null,
+      cost_code?: {
+        id?: number | string | null,
+        name?: string | number | null,
+        full_code?: string | number | null,
+        is_deleted?: boolean | null
+      } | null,
+      description?: string | number | null | null,
+      position?: number | string | null,
+      content_position?: number | string | null | null,
+      subject?: string | number | null | null,
+      item_type?: string | null,
+      response_type?: string | null,
+      layer_id?: number | string | null,
+      locked_quantity?: number | string | null | null,
+      locked_unit_of_measure?: string | number | null | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,728 @@
+---
+title: "Bland AI API: Disposition Runs"
+sidebarTitle: "Disposition Runs"
+description: "Bland AI API reference for Disposition Runs: 8 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## align
+
+`dispositionRuns.align`
+
+Propose definition edits from a test run's corrections.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.dispositionRuns.align({ agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890', disposition_id: '23d7feb5-1714-4b8c-8e20-d3dd27d7984b', run_id: 'a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. Must be a UUID; otherwise returns `400` with the message `agentId must be a valid UUID`. Returns `404 Agent not found` if the agent is not in your organization. |
+| `disposition_id` | `string` | Yes | The disposition's unique identifier. Must be a UUID; otherwise returns `400` with the message `dispositionId must be a valid UUID`. Returns `404 Disposition not found` if it does not belong to this agent. |
+| `run_id` | `string` | Yes | The test run's unique identifier. Must be a UUID; otherwise returns `400` with the message `runId must be a valid UUID`. Returns `404 Test run not found` if it does not belong to this disposition. |
+| `valueIds` | `any[]` | No | Restrict alignment to these value ids: 1 to 50 UUIDs. Every id must exist in the run's definition snapshot, otherwise `404` with the message `Disposition value not found in this run`. Values in the list that have no corrections are silently ignored. |
+| `instructions` | `string` | No | Free-text guidance added to every value's proposal request, up to 2000 characters after trimming. Use it to steer tone or emphasis (for example, "keep prompts under 80 words"). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  proposals?: {
+    valueId?: string | null,
+    key?: string | null,
+    kind?: string | null,
+    changes?: {
+      field?: string | null,
+      before?: string | null,
+      after?: string | null,
+      rationale?: string | null
+    }[] | null
+  }[] | null,
+  skipped?: {
+    valueId?: string | null,
+    reason?: string | null
+  }[] | null,
+  truncatedCorrections?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## correctValue
+
+`dispositionRuns.correctValue`
+
+Record a corrected value for one call in a test run.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.dispositionRuns.correctValue({
+	agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	disposition_id: '23d7feb5-1714-4b8c-8e20-d3dd27d7984b',
+	run_id: 'a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c',
+	call_id: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
+	value_id: '71401be8-f0db-412c-9621-6fcc3a50195c',
+	state: 'produced',
+	explanation: 'The caller agreed to the slot at the very end of the call, after the agent\'s recap.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. Must be a UUID; otherwise returns `400` with the message `agentId must be a valid UUID`. Returns `404 Agent not found` if the agent is not in your organization. |
+| `disposition_id` | `string` | Yes | The disposition's unique identifier. Must be a UUID; otherwise returns `400` with the message `dispositionId must be a valid UUID`. Returns `404 Disposition not found` if it does not belong to this agent. |
+| `run_id` | `string` | Yes | The test run's unique identifier. Must be a UUID; otherwise returns `400` with the message `runId must be a valid UUID`. Returns `404 Test run not found` if it does not belong to this disposition, and `409 CONFLICT` with the message `Corrections require a terminal test run` if the run is still `queued` or `running`, or was `cancelled`. |
+| `call_id` | `string` | Yes | The call whose result you are correcting. Must be a UUID; otherwise returns `400` with the message `callId must be a valid UUID`. Returns `404` with the message `Test run case not found` if the call is not part of this run. |
+| `value_id` | `string` | Yes | The definition value you are correcting. Must be a UUID; otherwise returns `400` with the message `valueId must be a valid UUID`. Returns `404` with the message `Disposition value not found in this run` if the run's definition snapshot has no such value, or `Run result not found for this value` if the call produced no result for it. |
+| `state` | `string` | Yes | `produced` when you are supplying the right value, or `no_value` when the call genuinely offers no answer for this value. |
+| `value` | `any` | No | Required when `state` is `produced`; must be omitted when `state` is `no_value`. Must match the value's frozen `schema` exactly (a boolean for `boolean`, one of the option keys for `enum`, and so on), otherwise `400` with a message such as `Corrected value does not match the frozen boolean schema`. A string may be at most 4000 characters; an array or object may serialize to at most 16000 characters. |
+| `explanation` | `string` | Yes | Why the engine's result was wrong, 40 to 4000 characters after trimming. Stored verbatim and used as training context by Align Disposition Test Run. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The new correction revision. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  testRunId?: string | null,
+  testRunCaseId?: string | null,
+  callId?: string | null,
+  valueId?: string | null,
+  revision?: number | null,
+  originalResult?: {
+    valueId?: string | null,
+    state?: string | null,
+    value?: boolean | null,
+    rationale?: string | null,
+    executedVia?: {
+      lane?: string | null,
+      priceMultiplier?: number | null
+    } | null
+  } | null,
+  correctedResult?: {
+    valueId?: string | null,
+    state?: string | null,
+    value?: boolean | null
+  } | null,
+  explanation?: string | null,
+  createdBy?: string | null | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`dispositionRuns.create`
+
+Run a disposition against completed production calls.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.dispositionRuns.create({ agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890', disposition_id: '23d7feb5-1714-4b8c-8e20-d3dd27d7984b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. Must be a UUID; otherwise returns `400` with the message `agentId must be a valid UUID`. Returns `404 Agent not found` if the agent is not in your organization. |
+| `disposition_id` | `string` | Yes | The disposition's unique identifier. Must be a UUID; otherwise returns `400` with the message `dispositionId must be a valid UUID`. Returns `404 Disposition not found` if it does not belong to this agent. |
+| `target` | `string` | No | Required for a current-definition run. `draft` runs the live draft, which is first validated as strictly as publish (every value must pin a runnable judge or extractor version, though an editable pin is allowed); failures return `400` with the message `Definition failed validation`. `published` runs the current published version and returns `409 CONFLICT` if the disposition has never been published. A definition with no values returns `400` with the message `Add at least one value before running a test`. |
+| `executionSla` | `string` | No | `realtime` or `queued`. Defaults from the definition's `timing`: `immediate` gives `realtime`, `within_24h` gives `queued`. |
+| `population` | `Record<string, any>` | No | Required for a current-definition run. Which completed, non-simulated production calls of this agent to run against. Two shapes: Recent sample: `{ "environment": "production", "requestedSize": 25 }`, optionally with `"mode": "recent"`. `requestedSize` is an integer from 1 to 250; the newest eligible calls are sampled. Returns `400` if the agent has no eligible completed calls to sample. Explicit calls: `{ "mode": "calls", "callIds": ["..."] }`, optionally with `"environment": "production"`. `callIds` is 1 to 250 unique call UUIDs. Every call must belong to this agent and be completed with non-zero duration, otherwise `400` with the message `One or more selected calls are not eligible completed production calls for this agent`. Calls that cannot enter dispositions for compliance reasons return `400` listing the offending ids. |
+| `replayRunId` | `string` | No | Alternative body: `{ "replayRunId": "..." }` with no other fields. Re-executes the frozen call cohort and definition snapshot of a finished run (`complete`, `partial`, `failed`, or `cancelled`) on this disposition, with `configurationSource: "frozen_run"`. Returns `404` with the message `Replay source test run not found` if no such run exists, `400` with the message `Replay source test run has no frozen call cohort` if it recorded no calls, and `409` with the message `Replay source frozen inputs are incomplete; run a new test instead` if any call lacks a frozen input snapshot. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The new test run. Same shape as the entries of [List Disposition Test Runs](https://docs.bland.ai/api-v2/get/agents-id-dispositions-disposition-id-runs); the fields that matter on creation are listed here. |
+| `errors` | `object[] \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  dispositionId?: string | null,
+  target?: string | null,
+  configurationSource?: string | null,
+  executionSla?: string | null,
+  replaySourceRunId?: string | null | null,
+  definition?: {
+    name?: string | null,
+    description?: string | null,
+    timing?: string | null,
+    values?: {
+      id?: string | null,
+      key?: string | null,
+      label?: string | null,
+      schema?: {
+        kind?: string | null
+      } | null,
+      source?: {
+        kind?: string | null,
+        variableKey?: string | null,
+        execution?: {
+          reasoningEffort?: string | null
+        } | null
+      } | null
+    }[] | null,
+    transformation?: {
+      version?: number | null,
+      root?: {
+        kind?: string | null,
+        valueId?: string | null
+      } | null
+    } | null,
+    postCallWebhook?: {
+      mode?: string | null
+    } | null
+  } | null,
+  population?: {
+    environment?: string | null,
+    requestedSize?: number | null
+  } | null,
+  status?: string | null,
+  requestedSize?: number | null,
+  resolvedSize?: number | null,
+  completedSize?: number | null,
+  failedSize?: number | null,
+  evalRunId?: any | null | null,
+  mode?: string | null,
+  inputSetHash?: any | null | null,
+  definitionHash?: string | null,
+  draftRevision?: number | null | null,
+  dispositionVersionId?: string | null | null,
+  summary?: {
+    caseCount?: number | null,
+    failedCaseCount?: number | null,
+    producedValueCount?: number | null,
+    totalValueCount?: number | null
+  } | null,
+  error?: any | null | null,
+  createdAt?: string | null,
+  startedAt?: any | null | null,
+  completedAt?: any | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exportCsv
+
+`dispositionRuns.exportCsv`
+
+Download a test run's results as CSV. Returns the whole test run as a CSV file.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.dispositionRuns.exportCsv({ agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890', disposition_id: '23d7feb5-1714-4b8c-8e20-d3dd27d7984b', run_id: 'a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. Must be a UUID; otherwise returns `400` with the message `agentId must be a valid UUID`. Returns `404 Agent not found` if the agent is not in your organization. |
+| `disposition_id` | `string` | Yes | The disposition's unique identifier. Must be a UUID; otherwise returns `400` with the message `dispositionId must be a valid UUID`. Returns `404 Disposition not found` if it does not belong to this agent. |
+| `run_id` | `string` | Yes | The test run's unique identifier. Must be a UUID; otherwise returns `400` with the message `runId must be a valid UUID`. Returns `404 Test run not found` if it does not belong to this disposition. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`dispositionRuns.get`
+
+Retrieve a test run with live progress counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.dispositionRuns.get({ agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890', disposition_id: '23d7feb5-1714-4b8c-8e20-d3dd27d7984b', run_id: 'a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. Must be a UUID; otherwise returns `400` with the message `agentId must be a valid UUID`. Returns `404 Agent not found` if the agent is not in your organization. |
+| `disposition_id` | `string` | Yes | The disposition's unique identifier. Must be a UUID; otherwise returns `400` with the message `dispositionId must be a valid UUID`. Returns `404 Disposition not found` if it does not belong to this agent. |
+| `run_id` | `string` | Yes | The test run's unique identifier. Must be a UUID; otherwise returns `400` with the message `runId must be a valid UUID`. Returns `404 Test run not found` if it does not belong to this disposition. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The test run. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  dispositionId?: string | null,
+  target?: string | null,
+  configurationSource?: string | null,
+  executionSla?: string | null,
+  replaySourceRunId?: string | null | null,
+  definition?: {
+    name?: string | null,
+    description?: string | null,
+    timing?: string | null,
+    values?: {
+      id?: string | null,
+      key?: string | null,
+      label?: string | null,
+      schema?: {
+        kind?: string | null
+      } | null,
+      source?: {
+        kind?: string | null,
+        variableKey?: string | null,
+        execution?: {
+          reasoningEffort?: string | null
+        } | null
+      } | null
+    }[] | null,
+    transformation?: {
+      version?: number | null,
+      root?: {
+        kind?: string | null,
+        fields?: {
+          booked?: {
+            kind?: string | null,
+            valueId?: string | null
+          } | null
+        } | null
+      } | null
+    } | null,
+    postCallWebhook?: {
+      mode?: string | null
+    } | null
+  } | null,
+  population?: {
+    environment?: string | null,
+    requestedSize?: number | null
+  } | null,
+  status?: string | null,
+  requestedSize?: number | null,
+  resolvedSize?: number | null,
+  completedSize?: number | null,
+  failedSize?: number | null,
+  evalRunId?: any | null | null,
+  mode?: string | null,
+  inputSetHash?: any | null | null,
+  definitionHash?: string | null,
+  draftRevision?: number | null | null,
+  dispositionVersionId?: string | null | null,
+  summary?: {
+    caseCount?: number | null,
+    failedCaseCount?: number | null,
+    producedValueCount?: number | null,
+    totalValueCount?: number | null,
+    correctionCount?: number | null
+  } | null,
+  error?: {
+  } | null | null,
+  createdAt?: string | null,
+  startedAt?: string | null | null,
+  completedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dispositionRuns.list`
+
+List test runs for a disposition.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.dispositionRuns.list({ agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890', disposition_id: '23d7feb5-1714-4b8c-8e20-d3dd27d7984b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. Must be a UUID; otherwise returns `400` with the message `agentId must be a valid UUID`. Returns `404 Agent not found` if the agent is not in your organization. |
+| `disposition_id` | `string` | Yes | The disposition's unique identifier. Must be a UUID; otherwise returns `400` with the message `dispositionId must be a valid UUID`. Returns `404 Disposition not found` if it does not belong to this agent. |
+| `limit` | `number` | No | Maximum number of runs to return. Minimum `1`, maximum `100`. Values outside that range are clamped; a non-numeric value falls back to `25`. There is no cursor: the newest `limit` runs are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  runs?: {
+    id?: string | null,
+    dispositionId?: string | null,
+    target?: string | null,
+    configurationSource?: string | null,
+    executionSla?: string | null,
+    replaySourceRunId?: string | null | null,
+    definition?: {
+      name?: string | null,
+      description?: string | null,
+      timing?: string | null,
+      values?: {
+        id?: string | null,
+        key?: string | null,
+        label?: string | null,
+        schema?: {
+          kind?: string | null
+        } | null,
+        source?: {
+          kind?: string | null,
+          variableKey?: string | null,
+          execution?: {
+            reasoningEffort?: string | null
+          } | null
+        } | null
+      }[] | null,
+      transformation?: {
+        version?: number | null,
+        root?: {
+          kind?: string | null,
+          valueId?: string | null
+        } | null
+      } | null,
+      postCallWebhook?: {
+        mode?: string | null
+      } | null
+    } | null,
+    population?: {
+      environment?: string | null,
+      requestedSize?: number | null
+    } | null,
+    status?: string | null,
+    requestedSize?: number | null,
+    resolvedSize?: number | null,
+    completedSize?: number | null,
+    failedSize?: number | null,
+    evalRunId?: any | null | null,
+    mode?: string | null,
+    inputSetHash?: any | null | null,
+    definitionHash?: string | null,
+    draftRevision?: number | null | null,
+    dispositionVersionId?: string | null | null,
+    summary?: {
+      caseCount?: number | null,
+      failedCaseCount?: number | null,
+      producedValueCount?: number | null,
+      totalValueCount?: number | null,
+      correctionCount?: number | null
+    } | null,
+    error?: {
+    } | null | null,
+    createdAt?: string | null,
+    startedAt?: string | null | null,
+    completedAt?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCorrections
+
+`dispositionRuns.listCorrections`
+
+List correction revisions for one call and value.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.dispositionRuns.listCorrections({
+	agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	disposition_id: '23d7feb5-1714-4b8c-8e20-d3dd27d7984b',
+	run_id: 'a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c',
+	call_id: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
+	value_id: '71401be8-f0db-412c-9621-6fcc3a50195c',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. Must be a UUID; otherwise returns `400` with the message `agentId must be a valid UUID`. Returns `404 Agent not found` if the agent is not in your organization. |
+| `disposition_id` | `string` | Yes | The disposition's unique identifier. Must be a UUID; otherwise returns `400` with the message `dispositionId must be a valid UUID`. Returns `404 Disposition not found` if it does not belong to this agent. |
+| `run_id` | `string` | Yes | The test run's unique identifier. Must be a UUID; otherwise returns `400` with the message `runId must be a valid UUID`. Returns `404 Test run not found` if it does not belong to this disposition. |
+| `call_id` | `string` | Yes | The call. Must be a UUID; otherwise returns `400` with the message `callId must be a valid UUID`. Returns `404` with the message `Test run case not found` if the call is not part of this run. |
+| `value_id` | `string` | Yes | The definition value. Must be a UUID; otherwise returns `400` with the message `valueId must be a valid UUID`. Returns `404` with the message `Disposition value not found in this run` if the run's definition snapshot has no such value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  annotations?: {
+    id?: string | null,
+    testRunId?: string | null,
+    testRunCaseId?: string | null,
+    callId?: string | null,
+    valueId?: string | null,
+    revision?: number | null,
+    originalResult?: {
+      valueId?: string | null,
+      state?: string | null,
+      value?: boolean | null,
+      rationale?: string | null
+    } | null,
+    correctedResult?: {
+      valueId?: string | null,
+      state?: string | null,
+      value?: boolean | null
+    } | null,
+    explanation?: string | null,
+    createdBy?: string | null | null,
+    createdAt?: string | null
+  }[] | null,
+  truncated?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRows
+
+`dispositionRuns.listRows`
+
+Page through a test run's per-call results.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.dispositionRuns.listRows({ agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890', disposition_id: '23d7feb5-1714-4b8c-8e20-d3dd27d7984b', run_id: 'a3f1b2c4-5d6e-7f8a-9b0c-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. Must be a UUID; otherwise returns `400` with the message `agentId must be a valid UUID`. Returns `404 Agent not found` if the agent is not in your organization. |
+| `disposition_id` | `string` | Yes | The disposition's unique identifier. Must be a UUID; otherwise returns `400` with the message `dispositionId must be a valid UUID`. Returns `404 Disposition not found` if it does not belong to this agent. |
+| `run_id` | `string` | Yes | The test run's unique identifier. Must be a UUID; otherwise returns `400` with the message `runId must be a valid UUID`. Returns `404 Test run not found` if it does not belong to this disposition. |
+| `limit` | `number` | No | Rows per page. Minimum `1`, maximum `250`. Values outside that range are clamped; a non-numeric value falls back to `50`. |
+| `offset` | `number` | No | Number of rows to skip. Negative or non-numeric values are treated as `0`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  rows?: {
+    callId?: string | null,
+    durationSeconds?: number | null | null,
+    status?: string | null,
+    results?: {
+      valueId?: string | null,
+      state?: string | null,
+      value?: boolean | null,
+      rationale?: string | null,
+      evidence?: {
+        source?: string | null,
+        speaker?: string | null,
+        start_ms?: number | null,
+        end_ms?: number | null,
+        text?: string | null
+      }[] | null,
+      executedVia?: {
+        lane?: string | null,
+        priceMultiplier?: number | null
+      } | null
+    }[] | null,
+    payload?: {
+      booked?: boolean | null
+    } | null,
+    annotations?: {
+      id?: string | null,
+      testRunId?: string | null,
+      testRunCaseId?: string | null,
+      callId?: string | null,
+      valueId?: string | null,
+      revision?: number | null,
+      originalResult?: {
+        valueId?: string | null,
+        state?: string | null,
+        value?: boolean | null,
+        rationale?: string | null,
+        executedVia?: {
+          lane?: string | null,
+          priceMultiplier?: number | null
+        } | null
+      } | null,
+      correctedResult?: {
+        valueId?: string | null,
+        state?: string | null,
+        value?: boolean | null
+      } | null,
+      explanation?: string | null,
+      createdBy?: string | null,
+      createdAt?: string | null
+    }[] | null
+  }[] | null,
+  total?: number | null,
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  valueId?: string | null,
+  state?: string | null,
+  value?: any | null,
+  error?: {
+  } | null,
+  rationale?: string | null,
+  evidence?: any[] | null,
+  logicMatch?: {
+  } | null,
+  executedVia?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

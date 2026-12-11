@@ -1,0 +1,482 @@
+---
+title: "Loops API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "Loops API reference for Campaigns: 5 `loops.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Loops API reference](/plugins/loops/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`campaigns.create`
+
+Create a new draft campaign. An empty email message is created automatically and its `emailMessageId` is returned. Use the `/email-messages/{emailMessageId}` endpoint to set subject, sender, preview text, and LMX content. Passing scheduling &#123; method: "now" &#125; sends the campaign to its whole audience right away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loops.api.campaigns.create({ name: 'Spring announcement', mailingListId: 'clm2k8j4h6g0f8d6s4a2b0z8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The campaign name. |
+| `campaignGroupId` | `string` | No | The ID of the group to add this campaign to. Defaults to the team's Unsorted group when omitted. |
+| `mailingListId` | `string \| null` | No | The ID of the mailing list to send to. |
+| `audienceSegmentId` | `string \| null` | No | The ID of an audience segment. Setting this without also providing `audienceFilter` clears any existing `audienceFilter`. If both are provided, the filter is applied on top of the segment's filter. |
+| `audienceFilter` | `object \| null` | No | A tree of audience conditions combined with `match`. Setting this without also providing `audienceSegmentId` clears any existing `audienceSegmentId`. When both are provided, this filter is applied on top of the segment's filter. |
+| `scheduling` | `object` | No | When the campaign should send. `timestamp` is required and must be in the future when `method` is `schedule`, and must be omitted when `method` is `now`. |
+
+Creates a draft and its empty email message (emailMessageId); set subject and content with emailMessages.update. scheduling &#123; method: now &#125; sends at once.
+
+<AccordionGroup>
+<Accordion title="audienceFilter full type">
+
+```text
+{
+  match: all | any,
+  conditions: (
+    {
+      type: property,
+      key: string,
+      operator: any | contains | notContains | equals | notEquals | greaterThan | lessThan | isTrue | isFalse | empty | notEmpty | dateEmpty | dateNotEmpty | after | before | between,
+      value?: string | number | {
+        from: string,
+        to: string
+      }
+    } | {
+      type: optIn,
+      status: accepted | pending | rejected | null
+    } | {
+      type: activity,
+      action: sent | opened | clicked,
+      negate: boolean,
+      target: campaign | workflow | workflowEmail,
+      id: string
+    }
+  )[]
+} | null
+```
+</Accordion>
+
+<Accordion title="scheduling full type">
+
+```text
+{
+  method: now | schedule,
+  timestamp?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `emailMessageId` | `string \| null \| null` | No | — |
+| `emailMessageContentRevisionId` | `string \| null \| null` | No | — |
+| `campaignGroupId` | `string \| null \| null` | No | — |
+| `mailingListId` | `string \| null \| null` | No | — |
+| `audienceSegmentId` | `string \| null \| null` | No | — |
+| `audienceFilter` | `object \| null` | No | — |
+| `scheduling` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="audienceFilter full type">
+
+```text
+{
+  match?: string | null,
+  conditions?: (
+    {
+      type?: string | null,
+      key?: string | null,
+      operator?: string | null,
+      value?: string | number | {
+        from?: string | null,
+        to?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      status?: string | null | null
+    } | {
+      type?: string | null,
+      action?: string | null,
+      negate?: boolean | null,
+      target?: string | null,
+      id?: string | null
+    }
+  )[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="scheduling full type">
+
+```text
+{
+  method?: string | null,
+  timestamp?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Retrieve a single campaign by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.loops.api.campaigns.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | The ID of the campaign. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `emailMessageId` | `string \| null \| null` | No | — |
+| `campaignGroupId` | `string \| null \| null` | No | — |
+| `mailingListId` | `string \| null \| null` | No | — |
+| `audienceSegmentId` | `string \| null \| null` | No | — |
+| `audienceFilter` | `object \| null` | No | — |
+| `scheduling` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="audienceFilter full type">
+
+```text
+{
+  match?: string | null,
+  conditions?: (
+    {
+      type?: string | null,
+      key?: string | null,
+      operator?: string | null,
+      value?: string | number | {
+        from?: string | null,
+        to?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      status?: string | null | null
+    } | {
+      type?: string | null,
+      action?: string | null,
+      negate?: boolean | null,
+      target?: string | null,
+      id?: string | null
+    }
+  )[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="scheduling full type">
+
+```text
+{
+  method?: string | null,
+  timestamp?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetrics
+
+`campaigns.getMetrics`
+
+Retrieve all-time email engagement metrics for a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.loops.api.campaigns.getMetrics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | The ID of the campaign. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sends` | `number \| null` | No | — |
+| `opens` | `number \| null` | No | — |
+| `clicks` | `number \| null` | No | — |
+| `unsubscribes` | `number \| null` | No | — |
+| `spamReports` | `number \| null` | No | — |
+| `hardBounces` | `number \| null` | No | — |
+| `softBounces` | `number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+Retrieve a paginated list of campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.loops.api.campaigns.list({ perPage: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `perPage` | `number` | No | How many results to return in each request. Must be between 10 and 50. Default is 20. |
+| `cursor` | `string` | No | A cursor to return a specific page of results. Cursors can be found from the `pagination.nextCursor` value in each response. |
+| `campaignGroupId` | `string` | No | Only return campaigns in this campaign group. An ID that matches no group returns an empty list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  totalResults?: number | null,
+  returnedResults?: number | null,
+  perPage?: number | null,
+  totalPages?: number | null,
+  nextCursor?: string | null | null,
+  nextPage?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  name?: string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  emailMessageId?: string | null | null,
+  campaignGroupId?: string | null | null,
+  mailingListId?: string | null | null,
+  audienceSegmentId?: string | null | null,
+  audienceFilter?: {
+    match?: string | null,
+    conditions?: (
+      {
+        type?: string | null,
+        key?: string | null,
+        operator?: string | null,
+        value?: string | number | {
+          from?: string | null,
+          to?: string | null
+        } | null
+      } | {
+        type?: string | null,
+        status?: string | null | null
+      } | {
+        type?: string | null,
+        action?: string | null,
+        negate?: boolean | null,
+        target?: string | null,
+        id?: string | null
+      }
+    )[] | null
+  } | null | null,
+  scheduling?: {
+    method?: string | null,
+    timestamp?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`campaigns.update`
+
+Update a draft campaign's name, group, audience (mailing list, segment, or filter), or scheduling. At least one field must be provided. Once a campaign has been sent, only its `name` and `campaignGroupId` can be updated. Passing scheduling &#123; method: "now" &#125; on a draft sends it to its whole audience right away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loops.api.campaigns.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | The ID of the campaign. |
+| `name` | `string` | No | The updated campaign name. |
+| `campaignGroupId` | `string` | No | The ID of the group to move this campaign to. |
+| `mailingListId` | `string \| null` | No | The ID of the mailing list to send to. |
+| `audienceSegmentId` | `string \| null` | No | The ID of an audience segment. Setting this without also providing `audienceFilter` clears any existing `audienceFilter`. If both are provided, the filter is applied on top of the segment's filter. |
+| `audienceFilter` | `object \| null` | No | A tree of audience conditions combined with `match`. Setting this without also providing `audienceSegmentId` clears any existing `audienceSegmentId`. When both are provided, this filter is applied on top of the segment's filter. |
+| `scheduling` | `object` | No | When the campaign should send. `timestamp` is required and must be in the future when `method` is `schedule`, and must be omitted when `method` is `now`. |
+
+<AccordionGroup>
+<Accordion title="audienceFilter full type">
+
+```text
+{
+  match: all | any,
+  conditions: (
+    {
+      type: property,
+      key: string,
+      operator: any | contains | notContains | equals | notEquals | greaterThan | lessThan | isTrue | isFalse | empty | notEmpty | dateEmpty | dateNotEmpty | after | before | between,
+      value?: string | number | {
+        from: string,
+        to: string
+      }
+    } | {
+      type: optIn,
+      status: accepted | pending | rejected | null
+    } | {
+      type: activity,
+      action: sent | opened | clicked,
+      negate: boolean,
+      target: campaign | workflow | workflowEmail,
+      id: string
+    }
+  )[]
+} | null
+```
+</Accordion>
+
+<Accordion title="scheduling full type">
+
+```text
+{
+  method: now | schedule,
+  timestamp?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `emailMessageId` | `string \| null \| null` | No | — |
+| `campaignGroupId` | `string \| null \| null` | No | — |
+| `mailingListId` | `string \| null \| null` | No | — |
+| `audienceSegmentId` | `string \| null \| null` | No | — |
+| `audienceFilter` | `object \| null` | No | — |
+| `scheduling` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="audienceFilter full type">
+
+```text
+{
+  match?: string | null,
+  conditions?: (
+    {
+      type?: string | null,
+      key?: string | null,
+      operator?: string | null,
+      value?: string | number | {
+        from?: string | null,
+        to?: string | null
+      } | null
+    } | {
+      type?: string | null,
+      status?: string | null | null
+    } | {
+      type?: string | null,
+      action?: string | null,
+      negate?: boolean | null,
+      target?: string | null,
+      id?: string | null
+    }
+  )[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="scheduling full type">
+
+```text
+{
+  method?: string | null,
+  timestamp?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

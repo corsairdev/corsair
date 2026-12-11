@@ -1,0 +1,587 @@
+---
+title: "Auth0 API: Custom Domains"
+sidebarTitle: "Custom Domains"
+description: "Auth0 API reference for Custom Domains: 9 `auth0.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Auth0 API reference](/plugins/auth0/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customDomains.create`
+
+Configure a new custom domain.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.customDomains.create({ domain: 'login.mycompany.org', type: 'auth0_managed_certs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | Domain name. |
+| `type` | `auth0_managed_certs \| self_managed_certs` | Yes | Custom domain provisioning type. Must be `auth0_managed_certs` or `self_managed_certs`. |
+| `verification_method` | `txt` | No | Custom domain verification method. Must be `txt`. |
+| `tls_policy` | `recommended` | No | Custom domain TLS policy. Must be `recommended`, includes TLS 1.2. |
+| `custom_client_ip_header` | `true-client-ip \| cf-connecting-ip \| x-forwarded-for \| x-azure-clientip \| "" \| null` | No | The HTTP header to fetch the client's IP address |
+| `domain_metadata` | `Record<string, string \| null>` | No | Domain metadata associated with the custom domain, in the form of an object with string values (max 255 chars). Maximum of 10 domain metadata properties allowed. |
+| `relying_party_identifier` | `string` | No | Relying Party ID (rpId) to be used for Passkeys on this custom domain. If not provided, the full domain will be used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_domain_id` | `string \| null` | No | ID of the custom domain. |
+| `domain` | `string \| null` | No | Domain name. |
+| `primary` | `boolean \| null` | No | Whether this is a primary domain (true) or not (false). |
+| `is_default` | `boolean \| null` | No | Whether this is the default custom domain (true) or not (false). |
+| `status` | `string \| null` | No | Custom domain configuration status. Can be `failed`, `pending_verification`, or `ready`. |
+| `type` | `string \| null` | No | Custom domain provisioning type. Can be `auth0_managed_certs` or `self_managed_certs`. |
+| `verification` | `object \| null` | No | Domain verification settings. |
+| `custom_client_ip_header` | `string \| null \| null` | No | The HTTP header to fetch the client's IP address |
+| `tls_policy` | `string \| null` | No | The TLS version policy |
+| `domain_metadata` | `Record<string, string \| null> \| null` | No | Domain metadata associated with the custom domain, in the form of an object with string values (max 255 chars). Maximum of 10 domain metadata properties allowed. |
+| `certificate` | `object \| null` | No | Certificate information. This object is relevant only for Custom Domains with Auth0-Managed Certificates. |
+| `relying_party_identifier` | `string \| null` | No | Relying Party ID (rpId) to be used for Passkeys on this custom domain. If not present, the full domain will be used. |
+
+<AccordionGroup>
+<Accordion title="verification full type">
+
+```text
+{
+  methods?: {
+    name?: string | null,
+    record?: string | null,
+    domain?: string | null
+  }[] | null,
+  status?: string | null,
+  error_msg?: string | null,
+  last_verified_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="certificate full type">
+
+```text
+{
+  status?: string | null,
+  error_msg?: string | null,
+  certificate_authority?: string | null,
+  renews_before?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## default.get
+
+`customDomains.default.get`
+
+Get the default domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.customDomains.default.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  custom_domain_id?: string | null,
+  domain?: string | null,
+  primary?: boolean | null,
+  is_default?: boolean | null,
+  status?: string | null,
+  type?: string | null,
+  origin_domain_name?: string | null,
+  verification?: {
+    methods?: {
+      name?: string | null,
+      record?: string | null,
+      domain?: string | null
+    }[] | null,
+    status?: string | null,
+    error_msg?: string | null,
+    last_verified_at?: string | null
+  } | null,
+  custom_client_ip_header?: string | null | null,
+  tls_policy?: string | null,
+  domain_metadata?: Record<string, string | null> | null,
+  certificate?: {
+    status?: string | null,
+    error_msg?: string | null,
+    certificate_authority?: string | null,
+    renews_before?: string | null
+  } | null,
+  relying_party_identifier?: string | null
+} | {
+  domain?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## default.update
+
+`customDomains.default.update`
+
+Update the default custom domain for the tenant.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.customDomains.default.update({ domain: 'login.mycompany.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | The domain to set as the default custom domain. Must be a verified custom domain or the canonical domain. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  custom_domain_id?: string | null,
+  domain?: string | null,
+  primary?: boolean | null,
+  is_default?: boolean | null,
+  status?: string | null,
+  type?: string | null,
+  origin_domain_name?: string | null,
+  verification?: {
+    methods?: {
+      name?: string | null,
+      record?: string | null,
+      domain?: string | null
+    }[] | null,
+    status?: string | null,
+    error_msg?: string | null,
+    last_verified_at?: string | null
+  } | null,
+  custom_client_ip_header?: string | null | null,
+  tls_policy?: string | null,
+  domain_metadata?: Record<string, string | null> | null,
+  certificate?: {
+    status?: string | null,
+    error_msg?: string | null,
+    certificate_authority?: string | null,
+    renews_before?: string | null
+  } | null,
+  relying_party_identifier?: string | null
+} | {
+  domain?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`customDomains.delete`
+
+Delete custom domain configuration.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.auth0.api.customDomains.delete({ id: 'cd_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the custom domain to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Auth0 accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`customDomains.get`
+
+Get custom domain configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.customDomains.get({ id: 'cd_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the custom domain to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_domain_id` | `string \| null` | No | ID of the custom domain. |
+| `domain` | `string \| null` | No | Domain name. |
+| `primary` | `boolean \| null` | No | Whether this is a primary domain (true) or not (false). |
+| `is_default` | `boolean \| null` | No | Whether this is the default custom domain (true) or not (false). |
+| `status` | `string \| null` | No | Custom domain configuration status. Can be `failed`, `pending_verification`, or `ready`. |
+| `type` | `string \| null` | No | Custom domain provisioning type. Can be `auth0_managed_certs` or `self_managed_certs`. |
+| `origin_domain_name` | `string \| null` | No | Intermediate address. |
+| `verification` | `object \| null` | No | Domain verification settings. |
+| `custom_client_ip_header` | `string \| null \| null` | No | The HTTP header to fetch the client's IP address |
+| `tls_policy` | `string \| null` | No | The TLS version policy |
+| `domain_metadata` | `Record<string, string \| null> \| null` | No | Domain metadata associated with the custom domain, in the form of an object with string values (max 255 chars). Maximum of 10 domain metadata properties allowed. |
+| `certificate` | `object \| null` | No | Certificate information. This object is relevant only for Custom Domains with Auth0-Managed Certificates. |
+| `relying_party_identifier` | `string \| null` | No | Relying Party ID (rpId) to be used for Passkeys on this custom domain. If not present, the full domain will be used. |
+
+<AccordionGroup>
+<Accordion title="verification full type">
+
+```text
+{
+  methods?: {
+    name?: string | null,
+    record?: string | null,
+    domain?: string | null
+  }[] | null,
+  status?: string | null,
+  error_msg?: string | null,
+  last_verified_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="certificate full type">
+
+```text
+{
+  status?: string | null,
+  error_msg?: string | null,
+  certificate_authority?: string | null,
+  renews_before?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customDomains.list`
+
+Get custom domains configurations.
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.customDomains.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `take` | `number` | No | Number of results per page. Defaults to 50. |
+| `from` | `string` | No | Optional Id from which to start selection. |
+| `q` | `string` | No | Query in &lt;a href ="https://lucene.apache.org/core/2_9_4/queryparsersyntax.html"&gt;Lucene query string syntax&lt;/a&gt;. |
+| `fields` | `string` | No | Comma-separated list of fields to include or exclude (based on value provided for include_fields) in the result. Leave empty to retrieve all fields. |
+| `include_fields` | `boolean` | No | Whether specified fields are to be included (true) or excluded (false). |
+| `sort` | `string` | No | Field to sort by. Only &lt;code&gt;domain:1&lt;/code&gt; (ascending order by domain) is supported at this time. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  custom_domain_id?: string | null,
+  domain?: string | null,
+  primary?: boolean | null,
+  is_default?: boolean | null,
+  status?: string | null,
+  type?: string | null,
+  origin_domain_name?: string | null,
+  verification?: {
+    methods?: {
+      name?: string | null,
+      record?: string | null,
+      domain?: string | null
+    }[] | null,
+    status?: string | null,
+    error_msg?: string | null,
+    last_verified_at?: string | null
+  } | null,
+  custom_client_ip_header?: string | null | null,
+  tls_policy?: string | null,
+  domain_metadata?: Record<string, string | null> | null,
+  certificate?: {
+    status?: string | null,
+    error_msg?: string | null,
+    certificate_authority?: string | null,
+    renews_before?: string | null
+  } | null,
+  relying_party_identifier?: string | null
+}[] | {
+  custom_domains?: {
+    custom_domain_id?: string | null,
+    domain?: string | null,
+    primary?: boolean | null,
+    is_default?: boolean | null,
+    status?: string | null,
+    type?: string | null,
+    origin_domain_name?: string | null,
+    verification?: {
+      methods?: {
+        name?: string | null,
+        record?: string | null,
+        domain?: string | null
+      }[] | null,
+      status?: string | null,
+      error_msg?: string | null,
+      last_verified_at?: string | null
+    } | null,
+    custom_client_ip_header?: string | null | null,
+    tls_policy?: string | null,
+    domain_metadata?: Record<string, string | null> | null,
+    certificate?: {
+      status?: string | null,
+      error_msg?: string | null,
+      certificate_authority?: string | null,
+      renews_before?: string | null
+    } | null,
+    relying_party_identifier?: string | null
+  }[] | null,
+  next?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## test
+
+`customDomains.test`
+
+Test a custom domain.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.customDomains.test({ id: 'cd_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the custom domain to test. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Result of the operation. |
+| `message` | `string \| null` | No | Message describing the operation status. |
+
+
+
+---
+
+## update
+
+`customDomains.update`
+
+Update custom domain configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.customDomains.update({ id: 'cd_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id of the custom domain to update |
+| `tls_policy` | `recommended` | No | Custom domain TLS policy. Must be `recommended`, includes TLS 1.2. |
+| `custom_client_ip_header` | `true-client-ip \| cf-connecting-ip \| x-forwarded-for \| x-azure-clientip \| "" \| null` | No | The HTTP header to fetch the client's IP address |
+| `domain_metadata` | `Record<string, string \| null>` | No | Domain metadata associated with the custom domain, in the form of an object with string values (max 255 chars). Maximum of 10 domain metadata properties allowed. |
+| `relying_party_identifier` | `string \| null` | No | Relying Party ID (rpId) to be used for Passkeys on this custom domain. Set to null to remove the rpId and fall back to using the full domain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_domain_id` | `string \| null` | No | ID of the custom domain. |
+| `domain` | `string \| null` | No | Domain name. |
+| `primary` | `boolean \| null` | No | Whether this is a primary domain (true) or not (false). |
+| `is_default` | `boolean \| null` | No | Whether this is the default custom domain (true) or not (false). |
+| `status` | `string \| null` | No | Custom domain configuration status. Can be `failed`, `pending_verification`, or `ready`. |
+| `type` | `string \| null` | No | Custom domain provisioning type. Can be `auth0_managed_certs` or `self_managed_certs`. |
+| `verification` | `object \| null` | No | Domain verification settings. |
+| `custom_client_ip_header` | `string \| null \| null` | No | The HTTP header to fetch the client's IP address |
+| `tls_policy` | `string \| null` | No | The TLS version policy |
+| `domain_metadata` | `Record<string, string \| null> \| null` | No | Domain metadata associated with the custom domain, in the form of an object with string values (max 255 chars). Maximum of 10 domain metadata properties allowed. |
+| `certificate` | `object \| null` | No | Certificate information. This object is relevant only for Custom Domains with Auth0-Managed Certificates. |
+| `relying_party_identifier` | `string \| null` | No | Relying Party ID (rpId) to be used for Passkeys on this custom domain. If not present, the full domain will be used. |
+
+<AccordionGroup>
+<Accordion title="verification full type">
+
+```text
+{
+  methods?: {
+    name?: string | null,
+    record?: string | null,
+    domain?: string | null
+  }[] | null,
+  status?: string | null,
+  error_msg?: string | null,
+  last_verified_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="certificate full type">
+
+```text
+{
+  status?: string | null,
+  error_msg?: string | null,
+  certificate_authority?: string | null,
+  renews_before?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`customDomains.verify`
+
+Verify a custom domain.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.customDomains.verify({ id: 'cd_0000000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the custom domain to verify. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_domain_id` | `string \| null` | No | ID of the custom domain. |
+| `domain` | `string \| null` | No | Domain name. |
+| `primary` | `boolean \| null` | No | Whether this is a primary domain (true) or not (false). |
+| `status` | `string \| null` | No | Custom domain configuration status. Can be `failed`, `pending_verification`, or `ready`. |
+| `type` | `string \| null` | No | Custom domain provisioning type. Can be `auth0_managed_certs` or `self_managed_certs`. |
+| `cname_api_key` | `string \| null` | No | CNAME API key header. |
+| `origin_domain_name` | `string \| null` | No | Intermediate address. |
+| `verification` | `object \| null` | No | Domain verification settings. |
+| `custom_client_ip_header` | `string \| null \| null` | No | The HTTP header to fetch the client's IP address |
+| `tls_policy` | `string \| null` | No | The TLS version policy |
+| `domain_metadata` | `Record<string, string \| null> \| null` | No | Domain metadata associated with the custom domain, in the form of an object with string values (max 255 chars). Maximum of 10 domain metadata properties allowed. |
+| `certificate` | `object \| null` | No | Certificate information. This object is relevant only for Custom Domains with Auth0-Managed Certificates. |
+
+<AccordionGroup>
+<Accordion title="verification full type">
+
+```text
+{
+  methods?: {
+    name?: string | null,
+    record?: string | null,
+    domain?: string | null
+  }[] | null,
+  status?: string | null,
+  error_msg?: string | null,
+  last_verified_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="certificate full type">
+
+```text
+{
+  status?: string | null,
+  error_msg?: string | null,
+  certificate_authority?: string | null,
+  renews_before?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

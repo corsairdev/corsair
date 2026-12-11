@@ -1,0 +1,136 @@
+---
+title: "Procore API: Workflow Instances Bulk"
+sidebarTitle: "Workflow Instances Bulk"
+description: "Procore API reference for Workflow Instances Bulk: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreateCompanyPublic
+
+`workflowInstancesBulk.bulkCreateCompanyPublic`
+
+Bulk Create Workflow Instances (Company) (Public). Asynchronously bulk create workflow instances for a list of company-level items. If an active instance already exists for an item, a failure will be returned for that item. The returned async operation id can be used to query for status using the `GET /rest/v2.0/companies/{company_id}/async_operations/{operation_id}` (https://developers.procore.com/reference/rest/operations?version=latest#get-operation-details) API. The result field of the operation contains a list of completed and failed items. Needs approval: it starts, restarts or ends an approval workflow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.workflowInstancesBulk.bulkCreateCompanyPublic({
+	company_id: '8',
+	tool_type: 'drawing',
+	items: [{ item_id: '9238237' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `idempotency_token` | `string` | No | Client-generated UUID v4 identifying a create operation. Retrying with the same token returns the original result instead of creating a duplicate. |
+| `tool_type` | `string` | Yes | Tool type to create the workflow instances for. |
+| `tool_subtype` | `string \| null` | No | Subtype of the tool. Only required for tools that are subdivided into subtypes. |
+| `items` | `object[]` | Yes | List of objects to create workflow instances for. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  item_id?: string,
+  preset_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  operation_id?: string | number | null,
+  operation_type?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkCreateProjectPublic
+
+`workflowInstancesBulk.bulkCreateProjectPublic`
+
+Bulk Create Workflow Instances (Project) (Public). Asynchronously bulk create workflow instances for a list of project-level items. If an active instance already exists for an item, a failure will be returned for that item. The returned async operation id can be used to query for status using the `GET /rest/v2.0/companies/{company_id}/async_operations/{operation_id}` (https://developers.procore.com/reference/rest/operations?version=latest#get-operation-details) API. The result field of the operation contains a list of completed and failed items. Needs approval: it starts, restarts or ends an approval workflow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.workflowInstancesBulk.bulkCreateProjectPublic({
+	company_id: '8',
+	project_id: '6778',
+	tool_type: 'drawing',
+	items: [{ item_id: '9238237' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `idempotency_token` | `string` | No | Client-generated UUID v4 identifying a create operation. Retrying with the same token returns the original result instead of creating a duplicate. |
+| `tool_type` | `string` | Yes | Tool type to create the workflow instances for. |
+| `tool_subtype` | `string \| null` | No | Subtype of the tool. Only required for tools that are subdivided into subtypes. |
+| `items` | `object[]` | Yes | List of objects to create workflow instances for. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  item_id?: string,
+  preset_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  operation_id?: string | number | null,
+  operation_type?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

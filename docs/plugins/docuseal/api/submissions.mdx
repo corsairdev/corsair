@@ -1,0 +1,1353 @@
+---
+title: "DocuSeal API: Submissions"
+sidebarTitle: "Submissions"
+description: "DocuSeal API reference for Submissions: 10 `docuseal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DocuSeal API reference](/plugins/docuseal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`submissions.archive`
+
+Archive a submission; DocuSeal has no hard delete, so it can be restored with submissions.update and archived: false
+
+**Risk:** `write`
+
+```ts
+await corsair.docuseal.api.submissions.archive({ id: 654321 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The submission to archive. DocuSeal has no hard delete; restore it with `submissions.update` and `archived: false`. |
+
+DocuSeal archives instead of deleting. Restore an archived submission with `submissions.update` and `archived: false`.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `archived_at` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`submissions.create`
+
+Create a submission from a template, one submitter per signing role; sends the signature-request emails unless send_email is false
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docuseal.api.submissions.create({ template_id: 123456, submitters: [{ role: 'First party', email: 'jordan@acme-logistics.com' }], send_email: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `number` | Yes | The template to fill. |
+| `submitters` | `object[]` | Yes | One entry per signing role on the template. |
+| `send_email` | `boolean` | No | DocuSeal defaults to true: signature-request emails go out on create. |
+| `send_sms` | `boolean` | No | DocuSeal defaults to false. |
+| `order` | `random \| preserved` | No | DocuSeal defaults to preserved. |
+| `completed_redirect_url` | `string` | No | — |
+| `bcc_completed` | `string` | No | Email address that receives the completed document. |
+| `reply_to` | `string` | No | — |
+| `expire_at` | `string` | No | Free-form datetime as DocuSeal accepts it, e.g. `2024-09-01 12:00:00 UTC`. |
+| `variables` | `Record<string, any>` | No | — |
+| `message` | `object` | No | — |
+
+Sends the signature-request emails immediately unless you pass `send_email: false`. Answers a bare array, one submitter per entry.
+
+<AccordionGroup>
+<Accordion title="submitters full type">
+
+```text
+{
+  name?: string,
+  role?: string,
+  email?: string,
+  phone?: string,
+  values?: Record<string, any>,
+  external_id?: string,
+  completed?: boolean,
+  metadata?: Record<string, any>,
+  send_email?: boolean,
+  send_sms?: boolean,
+  reply_to?: string,
+  completed_redirect_url?: string,
+  order?: number,
+  require_phone_2fa?: boolean,
+  require_email_2fa?: boolean,
+  invite_by?: string,
+  message?: {
+    subject?: string,
+    body?: string
+  },
+  fields?: {
+    name: string,
+    default_value?: string | number | boolean | any[],
+    readonly?: boolean,
+    required?: boolean,
+    title?: string,
+    description?: string,
+    validation?: {
+      pattern?: string,
+      message?: string,
+      min?: number | string | null,
+      max?: number | string | null,
+      step?: number | null
+    },
+    preferences?: {
+      font_size?: number | null,
+      font_type?: bold | italic | bold_italic | null,
+      font?: Times | Helvetica | Courier | null,
+      color?: string | null,
+      background?: string | null,
+      align?: left | center | right | null,
+      valign?: top | center | bottom | null,
+      format?: string | null,
+      price?: number | null,
+      currency?: USD | EUR | GBP | CAD | AUD | CHF | SEK | null,
+      mask?: boolean | number | null,
+      reasons?: string[] | null
+    }
+  }[],
+  roles?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="message full type">
+
+```text
+{
+  subject?: string,
+  body?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  submission_id: number,
+  uuid: string,
+  email?: string | null,
+  slug: string,
+  sent_at?: string | null,
+  opened_at?: string | null,
+  completed_at?: string | null,
+  declined_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  name?: string | null,
+  phone?: string | null,
+  external_id?: string | null,
+  status: string,
+  role: string,
+  metadata: Record<string, any>,
+  preferences: Record<string, any>,
+  values?: {
+    field: string,
+    value?: any | null
+  }[] | null,
+  documents?: {
+    name: string,
+    url: string
+  }[] | null,
+  embed_src?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createFromDocx
+
+`submissions.createFromDocx`
+
+Create a one-off submission from base64-encoded DOCX files with &#123;&#123;...&#125;&#125; tags; sends signature-request emails unless send_email is false; may require a paid (Pro) plan
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docuseal.api.submissions.createFromDocx({ documents: [{ name: 'agreement.docx', file: '<base64 DOCX>' }], submitters: [{ role: 'First party', email: 'jordan@acme-logistics.com' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `send_email` | `boolean` | No | DocuSeal defaults to true: signature-request emails go out on create. |
+| `send_sms` | `boolean` | No | DocuSeal defaults to false. |
+| `order` | `random \| preserved` | No | DocuSeal defaults to preserved. |
+| `completed_redirect_url` | `string` | No | — |
+| `bcc_completed` | `string` | No | — |
+| `reply_to` | `string` | No | — |
+| `expire_at` | `string` | No | Free-form datetime as DocuSeal accepts it, e.g. `2024-09-01 12:00:00 UTC`. |
+| `template_ids` | `number[]` | No | Reuse field schema and submitters from these templates. |
+| `submitters` | `object[]` | Yes | — |
+| `message` | `object` | No | — |
+| `merge_documents` | `boolean` | No | DocuSeal defaults to false. |
+| `variables` | `Record<string, any>` | No | — |
+| `documents` | `object[]` | Yes | DOCX files with `{{...}}` tags; may require a paid (Pro) plan. |
+| `remove_tags` | `boolean` | No | DocuSeal defaults to true. |
+
+In the DOCX, `[[variable_name]]` is replaced from `variables`, and `{{Field Name}}` tags become fillable fields. May require a paid (Pro) plan.
+
+<AccordionGroup>
+<Accordion title="submitters full type">
+
+```text
+{
+  name?: string,
+  role?: string,
+  email?: string,
+  phone?: string,
+  values?: Record<string, any>,
+  external_id?: string,
+  completed?: boolean,
+  metadata?: Record<string, any>,
+  send_email?: boolean,
+  send_sms?: boolean,
+  reply_to?: string,
+  completed_redirect_url?: string,
+  order?: number,
+  require_phone_2fa?: boolean,
+  require_email_2fa?: boolean,
+  invite_by?: string,
+  message?: {
+    subject?: string,
+    body?: string
+  },
+  fields?: {
+    name: string,
+    default_value?: string | number | boolean | any[],
+    readonly?: boolean,
+    required?: boolean,
+    title?: string,
+    description?: string,
+    validation?: {
+      pattern?: string,
+      message?: string,
+      min?: number | string | null,
+      max?: number | string | null,
+      step?: number | null
+    },
+    preferences?: {
+      font_size?: number | null,
+      font_type?: bold | italic | bold_italic | null,
+      font?: Times | Helvetica | Courier | null,
+      color?: string | null,
+      background?: string | null,
+      align?: left | center | right | null,
+      valign?: top | center | bottom | null,
+      format?: string | null,
+      price?: number | null,
+      currency?: USD | EUR | GBP | CAD | AUD | CHF | SEK | null,
+      mask?: boolean | number | null,
+      reasons?: string[] | null
+    }
+  }[],
+  roles?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="message full type">
+
+```text
+{
+  subject?: string,
+  body?: string
+}
+```
+</Accordion>
+
+<Accordion title="documents full type">
+
+```text
+{
+  name: string,
+  file: string,
+  position?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `submitters` | `object[]` | Yes | — |
+| `source` | `string` | Yes | — |
+| `submitters_order` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `expire_at` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `schema` | `object[] \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="submitters full type">
+
+```text
+{
+  id: number,
+  submission_id: number,
+  uuid: string,
+  email?: string | null,
+  slug: string,
+  sent_at?: string | null,
+  opened_at?: string | null,
+  completed_at?: string | null,
+  declined_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  name?: string | null,
+  phone?: string | null,
+  external_id?: string | null,
+  status: string,
+  role: string,
+  metadata: Record<string, any>,
+  preferences: Record<string, any>,
+  values?: {
+    field: string,
+    value?: any | null
+  }[] | null,
+  documents?: {
+    name: string,
+    url: string
+  }[] | null,
+  embed_src?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="schema full type">
+
+```text
+{
+  attachment_uuid: string,
+  name: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  uuid: string,
+  submitter_uuid: string,
+  name?: string | null,
+  type: string,
+  required?: boolean | null,
+  preferences?: {
+    font_size?: number | null,
+    font_type?: string | null,
+    font?: string | null,
+    color?: string | null,
+    background?: string | null,
+    align?: string | null,
+    valign?: string | null,
+    format?: string | null,
+    price?: number | null,
+    currency?: string | null,
+    mask?: boolean | number | null,
+    reasons?: string[] | null
+  } | null,
+  areas?: {
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    attachment_uuid: string,
+    page: number
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFromEmails
+
+`submissions.createFromEmails`
+
+Create one submission per address in a comma-separated list, all from one template; sends a signature-request email to each address unless send_email is false. On DocuSeal Cloud without Pro only the first address gets a submission
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docuseal.api.submissions.createFromEmails({ template_id: 123456, emails: 'jordan@acme-logistics.com, sam@fieldkit.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `number` | Yes | The template to send. |
+| `emails` | `string` | Yes | Comma-separated recipient addresses; DocuSeal creates one submission per address. |
+| `send_email` | `boolean` | No | DocuSeal defaults to true. |
+| `message` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  subject?: string,
+  body?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  submission_id: number,
+  uuid: string,
+  email?: string | null,
+  slug: string,
+  sent_at?: string | null,
+  opened_at?: string | null,
+  completed_at?: string | null,
+  declined_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  name?: string | null,
+  phone?: string | null,
+  external_id?: string | null,
+  status: string,
+  role: string,
+  metadata: Record<string, any>,
+  preferences: Record<string, any>,
+  values?: {
+    field: string,
+    value?: any | null
+  }[] | null,
+  documents?: {
+    name: string,
+    url: string
+  }[] | null,
+  embed_src?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createFromHtml
+
+`submissions.createFromHtml`
+
+Create a one-off submission from HTML documents without saving a template; sends signature-request emails unless send_email is false
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docuseal.api.submissions.createFromHtml({ documents: [{ html: '<p>Sign below</p>' }], submitters: [{ role: 'First party', email: 'jordan@acme-logistics.com' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `send_email` | `boolean` | No | DocuSeal defaults to true: signature-request emails go out on create. |
+| `send_sms` | `boolean` | No | DocuSeal defaults to false. |
+| `order` | `random \| preserved` | No | DocuSeal defaults to preserved. |
+| `completed_redirect_url` | `string` | No | — |
+| `bcc_completed` | `string` | No | — |
+| `reply_to` | `string` | No | — |
+| `expire_at` | `string` | No | Free-form datetime as DocuSeal accepts it, e.g. `2024-09-01 12:00:00 UTC`. |
+| `template_ids` | `number[]` | No | Reuse field schema and submitters from these templates. |
+| `submitters` | `object[]` | Yes | — |
+| `message` | `object` | No | — |
+| `merge_documents` | `boolean` | No | DocuSeal defaults to false. |
+| `documents` | `object[]` | Yes | One entry per HTML document. |
+
+One-off submissions from HTML documents; no template is saved.
+
+<AccordionGroup>
+<Accordion title="submitters full type">
+
+```text
+{
+  name?: string,
+  role?: string,
+  email?: string,
+  phone?: string,
+  values?: Record<string, any>,
+  external_id?: string,
+  completed?: boolean,
+  metadata?: Record<string, any>,
+  send_email?: boolean,
+  send_sms?: boolean,
+  reply_to?: string,
+  completed_redirect_url?: string,
+  order?: number,
+  require_phone_2fa?: boolean,
+  require_email_2fa?: boolean,
+  invite_by?: string,
+  message?: {
+    subject?: string,
+    body?: string
+  },
+  fields?: {
+    name: string,
+    default_value?: string | number | boolean | any[],
+    readonly?: boolean,
+    required?: boolean,
+    title?: string,
+    description?: string,
+    validation?: {
+      pattern?: string,
+      message?: string,
+      min?: number | string | null,
+      max?: number | string | null,
+      step?: number | null
+    },
+    preferences?: {
+      font_size?: number | null,
+      font_type?: bold | italic | bold_italic | null,
+      font?: Times | Helvetica | Courier | null,
+      color?: string | null,
+      background?: string | null,
+      align?: left | center | right | null,
+      valign?: top | center | bottom | null,
+      format?: string | null,
+      price?: number | null,
+      currency?: USD | EUR | GBP | CAD | AUD | CHF | SEK | null,
+      mask?: boolean | number | null,
+      reasons?: string[] | null
+    }
+  }[],
+  roles?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="message full type">
+
+```text
+{
+  subject?: string,
+  body?: string
+}
+```
+</Accordion>
+
+<Accordion title="documents full type">
+
+```text
+{
+  html: string,
+  name?: string | null,
+  html_header?: string | null,
+  html_footer?: string | null,
+  size?: Letter | Legal | Tabloid | Ledger | A0 | A1 | A2 | A3 | A4 | A5 | A6 | null,
+  position?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `submitters` | `object[]` | Yes | — |
+| `source` | `string` | Yes | — |
+| `submitters_order` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `expire_at` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `schema` | `object[] \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="submitters full type">
+
+```text
+{
+  id: number,
+  submission_id: number,
+  uuid: string,
+  email?: string | null,
+  slug: string,
+  sent_at?: string | null,
+  opened_at?: string | null,
+  completed_at?: string | null,
+  declined_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  name?: string | null,
+  phone?: string | null,
+  external_id?: string | null,
+  status: string,
+  role: string,
+  metadata: Record<string, any>,
+  preferences: Record<string, any>,
+  values?: {
+    field: string,
+    value?: any | null
+  }[] | null,
+  documents?: {
+    name: string,
+    url: string
+  }[] | null,
+  embed_src?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="schema full type">
+
+```text
+{
+  attachment_uuid: string,
+  name: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  uuid: string,
+  submitter_uuid: string,
+  name?: string | null,
+  type: string,
+  required?: boolean | null,
+  preferences?: {
+    font_size?: number | null,
+    font_type?: string | null,
+    font?: string | null,
+    color?: string | null,
+    background?: string | null,
+    align?: string | null,
+    valign?: string | null,
+    format?: string | null,
+    price?: number | null,
+    currency?: string | null,
+    mask?: boolean | number | null,
+    reasons?: string[] | null
+  } | null,
+  areas?: {
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    attachment_uuid: string,
+    page: number
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFromPdf
+
+`submissions.createFromPdf`
+
+Create a one-off submission from base64-encoded PDF files without saving a template; sends signature-request emails unless send_email is false
+
+**Risk:** `destructive`
+
+```ts
+await corsair.docuseal.api.submissions.createFromPdf({ documents: [{ name: 'agreement.pdf', file: '<base64 PDF>' }], submitters: [{ role: 'First party', email: 'jordan@acme-logistics.com' }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `send_email` | `boolean` | No | DocuSeal defaults to true: signature-request emails go out on create. |
+| `send_sms` | `boolean` | No | DocuSeal defaults to false. |
+| `order` | `random \| preserved` | No | DocuSeal defaults to preserved. |
+| `completed_redirect_url` | `string` | No | — |
+| `bcc_completed` | `string` | No | — |
+| `reply_to` | `string` | No | — |
+| `expire_at` | `string` | No | Free-form datetime as DocuSeal accepts it, e.g. `2024-09-01 12:00:00 UTC`. |
+| `template_ids` | `number[]` | No | Reuse field schema and submitters from these templates. |
+| `submitters` | `object[]` | Yes | — |
+| `message` | `object` | No | — |
+| `merge_documents` | `boolean` | No | DocuSeal defaults to false. |
+| `documents` | `object[]` | Yes | One entry per PDF; place signature fields with `fields`. |
+| `flatten` | `boolean` | No | DocuSeal defaults to false. |
+| `remove_tags` | `boolean` | No | DocuSeal defaults to true. |
+
+One-off submissions from uploaded files. May require a paid (Pro) plan.
+
+<AccordionGroup>
+<Accordion title="submitters full type">
+
+```text
+{
+  name?: string,
+  role?: string,
+  email?: string,
+  phone?: string,
+  values?: Record<string, any>,
+  external_id?: string,
+  completed?: boolean,
+  metadata?: Record<string, any>,
+  send_email?: boolean,
+  send_sms?: boolean,
+  reply_to?: string,
+  completed_redirect_url?: string,
+  order?: number,
+  require_phone_2fa?: boolean,
+  require_email_2fa?: boolean,
+  invite_by?: string,
+  message?: {
+    subject?: string,
+    body?: string
+  },
+  fields?: {
+    name: string,
+    default_value?: string | number | boolean | any[],
+    readonly?: boolean,
+    required?: boolean,
+    title?: string,
+    description?: string,
+    validation?: {
+      pattern?: string,
+      message?: string,
+      min?: number | string | null,
+      max?: number | string | null,
+      step?: number | null
+    },
+    preferences?: {
+      font_size?: number | null,
+      font_type?: bold | italic | bold_italic | null,
+      font?: Times | Helvetica | Courier | null,
+      color?: string | null,
+      background?: string | null,
+      align?: left | center | right | null,
+      valign?: top | center | bottom | null,
+      format?: string | null,
+      price?: number | null,
+      currency?: USD | EUR | GBP | CAD | AUD | CHF | SEK | null,
+      mask?: boolean | number | null,
+      reasons?: string[] | null
+    }
+  }[],
+  roles?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="message full type">
+
+```text
+{
+  subject?: string,
+  body?: string
+}
+```
+</Accordion>
+
+<Accordion title="documents full type">
+
+```text
+{
+  name: string,
+  file: string,
+  position?: number | null,
+  fields?: {
+    name?: string,
+    type?: heading | text | signature | initials | date | number | image | checkbox | multiple | file | radio | select | cells | stamp | payment | phone | verification | kba | strikethrough,
+    role?: string,
+    required?: boolean,
+    title?: string,
+    description?: string,
+    areas?: {
+      x: number,
+      y: number,
+      w: number,
+      h: number,
+      page: number,
+      option?: string
+    }[],
+    options?: string[],
+    validation?: {
+      pattern?: string,
+      message?: string,
+      min?: number | string | null,
+      max?: number | string | null,
+      step?: number | null
+    },
+    preferences?: {
+      font_size?: number | null,
+      font_type?: bold | italic | bold_italic | null,
+      font?: Times | Helvetica | Courier | null,
+      color?: string | null,
+      background?: string | null,
+      align?: left | center | right | null,
+      valign?: top | center | bottom | null,
+      format?: string | null,
+      price?: number | null,
+      currency?: USD | EUR | GBP | CAD | AUD | CHF | SEK | null,
+      mask?: boolean | number | null,
+      reasons?: string[] | null
+    }
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `submitters` | `object[]` | Yes | — |
+| `source` | `string` | Yes | — |
+| `submitters_order` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `expire_at` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `schema` | `object[] \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="submitters full type">
+
+```text
+{
+  id: number,
+  submission_id: number,
+  uuid: string,
+  email?: string | null,
+  slug: string,
+  sent_at?: string | null,
+  opened_at?: string | null,
+  completed_at?: string | null,
+  declined_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  name?: string | null,
+  phone?: string | null,
+  external_id?: string | null,
+  status: string,
+  role: string,
+  metadata: Record<string, any>,
+  preferences: Record<string, any>,
+  values?: {
+    field: string,
+    value?: any | null
+  }[] | null,
+  documents?: {
+    name: string,
+    url: string
+  }[] | null,
+  embed_src?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="schema full type">
+
+```text
+{
+  attachment_uuid: string,
+  name: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  uuid: string,
+  submitter_uuid: string,
+  name?: string | null,
+  type: string,
+  required?: boolean | null,
+  preferences?: {
+    font_size?: number | null,
+    font_type?: string | null,
+    font?: string | null,
+    color?: string | null,
+    background?: string | null,
+    align?: string | null,
+    valign?: string | null,
+    format?: string | null,
+    price?: number | null,
+    currency?: string | null,
+    mask?: boolean | number | null,
+    reasons?: string[] | null
+  } | null,
+  areas?: {
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    attachment_uuid: string,
+    page: number
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`submissions.get`
+
+Read one submission with its submitters, documents and event history
+
+**Risk:** `read`
+
+```ts
+await corsair.docuseal.api.submissions.get({ id: 654321 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The resource id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string` | Yes | — |
+| `source` | `string` | Yes | — |
+| `submitters_order` | `string \| null` | No | — |
+| `expire_at` | `string \| null` | No | — |
+| `variables` | `Record<string, any>` | Yes | — |
+| `audit_log_url` | `string \| null` | No | — |
+| `combined_document_url` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `archived_at` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `completed_at` | `string \| null` | No | — |
+| `created_by_user` | `any \| null` | No | — |
+| `template` | `object \| null` | No | — |
+| `submitters` | `object[] \| null` | No | — |
+| `submission_events` | `object[] \| null` | No | — |
+| `documents` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  id: number,
+  name: string,
+  external_id?: string | null,
+  folder_name: string,
+  created_at: string,
+  updated_at: string
+} | null
+```
+</Accordion>
+
+<Accordion title="submitters full type">
+
+```text
+{
+  id: number,
+  submission_id: number,
+  uuid: string,
+  email?: string | null,
+  slug: string,
+  sent_at?: string | null,
+  opened_at?: string | null,
+  completed_at?: string | null,
+  declined_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  name?: string | null,
+  phone?: string | null,
+  external_id?: string | null,
+  status: string,
+  role: string,
+  metadata: Record<string, any>,
+  preferences: Record<string, any>,
+  values?: {
+    field: string,
+    value?: any | null
+  }[] | null,
+  documents?: {
+    name: string,
+    url: string
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="submission_events full type">
+
+```text
+{
+  id: number,
+  submitter_id: number,
+  event_type: string,
+  event_timestamp: string,
+  data?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="documents full type">
+
+```text
+{
+  name: string,
+  url: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDocuments
+
+`submissions.getDocuments`
+
+Read the URLs of a submission's documents, which are signed and final once the submission is completed; the URLs act as bearer credentials, so treat the result as sensitive
+
+**Risk:** `read`
+
+```ts
+await corsair.docuseal.api.submissions.getDocuments({ id: 654321, merge: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The resource id. |
+| `merge` | `boolean` | No | True merges all documents into one PDF. DocuSeal defaults to false. |
+
+Returns URLs of the submission's documents, signed and final once completed. The URLs act as bearer credentials, so treat the result as sensitive.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `documents` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  name: string,
+  url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`submissions.list`
+
+List submissions with template, status and folder filters, newest id first, one page at a time
+
+**Risk:** `read`
+
+```ts
+await corsair.docuseal.api.submissions.list({ status: 'completed', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `number` | No | — |
+| `status` | `completed \| declined \| expired \| pending` | No | Only submissions in this status. |
+| `q` | `string` | No | — |
+| `slug` | `string` | No | — |
+| `template_folder` | `string` | No | — |
+| `archived` | `boolean` | No | List archived submissions instead of active ones. |
+| `limit` | `number` | No | Results per page, 1-100. DocuSeal defaults to 10. |
+| `after` | `number` | No | Id cursor: pass `pagination.next` from the previous page. Cloud returns records with a larger id; self-hosted 3.4.0 pages by descending id, so the cursor selects smaller ids there. |
+| `before` | `number` | No | Id cursor for the other direction (`pagination.prev`); its sense is reversed on self-hosted 3.4.0 like `after`. |
+
+Pages by id cursor: pass `pagination.next` from one page as `after` on the next. Page size is capped at 100; DocuSeal defaults to 10.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  slug: string,
+  source: string,
+  submitters_order?: string | null,
+  expire_at?: string | null,
+  variables: Record<string, any>,
+  audit_log_url?: string | null,
+  combined_document_url?: string | null,
+  created_at: string,
+  updated_at: string,
+  archived_at?: string | null,
+  status: string,
+  completed_at?: string | null,
+  created_by_user?: any | null,
+  template?: {
+    id: number,
+    name: string,
+    external_id?: string | null,
+    folder_name: string,
+    created_at: string,
+    updated_at: string
+  } | null,
+  submitters: {
+    id: number,
+    submission_id: number,
+    uuid: string,
+    email?: string | null,
+    slug: string,
+    sent_at?: string | null,
+    opened_at?: string | null,
+    completed_at?: string | null,
+    declined_at?: string | null,
+    created_at: string,
+    updated_at: string,
+    name?: string | null,
+    phone?: string | null,
+    external_id?: string | null,
+    status: string,
+    role: string,
+    metadata: Record<string, any>,
+    preferences: Record<string, any>
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  count: number,
+  next?: number | null,
+  prev?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`submissions.update`
+
+Rename a submission, change or clear its expiry, or archive and restore it with the archived flag
+
+**Risk:** `write`
+
+```ts
+await corsair.docuseal.api.submissions.update({ id: 654321, name: 'Agreement for unit 4', expire_at: null });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The resource id. |
+| `name` | `string` | No | — |
+| `expire_at` | `string \| null` | No | Free-form datetime as DocuSeal accepts it; null removes the expiry. |
+| `archived` | `boolean` | No | True archives the submission; false restores an archived one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string` | Yes | — |
+| `source` | `string` | Yes | — |
+| `submitters_order` | `string \| null` | No | — |
+| `expire_at` | `string \| null` | No | — |
+| `variables` | `Record<string, any>` | Yes | — |
+| `audit_log_url` | `string \| null` | No | — |
+| `combined_document_url` | `string \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `archived_at` | `string \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `completed_at` | `string \| null` | No | — |
+| `created_by_user` | `any \| null` | No | — |
+| `template` | `object \| null` | No | — |
+| `submitters` | `object[] \| null` | No | — |
+| `submission_events` | `object[] \| null` | No | — |
+| `documents` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  id: number,
+  name: string,
+  external_id?: string | null,
+  folder_name: string,
+  created_at: string,
+  updated_at: string
+} | null
+```
+</Accordion>
+
+<Accordion title="submitters full type">
+
+```text
+{
+  id: number,
+  submission_id: number,
+  uuid: string,
+  email?: string | null,
+  slug: string,
+  sent_at?: string | null,
+  opened_at?: string | null,
+  completed_at?: string | null,
+  declined_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  name?: string | null,
+  phone?: string | null,
+  external_id?: string | null,
+  status: string,
+  role: string,
+  metadata: Record<string, any>,
+  preferences: Record<string, any>,
+  values?: {
+    field: string,
+    value?: any | null
+  }[] | null,
+  documents?: {
+    name: string,
+    url: string
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="submission_events full type">
+
+```text
+{
+  id: number,
+  submitter_id: number,
+  event_type: string,
+  event_timestamp: string,
+  data?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="documents full type">
+
+```text
+{
+  name: string,
+  url: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

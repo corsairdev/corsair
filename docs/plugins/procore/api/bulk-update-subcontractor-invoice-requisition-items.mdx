@@ -1,0 +1,70 @@
+---
+title: "Procore API: Bulk Update Subcontractor Invoice Requisition Items"
+sidebarTitle: "Bulk Update Subcontractor Invoice Requisition Items"
+description: "Procore API reference for Bulk Update Subcontractor Invoice Requisition Items: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulk
+
+`bulkUpdateSubcontractorInvoiceRequisitionItems.bulk`
+
+Bulk Update Subcontractor Invoice (Requisitions) Items. Updates all requisition items received in the body. Can be contract items, contract detail items, change-order detail items (CCO SSOV detail rows), or change order items. Needs approval: it can execute, approve, void or record payment on a financial record (work_completed_retainage_released_this_period).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.bulkUpdateSubcontractorInvoiceRequisitionItems.bulk({
+	requisition_id: 720740,
+	project_id: 6778,
+	requisition_items: [{ id: 1001 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `requisition_id` | `number` | Yes | Requisition ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `requisition_items` | `object[]` | Yes | Requisition Items |
+
+<AccordionGroup>
+<Accordion title="requisition_items full type">
+
+```text
+{
+  id?: number,
+  item_type?: contract_item | contract_detail_item | change_order_detail_item | change_order_item,
+  work_completed_this_period?: string,
+  materials_presently_stored?: string,
+  work_completed_retainage_retained_this_period?: string,
+  materials_stored_retainage_currently_retained?: string,
+  work_completed_retainage_released_this_period?: string,
+  work_completed_this_period_quantity?: string,
+  subcontractor_claimed_amount?: string,
+  status?: approved | rejected | no_action,
+  comment?: string,
+  ssr_manual_override?: boolean,
+  funding_rule_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,2392 @@
+---
+title: "MongoDB Atlas API: Clusters"
+sidebarTitle: "Clusters"
+description: "MongoDB Atlas API reference for Clusters: 21 `mongodbatlas.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MongoDB Atlas API reference](/plugins/mongodbatlas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCluster
+
+`clusters.createCluster`
+
+Create One Cluster in One Project: creates one cluster in the specified project
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.clusters.createCluster({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `useEffectiveInstanceFields` | `boolean` | No | Controls how hardware specification fields are returned in the response after cluster creation. When set to true, returns the original client-specified values and provides separate effective fields showing current operational values. When false (default), hardware specification fields show current operational values directly. Primarily used for autoscaling compatibility. |
+| `useEffectiveFieldsReplicationSpecs` | `boolean` | No | Controls how `replicationSpecs` fields are returned in the response. When set to `true`, stores the client's view of `replicationSpecs` and returns it in `replicationSpecs`, while the actual cluster state (including auto-scaled hardware and auto-added shards) is returned in `effectiveReplicationSpecs`. When `false` (default), `replicationSpecs` contains the actual cluster state. |
+| `acceptDataRisksAndForceReplicaSetReconfig` | `string` | No | If reconfiguration is necessary to regain a primary due to a regional outage, submit this field alongside your topology reconfiguration to request a new regional outage resistant topology. Forced reconfigurations during an outage of the majority of electable nodes carry a risk of data loss if replicated writes (even majority committed writes) have not been replicated to the new primary node. MongoDB Atlas docs contain more information. To proceed with an operation which carries that risk, set `a |
+| `adaptiveCapacity` | `ENABLED \| DISABLED \| null` | No | Governs adaptive capacity behavior of nodes in clusters on providers that support fallback hardware, including those providers' nodes in multi-cloud clusters. Adaptive capacity enables fallback hardware selection when the primary instance family is unavailable. ``ENABLED`` means the cluster explicitly opts in to adaptive capacity. ``DISABLED`` means the cluster explicitly opts out; the cluster receives capacity errors instead of being placed on fallback hardware. ``null`` means the field is unse |
+| `advancedConfiguration` | `object` | No | Group of settings that configures a subset of the advanced configuration details. |
+| `backupEnabled` | `boolean` | No | Flag that indicates whether Atlas backs up the cluster. On Atlas Core clusters, dedicated clusters use [Cloud Backups](https://www.mongodb.com/docs/atlas/backup/cloud-backup/overview/) and Flex clusters use [Flex Cluster Backups](https://www.mongodb.com/docs/atlas/backup/cloud-backup/flex-cluster-backup/). Default value is `false`. For clusters that use local [NVMe SSDs](https://www.mongodb.com/docs/atlas/manage-clusters/#nvme-storage) for storage, you can't disable backup, so you must set `back |
+| `biConnector` | `object` | No | Settings needed to configure the MongoDB Connector for Business Intelligence for this cluster. |
+| `clusterType` | `REPLICASET \| SHARDED \| GEOSHARDED` | No | Configuration of nodes that comprise the cluster. |
+| `configServerManagementMode` | `ATLAS_MANAGED \| FIXED_TO_DEDICATED` | No | Config Server Management Mode for creating or updating a sharded cluster. When configured as `ATLAS_MANAGED`, Atlas may automatically switch the cluster's config server type for optimal performance and savings. When configured as `FIXED_TO_DEDICATED`, the cluster will always use a dedicated config server. |
+| `databaseEdition` | `CORE \| INFINITE` | No | Available in Public Preview: Optional field that indicates whether your cluster will be Atlas INFINITE or CORE. You can set it only when you create the cluster, or when you upgrade a Free or Flex cluster to a dedicated cluster. This value is immutable once the dedicated cluster exists; attempting to change it on an update request returns an error. |
+| `diskWarmingMode` | `FULLY_WARMED \| VISIBLE_EARLIER` | No | Disk warming mode selection. |
+| `encryptionAtRestProvider` | `NONE \| AWS \| AZURE \| GCP` | No | Cloud service provider that manages your customer keys to provide an additional layer of encryption at rest for the cluster. To enable customer key management for encryption at rest, the cluster `replicationSpecs[n].regionConfigs[m].{type}Specs.instanceSize` setting must be `M10` or higher and `"backupEnabled" : false` or omitted entirely. |
+| `globalClusterSelfManagedSharding` | `boolean` | No | Set this field to configure the Sharding Management Mode when creating a new Global Cluster. When set to false, the management mode is set to Atlas-Managed Sharding. This mode fully manages the sharding of your Global Cluster and is built to provide a seamless deployment experience. When set to true, the management mode is set to Self-Managed Sharding. This mode leaves the management of shards in your hands and is built to provide an advanced and flexible deployment experience. This setting cann |
+| `labels` | `object[]` | No | Deprecated: Cluster labels will be removed in a future release. We strongly recommend that you use Resource Tags instead. Collection of key-value pairs between 1 to 255 characters in length that tag and categorize the cluster. The MongoDB Cloud console doesn't display your labels. |
+| `mongoDBMajorVersion` | `string` | No | MongoDB major version of the cluster. Set to the binary major version. On creation: Choose from the available versions of MongoDB, or leave unspecified for the current recommended default in the MongoDB Cloud platform. The recommended version is a recent Long Term Support version. The default is not guaranteed to be the most recently released version throughout the entire release cycle. For versions available in a specific project, see the linked documentation or use the API endpoint for [projec |
+| `name` | `string` | No | Human-readable label that identifies the cluster. |
+| `paused` | `boolean` | No | Flag that indicates whether the cluster is paused. |
+| `pitEnabled` | `boolean` | No | Flag that indicates whether the cluster uses continuous cloud backups. For Atlas Infinite clusters, continuous cloud backups always run. Omit this field or set it to `true`. Setting it to `false` returns an invalid attribute error. |
+| `redactClientLogData` | `boolean` | No | Enable or disable log redaction. This setting configures the ``mongod`` or ``mongos`` to redact any document field contents from a message accompanying a given log event before logging. This prevents the program from writing potentially sensitive data stored on the database to the diagnostic log. Metadata such as error or operation codes, line numbers, and source file names are still visible in the logs. Use ``redactClientLogData`` in conjunction with Encryption at Rest and TLS/SSL (Transport En |
+| `replicaSetScalingStrategy` | `SEQUENTIAL \| WORKLOAD_TYPE \| NODE_TYPE` | No | Set this field to configure the replica set scaling mode for your cluster. By default, Atlas scales under `WORKLOAD_TYPE`. This mode allows Atlas to scale your analytics nodes in parallel to your operational nodes. When configured as `SEQUENTIAL`, Atlas scales all nodes sequentially. This mode is intended for steady-state workloads and applications performing latency-sensitive secondary reads. When configured as `NODE_TYPE`, Atlas scales your electable nodes in parallel with your read-only and a |
+| `replicationSpecs` | `object[]` | No | List of settings that configure your cluster regions. This array has one object per shard representing node configurations in each shard. For replica sets there is only one object representing node configurations. |
+| `retainBackups` | `boolean` | No | Flag that indicates whether the cluster retains backups. |
+| `rootCertType` | `ISRGROOTX1` | No | Root Certificate Authority that MongoDB Atlas cluster uses. MongoDB Cloud supports Internet Security Research Group. |
+| `searchAutoMigration` | `object` | No | Configuration for automatically adding Dedicated Search Nodes on eligible Atlas Infinite clusters. This setting has no effect on Atlas Core clusters. |
+| `tags` | `object[]` | No | List that contains key-value pairs between 1 to 255 characters in length for tagging and categorizing the cluster. |
+| `terminationProtectionEnabled` | `boolean` | No | Flag that indicates whether termination protection is enabled on the cluster. If set to `true`, MongoDB Cloud won't delete the cluster. If set to `false`, MongoDB Cloud will delete the cluster. |
+| `useAwsTimeBasedSnapshotCopyForFastInitialSync` | `boolean` | No | Flag that indicates whether AWS time-based snapshot copies will be used instead of slower standard snapshot copies during fast Atlas cross-region initial syncs. This flag is only relevant for clusters containing AWS nodes. |
+| `versionReleaseSystem` | `LTS \| CONTINUOUS` | No | Method by which the cluster maintains the MongoDB versions. If value is `CONTINUOUS`, you must not specify `mongoDBMajorVersion`. |
+
+<AccordionGroup>
+<Accordion title="advancedConfiguration full type">
+
+```text
+{
+  customOpensslCipherConfigTls12?: (TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 | TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256)[],
+  customOpensslCipherConfigTls13?: (TLS_AES_256_GCM_SHA384 | TLS_CHACHA20_POLY1305_SHA256 | TLS_AES_128_GCM_SHA256 | TLS_AES_128_CCM_SHA256)[],
+  minimumEnabledTlsProtocol?: TLS1_2 | TLS1_3,
+  tlsCipherConfigMode?: CUSTOM | DEFAULT
+}
+```
+</Accordion>
+
+<Accordion title="biConnector full type">
+
+```text
+{
+  enabled?: boolean,
+  readPreference?: PRIMARY | SECONDARY | ANALYTICS
+}
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  key?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="replicationSpecs full type">
+
+```text
+{
+  regionConfigs?: {
+    electableSpecs?: {
+      diskIOPS?: number,
+      diskSizeGB?: number,
+      ebsVolumeType?: STANDARD | PROVISIONED | HIGH_PERFORMANCE,
+      instanceSize?: M10 | M20 | M30 | M40 | M50 | M60 | M80 | M100 | M140 | M200 | M300 | R40 | R50 | R60 | R80 | R200 | R300 | R400 | R700 | M40_NVME | M50_NVME | M60_NVME | M80_NVME | M200_NVME | M400_NVME | M30_GEN_2 | M40_GEN_2 | M50_GEN_2 | M60_GEN_2 | M80_GEN_2 | M140_GEN_2 | M200_GEN_2 | M300_GEN_2 | M700_GEN_2 | R40_GEN_2 | R50_GEN_2 | R60_GEN_2 | R80_GEN_2 | R200_GEN_2 | R300_GEN_2 | R400_GEN_2 | R700_GEN_2 | M40_NVME_GEN_2 | M50_NVME_GEN_2 | M60_NVME_GEN_2 | M80_NVME_GEN_2 | M200_NVME_GEN_2 | M400_NVME_GEN_2,
+      nodeCount?: number
+    } | {
+      diskIOPS?: number,
+      diskSizeGB?: number,
+      instanceSize?: M10 | M20 | M30 | M40 | M50 | M60 | M80 | M90 | M200 | R40 | R50 | R60 | R80 | R200 | R300 | R400 | M60_NVME | M80_NVME | M200_NVME | M300_NVME | M400_NVME | M600_NVME,
+      nodeCount?: number
+    } | {
+      diskIOPS?: number,
+      diskSizeGB?: number,
+      instanceSize?: M10 | M20 | M30 | M40 | M50 | M60 | M80 | M140 | M200 | M250 | M300 | M400 | R40 | R50 | R60 | R80 | R200 | R300 | R400 | R600 | M30_GEN_2 | M40_GEN_2 | M50_GEN_2 | M60_GEN_2 | M80_GEN_2 | M140_GEN_2 | M200_GEN_2 | M300_GEN_2 | M700_GEN_2 | R40_GEN_2 | R50_GEN_2 | R60_GEN_2 | R80_GEN_2 | R200_GEN_2 | R300_GEN_2 | R400_GEN_2,
+      nodeCount?: number
+    } | {
+      diskSizeGB?: number,
+      instanceSize?: M0 | M2 | M5
+    },
+    priority?: number,
+    providerName?: AWS | AZURE | GCP | TENANT,
+    regionName?: US_GOV_WEST_1 | US_GOV_EAST_1 | US_EAST_1 | US_EAST_2 | US_WEST_1 | US_WEST_2 | CA_CENTRAL_1 | EU_NORTH_1 | EU_WEST_1 | EU_WEST_2 | EU_WEST_3 | EU_CENTRAL_1 | EU_CENTRAL_2 | AP_EAST_1 | AP_EAST_2 | AP_NORTHEAST_1 | AP_NORTHEAST_2 | AP_NORTHEAST_3 | AP_SOUTHEAST_1 | AP_SOUTHEAST_2 | AP_SOUTHEAST_3 | AP_SOUTHEAST_4 | AP_SOUTHEAST_5 | AP_SOUTHEAST_6 | AP_SOUTHEAST_7 | AP_SOUTH_1 | AP_SOUTH_2 | SA_EAST_1 | CN_NORTH_1 | CN_NORTHWEST_1 | ME_SOUTH_1 | ME_CENTRAL_1 | AF_SOUTH_1 | EU_SOUTH_1 | EU_SOUTH_2 | IL_CENTRAL_1 | CA_WEST_1 | MX_CENTRAL_1 | GLOBAL | US_CENTRAL | US_EAST | US_EAST_2 | US_NORTH_CENTRAL | US_WEST | US_SOUTH_CENTRAL | EUROPE_NORTH | EUROPE_WEST | US_WEST_CENTRAL | US_WEST_2 | US_WEST_3 | CANADA_EAST | CANADA_CENTRAL | BRAZIL_SOUTH | BRAZIL_SOUTHEAST | AUSTRALIA_CENTRAL | AUSTRALIA_CENTRAL_2 | AUSTRALIA_EAST | AUSTRALIA_SOUTH_EAST | GERMANY_WEST_CENTRAL | GERMANY_NORTH | SWEDEN_CENTRAL | SWEDEN_SOUTH | SWITZERLAND_NORTH | SWITZERLAND_WEST | UK_SOUTH | UK_WEST | NORWAY_EAST | NORWAY_WEST | INDIA_CENTRAL | INDIA_SOUTH | INDIA_WEST | CHINA_EAST | CHINA_NORTH | ASIA_EAST | JAPAN_EAST | JAPAN_WEST | ASIA_SOUTH_EAST | KOREA_CENTRAL | KOREA_SOUTH | FRANCE_CENTRAL | FRANCE_SOUTH | SOUTH_AFRICA_NORTH | SOUTH_AFRICA_WEST | UAE_CENTRAL | UAE_NORTH | QATAR_CENTRAL | POLAND_CENTRAL | ISRAEL_CENTRAL | ITALY_NORTH | SPAIN_CENTRAL | MEXICO_CENTRAL | NEW_ZEALAND_NORTH | US_GOV_VIRGINIA | US_GOV_ARIZONA | US_GOV_TEXAS | EASTERN_US | EASTERN_US_AW | US_EAST_4 | US_EAST_4_AW | US_EAST_5 | US_EAST_5_AW | US_WEST_2 | US_WEST_2_AW | US_WEST_3 | US_WEST_3_AW | US_WEST_4 | US_WEST_4_AW | US_SOUTH_1 | US_SOUTH_1_AW | CENTRAL_US | CENTRAL_US_AW | WESTERN_US | WESTERN_US_AW | NORTH_AMERICA_NORTHEAST_1 | NORTH_AMERICA_NORTHEAST_2 | NORTH_AMERICA_SOUTH_1 | SOUTH_AMERICA_EAST_1 | SOUTH_AMERICA_WEST_1 | WESTERN_EUROPE | EUROPE_NORTH_1 | EUROPE_WEST_2 | EUROPE_WEST_3 | EUROPE_WEST_4 | EUROPE_WEST_6 | EUROPE_WEST_8 | EUROPE_WEST_9 | EUROPE_WEST_10 | EUROPE_WEST_12 | EUROPE_SOUTHWEST_1 | EUROPE_CENTRAL_2 | MIDDLE_EAST_CENTRAL_1 | MIDDLE_EAST_CENTRAL_2 | MIDDLE_EAST_WEST_1 | AUSTRALIA_SOUTHEAST_1 | AUSTRALIA_SOUTHEAST_2 | AFRICA_SOUTH_1 | EASTERN_ASIA_PACIFIC | NORTHEASTERN_ASIA_PACIFIC | SOUTHEASTERN_ASIA_PACIFIC | ASIA_EAST_2 | ASIA_NORTHEAST_2 | ASIA_NORTHEAST_3 | ASIA_SOUTH_1 | ASIA_SOUTH_2 | ASIA_SOUTHEAST_2
+  }[],
+  zoneName?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="searchAutoMigration full type">
+
+```text
+{
+  disabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acceptDataRisksAndForceReplicaSetReconfig` | `string \| null` | No | If reconfiguration is necessary to regain a primary due to a regional outage, submit this field alongside your topology reconfiguration to request a new regional outage resistant topology. Forced reconfigurations during an outage of the majority of electable nodes carry a risk of data loss if replicated writes (even majority committed writes) have not been replicated to the new primary node. MongoDB Atlas docs contain more information. To proceed with an operation which carries that risk, set `a |
+| `adaptiveCapacity` | `string \| null \| null` | No | Governs adaptive capacity behavior of nodes in clusters on providers that support fallback hardware, including those providers' nodes in multi-cloud clusters. Adaptive capacity enables fallback hardware selection when the primary instance family is unavailable. ``ENABLED`` means the cluster explicitly opts in to adaptive capacity. ``DISABLED`` means the cluster explicitly opts out; the cluster receives capacity errors instead of being placed on fallback hardware. ``null`` means the field is unse |
+| `advancedConfiguration` | `object \| null` | No | Group of settings that configures a subset of the advanced configuration details. |
+| `backupEnabled` | `boolean \| null` | No | Flag that indicates whether Atlas backs up the cluster. On Atlas Core clusters, dedicated clusters use [Cloud Backups](https://www.mongodb.com/docs/atlas/backup/cloud-backup/overview/) and Flex clusters use [Flex Cluster Backups](https://www.mongodb.com/docs/atlas/backup/cloud-backup/flex-cluster-backup/). Default value is `false`. For clusters that use local [NVMe SSDs](https://www.mongodb.com/docs/atlas/manage-clusters/#nvme-storage) for storage, you can't disable backup, so you must set `back |
+| `biConnector` | `object \| null` | No | Settings needed to configure the MongoDB Connector for Business Intelligence for this cluster. |
+| `clusterType` | `string \| null` | No | Configuration of nodes that comprise the cluster. |
+| `configServerManagementMode` | `string \| null` | No | Config Server Management Mode for creating or updating a sharded cluster. When configured as `ATLAS_MANAGED`, Atlas may automatically switch the cluster's config server type for optimal performance and savings. When configured as `FIXED_TO_DEDICATED`, the cluster will always use a dedicated config server. |
+| `configServerType` | `string \| null` | No | Describes a sharded cluster's config server type. |
+| `connectionStrings` | `object \| null` | No | Collection of Uniform Resource Locators that point to the MongoDB database. |
+| `createDate` | `string \| null` | No | Date and time when MongoDB Cloud created this cluster. This parameter expresses its value in ISO 8601 format in UTC. |
+| `databaseEdition` | `string \| null` | No | Available in Public Preview: Optional field that indicates whether your cluster will be Atlas INFINITE or CORE. You can set it only when you create the cluster, or when you upgrade a Free or Flex cluster to a dedicated cluster. This value is immutable once the dedicated cluster exists; attempting to change it on an update request returns an error. |
+| `diskWarmingMode` | `string \| null` | No | Disk warming mode selection. |
+| `effectiveDatabaseEdition` | `string \| null` | No | Available in Public Preview: Field that represents whether your cluster is Atlas INFINITE or CORE. This is read-only and always returned in the response. It reflects the actual cluster state. This value matches `databaseEdition` if it was set, otherwise it reflects the default database edition assigned to the cluster. |
+| `effectiveReplicationSpecs` | `object[] \| null` | No | List of settings that represent the actual cluster state. This is read-only and always returned in the response. It reflects the current cluster configuration, which may differ from `replicationSpecs` due to system-managed changes. |
+| `encryptionAtRestProvider` | `string \| null` | No | Cloud service provider that manages your customer keys to provide an additional layer of encryption at rest for the cluster. To enable customer key management for encryption at rest, the cluster `replicationSpecs[n].regionConfigs[m].{type}Specs.instanceSize` setting must be `M10` or higher and `"backupEnabled" : false` or omitted entirely. |
+| `featureCompatibilityVersion` | `string \| null` | No | Feature compatibility version of the cluster. This will always appear regardless of whether FCV is pinned. |
+| `featureCompatibilityVersionExpirationDate` | `string \| null` | No | Feature compatibility version expiration date. Will only appear if FCV is pinned. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `globalClusterSelfManagedSharding` | `boolean \| null` | No | Set this field to configure the Sharding Management Mode when creating a new Global Cluster. When set to false, the management mode is set to Atlas-Managed Sharding. This mode fully manages the sharding of your Global Cluster and is built to provide a seamless deployment experience. When set to true, the management mode is set to Self-Managed Sharding. This mode leaves the management of shards in your hands and is built to provide an advanced and flexible deployment experience. This setting cann |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the project. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the cluster. |
+| `internalClusterRole` | `string \| null` | No | Internal classification of the cluster's role. Possible values: `NONE` (regular user cluster), `SYSTEM_CLUSTER` (system cluster for backup), `INTERNAL_SHADOW_CLUSTER` (internal use shadow cluster for testing). |
+| `labels` | `object[] \| null` | No | Deprecated: Cluster labels will be removed in a future release. We strongly recommend that you use Resource Tags instead. Collection of key-value pairs between 1 to 255 characters in length that tag and categorize the cluster. The MongoDB Cloud console doesn't display your labels. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `mongoDBEmployeeAccessGrant` | `object \| null` | No | MongoDB employee granted access level and expiration for a cluster. |
+| `mongoDBMajorVersion` | `string \| null` | No | MongoDB major version of the cluster. Set to the binary major version. On creation: Choose from the available versions of MongoDB, or leave unspecified for the current recommended default in the MongoDB Cloud platform. The recommended version is a recent Long Term Support version. The default is not guaranteed to be the most recently released version throughout the entire release cycle. For versions available in a specific project, see the linked documentation or use the API endpoint for [projec |
+| `mongoDBVersion` | `string \| null` | No | Version of MongoDB that the cluster runs. |
+| `name` | `string \| null` | No | Human-readable label that identifies the cluster. |
+| `paused` | `boolean \| null` | No | Flag that indicates whether the cluster is paused. |
+| `pitEnabled` | `boolean \| null` | No | Flag that indicates whether the cluster uses continuous cloud backups. For Atlas Infinite clusters, continuous cloud backups always run. Omit this field or set it to `true`. Setting it to `false` returns an invalid attribute error. |
+| `redactClientLogData` | `boolean \| null` | No | Enable or disable log redaction. This setting configures the ``mongod`` or ``mongos`` to redact any document field contents from a message accompanying a given log event before logging. This prevents the program from writing potentially sensitive data stored on the database to the diagnostic log. Metadata such as error or operation codes, line numbers, and source file names are still visible in the logs. Use ``redactClientLogData`` in conjunction with Encryption at Rest and TLS/SSL (Transport En |
+| `replicaSetScalingStrategy` | `string \| null` | No | Set this field to configure the replica set scaling mode for your cluster. By default, Atlas scales under `WORKLOAD_TYPE`. This mode allows Atlas to scale your analytics nodes in parallel to your operational nodes. When configured as `SEQUENTIAL`, Atlas scales all nodes sequentially. This mode is intended for steady-state workloads and applications performing latency-sensitive secondary reads. When configured as `NODE_TYPE`, Atlas scales your electable nodes in parallel with your read-only and a |
+| `replicationSpecs` | `object[] \| null` | No | List of settings that configure your cluster regions. This array has one object per shard representing node configurations in each shard. For replica sets there is only one object representing node configurations. |
+| `retainBackups` | `boolean \| null` | No | Flag that indicates whether the cluster retains backups. |
+| `rootCertType` | `string \| null` | No | Root Certificate Authority that MongoDB Atlas cluster uses. MongoDB Cloud supports Internet Security Research Group. |
+| `searchAutoMigration` | `object \| null` | No | Configuration for automatically adding Dedicated Search Nodes on eligible Atlas Infinite clusters. This setting has no effect on Atlas Core clusters. |
+| `stateName` | `string \| null` | No | Human-readable label that indicates any current activity being taken on this cluster by the Atlas control plane. With the exception of CREATING and DELETING states, clusters should always be available and have a Primary node even when in states indicating ongoing activity. - `IDLE`: Atlas is making no changes to this cluster and all changes requested via the UI or API can be assumed to have been applied. - `CREATING`: A cluster being provisioned for the very first time returns state CREATING unt |
+| `tags` | `object[] \| null` | No | List that contains key-value pairs between 1 to 255 characters in length for tagging and categorizing the cluster. |
+| `terminationProtectionEnabled` | `boolean \| null` | No | Flag that indicates whether termination protection is enabled on the cluster. If set to `true`, MongoDB Cloud won't delete the cluster. If set to `false`, MongoDB Cloud will delete the cluster. |
+| `useAwsTimeBasedSnapshotCopyForFastInitialSync` | `boolean \| null` | No | Flag that indicates whether AWS time-based snapshot copies will be used instead of slower standard snapshot copies during fast Atlas cross-region initial syncs. This flag is only relevant for clusters containing AWS nodes. |
+| `versionReleaseSystem` | `string \| null` | No | Method by which the cluster maintains the MongoDB versions. If value is `CONTINUOUS`, you must not specify `mongoDBMajorVersion`. |
+
+<AccordionGroup>
+<Accordion title="advancedConfiguration full type">
+
+```text
+{
+  customOpensslCipherConfigTls12?: string[] | null,
+  customOpensslCipherConfigTls13?: string[] | null,
+  minimumEnabledTlsProtocol?: string | null,
+  tlsCipherConfigMode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="biConnector full type">
+
+```text
+{
+  enabled?: boolean | null,
+  readPreference?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="connectionStrings full type">
+
+```text
+{
+  awsPrivateLink?: Record<string, string> | null,
+  awsPrivateLinkSrv?: Record<string, string> | null,
+  private?: string | null,
+  privateEndpoint?: {
+    connectionString?: string | null,
+    endpoints?: {
+      endpointId?: string | null,
+      providerName?: string | null,
+      region?: string | null
+    }[] | null,
+    srvConnectionString?: string | null,
+    srvShardOptimizedConnectionString?: string | null,
+    type?: string | null
+  }[] | null,
+  privateSrv?: string | null,
+  standard?: string | null,
+  standardSrv?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="effectiveReplicationSpecs full type">
+
+```text
+{
+  id?: string | null,
+  regionConfigs?: {
+    electableSpecs?: {
+      diskIOPS?: number | null,
+      diskSizeGB?: number | null,
+      diskThroughput?: number | null,
+      ebsVolumeType?: string | null,
+      instanceSize?: string | null,
+      nodeCount?: number | null
+    } | {
+      diskIOPS?: number | null,
+      diskSizeGB?: number | null,
+      instanceSize?: string | null,
+      nodeCount?: number | null
+    } | {
+      diskIOPS?: number | null,
+      diskSizeGB?: number | null,
+      diskThroughput?: number | null,
+      instanceSize?: string | null,
+      nodeCount?: number | null
+    } | {
+      diskSizeGB?: number | null,
+      effectiveInstanceSize?: string | null,
+      instanceSize?: string | null
+    } | null,
+    priority?: number | null,
+    providerName?: string | null,
+    regionName?: string | string | string | null
+  }[] | null,
+  zoneId?: string | null,
+  zoneName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="mongoDBEmployeeAccessGrant full type">
+
+```text
+{
+  expirationTime?: string | null,
+  grantType?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replicationSpecs full type">
+
+```text
+{
+  id?: string | null,
+  regionConfigs?: {
+    electableSpecs?: {
+      diskIOPS?: number | null,
+      diskSizeGB?: number | null,
+      diskThroughput?: number | null,
+      ebsVolumeType?: string | null,
+      instanceSize?: string | null,
+      nodeCount?: number | null
+    } | {
+      diskIOPS?: number | null,
+      diskSizeGB?: number | null,
+      instanceSize?: string | null,
+      nodeCount?: number | null
+    } | {
+      diskIOPS?: number | null,
+      diskSizeGB?: number | null,
+      diskThroughput?: number | null,
+      instanceSize?: string | null,
+      nodeCount?: number | null
+    } | {
+      diskSizeGB?: number | null,
+      effectiveInstanceSize?: string | null,
+      instanceSize?: string | null
+    } | null,
+    priority?: number | null,
+    providerName?: string | null,
+    regionName?: string | string | string | null
+  }[] | null,
+  zoneId?: string | null,
+  zoneName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="searchAutoMigration full type">
+
+```text
+{
+  disabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteCluster
+
+`clusters.deleteCluster`
+
+Remove One Cluster from One Project: removes one cluster from the specified project
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.clusters.deleteCluster({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `retainBackups` | `boolean` | No | Flag that indicates whether to retain backup snapshots for the deleted dedicated cluster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## getCluster
+
+`clusters.getCluster`
+
+Return One Cluster from One Project: returns the details for one cluster in the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.clusters.getCluster({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies this cluster. |
+| `useEffectiveInstanceFields` | `boolean` | No | Controls how hardware specification fields are returned in the response. When set to true, returns the original client-specified values and provides separate effective fields showing current operational values. When false (default), hardware specification fields show current operational values directly. Primarily used for autoscaling compatibility. |
+| `useEffectiveFieldsReplicationSpecs` | `boolean` | No | Controls how `replicationSpecs` are returned in the response. When set to `true`, returns the client-specified view in `replicationSpecs` and the actual cluster state in `effectiveReplicationSpecs`. When `false` (default), `replicationSpecs` contains the actual cluster state. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acceptDataRisksAndForceReplicaSetReconfig` | `string \| null` | No | If reconfiguration is necessary to regain a primary due to a regional outage, submit this field alongside your topology reconfiguration to request a new regional outage resistant topology. Forced reconfigurations during an outage of the majority of electable nodes carry a risk of data loss if replicated writes (even majority committed writes) have not been replicated to the new primary node. MongoDB Atlas docs contain more information. To proceed with an operation which carries that risk, set `a |
+| `adaptiveCapacity` | `string \| null \| null` | No | Governs adaptive capacity behavior of nodes in clusters on providers that support fallback hardware, including those providers' nodes in multi-cloud clusters. Adaptive capacity enables fallback hardware selection when the primary instance family is unavailable. ``ENABLED`` means the cluster explicitly opts in to adaptive capacity. ``DISABLED`` means the cluster explicitly opts out; the cluster receives capacity errors instead of being placed on fallback hardware. ``null`` means the field is unse |
+| `advancedConfiguration` | `object \| null` | No | Group of settings that configures a subset of the advanced configuration details. |
+| `backupEnabled` | `boolean \| null` | No | Flag that indicates whether Atlas backs up the cluster. On Atlas Core clusters, dedicated clusters use [Cloud Backups](https://www.mongodb.com/docs/atlas/backup/cloud-backup/overview/) and Flex clusters use [Flex Cluster Backups](https://www.mongodb.com/docs/atlas/backup/cloud-backup/flex-cluster-backup/). Default value is `false`. For clusters that use local [NVMe SSDs](https://www.mongodb.com/docs/atlas/manage-clusters/#nvme-storage) for storage, you can't disable backup, so you must set `back |
+| `biConnector` | `object \| null` | No | Settings needed to configure the MongoDB Connector for Business Intelligence for this cluster. |
+| `clusterType` | `string \| null` | No | Configuration of nodes that comprise the cluster. |
+| `configServerManagementMode` | `string \| null` | No | Config Server Management Mode for creating or updating a sharded cluster. When configured as `ATLAS_MANAGED`, Atlas may automatically switch the cluster's config server type for optimal performance and savings. When configured as `FIXED_TO_DEDICATED`, the cluster will always use a dedicated config server. |
+| `configServerType` | `string \| null` | No | Describes a sharded cluster's config server type. |
+| `connectionStrings` | `object \| null` | No | Collection of Uniform Resource Locators that point to the MongoDB database. |
+| `createDate` | `string \| null` | No | Date and time when MongoDB Cloud created this cluster. This parameter expresses its value in ISO 8601 format in UTC. |
+| `databaseEdition` | `string \| null` | No | Available in Public Preview: Optional field that indicates whether your cluster will be Atlas INFINITE or CORE. You can set it only when you create the cluster, or when you upgrade a Free or Flex cluster to a dedicated cluster. This value is immutable once the dedicated cluster exists; attempting to change it on an update request returns an error. |
+| `diskWarmingMode` | `string \| null` | No | Disk warming mode selection. |
+| `effectiveDatabaseEdition` | `string \| null` | No | Available in Public Preview: Field that represents whether your cluster is Atlas INFINITE or CORE. This is read-only and always returned in the response. It reflects the actual cluster state. This value matches `databaseEdition` if it was set, otherwise it reflects the default database edition assigned to the cluster. |
+| `effectiveReplicationSpecs` | `object[] \| null` | No | List of settings that represent the actual cluster state. This is read-only and always returned in the response. It reflects the current cluster configuration, which may differ from `replicationSpecs` due to system-managed changes. |
+| `encryptionAtRestProvider` | `string \| null` | No | Cloud service provider that manages your customer keys to provide an additional layer of encryption at rest for the cluster. To enable customer key management for encryption at rest, the cluster `replicationSpecs[n].regionConfigs[m].{type}Specs.instanceSize` setting must be `M10` or higher and `"backupEnabled" : false` or omitted entirely. |
+| `featureCompatibilityVersion` | `string \| null` | No | Feature compatibility version of the cluster. This will always appear regardless of whether FCV is pinned. |
+| `featureCompatibilityVersionExpirationDate` | `string \| null` | No | Feature compatibility version expiration date. Will only appear if FCV is pinned. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `globalClusterSelfManagedSharding` | `boolean \| null` | No | Set this field to configure the Sharding Management Mode when creating a new Global Cluster. When set to false, the management mode is set to Atlas-Managed Sharding. This mode fully manages the sharding of your Global Cluster and is built to provide a seamless deployment experience. When set to true, the management mode is set to Self-Managed Sharding. This mode leaves the management of shards in your hands and is built to provide an advanced and flexible deployment experience. This setting cann |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the project. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the cluster. |
+| `internalClusterRole` | `string \| null` | No | Internal classification of the cluster's role. Possible values: `NONE` (regular user cluster), `SYSTEM_CLUSTER` (system cluster for backup), `INTERNAL_SHADOW_CLUSTER` (internal use shadow cluster for testing). |
+| `labels` | `object[] \| null` | No | Deprecated: Cluster labels will be removed in a future release. We strongly recommend that you use Resource Tags instead. Collection of key-value pairs between 1 to 255 characters in length that tag and categorize the cluster. The MongoDB Cloud console doesn't display your labels. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `mongoDBEmployeeAccessGrant` | `object \| null` | No | MongoDB employee granted access level and expiration for a cluster. |
+| `mongoDBMajorVersion` | `string \| null` | No | MongoDB major version of the cluster. Set to the binary major version. On creation: Choose from the available versions of MongoDB, or leave unspecified for the current recommended default in the MongoDB Cloud platform. The recommended version is a recent Long Term Support version. The default is not guaranteed to be the most recently released version throughout the entire release cycle. For versions available in a specific project, see the linked documentation or use the API endpoint for [projec |
+| `mongoDBVersion` | `string \| null` | No | Version of MongoDB that the cluster runs. |
+| `name` | `string \| null` | No | Human-readable label that identifies the cluster. |
+| `paused` | `boolean \| null` | No | Flag that indicates whether the cluster is paused. |
+| `pitEnabled` | `boolean \| null` | No | Flag that indicates whether the cluster uses continuous cloud backups. For Atlas Infinite clusters, continuous cloud backups always run. Omit this field or set it to `true`. Setting it to `false` returns an invalid attribute error. |
+| `redactClientLogData` | `boolean \| null` | No | Enable or disable log redaction. This setting configures the ``mongod`` or ``mongos`` to redact any document field contents from a message accompanying a given log event before logging. This prevents the program from writing potentially sensitive data stored on the database to the diagnostic log. Metadata such as error or operation codes, line numbers, and source file names are still visible in the logs. Use ``redactClientLogData`` in conjunction with Encryption at Rest and TLS/SSL (Transport En |
+| `replicaSetScalingStrategy` | `string \| null` | No | Set this field to configure the replica set scaling mode for your cluster. By default, Atlas scales under `WORKLOAD_TYPE`. This mode allows Atlas to scale your analytics nodes in parallel to your operational nodes. When configured as `SEQUENTIAL`, Atlas scales all nodes sequentially. This mode is intended for steady-state workloads and applications performing latency-sensitive secondary reads. When configured as `NODE_TYPE`, Atlas scales your electable nodes in parallel with your read-only and a |
+| `replicationSpecs` | `object[] \| null` | No | List of settings that configure your cluster regions. This array has one object per shard representing node configurations in each shard. For replica sets there is only one object representing node configurations. |
+| `retainBackups` | `boolean \| null` | No | Flag that indicates whether the cluster retains backups. |
+| `rootCertType` | `string \| null` | No | Root Certificate Authority that MongoDB Atlas cluster uses. MongoDB Cloud supports Internet Security Research Group. |
+| `searchAutoMigration` | `object \| null` | No | Configuration for automatically adding Dedicated Search Nodes on eligible Atlas Infinite clusters. This setting has no effect on Atlas Core clusters. |
+| `stateName` | `string \| null` | No | Human-readable label that indicates any current activity being taken on this cluster by the Atlas control plane. With the exception of CREATING and DELETING states, clusters should always be available and have a Primary node even when in states indicating ongoing activity. - `IDLE`: Atlas is making no changes to this cluster and all changes requested via the UI or API can be assumed to have been applied. - `CREATING`: A cluster being provisioned for the very first time returns state CREATING unt |
+| `tags` | `object[] \| null` | No | List that contains key-value pairs between 1 to 255 characters in length for tagging and categorizing the cluster. |
+| `terminationProtectionEnabled` | `boolean \| null` | No | Flag that indicates whether termination protection is enabled on the cluster. If set to `true`, MongoDB Cloud won't delete the cluster. If set to `false`, MongoDB Cloud will delete the cluster. |
+| `useAwsTimeBasedSnapshotCopyForFastInitialSync` | `boolean \| null` | No | Flag that indicates whether AWS time-based snapshot copies will be used instead of slower standard snapshot copies during fast Atlas cross-region initial syncs. This flag is only relevant for clusters containing AWS nodes. |
+| `versionReleaseSystem` | `string \| null` | No | Method by which the cluster maintains the MongoDB versions. If value is `CONTINUOUS`, you must not specify `mongoDBMajorVersion`. |
+
+<AccordionGroup>
+<Accordion title="advancedConfiguration full type">
+
+```text
+{
+  customOpensslCipherConfigTls12?: string[] | null,
+  customOpensslCipherConfigTls13?: string[] | null,
+  minimumEnabledTlsProtocol?: string | null,
+  tlsCipherConfigMode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="biConnector full type">
+
+```text
+{
+  enabled?: boolean | null,
+  readPreference?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="connectionStrings full type">
+
+```text
+{
+  awsPrivateLink?: Record<string, string> | null,
+  awsPrivateLinkSrv?: Record<string, string> | null,
+  private?: string | null,
+  privateEndpoint?: {
+    connectionString?: string | null,
+    endpoints?: {
+      endpointId?: string | null,
+      providerName?: string | null,
+      region?: string | null
+    }[] | null,
+    srvConnectionString?: string | null,
+    srvShardOptimizedConnectionString?: string | null,
+    type?: string | null
+  }[] | null,
+  privateSrv?: string | null,
+  standard?: string | null,
+  standardSrv?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="effectiveReplicationSpecs full type">
+
+```text
+{
+  id?: string | null,
+  regionConfigs?: {
+    electableSpecs?: {
+      diskIOPS?: number | null,
+      diskSizeGB?: number | null,
+      diskThroughput?: number | null,
+      ebsVolumeType?: string | null,
+      instanceSize?: string | null,
+      nodeCount?: number | null
+    } | {
+      diskIOPS?: number | null,
+      diskSizeGB?: number | null,
+      instanceSize?: string | null,
+      nodeCount?: number | null
+    } | {
+      diskIOPS?: number | null,
+      diskSizeGB?: number | null,
+      diskThroughput?: number | null,
+      instanceSize?: string | null,
+      nodeCount?: number | null
+    } | {
+      diskSizeGB?: number | null,
+      effectiveInstanceSize?: string | null,
+      instanceSize?: string | null
+    } | null,
+    priority?: number | null,
+    providerName?: string | null,
+    regionName?: string | string | string | null
+  }[] | null,
+  zoneId?: string | null,
+  zoneName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="mongoDBEmployeeAccessGrant full type">
+
+```text
+{
+  expirationTime?: string | null,
+  grantType?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replicationSpecs full type">
+
+```text
+{
+  id?: string | null,
+  regionConfigs?: {
+    electableSpecs?: {
+      diskIOPS?: number | null,
+      diskSizeGB?: number | null,
+      diskThroughput?: number | null,
+      ebsVolumeType?: string | null,
+      instanceSize?: string | null,
+      nodeCount?: number | null
+    } | {
+      diskIOPS?: number | null,
+      diskSizeGB?: number | null,
+      instanceSize?: string | null,
+      nodeCount?: number | null
+    } | {
+      diskIOPS?: number | null,
+      diskSizeGB?: number | null,
+      diskThroughput?: number | null,
+      instanceSize?: string | null,
+      nodeCount?: number | null
+    } | {
+      diskSizeGB?: number | null,
+      effectiveInstanceSize?: string | null,
+      instanceSize?: string | null
+    } | null,
+    priority?: number | null,
+    providerName?: string | null,
+    regionName?: string | string | string | null
+  }[] | null,
+  zoneId?: string | null,
+  zoneName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="searchAutoMigration full type">
+
+```text
+{
+  disabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getClusterAdaptiveSettings
+
+`clusters.getClusterAdaptiveSettings`
+
+Return Adaptive Settings for One Cluster: returns the Adaptive Settings for the specified cluster, including client-provided overrides and the effective settings derived from those overrides and Atlas-managed defaults
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.clusters.getClusterAdaptiveSettings({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adaptiveSettingsOverrides` | `object \| null` | No | Map of customer-specified overrides for Adaptive Settings, applied on a best-effort basis. Each supported entry that you specify in this object takes precedence over the corresponding Atlas-managed default. For example, if a setting is enabled by default, you can add an override to disable it for your cluster. |
+| `effectiveAdaptiveSettings` | `object \| null` | No | The effective state of Adaptive Settings currently applied to your cluster, based on your overrides and Atlas-managed defaults. Atlas-managed defaults can vary by MongoDB version, so the same setting may default differently across clusters running different versions. If you set an override for a setting that your cluster's current MongoDB version doesn't support, the override doesn't take effect and the effective value reflects the Atlas-managed default instead. |
+
+<AccordionGroup>
+<Accordion title="adaptiveSettingsOverrides full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="effectiveAdaptiveSettings full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getClusterStatus
+
+`clusters.getClusterStatus`
+
+Return Status of All Cluster Operations: returns the status of all changes that you made to the specified cluster in the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.clusters.getClusterStatus({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeStatus` | `string \| null` | No | State of cluster at the time of this request. Atlas returns **Applied** if it completed adding a user to, or removing a user from, your cluster. Atlas returns **Pending** if it's still making the requested user changes. When status is **Pending**, new users can't log in. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProcessArgs
+
+`clusters.getProcessArgs`
+
+Return Advanced Configuration Options for One Cluster: returns the advanced configuration details for one cluster in the specified project
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.clusters.getProcessArgs({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeStreamOptionsPreAndPostImagesExpireAfterSeconds` | `number \| null` | No | The minimum pre- and post-image retention time in seconds. |
+| `chunkMigrationConcurrency` | `number \| null` | No | Number of threads on the source shard and the receiving shard for chunk migration. The number of threads should not exceed the half the total number of CPU cores in the sharded cluster. |
+| `customOpensslCipherConfigTls12` | `string[] \| null` | No | The custom OpenSSL cipher suite list for TLS 1.2. Requires `tlsCipherConfigMode` = `CUSTOM`; when `tlsCipherConfigMode` is omitted, supplying a non-empty list infers `CUSTOM`. |
+| `customOpensslCipherConfigTls13` | `string[] \| null` | No | The custom OpenSSL cipher suite list for TLS 1.3. Requires `tlsCipherConfigMode` = `CUSTOM`; when `tlsCipherConfigMode` is omitted, supplying a non-empty list infers `CUSTOM`. |
+| `defaultMaxTimeMS` | `number \| null` | No | Default time limit in milliseconds for individual read operations to complete. |
+| `defaultWriteConcern` | `string \| null` | No | Default level of acknowledgment requested from MongoDB for write operations when none is specified by the driver. |
+| `javascriptEnabled` | `boolean \| null` | No | Flag that indicates whether the cluster allows execution of operations that perform server-side executions of JavaScript. When using 8.0+, we recommend disabling server-side JavaScript and using operators of aggregation pipeline as more performant alternative. |
+| `minimumEnabledTlsProtocol` | `string \| null` | No | Minimum Transport Layer Security (TLS) version that the cluster accepts for incoming connections. |
+| `noTableScan` | `boolean \| null` | No | Flag that indicates whether the cluster disables executing any query that requires a collection scan to return results. |
+| `oplogMinRetentionHours` | `number \| null \| null` | No | Minimum retention window for cluster's oplog expressed in hours. A value of null indicates that the cluster uses the default minimum oplog window that MongoDB Cloud calculates. |
+| `oplogSizeMB` | `number \| null \| null` | No | Storage limit of cluster's oplog expressed in megabytes. A value of null indicates that the cluster uses the default oplog size that MongoDB Cloud calculates. |
+| `queryStatsLogVerbosity` | `number \| null` | No | May be set to 1 (disabled) or 3 (enabled). When set to 3, Atlas will include redacted and anonymized `$queryStats` output in MongoDB logs. `$queryStats` output does not contain literals or field values. Enabling this setting might impact the performance of your cluster. |
+| `sampleRefreshIntervalBIConnector` | `number \| null` | No | Interval in seconds at which the mongosqld process re-samples data to create its relational schema. |
+| `sampleSizeBIConnector` | `number \| null` | No | Number of documents per database to sample when gathering schema information. |
+| `tlsCipherConfigMode` | `string \| null` | No | The TLS cipher suite configuration mode. The default mode uses the default cipher suites. The custom mode allows you to specify custom cipher suites for both TLS 1.2 and TLS 1.3. |
+| `transactionLifetimeLimitSeconds` | `number \| null` | No | Lifetime, in seconds, of multi-document transactions. Atlas considers the transactions that exceed this limit as expired and so aborts them through a periodic clean-up process. |
+
+
+
+---
+
+## getSampleDatasetLoad
+
+`clusters.getSampleDatasetLoad`
+
+Return Status of Sample Dataset Load for One Cluster: checks the progress of loading the sample dataset into one cluster
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.clusters.getSampleDatasetLoad({ groupId: '5f43e7f0a1b2c3d4e5f60718', sampleDatasetId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `sampleDatasetId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the loaded sample dataset. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Unique 24-hexadecimal character string that identifies this sample dataset. |
+| `clusterName` | `string \| null` | No | Human-readable label that identifies the cluster into which you loaded the sample dataset. |
+| `completeDate` | `string \| null` | No | Date and time when the sample dataset load job completed. MongoDB Cloud represents this timestamp in ISO 8601 format in UTC. |
+| `createDate` | `string \| null` | No | Date and time when you started the sample dataset load job. MongoDB Cloud represents this timestamp in ISO 8601 format in UTC. |
+| `errorMessage` | `string \| null` | No | Details of the error returned when MongoDB Cloud loads the sample dataset. This endpoint returns null if state has a value other than FAILED. |
+| `state` | `string \| null` | No | Status of the sample dataset load job. |
+
+
+
+---
+
+## grantMongoEmployeeAccess
+
+`clusters.grantMongoEmployeeAccess`
+
+Grant MongoDB Employee Cluster Access for One Cluster: grants MongoDB employee cluster access for the given duration and at the specified level for one cluster
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.clusters.grantMongoEmployeeAccess({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	clusterName: 'Cluster0',
+	expirationTime: '2026-04-09T10:00:00Z',
+	grantType: 'CLUSTER_DATABASE_LOGS',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies this cluster. |
+| `expirationTime` | `string` | Yes | Expiration date for the employee access grant. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `grantType` | `CLUSTER_DATABASE_LOGS \| CLUSTER_INFRASTRUCTURE \| CLUSTER_INFRASTRUCTURE_AND_APP_SERVICES_SYNC_DATA` | Yes | Level of access to grant to MongoDB Employees. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## listClusterDetails
+
+`clusters.listClusterDetails`
+
+Return All Authorized Clusters in All Projects: returns the details for all clusters in all projects to which you have access (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.clusters.listClusterDetails({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  clusters?: {
+    alertCount?: number | null,
+    authEnabled?: boolean | null,
+    availability?: string | null,
+    backupEnabled?: boolean | null,
+    clusterId?: string | null,
+    dataSizeBytes?: number | null,
+    name?: string | null,
+    nodeCount?: number | null,
+    sslEnabled?: boolean | null,
+    type?: string | null,
+    versions?: string[] | null
+  }[] | null,
+  groupId?: string | null,
+  groupName?: string | null,
+  orgId?: string | null,
+  orgName?: string | null,
+  planType?: string | null,
+  tags?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listClusterProviderRegions
+
+`clusters.listClusterProviderRegions`
+
+Return All Cloud Provider Regions: returns the list of regions available for the specified cloud provider at the specified tier (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.clusters.listClusterProviderRegions({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `providers` | `string[]` | No | Cloud providers whose regions to retrieve. When you specify multiple providers, the response can return only tiers and regions that support multi-cloud clusters. |
+| `tier` | `string` | No | Cluster tier for which to retrieve the regions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  instanceSizes?: {
+    availableRegions?: {
+      default?: boolean | null,
+      name?: string | null
+    }[] | null,
+    name?: string | null
+  }[] | null,
+  provider?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listClusters
+
+`clusters.listClusters`
+
+Return All Clusters in One Project: returns the details for all clusters in the specific project to which you have access (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.clusters.listClusters({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `includeDeletedWithRetainedBackups` | `boolean` | No | Flag that indicates whether to return Clusters with retain backups. |
+| `useEffectiveInstanceFields` | `boolean` | No | Controls how hardware specification fields are returned in the response. When set to true, returns the original client-specified values and provides separate effective fields showing current operational values. When false (default), hardware specification fields show current operational values directly. Primarily used for autoscaling compatibility. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  acceptDataRisksAndForceReplicaSetReconfig?: string | null,
+  adaptiveCapacity?: string | null | null,
+  advancedConfiguration?: {
+    customOpensslCipherConfigTls12?: string[] | null,
+    customOpensslCipherConfigTls13?: string[] | null,
+    minimumEnabledTlsProtocol?: string | null,
+    tlsCipherConfigMode?: string | null
+  } | null,
+  backupEnabled?: boolean | null,
+  biConnector?: {
+    enabled?: boolean | null,
+    readPreference?: string | null
+  } | null,
+  clusterType?: string | null,
+  configServerManagementMode?: string | null,
+  configServerType?: string | null,
+  connectionStrings?: {
+    awsPrivateLink?: Record<string, string> | null,
+    awsPrivateLinkSrv?: Record<string, string> | null,
+    private?: string | null,
+    privateEndpoint?: {
+      connectionString?: string | null,
+      endpoints?: {
+        endpointId?: string | null,
+        providerName?: string | null,
+        region?: string | null
+      }[] | null,
+      srvConnectionString?: string | null,
+      srvShardOptimizedConnectionString?: string | null,
+      type?: string | null
+    }[] | null,
+    privateSrv?: string | null,
+    standard?: string | null,
+    standardSrv?: string | null
+  } | null,
+  createDate?: string | null,
+  databaseEdition?: string | null,
+  diskWarmingMode?: string | null,
+  effectiveDatabaseEdition?: string | null,
+  effectiveReplicationSpecs?: {
+    id?: string | null,
+    regionConfigs?: {
+      electableSpecs?: {
+        diskIOPS?: number | null,
+        diskSizeGB?: number | null,
+        diskThroughput?: number | null,
+        ebsVolumeType?: string | null,
+        instanceSize?: string | null,
+        nodeCount?: number | null
+      } | {
+        diskIOPS?: number | null,
+        diskSizeGB?: number | null,
+        instanceSize?: string | null,
+        nodeCount?: number | null
+      } | {
+        diskIOPS?: number | null,
+        diskSizeGB?: number | null,
+        diskThroughput?: number | null,
+        instanceSize?: string | null,
+        nodeCount?: number | null
+      } | {
+        diskSizeGB?: number | null,
+        effectiveInstanceSize?: string | null,
+        instanceSize?: string | null
+      } | null,
+      priority?: number | null,
+      providerName?: string | null,
+      regionName?: string | string | string | null
+    }[] | null,
+    zoneId?: string | null,
+    zoneName?: string | null
+  }[] | null,
+  encryptionAtRestProvider?: string | null,
+  featureCompatibilityVersion?: string | null,
+  featureCompatibilityVersionExpirationDate?: string | null,
+  globalClusterSelfManagedSharding?: boolean | null,
+  groupId?: string | null,
+  id?: string | null,
+  internalClusterRole?: string | null,
+  labels?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  mongoDBEmployeeAccessGrant?: {
+    expirationTime?: string | null,
+    grantType?: string | null,
+    links?: {
+      href?: string | null,
+      rel?: string | null
+    }[] | null
+  } | null,
+  mongoDBMajorVersion?: string | null,
+  mongoDBVersion?: string | null,
+  name?: string | null,
+  paused?: boolean | null,
+  pitEnabled?: boolean | null,
+  redactClientLogData?: boolean | null,
+  replicaSetScalingStrategy?: string | null,
+  replicationSpecs?: {
+    id?: string | null,
+    regionConfigs?: {
+      electableSpecs?: {
+        diskIOPS?: number | null,
+        diskSizeGB?: number | null,
+        diskThroughput?: number | null,
+        ebsVolumeType?: string | null,
+        instanceSize?: string | null,
+        nodeCount?: number | null
+      } | {
+        diskIOPS?: number | null,
+        diskSizeGB?: number | null,
+        instanceSize?: string | null,
+        nodeCount?: number | null
+      } | {
+        diskIOPS?: number | null,
+        diskSizeGB?: number | null,
+        diskThroughput?: number | null,
+        instanceSize?: string | null,
+        nodeCount?: number | null
+      } | {
+        diskSizeGB?: number | null,
+        effectiveInstanceSize?: string | null,
+        instanceSize?: string | null
+      } | null,
+      priority?: number | null,
+      providerName?: string | null,
+      regionName?: string | string | string | null
+    }[] | null,
+    zoneId?: string | null,
+    zoneName?: string | null
+  }[] | null,
+  retainBackups?: boolean | null,
+  rootCertType?: string | null,
+  searchAutoMigration?: {
+    disabled?: boolean | null
+  } | null,
+  stateName?: string | null,
+  tags?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  terminationProtectionEnabled?: boolean | null,
+  useAwsTimeBasedSnapshotCopyForFastInitialSync?: boolean | null,
+  versionReleaseSystem?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pinFeatureCompatibilityVersion
+
+`clusters.pinFeatureCompatibilityVersion`
+
+Pin Feature Compatibility Version for One Cluster in One Project: pins the Feature Compatibility Version (FCV) to the current MongoDB version and sets the pin expiration date
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.clusters.pinFeatureCompatibilityVersion({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies this cluster. |
+| `expirationDate` | `string` | No | Expiration date of the fixed FCV. If not specified, the expiration date will default to 4 weeks from the date FCV was originally pinned. Note that this field cannot exceed 4 weeks from the pinned date. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## requestSampleDatasetLoad
+
+`clusters.requestSampleDatasetLoad`
+
+Load Sample Dataset into One Cluster: requests loading the MongoDB sample dataset into the specified cluster
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.clusters.requestSampleDatasetLoad({ groupId: '5f43e7f0a1b2c3d4e5f60718', name: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `name` | `string` | Yes | Human-readable label that identifies the cluster into which you load the sample dataset. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | Unique 24-hexadecimal character string that identifies this sample dataset. |
+| `clusterName` | `string \| null` | No | Human-readable label that identifies the cluster into which you loaded the sample dataset. |
+| `completeDate` | `string \| null` | No | Date and time when the sample dataset load job completed. MongoDB Cloud represents this timestamp in ISO 8601 format in UTC. |
+| `createDate` | `string \| null` | No | Date and time when you started the sample dataset load job. MongoDB Cloud represents this timestamp in ISO 8601 format in UTC. |
+| `errorMessage` | `string \| null` | No | Details of the error returned when MongoDB Cloud loads the sample dataset. This endpoint returns null if state has a value other than FAILED. |
+| `state` | `string \| null` | No | Status of the sample dataset load job. |
+
+
+
+---
+
+## restartPrimaries
+
+`clusters.restartPrimaries`
+
+Test Failover for One Cluster: starts a failover test for the specified cluster in the specified project
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.clusters.restartPrimaries({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## revokeMongoEmployeeAccess
+
+`clusters.revokeMongoEmployeeAccess`
+
+Revoke MongoDB Employee Cluster Access for One Cluster: revokes a previously granted MongoDB employee cluster access
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.clusters.revokeMongoEmployeeAccess({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies this cluster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## unpinFeatureCompatibilityVersion
+
+`clusters.unpinFeatureCompatibilityVersion`
+
+Unpin Feature Compatibility Version for One Cluster in One Project: unpins the current fixed Feature Compatibility Version (FCV)
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.clusters.unpinFeatureCompatibilityVersion({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies this cluster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## updateCluster
+
+`clusters.updateCluster`
+
+Update One Cluster in One Project: updates the details for one cluster in the specified project
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.clusters.updateCluster({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `useEffectiveInstanceFields` | `boolean` | No | Controls how hardware specification fields are returned in the response after cluster updates. When set to true, returns the original client-specified values and provides separate effective fields showing current operational values. When false (default), hardware specification fields show current operational values directly. Note: When using this header with autoscaling enabled, MongoDB ignores `replicationSpecs` changes during updates. To intentionally override the `replicationSpecs`, disable t |
+| `useEffectiveFieldsReplicationSpecs` | `boolean` | No | Controls how `replicationSpecs` fields are returned in the response. When set to `true`, stores the client's view of `replicationSpecs` and returns it in `replicationSpecs`, while the actual cluster state (including auto-scaled hardware and auto-added shards) is returned in `effectiveReplicationSpecs`. When `false` (default), `replicationSpecs` contains the actual cluster state. |
+| `acceptDataRisksAndForceReplicaSetReconfig` | `string` | No | If reconfiguration is necessary to regain a primary due to a regional outage, submit this field alongside your topology reconfiguration to request a new regional outage resistant topology. Forced reconfigurations during an outage of the majority of electable nodes carry a risk of data loss if replicated writes (even majority committed writes) have not been replicated to the new primary node. MongoDB Atlas docs contain more information. To proceed with an operation which carries that risk, set `a |
+| `adaptiveCapacity` | `ENABLED \| DISABLED \| null` | No | Governs adaptive capacity behavior of nodes in clusters on providers that support fallback hardware, including those providers' nodes in multi-cloud clusters. Adaptive capacity enables fallback hardware selection when the primary instance family is unavailable. ``ENABLED`` means the cluster explicitly opts in to adaptive capacity. ``DISABLED`` means the cluster explicitly opts out; the cluster receives capacity errors instead of being placed on fallback hardware. ``null`` means the field is unse |
+| `advancedConfiguration` | `object` | No | Group of settings that configures a subset of the advanced configuration details. |
+| `backupEnabled` | `boolean` | No | Flag that indicates whether Atlas backs up the cluster. On Atlas Core clusters, dedicated clusters use [Cloud Backups](https://www.mongodb.com/docs/atlas/backup/cloud-backup/overview/) and Flex clusters use [Flex Cluster Backups](https://www.mongodb.com/docs/atlas/backup/cloud-backup/flex-cluster-backup/). Default value is `false`. For clusters that use local [NVMe SSDs](https://www.mongodb.com/docs/atlas/manage-clusters/#nvme-storage) for storage, you can't disable backup, so you must set `back |
+| `biConnector` | `object` | No | Settings needed to configure the MongoDB Connector for Business Intelligence for this cluster. |
+| `clusterType` | `REPLICASET \| SHARDED \| GEOSHARDED` | No | Configuration of nodes that comprise the cluster. |
+| `configServerManagementMode` | `ATLAS_MANAGED \| FIXED_TO_DEDICATED` | No | Config Server Management Mode for creating or updating a sharded cluster. When configured as `ATLAS_MANAGED`, Atlas may automatically switch the cluster's config server type for optimal performance and savings. When configured as `FIXED_TO_DEDICATED`, the cluster will always use a dedicated config server. |
+| `databaseEdition` | `CORE \| INFINITE` | No | Available in Public Preview: Optional field that indicates whether your cluster will be Atlas INFINITE or CORE. You can set it only when you create the cluster, or when you upgrade a Free or Flex cluster to a dedicated cluster. This value is immutable once the dedicated cluster exists; attempting to change it on an update request returns an error. |
+| `diskWarmingMode` | `FULLY_WARMED \| VISIBLE_EARLIER` | No | Disk warming mode selection. |
+| `encryptionAtRestProvider` | `NONE \| AWS \| AZURE \| GCP` | No | Cloud service provider that manages your customer keys to provide an additional layer of encryption at rest for the cluster. To enable customer key management for encryption at rest, the cluster `replicationSpecs[n].regionConfigs[m].{type}Specs.instanceSize` setting must be `M10` or higher and `"backupEnabled" : false` or omitted entirely. |
+| `globalClusterSelfManagedSharding` | `boolean` | No | Set this field to configure the Sharding Management Mode when creating a new Global Cluster. When set to false, the management mode is set to Atlas-Managed Sharding. This mode fully manages the sharding of your Global Cluster and is built to provide a seamless deployment experience. When set to true, the management mode is set to Self-Managed Sharding. This mode leaves the management of shards in your hands and is built to provide an advanced and flexible deployment experience. This setting cann |
+| `labels` | `object[]` | No | Deprecated: Cluster labels will be removed in a future release. We strongly recommend that you use Resource Tags instead. Collection of key-value pairs between 1 to 255 characters in length that tag and categorize the cluster. The MongoDB Cloud console doesn't display your labels. |
+| `mongoDBMajorVersion` | `string` | No | MongoDB major version of the cluster. Set to the binary major version. On creation: Choose from the available versions of MongoDB, or leave unspecified for the current recommended default in the MongoDB Cloud platform. The recommended version is a recent Long Term Support version. The default is not guaranteed to be the most recently released version throughout the entire release cycle. For versions available in a specific project, see the linked documentation or use the API endpoint for [projec |
+| `name` | `string` | No | Human-readable label that identifies the cluster. |
+| `paused` | `boolean` | No | Flag that indicates whether the cluster is paused. |
+| `pitEnabled` | `boolean` | No | Flag that indicates whether the cluster uses continuous cloud backups. For Atlas Infinite clusters, continuous cloud backups always run. Omit this field or set it to `true`. Setting it to `false` returns an invalid attribute error. |
+| `redactClientLogData` | `boolean` | No | Enable or disable log redaction. This setting configures the ``mongod`` or ``mongos`` to redact any document field contents from a message accompanying a given log event before logging. This prevents the program from writing potentially sensitive data stored on the database to the diagnostic log. Metadata such as error or operation codes, line numbers, and source file names are still visible in the logs. Use ``redactClientLogData`` in conjunction with Encryption at Rest and TLS/SSL (Transport En |
+| `replicaSetScalingStrategy` | `SEQUENTIAL \| WORKLOAD_TYPE \| NODE_TYPE` | No | Set this field to configure the replica set scaling mode for your cluster. By default, Atlas scales under `WORKLOAD_TYPE`. This mode allows Atlas to scale your analytics nodes in parallel to your operational nodes. When configured as `SEQUENTIAL`, Atlas scales all nodes sequentially. This mode is intended for steady-state workloads and applications performing latency-sensitive secondary reads. When configured as `NODE_TYPE`, Atlas scales your electable nodes in parallel with your read-only and a |
+| `replicationSpecs` | `object[]` | No | List of settings that configure your cluster regions. This array has one object per shard representing node configurations in each shard. For replica sets there is only one object representing node configurations. |
+| `retainBackups` | `boolean` | No | Flag that indicates whether the cluster retains backups. |
+| `rootCertType` | `ISRGROOTX1` | No | Root Certificate Authority that MongoDB Atlas cluster uses. MongoDB Cloud supports Internet Security Research Group. |
+| `searchAutoMigration` | `object` | No | Configuration for automatically adding Dedicated Search Nodes on eligible Atlas Infinite clusters. This setting has no effect on Atlas Core clusters. |
+| `tags` | `object[]` | No | List that contains key-value pairs between 1 to 255 characters in length for tagging and categorizing the cluster. |
+| `terminationProtectionEnabled` | `boolean` | No | Flag that indicates whether termination protection is enabled on the cluster. If set to `true`, MongoDB Cloud won't delete the cluster. If set to `false`, MongoDB Cloud will delete the cluster. |
+| `useAwsTimeBasedSnapshotCopyForFastInitialSync` | `boolean` | No | Flag that indicates whether AWS time-based snapshot copies will be used instead of slower standard snapshot copies during fast Atlas cross-region initial syncs. This flag is only relevant for clusters containing AWS nodes. |
+| `versionReleaseSystem` | `LTS \| CONTINUOUS` | No | Method by which the cluster maintains the MongoDB versions. If value is `CONTINUOUS`, you must not specify `mongoDBMajorVersion`. |
+
+<AccordionGroup>
+<Accordion title="advancedConfiguration full type">
+
+```text
+{
+  customOpensslCipherConfigTls12?: (TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 | TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256)[],
+  customOpensslCipherConfigTls13?: (TLS_AES_256_GCM_SHA384 | TLS_CHACHA20_POLY1305_SHA256 | TLS_AES_128_GCM_SHA256 | TLS_AES_128_CCM_SHA256)[],
+  minimumEnabledTlsProtocol?: TLS1_2 | TLS1_3,
+  tlsCipherConfigMode?: CUSTOM | DEFAULT
+}
+```
+</Accordion>
+
+<Accordion title="biConnector full type">
+
+```text
+{
+  enabled?: boolean,
+  readPreference?: PRIMARY | SECONDARY | ANALYTICS
+}
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  key?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="replicationSpecs full type">
+
+```text
+{
+  regionConfigs?: {
+    electableSpecs?: {
+      diskIOPS?: number,
+      diskSizeGB?: number,
+      ebsVolumeType?: STANDARD | PROVISIONED | HIGH_PERFORMANCE,
+      instanceSize?: M10 | M20 | M30 | M40 | M50 | M60 | M80 | M100 | M140 | M200 | M300 | R40 | R50 | R60 | R80 | R200 | R300 | R400 | R700 | M40_NVME | M50_NVME | M60_NVME | M80_NVME | M200_NVME | M400_NVME | M30_GEN_2 | M40_GEN_2 | M50_GEN_2 | M60_GEN_2 | M80_GEN_2 | M140_GEN_2 | M200_GEN_2 | M300_GEN_2 | M700_GEN_2 | R40_GEN_2 | R50_GEN_2 | R60_GEN_2 | R80_GEN_2 | R200_GEN_2 | R300_GEN_2 | R400_GEN_2 | R700_GEN_2 | M40_NVME_GEN_2 | M50_NVME_GEN_2 | M60_NVME_GEN_2 | M80_NVME_GEN_2 | M200_NVME_GEN_2 | M400_NVME_GEN_2,
+      nodeCount?: number
+    } | {
+      diskIOPS?: number,
+      diskSizeGB?: number,
+      instanceSize?: M10 | M20 | M30 | M40 | M50 | M60 | M80 | M90 | M200 | R40 | R50 | R60 | R80 | R200 | R300 | R400 | M60_NVME | M80_NVME | M200_NVME | M300_NVME | M400_NVME | M600_NVME,
+      nodeCount?: number
+    } | {
+      diskIOPS?: number,
+      diskSizeGB?: number,
+      instanceSize?: M10 | M20 | M30 | M40 | M50 | M60 | M80 | M140 | M200 | M250 | M300 | M400 | R40 | R50 | R60 | R80 | R200 | R300 | R400 | R600 | M30_GEN_2 | M40_GEN_2 | M50_GEN_2 | M60_GEN_2 | M80_GEN_2 | M140_GEN_2 | M200_GEN_2 | M300_GEN_2 | M700_GEN_2 | R40_GEN_2 | R50_GEN_2 | R60_GEN_2 | R80_GEN_2 | R200_GEN_2 | R300_GEN_2 | R400_GEN_2,
+      nodeCount?: number
+    } | {
+      diskSizeGB?: number,
+      instanceSize?: M0 | M2 | M5
+    },
+    priority?: number,
+    providerName?: AWS | AZURE | GCP | TENANT,
+    regionName?: US_GOV_WEST_1 | US_GOV_EAST_1 | US_EAST_1 | US_EAST_2 | US_WEST_1 | US_WEST_2 | CA_CENTRAL_1 | EU_NORTH_1 | EU_WEST_1 | EU_WEST_2 | EU_WEST_3 | EU_CENTRAL_1 | EU_CENTRAL_2 | AP_EAST_1 | AP_EAST_2 | AP_NORTHEAST_1 | AP_NORTHEAST_2 | AP_NORTHEAST_3 | AP_SOUTHEAST_1 | AP_SOUTHEAST_2 | AP_SOUTHEAST_3 | AP_SOUTHEAST_4 | AP_SOUTHEAST_5 | AP_SOUTHEAST_6 | AP_SOUTHEAST_7 | AP_SOUTH_1 | AP_SOUTH_2 | SA_EAST_1 | CN_NORTH_1 | CN_NORTHWEST_1 | ME_SOUTH_1 | ME_CENTRAL_1 | AF_SOUTH_1 | EU_SOUTH_1 | EU_SOUTH_2 | IL_CENTRAL_1 | CA_WEST_1 | MX_CENTRAL_1 | GLOBAL | US_CENTRAL | US_EAST | US_EAST_2 | US_NORTH_CENTRAL | US_WEST | US_SOUTH_CENTRAL | EUROPE_NORTH | EUROPE_WEST | US_WEST_CENTRAL | US_WEST_2 | US_WEST_3 | CANADA_EAST | CANADA_CENTRAL | BRAZIL_SOUTH | BRAZIL_SOUTHEAST | AUSTRALIA_CENTRAL | AUSTRALIA_CENTRAL_2 | AUSTRALIA_EAST | AUSTRALIA_SOUTH_EAST | GERMANY_WEST_CENTRAL | GERMANY_NORTH | SWEDEN_CENTRAL | SWEDEN_SOUTH | SWITZERLAND_NORTH | SWITZERLAND_WEST | UK_SOUTH | UK_WEST | NORWAY_EAST | NORWAY_WEST | INDIA_CENTRAL | INDIA_SOUTH | INDIA_WEST | CHINA_EAST | CHINA_NORTH | ASIA_EAST | JAPAN_EAST | JAPAN_WEST | ASIA_SOUTH_EAST | KOREA_CENTRAL | KOREA_SOUTH | FRANCE_CENTRAL | FRANCE_SOUTH | SOUTH_AFRICA_NORTH | SOUTH_AFRICA_WEST | UAE_CENTRAL | UAE_NORTH | QATAR_CENTRAL | POLAND_CENTRAL | ISRAEL_CENTRAL | ITALY_NORTH | SPAIN_CENTRAL | MEXICO_CENTRAL | NEW_ZEALAND_NORTH | US_GOV_VIRGINIA | US_GOV_ARIZONA | US_GOV_TEXAS | EASTERN_US | EASTERN_US_AW | US_EAST_4 | US_EAST_4_AW | US_EAST_5 | US_EAST_5_AW | US_WEST_2 | US_WEST_2_AW | US_WEST_3 | US_WEST_3_AW | US_WEST_4 | US_WEST_4_AW | US_SOUTH_1 | US_SOUTH_1_AW | CENTRAL_US | CENTRAL_US_AW | WESTERN_US | WESTERN_US_AW | NORTH_AMERICA_NORTHEAST_1 | NORTH_AMERICA_NORTHEAST_2 | NORTH_AMERICA_SOUTH_1 | SOUTH_AMERICA_EAST_1 | SOUTH_AMERICA_WEST_1 | WESTERN_EUROPE | EUROPE_NORTH_1 | EUROPE_WEST_2 | EUROPE_WEST_3 | EUROPE_WEST_4 | EUROPE_WEST_6 | EUROPE_WEST_8 | EUROPE_WEST_9 | EUROPE_WEST_10 | EUROPE_WEST_12 | EUROPE_SOUTHWEST_1 | EUROPE_CENTRAL_2 | MIDDLE_EAST_CENTRAL_1 | MIDDLE_EAST_CENTRAL_2 | MIDDLE_EAST_WEST_1 | AUSTRALIA_SOUTHEAST_1 | AUSTRALIA_SOUTHEAST_2 | AFRICA_SOUTH_1 | EASTERN_ASIA_PACIFIC | NORTHEASTERN_ASIA_PACIFIC | SOUTHEASTERN_ASIA_PACIFIC | ASIA_EAST_2 | ASIA_NORTHEAST_2 | ASIA_NORTHEAST_3 | ASIA_SOUTH_1 | ASIA_SOUTH_2 | ASIA_SOUTHEAST_2
+  }[],
+  zoneName?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="searchAutoMigration full type">
+
+```text
+{
+  disabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acceptDataRisksAndForceReplicaSetReconfig` | `string \| null` | No | If reconfiguration is necessary to regain a primary due to a regional outage, submit this field alongside your topology reconfiguration to request a new regional outage resistant topology. Forced reconfigurations during an outage of the majority of electable nodes carry a risk of data loss if replicated writes (even majority committed writes) have not been replicated to the new primary node. MongoDB Atlas docs contain more information. To proceed with an operation which carries that risk, set `a |
+| `adaptiveCapacity` | `string \| null \| null` | No | Governs adaptive capacity behavior of nodes in clusters on providers that support fallback hardware, including those providers' nodes in multi-cloud clusters. Adaptive capacity enables fallback hardware selection when the primary instance family is unavailable. ``ENABLED`` means the cluster explicitly opts in to adaptive capacity. ``DISABLED`` means the cluster explicitly opts out; the cluster receives capacity errors instead of being placed on fallback hardware. ``null`` means the field is unse |
+| `advancedConfiguration` | `object \| null` | No | Group of settings that configures a subset of the advanced configuration details. |
+| `backupEnabled` | `boolean \| null` | No | Flag that indicates whether Atlas backs up the cluster. On Atlas Core clusters, dedicated clusters use [Cloud Backups](https://www.mongodb.com/docs/atlas/backup/cloud-backup/overview/) and Flex clusters use [Flex Cluster Backups](https://www.mongodb.com/docs/atlas/backup/cloud-backup/flex-cluster-backup/). Default value is `false`. For clusters that use local [NVMe SSDs](https://www.mongodb.com/docs/atlas/manage-clusters/#nvme-storage) for storage, you can't disable backup, so you must set `back |
+| `biConnector` | `object \| null` | No | Settings needed to configure the MongoDB Connector for Business Intelligence for this cluster. |
+| `clusterType` | `string \| null` | No | Configuration of nodes that comprise the cluster. |
+| `configServerManagementMode` | `string \| null` | No | Config Server Management Mode for creating or updating a sharded cluster. When configured as `ATLAS_MANAGED`, Atlas may automatically switch the cluster's config server type for optimal performance and savings. When configured as `FIXED_TO_DEDICATED`, the cluster will always use a dedicated config server. |
+| `configServerType` | `string \| null` | No | Describes a sharded cluster's config server type. |
+| `connectionStrings` | `object \| null` | No | Collection of Uniform Resource Locators that point to the MongoDB database. |
+| `createDate` | `string \| null` | No | Date and time when MongoDB Cloud created this cluster. This parameter expresses its value in ISO 8601 format in UTC. |
+| `databaseEdition` | `string \| null` | No | Available in Public Preview: Optional field that indicates whether your cluster will be Atlas INFINITE or CORE. You can set it only when you create the cluster, or when you upgrade a Free or Flex cluster to a dedicated cluster. This value is immutable once the dedicated cluster exists; attempting to change it on an update request returns an error. |
+| `diskWarmingMode` | `string \| null` | No | Disk warming mode selection. |
+| `effectiveDatabaseEdition` | `string \| null` | No | Available in Public Preview: Field that represents whether your cluster is Atlas INFINITE or CORE. This is read-only and always returned in the response. It reflects the actual cluster state. This value matches `databaseEdition` if it was set, otherwise it reflects the default database edition assigned to the cluster. |
+| `effectiveReplicationSpecs` | `object[] \| null` | No | List of settings that represent the actual cluster state. This is read-only and always returned in the response. It reflects the current cluster configuration, which may differ from `replicationSpecs` due to system-managed changes. |
+| `encryptionAtRestProvider` | `string \| null` | No | Cloud service provider that manages your customer keys to provide an additional layer of encryption at rest for the cluster. To enable customer key management for encryption at rest, the cluster `replicationSpecs[n].regionConfigs[m].{type}Specs.instanceSize` setting must be `M10` or higher and `"backupEnabled" : false` or omitted entirely. |
+| `featureCompatibilityVersion` | `string \| null` | No | Feature compatibility version of the cluster. This will always appear regardless of whether FCV is pinned. |
+| `featureCompatibilityVersionExpirationDate` | `string \| null` | No | Feature compatibility version expiration date. Will only appear if FCV is pinned. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `globalClusterSelfManagedSharding` | `boolean \| null` | No | Set this field to configure the Sharding Management Mode when creating a new Global Cluster. When set to false, the management mode is set to Atlas-Managed Sharding. This mode fully manages the sharding of your Global Cluster and is built to provide a seamless deployment experience. When set to true, the management mode is set to Self-Managed Sharding. This mode leaves the management of shards in your hands and is built to provide an advanced and flexible deployment experience. This setting cann |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the project. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the cluster. |
+| `internalClusterRole` | `string \| null` | No | Internal classification of the cluster's role. Possible values: `NONE` (regular user cluster), `SYSTEM_CLUSTER` (system cluster for backup), `INTERNAL_SHADOW_CLUSTER` (internal use shadow cluster for testing). |
+| `labels` | `object[] \| null` | No | Deprecated: Cluster labels will be removed in a future release. We strongly recommend that you use Resource Tags instead. Collection of key-value pairs between 1 to 255 characters in length that tag and categorize the cluster. The MongoDB Cloud console doesn't display your labels. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `mongoDBEmployeeAccessGrant` | `object \| null` | No | MongoDB employee granted access level and expiration for a cluster. |
+| `mongoDBMajorVersion` | `string \| null` | No | MongoDB major version of the cluster. Set to the binary major version. On creation: Choose from the available versions of MongoDB, or leave unspecified for the current recommended default in the MongoDB Cloud platform. The recommended version is a recent Long Term Support version. The default is not guaranteed to be the most recently released version throughout the entire release cycle. For versions available in a specific project, see the linked documentation or use the API endpoint for [projec |
+| `mongoDBVersion` | `string \| null` | No | Version of MongoDB that the cluster runs. |
+| `name` | `string \| null` | No | Human-readable label that identifies the cluster. |
+| `paused` | `boolean \| null` | No | Flag that indicates whether the cluster is paused. |
+| `pitEnabled` | `boolean \| null` | No | Flag that indicates whether the cluster uses continuous cloud backups. For Atlas Infinite clusters, continuous cloud backups always run. Omit this field or set it to `true`. Setting it to `false` returns an invalid attribute error. |
+| `redactClientLogData` | `boolean \| null` | No | Enable or disable log redaction. This setting configures the ``mongod`` or ``mongos`` to redact any document field contents from a message accompanying a given log event before logging. This prevents the program from writing potentially sensitive data stored on the database to the diagnostic log. Metadata such as error or operation codes, line numbers, and source file names are still visible in the logs. Use ``redactClientLogData`` in conjunction with Encryption at Rest and TLS/SSL (Transport En |
+| `replicaSetScalingStrategy` | `string \| null` | No | Set this field to configure the replica set scaling mode for your cluster. By default, Atlas scales under `WORKLOAD_TYPE`. This mode allows Atlas to scale your analytics nodes in parallel to your operational nodes. When configured as `SEQUENTIAL`, Atlas scales all nodes sequentially. This mode is intended for steady-state workloads and applications performing latency-sensitive secondary reads. When configured as `NODE_TYPE`, Atlas scales your electable nodes in parallel with your read-only and a |
+| `replicationSpecs` | `object[] \| null` | No | List of settings that configure your cluster regions. This array has one object per shard representing node configurations in each shard. For replica sets there is only one object representing node configurations. |
+| `retainBackups` | `boolean \| null` | No | Flag that indicates whether the cluster retains backups. |
+| `rootCertType` | `string \| null` | No | Root Certificate Authority that MongoDB Atlas cluster uses. MongoDB Cloud supports Internet Security Research Group. |
+| `searchAutoMigration` | `object \| null` | No | Configuration for automatically adding Dedicated Search Nodes on eligible Atlas Infinite clusters. This setting has no effect on Atlas Core clusters. |
+| `stateName` | `string \| null` | No | Human-readable label that indicates any current activity being taken on this cluster by the Atlas control plane. With the exception of CREATING and DELETING states, clusters should always be available and have a Primary node even when in states indicating ongoing activity. - `IDLE`: Atlas is making no changes to this cluster and all changes requested via the UI or API can be assumed to have been applied. - `CREATING`: A cluster being provisioned for the very first time returns state CREATING unt |
+| `tags` | `object[] \| null` | No | List that contains key-value pairs between 1 to 255 characters in length for tagging and categorizing the cluster. |
+| `terminationProtectionEnabled` | `boolean \| null` | No | Flag that indicates whether termination protection is enabled on the cluster. If set to `true`, MongoDB Cloud won't delete the cluster. If set to `false`, MongoDB Cloud will delete the cluster. |
+| `useAwsTimeBasedSnapshotCopyForFastInitialSync` | `boolean \| null` | No | Flag that indicates whether AWS time-based snapshot copies will be used instead of slower standard snapshot copies during fast Atlas cross-region initial syncs. This flag is only relevant for clusters containing AWS nodes. |
+| `versionReleaseSystem` | `string \| null` | No | Method by which the cluster maintains the MongoDB versions. If value is `CONTINUOUS`, you must not specify `mongoDBMajorVersion`. |
+
+<AccordionGroup>
+<Accordion title="advancedConfiguration full type">
+
+```text
+{
+  customOpensslCipherConfigTls12?: string[] | null,
+  customOpensslCipherConfigTls13?: string[] | null,
+  minimumEnabledTlsProtocol?: string | null,
+  tlsCipherConfigMode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="biConnector full type">
+
+```text
+{
+  enabled?: boolean | null,
+  readPreference?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="connectionStrings full type">
+
+```text
+{
+  awsPrivateLink?: Record<string, string> | null,
+  awsPrivateLinkSrv?: Record<string, string> | null,
+  private?: string | null,
+  privateEndpoint?: {
+    connectionString?: string | null,
+    endpoints?: {
+      endpointId?: string | null,
+      providerName?: string | null,
+      region?: string | null
+    }[] | null,
+    srvConnectionString?: string | null,
+    srvShardOptimizedConnectionString?: string | null,
+    type?: string | null
+  }[] | null,
+  privateSrv?: string | null,
+  standard?: string | null,
+  standardSrv?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="effectiveReplicationSpecs full type">
+
+```text
+{
+  id?: string | null,
+  regionConfigs?: {
+    electableSpecs?: {
+      diskIOPS?: number | null,
+      diskSizeGB?: number | null,
+      diskThroughput?: number | null,
+      ebsVolumeType?: string | null,
+      instanceSize?: string | null,
+      nodeCount?: number | null
+    } | {
+      diskIOPS?: number | null,
+      diskSizeGB?: number | null,
+      instanceSize?: string | null,
+      nodeCount?: number | null
+    } | {
+      diskIOPS?: number | null,
+      diskSizeGB?: number | null,
+      diskThroughput?: number | null,
+      instanceSize?: string | null,
+      nodeCount?: number | null
+    } | {
+      diskSizeGB?: number | null,
+      effectiveInstanceSize?: string | null,
+      instanceSize?: string | null
+    } | null,
+    priority?: number | null,
+    providerName?: string | null,
+    regionName?: string | string | string | null
+  }[] | null,
+  zoneId?: string | null,
+  zoneName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="mongoDBEmployeeAccessGrant full type">
+
+```text
+{
+  expirationTime?: string | null,
+  grantType?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replicationSpecs full type">
+
+```text
+{
+  id?: string | null,
+  regionConfigs?: {
+    electableSpecs?: {
+      diskIOPS?: number | null,
+      diskSizeGB?: number | null,
+      diskThroughput?: number | null,
+      ebsVolumeType?: string | null,
+      instanceSize?: string | null,
+      nodeCount?: number | null
+    } | {
+      diskIOPS?: number | null,
+      diskSizeGB?: number | null,
+      instanceSize?: string | null,
+      nodeCount?: number | null
+    } | {
+      diskIOPS?: number | null,
+      diskSizeGB?: number | null,
+      diskThroughput?: number | null,
+      instanceSize?: string | null,
+      nodeCount?: number | null
+    } | {
+      diskSizeGB?: number | null,
+      effectiveInstanceSize?: string | null,
+      instanceSize?: string | null
+    } | null,
+    priority?: number | null,
+    providerName?: string | null,
+    regionName?: string | string | string | null
+  }[] | null,
+  zoneId?: string | null,
+  zoneName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="searchAutoMigration full type">
+
+```text
+{
+  disabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateClusterAdaptiveSettings
+
+`clusters.updateClusterAdaptiveSettings`
+
+Update Adaptive Settings for One Cluster: updates the client-provided Adaptive Settings overrides for the specified cluster and returns the resulting Adaptive Settings, including the effective settings derived from those overrides and Atlas-managed defaults
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.clusters.updateClusterAdaptiveSettings({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `adaptiveSettingsOverrides` | `object` | No | Map of customer-specified overrides for Adaptive Settings, applied on a best-effort basis. Each supported entry that you specify in this object takes precedence over the corresponding Atlas-managed default. For example, if a setting is enabled by default, you can add an override to disable it for your cluster. |
+
+<AccordionGroup>
+<Accordion title="adaptiveSettingsOverrides full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adaptiveSettingsOverrides` | `object \| null` | No | Map of customer-specified overrides for Adaptive Settings, applied on a best-effort basis. Each supported entry that you specify in this object takes precedence over the corresponding Atlas-managed default. For example, if a setting is enabled by default, you can add an override to disable it for your cluster. |
+| `effectiveAdaptiveSettings` | `object \| null` | No | The effective state of Adaptive Settings currently applied to your cluster, based on your overrides and Atlas-managed defaults. Atlas-managed defaults can vary by MongoDB version, so the same setting may default differently across clusters running different versions. If you set an override for a setting that your cluster's current MongoDB version doesn't support, the override doesn't take effect and the effective value reflects the Atlas-managed default instead. |
+
+<AccordionGroup>
+<Accordion title="adaptiveSettingsOverrides full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="effectiveAdaptiveSettings full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProcessArgs
+
+`clusters.updateProcessArgs`
+
+Update Advanced Configuration Options for One Cluster: updates the advanced configuration details for one cluster in the specified project
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.clusters.updateProcessArgs({ groupId: '5f43e7f0a1b2c3d4e5f60718', clusterName: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `clusterName` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `changeStreamOptionsPreAndPostImagesExpireAfterSeconds` | `number` | No | The minimum pre- and post-image retention time in seconds. |
+| `chunkMigrationConcurrency` | `number` | No | Number of threads on the source shard and the receiving shard for chunk migration. The number of threads should not exceed the half the total number of CPU cores in the sharded cluster. |
+| `customOpensslCipherConfigTls12` | `(TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 \| TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256)[]` | No | The custom OpenSSL cipher suite list for TLS 1.2. Requires `tlsCipherConfigMode` = `CUSTOM`; when `tlsCipherConfigMode` is omitted, supplying a non-empty list infers `CUSTOM`. |
+| `customOpensslCipherConfigTls13` | `(TLS_AES_256_GCM_SHA384 \| TLS_CHACHA20_POLY1305_SHA256 \| TLS_AES_128_GCM_SHA256 \| TLS_AES_128_CCM_SHA256)[]` | No | The custom OpenSSL cipher suite list for TLS 1.3. Requires `tlsCipherConfigMode` = `CUSTOM`; when `tlsCipherConfigMode` is omitted, supplying a non-empty list infers `CUSTOM`. |
+| `defaultMaxTimeMS` | `number` | No | Default time limit in milliseconds for individual read operations to complete. |
+| `defaultWriteConcern` | `string` | No | Default level of acknowledgment requested from MongoDB for write operations when none is specified by the driver. |
+| `javascriptEnabled` | `boolean` | No | Flag that indicates whether the cluster allows execution of operations that perform server-side executions of JavaScript. When using 8.0+, we recommend disabling server-side JavaScript and using operators of aggregation pipeline as more performant alternative. |
+| `minimumEnabledTlsProtocol` | `TLS1_2 \| TLS1_3` | No | Minimum Transport Layer Security (TLS) version that the cluster accepts for incoming connections. |
+| `noTableScan` | `boolean` | No | Flag that indicates whether the cluster disables executing any query that requires a collection scan to return results. |
+| `oplogMinRetentionHours` | `number \| null` | No | Minimum retention window for cluster's oplog expressed in hours. A value of null indicates that the cluster uses the default minimum oplog window that MongoDB Cloud calculates. |
+| `oplogSizeMB` | `number \| null` | No | Storage limit of cluster's oplog expressed in megabytes. A value of null indicates that the cluster uses the default oplog size that MongoDB Cloud calculates. |
+| `queryStatsLogVerbosity` | `number` | No | May be set to 1 (disabled) or 3 (enabled). When set to 3, Atlas will include redacted and anonymized `$queryStats` output in MongoDB logs. `$queryStats` output does not contain literals or field values. Enabling this setting might impact the performance of your cluster. |
+| `sampleRefreshIntervalBIConnector` | `number` | No | Interval in seconds at which the mongosqld process re-samples data to create its relational schema. |
+| `sampleSizeBIConnector` | `number` | No | Number of documents per database to sample when gathering schema information. |
+| `tlsCipherConfigMode` | `CUSTOM \| DEFAULT` | No | The TLS cipher suite configuration mode. The default mode uses the default cipher suites. The custom mode allows you to specify custom cipher suites for both TLS 1.2 and TLS 1.3. |
+| `transactionLifetimeLimitSeconds` | `number` | No | Lifetime, in seconds, of multi-document transactions. Atlas considers the transactions that exceed this limit as expired and so aborts them through a periodic clean-up process. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changeStreamOptionsPreAndPostImagesExpireAfterSeconds` | `number \| null` | No | The minimum pre- and post-image retention time in seconds. |
+| `chunkMigrationConcurrency` | `number \| null` | No | Number of threads on the source shard and the receiving shard for chunk migration. The number of threads should not exceed the half the total number of CPU cores in the sharded cluster. |
+| `customOpensslCipherConfigTls12` | `string[] \| null` | No | The custom OpenSSL cipher suite list for TLS 1.2. Requires `tlsCipherConfigMode` = `CUSTOM`; when `tlsCipherConfigMode` is omitted, supplying a non-empty list infers `CUSTOM`. |
+| `customOpensslCipherConfigTls13` | `string[] \| null` | No | The custom OpenSSL cipher suite list for TLS 1.3. Requires `tlsCipherConfigMode` = `CUSTOM`; when `tlsCipherConfigMode` is omitted, supplying a non-empty list infers `CUSTOM`. |
+| `defaultMaxTimeMS` | `number \| null` | No | Default time limit in milliseconds for individual read operations to complete. |
+| `defaultWriteConcern` | `string \| null` | No | Default level of acknowledgment requested from MongoDB for write operations when none is specified by the driver. |
+| `javascriptEnabled` | `boolean \| null` | No | Flag that indicates whether the cluster allows execution of operations that perform server-side executions of JavaScript. When using 8.0+, we recommend disabling server-side JavaScript and using operators of aggregation pipeline as more performant alternative. |
+| `minimumEnabledTlsProtocol` | `string \| null` | No | Minimum Transport Layer Security (TLS) version that the cluster accepts for incoming connections. |
+| `noTableScan` | `boolean \| null` | No | Flag that indicates whether the cluster disables executing any query that requires a collection scan to return results. |
+| `oplogMinRetentionHours` | `number \| null \| null` | No | Minimum retention window for cluster's oplog expressed in hours. A value of null indicates that the cluster uses the default minimum oplog window that MongoDB Cloud calculates. |
+| `oplogSizeMB` | `number \| null \| null` | No | Storage limit of cluster's oplog expressed in megabytes. A value of null indicates that the cluster uses the default oplog size that MongoDB Cloud calculates. |
+| `queryStatsLogVerbosity` | `number \| null` | No | May be set to 1 (disabled) or 3 (enabled). When set to 3, Atlas will include redacted and anonymized `$queryStats` output in MongoDB logs. `$queryStats` output does not contain literals or field values. Enabling this setting might impact the performance of your cluster. |
+| `sampleRefreshIntervalBIConnector` | `number \| null` | No | Interval in seconds at which the mongosqld process re-samples data to create its relational schema. |
+| `sampleSizeBIConnector` | `number \| null` | No | Number of documents per database to sample when gathering schema information. |
+| `tlsCipherConfigMode` | `string \| null` | No | The TLS cipher suite configuration mode. The default mode uses the default cipher suites. The custom mode allows you to specify custom cipher suites for both TLS 1.2 and TLS 1.3. |
+| `transactionLifetimeLimitSeconds` | `number \| null` | No | Lifetime, in seconds, of multi-document transactions. Atlas considers the transactions that exceed this limit as expired and so aborts them through a periodic clean-up process. |
+
+
+
+---
+
+## upgradeTenantUpgrade
+
+`clusters.upgradeTenantUpgrade`
+
+Upgrade One Shared-Tier Cluster: upgrades a shared-tier cluster to a Flex or Dedicated (M10+) cluster in the specified project
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.clusters.upgradeTenantUpgrade({ groupId: '5f43e7f0a1b2c3d4e5f60718', name: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `acceptDataRisksAndForceReplicaSetReconfig` | `string` | No | If reconfiguration is necessary to regain a primary due to a regional outage, submit this field alongside your topology reconfiguration to request a new regional outage resistant topology. Forced reconfigurations during an outage of the majority of electable nodes carry a risk of data loss if replicated writes (even majority committed writes) have not been replicated to the new primary node. MongoDB Atlas docs contain more information. To proceed with an operation which carries that risk, set `a |
+| `advancedConfiguration` | `object` | No | Group of settings that configures a subset of the advanced configuration details. |
+| `autoScaling` | `object` | No | Range of instance sizes to which your cluster can scale. |
+| `backupEnabled` | `boolean` | No | Flag that indicates whether the cluster can perform backups. If set to `true`, the cluster can perform backups. You must set this value to `true` for NVMe clusters. Backup uses Cloud Backups for dedicated clusters and Shared Cluster Backups for tenant clusters. If set to `false`, the cluster doesn't use MongoDB Cloud backups. |
+| `biConnector` | `object` | No | Settings needed to configure the MongoDB Connector for Business Intelligence for this cluster. |
+| `clusterType` | `REPLICASET \| SHARDED \| GEOSHARDED` | No | Configuration of nodes that comprise the cluster. |
+| `configServerManagementMode` | `ATLAS_MANAGED \| FIXED_TO_DEDICATED` | No | Config Server Management Mode for creating or updating a sharded cluster. When configured as `ATLAS_MANAGED`, Atlas may automatically switch the cluster's config server type for optimal performance and savings. When configured as `FIXED_TO_DEDICATED`, the cluster will always use a dedicated config server. |
+| `databaseEdition` | `CORE \| INFINITE` | No | Available in Public Preview: Optional field that indicates whether your cluster will be Atlas INFINITE or CORE. This field applies only to flex and shared clusters. You can set it only when you create the cluster, or when you upgrade a flex cluster to a dedicated cluster. This value is immutable once the dedicated cluster exists; attempting to change it on an update request returns an error. |
+| `deleteAfterCreationHours` | `number` | No | Number of hours after cluster creation that this cluster will be automatically deleted. This field is used to derive `deleteAfterDate` relative to `createDate`. When set to null or zero on cluster creation, the cluster will not be automatically deleted. When set to a positive value on cluster creation, the cluster will be automatically deleted after the specified number of hours. When updating this field on an existing (non-deleted) cluster, and this is set to null, then existing values are pres |
+| `diskSizeGB` | `number` | No | Storage capacity of instance data volumes expressed in gigabytes. Increase this number to add capacity. This value is not configurable on M0/M2/M5 clusters. MongoDB Cloud requires this parameter if you set `replicationSpecs`. If you specify a disk size below the minimum (10 GB), this parameter defaults to the minimum disk size value. Storage charge calculations depend on whether you choose the default value or a custom value. The maximum value for disk storage cannot exceed 50 times the maximum  |
+| `diskWarmingMode` | `FULLY_WARMED \| VISIBLE_EARLIER` | No | Disk warming mode selection. |
+| `encryptionAtRestProvider` | `NONE \| AWS \| AZURE \| GCP` | No | Cloud service provider that manages your customer keys to provide an additional layer of encryption at rest for the cluster. To enable customer key management for encryption at rest, the cluster `replicationSpecs[n].regionConfigs[m].{type}Specs.instanceSize` setting must be `M10` or higher and `"backupEnabled" : false` or omitted entirely. |
+| `globalClusterSelfManagedSharding` | `boolean` | No | Set this field to configure the Sharding Management Mode when creating a new Global Cluster. When set to false, the management mode is set to Atlas-Managed Sharding. This mode fully manages the sharding of your Global Cluster and is built to provide a seamless deployment experience. When set to true, the management mode is set to Self-Managed Sharding. This mode leaves the management of shards in your hands and is built to provide an advanced and flexible deployment experience. This setting cann |
+| `labels` | `object[]` | No | Deprecated: Cluster labels will be removed in a future release. We strongly recommend that you use Resource Tags instead. Collection of key-value pairs between 1 to 255 characters in length that tag and categorize the cluster. The MongoDB Cloud console doesn't display your labels. |
+| `mongoDBMajorVersion` | `string` | No | MongoDB major version of the cluster. On creation: Choose from the available versions of MongoDB, or leave unspecified for the current recommended default in the MongoDB Cloud platform. The recommended version is a recent Long Term Support version. The default is not guaranteed to be the most recently released version throughout the entire release cycle. For versions available in a specific project, see the linked documentation or use the API endpoint for [project LTS versions endpoint](#tag/Pro |
+| `mongoDBVersion` | `string` | No | Version of MongoDB that the cluster runs. |
+| `name` | `string` | Yes | Human-readable label that identifies the cluster. |
+| `numShards` | `number` | No | Number of shards up to 50 to deploy for a sharded cluster. The resource returns `1` to indicate a replica set and values of `2` and higher to indicate a sharded cluster. The returned value equals the number of shards in the cluster. |
+| `paused` | `boolean` | No | Flag that indicates whether the cluster is paused. |
+| `pitEnabled` | `boolean` | No | Flag that indicates whether the cluster uses continuous cloud backups. |
+| `providerBackupEnabled` | `boolean` | No | Flag that indicates whether the M10 or higher cluster can perform Cloud Backups. If set to `true`, the cluster can perform backups. If this and `backupEnabled` are set to `false`, the cluster doesn't use MongoDB Cloud backups. |
+| `providerSettings` | `object` | No | Group of cloud provider settings that configure the provisioned MongoDB hosts. |
+| `replicaSetScalingStrategy` | `SEQUENTIAL \| WORKLOAD_TYPE \| NODE_TYPE` | No | Set this field to configure the replica set scaling mode for your cluster. By default, Atlas scales under `WORKLOAD_TYPE`. This mode allows Atlas to scale your analytics nodes in parallel to your operational nodes. When configured as `SEQUENTIAL`, Atlas scales all nodes sequentially. This mode is intended for steady-state workloads and applications performing latency-sensitive secondary reads. When configured as `NODE_TYPE`, Atlas scales your electable nodes in parallel with your read-only and a |
+| `replicationFactor` | `3 \| 5 \| 7` | No | Deprecated: Use `replicationSpecs` instead. Number of members that belong to the replica set. Each member retains a copy of your databases, providing high availability and data redundancy. |
+| `replicationSpec` | `object` | No | Physical location where MongoDB Cloud provisions cluster nodes. |
+| `replicationSpecs` | `object[]` | No | List of settings that configure your cluster regions. - For Global Clusters, each object in the array represents one zone where MongoDB Cloud deploys your clusters nodes. - For non-Global sharded clusters and replica sets, the single object represents where MongoDB Cloud deploys your clusters nodes. |
+| `rootCertType` | `ISRGROOTX1` | No | Root Certificate Authority that MongoDB Atlas cluster uses. MongoDB Cloud supports Internet Security Research Group. |
+| `tags` | `object[]` | No | List that contains key-value pairs between 1 to 255 characters in length for tagging and categorizing the cluster. |
+| `terminationProtectionEnabled` | `boolean` | No | Flag that indicates whether termination protection is enabled on the cluster. If set to `true`, MongoDB Cloud won't delete the cluster. If set to `false`, MongoDB Cloud will delete the cluster. |
+| `versionReleaseSystem` | `LTS \| CONTINUOUS` | No | Method by which the cluster maintains the MongoDB versions. If value is `CONTINUOUS`, you must not specify `mongoDBMajorVersion`. |
+
+<AccordionGroup>
+<Accordion title="advancedConfiguration full type">
+
+```text
+{
+  customOpensslCipherConfigTls12?: (TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 | TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256)[],
+  customOpensslCipherConfigTls13?: (TLS_AES_256_GCM_SHA384 | TLS_CHACHA20_POLY1305_SHA256 | TLS_AES_128_GCM_SHA256 | TLS_AES_128_CCM_SHA256)[],
+  minimumEnabledTlsProtocol?: TLS1_2 | TLS1_3,
+  tlsCipherConfigMode?: CUSTOM | DEFAULT
+}
+```
+</Accordion>
+
+<Accordion title="autoScaling full type">
+
+```text
+{
+  compute?: {
+    enabled?: boolean,
+    scaleDownEnabled?: boolean
+  },
+  diskGBEnabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="biConnector full type">
+
+```text
+{
+  enabled?: boolean,
+  readPreference?: PRIMARY | SECONDARY | ANALYTICS
+}
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  key?: string,
+  value?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="providerSettings full type">
+
+```text
+{
+  providerName: string
+}
+```
+</Accordion>
+
+<Accordion title="replicationSpec full type">
+
+```text
+Record<string, {
+  analyticsNodes?: number,
+  electableNodes?: 0 | 3 | 5 | 7,
+  priority?: number,
+  readOnlyNodes?: number
+}>
+```
+</Accordion>
+
+<Accordion title="replicationSpecs full type">
+
+```text
+{
+  id?: string,
+  numShards?: number,
+  regionsConfig?: Record<string, {
+    analyticsNodes?: number,
+    electableNodes?: 0 | 3 | 5 | 7,
+    priority?: number,
+    readOnlyNodes?: number
+  }>,
+  zoneName?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acceptDataRisksAndForceReplicaSetReconfig` | `string \| null` | No | If reconfiguration is necessary to regain a primary due to a regional outage, submit this field alongside your topology reconfiguration to request a new regional outage resistant topology. Forced reconfigurations during an outage of the majority of electable nodes carry a risk of data loss if replicated writes (even majority committed writes) have not been replicated to the new primary node. MongoDB Atlas docs contain more information. To proceed with an operation which carries that risk, set `a |
+| `advancedConfiguration` | `object \| null` | No | Group of settings that configures a subset of the advanced configuration details. |
+| `autoScaling` | `object \| null` | No | Range of instance sizes to which your cluster can scale. |
+| `backupEnabled` | `boolean \| null` | No | Flag that indicates whether the cluster can perform backups. If set to `true`, the cluster can perform backups. You must set this value to `true` for NVMe clusters. Backup uses Cloud Backups for dedicated clusters and Shared Cluster Backups for tenant clusters. If set to `false`, the cluster doesn't use MongoDB Cloud backups. |
+| `biConnector` | `object \| null` | No | Settings needed to configure the MongoDB Connector for Business Intelligence for this cluster. |
+| `clusterType` | `string \| null` | No | Configuration of nodes that comprise the cluster. |
+| `configServerManagementMode` | `string \| null` | No | Config Server Management Mode for creating or updating a sharded cluster. When configured as `ATLAS_MANAGED`, Atlas may automatically switch the cluster's config server type for optimal performance and savings. When configured as `FIXED_TO_DEDICATED`, the cluster will always use a dedicated config server. |
+| `configServerType` | `string \| null` | No | Describes a sharded cluster's config server type. |
+| `connectionStrings` | `object \| null` | No | Collection of Uniform Resource Locators that point to the MongoDB database. |
+| `createDate` | `string \| null` | No | Date and time when MongoDB Cloud created this serverless instance. MongoDB Cloud represents this timestamp in ISO 8601 format in UTC. |
+| `databaseEdition` | `string \| null` | No | Available in Public Preview: Optional field that indicates whether your cluster will be Atlas INFINITE or CORE. This field applies only to flex and shared clusters. You can set it only when you create the cluster, or when you upgrade a flex cluster to a dedicated cluster. This value is immutable once the dedicated cluster exists; attempting to change it on an update request returns an error. |
+| `deleteAfterCreationHours` | `number \| null` | No | Number of hours after cluster creation that this cluster will be automatically deleted. This field is used to derive `deleteAfterDate` relative to `createDate`. When set to null or zero on cluster creation, the cluster will not be automatically deleted. When set to a positive value on cluster creation, the cluster will be automatically deleted after the specified number of hours. When updating this field on an existing (non-deleted) cluster, and this is set to null, then existing values are pres |
+| `deleteAfterDate` | `string \| null` | No | The date at which this cluster will be automatically deleted. This parameter expresses its value in the ISO 8601 timestamp format in UTC and is derived based on the `createDate` + `deleteAfterCreationHours`. |
+| `diskSizeGB` | `number \| null` | No | Storage capacity of instance data volumes expressed in gigabytes. Increase this number to add capacity. This value is not configurable on M0/M2/M5 clusters. MongoDB Cloud requires this parameter if you set `replicationSpecs`. If you specify a disk size below the minimum (10 GB), this parameter defaults to the minimum disk size value. Storage charge calculations depend on whether you choose the default value or a custom value. The maximum value for disk storage cannot exceed 50 times the maximum  |
+| `diskWarmingMode` | `string \| null` | No | Disk warming mode selection. |
+| `effectiveDatabaseEdition` | `string \| null` | No | Available in Public Preview: Field that represents whether your cluster is Atlas INFINITE or CORE. This field applies only to flex and shared clusters. This is read-only and always returned in the response. It reflects the actual cluster state. This value matches `databaseEdition` if it was set, otherwise it reflects the default database edition assigned to the cluster. |
+| `encryptionAtRestProvider` | `string \| null` | No | Cloud service provider that manages your customer keys to provide an additional layer of encryption at rest for the cluster. To enable customer key management for encryption at rest, the cluster `replicationSpecs[n].regionConfigs[m].{type}Specs.instanceSize` setting must be `M10` or higher and `"backupEnabled" : false` or omitted entirely. |
+| `featureCompatibilityVersion` | `string \| null` | No | Feature compatibility version of the cluster. |
+| `featureCompatibilityVersionExpirationDate` | `string \| null` | No | Feature compatibility version expiration date. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `globalClusterSelfManagedSharding` | `boolean \| null` | No | Set this field to configure the Sharding Management Mode when creating a new Global Cluster. When set to false, the management mode is set to Atlas-Managed Sharding. This mode fully manages the sharding of your Global Cluster and is built to provide a seamless deployment experience. When set to true, the management mode is set to Self-Managed Sharding. This mode leaves the management of shards in your hands and is built to provide an advanced and flexible deployment experience. This setting cann |
+| `groupId` | `string \| null` | No | Unique 24-hexadecimal character string that identifies the project. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the cluster. |
+| `labels` | `object[] \| null` | No | Deprecated: Cluster labels will be removed in a future release. We strongly recommend that you use Resource Tags instead. Collection of key-value pairs between 1 to 255 characters in length that tag and categorize the cluster. The MongoDB Cloud console doesn't display your labels. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `mongoDBEmployeeAccessGrant` | `object \| null` | No | MongoDB employee granted access level and expiration for a cluster. |
+| `mongoDBMajorVersion` | `string \| null` | No | MongoDB major version of the cluster. On creation: Choose from the available versions of MongoDB, or leave unspecified for the current recommended default in the MongoDB Cloud platform. The recommended version is a recent Long Term Support version. The default is not guaranteed to be the most recently released version throughout the entire release cycle. For versions available in a specific project, see the linked documentation or use the API endpoint for [project LTS versions endpoint](#tag/Pro |
+| `mongoDBVersion` | `string \| null` | No | Version of MongoDB that the cluster runs. |
+| `mongoURI` | `string \| null` | No | Base connection string that you can use to connect to the cluster. MongoDB Cloud displays the string only after the cluster starts, not while it builds the cluster. |
+| `mongoURIUpdated` | `string \| null` | No | Date and time when someone last updated the connection string. MongoDB Cloud represents this timestamp in ISO 8601 format in UTC. |
+| `mongoURIWithOptions` | `string \| null` | No | Connection string that you can use to connect to the cluster including the `replicaSet`, `ssl`, and `authSource` query parameters with values appropriate for the cluster. You may need to add MongoDB database users. The response returns this parameter once the cluster can receive requests, not while it builds the cluster. |
+| `name` | `string \| null` | No | Human-readable label that identifies the cluster. |
+| `numShards` | `number \| null` | No | Number of shards up to 50 to deploy for a sharded cluster. The resource returns `1` to indicate a replica set and values of `2` and higher to indicate a sharded cluster. The returned value equals the number of shards in the cluster. |
+| `paused` | `boolean \| null` | No | Flag that indicates whether the cluster is paused. |
+| `pitEnabled` | `boolean \| null` | No | Flag that indicates whether the cluster uses continuous cloud backups. |
+| `providerBackupEnabled` | `boolean \| null` | No | Flag that indicates whether the M10 or higher cluster can perform Cloud Backups. If set to `true`, the cluster can perform backups. If this and `backupEnabled` are set to `false`, the cluster doesn't use MongoDB Cloud backups. |
+| `providerSettings` | `object \| null` | No | Group of cloud provider settings that configure the provisioned MongoDB hosts. |
+| `replicaSetScalingStrategy` | `string \| null` | No | Set this field to configure the replica set scaling mode for your cluster. By default, Atlas scales under `WORKLOAD_TYPE`. This mode allows Atlas to scale your analytics nodes in parallel to your operational nodes. When configured as `SEQUENTIAL`, Atlas scales all nodes sequentially. This mode is intended for steady-state workloads and applications performing latency-sensitive secondary reads. When configured as `NODE_TYPE`, Atlas scales your electable nodes in parallel with your read-only and a |
+| `replicationFactor` | `number \| null` | No | Deprecated: Use `replicationSpecs` instead. Number of members that belong to the replica set. Each member retains a copy of your databases, providing high availability and data redundancy. |
+| `replicationSpec` | `object \| null` | No | Physical location where MongoDB Cloud provisions cluster nodes. |
+| `replicationSpecs` | `object[] \| null` | No | List of settings that configure your cluster regions. - For Global Clusters, each object in the array represents one zone where MongoDB Cloud deploys your clusters nodes. - For non-Global sharded clusters and replica sets, the single object represents where MongoDB Cloud deploys your clusters nodes. |
+| `rootCertType` | `string \| null` | No | Root Certificate Authority that MongoDB Atlas cluster uses. MongoDB Cloud supports Internet Security Research Group. |
+| `srvAddress` | `string \| null` | No | Connection string that you can use to connect to the cluster. The `+srv` modifier forces the connection to use Transport Layer Security (TLS). The `mongoURI` parameter lists additional options. |
+| `stateName` | `string \| null` | No | Human-readable label that indicates any current activity being taken on this cluster by the Atlas control plane. With the exception of CREATING and DELETING states, clusters should always be available and have a Primary node even when in states indicating ongoing activity. - `IDLE`: Atlas is making no changes to this cluster and all changes requested via the UI or API can be assumed to have been applied. - `CREATING`: A cluster being provisioned for the very first time returns state CREATING unt |
+| `tags` | `object[] \| null` | No | List that contains key-value pairs between 1 to 255 characters in length for tagging and categorizing the cluster. |
+| `terminationProtectionEnabled` | `boolean \| null` | No | Flag that indicates whether termination protection is enabled on the cluster. If set to `true`, MongoDB Cloud won't delete the cluster. If set to `false`, MongoDB Cloud will delete the cluster. |
+| `versionReleaseSystem` | `string \| null` | No | Method by which the cluster maintains the MongoDB versions. If value is `CONTINUOUS`, you must not specify `mongoDBMajorVersion`. |
+
+<AccordionGroup>
+<Accordion title="advancedConfiguration full type">
+
+```text
+{
+  customOpensslCipherConfigTls12?: string[] | null,
+  customOpensslCipherConfigTls13?: string[] | null,
+  minimumEnabledTlsProtocol?: string | null,
+  tlsCipherConfigMode?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="autoScaling full type">
+
+```text
+{
+  compute?: {
+    enabled?: boolean | null,
+    scaleDownEnabled?: boolean | null
+  } | null,
+  diskGBEnabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="biConnector full type">
+
+```text
+{
+  enabled?: boolean | null,
+  readPreference?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="connectionStrings full type">
+
+```text
+{
+  awsPrivateLink?: Record<string, string> | null,
+  awsPrivateLinkSrv?: Record<string, string> | null,
+  private?: string | null,
+  privateEndpoint?: {
+    connectionString?: string | null,
+    endpoints?: {
+      endpointId?: string | null,
+      providerName?: string | null,
+      region?: string | null
+    }[] | null,
+    srvConnectionString?: string | null,
+    srvShardOptimizedConnectionString?: string | null,
+    type?: string | null
+  }[] | null,
+  privateSrv?: string | null,
+  standard?: string | null,
+  standardSrv?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="mongoDBEmployeeAccessGrant full type">
+
+```text
+{
+  expirationTime?: string | null,
+  grantType?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="providerSettings full type">
+
+```text
+{
+  providerName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replicationSpec full type">
+
+```text
+Record<string, {
+  analyticsNodes?: number | null,
+  electableNodes?: number | null,
+  priority?: number | null,
+  readOnlyNodes?: number | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="replicationSpecs full type">
+
+```text
+{
+  id?: string | null,
+  numShards?: number | null,
+  regionsConfig?: Record<string, {
+    analyticsNodes?: number | null,
+    electableNodes?: number | null,
+    priority?: number | null,
+    readOnlyNodes?: number | null
+  }> | null,
+  zoneName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validateGroupClusterConfigurations
+
+`clusters.validateGroupClusterConfigurations`
+
+Validate One Cluster Configuration: checks if the given cluster configuration is valid and ready to be used to create or edit a cluster
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.clusters.validateGroupClusterConfigurations({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	clusterDescription: {},
+	editing: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `useEffectiveInstanceFields` | `boolean` | No | When true, hardware specification fields for autoscaling-enabled clusters are resolved to their effective (current operational) values before validating an edit. When false (default), the client-specified values are validated. Set this to match the header sent on the corresponding cluster update. |
+| `useEffectiveFieldsReplicationSpecs` | `boolean` | No | Controls how `replicationSpecs` are interpreted for auto-sharded clusters when validating an edit. When false (default), `replicationSpecs` is treated as the actual cluster state. |
+| `advancedConfiguration` | `object` | No | Advanced MongoDB process configuration options applied to the cluster. |
+| `clusterDescription` | `object` | Yes | Configuration of a MongoDB Atlas cluster, including its replication topology, instance sizing, storage, and operational settings. |
+| `clusterName` | `string` | No | Name of the existing cluster to validate against when editing is true. |
+| `editing` | `boolean` | Yes | When true, validates the configuration as an update to an existing cluster. When false, validates as a new cluster create. |
+| `searchDeploymentSpec` | `object` | No | Hardware specification for the Search Nodes that back a search deployment. |
+| `tags` | `object[]` | No | Optional list of resource tags. |
+
+<AccordionGroup>
+<Accordion title="advancedConfiguration full type">
+
+```text
+{
+  changeStreamOptionsPreAndPostImagesExpireAfterSeconds?: number,
+  chunkMigrationConcurrency?: number,
+  customOpensslCipherConfigTls12?: (TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 | TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256)[],
+  customOpensslCipherConfigTls13?: (TLS_AES_256_GCM_SHA384 | TLS_CHACHA20_POLY1305_SHA256 | TLS_AES_128_GCM_SHA256 | TLS_AES_128_CCM_SHA256)[],
+  defaultMaxTimeMS?: number,
+  defaultWriteConcern?: string,
+  javascriptEnabled?: boolean,
+  minimumEnabledTlsProtocol?: TLS1_2 | TLS1_3,
+  noTableScan?: boolean,
+  oplogMinRetentionHours?: number | null,
+  oplogSizeMB?: number | null,
+  queryStatsLogVerbosity?: number,
+  sampleRefreshIntervalBIConnector?: number,
+  sampleSizeBIConnector?: number,
+  tlsCipherConfigMode?: CUSTOM | DEFAULT,
+  transactionLifetimeLimitSeconds?: number
+}
+```
+</Accordion>
+
+<Accordion title="clusterDescription full type">
+
+```text
+{
+  acceptDataRisksAndForceReplicaSetReconfig?: string,
+  adaptiveCapacity?: ENABLED | DISABLED | null,
+  advancedConfiguration?: {
+    customOpensslCipherConfigTls12?: (TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384 | TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256)[],
+    customOpensslCipherConfigTls13?: (TLS_AES_256_GCM_SHA384 | TLS_CHACHA20_POLY1305_SHA256 | TLS_AES_128_GCM_SHA256 | TLS_AES_128_CCM_SHA256)[],
+    minimumEnabledTlsProtocol?: TLS1_2 | TLS1_3,
+    tlsCipherConfigMode?: CUSTOM | DEFAULT
+  },
+  backupEnabled?: boolean,
+  biConnector?: {
+    enabled?: boolean,
+    readPreference?: PRIMARY | SECONDARY | ANALYTICS
+  },
+  clusterType?: REPLICASET | SHARDED | GEOSHARDED,
+  configServerManagementMode?: ATLAS_MANAGED | FIXED_TO_DEDICATED,
+  connectionStrings?: {
+  },
+  databaseEdition?: CORE | INFINITE,
+  diskWarmingMode?: FULLY_WARMED | VISIBLE_EARLIER,
+  encryptionAtRestProvider?: NONE | AWS | AZURE | GCP,
+  globalClusterSelfManagedSharding?: boolean,
+  labels?: {
+    key?: string,
+    value?: string
+  }[],
+  mongoDBEmployeeAccessGrant?: {
+    expirationTime: string,
+    grantType: CLUSTER_DATABASE_LOGS | CLUSTER_INFRASTRUCTURE | CLUSTER_INFRASTRUCTURE_AND_APP_SERVICES_SYNC_DATA
+  },
+  mongoDBMajorVersion?: string,
+  name?: string,
+  paused?: boolean,
+  pitEnabled?: boolean,
+  redactClientLogData?: boolean,
+  replicaSetScalingStrategy?: SEQUENTIAL | WORKLOAD_TYPE | NODE_TYPE,
+  replicationSpecs?: {
+    regionConfigs?: {
+      electableSpecs?: {
+        diskIOPS?: number,
+        diskSizeGB?: number,
+        ebsVolumeType?: STANDARD | PROVISIONED | HIGH_PERFORMANCE,
+        instanceSize?: M10 | M20 | M30 | M40 | M50 | M60 | M80 | M100 | M140 | M200 | M300 | R40 | R50 | R60 | R80 | R200 | R300 | R400 | R700 | M40_NVME | M50_NVME | M60_NVME | M80_NVME | M200_NVME | M400_NVME | M30_GEN_2 | M40_GEN_2 | M50_GEN_2 | M60_GEN_2 | M80_GEN_2 | M140_GEN_2 | M200_GEN_2 | M300_GEN_2 | M700_GEN_2 | R40_GEN_2 | R50_GEN_2 | R60_GEN_2 | R80_GEN_2 | R200_GEN_2 | R300_GEN_2 | R400_GEN_2 | R700_GEN_2 | M40_NVME_GEN_2 | M50_NVME_GEN_2 | M60_NVME_GEN_2 | M80_NVME_GEN_2 | M200_NVME_GEN_2 | M400_NVME_GEN_2,
+        nodeCount?: number
+      } | {
+        diskIOPS?: number,
+        diskSizeGB?: number,
+        instanceSize?: M10 | M20 | M30 | M40 | M50 | M60 | M80 | M90 | M200 | R40 | R50 | R60 | R80 | R200 | R300 | R400 | M60_NVME | M80_NVME | M200_NVME | M300_NVME | M400_NVME | M600_NVME,
+        nodeCount?: number
+      } | {
+        diskIOPS?: number,
+        diskSizeGB?: number,
+        instanceSize?: M10 | M20 | M30 | M40 | M50 | M60 | M80 | M140 | M200 | M250 | M300 | M400 | R40 | R50 | R60 | R80 | R200 | R300 | R400 | R600 | M30_GEN_2 | M40_GEN_2 | M50_GEN_2 | M60_GEN_2 | M80_GEN_2 | M140_GEN_2 | M200_GEN_2 | M300_GEN_2 | M700_GEN_2 | R40_GEN_2 | R50_GEN_2 | R60_GEN_2 | R80_GEN_2 | R200_GEN_2 | R300_GEN_2 | R400_GEN_2,
+        nodeCount?: number
+      } | {
+        diskSizeGB?: number,
+        instanceSize?: M0 | M2 | M5
+      },
+      priority?: number,
+      providerName?: AWS | AZURE | GCP | TENANT,
+      regionName?: US_GOV_WEST_1 | US_GOV_EAST_1 | US_EAST_1 | US_EAST_2 | US_WEST_1 | US_WEST_2 | CA_CENTRAL_1 | EU_NORTH_1 | EU_WEST_1 | EU_WEST_2 | EU_WEST_3 | EU_CENTRAL_1 | EU_CENTRAL_2 | AP_EAST_1 | AP_EAST_2 | AP_NORTHEAST_1 | AP_NORTHEAST_2 | AP_NORTHEAST_3 | AP_SOUTHEAST_1 | AP_SOUTHEAST_2 | AP_SOUTHEAST_3 | AP_SOUTHEAST_4 | AP_SOUTHEAST_5 | AP_SOUTHEAST_6 | AP_SOUTHEAST_7 | AP_SOUTH_1 | AP_SOUTH_2 | SA_EAST_1 | CN_NORTH_1 | CN_NORTHWEST_1 | ME_SOUTH_1 | ME_CENTRAL_1 | AF_SOUTH_1 | EU_SOUTH_1 | EU_SOUTH_2 | IL_CENTRAL_1 | CA_WEST_1 | MX_CENTRAL_1 | GLOBAL | US_CENTRAL | US_EAST | US_EAST_2 | US_NORTH_CENTRAL | US_WEST | US_SOUTH_CENTRAL | EUROPE_NORTH | EUROPE_WEST | US_WEST_CENTRAL | US_WEST_2 | US_WEST_3 | CANADA_EAST | CANADA_CENTRAL | BRAZIL_SOUTH | BRAZIL_SOUTHEAST | AUSTRALIA_CENTRAL | AUSTRALIA_CENTRAL_2 | AUSTRALIA_EAST | AUSTRALIA_SOUTH_EAST | GERMANY_WEST_CENTRAL | GERMANY_NORTH | SWEDEN_CENTRAL | SWEDEN_SOUTH | SWITZERLAND_NORTH | SWITZERLAND_WEST | UK_SOUTH | UK_WEST | NORWAY_EAST | NORWAY_WEST | INDIA_CENTRAL | INDIA_SOUTH | INDIA_WEST | CHINA_EAST | CHINA_NORTH | ASIA_EAST | JAPAN_EAST | JAPAN_WEST | ASIA_SOUTH_EAST | KOREA_CENTRAL | KOREA_SOUTH | FRANCE_CENTRAL | FRANCE_SOUTH | SOUTH_AFRICA_NORTH | SOUTH_AFRICA_WEST | UAE_CENTRAL | UAE_NORTH | QATAR_CENTRAL | POLAND_CENTRAL | ISRAEL_CENTRAL | ITALY_NORTH | SPAIN_CENTRAL | MEXICO_CENTRAL | NEW_ZEALAND_NORTH | US_GOV_VIRGINIA | US_GOV_ARIZONA | US_GOV_TEXAS | EASTERN_US | EASTERN_US_AW | US_EAST_4 | US_EAST_4_AW | US_EAST_5 | US_EAST_5_AW | US_WEST_2 | US_WEST_2_AW | US_WEST_3 | US_WEST_3_AW | US_WEST_4 | US_WEST_4_AW | US_SOUTH_1 | US_SOUTH_1_AW | CENTRAL_US | CENTRAL_US_AW | WESTERN_US | WESTERN_US_AW | NORTH_AMERICA_NORTHEAST_1 | NORTH_AMERICA_NORTHEAST_2 | NORTH_AMERICA_SOUTH_1 | SOUTH_AMERICA_EAST_1 | SOUTH_AMERICA_WEST_1 | WESTERN_EUROPE | EUROPE_NORTH_1 | EUROPE_WEST_2 | EUROPE_WEST_3 | EUROPE_WEST_4 | EUROPE_WEST_6 | EUROPE_WEST_8 | EUROPE_WEST_9 | EUROPE_WEST_10 | EUROPE_WEST_12 | EUROPE_SOUTHWEST_1 | EUROPE_CENTRAL_2 | MIDDLE_EAST_CENTRAL_1 | MIDDLE_EAST_CENTRAL_2 | MIDDLE_EAST_WEST_1 | AUSTRALIA_SOUTHEAST_1 | AUSTRALIA_SOUTHEAST_2 | AFRICA_SOUTH_1 | EASTERN_ASIA_PACIFIC | NORTHEASTERN_ASIA_PACIFIC | SOUTHEASTERN_ASIA_PACIFIC | ASIA_EAST_2 | ASIA_NORTHEAST_2 | ASIA_NORTHEAST_3 | ASIA_SOUTH_1 | ASIA_SOUTH_2 | ASIA_SOUTHEAST_2
+    }[],
+    zoneName?: string
+  }[],
+  retainBackups?: boolean,
+  rootCertType?: ISRGROOTX1,
+  searchAutoMigration?: {
+    disabled?: boolean
+  },
+  tags?: {
+    key: string,
+    value: string
+  }[],
+  terminationProtectionEnabled?: boolean,
+  useAwsTimeBasedSnapshotCopyForFastInitialSync?: boolean,
+  versionReleaseSystem?: LTS | CONTINUOUS
+}
+```
+</Accordion>
+
+<Accordion title="searchDeploymentSpec full type">
+
+```text
+{
+  instanceSize: S10_HIGHCPU | S20_HIGHCPU_NVME | S30_HIGHCPU_NVME | S40_HIGHCPU_NVME | S50_HIGHCPU_NVME | S60_HIGHCPU_NVME | S70_HIGHCPU_NVME | S80_HIGHCPU_NVME | S30_LOWCPU_NVME | S40_LOWCPU_NVME | S50_LOWCPU_NVME | S60_LOWCPU_NVME | S70_LOWCPU_NVME | S80_LOWCPU_NVME | S90_LOWCPU_NVME | S100_LOWCPU_NVME | S110_LOWCPU_NVME | S120_LOWCPU_NVME | S130_LOWCPU_NVME | S135_LOWCPU_NVME | S140_LOWCPU_NVME | S40_STORAGE_NVME | S50_STORAGE_NVME | S60_STORAGE_NVME | S70_STORAGE_NVME | S80_STORAGE_NVME | S90_STORAGE_NVME,
+  nodeCount: number
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `object[] \| null` | No | List of validation errors, present only when valid is false. |
+| `valid` | `boolean \| null` | No | Whether the cluster configuration is valid. |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  errorCode?: string | null,
+  validationIssue?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

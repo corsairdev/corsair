@@ -1,0 +1,715 @@
+---
+title: "Plaid API: Investments"
+sidebarTitle: "Investments"
+description: "Plaid API reference for Investments: 4 `plaid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Plaid API reference](/plugins/plaid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## auth.get
+
+`investments.auth.get`
+
+Get data needed to authorize an investments transfer.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.investments.auth.get({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | Yes | The access token associated with the Item for which data is being requested. |
+| `options` | `object` | No | An optional object to filter `/investments/auth/get` results. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  account_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounts` | `object[] \| null` | No | The accounts for which data is being retrieved |
+| `holdings` | `object[] \| null` | No | The holdings belonging to investment accounts associated with the Item. Details of the securities in the holdings are provided in the `securities` field. |
+| `securities` | `object[] \| null` | No | Objects describing the securities held in the accounts associated with the Item. |
+| `owners` | `object[] \| null` | No | Information about the account owners for the accounts associated with the Item. |
+| `numbers` | `object \| null` | No | Identifying information for transferring holdings to an investment account. |
+| `data_sources` | `object \| null` | No | Object with metadata pertaining to the source of data for the account numbers, owners, and holdings that are returned. |
+| `account_details_401k` | `object[] \| null` | No | Additional information for accounts of 401k subtype. |
+| `item` | `object \| null` | No | Metadata about the Item. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  account_id?: string | null,
+  balances?: {
+    available?: (number | null)& (number | null) | null,
+    current?: (number | null)& (number | null) | null,
+    limit?: (number | null)& (number | null) | null,
+    iso_currency_code?: (string | null)& (string | null) | null,
+    unofficial_currency_code?: (string | null)& (string | null) | null,
+    last_updated_datetime?: (string | null)& (string | null) | null,
+    margin_loan_amount?: number | null | null
+  } | null,
+  mask?: (string | null)& (string | null) | null,
+  name?: string & string | null,
+  official_name?: (string | null)& (string | null) | null,
+  type?: string | null,
+  subtype?: string | null | null,
+  verification_status?: string | null,
+  verification_name?: string & string | null,
+  verification_insights?: {
+    name_match_score?: number | null | null,
+    network_status?: {
+      has_numbers_match?: boolean | null,
+      is_numbers_match_verified?: boolean | null
+    } | null | null,
+    previous_returns?: {
+      has_previous_administrative_return?: boolean | null
+    } | null | null,
+    account_number_format?: string | null
+  } | null | null,
+  persistent_account_id?: string | null,
+  apy?: number | null | null,
+  holder_category?: string | null | null,
+  paired_account_id?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="holdings full type">
+
+```text
+{
+  account_id?: string | null,
+  security_id?: string | null,
+  institution_price?: number | null | null,
+  institution_price_as_of?: string | null | null,
+  institution_price_datetime?: string | null | null,
+  institution_value?: number | null | null,
+  cost_basis?: number | null | null,
+  quantity?: number | null | null,
+  iso_currency_code?: string | null | null,
+  unofficial_currency_code?: string | null | null,
+  vested_quantity?: number | null | null,
+  vested_value?: number | null | null,
+  tax_lots?: {
+    institution_lot_id?: string | null | null,
+    original_purchase_datetime?: string | null | null,
+    quantity?: number | null | null,
+    purchase_price?: number | null | null,
+    cost_basis?: number | null | null,
+    current_value?: number | null | null,
+    position_type?: string | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="securities full type">
+
+```text
+{
+  security_id?: string | null,
+  isin?: string | null | null,
+  cusip?: string | null | null,
+  sedol?: string | null | null,
+  institution_security_id?: string | null | null,
+  institution_id?: string | null | null,
+  proxy_security_id?: string | null | null,
+  name?: string | null | null,
+  ticker_symbol?: string | null | null,
+  is_cash_equivalent?: boolean | null | null,
+  type?: string | null | null,
+  subtype?: string | null | null,
+  close_price?: number | null | null,
+  close_price_as_of?: string | null | null,
+  update_datetime?: string | null | null,
+  iso_currency_code?: string | null | null,
+  unofficial_currency_code?: string | null | null,
+  market_identifier_code?: string | null | null,
+  sector?: string | null | null,
+  industry?: string | null | null,
+  cfi_code?: string | null | null,
+  figi?: string | null | null,
+  option_contract?: {
+    contract_type?: string | null,
+    expiration_date?: string | null,
+    strike_price?: number | null,
+    underlying_security_ticker?: string | null
+  } | null | null,
+  fixed_income?: {
+    yield_rate?: {
+      percentage?: number | null,
+      type?: string | null | null
+    } | null | null,
+    maturity_date?: string | null | null,
+    issue_date?: string | null | null,
+    face_value?: number | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="owners full type">
+
+```text
+{
+  account_id?: string | null,
+  names?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="numbers full type">
+
+```text
+{
+  acats?: {
+    account_id?: string | null,
+    account?: string | null,
+    dtc_numbers?: string[] | null
+  }[] | null,
+  aton?: {
+    account_id?: string | null,
+    account?: string | null
+  }[] | null,
+  retirement_401k?: {
+    account_id?: string | null,
+    plan?: string | null,
+    account?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data_sources full type">
+
+```text
+{
+  numbers?: string | null,
+  owners?: string | null,
+  holdings?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="account_details_401k full type">
+
+```text
+{
+  account_id?: string | null,
+  fee_details?: {
+    account_fee_count_12m?: number | null,
+    account_fee_amount_12m?: number | null
+  } | null,
+  contribution_details?: {
+    last_contribution_transactions?: {
+      investment_transaction_id?: string | null,
+      cancel_transaction_id?: string | null | null,
+      account_id?: string | null,
+      security_id?: string | null | null,
+      date?: string | null,
+      transaction_datetime?: string | null | null,
+      name?: string | null | null,
+      quantity?: number | null | null,
+      amount?: number | null | null,
+      price?: number | null | null,
+      fees?: number | null | null,
+      type?: string | null | null,
+      subtype?: string | null | null,
+      iso_currency_code?: string | null | null,
+      unofficial_currency_code?: string | null | null
+    }[] | null,
+    contribution_count_1m?: number | null,
+    contribution_amount_1m?: number | null,
+    contribution_count_6m?: number | null,
+    contribution_amount_6m?: number | null,
+    contribution_count_12m?: number | null,
+    contribution_amount_12m?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="item full type">
+
+```text
+{
+  item_id?: string | null,
+  institution_id?: string | null | null,
+  institution_name?: string | null | null,
+  webhook?: string | null | null,
+  auth_method?: string | null | null,
+  error?: {
+    error_type?: string | null,
+    error_code?: string | null,
+    error_code_reason?: string | null | null,
+    error_message?: string | null,
+    display_message?: string | null | null,
+    request_id?: string | null,
+    causes?: any[] | null,
+    status?: number | null | null,
+    documentation_url?: string | null,
+    suggested_action?: string | null | null,
+    required_account_subtypes?: string[] | null,
+    provided_account_subtypes?: string[] | null
+  } | null | null,
+  available_products?: string[] | null,
+  billed_products?: string[] | null,
+  products?: string[] | null,
+  consented_products?: string[] | null,
+  consent_expiration_time?: string | null | null,
+  update_type?: string | null,
+  paired_item_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## holdings.get
+
+`investments.holdings.get`
+
+Get Investment holdings.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.investments.holdings.get({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | Yes | The access token associated with the Item for which data is being requested. |
+| `options` | `object` | No | An optional object to filter `/investments/holdings/get` results. If provided, must not be `null`. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  account_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounts` | `object[] \| null` | No | The accounts associated with the Item |
+| `holdings` | `object[] \| null` | No | The holdings belonging to investment accounts associated with the Item. Details of the securities in the holdings are provided in the `securities` field. |
+| `securities` | `object[] \| null` | No | Objects describing the securities held in the accounts associated with the Item. |
+| `item` | `object \| null` | No | Metadata about the Item. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+| `is_investments_fallback_item` | `boolean \| null` | No | When true, this field indicates that the Item's portfolio was manually created with the Investments Fallback flow. |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  account_id?: string | null,
+  balances?: {
+    available?: (number | null)& (number | null) | null,
+    current?: (number | null)& (number | null) | null,
+    limit?: (number | null)& (number | null) | null,
+    iso_currency_code?: (string | null)& (string | null) | null,
+    unofficial_currency_code?: (string | null)& (string | null) | null,
+    last_updated_datetime?: (string | null)& (string | null) | null,
+    margin_loan_amount?: number | null | null
+  } | null,
+  mask?: (string | null)& (string | null) | null,
+  name?: string & string | null,
+  official_name?: (string | null)& (string | null) | null,
+  type?: string | null,
+  subtype?: string | null | null,
+  verification_status?: string | null,
+  verification_name?: string & string | null,
+  verification_insights?: {
+    name_match_score?: number | null | null,
+    network_status?: {
+      has_numbers_match?: boolean | null,
+      is_numbers_match_verified?: boolean | null
+    } | null | null,
+    previous_returns?: {
+      has_previous_administrative_return?: boolean | null
+    } | null | null,
+    account_number_format?: string | null
+  } | null | null,
+  persistent_account_id?: string | null,
+  apy?: number | null | null,
+  holder_category?: string | null | null,
+  paired_account_id?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="holdings full type">
+
+```text
+{
+  account_id?: string | null,
+  security_id?: string | null,
+  institution_price?: number | null | null,
+  institution_price_as_of?: string | null | null,
+  institution_price_datetime?: string | null | null,
+  institution_value?: number | null | null,
+  cost_basis?: number | null | null,
+  quantity?: number | null | null,
+  iso_currency_code?: string | null | null,
+  unofficial_currency_code?: string | null | null,
+  vested_quantity?: number | null | null,
+  vested_value?: number | null | null,
+  tax_lots?: {
+    institution_lot_id?: string | null | null,
+    original_purchase_datetime?: string | null | null,
+    quantity?: number | null | null,
+    purchase_price?: number | null | null,
+    cost_basis?: number | null | null,
+    current_value?: number | null | null,
+    position_type?: string | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="securities full type">
+
+```text
+{
+  security_id?: string | null,
+  isin?: string | null | null,
+  cusip?: string | null | null,
+  sedol?: string | null | null,
+  institution_security_id?: string | null | null,
+  institution_id?: string | null | null,
+  proxy_security_id?: string | null | null,
+  name?: string | null | null,
+  ticker_symbol?: string | null | null,
+  is_cash_equivalent?: boolean | null | null,
+  type?: string | null | null,
+  subtype?: string | null | null,
+  close_price?: number | null | null,
+  close_price_as_of?: string | null | null,
+  update_datetime?: string | null | null,
+  iso_currency_code?: string | null | null,
+  unofficial_currency_code?: string | null | null,
+  market_identifier_code?: string | null | null,
+  sector?: string | null | null,
+  industry?: string | null | null,
+  cfi_code?: string | null | null,
+  figi?: string | null | null,
+  option_contract?: {
+    contract_type?: string | null,
+    expiration_date?: string | null,
+    strike_price?: number | null,
+    underlying_security_ticker?: string | null
+  } | null | null,
+  fixed_income?: {
+    yield_rate?: {
+      percentage?: number | null,
+      type?: string | null | null
+    } | null | null,
+    maturity_date?: string | null | null,
+    issue_date?: string | null | null,
+    face_value?: number | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="item full type">
+
+```text
+{
+  item_id?: string | null,
+  institution_id?: string | null | null,
+  institution_name?: string | null | null,
+  webhook?: string | null | null,
+  auth_method?: string | null | null,
+  error?: {
+    error_type?: string | null,
+    error_code?: string | null,
+    error_code_reason?: string | null | null,
+    error_message?: string | null,
+    display_message?: string | null | null,
+    request_id?: string | null,
+    causes?: any[] | null,
+    status?: number | null | null,
+    documentation_url?: string | null,
+    suggested_action?: string | null | null,
+    required_account_subtypes?: string[] | null,
+    provided_account_subtypes?: string[] | null
+  } | null | null,
+  available_products?: string[] | null,
+  billed_products?: string[] | null,
+  products?: string[] | null,
+  consented_products?: string[] | null,
+  consent_expiration_time?: string | null | null,
+  update_type?: string | null,
+  paired_item_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refresh
+
+`investments.refresh`
+
+Refresh investment data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.investments.refresh({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | Yes | The access token associated with the Item for which data is being requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## transactions.get
+
+`investments.transactions.get`
+
+Get investment transactions.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.investments.transactions.get({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==', start_date: '2026-01-01', end_date: '2026-03-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | Yes | The access token associated with the Item for which data is being requested. |
+| `start_date` | `string` | Yes | The earliest date for which to fetch transaction history. Dates should be formatted as YYYY-MM-DD. Plaid returns all investment transaction history stored for the Item (up to 2 years prior to the initial linking of the Item). |
+| `end_date` | `string` | Yes | The most recent date for which to fetch transaction history. Dates should be formatted as YYYY-MM-DD. |
+| `options` | `object` | No | An optional object to filter `/investments/transactions/get` results. If provided, must be non-`null`. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  account_ids?: string[],
+  count?: number,
+  offset?: number,
+  async_update?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | No | Metadata about the Item. |
+| `accounts` | `object[] \| null` | No | The accounts for which transaction history is being fetched. |
+| `securities` | `object[] \| null` | No | All securities for which there is a corresponding transaction being fetched. |
+| `investment_transactions` | `object[] \| null` | No | The transactions being fetched |
+| `total_investment_transactions` | `number \| null` | No | The total number of transactions available within the date range specified. If `total_investment_transactions` is larger than the size of the `investment_transactions` array, more transactions are available and can be fetched via manipulating the `offset` parameter. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+| `is_investments_fallback_item` | `boolean \| null` | No | When true, this field indicates that the Item's portfolio was manually created with the Investments Fallback flow. |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  item_id?: string | null,
+  institution_id?: string | null | null,
+  institution_name?: string | null | null,
+  webhook?: string | null | null,
+  auth_method?: string | null | null,
+  error?: {
+    error_type?: string | null,
+    error_code?: string | null,
+    error_code_reason?: string | null | null,
+    error_message?: string | null,
+    display_message?: string | null | null,
+    request_id?: string | null,
+    causes?: any[] | null,
+    status?: number | null | null,
+    documentation_url?: string | null,
+    suggested_action?: string | null | null,
+    required_account_subtypes?: string[] | null,
+    provided_account_subtypes?: string[] | null
+  } | null | null,
+  available_products?: string[] | null,
+  billed_products?: string[] | null,
+  products?: string[] | null,
+  consented_products?: string[] | null,
+  consent_expiration_time?: string | null | null,
+  update_type?: string | null,
+  paired_item_id?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="accounts full type">
+
+```text
+{
+  account_id?: string | null,
+  balances?: {
+    available?: (number | null)& (number | null) | null,
+    current?: (number | null)& (number | null) | null,
+    limit?: (number | null)& (number | null) | null,
+    iso_currency_code?: (string | null)& (string | null) | null,
+    unofficial_currency_code?: (string | null)& (string | null) | null,
+    last_updated_datetime?: (string | null)& (string | null) | null,
+    margin_loan_amount?: number | null | null
+  } | null,
+  mask?: (string | null)& (string | null) | null,
+  name?: string & string | null,
+  official_name?: (string | null)& (string | null) | null,
+  type?: string | null,
+  subtype?: string | null | null,
+  verification_status?: string | null,
+  verification_name?: string & string | null,
+  verification_insights?: {
+    name_match_score?: number | null | null,
+    network_status?: {
+      has_numbers_match?: boolean | null,
+      is_numbers_match_verified?: boolean | null
+    } | null | null,
+    previous_returns?: {
+      has_previous_administrative_return?: boolean | null
+    } | null | null,
+    account_number_format?: string | null
+  } | null | null,
+  persistent_account_id?: string | null,
+  apy?: number | null | null,
+  holder_category?: string | null | null,
+  paired_account_id?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="securities full type">
+
+```text
+{
+  security_id?: string | null,
+  isin?: string | null | null,
+  cusip?: string | null | null,
+  sedol?: string | null | null,
+  institution_security_id?: string | null | null,
+  institution_id?: string | null | null,
+  proxy_security_id?: string | null | null,
+  name?: string | null | null,
+  ticker_symbol?: string | null | null,
+  is_cash_equivalent?: boolean | null | null,
+  type?: string | null | null,
+  subtype?: string | null | null,
+  close_price?: number | null | null,
+  close_price_as_of?: string | null | null,
+  update_datetime?: string | null | null,
+  iso_currency_code?: string | null | null,
+  unofficial_currency_code?: string | null | null,
+  market_identifier_code?: string | null | null,
+  sector?: string | null | null,
+  industry?: string | null | null,
+  cfi_code?: string | null | null,
+  figi?: string | null | null,
+  option_contract?: {
+    contract_type?: string | null,
+    expiration_date?: string | null,
+    strike_price?: number | null,
+    underlying_security_ticker?: string | null
+  } | null | null,
+  fixed_income?: {
+    yield_rate?: {
+      percentage?: number | null,
+      type?: string | null | null
+    } | null | null,
+    maturity_date?: string | null | null,
+    issue_date?: string | null | null,
+    face_value?: number | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="investment_transactions full type">
+
+```text
+{
+  investment_transaction_id?: string | null,
+  cancel_transaction_id?: string | null | null,
+  account_id?: string | null,
+  security_id?: string | null | null,
+  date?: string | null,
+  transaction_datetime?: string | null | null,
+  name?: string | null | null,
+  quantity?: number | null | null,
+  amount?: number | null | null,
+  price?: number | null | null,
+  fees?: number | null | null,
+  type?: string | null | null,
+  subtype?: string | null | null,
+  iso_currency_code?: string | null | null,
+  unofficial_currency_code?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

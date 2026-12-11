@@ -1,0 +1,1126 @@
+---
+title: "Braintree API: Payment Methods"
+sidebarTitle: "Payment Methods"
+description: "Braintree API reference for Payment Methods: 10 `braintree.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braintree API reference](/plugins/braintree/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## authorize
+
+`paymentMethods.authorize`
+
+Authorize an eligible payment method and return a payload that includes details of the resulting transaction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.paymentMethods.authorize({
+	input: {
+		paymentMethodId: 'cGF5bWVudG1ldGhvZF8xMjM0NTY',
+		transaction: { amount: '12.34' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for creating a transaction by authorizing a payment method. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  apiRequestKey?: string,
+  paymentMethodId: string,
+  transaction: {
+    amount: string,
+    merchantAccountId?: string,
+    orderId?: string,
+    exchangeRateQuoteId?: string,
+    purchaseOrderNumber?: string,
+    riskData?: {
+      customerBrowser?: string,
+      customerIp?: string,
+      deviceData?: string
+    },
+    customFields?: {
+      name: any,
+      value?: string
+    }[],
+    descriptor?: {
+      name?: string,
+      phone?: string,
+      url?: string
+    },
+    paymentInitiator?: ESTIMATED | ESTIMATED_MOTO | INSTALLMENT | INSTALLMENT_FIRST | MOTO | RECURRING | RECURRING_FIRST | UNSCHEDULED,
+    channel?: string,
+    customerId?: string,
+    shipping?: {
+      shippingAddress?: {
+        company?: string,
+        streetAddress?: string,
+        addressLine1?: string,
+        extendedAddress?: string,
+        addressLine2?: string,
+        firstName?: string,
+        lastName?: string,
+        locality?: string,
+        adminArea2?: string,
+        region?: string,
+        adminArea1?: string,
+        postalCode?: string,
+        countryCode?: string,
+        phone?: {
+          countryPhoneCode: string,
+          phoneNumber: string,
+          extensionNumber?: string
+        }
+      },
+      shippingAmount?: string,
+      shipsFromPostalCode?: string,
+      shippingMethod?: ELECTRONIC | GROUND | NEXT_DAY | PICKUP_IN_STORE | PRIORITY | SAME_DAY | SHIP_TO_STORE,
+      shippingTaxAmount?: string
+    },
+    tax?: {
+      taxAmount?: string,
+      taxExempt?: boolean
+    },
+    discountAmount?: string,
+    surchargeAmount?: string,
+    lineItems?: {
+      name: string,
+      kind: CREDIT | DEBIT,
+      quantity: string,
+      unitAmount: string,
+      totalAmount: string,
+      unitTaxAmount?: string,
+      taxAmount?: string,
+      discountAmount?: string,
+      unitOfMeasure?: string,
+      productCode?: string,
+      commodityCode?: string,
+      description?: string,
+      url?: string,
+      itemType?: string,
+      imageUrl?: string,
+      upc?: {
+        upcCode: string,
+        upcType: UPC_2 | UPC_5 | UPC_A | UPC_B | UPC_C | UPC_D | UPC_E
+      }
+    }[],
+    vaultPaymentMethodAfterTransacting?: {
+      when: ALWAYS | ON_SUCCESSFUL_TRANSACTION
+    },
+    customerDetails?: {
+      email?: string,
+      phoneNumber?: string,
+      firstName?: string,
+      lastName?: string
+    },
+    processingOverrides?: {
+      customerEmail?: string,
+      customerFirstName?: string,
+      customerLastName?: string,
+      customerTaxIdentifier?: string
+    },
+    industry?: {
+      lodging?: {
+        folioNumber?: string,
+        checkInDate?: string,
+        checkOutDate?: string,
+        roomRate?: string,
+        roomTax?: string,
+        noShow?: boolean,
+        advancedDeposit?: boolean,
+        fireSafe?: boolean,
+        propertyPhone?: string,
+        additionalCharges?: {
+          kind: GIFT_SHOP | LAUNDRY | MINI_BAR | OTHER | RESTAURANT | TELEPHONE,
+          amount: string
+        }[]
+      },
+      cruise?: {
+        travelPackage: CAR | FLIGHT | FLIGHT_AND_CAR | OTHER,
+        lodgingCheckInDate?: string,
+        lodgingCheckOutDate?: string,
+        departureDate?: string,
+        lodgingName?: string
+      },
+      flight?: {
+        passengerFirstName?: string,
+        passengerLastName?: string,
+        passengerMiddleInitial?: string,
+        passengerTitle?: string,
+        dateOfBirth?: string,
+        countryCode?: string,
+        issuedDate?: string,
+        travelAgencyName?: string,
+        travelAgencyCode?: string,
+        ticketNumber?: string,
+        issuingCarrierCode?: string,
+        customerCode?: string,
+        fareAmount?: string,
+        feeAmount?: string,
+        taxAmount?: string,
+        restrictedTicket: boolean,
+        arrivalDate?: string,
+        ticketIssuerAddress?: {
+          company?: string,
+          streetAddress?: string,
+          addressLine1?: string,
+          extendedAddress?: string,
+          addressLine2?: string,
+          firstName?: string,
+          lastName?: string,
+          locality?: string,
+          adminArea2?: string,
+          region?: string,
+          adminArea1?: string,
+          postalCode?: string,
+          countryCode?: string,
+          phone?: {
+            countryPhoneCode: string,
+            phoneNumber: string,
+            extensionNumber?: string
+          }
+        },
+        legs?: {
+          conjunctionTicket?: string,
+          exchangeTicket?: string,
+          couponNumber?: string,
+          serviceClass?: string,
+          carrierCode?: string,
+          fareBasisCode?: string,
+          flightNumber?: string,
+          departureDate?: string,
+          departureAirportCode?: string,
+          departureTime?: string,
+          arrivalAirportCode?: string,
+          arrivalTime?: string,
+          stopoverPermitted?: boolean,
+          fareAmount?: string,
+          feeAmount?: string,
+          taxAmount?: string,
+          endorsementOrRestrictions?: string
+        }[]
+      }
+    },
+    acceptPartialAuthorization?: boolean,
+    paymentFacilitator?: {
+      id: string,
+      subMerchantDetails: {
+        id: string,
+        legalName: string,
+        taxId: string,
+        address: {
+          company?: string,
+          streetAddress?: string,
+          addressLine1?: string,
+          extendedAddress?: string,
+          addressLine2?: string,
+          firstName?: string,
+          lastName?: string,
+          locality?: string,
+          adminArea2?: string,
+          region?: string,
+          adminArea1?: string,
+          postalCode?: string,
+          countryCode?: string,
+          phone?: {
+            countryPhoneCode: string,
+            phoneNumber: string,
+            extensionNumber?: string
+          }
+        }
+      }
+    },
+    merchantCategoryCode?: any
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `transaction` | `object \| null` | No | A charge on a payment method. |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  createdAt?: any | null,
+  merchantId?: string | null,
+  merchantAccountId?: string | null,
+  merchantName?: string | null,
+  orderId?: string | null,
+  purchaseOrderNumber?: string | null,
+  status?: string | null,
+  channel?: string | null,
+  source?: string | null,
+  scaExemptionRequested?: string | null,
+  discountAmount?: string | null,
+  surchargeAmount?: string | null,
+  retried?: boolean | null,
+  upcomingRetryDate?: string | null,
+  paymentInitiatedAt?: any | null,
+  processingMode?: string | null,
+  partiallyAuthorized?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## charge
+
+`paymentMethods.charge`
+
+Charge any payment method and return a payload that includes details of the resulting transaction. When using an OAuth Access Token to call this mutation, it must include the TRANSACTION_SALE and TRANSACTION_MANAGE_SETTLEMENT scopes.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braintree.api.paymentMethods.charge({
+	input: {
+		paymentMethodId: 'cGF5bWVudG1ldGhvZF8xMjM0NTY',
+		transaction: { amount: '12.34' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for creating a transaction by charging a payment method. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  apiRequestKey?: string,
+  paymentMethodId: string,
+  transaction: {
+    amount: string,
+    merchantAccountId?: string,
+    orderId?: string,
+    exchangeRateQuoteId?: string,
+    purchaseOrderNumber?: string,
+    riskData?: {
+      customerBrowser?: string,
+      customerIp?: string,
+      deviceData?: string
+    },
+    customFields?: {
+      name: any,
+      value?: string
+    }[],
+    descriptor?: {
+      name?: string,
+      phone?: string,
+      url?: string
+    },
+    paymentInitiator?: ESTIMATED | ESTIMATED_MOTO | INSTALLMENT | INSTALLMENT_FIRST | MOTO | RECURRING | RECURRING_FIRST | UNSCHEDULED,
+    channel?: string,
+    customerId?: string,
+    shipping?: {
+      shippingAddress?: {
+        company?: string,
+        streetAddress?: string,
+        addressLine1?: string,
+        extendedAddress?: string,
+        addressLine2?: string,
+        firstName?: string,
+        lastName?: string,
+        locality?: string,
+        adminArea2?: string,
+        region?: string,
+        adminArea1?: string,
+        postalCode?: string,
+        countryCode?: string,
+        phone?: {
+          countryPhoneCode: string,
+          phoneNumber: string,
+          extensionNumber?: string
+        }
+      },
+      shippingAmount?: string,
+      shipsFromPostalCode?: string,
+      shippingMethod?: ELECTRONIC | GROUND | NEXT_DAY | PICKUP_IN_STORE | PRIORITY | SAME_DAY | SHIP_TO_STORE,
+      shippingTaxAmount?: string
+    },
+    tax?: {
+      taxAmount?: string,
+      taxExempt?: boolean
+    },
+    discountAmount?: string,
+    surchargeAmount?: string,
+    lineItems?: {
+      name: string,
+      kind: CREDIT | DEBIT,
+      quantity: string,
+      unitAmount: string,
+      totalAmount: string,
+      unitTaxAmount?: string,
+      taxAmount?: string,
+      discountAmount?: string,
+      unitOfMeasure?: string,
+      productCode?: string,
+      commodityCode?: string,
+      description?: string,
+      url?: string,
+      itemType?: string,
+      imageUrl?: string,
+      upc?: {
+        upcCode: string,
+        upcType: UPC_2 | UPC_5 | UPC_A | UPC_B | UPC_C | UPC_D | UPC_E
+      }
+    }[],
+    vaultPaymentMethodAfterTransacting?: {
+      when: ALWAYS | ON_SUCCESSFUL_TRANSACTION
+    },
+    customerDetails?: {
+      email?: string,
+      phoneNumber?: string,
+      firstName?: string,
+      lastName?: string
+    },
+    processingOverrides?: {
+      customerEmail?: string,
+      customerFirstName?: string,
+      customerLastName?: string,
+      customerTaxIdentifier?: string
+    },
+    industry?: {
+      lodging?: {
+        folioNumber?: string,
+        checkInDate?: string,
+        checkOutDate?: string,
+        roomRate?: string,
+        roomTax?: string,
+        noShow?: boolean,
+        advancedDeposit?: boolean,
+        fireSafe?: boolean,
+        propertyPhone?: string,
+        additionalCharges?: {
+          kind: GIFT_SHOP | LAUNDRY | MINI_BAR | OTHER | RESTAURANT | TELEPHONE,
+          amount: string
+        }[]
+      },
+      cruise?: {
+        travelPackage: CAR | FLIGHT | FLIGHT_AND_CAR | OTHER,
+        lodgingCheckInDate?: string,
+        lodgingCheckOutDate?: string,
+        departureDate?: string,
+        lodgingName?: string
+      },
+      flight?: {
+        passengerFirstName?: string,
+        passengerLastName?: string,
+        passengerMiddleInitial?: string,
+        passengerTitle?: string,
+        dateOfBirth?: string,
+        countryCode?: string,
+        issuedDate?: string,
+        travelAgencyName?: string,
+        travelAgencyCode?: string,
+        ticketNumber?: string,
+        issuingCarrierCode?: string,
+        customerCode?: string,
+        fareAmount?: string,
+        feeAmount?: string,
+        taxAmount?: string,
+        restrictedTicket: boolean,
+        arrivalDate?: string,
+        ticketIssuerAddress?: {
+          company?: string,
+          streetAddress?: string,
+          addressLine1?: string,
+          extendedAddress?: string,
+          addressLine2?: string,
+          firstName?: string,
+          lastName?: string,
+          locality?: string,
+          adminArea2?: string,
+          region?: string,
+          adminArea1?: string,
+          postalCode?: string,
+          countryCode?: string,
+          phone?: {
+            countryPhoneCode: string,
+            phoneNumber: string,
+            extensionNumber?: string
+          }
+        },
+        legs?: {
+          conjunctionTicket?: string,
+          exchangeTicket?: string,
+          couponNumber?: string,
+          serviceClass?: string,
+          carrierCode?: string,
+          fareBasisCode?: string,
+          flightNumber?: string,
+          departureDate?: string,
+          departureAirportCode?: string,
+          departureTime?: string,
+          arrivalAirportCode?: string,
+          arrivalTime?: string,
+          stopoverPermitted?: boolean,
+          fareAmount?: string,
+          feeAmount?: string,
+          taxAmount?: string,
+          endorsementOrRestrictions?: string
+        }[]
+      }
+    },
+    acceptPartialAuthorization?: boolean,
+    paymentFacilitator?: {
+      id: string,
+      subMerchantDetails: {
+        id: string,
+        legalName: string,
+        taxId: string,
+        address: {
+          company?: string,
+          streetAddress?: string,
+          addressLine1?: string,
+          extendedAddress?: string,
+          addressLine2?: string,
+          firstName?: string,
+          lastName?: string,
+          locality?: string,
+          adminArea2?: string,
+          region?: string,
+          adminArea1?: string,
+          postalCode?: string,
+          countryCode?: string,
+          phone?: {
+            countryPhoneCode: string,
+            phoneNumber: string,
+            extensionNumber?: string
+          }
+        }
+      }
+    },
+    merchantCategoryCode?: any
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `transaction` | `object \| null` | No | A charge on a payment method. |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  createdAt?: any | null,
+  merchantId?: string | null,
+  merchantAccountId?: string | null,
+  merchantName?: string | null,
+  orderId?: string | null,
+  purchaseOrderNumber?: string | null,
+  status?: string | null,
+  channel?: string | null,
+  source?: string | null,
+  scaExemptionRequested?: string | null,
+  discountAmount?: string | null,
+  surchargeAmount?: string | null,
+  retried?: boolean | null,
+  upcomingRetryDate?: string | null,
+  paymentInitiatedAt?: any | null,
+  processingMode?: string | null,
+  partiallyAuthorized?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`paymentMethods.delete`
+
+Delete a multi-use payment method from the vault.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braintree.api.paymentMethods.delete({
+	input: { paymentMethodId: 'cGF5bWVudG1ldGhvZF8xMjM0NTY' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for deleting a multi-use payment method from the vault. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  paymentMethodId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+
+
+
+---
+
+## tokenizeCustomActionsPaymentMethod
+
+`paymentMethods.tokenizeCustomActionsPaymentMethod`
+
+Tokenize Custom Actions fields and return a payload that includes a single-use payment method.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.paymentMethods.tokenizeCustomActionsPaymentMethod({
+	input: {
+		customActionsPaymentMethod: {
+			actionName: 'checkout',
+			fields: [{ name: 'Northwind recurring billing', value: 'northwind', displayValue: 'Northwind' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for tokenizing Custom Actions. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  customActionsPaymentMethod: {
+    actionName: string,
+    fields: {
+      name: string,
+      value: string,
+      displayValue: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `paymentMethod` | `object \| null` | No | Top-level field representing a payment method. |
+
+<AccordionGroup>
+<Accordion title="paymentMethod full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  usage?: string | null,
+  createdAt?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tokenizeCvv
+
+`paymentMethods.tokenizeCvv`
+
+Tokenize a credit card's CVV and return a payload that includes a single-use payment method.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.paymentMethods.tokenizeCvv({
+	input: { cvv: '123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for tokenizing a CVV, otherwise known as CSC or CVC. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  cvv: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `tokenizedCvv` | `object \| null` | No | A single-use, tokenized value representing a CVV (card verification value), otherwise known as CSC or CVC. This cannot be charged or authorized, since it is not a payment method, but it can be used alongside a multi-use credit card payment method. |
+
+<AccordionGroup>
+<Accordion title="tokenizedCvv full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tokenizeEmvCard
+
+`paymentMethods.tokenizeEmvCard`
+
+Tokenize EMV credit card fields and return a payload that includes a single-use payment method.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.paymentMethods.tokenizeEmvCard({
+	input: {
+		emvCard: {},
+		paymentReaderMetadata: { inputMode: 'CONTACT' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for tokenizing an EMV card. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  emvCard: {
+    emvData?: string
+  },
+  paymentReaderMetadata: {
+    inputMode: CONTACT | CONTACTLESS | MAGSTRIPE | MAGSTRIPE_FALLBACK | VAULT,
+    deviceId?: string,
+    storeId?: string,
+    readerName?: string,
+    deferredAuthorization?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `paymentMethod` | `object \| null` | No | Top-level field representing a payment method. |
+
+<AccordionGroup>
+<Accordion title="paymentMethod full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  usage?: string | null,
+  createdAt?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tokenizeMagstripeCard
+
+`paymentMethods.tokenizeMagstripeCard`
+
+Tokenize magstripe credit card fields and return a payload that includes a single-use payment method.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.paymentMethods.tokenizeMagstripeCard({
+	input: {
+		magstripeCard: {},
+		paymentReaderMetadata: { inputMode: 'CONTACT' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for tokenizing a magstripe card. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  magstripeCard: {
+    magstripeData?: string
+  },
+  paymentReaderMetadata: {
+    inputMode: CONTACT | CONTACTLESS | MAGSTRIPE | MAGSTRIPE_FALLBACK | VAULT,
+    deviceId?: string,
+    storeId?: string,
+    readerName?: string,
+    deferredAuthorization?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `paymentMethod` | `object \| null` | No | Top-level field representing a payment method. |
+
+<AccordionGroup>
+<Accordion title="paymentMethod full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  usage?: string | null,
+  createdAt?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tokenizeNetworkToken
+
+`paymentMethods.tokenizeNetworkToken`
+
+Tokenize a network tokenized payment instrument and return a payload that includes a single-use payment method.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.paymentMethods.tokenizeNetworkToken({
+	input: {
+		networkToken: {
+			expirationMonth: '03',
+			expirationYear: '2030',
+			number: '4111111111111111',
+			originDetails: { origin: 'APPLE_PAY' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input field for tokenizing a network token. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  networkToken: {
+    cryptogram?: string,
+    eCommerceIndicator?: any,
+    expirationMonth: any,
+    expirationYear: any,
+    number: any,
+    originDetails: {
+      origin: APPLE_PAY | GOOGLE_PAY | NETWORK_TOKEN,
+      sourceCardDescription?: string,
+      sourceCardLast4?: any,
+      sourceCardType?: AMERICAN_EXPRESS | CITI | DINERS | DISCOVER | ELO | HIPER | HIPERCARD | INTERNATIONAL_MAESTRO | JCB | MASTERCARD | NARANJA | SOLO | SWITCH | TROY | UK_MAESTRO | UNION_PAY | UNKNOWN | VERVE | VISA | american_express | citi | diners | discover | elo | hiper | hipercard | international_maestro | jcb | mastercard | naranja | solo | switch | troy | uk_maestro | union_pay | unknown | verve | visa,
+      tokenRequestorId?: string,
+      transactionId?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `paymentMethod` | `object \| null` | No | Top-level field representing a payment method. |
+
+<AccordionGroup>
+<Accordion title="paymentMethod full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  usage?: string | null,
+  createdAt?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## vault
+
+`paymentMethods.vault`
+
+Vault payment information from a single-use payment method and return a payload that includes a new multi-use payment method. When vaulting a credit card, by default, this mutation will also verify that card before vaulting. When using an OAuth Access Token to call this mutation, it must include the CUSTOMER_CREATE and MULTI_USE_PAYMENT_METHOD_CREATE scopes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.paymentMethods.vault({
+	input: { paymentMethodId: 'cGF5bWVudG1ldGhvZF8xMjM0NTY' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input field for vaulting a payment method so it can be used multiple times. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  paymentMethodId: string,
+  verification?: {
+    merchantAccountId?: string,
+    skip?: boolean
+  },
+  customerId?: string,
+  threeDSecurePassThrough?: {
+    eciFlag: any,
+    cavv?: string,
+    xId?: string,
+    threeDSecureServerTransactionId?: string,
+    version?: any,
+    directoryServerResponse?: any,
+    cavvAlgorithm?: any,
+    directoryServerTransactionId?: string,
+    network?: EFTPOS | MASTERCARD | VISA
+  },
+  threeDSecureAuthenticationId?: string,
+  riskData?: {
+    customerBrowser?: string,
+    customerIp?: string,
+    deviceData?: string
+  },
+  makeDefault?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `paymentMethod` | `object \| null` | No | Top-level field representing a payment method. |
+| `verification` | `object \| null` | No | A verification reporting whether the payment method has passed your fraud rules and the issuer has ensured it is associated with a valid account. |
+
+<AccordionGroup>
+<Accordion title="paymentMethod full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  usage?: string | null,
+  createdAt?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="verification full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  merchantAccountId?: string | null,
+  status?: string | null,
+  createdAt?: any | null,
+  gatewayRejectionReason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verify
+
+`paymentMethods.verify`
+
+Run a verification on a multi-use payment method. When using an OAuth Access Token to call this mutation, it must include the MULTI_USE_PAYMENT_METHOD_UPDATE scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.paymentMethods.verify({
+	input: { paymentMethodId: 'cGF5bWVudG1ldGhvZF8xMjM0NTY' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input field for verifying a multi-use payment method. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  paymentMethodId: string,
+  merchantAccountId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `verification` | `object \| null` | No | A verification reporting whether the payment method has passed your fraud rules and the issuer has ensured it is associated with a valid account. |
+
+<AccordionGroup>
+<Accordion title="verification full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  merchantAccountId?: string | null,
+  status?: string | null,
+  createdAt?: any | null,
+  gatewayRejectionReason?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

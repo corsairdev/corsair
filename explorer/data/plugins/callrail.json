@@ -1,0 +1,5946 @@
+{
+  "id": "callrail",
+  "displayName": "CallRail",
+  "description": "Manage CallRail calls, trackers, companies, messages, and forms (70 operations).",
+  "npmPackageName": "@corsair-dev/callrail",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 70,
+    "webhooks": 6,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "callrail.api.accounts.get",
+      "shortPath": "accounts.get",
+      "description": "Retrieving A Single Account in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "outbound_recording_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "hipaa_account",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.accounts.list",
+      "shortPath": "accounts.list",
+      "description": "Listing All Accounts in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hipaa_account",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` or `false`"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_records",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "accounts",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, outbound_recording_enabled?: boolean | null, hipaa_account?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.callerIds.create",
+      "shortPath": "callerIds.create",
+      "description": "Creating an Outbound Caller ID in CallRail.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string",
+            "description": "Unique identifier for the company."
+          },
+          {
+            "key": "phone_number",
+            "optional": false,
+            "type": "string",
+            "description": "The telephone number to be verified with the Outbound Caller ID feature."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "A descriptive name for the Outbound Caller ID being created."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "verified",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "validation_code",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.callerIds.delete",
+      "shortPath": "callerIds.delete",
+      "description": "Deleting an Outbound Caller ID in CallRail.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "caller_ids_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "CallRail accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.callerIds.get",
+      "shortPath": "callerIds.get",
+      "description": "Retrieving a Single Outbound Caller ID in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "caller_ids_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "callrail.api.callerIds.list",
+      "shortPath": "callerIds.list",
+      "description": "Listing All Outbound Caller ID's in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string",
+            "description": "If provided, only the caller IDs to belonging to this company will be returned."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_records",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "caller_ids",
+            "optional": true,
+            "type": "{ id?: number | null, phone_number?: string | null, name?: string | null, verified?: boolean | null, created_at?: string | null, validation_code?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.calls.get",
+      "shortPath": "calls.get",
+      "description": "Retrieving a Single Call in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "call_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "answered",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "business_phone_number",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "customer_city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_phone_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recording",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recording_duration",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recording_player",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tracking_phone_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "voicemail",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "agent_email",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.calls.getRecording",
+      "shortPath": "calls.getRecording",
+      "description": "Retrieving a Single Call Recording in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "call_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.calls.getTimeSeries",
+      "shortPath": "calls.getTimeSeries",
+      "description": "Summarizing Call Data by Time Series in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string",
+            "description": "Accepts a Company ID. If provided, show results for calls to a single Company."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Specify which data to return in request. Comma-separated list of the following: `total_calls`, `missed_calls`, `answered_calls`, `first_time_callers`, `formatted_average_duration`, `leads`. Defaults to `total_calls`."
+          },
+          {
+            "key": "device",
+            "optional": true,
+            "type": "string",
+            "description": "If provided, show results for a specific device type. One of `desktop`, `mobile` or `all`."
+          },
+          {
+            "key": "interval",
+            "optional": true,
+            "type": "string",
+            "description": "Specify the time interval to group response data. Should be one of `hour`, `day`, `week`, `month`, or `year`. Defaults to `day`."
+          },
+          {
+            "key": "min_duration",
+            "optional": true,
+            "type": "number",
+            "description": "If provided, only include time series data for calls lasting at least the specified duration. An integer representing seconds should be passed."
+          },
+          {
+            "key": "max_duration",
+            "optional": true,
+            "type": "number",
+            "description": "If provided, only include time series data for calls lasting at most the specified duration. An integer representing seconds should be passed."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string",
+            "description": "If provided, only return calls that have had the given tag applied. This parameter can be provided as one or more comma-separated values `tags=A,B` for a single tag, or one or more array parameters `tags[]=A&tags[]=B`."
+          },
+          {
+            "key": "tracker_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string",
+            "description": "If provided, show results for a specific call direction. One of `inbound`, `outbound` or `all`."
+          },
+          {
+            "key": "answer_status",
+            "optional": true,
+            "type": "string",
+            "description": "If provided, show results for a specific answer status. One of `answered`, `missed`, `voicemail`, or `all`."
+          },
+          {
+            "key": "first_time_callers",
+            "optional": true,
+            "type": "boolean",
+            "description": "If provided, show results for either all first time callers, or for all non-first time callers."
+          },
+          {
+            "key": "lead_status",
+            "optional": true,
+            "type": "string",
+            "description": "Specify results that match a specific Lead Status. One of `good_lead`, `not_a_lead`, `not_scored`."
+          },
+          {
+            "key": "agent",
+            "optional": true,
+            "type": "number",
+            "description": "Accepts a User ID. If provided, show results for calls to a specific Agent."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_results",
+            "optional": true,
+            "type": "{ total_calls?: number | null, missed_calls?: number | null, answered_calls?: number | null, first_time_callers?: number | null, average_duration?: number | null, formatted_average_duration?: string | null, leads?: number | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ date?: string | null, total_calls?: number | null, missed_calls?: number | null, answered_calls?: number | null, first_time_callers?: number | null, average_duration?: number | null, formatted_average_duration?: string | null, leads?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.calls.list",
+      "shortPath": "calls.list",
+      "description": "Listing All Calls in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string",
+            "description": "If provided, only return calls to tracking numbers belonging to this company."
+          },
+          {
+            "key": "tracker_id",
+            "optional": true,
+            "type": "string",
+            "description": "If provided, only return calls to this specific tracking number."
+          },
+          {
+            "key": "date_range",
+            "optional": true,
+            "type": "string",
+            "description": "See [Filtering by Date](https://apidocs.callrail.com/v3/filtering.md) for more info."
+          },
+          {
+            "key": "call_type",
+            "optional": true,
+            "type": "string",
+            "description": "`first_call`, `missed`, `abandoned`, `voicemails`, `inbound`, `outbound`, or `voice_assist`"
+          },
+          {
+            "key": "answer_status",
+            "optional": true,
+            "type": "string",
+            "description": "`answered`, `missed`, or `voicemail`"
+          },
+          {
+            "key": "device",
+            "optional": true,
+            "type": "string",
+            "description": "`desktop` or `mobile`"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string",
+            "description": "`inbound` or `outbound`"
+          },
+          {
+            "key": "lead_status",
+            "optional": true,
+            "type": "string",
+            "description": "`good_lead`, `not_a_lead`, or `not_scored`"
+          },
+          {
+            "key": "min_duration",
+            "optional": true,
+            "type": "string",
+            "description": "Only return calls lasting at least this many seconds. A non-negative integer."
+          },
+          {
+            "key": "max_duration",
+            "optional": true,
+            "type": "string",
+            "description": "Only return calls lasting at most this many seconds. A non-negative integer."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "relative_pagination",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "nextPageUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The complete next_page URL returned by CallRail for relative pagination."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_records",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "calls",
+            "optional": true,
+            "type": "{ answered?: boolean | null, business_phone_number?: any | null, customer_city?: string | null, customer_country?: string | null, customer_name?: string | null, customer_phone_number?: string | null, customer_state?: string | null, direction?: string | null, duration?: number | null, id?: string | null, recording?: string | null, recording_duration?: string | null, recording_player?: string | null, start_time?: string | null, tracking_phone_number?: string | null, voicemail?: boolean | null, agent_email?: string | null }[] | null"
+          },
+          {
+            "key": "next_page",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "has_next_page",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.calls.place",
+      "shortPath": "calls.place",
+      "description": "Creating an Outbound Phone Call in CallRail.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "caller_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "customer_phone_number",
+            "optional": false,
+            "type": "string",
+            "description": "The customer’s phone number that will receive the outbound phone call once the business is connected. Must be a valid 10 digit US or Canadian number."
+          },
+          {
+            "key": "business_phone_number",
+            "optional": false,
+            "type": "string",
+            "description": "The phone number belonging to the business that is initially connected to the call before dialing the customer. Must be a valid 10 digit US or Canadian number."
+          },
+          {
+            "key": "recording_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Specifies whether or not to record the call being created."
+          },
+          {
+            "key": "outbound_greeting_recording_url",
+            "optional": true,
+            "type": "string",
+            "description": "A URL referencing an audio file that will be played for the customer when the call is answered."
+          },
+          {
+            "key": "outbound_greeting_text",
+            "optional": true,
+            "type": "string",
+            "description": "A string of text that will be read to the customer when the call is answered."
+          },
+          {
+            "key": "agent_id",
+            "optional": true,
+            "type": "string",
+            "description": "The user ID of the agent to be assigned to the call."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "answered",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "business_phone_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_name",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "customer_phone_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recording",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "recording_duration",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tracking_phone_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "voicemail",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.calls.summarize",
+      "shortPath": "calls.summarize",
+      "description": "Summarizing Call Data in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string",
+            "description": "Accepts a Company ID. If provided, show results for calls to a single Company."
+          },
+          {
+            "key": "group_by",
+            "optional": true,
+            "type": "string",
+            "description": "If provided, group call summary data by specific characteristic. One of `source`, `tracker`, `keywords`, `campaign`, `referrer`, `landing_page`, `company` or `company_id`."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Specify which data to return in request. Comma-separated list of the following: `total_calls`, `missed_calls`, `answered_calls`, `first_time_callers`, `average_duration`, `formatted_average_duration`, `leads`. Defaults to `total_calls`"
+          },
+          {
+            "key": "device",
+            "optional": true,
+            "type": "string",
+            "description": "If provided, show results for a specific device type. One of `desktop`, `mobile` or `all`."
+          },
+          {
+            "key": "min_duration",
+            "optional": true,
+            "type": "number",
+            "description": "If provided, only include summary data for calls lasting at least the specified duration. An integer representing seconds should be passed."
+          },
+          {
+            "key": "max_duration",
+            "optional": true,
+            "type": "number",
+            "description": "If provided, only include summary data for calls lasting at most the specified duration. An integer representing seconds should be passed."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string",
+            "description": "If provided, only return calls that have had the given tag applied. This parameter can be provided as one or more comma-separated values `tags=A,B` for a single tag, or one or more array parameters `tags[]=A&tags[]=B`."
+          },
+          {
+            "key": "tracker_ids",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string",
+            "description": "If provided, show results for a specific call direction. One of `inbound`, `outbound` or `all`."
+          },
+          {
+            "key": "answer_status",
+            "optional": true,
+            "type": "string",
+            "description": "If provided, show results for a specific answer status. One of `answered`, `missed`, `voicemail`, or `all`."
+          },
+          {
+            "key": "first_time_callers",
+            "optional": true,
+            "type": "boolean",
+            "description": "If provided, show results for either all first time callers, or for all non-first time callers."
+          },
+          {
+            "key": "lead_status",
+            "optional": true,
+            "type": "string",
+            "description": "Specify results that match a specific Lead Status. One of `good_lead`, `not_a_lead`, `not_scored`."
+          },
+          {
+            "key": "agent",
+            "optional": true,
+            "type": "number",
+            "description": "Accepts a User ID. If provided, show results for calls to a specific Agent."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_results",
+            "optional": true,
+            "type": "{ total_calls?: number | null } | null"
+          },
+          {
+            "key": "grouped_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "grouped_results",
+            "optional": true,
+            "type": "{ key?: string | null, total_calls?: number | null, missed_calls?: number | null, answered_calls?: number | null, first_time_callers?: number | null, average_duration?: number | null, formatted_average_duration?: string | null, leads?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.calls.update",
+      "shortPath": "calls.update",
+      "description": "Updating a Call in CallRail.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "call_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of tag names to associate with this call. See the documentation for [Tag](https://apidocs.callrail.com/v3/tags.md). New tags will be created if the request contains a tag that doesn't exist in the company currently."
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string",
+            "description": "Any text notes to associate with this call."
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "string",
+            "description": "A number representing the monetary value of this call. This can be formatted with or without a dollar sign. Both \"$1.00\" and \"1.00\" are acceptable."
+          },
+          {
+            "key": "lead_status",
+            "optional": true,
+            "type": "string",
+            "description": "A string representing a valid lead status. One of `\"good_lead\"`, `\"not_a_lead\"`, or `null`. If a call has a lead status of `\"previously_marked_good_lead\"`, attempting to set the lead_status to `\"good_lead\"` will result in a 400 error."
+          },
+          {
+            "key": "append_tags",
+            "optional": true,
+            "type": "boolean",
+            "description": "When set to true, any tags passed in the parameters will be added to the tags already present on the call. When set to false or not specified, any tags passed in the parameters will replace tags already present on the call."
+          },
+          {
+            "key": "customer_name",
+            "optional": true,
+            "type": "string",
+            "description": "Updates the name of the lead associated with the call."
+          },
+          {
+            "key": "spam",
+            "optional": true,
+            "type": "boolean",
+            "description": "When set to true, this marks the specified call as spam. If the call is in the current billing cycle, it will remove the call from your call log, and also from your reports and billing. It will also \"challenge\" the caller in the future. You cannot remove spam status via the API. You can remove the caller from the Challenge list by visiting the Blocked Numbers page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "answered",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "business_phone_number",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "customer_city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_phone_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recording",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recording_duration",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tracking_phone_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "voicemail",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.companies.create",
+      "shortPath": "companies.create",
+      "description": "Creating a Company in CallRail.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Company name."
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string",
+            "description": "Time Zone configured for this company. [See List of Timezones](https://apidocs.callrail.com/v3/time-zones.md)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "disabled_at",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "dni_active",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "script_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "callscribe_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "lead_scoring_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "swap_exclude_jquery",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "swap_ppc_override",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "swap_landing_override",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "swap_cookie_duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "swap_cookie_duration_unit",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "callscore_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "keyword_spotting_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "premium_ci_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.companies.delete",
+      "shortPath": "companies.delete",
+      "description": "Disabling a Company in CallRail.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "CallRail accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.companies.get",
+      "shortPath": "companies.get",
+      "description": "Retrieving a Single Company in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "disabled_at",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "dni_active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "script_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "callscore_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "lead_scoring_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "swap_exclude_jquery",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "swap_ppc_override",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "swap_landing_override",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "swap_cookie_duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "swap_cookie_duration_unit",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "callscribe_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "keyword_spotting_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "form_capture",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "premium_ci_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.companies.list",
+      "shortPath": "companies.list",
+      "description": "Listing All Companies in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "`active` or `disabled`"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_records",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, status?: string | null, time_zone?: string | null, created_at?: string | null, disabled_at?: any | null, dni_active?: boolean | null, script_url?: string | null, callscribe_enabled?: boolean | null, lead_scoring_enabled?: boolean | null, swap_exclude_jquery?: any | null, swap_ppc_override?: any | null, swap_landing_override?: any | null, swap_cookie_duration?: number | null, swap_cookie_duration_unit?: string | null, callscore_enabled?: boolean | null, keyword_spotting_enabled?: boolean | null, form_capture?: boolean | null, premium_ci_enabled?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.companies.updateMany",
+      "shortPath": "companies.updateMany",
+      "description": "Update Multiple Companies in CallRail.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "external_form_capture",
+            "optional": true,
+            "type": "boolean",
+            "description": "Turns external form capture feature on or off for this company."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "updated_records",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.conversations.get",
+      "shortPath": "conversations.get",
+      "description": "Retrieving A Single Text Conversation in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "conversation_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "callrail.api.conversations.list",
+      "shortPath": "conversations.list",
+      "description": "Listing All Conversations in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string",
+            "description": "Limit response to conversations belonging to a single company."
+          },
+          {
+            "key": "date_range",
+            "optional": true,
+            "type": "string",
+            "description": "See [Filtering by Date](https://apidocs.callrail.com/v3/filtering.md) for more info."
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string",
+            "description": "`active`, `archived`, `spam`, or `inbox`. Spam conversations are excluded unless you filter for them by name."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_records",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "conversations",
+            "optional": true,
+            "type": "{ id?: string | null, company_id?: string | null, initial_tracker_id?: string | null, current_tracker_id?: string | null, customer_name?: string | null, customer_phone_number?: string | null, initial_tracking_number?: string | null, current_tracking_number?: string | null, last_message_at?: string | null, state?: string | null, company_time_zone?: string | null, formatted_customer_phone_number?: string | null, formatted_initial_tracking_number?: string | null, formatted_current_tracking_number?: string | null, formatted_customer_name?: string | null, recent_messages?: { direction?: string | null, content?: string | null, created_at?: string | null, type?: string | null, media_urls?: any[] | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.formSubmissions.create",
+      "shortPath": "formSubmissions.create",
+      "description": "Creating a form submission in CallRail.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string",
+            "description": "Unique identifier for the company associated with the form submission."
+          },
+          {
+            "key": "referrer",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the referring entity, e.g. google_paid."
+          },
+          {
+            "key": "referring_url",
+            "optional": true,
+            "type": "string",
+            "description": "URL for the referring entity"
+          },
+          {
+            "key": "landing_page_url",
+            "optional": true,
+            "type": "string",
+            "description": "The page that user landed on from the referring entity"
+          },
+          {
+            "key": "form_url",
+            "optional": false,
+            "type": "string",
+            "description": "The URL that the form was submitted to"
+          },
+          {
+            "key": "form_data",
+            "optional": false,
+            "type": "{}",
+            "description": "Object that captures all of the form fields and values"
+          },
+          {
+            "key": "session_id",
+            "optional": true,
+            "type": "string",
+            "description": "Unique identifier for the session related to the form submission. A session_id can be provided instead of the referrer, referring_url, and landing_page_url"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "person_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "form_data",
+            "optional": true,
+            "type": "{ phone_number?: string | null, report?: string | null, last_sighting?: string | null } | null"
+          },
+          {
+            "key": "form_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "landing_page_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "referrer",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "referring_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "submitted_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_form",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.formSubmissions.ignoreFields",
+      "shortPath": "formSubmissions.ignoreFields",
+      "description": "Ignoring Form Fields in CallRail.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "company_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "List of string company ids to configure the ignored fields for. Passing `[\"all\"]` instead of ids will apply the ignored fields to all companies in the target account"
+          },
+          {
+            "key": "field_names",
+            "optional": false,
+            "type": "any[]",
+            "description": "List of field names to ignore when capturing form submissions"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.formSubmissions.list",
+      "shortPath": "formSubmissions.list",
+      "description": "Listing All Form Submissions in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "date_range",
+            "optional": true,
+            "type": "string",
+            "description": "See [Filtering by Date](https://apidocs.callrail.com/v3/filtering.md) for more info."
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string",
+            "description": "any valid company id for which you have access"
+          },
+          {
+            "key": "person_lead",
+            "optional": true,
+            "type": "string",
+            "description": "set this to true to return only form submissions that have a lead associated with them"
+          },
+          {
+            "key": "lead_status",
+            "optional": true,
+            "type": "string",
+            "description": "`good_lead`, `not_a_lead`, or `not_scored`"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_records",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "form_submissions",
+            "optional": true,
+            "type": "{ id?: string | null, company_id?: string | null, person_id?: string | null, form_data?: { name?: string | null, email?: string | null, phone?: string | null, contact_method?: string | null, best_time_to_call?: string | null } | null, form_url?: string | null, landing_page_url?: string | null, referrer?: string | null, referring_url?: string | null, submitted_at?: string | null, first_form?: boolean | null, customer_phone_number?: string | null, customer_name?: string | null, customer_email?: string | null, formatted_customer_phone_number?: string | null, formatted_customer_name?: string | null, source?: string | null, keywords?: string | null, campaign?: string | null, medium?: string | null, milestones?: { first_touch?: { event_date?: string | null, ad_position?: any | null, campaign?: string | null, device?: string | null, keywords?: string | null, landing?: string | null, landing_page_url_params?: { campaign?: string | null, keywords?: string | null, gclid?: string | null } | null, match_type?: any | null, medium?: string | null, referrer?: string | null, referrer_url_params?: {} | null, session_browser?: string | null, url_utm_params?: {} | null, source?: string | null } | null, lead_created?: { event_date?: string | null, ad_position?: any | null, campaign?: string | null, device?: string | null, keywords?: string | null, landing?: string | null, landing_page_url_params?: { campaign?: string | null, keywords?: string | null, gclid?: string | null } | null, match_type?: any | null, medium?: string | null, referrer?: string | null, referrer_url_params?: {} | null, session_browser?: string | null, url_utm_params?: {} | null, source?: string | null } | null, qualified?: { event_date?: string | null, ad_position?: any | null, campaign?: string | null, device?: string | null, keywords?: string | null, landing?: string | null, landing_page_url_params?: { campaign?: string | null, keywords?: string | null, gclid?: string | null } | null, match_type?: any | null, medium?: string | null, referrer?: string | null, referrer_url_params?: {} | null, session_browser?: string | null, url_utm_params?: {} | null, source?: string | null } | null, last_touch?: { event_date?: string | null, ad_position?: any | null, campaign?: any | null, device?: string | null, keywords?: any | null, landing?: string | null, landing_page_url_params?: {} | null, match_type?: any | null, medium?: string | null, referrer?: string | null, referrer_url_params?: {} | null, session_browser?: string | null, url_utm_params?: {} | null, source?: string | null } | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.formSubmissions.summarize",
+      "shortPath": "formSubmissions.summarize",
+      "description": "Summarizing Form Data in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string",
+            "description": "Accepts a Company ID. If provided, show results for forms to a single Company."
+          },
+          {
+            "key": "group_by",
+            "optional": true,
+            "type": "string",
+            "description": "If provided, group call summary data by specific characteristic. One of `source`, `keywords`, `campaign`, `referrer`, `landing_page`, `form_name` or `company` (Note: `company` is only available for the Agency-level endpoint)"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Specify which data to return in request. Comma-separated list of the following: `total_forms`, `first_forms`, `leads`. Defaults to `total_forms`"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string",
+            "description": "If provided, only return forms that have had the given tag applied. This parameter can be provided as one or more comma-separated values `tags=A,B` for a single tag, or one or more array parameters `tags[]=A&tags[]=B`."
+          },
+          {
+            "key": "custom_form_ids",
+            "optional": true,
+            "type": "string",
+            "description": "If provided, only return forms made to specific custom forms. This parameter can be provided as one or more comma-separated values `custom_form_ids=FORca9e613babbb48b5b984a8732a25d1f8,FORca0e724babbb59b5b984a8733a36d2f0`, or one or more array parameters `custom_form_ids[]=FORca9e613babbb48b5b984a8732a25d1f8&custom_form_ids[]=FORca0e724babbb59b5b984a8733a36d2f0`."
+          },
+          {
+            "key": "form_URL",
+            "optional": true,
+            "type": "string",
+            "description": "The URL the form was submitted to."
+          },
+          {
+            "key": "lead_status",
+            "optional": true,
+            "type": "string",
+            "description": "Specify results that match a specific Lead Status. One of `good_lead`, `not_a_lead`, `not_scored`."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_results",
+            "optional": true,
+            "type": "{ total_forms?: number | null, first_forms?: number | null, leads?: number | null } | null"
+          },
+          {
+            "key": "grouped_by",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "grouped_results",
+            "optional": true,
+            "type": "{ key?: string | null, total_forms?: number | null, first_forms?: number | null, leads?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.formSubmissions.update",
+      "shortPath": "formSubmissions.update",
+      "description": "Updating a Form Submission in CallRail.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "form_submission_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of tag names to associate with this form submission. See the documentation for [Tag](https://apidocs.callrail.com/v3/tags.md). New tags will be created if the request contains a tag that doesn't exist in the company currently."
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string",
+            "description": "Any text notes to associate with this form submission."
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "string",
+            "description": "A number representing the monetary value of this form submission. This can be formatted with or without a dollar sign. Both \"$1.00\" and \"1.00\" are acceptable."
+          },
+          {
+            "key": "lead_status",
+            "optional": true,
+            "type": "string",
+            "description": "A string representing a valid lead status. One of `\"good_lead\"`, `\"not_a_lead\"`, or `null`. If a form submission has a lead status of `\"previously_marked_good_lead\"`, attempting to set the lead_status to `\"good_lead\"` will result in a 400 error."
+          },
+          {
+            "key": "append_tags",
+            "optional": true,
+            "type": "boolean",
+            "description": "When set to true, any tags passed in the parameters will be added to the tags already present on the form submission. When set to false or not specified, any tags passed in the parameters will replace tags already present on the form submission."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "person_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "form_data",
+            "optional": true,
+            "type": "{ phone_number?: string | null, report?: string | null, last_sighting?: string | null } | null"
+          },
+          {
+            "key": "form_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "landing_page_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "referrer",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "referring_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "submitted_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_form",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.integrationFilters.create",
+      "shortPath": "integrationFilters.create",
+      "description": "Creating an Integration Filter in CallRail.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string",
+            "description": "The unique ID for the company associated with the integration filter."
+          },
+          {
+            "key": "integration_id",
+            "optional": true,
+            "type": "number",
+            "description": "The unique ID for the integration associated with the integration filter."
+          },
+          {
+            "key": "tracker_ids",
+            "optional": true,
+            "type": "any[]",
+            "description": "The list of tracker IDs the integration filter is scoped to, if applicable."
+          },
+          {
+            "key": "call_type",
+            "optional": true,
+            "type": "string",
+            "description": "The type of calls which will activate the integration filter. Can be one of: `null`, `first_call`, `vm`, `missed_and_vm`. (vm => voicemail)"
+          },
+          {
+            "key": "min_duration",
+            "optional": true,
+            "type": "number",
+            "description": "The minimum duration in seconds that will activate the integration filter."
+          },
+          {
+            "key": "max_duration",
+            "optional": true,
+            "type": "number",
+            "description": "The maximum duration in seconds that will activate the integration filter."
+          },
+          {
+            "key": "lead_status",
+            "optional": true,
+            "type": "number",
+            "description": "The lead status that will activate the integration filter. Can be either `good_lead` or `not_a_lead`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "integration_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "tracker_ids",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "call_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "min_duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_duration",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "lead_status",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "integration",
+            "optional": true,
+            "type": "{ id?: number | null, type?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.integrationFilters.delete",
+      "shortPath": "integrationFilters.delete",
+      "description": "Deleting an Integration Filter in CallRail.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "integration_triggers_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "CallRail accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.integrationFilters.get",
+      "shortPath": "integrationFilters.get",
+      "description": "Retrieving a Single Integration Filter in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "integration_triggers_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "callrail.api.integrationFilters.list",
+      "shortPath": "integrationFilters.list",
+      "description": "Listing All Integration Filters in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string",
+            "description": "Ensures results contain integration filters and integrations belonging to a single company."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_records",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "integration_criteria",
+            "optional": true,
+            "type": "{ id?: number | null, company_id?: string | null, integration_id?: any | null, tracker_ids?: any[] | null, call_type?: any | null, min_duration?: any | null, max_duration?: any | null, lead_status?: number | null, integration?: { id?: any | null, type?: string | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.integrationFilters.update",
+      "shortPath": "integrationFilters.update",
+      "description": "Updating an Integration Filter in CallRail.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "integration_trigger_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tracker_ids",
+            "optional": true,
+            "type": "any[]",
+            "description": "The integration filter is scoped to the tracker ids present in this array."
+          },
+          {
+            "key": "call_type",
+            "optional": true,
+            "type": "string",
+            "description": "The type of calls which will activate the integration filter. Can be one of: `null`, `first_call`, `vm`, `missed_and_vm`. (vm => voicemail)"
+          },
+          {
+            "key": "min_duration",
+            "optional": true,
+            "type": "string",
+            "description": "The minimum duration in seconds that will activate the integration filter."
+          },
+          {
+            "key": "max_duration",
+            "optional": true,
+            "type": "string",
+            "description": "The maximum duration in seconds that will activate the integration filter."
+          },
+          {
+            "key": "lead_status",
+            "optional": true,
+            "type": "number",
+            "description": "The lead status that will activate the integration filter. Can be either `good_lead` or `not_a_lead`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "integration_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "tracker_ids",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "call_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "min_duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "max_duration",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "lead_status",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "integration",
+            "optional": true,
+            "type": "{ id?: number | null, type?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.integrations.create",
+      "shortPath": "integrations.create",
+      "description": "Creating an Integration in CallRail.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string",
+            "description": "Unique identifier for the integration object."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "The type of integration represented by the object. One of \"Webhooks\" or \"Custom\"."
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{}",
+            "description": "An object containing specific information about the configuration for the integration. The contents of this object will vary depending on the integration `type`. See the documentation for [Integration Configuration](https://apidocs.callrail.com/v3/configuring-integrations.md)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ pre_call_webhook?: string[] | null } | null"
+          },
+          {
+            "key": "signing_key",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.integrations.delete",
+      "shortPath": "integrations.delete",
+      "description": "Disabling an Integration in CallRail.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "integration_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "CallRail accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.integrations.get",
+      "shortPath": "integrations.get",
+      "description": "Retrieving a Single Integration in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "integration_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "callrail.api.integrations.list",
+      "shortPath": "integrations.list",
+      "description": "Listing All Integrations in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string",
+            "description": "Ensures results contain integrations belonging to a single company."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_records",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "integrations",
+            "optional": true,
+            "type": "{ id?: number | null, config?: { api_key?: string | null } | null, state?: string | null, type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.integrations.update",
+      "shortPath": "integrations.update",
+      "description": "Updating an Integration in CallRail.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "integration_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string",
+            "description": "A valid integration state. One of \"active\", or \"disabled\"."
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{}",
+            "description": "An object containing specific information about the configuration for the integration. The contents of this object will vary depending on the integration `type`. See the documentation for [Integration Configuration](https://apidocs.callrail.com/v3/configuring-integrations.md)."
+          },
+          {
+            "key": "rotate_signing_key",
+            "optional": true,
+            "type": "boolean",
+            "description": "Optional. When `true`, generates a new `signing_key` for the company and replaces the existing one. **Consult [Rotating the Signing Key](https://apidocs.callrail.com/v3/rotating-the-signing-key.md) before executing**. Only valid for Webhooks integrations and returns `400` for other types. Defaults to `false`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ pre_call_webhook?: string[] | null } | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.leads.getTimeline",
+      "shortPath": "leads.getTimeline",
+      "description": "Retrieving a Single Lead Timeline in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agency_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lead_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number for pagination. Default: 1"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records per page. Default: 100, Min: 1, Max: 250"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of fields to include in timeline events."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_records",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "lead",
+            "optional": true,
+            "type": "{ customer_name?: string | null, customer_phone_number?: string | null, total_interactions?: number | null, first_touch?: { touchpoint_type?: string | null, source?: string | null, medium?: string | null, created_at?: string | null } | null, last_touch?: { touchpoint_type?: string | null, created_at?: string | null } | null, lead_creation?: { touchpoint_type?: string | null, source?: string | null, lead_creation_time?: string | null } | null, lead_qualification?: { touchpoint_type?: string | null, source?: string | null, created_at?: string | null } | null, tags?: { id?: string | null, name?: string | null, color?: string | null }[] | null, convert_assist?: { id?: string | null, created_at?: string | null, last_interaction_id?: string | null, last_interaction_type?: string | null, interaction_count?: number | null, status?: string | null, answers?: { answer_key?: string | null, answer_text?: string | null }[] | null } | null, voice_assist?: boolean | null, transcript?: boolean | null, source?: string | null, medium?: string | null, campaign?: any | null, landing_page_url?: string | null, referrer_url?: any | null, click_id?: any | null } | null"
+          },
+          {
+            "key": "timeline",
+            "optional": true,
+            "type": "{ type?: string | null, id?: string | null, event_date?: string | null, customer_name?: string | null, customer_phone_number?: string | null, direction?: string | null, duration?: number | null, answered?: boolean | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.leads.list",
+      "shortPath": "leads.list",
+      "description": "Listing All Leads in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string",
+            "description": "Limit results to leads belonging to a single company."
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "string",
+            "description": "Only return leads with exactly this phone number, for example `+14045551234`. Must be a valid E.164 phone number; an invalid number returns `400 Bad Request`. A phone number can match one lead in each company."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Only return leads with exactly this email address. Matching ignores case and leading or trailing whitespace."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_records",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "leads",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, phone?: string | null, email?: string | null, created_at?: string | null, company_id?: string | null, company_name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.messageFlows.create",
+      "shortPath": "messageFlows.create",
+      "description": "Creating a message flow in CallRail.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string",
+            "description": "Unique identifier for the company that owns the message flow."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the message flow. Must be unique."
+          },
+          {
+            "key": "initial_step_id",
+            "optional": false,
+            "type": "string",
+            "description": "A string ID of the first step in the message flow."
+          },
+          {
+            "key": "steps",
+            "optional": false,
+            "type": "{}",
+            "description": "An object where the key of each object attribute is the same value as the `id` of the step. Each step type has its own distinct format. See the documentation for [Configuring message flows](https://apidocs.callrail.com/v3/configuring-message-flows.md) for more details."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tracker_ids",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "initial_step_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "steps",
+            "optional": true,
+            "type": "{ MFS6fa29e4c8b1347fcbf2e8d9731b7061d?: { id?: string | null, type?: string | null, initial_step?: boolean | null, next_step_id?: string | null, tag_ids?: number[] | null } | null, MFS0dcb13a29ae64f14a8c9eaf4e932b5d7?: { id?: string | null, type?: string | null, initial_step?: boolean | null, next_step_id?: any | null, message?: string | null, first_text?: boolean | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.messageFlows.delete",
+      "shortPath": "messageFlows.delete",
+      "description": "Deleting a message flow in CallRail.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message_flow_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "CallRail accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.messageFlows.get",
+      "shortPath": "messageFlows.get",
+      "description": "Retrieving a single message flow in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message_flow_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tracker_ids",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "initial_step_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "steps",
+            "optional": true,
+            "type": "{ MFS6fa29e4c8b1347fcbf2e8d9731b7061d?: { id?: string | null, type?: string | null, initial_step?: boolean | null, next_step_id?: string | null, branches?: { times?: { day?: string | null, end_time?: string | null, start_time?: string | null }[] | null, next_step_id?: string | null }[] | null } | null, MFS0dcb13a29ae64f14a8c9eaf4e932b5d7?: { id?: string | null, type?: string | null, initial_step?: boolean | null, next_step_id?: string | null, message?: string | null, first_text?: boolean | null } | null, MFSab81c45d290947e1b6ec18f0cd3a9b23?: { id?: string | null, type?: string | null, initial_step?: boolean | null, next_step_id?: any | null, tag_ids?: number[] | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.messageFlows.list",
+      "shortPath": "messageFlows.list",
+      "description": "Listing all message flows in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string",
+            "description": "Unique identifier for the company that owns the message flows."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_records",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "message-flows",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, updated_at?: string | null, tracker_ids?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.messageFlows.update",
+      "shortPath": "messageFlows.update",
+      "description": "Updating a message flow in CallRail.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message_flow_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "The name of the message flow. Must be unique."
+          },
+          {
+            "key": "initial_step_id",
+            "optional": true,
+            "type": "string",
+            "description": "A string ID of the first step in the message flow."
+          },
+          {
+            "key": "steps",
+            "optional": true,
+            "type": "{}",
+            "description": "An object where the key of each object attribute is the same value as the `id` of the step. Each step type has its own distinct format. See the documentation for [Configuring message flows](https://apidocs.callrail.com/v3/configuring-message-flows.md)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tracker_ids",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "initial_step_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "steps",
+            "optional": true,
+            "type": "{ MFS6fa29e4c8b1347fcbf2e8d9731b7061d?: { id?: string | null, type?: string | null, initial_step?: boolean | null, next_step_id?: string | null, tag_ids?: number[] | null } | null, MFS0dcb13a29ae64f14a8c9eaf4e932b5d7?: { id?: string | null, type?: string | null, initial_step?: boolean | null, next_step_id?: any | null, message?: string | null, first_text?: boolean | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.messages.send",
+      "shortPath": "messages.send",
+      "description": "Send a Text Message in CallRail.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string",
+            "description": "An ID indicating which company the message belongs to."
+          },
+          {
+            "key": "tracking_number",
+            "optional": false,
+            "type": "string",
+            "description": "Tracking phone number used to send this message to the customer. Must be a valid 10 digit US or Canadian number. Note: `tracking_number` is optional if there is an existing conversation with the `customer_phone_number` specified in the request."
+          },
+          {
+            "key": "customer_phone_number",
+            "optional": false,
+            "type": "string",
+            "description": "The customer’s phone number this message will be delivered to. Must be a valid 10 digit US or Canadian number."
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string",
+            "description": "Message body being sent to the customer. This string must be limited to 140 characters."
+          },
+          {
+            "key": "media_url",
+            "optional": true,
+            "type": "string",
+            "description": "A publicly accessible URL pointing to the media file to attach to the message. When provided, the message will be sent as MMS. Supported media types are JPEG, PNG, and GIF. Maximum file size is 5MB."
+          },
+          {
+            "key": "media_file",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "A media file uploaded via `multipart/form-data` to attach to the message. When provided, the message will be sent as MMS. Supported media types are JPEG, PNG, and GIF. Maximum file size is 5MB."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "initial_tracker_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "current_tracker_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_phone_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "initial_tracking_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "current_tracking_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_message_at",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_time_zone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "formatted_customer_phone_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "formatted_initial_tracking_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "formatted_current_tracking_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "formatted_customer_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recent_messages",
+            "optional": true,
+            "type": "{ direction?: string | null, content?: string | null, created_at?: string | null, type?: string | null, media_urls?: any[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.notifications.create",
+      "shortPath": "notifications.create",
+      "description": "Creating a Notification in CallRail.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string",
+            "description": "Indicates the user to receive these notifications. If neither an `email` or `user_id` is specified in the request, the notification will be assigned to the authorized user."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Indicates the email-only user to receive these notifications. If the notification is being created for an email-only user, a `company_id` or `tracker_id` must also be specified and only a type of `send_email` is allowed. If neither an `email` or `user_id` is specified in the request, the notification will be assigned to the authorized user."
+          },
+          {
+            "key": "agent_id",
+            "optional": true,
+            "type": "string",
+            "description": "Limit this notification to calls/sms to the specified agent. If not specified, this notification is not limited by agent. This field does not assign the notification to the agent. To assign a notification to a specific user, use the `user_id` field."
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string",
+            "description": "Limit this notification to the specified company. If not specified, this notification is not limited by company."
+          },
+          {
+            "key": "tracker_id",
+            "optional": true,
+            "type": "string",
+            "description": "Limit this notification to the specified tracker. If not specified, this notification is not limited by tracker."
+          },
+          {
+            "key": "call_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether or not notifications are enabled for incoming calls. When enabled, `alert_type` becomes required."
+          },
+          {
+            "key": "sms_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether or not notifications are enabled for incoming text messages."
+          },
+          {
+            "key": "alert_type",
+            "optional": true,
+            "type": "string",
+            "description": "Selects the type of call that triggers this notification. One of \"all\", \"first_call\", \"missed_and_vm\", \"vm_only\". Required when `call_enabled` is true."
+          },
+          {
+            "key": "send_desktop",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether or not notifications will be sent via the desktop web application."
+          },
+          {
+            "key": "send_email",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether or not notifications will be sent via email."
+          },
+          {
+            "key": "send_push",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether or not notifications will be sent via mobile push notification."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Limit call notifications to calls matching any of the specified tag names."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "alert_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "call_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "send_desktop",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "send_email",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "send_push",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "sms_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "tracker_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tracker_name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.notifications.delete",
+      "shortPath": "notifications.delete",
+      "description": "Removing a Notification in CallRail.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "notification_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "CallRail accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.notifications.list",
+      "shortPath": "notifications.list",
+      "description": "Listing All Notifications in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "notification_type",
+            "optional": true,
+            "type": "string",
+            "description": "`send_desktop`, `send_email`, or `send_push`"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string",
+            "description": "List notifications for the specified user."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "List notifications for the specified email-only user."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_records",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "notifications",
+            "optional": true,
+            "type": "{ id?: number | null, user_id?: string | null, alert_type?: string | null, call_enabled?: boolean | null, company_id?: string | null, name?: string | null, send_desktop?: boolean | null, send_email?: boolean | null, send_push?: boolean | null, sms_enabled?: boolean | null, tracker_id?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.notifications.update",
+      "shortPath": "notifications.update",
+      "description": "Updating a Notification in CallRail.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "notification_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string",
+            "description": "Limit this notification to the specified company. If not specified, this notification is not limited by company."
+          },
+          {
+            "key": "tracker_id",
+            "optional": true,
+            "type": "string",
+            "description": "Limit this notification to the specified tracker. If not specified, this notification is not limited by tracker."
+          },
+          {
+            "key": "call_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether or not notifications are enabled for incoming calls. When enabled, \"alert_type\" becomes required."
+          },
+          {
+            "key": "sms_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether or not notifications are enabled for incoming text messages."
+          },
+          {
+            "key": "alert_type",
+            "optional": true,
+            "type": "string",
+            "description": "Selects the type of call that triggers this notification. One of \"all\", \"first_call\", \"missed_and_vm\", \"vm_only\". Required when `call_enabled` is true."
+          },
+          {
+            "key": "send_desktop",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether or not notifications will be sent via the desktop web application."
+          },
+          {
+            "key": "send_email",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether or not notifications will be sent via email."
+          },
+          {
+            "key": "send_push",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether or not notifications will be sent via mobile push notification."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Limit call notifications to calls matching any of the specified tag names."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "alert_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "call_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "send_desktop",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "send_email",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "send_push",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "sms_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "tracker_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tracker_name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.pageViews.listForCall",
+      "shortPath": "pageViews.listForCall",
+      "description": "Retrieving All Page Views For A Call in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "call_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_records",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "page_views",
+            "optional": true,
+            "type": "{ referrer_url?: string | null, page_url?: string | null, created_at?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.smsThreads.get",
+      "shortPath": "smsThreads.get",
+      "description": "Retrieving A Single SMS Thread in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "thread_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number to retrieve (default: 1)."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of messages per page (default: 100, max: 100)."
+          },
+          {
+            "key": "with_msg_errors",
+            "optional": true,
+            "type": "boolean",
+            "description": "If `true`, includes error details for messages that failed."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "lead_qualification",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "initial_tracker_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "current_tracker_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_phone_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "initial_tracking_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "current_tracking_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_message_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_time_zone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "formatted_customer_phone_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "formatted_initial_tracking_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "formatted_current_tracking_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "formatted_customer_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_records",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ id?: string | null, content?: string | null, created_at?: string | null, status?: any | null, direction?: string | null, message_type?: string | null, media_urls?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.smsThreads.list",
+      "shortPath": "smsThreads.list",
+      "description": "Listing All SMS Threads in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string",
+            "description": "Limit response to threads belonging to a single company."
+          },
+          {
+            "key": "date_range",
+            "optional": true,
+            "type": "string",
+            "description": "Filter threads by date range. Valid values: `recent`, `today`, `yesterday`, `last_7_days`, `last_30_days`, `this_month`, `last_month`, `this_year`, `last_year`, `all_time`."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "Filter threads starting from this date (YYYY-MM-DD format). Must be used with `end_date`."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "Filter threads up to this date (YYYY-MM-DD format). Must be used with `start_date`."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Search threads by customer phone number, customer name, or tag name."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_records",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "sms_threads",
+            "optional": true,
+            "type": "{ id?: string | null, notes?: any | null, tags?: string[] | null, value?: number | null, lead_qualification?: string | null, company_id?: string | null, initial_tracker_id?: string | null, current_tracker_id?: string | null, customer_name?: string | null, customer_phone_number?: string | null, initial_tracking_number?: string | null, current_tracking_number?: string | null, state?: string | null, company_time_zone?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.smsThreads.update",
+      "shortPath": "smsThreads.update",
+      "description": "Update an SMS Thread in CallRail.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "thread_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string",
+            "description": "Notes associated with the SMS thread."
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "string",
+            "description": "Value associated with the SMS thread (e.g., \"$5.00\")."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of tag names to assign to the SMS thread. If `append_tags` is not set, this will replace all existing tags."
+          },
+          {
+            "key": "append_tags",
+            "optional": true,
+            "type": "boolean",
+            "description": "If `true`, the tags provided will be appended to existing tags. If `false` or not provided, tags will replace existing tags."
+          },
+          {
+            "key": "lead_qualification",
+            "optional": true,
+            "type": "string",
+            "description": "Lead qualification status. One of \"good_lead\", \"not_a_lead\", or `null`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "lead_qualification",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "initial_tracker_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "current_tracker_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "customer_phone_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "initial_tracking_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "current_tracking_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_time_zone",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.summaryEmails.create",
+      "shortPath": "summaryEmails.create",
+      "description": "Create a Summary Email Subscription in CallRail.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string",
+            "description": "Unique identifier for the company. If left blank for a email only user, an error will be returned; otherwise, the summary email settings will be assigned to the Account for the specified account's/company's summary emails."
+          },
+          {
+            "key": "frequency",
+            "optional": false,
+            "type": "any[]",
+            "description": "The frequency at which the emails are sent. Can be one of \"daily\", \"weekly\", or \"monthly\"."
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{}",
+            "description": "An object that contains further configuration for the specified companies summary emails. This object has keys for at least one of `summary_statistics`, `top_sources`, `top_keywords`, and `call_log`, with boolean values set to true or false."
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string",
+            "description": "Indicates the user to receive these summary emails."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Indicates the email-only user to receive these summary emails. Either an `email` or `user_id` is required."
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{}",
+            "description": "Lead status can be one of 'Lead', 'Not a Lead', 'Not Scored', or 'All'."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ lead_status?: string | null } | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ summary_statistics?: boolean | null, top_sources?: boolean | null, top_keywords?: boolean | null, call_log?: boolean | null } | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, email?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.summaryEmails.delete",
+      "shortPath": "summaryEmails.delete",
+      "description": "Delete a Summary Email Subscription in CallRail.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "summary_email_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "CallRail accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.summaryEmails.get",
+      "shortPath": "summaryEmails.get",
+      "description": "Retrieving a Summary Email Subscription in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "summary_email_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ summary_statistics?: boolean | null, top_sources?: boolean | null, top_keywords?: boolean | null, call_log?: boolean | null } | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, email?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.summaryEmails.list",
+      "shortPath": "summaryEmails.list",
+      "description": "Listing All Summary Email Subscriptions in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "any[]",
+            "description": "If provided, only return summary email records configured for the specified frequency. (\"daily\", \"weekly\", or \"monthly\")"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string",
+            "description": "Unique identifier for the company. If left blank, Account summary email settings will be fetched."
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string",
+            "description": "If provided, only return summary email records configured for the specified email-only user."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "If provided, only return summary email records configured for the specified user."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_records",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "summary_emails",
+            "optional": true,
+            "type": "{ id?: string | null, scope?: { id?: string | null, type?: string | null, name?: string | null } | null, frequency?: string[] | null, config?: { summary_statistics?: boolean | null, top_sources?: boolean | null, top_keywords?: boolean | null, call_log?: boolean | null } | null, user?: { id?: string | null, name?: string | null, email?: string | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.summaryEmails.update",
+      "shortPath": "summaryEmails.update",
+      "description": "Update a Summary Email Subscription in CallRail.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "summary_email_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "any[]",
+            "description": "The frequency at which the emails are sent. An array that can include any value of \"daily\", \"weekly\", or \"monthly\". If present, only the frequencies listed in the call will be subscribed to, other frequencies will be unsubscribed from. If omitted, the update parameters will apply to the current summary email frequencies."
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "{}",
+            "description": "An object that contains further configuration for the specified companies summary emails. This object has keys for at least one of `summary_statistics`, `top_sources`, `top_keywords`, and `call_log`, with boolean values set to true or false."
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{}",
+            "description": "Lead status can be one of 'Lead', 'Not a Lead', 'Not Scored', or 'All'."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "frequency",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ lead_status?: string | null } | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ summary_statistics?: boolean | null, top_sources?: boolean | null, top_keywords?: boolean | null, call_log?: boolean | null } | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, email?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.tags.create",
+      "shortPath": "tags.create",
+      "description": "Creating a Tag in CallRail.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the tag formatted for display."
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string",
+            "description": "Unique identifier for the company. Required if `tag_level=company` or if `tag_level` is left blank."
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string",
+            "description": "The name reference from the available colors. See [Available Colors](https://apidocs.callrail.com/v3/available-colors.md)."
+          },
+          {
+            "key": "tag_level",
+            "optional": true,
+            "type": "string",
+            "description": "If `tag_level=account`, creates a tag that applies to all companies in the target account. These tags can only be created and edited by administrators since these tag settings apply to all companies. If left blank, a company-level tag will be created."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tag_level",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "background_color",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.tags.delete",
+      "shortPath": "tags.delete",
+      "description": "Removing a Tag in CallRail.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tag_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "CallRail accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "Retrieving All Tags in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string",
+            "description": "If provided, only return tags belonging to this company."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "If provided, only return tags that are `enabled` or `disabled`."
+          },
+          {
+            "key": "tag_level",
+            "optional": true,
+            "type": "string",
+            "description": "If provided, only return tags at the specified level (`company` or `account`). You cannot use a filter of `tag_level=account` and a `company_id` filter in the same request."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_records",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, tag_level?: string | null, color?: string | null, background_color?: string | null, company_id?: string | null, status?: string | null, created_at?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.tags.update",
+      "shortPath": "tags.update",
+      "description": "Updating a Tag in CallRail.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tag_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "The name of the tag formatted for display. Editing a tag will change the tag in every place it’s currently assigned."
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string",
+            "description": "The name reference from the available colors. See [Available Colors](https://apidocs.callrail.com/v3/available-colors.md)."
+          },
+          {
+            "key": "disabled",
+            "optional": true,
+            "type": "string",
+            "description": "Indicates whether the tag should be available for use (`false`) or not (`true`). Once you disable a tag, it can't be applied to any new interactions. It will not be removed from any interactions it's already been applied to."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tag_level",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "background_color",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.trackers.create",
+      "shortPath": "trackers.create",
+      "description": "Create a source or session tracking number in CallRail.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "session | source"
+          },
+          {
+            "key": "company_id",
+            "optional": false,
+            "type": "string",
+            "description": "An ID indicating which company the tracker belongs to."
+          },
+          {
+            "key": "call_flow",
+            "optional": false,
+            "type": "{} | {}"
+          },
+          {
+            "key": "message_flow",
+            "optional": true,
+            "type": "{}",
+            "description": "An object describing what happens when a tracking number receives a new inbound text message. `sms_enabled` must be `true` to use a message flow. See [Configuring message flows](https://apidocs.callrail.com/v3/configuring-message-flows.md) for more information."
+          },
+          {
+            "key": "pool_size",
+            "optional": true,
+            "type": "number",
+            "description": "How many phone numbers to allocate to this tracker. Must be between 4 and 50."
+          },
+          {
+            "key": "pool_numbers",
+            "optional": true,
+            "type": "{}",
+            "description": "An object describing constraints for provisioning tracking phone numbers. See [Requesting a Number](https://apidocs.callrail.com/v3/requesting-a-number.md)."
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string | {} | {}"
+          },
+          {
+            "key": "swap_targets",
+            "optional": true,
+            "type": "string[]",
+            "description": "The telephone number(s) to target for replacement on your website. When this Tracker applies, this number will be replaced with a tracking phone number. No formatting is required, as the script will search for all possible formats. If no swap targets are provided, the destination number will be used."
+          },
+          {
+            "key": "whisper_message",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "sms_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Allows text messages to be sent and received by this tracker. This setting is currently only supported for local phone numbers in the US and Canada."
+          },
+          {
+            "key": "tracking_number",
+            "optional": true,
+            "type": "{}",
+            "description": "An object describing what constraints the tracking phone number should have. See [Requesting a Number](https://apidocs.callrail.com/v3/requesting-a-number.md)."
+          },
+          {
+            "key": "campaign_name",
+            "optional": true,
+            "type": "string",
+            "description": "The Campaign Name for this tracker. This can only be set for source trackers."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "destination_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tracking_numbers",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "whisper_message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sms_supported",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "sms_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "call_flow",
+            "optional": true,
+            "type": "{ type?: string | null, recording_enabled?: boolean | null, destination_number?: string | null, greeting_text?: string | null } | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "{ google?: string[] | null, bing?: string[] | null, yahoo?: string[] | null } | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "disabled_at",
+            "optional": true,
+            "type": "any | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.trackers.delete",
+      "shortPath": "trackers.delete",
+      "description": "Disabling a Tracker in CallRail.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tracker_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "CallRail accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.trackers.get",
+      "shortPath": "trackers.get",
+      "description": "Retrieving a Single Tracker in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tracker_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "destination_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tracking_numbers",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "whisper_message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sms_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "sms_supported",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "call_flow",
+            "optional": true,
+            "type": "{ type?: string | null, recording_enabled?: boolean | null, destination_number?: string | null, greeting_text?: string | null } | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "{ type?: string | null, search_engine?: string | null, search_type?: string | null } | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "disabled_at",
+            "optional": true,
+            "type": "any | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.trackers.list",
+      "shortPath": "trackers.list",
+      "description": "Listing All Trackers in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string",
+            "description": "Limit response to trackers belonging to a single company."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_records",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "trackers",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, type?: string | null, status?: string | null, destination_number?: string | null, tracking_numbers?: string[] | null, whisper_message?: any | null, sms_enabled?: boolean | null, sms_supported?: boolean | null, company?: { id?: string | null, name?: string | null } | null, call_flow?: { type?: string | null, recording_enabled?: boolean | null, destination_number?: string | null, greeting_text?: string | null } | null, source?: { type?: string | null, search_engine?: string | null, search_type?: string | null } | null, created_at?: string | null, disabled_at?: any | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.trackers.update",
+      "shortPath": "trackers.update",
+      "description": "Update a source or session tracking number in CallRail.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tracker_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the tracker."
+          },
+          {
+            "key": "pool_size",
+            "optional": true,
+            "type": "number",
+            "description": "The count of phone numbers to allocate to this pool. To prevent unexpected loss of live phone numbers, this size can only be increased. *Numbers may not be available immediately after updating pool size."
+          },
+          {
+            "key": "whisper_message",
+            "optional": true,
+            "type": "string",
+            "description": "A 'Whisper Message' is a short message that plays to the call recipient before the call is connected. The caller does not hear this message. If the whisper message contains `[source]`, it will whisper the detected source of the caller."
+          },
+          {
+            "key": "swap_targets",
+            "optional": true,
+            "type": "string[]",
+            "description": "The telephone number(s) to target for replacement on your website. When this Tracker applies, this number will be replaced with a tracking phone number. No formatting is required, as the script will search for all possible formats. If no swap targets are provided, the destination number will be used."
+          },
+          {
+            "key": "call_flow",
+            "optional": true,
+            "type": "{}",
+            "description": "An object describing what happens to the customer's call. See [Configuring Call Flows](https://apidocs.callrail.com/v3/configuring-call-flows.md)."
+          },
+          {
+            "key": "message_flow",
+            "optional": true,
+            "type": "{}",
+            "description": "An object describing what happens when a tracking number receives a new inbound text message. `sms_enabled` must be `true` to use a message flow. See [Configuring message flows](https://apidocs.callrail.com/v3/configuring-message-flows.md) for more information."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | {} | {}"
+          },
+          {
+            "key": "sms_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Allows text messages to be sent and received by this tracker. This setting is currently only supported for local phone numbers in the US and Canada."
+          },
+          {
+            "key": "replace_tracking_number",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "campaign_name",
+            "optional": true,
+            "type": "string",
+            "description": "The Campaign Name for this tracker. This can only be set for source trackers."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "destination_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tracking_numbers",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "whisper_message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sms_supported",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "sms_enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null } | null"
+          },
+          {
+            "key": "call_flow",
+            "optional": true,
+            "type": "{ type?: string | null, recording_enabled?: boolean | null, destination_number?: string | null, greeting_text?: string | null } | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "{ google?: string[] | null, bing?: string[] | null } | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "disabled_at",
+            "optional": true,
+            "type": "any | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.users.create",
+      "shortPath": "users.create",
+      "description": "Creating a User in CallRail.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "first_name",
+            "optional": false,
+            "type": "string",
+            "description": "The user’s first name."
+          },
+          {
+            "key": "last_name",
+            "optional": false,
+            "type": "string",
+            "description": "The user’s last name."
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "The email address the user will use to log in to CallRail and receive call or text message notifications."
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "string",
+            "description": "What level of access the user should have to your CallRail Account or Companies. One of \"admin\", \"reporting\", or \"manager\"."
+          },
+          {
+            "key": "companies",
+            "optional": false,
+            "type": "any[]",
+            "description": "A list of company IDs that the user should be able to access."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.users.delete",
+      "shortPath": "users.delete",
+      "description": "Deleting a User in CallRail.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "CallRail accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.users.get",
+      "shortPath": "users.get",
+      "description": "Retrieving a Single User in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.users.list",
+      "shortPath": "users.list",
+      "description": "Listing All Users in CallRail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string",
+            "description": "Limit response to users belonging to a single company."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_records",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "users",
+            "optional": true,
+            "type": "{ email?: string | null, id?: string | null, created_at?: string | null, role?: string | null, first_name?: string | null, last_name?: string | null, name?: string | null, companies?: { id?: string | null, name?: string | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "callrail.api.users.update",
+      "shortPath": "users.update",
+      "description": "Updating a User in CallRail.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string",
+            "description": "The user’s first name. Names can only be managed for the user associated with the API Key used in the request. API requests to manage other user's names will result in an error."
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string",
+            "description": "The user’s last name. Names can only be managed for the user associated with the API Key used in the request. API requests to manage other user's names will result in an error."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "The email address the user will use to log in to CallRail and receive call or text message notifications. The user's `current_password` must be provided in the request in order to update their email address. Email can only be managed for the user associated with the API Key used in the request. API requests to manage other user's email will result in an error."
+          },
+          {
+            "key": "current_password",
+            "optional": true,
+            "type": "string",
+            "description": "The password used to log in to CallRail. Passwords cannot be updated via the API - they can only be reset or changed in the app UI. Please refer to our support articles for instructions on how to [change](https://support.callrail.com/hc/en-us/articles/5711755805197-Updating-your-login-information) or [reset](https://support.callrail.com/hc/en-us/articles/8828006066829) your password."
+          },
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "any[]",
+            "description": "A list of company IDs that the user should be able to access. To remove a user from one or more companies, only include company IDs the user should be able to access. Account Administrator users have access to all companies in the account. Company access can only be managed for users with roles of manager, reporting, or notification. See [User Roles](https://apidocs.callrail.com/v3/user-roles.md)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null }[] | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "callrail.webhooks.assist.completed",
+      "shortPath": "assist.completed",
+      "description": "CallRail completed Convert Assist.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "resource_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "company_resource_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "changes",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      },
+      "usageExample": "callrail({\n    webhookHooks: {\n        assist: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "callrail.webhooks.calls.modified",
+      "shortPath": "calls.modified",
+      "description": "A CallRail call changed after completion.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "resource_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "company_resource_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "changes",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      },
+      "usageExample": "callrail({\n    webhookHooks: {\n        calls: {\n            modified: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "callrail.webhooks.calls.received",
+      "shortPath": "calls.received",
+      "description": "A CallRail call lifecycle delivery.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "resource_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "company_resource_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "changes",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      },
+      "usageExample": "callrail({\n    webhookHooks: {\n        calls: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "callrail.webhooks.forms.submitted",
+      "shortPath": "forms.submitted",
+      "description": "CallRail tracked a form submission.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "resource_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "company_resource_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "changes",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      },
+      "usageExample": "callrail({\n    webhookHooks: {\n        forms: {\n            submitted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "callrail.webhooks.messages.received",
+      "shortPath": "messages.received",
+      "description": "A CallRail number received a text or MMS.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "resource_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "company_resource_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "changes",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      },
+      "usageExample": "callrail({\n    webhookHooks: {\n        messages: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "callrail.webhooks.messages.sent",
+      "shortPath": "messages.sent",
+      "description": "A CallRail number sent a text or MMS.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "resource_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "company_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "company_resource_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "changes",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      },
+      "usageExample": "callrail({\n    webhookHooks: {\n        messages: {\n            sent: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": [],
+  "category": "marketing"
+}

@@ -1,0 +1,317 @@
+---
+title: "Files.com API: Form Field Sets"
+sidebarTitle: "Form Field Sets"
+description: "Files.com API reference for Form Field Sets: 5 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`formFieldSets.create`
+
+Create Form Field Set.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.formFieldSets.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | No | User ID. Provide a value of `0` to operate the current session's user. |
+| `title` | `string` | No | Title to be displayed |
+| `require_complete_metadata_capture` | `boolean` | No | Reject answers over 1024 characters or more than 32 answered custom fields to ensure complete file metadata capture |
+| `workspace_id` | `number` | No | Workspace ID |
+| `skip_email` | `boolean` | No | Skip validating form email |
+| `skip_name` | `boolean` | No | Skip validating form name |
+| `skip_company` | `boolean` | No | Skip validating company |
+| `form_fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="form_fields full type">
+
+```text
+{
+  id?: number,
+  label?: string,
+  field_type?: string,
+  help_text?: string,
+  required?: boolean,
+  options_for_select?: string,
+  default_option?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Form field set id |
+| `title` | `string \| null` | No | Title to be displayed |
+| `require_complete_metadata_capture` | `boolean \| null` | No | Reject answers over 1024 characters or more than 32 answered custom fields to ensure complete file metadata capture |
+| `form_layout` | `number[] \| null` | No | Layout of the form |
+| `form_fields` | `object[] \| null` | No | Associated form field definitions; authenticated form field set responses include historical definitions, while form_layout identifies current fields |
+| `skip_name` | `boolean \| null` | No | Any associated InboxRegistrations or BundleRegistrations can be saved without providing name |
+| `skip_email` | `boolean \| null` | No | Any associated InboxRegistrations or BundleRegistrations can be saved without providing email |
+| `skip_company` | `boolean \| null` | No | Any associated InboxRegistrations or BundleRegistrations can be saved without providing company |
+| `in_use` | `boolean \| null` | No | Form Field Set is in use by an active Inbox, Share Link, Partner Channel upload destination, or Shared Trigger. |
+
+<AccordionGroup>
+<Accordion title="form_fields full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  required?: boolean | null,
+  help_text?: string | null,
+  field_type?: string | null,
+  options_for_select?: string[] | null,
+  default_option?: string | null,
+  form_field_set_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`formFieldSets.delete`
+
+Delete Form Field Set.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.formFieldSets.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Form Field Set ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`formFieldSets.get`
+
+Show Form Field Set.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.formFieldSets.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Form Field Set ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Form field set id |
+| `title` | `string \| null` | No | Title to be displayed |
+| `require_complete_metadata_capture` | `boolean \| null` | No | Reject answers over 1024 characters or more than 32 answered custom fields to ensure complete file metadata capture |
+| `form_layout` | `number[] \| null` | No | Layout of the form |
+| `form_fields` | `object[] \| null` | No | Associated form field definitions; authenticated form field set responses include historical definitions, while form_layout identifies current fields |
+| `skip_name` | `boolean \| null` | No | Any associated InboxRegistrations or BundleRegistrations can be saved without providing name |
+| `skip_email` | `boolean \| null` | No | Any associated InboxRegistrations or BundleRegistrations can be saved without providing email |
+| `skip_company` | `boolean \| null` | No | Any associated InboxRegistrations or BundleRegistrations can be saved without providing company |
+| `in_use` | `boolean \| null` | No | Form Field Set is in use by an active Inbox, Share Link, Partner Channel upload destination, or Shared Trigger. |
+
+<AccordionGroup>
+<Accordion title="form_fields full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  required?: boolean | null,
+  help_text?: string | null,
+  field_type?: string | null,
+  options_for_select?: string[] | null,
+  default_option?: string | null,
+  form_field_set_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`formFieldSets.list`
+
+List Form Field Sets.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.formFieldSets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | No | User ID. Provide a value of `0` to operate the current session's user. |
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  require_complete_metadata_capture?: boolean | null,
+  form_layout?: number[] | null,
+  form_fields?: {
+    id?: number | null,
+    label?: string | null,
+    required?: boolean | null,
+    help_text?: string | null,
+    field_type?: string | null,
+    options_for_select?: string[] | null,
+    default_option?: string | null,
+    form_field_set_id?: number | null
+  }[] | null,
+  skip_name?: boolean | null,
+  skip_email?: boolean | null,
+  skip_company?: boolean | null,
+  in_use?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`formFieldSets.update`
+
+Update Form Field Set.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.formFieldSets.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Form Field Set ID. |
+| `title` | `string` | No | Title to be displayed |
+| `require_complete_metadata_capture` | `boolean` | No | Reject answers over 1024 characters or more than 32 answered custom fields to ensure complete file metadata capture |
+| `workspace_id` | `number` | No | Workspace ID |
+| `skip_email` | `boolean` | No | Skip validating form email |
+| `skip_name` | `boolean` | No | Skip validating form name |
+| `skip_company` | `boolean` | No | Skip validating company |
+| `form_fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="form_fields full type">
+
+```text
+{
+  id?: number,
+  label?: string,
+  field_type?: string,
+  help_text?: string,
+  required?: boolean,
+  options_for_select?: string,
+  default_option?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | Form field set id |
+| `title` | `string \| null` | No | Title to be displayed |
+| `require_complete_metadata_capture` | `boolean \| null` | No | Reject answers over 1024 characters or more than 32 answered custom fields to ensure complete file metadata capture |
+| `form_layout` | `number[] \| null` | No | Layout of the form |
+| `form_fields` | `object[] \| null` | No | Associated form field definitions; authenticated form field set responses include historical definitions, while form_layout identifies current fields |
+| `skip_name` | `boolean \| null` | No | Any associated InboxRegistrations or BundleRegistrations can be saved without providing name |
+| `skip_email` | `boolean \| null` | No | Any associated InboxRegistrations or BundleRegistrations can be saved without providing email |
+| `skip_company` | `boolean \| null` | No | Any associated InboxRegistrations or BundleRegistrations can be saved without providing company |
+| `in_use` | `boolean \| null` | No | Form Field Set is in use by an active Inbox, Share Link, Partner Channel upload destination, or Shared Trigger. |
+
+<AccordionGroup>
+<Accordion title="form_fields full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  required?: boolean | null,
+  help_text?: string | null,
+  field_type?: string | null,
+  options_for_select?: string[] | null,
+  default_option?: string | null,
+  form_field_set_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

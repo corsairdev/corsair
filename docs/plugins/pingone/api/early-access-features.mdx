@@ -1,0 +1,149 @@
+---
+title: "PingOne API: Early Access Features"
+sidebarTitle: "Early Access Features"
+description: "PingOne API reference for Early Access Features: 2 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`earlyAccessFeatures.list`
+
+Returns a list of all the early access features available for the specified environment. This list of early access features is limited to those features supported by your environment, based on: The licensing for your account.; The bill of materials for your account.; Your assigned role for the PingOne environment (Environment Admin role is required).; Whether the PingOne service or services affected by the early access feature or features is available in the environment. You'll then use the returned feature list to specify the early access features that you want to opt-in to in the request body for Update early access features. Needs the PingOne permission `earlyAccess:read:features`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.earlyAccessFeatures.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `features` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="features full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  segmentKey?: string | null,
+  value?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`earlyAccessFeatures.update`
+
+Specifies the early access feature or features that you want to opt-in to. The list of features available for your environment are returned by the Read early access features request. The default for all early access features is opt-out, unless you specify a feature here. Needs the PingOne permission `earlyAccess:update:features`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.earlyAccessFeatures.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	features: [{
+		name: 'Token Fulfillment from Authentication Context',
+		description: 'Token Fulfillment from Authentication Context enables administrators to fulfill access and ID tokens based on the authentication JWT including claims within the authentication JWT by exposing the authentication context in the expression builder of the claims mapping. This feature improves interoperability with OpenID Connect (OIDC) applications by dynamically adapting token claims to match the token issuance requirements of different services.',
+		segmentKey: 'token-fulfillment-from-authentication-context',
+		value: true,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `features` | `object[]` | No | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `segmentKey` | `string` | No | — |
+| `value` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="features full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  segmentKey?: string,
+  value?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `features` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="features full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  segmentKey?: string | null,
+  value?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

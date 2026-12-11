@@ -1,0 +1,3378 @@
+---
+title: "Chargebee API: Exports"
+sidebarTitle: "Exports"
+description: "Chargebee API reference for Exports: 19 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addons
+
+`exports.addons`
+
+Export addons. This API triggers export of addon data. The exported zip file contains CSV files with addon-related data. Product Catalog 1.0 sites only.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.exports.addons({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `currency_code` | `object` | No | optional, string filter The currency code (ISO 4217 format) of the addon. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *currency_code\\[is\\] = "USD"* |
+| `addon` | `object` | No | Parameters for addon |
+
+<AccordionGroup>
+<Accordion title="currency_code full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="addon full type">
+
+```text
+{
+  id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  name?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  charge_type?: {
+    is?: recurring | non_recurring,
+    is_not?: recurring | non_recurring,
+    in?: string,
+    not_in?: string
+  },
+  price?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  period?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  period_unit?: {
+    is?: day | week | month | year | not_applicable,
+    is_not?: day | week | month | year | not_applicable,
+    in?: string,
+    not_in?: string
+  },
+  status?: {
+    is?: active | archived | deleted,
+    is_not?: active | archived | deleted,
+    in?: string,
+    not_in?: string
+  },
+  updated_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  channel?: {
+    is?: web | app_store | play_store,
+    is_not?: web | app_store | play_store,
+    in?: string,
+    not_in?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export` | `object \| null` | No | Export resource represents an export job and contains the status of the job and the download URL, if the job is successfully completed. Export operations are asynchronous and will return "Export" resource in response . The export resource will contain the status of the export job (like in-process, completed...) . If the status is completed, it will contain the download url pointing to the zip/pdf containing the exported data. **Note:** At any given point, only 5 export jobs can be processed. Beyond that, an error stating that the API request limit has been reached will be returned. **Note:** Export operations are eventually consistent, so exported data might not reflect a recent write. For more information, see [Read consistency](/docs/api/v2/pcv-1/read-consistency). |
+
+<AccordionGroup>
+<Accordion title="export full type">
+
+```text
+{
+  id?: string | null,
+  operation_type?: string | null,
+  mime_type?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  download?: {
+    download_url?: string | null,
+    valid_till?: number | null,
+    mime_type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## attachedItems
+
+`exports.attachedItems`
+
+Export attached items. This API triggers export of attached item data. The exported zip file contains CSV files with attached item-related data.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.exports.attachedItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `item_type` | `object` | No | optional, enumerated string filter To filter based on the type of of the attached item. Possible values are : `addon` , `charge`. Possible values are : plan, addon, charge. **Supported operators :** is, is_not, in, not_in **Example →** *item_type\\[is_not\\] = "plan"* |
+| `attached_item` | `object` | No | Parameters for attached_item |
+
+<AccordionGroup>
+<Accordion title="item_type full type">
+
+```text
+{
+  is?: plan | addon | charge,
+  is_not?: plan | addon | charge,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="attached_item full type">
+
+```text
+{
+  id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  item_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  type?: {
+    is?: recommended | mandatory | optional,
+    is_not?: recommended | mandatory | optional,
+    in?: string,
+    not_in?: string
+  },
+  charge_on_event?: {
+    is?: subscription_creation | subscription_trial_start | plan_activation | subscription_activation | contract_termination | on_demand,
+    is_not?: subscription_creation | subscription_trial_start | plan_activation | subscription_activation | contract_termination | on_demand,
+    in?: string,
+    not_in?: string
+  },
+  updated_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  parent_item_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export` | `object \| null` | No | Export resource represents an export job and contains the status of the job and the download URL, if the job is successfully completed. Export operations are asynchronous and will return "Export" resource in response . The export resource will contain the status of the export job (like in-process, completed...) . If the status is completed, it will contain the download url pointing to the zip/pdf containing the exported data. **Note:** At any given point, only 5 export jobs can be processed. Beyond that, an error stating that the API request limit has been reached will be returned. **Note:** Export operations are eventually consistent, so exported data might not reflect a recent write. For more information, see [Read consistency](/docs/api/read-consistency). |
+
+<AccordionGroup>
+<Accordion title="export full type">
+
+```text
+{
+  id?: string | null,
+  operation_type?: string | null,
+  mime_type?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  download?: {
+    download_url?: string | null,
+    valid_till?: number | null,
+    mime_type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## coupons
+
+`exports.coupons`
+
+Export coupons. This API triggers export of coupon data. The exported zip file contains CSV files with coupon-related data.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.exports.coupons({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `currency_code` | `object` | No | optional, string filter The currency code ([ISO 4217 format](https://www.chargebee.com/docs/supported-currencies.html) ) of the coupon. Applicable for *fixed_amount* coupons alone. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *currency_code\\[is\\] = "USD"* |
+| `applicable_item_price_ids` | `object` | No | optional, string filter List of itemPrice ids for which these coupons are applicable. **Supported operators :** in, is **Example →** *applicable_item_price_ids\\[in\\] = "day-pass-USD"* |
+| `coupon` | `object` | No | Parameters for coupon |
+
+<AccordionGroup>
+<Accordion title="currency_code full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="applicable_item_price_ids full type">
+
+```text
+{
+  is?: string,
+  in?: string
+}
+```
+</Accordion>
+
+<Accordion title="coupon full type">
+
+```text
+{
+  id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  name?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  discount_type?: {
+    is?: fixed_amount | percentage | offer_quantity,
+    is_not?: fixed_amount | percentage | offer_quantity,
+    in?: string,
+    not_in?: string
+  },
+  duration_type?: {
+    is?: one_time | forever | limited_period,
+    is_not?: one_time | forever | limited_period,
+    in?: string,
+    not_in?: string
+  },
+  status?: {
+    is?: active | expired | archived | deleted | future,
+    is_not?: active | expired | archived | deleted | future,
+    in?: string,
+    not_in?: string
+  },
+  apply_on?: {
+    is?: invoice_amount | each_specified_item,
+    is_not?: invoice_amount | each_specified_item,
+    in?: string,
+    not_in?: string
+  },
+  created_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  updated_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export` | `object \| null` | No | Export resource represents an export job and contains the status of the job and the download URL, if the job is successfully completed. Export operations are asynchronous and will return "Export" resource in response . The export resource will contain the status of the export job (like in-process, completed...) . If the status is completed, it will contain the download url pointing to the zip/pdf containing the exported data. **Note:** At any given point, only 5 export jobs can be processed. Beyond that, an error stating that the API request limit has been reached will be returned. **Note:** Export operations are eventually consistent, so exported data might not reflect a recent write. For more information, see [Read consistency](/docs/api/read-consistency). |
+
+<AccordionGroup>
+<Accordion title="export full type">
+
+```text
+{
+  id?: string | null,
+  operation_type?: string | null,
+  mime_type?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  download?: {
+    download_url?: string | null,
+    valid_till?: number | null,
+    mime_type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## creditNotes
+
+`exports.creditNotes`
+
+Export credit notes. This API triggers export of credit note data. The exported zip file contains CSV files with credit note-related data.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.exports.creditNotes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `credit_note` | `object` | No | Parameters for credit_note |
+
+<AccordionGroup>
+<Accordion title="credit_note full type">
+
+```text
+{
+  id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  customer_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  subscription_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    is_present?: true | false,
+    in?: string,
+    not_in?: string
+  },
+  reference_invoice_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    is_present?: true | false,
+    in?: string,
+    not_in?: string
+  },
+  type?: {
+    is?: adjustment | refundable | store,
+    is_not?: adjustment | refundable | store,
+    in?: string,
+    not_in?: string
+  },
+  reason_code?: {
+    is?: write_off | subscription_change | subscription_cancellation | subscription_pause | chargeback | product_unsatisfactory | service_unsatisfactory | order_change | order_cancellation | waiver | other | fraudulent,
+    is_not?: write_off | subscription_change | subscription_cancellation | subscription_pause | chargeback | product_unsatisfactory | service_unsatisfactory | order_change | order_cancellation | waiver | other | fraudulent,
+    in?: string,
+    not_in?: string
+  },
+  create_reason_code?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  status?: {
+    is?: adjusted | refunded | refund_due | voided,
+    is_not?: adjusted | refunded | refund_due | voided,
+    in?: string,
+    not_in?: string
+  },
+  date?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  total?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  price_type?: {
+    is?: tax_exclusive | tax_inclusive,
+    is_not?: tax_exclusive | tax_inclusive,
+    in?: string,
+    not_in?: string
+  },
+  amount_allocated?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  amount_refunded?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  amount_available?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  voided_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  updated_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  channel?: {
+    is?: web | app_store | play_store,
+    is_not?: web | app_store | play_store,
+    in?: string,
+    not_in?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export` | `object \| null` | No | Export resource represents an export job and contains the status of the job and the download URL, if the job is successfully completed. Export operations are asynchronous and will return "Export" resource in response . The export resource will contain the status of the export job (like in-process, completed...) . If the status is completed, it will contain the download url pointing to the zip/pdf containing the exported data. **Note:** At any given point, only 5 export jobs can be processed. Beyond that, an error stating that the API request limit has been reached will be returned. **Note:** Export operations are eventually consistent, so exported data might not reflect a recent write. For more information, see [Read consistency](/docs/api/read-consistency). |
+
+<AccordionGroup>
+<Accordion title="export full type">
+
+```text
+{
+  id?: string | null,
+  operation_type?: string | null,
+  mime_type?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  download?: {
+    download_url?: string | null,
+    valid_till?: number | null,
+    mime_type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## customers
+
+`exports.customers`
+
+Export customers. This API triggers export of customer data. The exported zip file contains CSV files with customer-related data. Starts an export job; read exports.get until its download URL is ready.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.exports.customers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `export_type` | `data \| import_friendly_data` | No | Determines the format of the data. Returns the export type based on the selected value. * data - Provides the full set of data for the customers in multiple `.csv` files. * import_friendly_data - Provides a `.csv` file whose columns match the [`customer`](/docs/api/customers/customer-object) schema. This file format can be readily imported through the UI by using [Bulk Operations](https://www.chargebee.com/docs/bulk-operations.html). |
+| `business_entity_id` | `object` | No | optional, string filter The unique ID of the [business entity](/docs/api/getting-started) of this subscription. This is always the same as the [business entity](/docs/api/subscriptions/subscription-object#customer_id) of the customer. **Supported operators :** is, is_not, starts_with **Example →** *business_entity_id\\[is\\] = "business_entity_id"* |
+| `customer` | `object` | No | Parameters for customer |
+| `relationship` | `object` | No | Parameters for relationship |
+
+<AccordionGroup>
+<Accordion title="business_entity_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  first_name?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    is_present?: true | false
+  },
+  last_name?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    is_present?: true | false
+  },
+  email?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    is_present?: true | false
+  },
+  company?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    is_present?: true | false
+  },
+  phone?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    is_present?: true | false
+  },
+  auto_collection?: {
+    is?: on | off,
+    is_not?: on | off,
+    in?: string,
+    not_in?: string
+  },
+  taxability?: {
+    is?: taxable | exempt | zero_rated,
+    is_not?: taxable | exempt | zero_rated,
+    in?: string,
+    not_in?: string
+  },
+  created_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  updated_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  offline_payment_method?: {
+    is?: no_preference | cash | check | bank_transfer | ach_credit | sepa_credit | boleto | us_automated_bank_transfer | eu_automated_bank_transfer | uk_automated_bank_transfer | jp_automated_bank_transfer | mx_automated_bank_transfer | custom,
+    is_not?: no_preference | cash | check | bank_transfer | ach_credit | sepa_credit | boleto | us_automated_bank_transfer | eu_automated_bank_transfer | uk_automated_bank_transfer | jp_automated_bank_transfer | mx_automated_bank_transfer | custom,
+    in?: string,
+    not_in?: string
+  },
+  auto_close_invoices?: {
+    is?: true | false
+  },
+  channel?: {
+    is?: web | app_store | play_store,
+    is_not?: web | app_store | play_store,
+    in?: string,
+    not_in?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="relationship full type">
+
+```text
+{
+  parent_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string
+  },
+  payment_owner_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string
+  },
+  invoice_owner_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export` | `object \| null` | No | Export resource represents an export job and contains the status of the job and the download URL, if the job is successfully completed. Export operations are asynchronous and will return "Export" resource in response . The export resource will contain the status of the export job (like in-process, completed...) . If the status is completed, it will contain the download url pointing to the zip/pdf containing the exported data. **Note:** At any given point, only 5 export jobs can be processed. Beyond that, an error stating that the API request limit has been reached will be returned. **Note:** Export operations are eventually consistent, so exported data might not reflect a recent write. For more information, see [Read consistency](/docs/api/read-consistency). |
+
+<AccordionGroup>
+<Accordion title="export full type">
+
+```text
+{
+  id?: string | null,
+  operation_type?: string | null,
+  mime_type?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  download?: {
+    download_url?: string | null,
+    valid_till?: number | null,
+    mime_type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deferredRevenue
+
+`exports.deferredRevenue`
+
+Export deferred revenue reports. Important: This report is deprecated. Therefore, the endpoint is also deprecated. This API triggers export for the Deferred Revenue Report. Note: This API call is asynchronous. You need to check if this operation has completed by checking if the export status is completed .
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.exports.deferredRevenue({
+	report_by: 'customer',
+	report_from_month: 1,
+	report_from_year: 1,
+	report_to_month: 1,
+	report_to_year: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `report_by` | `customer \| invoice \| product \| subscription` | Yes | Determines the scope of the report. Returns the report based on the value specified. * subscription - Subscription * invoice - Invoice * product - Product (Includes Plan, Addon and Adhoc) * customer - Customer |
+| `currency_code` | `string` | No | Value must be in ISO 4217 format. Generates the report based on the value specified. If no currency_code value is specified, then consolidated report based on base currency is returned. |
+| `report_from_month` | `number` | Yes | Obtains report data from the specified month, combined with the value specified for report_from_year.Values must be between 1 and 12, where 1 is January and 12 is December. |
+| `report_from_year` | `number` | Yes | Obtains report data from the specified year, combined with the value specified for report_from_month. |
+| `report_to_month` | `number` | Yes | Obtains report data from the specified month, combined with the value specified for report_to_year.Values must be between 1 and 12, where 1 is January and 12 is December. |
+| `report_to_year` | `number` | Yes | Obtains report data until the specified year, combined with the value specified for report_to_month. |
+| `include_discounts` | `boolean` | No | Returns amount with discount in the report. If value specified is false, it returns amount without discount. |
+| `payment_owner` | `object` | No | optional, string filter Payment owner of an invoice. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *payment_owner\\[is\\] = "payment_customer"* |
+| `item_id` | `object` | No | optional, string filter The plan item code. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *item_id\\[is\\] = "silver"* |
+| `item_price_id` | `object` | No | optional, string filter The plan item price code. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *item_price_id\\[is\\] = "silver-USD-monthly"* |
+| `cancel_reason_code` | `object` | No | optional, string filter Reason code for canceling the subscription. Must be one from a list of reason codes set in the Chargebee app in **Settings \\&gt; Configure Chargebee \\&gt; Reason Codes \\&gt; Subscriptions \\&gt; Subscription Cancellation** . Must be passed if set as mandatory in the app. The codes are case-sensitive. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *cancel_reason_code\\[is\\] = "Not Paid"* |
+| `business_entity_id` | `object` | No | optional, string filter The unique ID of the [business entity](/docs/api/getting-started) of this subscription. This is always the same as the [business entity](/docs/api/subscriptions/subscription-object#customer_id) of the customer. **Supported operators :** is, is_not, starts_with **Example →** *business_entity_id\\[is_not\\] = "business_entity_id"* |
+| `invoice` | `object` | No | Parameters for invoice |
+| `subscription` | `object` | No | Parameters for subscription |
+| `customer` | `object` | No | Parameters for customer |
+| `relationship` | `object` | No | Parameters for relationship |
+
+<AccordionGroup>
+<Accordion title="payment_owner full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="item_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="item_price_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="cancel_reason_code full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="business_entity_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string
+}
+```
+</Accordion>
+
+<Accordion title="invoice full type">
+
+```text
+{
+  id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  recurring?: {
+    is?: true | false
+  },
+  status?: {
+    is?: paid | posted | payment_due | not_paid | voided | pending,
+    is_not?: paid | posted | payment_due | not_paid | voided | pending,
+    in?: string,
+    not_in?: string
+  },
+  price_type?: {
+    is?: tax_exclusive | tax_inclusive,
+    is_not?: tax_exclusive | tax_inclusive,
+    in?: string,
+    not_in?: string
+  },
+  date?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  paid_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  total?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  amount_paid?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  amount_adjusted?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  credits_applied?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  amount_due?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  dunning_status?: {
+    is?: in_progress | exhausted | stopped | success,
+    is_not?: in_progress | exhausted | stopped | success,
+    in?: string,
+    not_in?: string,
+    is_present?: true | false
+  },
+  updated_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  channel?: {
+    is?: web | app_store | play_store,
+    is_not?: web | app_store | play_store,
+    in?: string,
+    not_in?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  customer_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  status?: {
+    is?: future | in_trial | active | non_renewing | paused | cancelled | transferred,
+    is_not?: future | in_trial | active | non_renewing | paused | cancelled | transferred,
+    in?: string,
+    not_in?: string
+  },
+  cancel_reason?: {
+    is?: not_paid | no_card | fraud_review_failed | non_compliant_eu_customer | tax_calculation_failed | currency_incompatible_with_gateway | non_compliant_customer,
+    is_not?: not_paid | no_card | fraud_review_failed | non_compliant_eu_customer | tax_calculation_failed | currency_incompatible_with_gateway | non_compliant_customer,
+    in?: string,
+    not_in?: string,
+    is_present?: true | false
+  },
+  remaining_billing_cycles?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string,
+    is_present?: true | false
+  },
+  created_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  activated_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string,
+    is_present?: true | false
+  },
+  next_billing_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  cancelled_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  has_scheduled_changes?: {
+    is?: true | false
+  },
+  updated_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  offline_payment_method?: {
+    is?: no_preference | cash | check | bank_transfer | ach_credit | sepa_credit | boleto | us_automated_bank_transfer | eu_automated_bank_transfer | uk_automated_bank_transfer | jp_automated_bank_transfer | mx_automated_bank_transfer | custom,
+    is_not?: no_preference | cash | check | bank_transfer | ach_credit | sepa_credit | boleto | us_automated_bank_transfer | eu_automated_bank_transfer | uk_automated_bank_transfer | jp_automated_bank_transfer | mx_automated_bank_transfer | custom,
+    in?: string,
+    not_in?: string
+  },
+  auto_close_invoices?: {
+    is?: true | false
+  },
+  channel?: {
+    is?: web | app_store | play_store,
+    is_not?: web | app_store | play_store,
+    in?: string,
+    not_in?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  first_name?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    is_present?: true | false
+  },
+  last_name?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    is_present?: true | false
+  },
+  email?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    is_present?: true | false
+  },
+  company?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    is_present?: true | false
+  },
+  phone?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    is_present?: true | false
+  },
+  auto_collection?: {
+    is?: on | off,
+    is_not?: on | off,
+    in?: string,
+    not_in?: string
+  },
+  taxability?: {
+    is?: taxable | exempt | zero_rated,
+    is_not?: taxable | exempt | zero_rated,
+    in?: string,
+    not_in?: string
+  },
+  created_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  updated_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  offline_payment_method?: {
+    is?: no_preference | cash | check | bank_transfer | ach_credit | sepa_credit | boleto | us_automated_bank_transfer | eu_automated_bank_transfer | uk_automated_bank_transfer | jp_automated_bank_transfer | mx_automated_bank_transfer | custom,
+    is_not?: no_preference | cash | check | bank_transfer | ach_credit | sepa_credit | boleto | us_automated_bank_transfer | eu_automated_bank_transfer | uk_automated_bank_transfer | jp_automated_bank_transfer | mx_automated_bank_transfer | custom,
+    in?: string,
+    not_in?: string
+  },
+  auto_close_invoices?: {
+    is?: true | false
+  },
+  channel?: {
+    is?: web | app_store | play_store,
+    is_not?: web | app_store | play_store,
+    in?: string,
+    not_in?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="relationship full type">
+
+```text
+{
+  parent_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string
+  },
+  payment_owner_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string
+  },
+  invoice_owner_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export` | `object \| null` | No | Export resource represents an export job and contains the status of the job and the download URL, if the job is successfully completed. Export operations are asynchronous and will return "Export" resource in response . The export resource will contain the status of the export job (like in-process, completed...) . If the status is completed, it will contain the download url pointing to the zip/pdf containing the exported data. **Note:** At any given point, only 5 export jobs can be processed. Beyond that, an error stating that the API request limit has been reached will be returned. **Note:** Export operations are eventually consistent, so exported data might not reflect a recent write. For more information, see [Read consistency](/docs/api/read-consistency). |
+
+<AccordionGroup>
+<Accordion title="export full type">
+
+```text
+{
+  id?: string | null,
+  operation_type?: string | null,
+  mime_type?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  download?: {
+    download_url?: string | null,
+    valid_till?: number | null,
+    mime_type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## differentialPrices
+
+`exports.differentialPrices`
+
+Export differential price. This API triggers export of differential price data. The exported zip file contains CSV files with differential price-related data.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.exports.differentialPrices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `item_id` | `object` | No | optional, string filter Item Id of Addon / Charge item price for which differential pricing is applied to. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *item_id\\[is\\] = "day-pass"* |
+| `differential_price` | `object` | No | Parameters for differential_price |
+
+<AccordionGroup>
+<Accordion title="item_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="differential_price full type">
+
+```text
+{
+  item_price_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  parent_item_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export` | `object \| null` | No | Export resource represents an export job and contains the status of the job and the download URL, if the job is successfully completed. Export operations are asynchronous and will return "Export" resource in response . The export resource will contain the status of the export job (like in-process, completed...) . If the status is completed, it will contain the download url pointing to the zip/pdf containing the exported data. **Note:** At any given point, only 5 export jobs can be processed. Beyond that, an error stating that the API request limit has been reached will be returned. **Note:** Export operations are eventually consistent, so exported data might not reflect a recent write. For more information, see [Read consistency](/docs/api/read-consistency). |
+
+<AccordionGroup>
+<Accordion title="export full type">
+
+```text
+{
+  id?: string | null,
+  operation_type?: string | null,
+  mime_type?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  download?: {
+    download_url?: string | null,
+    valid_till?: number | null,
+    mime_type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`exports.get`
+
+Retrieve an export. This API gets the status of the export job initiated by the Exports API. If the export job is completed, the downloads resource will also be obtained in the API response. The returned URL in the downloads resource is secure and can be downloaded. The URL expires after 4 hours.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.exports.get({ exportId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `exportId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export` | `object \| null` | No | Export resource represents an export job and contains the status of the job and the download URL, if the job is successfully completed. Export operations are asynchronous and will return "Export" resource in response . The export resource will contain the status of the export job (like in-process, completed...) . If the status is completed, it will contain the download url pointing to the zip/pdf containing the exported data. **Note:** At any given point, only 5 export jobs can be processed. Beyond that, an error stating that the API request limit has been reached will be returned. **Note:** Export operations are eventually consistent, so exported data might not reflect a recent write. For more information, see [Read consistency](/docs/api/read-consistency). |
+
+<AccordionGroup>
+<Accordion title="export full type">
+
+```text
+{
+  id?: string | null,
+  operation_type?: string | null,
+  mime_type?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  download?: {
+    download_url?: string | null,
+    valid_till?: number | null,
+    mime_type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invoices
+
+`exports.invoices`
+
+Export invoices. This API triggers export of invoice data. The exported zip file contains CSV files with invoice-related data. ### Invoice Export Best Practice For a full export, Chargebee recommends exporting data in batches by using date filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.exports.invoices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `payment_owner` | `object` | No | optional, string filter Payment owner of an invoice. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *payment_owner\\[is\\] = "payment_customer"* |
+| `invoice` | `object` | No | Parameters for invoice |
+
+<AccordionGroup>
+<Accordion title="payment_owner full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="invoice full type">
+
+```text
+{
+  id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  subscription_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    is_present?: true | false,
+    in?: string,
+    not_in?: string
+  },
+  customer_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  recurring?: {
+    is?: true | false
+  },
+  status?: {
+    is?: paid | posted | payment_due | not_paid | voided | pending,
+    is_not?: paid | posted | payment_due | not_paid | voided | pending,
+    in?: string,
+    not_in?: string
+  },
+  price_type?: {
+    is?: tax_exclusive | tax_inclusive,
+    is_not?: tax_exclusive | tax_inclusive,
+    in?: string,
+    not_in?: string
+  },
+  date?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  paid_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  total?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  amount_paid?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  amount_adjusted?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  credits_applied?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  amount_due?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  dunning_status?: {
+    is?: in_progress | exhausted | stopped | success,
+    is_not?: in_progress | exhausted | stopped | success,
+    in?: string,
+    not_in?: string,
+    is_present?: true | false
+  },
+  updated_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  channel?: {
+    is?: web | app_store | play_store,
+    is_not?: web | app_store | play_store,
+    in?: string,
+    not_in?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export` | `object \| null` | No | Export resource represents an export job and contains the status of the job and the download URL, if the job is successfully completed. Export operations are asynchronous and will return "Export" resource in response . The export resource will contain the status of the export job (like in-process, completed...) . If the status is completed, it will contain the download url pointing to the zip/pdf containing the exported data. **Note:** At any given point, only 5 export jobs can be processed. Beyond that, an error stating that the API request limit has been reached will be returned. **Note:** Export operations are eventually consistent, so exported data might not reflect a recent write. For more information, see [Read consistency](/docs/api/read-consistency). |
+
+<AccordionGroup>
+<Accordion title="export full type">
+
+```text
+{
+  id?: string | null,
+  operation_type?: string | null,
+  mime_type?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  download?: {
+    download_url?: string | null,
+    valid_till?: number | null,
+    mime_type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## itemFamilies
+
+`exports.itemFamilies`
+
+Export item families. This API triggers export of item family data. The exported zip file contains CSV files with item family-related data.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.exports.itemFamilies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `business_entity_id` | `object` | No | optional, string filter The unique ID of the [business entity](/docs/api/business_entities) of this `item_family`. [Learn more](/docs/api/using_business_entity_filters_in_product_catalog_list_apis) about all the scenarios before using this filter. **Supported operators :** is, is_present **Example →** *business_entity_id\\[is_present\\] = "true"* |
+| `include_site_level_resources` | `object` | No | optional, boolean filter Default value is `true` . To exclude site-level resources in [specific cases](/docs/api/using_business_entity_filters_in_product_catalog_list_apis), set this parameter to `false`. Possible values are : *true, false* **Supported operators :** is **Example →** *include_site_level_resources\\[is\\] = "null"* |
+| `item_family` | `object` | No | Parameters for item_family |
+
+<AccordionGroup>
+<Accordion title="business_entity_id full type">
+
+```text
+{
+  is?: string,
+  is_present?: true | false
+}
+```
+</Accordion>
+
+<Accordion title="include_site_level_resources full type">
+
+```text
+{
+  is?: true | false
+}
+```
+</Accordion>
+
+<Accordion title="item_family full type">
+
+```text
+{
+  id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  name?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string
+  },
+  updated_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export` | `object \| null` | No | Export resource represents an export job and contains the status of the job and the download URL, if the job is successfully completed. Export operations are asynchronous and will return "Export" resource in response . The export resource will contain the status of the export job (like in-process, completed...) . If the status is completed, it will contain the download url pointing to the zip/pdf containing the exported data. **Note:** At any given point, only 5 export jobs can be processed. Beyond that, an error stating that the API request limit has been reached will be returned. **Note:** Export operations are eventually consistent, so exported data might not reflect a recent write. For more information, see [Read consistency](/docs/api/read-consistency). |
+
+<AccordionGroup>
+<Accordion title="export full type">
+
+```text
+{
+  id?: string | null,
+  operation_type?: string | null,
+  mime_type?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  download?: {
+    download_url?: string | null,
+    valid_till?: number | null,
+    mime_type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## itemPrices
+
+`exports.itemPrices`
+
+Export item prices. This API triggers export of item price data. The exported zip file contains CSV files with item price-related data.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.exports.itemPrices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `item_family_id` | `object` | No | optional, string filter Filter item prices based on `item_family_id` . **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *item_family_id\\[is\\] = "Acme"* |
+| `item_type` | `object` | No | optional, enumerated string filter Filter item prices based on `item_type`. Possible values are : plan, addon, charge. **Supported operators :** is, is_not, in, not_in **Example →** *item_type\\[is_not\\] = "plan"* |
+| `currency_code` | `object` | No | optional, string filter Filter item prices based on their `currency_code` . **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *currency_code\\[is\\] = "USD"* |
+| `business_entity_id` | `object` | No | optional, string filter The unique ID of the [business entity](/docs/api/business_entities) of this `item_price`. [Learn more](/docs/api/using_business_entity_filters_in_product_catalog_list_apis) about all the scenarios before using this filter. **Supported operators :** is, is_present **Example →** *business_entity_id\\[is_present\\] = "true"* |
+| `include_site_level_resources` | `object` | No | optional, boolean filter Default value is `true` . To exclude site-level resources in [specific cases](), set this parameter to `false`. Possible values are : *true, false* **Supported operators :** is **Example →** *include_site_level_resources\\[is\\] = "null"* |
+| `item_price` | `object` | No | Parameters for item_price |
+
+<AccordionGroup>
+<Accordion title="item_family_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="item_type full type">
+
+```text
+{
+  is?: plan | addon | charge,
+  is_not?: plan | addon | charge,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="currency_code full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="business_entity_id full type">
+
+```text
+{
+  is?: string,
+  is_present?: true | false
+}
+```
+</Accordion>
+
+<Accordion title="include_site_level_resources full type">
+
+```text
+{
+  is?: true | false
+}
+```
+</Accordion>
+
+<Accordion title="item_price full type">
+
+```text
+{
+  id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  name?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  pricing_model?: {
+    is?: flat_fee | per_unit | tiered | volume | stairstep,
+    is_not?: flat_fee | per_unit | tiered | volume | stairstep,
+    in?: string,
+    not_in?: string
+  },
+  item_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  price_variant_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  trial_period?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  trial_period_unit?: {
+    is?: day | month,
+    is_not?: day | month,
+    in?: string,
+    not_in?: string
+  },
+  status?: {
+    is?: active | archived | deleted,
+    is_not?: active | archived | deleted,
+    in?: string,
+    not_in?: string
+  },
+  updated_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  period_unit?: {
+    is?: day | week | month | year,
+    is_not?: day | week | month | year,
+    in?: string,
+    not_in?: string
+  },
+  period?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  channel?: {
+    is?: web | app_store | play_store,
+    is_not?: web | app_store | play_store,
+    in?: string,
+    not_in?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export` | `object \| null` | No | Export resource represents an export job and contains the status of the job and the download URL, if the job is successfully completed. Export operations are asynchronous and will return "Export" resource in response . The export resource will contain the status of the export job (like in-process, completed...) . If the status is completed, it will contain the download url pointing to the zip/pdf containing the exported data. **Note:** At any given point, only 5 export jobs can be processed. Beyond that, an error stating that the API request limit has been reached will be returned. **Note:** Export operations are eventually consistent, so exported data might not reflect a recent write. For more information, see [Read consistency](/docs/api/read-consistency). |
+
+<AccordionGroup>
+<Accordion title="export full type">
+
+```text
+{
+  id?: string | null,
+  operation_type?: string | null,
+  mime_type?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  download?: {
+    download_url?: string | null,
+    valid_till?: number | null,
+    mime_type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## items
+
+`exports.items`
+
+Export items. This API triggers export of item data. The exported zip file contains CSV files with item-related data.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.exports.items({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `business_entity_id` | `object` | No | optional, string filter The unique ID of the [business entity](/docs/api/business_entities) of this `item`. [Learn more](/docs/api/using_business_entity_filters_in_product_catalog_list_apis) about all the scenarios before using this filter. **Supported operators :** is, is_present **Example →** *business_entity_id\\[is_present\\] = "true"* |
+| `include_site_level_resources` | `object` | No | optional, boolean filter Default value is `true` . To exclude site-level resources in [specific cases](), set this parameter to `false`. Possible values are : *true, false* **Supported operators :** is **Example →** *include_site_level_resources\\[is\\] = "null"* |
+| `item` | `object` | No | Parameters for item |
+
+<AccordionGroup>
+<Accordion title="business_entity_id full type">
+
+```text
+{
+  is?: string,
+  is_present?: true | false
+}
+```
+</Accordion>
+
+<Accordion title="include_site_level_resources full type">
+
+```text
+{
+  is?: true | false
+}
+```
+</Accordion>
+
+<Accordion title="item full type">
+
+```text
+{
+  id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  item_family_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  type?: {
+    is?: plan | addon | charge,
+    is_not?: plan | addon | charge,
+    in?: string,
+    not_in?: string
+  },
+  name?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string
+  },
+  item_applicability?: {
+    is?: all | restricted,
+    is_not?: all | restricted,
+    in?: string,
+    not_in?: string
+  },
+  status?: {
+    is?: active | archived | deleted,
+    is_not?: active | archived | deleted,
+    in?: string,
+    not_in?: string
+  },
+  is_giftable?: {
+    is?: true | false
+  },
+  updated_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  enabled_for_checkout?: {
+    is?: true | false
+  },
+  enabled_in_portal?: {
+    is?: true | false
+  },
+  metered?: {
+    is?: true | false
+  },
+  usage_calculation?: {
+    is?: sum_of_usages | last_usage | max_usage,
+    is_not?: sum_of_usages | last_usage | max_usage,
+    in?: string,
+    not_in?: string
+  },
+  channel?: {
+    is?: web | app_store | play_store,
+    is_not?: web | app_store | play_store,
+    in?: string,
+    not_in?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export` | `object \| null` | No | Export resource represents an export job and contains the status of the job and the download URL, if the job is successfully completed. Export operations are asynchronous and will return "Export" resource in response . The export resource will contain the status of the export job (like in-process, completed...) . If the status is completed, it will contain the download url pointing to the zip/pdf containing the exported data. **Note:** At any given point, only 5 export jobs can be processed. Beyond that, an error stating that the API request limit has been reached will be returned. **Note:** Export operations are eventually consistent, so exported data might not reflect a recent write. For more information, see [Read consistency](/docs/api/read-consistency). |
+
+<AccordionGroup>
+<Accordion title="export full type">
+
+```text
+{
+  id?: string | null,
+  operation_type?: string | null,
+  mime_type?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  download?: {
+    download_url?: string | null,
+    valid_till?: number | null,
+    mime_type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## orders
+
+`exports.orders`
+
+Export orders. This API triggers export of order data. The exported zip file contains CSV files with order-related data.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.exports.orders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `total` | `object` | No | optional, in cents filter Total amount charged for the order. **Supported operators :** is, is_not, lt, lte, gt, gte, between **Example →** *total\\[is\\] = "1394532759"* |
+| `order` | `object` | No | Parameters for order |
+
+<AccordionGroup>
+<Accordion title="total full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  lt?: string,
+  lte?: string,
+  gt?: string,
+  gte?: string,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="order full type">
+
+```text
+{
+  id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  subscription_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    is_present?: true | false,
+    in?: string,
+    not_in?: string
+  },
+  customer_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  status?: {
+    is?: new | processing | complete | cancelled | voided | queued | awaiting_shipment | on_hold | delivered | shipped | partially_delivered | returned,
+    is_not?: new | processing | complete | cancelled | voided | queued | awaiting_shipment | on_hold | delivered | shipped | partially_delivered | returned,
+    in?: string,
+    not_in?: string
+  },
+  price_type?: {
+    is?: tax_exclusive | tax_inclusive,
+    is_not?: tax_exclusive | tax_inclusive,
+    in?: string,
+    not_in?: string
+  },
+  order_date?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  shipping_date?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  shipped_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  delivered_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  cancelled_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  amount_paid?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  refundable_credits?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  refundable_credits_issued?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  updated_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  resent_status?: {
+    is?: fully_resent | partially_resent,
+    is_not?: fully_resent | partially_resent,
+    in?: string,
+    not_in?: string
+  },
+  is_resent?: {
+    is?: true | false
+  },
+  original_order_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export` | `object \| null` | No | Export resource represents an export job and contains the status of the job and the download URL, if the job is successfully completed. Export operations are asynchronous and will return "Export" resource in response . The export resource will contain the status of the export job (like in-process, completed...) . If the status is completed, it will contain the download url pointing to the zip/pdf containing the exported data. **Note:** At any given point, only 5 export jobs can be processed. Beyond that, an error stating that the API request limit has been reached will be returned. **Note:** Export operations are eventually consistent, so exported data might not reflect a recent write. For more information, see [Read consistency](/docs/api/read-consistency). |
+
+<AccordionGroup>
+<Accordion title="export full type">
+
+```text
+{
+  id?: string | null,
+  operation_type?: string | null,
+  mime_type?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  download?: {
+    download_url?: string | null,
+    valid_till?: number | null,
+    mime_type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## plans
+
+`exports.plans`
+
+Export plans. This API triggers export of plan data. The exported zip file contains CSV files with plan-related data. Product Catalog 1.0 sites only.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.exports.plans({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `currency_code` | `object` | No | optional, string filter The currency code (ISO 4217 format) of the plan. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *currency_code\\[is\\] = "USD"* |
+| `plan` | `object` | No | Parameters for plan |
+
+<AccordionGroup>
+<Accordion title="currency_code full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="plan full type">
+
+```text
+{
+  id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  name?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  price?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  period?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  period_unit?: {
+    is?: day | week | month | year,
+    is_not?: day | week | month | year,
+    in?: string,
+    not_in?: string
+  },
+  trial_period?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string,
+    is_present?: true | false
+  },
+  trial_period_unit?: {
+    is?: day | month,
+    is_not?: day | month,
+    in?: string,
+    not_in?: string
+  },
+  addon_applicability?: {
+    is?: all | restricted,
+    is_not?: all | restricted,
+    in?: string,
+    not_in?: string
+  },
+  giftable?: {
+    is?: true | false
+  },
+  status?: {
+    is?: active | archived | deleted,
+    is_not?: active | archived | deleted,
+    in?: string,
+    not_in?: string
+  },
+  updated_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  channel?: {
+    is?: web | app_store | play_store,
+    is_not?: web | app_store | play_store,
+    in?: string,
+    not_in?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export` | `object \| null` | No | Export resource represents an export job and contains the status of the job and the download URL, if the job is successfully completed. Export operations are asynchronous and will return "Export" resource in response . The export resource will contain the status of the export job (like in-process, completed...) . If the status is completed, it will contain the download url pointing to the zip/pdf containing the exported data. **Note:** At any given point, only 5 export jobs can be processed. Beyond that, an error stating that the API request limit has been reached will be returned. **Note:** Export operations are eventually consistent, so exported data might not reflect a recent write. For more information, see [Read consistency](/docs/api/v2/pcv-1/read-consistency). |
+
+<AccordionGroup>
+<Accordion title="export full type">
+
+```text
+{
+  id?: string | null,
+  operation_type?: string | null,
+  mime_type?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  download?: {
+    download_url?: string | null,
+    valid_till?: number | null,
+    mime_type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## priceVariants
+
+`exports.priceVariants`
+
+Export price variants. This API triggers export of price variant data. The exported zip file contains CSV files with price variant-related data.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.exports.priceVariants({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `business_entity_id` | `object` | No | optional, string filter The unique ID of the [business entity](/docs/api/business_entities) of this `price_variant`. [Learn more](/docs/api/using_business_entity_filters_in_product_catalog_list_apis) about all the scenarios before using this filter. **Supported operators :** is, is_present **Example →** *business_entity_id\\[is_present\\] = "true"* |
+| `include_site_level_resources` | `object` | No | optional, boolean filter Default value is `true` . To exclude site-level resources in [specific cases](), set this parameter to `false`. Possible values are : *true, false* **Supported operators :** is **Example →** *include_site_level_resources\\[is\\] = "null"* |
+| `price_variant` | `object` | No | Parameters for price_variant |
+
+<AccordionGroup>
+<Accordion title="business_entity_id full type">
+
+```text
+{
+  is?: string,
+  is_present?: true | false
+}
+```
+</Accordion>
+
+<Accordion title="include_site_level_resources full type">
+
+```text
+{
+  is?: true | false
+}
+```
+</Accordion>
+
+<Accordion title="price_variant full type">
+
+```text
+{
+  id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  name?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  status?: {
+    is?: active | archived,
+    is_not?: active | archived,
+    in?: string,
+    not_in?: string
+  },
+  updated_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  created_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export` | `object \| null` | No | Export resource represents an export job and contains the status of the job and the download URL, if the job is successfully completed. Export operations are asynchronous and will return "Export" resource in response . The export resource will contain the status of the export job (like in-process, completed...) . If the status is completed, it will contain the download url pointing to the zip/pdf containing the exported data. **Note:** At any given point, only 5 export jobs can be processed. Beyond that, an error stating that the API request limit has been reached will be returned. **Note:** Export operations are eventually consistent, so exported data might not reflect a recent write. For more information, see [Read consistency](/docs/api/read-consistency). |
+
+<AccordionGroup>
+<Accordion title="export full type">
+
+```text
+{
+  id?: string | null,
+  operation_type?: string | null,
+  mime_type?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  download?: {
+    download_url?: string | null,
+    valid_till?: number | null,
+    mime_type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ramps
+
+`exports.ramps`
+
+Export Subscription Ramps. Starts an export job for subscription ramps data. The exported zip file contains CSV files with ramp-related data. ### Best practice For a full data export, use filters to export in batches, as suggested in the samples below.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.exports.ramps({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `export_type` | `data \| import_friendly_data` | No | Determines the format of the data. Returns the export type based on the selected value. * data - Provides the full set of data for the subscription ramps in multiple `.csv` files. * import_friendly_data - Provides a `.csv` file whose columns match the [`ramp`](/docs/api/ramps/ramp-object) schema. This file format can be readily imported through the UI by using [Bulk Operations](https://www.chargebee.com/docs/bulk-operations.html). |
+| `ramp` | `object` | No | Parameters for ramp |
+
+<AccordionGroup>
+<Accordion title="ramp full type">
+
+```text
+{
+  status?: {
+    is?: scheduled | succeeded | failed | draft,
+    in?: string
+  },
+  subscription_id?: {
+    is?: string,
+    in?: string
+  },
+  effective_from?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  updated_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export` | `object \| null` | No | Export resource represents an export job and contains the status of the job and the download URL, if the job is successfully completed. Export operations are asynchronous and will return "Export" resource in response . The export resource will contain the status of the export job (like in-process, completed...) . If the status is completed, it will contain the download url pointing to the zip/pdf containing the exported data. **Note:** At any given point, only 5 export jobs can be processed. Beyond that, an error stating that the API request limit has been reached will be returned. **Note:** Export operations are eventually consistent, so exported data might not reflect a recent write. For more information, see [Read consistency](/docs/api/read-consistency). |
+
+<AccordionGroup>
+<Accordion title="export full type">
+
+```text
+{
+  id?: string | null,
+  operation_type?: string | null,
+  mime_type?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  download?: {
+    download_url?: string | null,
+    valid_till?: number | null,
+    mime_type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revenueRecognition
+
+`exports.revenueRecognition`
+
+Export revenue recognition reports. Important: This report is deprecated. Therefore, the endpoint is also deprecated. This API triggers export for the revenue recognition report. Note: This API call is asynchronous. You need to check if this operation has completed by checking if the export status is completed .
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.exports.revenueRecognition({
+	report_by: 'customer',
+	report_from_month: 1,
+	report_from_year: 1,
+	report_to_month: 1,
+	report_to_year: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `report_by` | `customer \| invoice \| product \| subscription` | Yes | Determines the scope of the report. Returns the report based on the value specified. * subscription - Subscription * invoice - Invoice * product - Product (Includes Plan, Addon and Adhoc) * customer - Customer |
+| `currency_code` | `string` | No | Value must be in [ISO 4217](https://www.iso.org/iso-4217-currency-codes.html) format. Generates the report based on the value specified. If no currency_code value is specified, then consolidated report based on base currency is returned. |
+| `report_from_month` | `number` | Yes | Obtains report data from the specified month, combined with the value specified for report_from_year. Values must be between 1 and 12, where 1 is January and 12 is December. |
+| `report_from_year` | `number` | Yes | Obtains report data from the specified year, combined with the value specified for report_from_month. |
+| `report_to_month` | `number` | Yes | Obtains report data from the specified month, combined with the value specified for report_to_year. Values must be between 1 and 12, where 1 is January and 12 is December. |
+| `report_to_year` | `number` | Yes | Obtains report data until the specified year, combined with the value specified for report_to_month. |
+| `include_discounts` | `boolean` | No | Returns amount with discount in the report. If value specified is false, it returns amount without discount. |
+| `payment_owner` | `object` | No | optional, string filter Payment owner of an invoice. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *payment_owner\\[is\\] = "payment_customer"* |
+| `item_id` | `object` | No | optional, string filter The plan item code. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *item_id\\[is\\] = "silver"* |
+| `item_price_id` | `object` | No | optional, string filter The plan item price code. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *item_price_id\\[is\\] = "silver-USD-monthly"* |
+| `cancel_reason_code` | `object` | No | optional, string filter Reason code for canceling the subscription. Must be one from a list of reason codes set in the Chargebee app in **Settings \\&gt; Configure Chargebee \\&gt; Reason Codes \\&gt; Subscriptions \\&gt; Subscription Cancellation** . Must be passed if set as mandatory in the app. The codes are case-sensitive. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *cancel_reason_code\\[is\\] = "Not Paid"* |
+| `business_entity_id` | `object` | No | optional, string filter The unique ID of the [business entity](/docs/api/getting-started) of this subscription. This is always the same as the [business entity](/docs/api/subscriptions/subscription-object#customer_id) of the customer. **Supported operators :** is, is_not, starts_with **Example →** *business_entity_id\\[is_not\\] = "business_entity_id"* |
+| `invoice` | `object` | No | Parameters for invoice |
+| `subscription` | `object` | No | Parameters for subscription |
+| `customer` | `object` | No | Parameters for customer |
+| `relationship` | `object` | No | Parameters for relationship |
+
+<AccordionGroup>
+<Accordion title="payment_owner full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="item_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="item_price_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="cancel_reason_code full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="business_entity_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string
+}
+```
+</Accordion>
+
+<Accordion title="invoice full type">
+
+```text
+{
+  id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  recurring?: {
+    is?: true | false
+  },
+  status?: {
+    is?: paid | posted | payment_due | not_paid | voided | pending,
+    is_not?: paid | posted | payment_due | not_paid | voided | pending,
+    in?: string,
+    not_in?: string
+  },
+  price_type?: {
+    is?: tax_exclusive | tax_inclusive,
+    is_not?: tax_exclusive | tax_inclusive,
+    in?: string,
+    not_in?: string
+  },
+  date?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  paid_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  total?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  amount_paid?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  amount_adjusted?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  credits_applied?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  amount_due?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  dunning_status?: {
+    is?: in_progress | exhausted | stopped | success,
+    is_not?: in_progress | exhausted | stopped | success,
+    in?: string,
+    not_in?: string,
+    is_present?: true | false
+  },
+  updated_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  channel?: {
+    is?: web | app_store | play_store,
+    is_not?: web | app_store | play_store,
+    in?: string,
+    not_in?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  customer_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  status?: {
+    is?: future | in_trial | active | non_renewing | paused | cancelled | transferred,
+    is_not?: future | in_trial | active | non_renewing | paused | cancelled | transferred,
+    in?: string,
+    not_in?: string
+  },
+  cancel_reason?: {
+    is?: not_paid | no_card | fraud_review_failed | non_compliant_eu_customer | tax_calculation_failed | currency_incompatible_with_gateway | non_compliant_customer,
+    is_not?: not_paid | no_card | fraud_review_failed | non_compliant_eu_customer | tax_calculation_failed | currency_incompatible_with_gateway | non_compliant_customer,
+    in?: string,
+    not_in?: string,
+    is_present?: true | false
+  },
+  remaining_billing_cycles?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string,
+    is_present?: true | false
+  },
+  created_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  activated_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string,
+    is_present?: true | false
+  },
+  next_billing_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  cancelled_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  has_scheduled_changes?: {
+    is?: true | false
+  },
+  updated_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  offline_payment_method?: {
+    is?: no_preference | cash | check | bank_transfer | ach_credit | sepa_credit | boleto | us_automated_bank_transfer | eu_automated_bank_transfer | uk_automated_bank_transfer | jp_automated_bank_transfer | mx_automated_bank_transfer | custom,
+    is_not?: no_preference | cash | check | bank_transfer | ach_credit | sepa_credit | boleto | us_automated_bank_transfer | eu_automated_bank_transfer | uk_automated_bank_transfer | jp_automated_bank_transfer | mx_automated_bank_transfer | custom,
+    in?: string,
+    not_in?: string
+  },
+  auto_close_invoices?: {
+    is?: true | false
+  },
+  channel?: {
+    is?: web | app_store | play_store,
+    is_not?: web | app_store | play_store,
+    in?: string,
+    not_in?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+{
+  id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  first_name?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    is_present?: true | false
+  },
+  last_name?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    is_present?: true | false
+  },
+  email?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    is_present?: true | false
+  },
+  company?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    is_present?: true | false
+  },
+  phone?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    is_present?: true | false
+  },
+  auto_collection?: {
+    is?: on | off,
+    is_not?: on | off,
+    in?: string,
+    not_in?: string
+  },
+  taxability?: {
+    is?: taxable | exempt | zero_rated,
+    is_not?: taxable | exempt | zero_rated,
+    in?: string,
+    not_in?: string
+  },
+  created_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  updated_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  offline_payment_method?: {
+    is?: no_preference | cash | check | bank_transfer | ach_credit | sepa_credit | boleto | us_automated_bank_transfer | eu_automated_bank_transfer | uk_automated_bank_transfer | jp_automated_bank_transfer | mx_automated_bank_transfer | custom,
+    is_not?: no_preference | cash | check | bank_transfer | ach_credit | sepa_credit | boleto | us_automated_bank_transfer | eu_automated_bank_transfer | uk_automated_bank_transfer | jp_automated_bank_transfer | mx_automated_bank_transfer | custom,
+    in?: string,
+    not_in?: string
+  },
+  auto_close_invoices?: {
+    is?: true | false
+  },
+  channel?: {
+    is?: web | app_store | play_store,
+    is_not?: web | app_store | play_store,
+    in?: string,
+    not_in?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="relationship full type">
+
+```text
+{
+  parent_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string
+  },
+  payment_owner_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string
+  },
+  invoice_owner_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export` | `object \| null` | No | Export resource represents an export job and contains the status of the job and the download URL, if the job is successfully completed. Export operations are asynchronous and will return "Export" resource in response . The export resource will contain the status of the export job (like in-process, completed...) . If the status is completed, it will contain the download url pointing to the zip/pdf containing the exported data. **Note:** At any given point, only 5 export jobs can be processed. Beyond that, an error stating that the API request limit has been reached will be returned. **Note:** Export operations are eventually consistent, so exported data might not reflect a recent write. For more information, see [Read consistency](/docs/api/read-consistency). |
+
+<AccordionGroup>
+<Accordion title="export full type">
+
+```text
+{
+  id?: string | null,
+  operation_type?: string | null,
+  mime_type?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  download?: {
+    download_url?: string | null,
+    valid_till?: number | null,
+    mime_type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscriptions
+
+`exports.subscriptions`
+
+Export subscriptions. This API triggers export of subscription data. The exported zip file contains CSV files with subscription-related data.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.exports.subscriptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `export_type` | `data \| import_friendly_data` | No | Determines the format of the data. Returns the export type based on the selected value. * data - Provides the full set of data for the subscriptions in multiple `.csv` files. * import_friendly_data - Provides a `.csv` file whose columns match the [`subscription`](/docs/api/subscriptions/subscription-object) schema. This file format can be readily imported through the UI by using [Bulk Operations](https://www.chargebee.com/docs/bulk-operations.html). |
+| `item_id` | `object` | No | optional, string filter The plan item code. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *item_id\\[is\\] = "silver"* |
+| `item_price_id` | `object` | No | optional, string filter The plan item price code. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *item_price_id\\[is\\] = "silver-USD-monthly"* |
+| `cancel_reason_code` | `object` | No | optional, string filter Reason code for canceling the subscription. Must be one from a list of reason codes set in the Chargebee app in **Settings \\&gt; Configure Chargebee \\&gt; Reason Codes \\&gt; Subscriptions \\&gt; Subscription Cancellation** . Must be passed if set as mandatory in the app. The codes are case-sensitive. **Supported operators :** is, is_not, starts_with, in, not_in **Example →** *cancel_reason_code\\[is\\] = "Not Paid"* |
+| `subscription` | `object` | No | Parameters for subscription |
+
+<AccordionGroup>
+<Accordion title="item_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="item_price_id full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="cancel_reason_code full type">
+
+```text
+{
+  is?: string,
+  is_not?: string,
+  starts_with?: string,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  customer_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  status?: {
+    is?: future | in_trial | active | non_renewing | paused | cancelled | transferred,
+    is_not?: future | in_trial | active | non_renewing | paused | cancelled | transferred,
+    in?: string,
+    not_in?: string
+  },
+  cancel_reason?: {
+    is?: not_paid | no_card | fraud_review_failed | non_compliant_eu_customer | tax_calculation_failed | currency_incompatible_with_gateway | non_compliant_customer,
+    is_not?: not_paid | no_card | fraud_review_failed | non_compliant_eu_customer | tax_calculation_failed | currency_incompatible_with_gateway | non_compliant_customer,
+    in?: string,
+    not_in?: string,
+    is_present?: true | false
+  },
+  remaining_billing_cycles?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string,
+    is_present?: true | false
+  },
+  created_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  activated_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string,
+    is_present?: true | false
+  },
+  next_billing_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  cancelled_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  has_scheduled_changes?: {
+    is?: true | false
+  },
+  updated_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  offline_payment_method?: {
+    is?: no_preference | cash | check | bank_transfer | ach_credit | sepa_credit | boleto | us_automated_bank_transfer | eu_automated_bank_transfer | uk_automated_bank_transfer | jp_automated_bank_transfer | mx_automated_bank_transfer | custom,
+    is_not?: no_preference | cash | check | bank_transfer | ach_credit | sepa_credit | boleto | us_automated_bank_transfer | eu_automated_bank_transfer | uk_automated_bank_transfer | jp_automated_bank_transfer | mx_automated_bank_transfer | custom,
+    in?: string,
+    not_in?: string
+  },
+  auto_close_invoices?: {
+    is?: true | false
+  },
+  channel?: {
+    is?: web | app_store | play_store,
+    is_not?: web | app_store | play_store,
+    in?: string,
+    not_in?: string
+  },
+  decommissioned?: {
+    is?: true | false
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export` | `object \| null` | No | Export resource represents an export job and contains the status of the job and the download URL, if the job is successfully completed. Export operations are asynchronous and will return "Export" resource in response . The export resource will contain the status of the export job (like in-process, completed...) . If the status is completed, it will contain the download url pointing to the zip/pdf containing the exported data. **Note:** At any given point, only 5 export jobs can be processed. Beyond that, an error stating that the API request limit has been reached will be returned. **Note:** Export operations are eventually consistent, so exported data might not reflect a recent write. For more information, see [Read consistency](/docs/api/read-consistency). |
+
+<AccordionGroup>
+<Accordion title="export full type">
+
+```text
+{
+  id?: string | null,
+  operation_type?: string | null,
+  mime_type?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  download?: {
+    download_url?: string | null,
+    valid_till?: number | null,
+    mime_type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transactions
+
+`exports.transactions`
+
+Export transactions. This API triggers export of transaction data. The exported zip file contains CSV files with transaction-related data.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.exports.transactions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `transaction` | `object` | No | Parameters for transaction |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  customer_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    is_present?: true | false,
+    in?: string,
+    not_in?: string
+  },
+  subscription_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    is_present?: true | false,
+    in?: string,
+    not_in?: string
+  },
+  payment_source_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    is_present?: true | false,
+    in?: string,
+    not_in?: string
+  },
+  payment_method?: {
+    is?: card | cash | check | chargeback | bank_transfer | amazon_payments | paypal_express_checkout | direct_debit | alipay | unionpay | apple_pay | wechat_pay | ach_credit | sepa_credit | ideal | google_pay | sofort | bancontact | giropay | dotpay | other | upi | netbanking_emandates | custom | boleto | venmo | pay_to | faster_payments | sepa_instant_transfer | automated_bank_transfer | klarna_pay_now | online_banking_poland | payconiq_by_bancontact | electronic_payment_standard | kbc_payment_button | pay_by_bank | trustly | stablecoin | kakao_pay | naver_pay | revolut_pay | cash_app_pay | pix | twint | go_pay | grab_pay | pay_co | after_pay | swish | payme | klarna | alipay_hk | paypay | gcash | south_korean_cards | paynow | bizum | promptpay | dana | touch_n_go | tamara | qpay | ovo | momo | mercado_pago | nequi | nupay | picpay | thai_qr | blik | fpx | wero | p24 | affirm_pay | rakuten_pay,
+    is_not?: card | cash | check | chargeback | bank_transfer | amazon_payments | paypal_express_checkout | direct_debit | alipay | unionpay | apple_pay | wechat_pay | ach_credit | sepa_credit | ideal | google_pay | sofort | bancontact | giropay | dotpay | other | upi | netbanking_emandates | custom | boleto | venmo | pay_to | faster_payments | sepa_instant_transfer | automated_bank_transfer | klarna_pay_now | online_banking_poland | payconiq_by_bancontact | electronic_payment_standard | kbc_payment_button | pay_by_bank | trustly | stablecoin | kakao_pay | naver_pay | revolut_pay | cash_app_pay | pix | twint | go_pay | grab_pay | pay_co | after_pay | swish | payme | klarna | alipay_hk | paypay | gcash | south_korean_cards | paynow | bizum | promptpay | dana | touch_n_go | tamara | qpay | ovo | momo | mercado_pago | nequi | nupay | picpay | thai_qr | blik | fpx | wero | p24 | affirm_pay | rakuten_pay,
+    in?: string,
+    not_in?: string
+  },
+  gateway?: {
+    is?: chargebee | chargebee_payments | adyen | stripe | wepay | braintree | authorize_net | paypal_pro | pin | eway | eway_rapid | worldpay | balanced_payments | beanstream | bluepay | elavon | first_data_global | hdfc | migs | nmi | ogone | paymill | paypal_payflow_pro | sage_pay | tco | wirecard | amazon_payments | paypal_express_checkout | gocardless | orbital | moneris_us | moneris | bluesnap | cybersource | vantiv | checkout_com | paypal | ingenico_direct | exact | mollie | quickbooks | razorpay | global_payments | bank_of_america | ecentric | metrics_global | windcave | pay_com | ebanx | dlocal | nuvei | solidgate | paystack | jp_morgan | deutsche_bank | ezidebit | twikey | tempus | moyasar | payway | payu | not_applicable,
+    is_not?: chargebee | chargebee_payments | adyen | stripe | wepay | braintree | authorize_net | paypal_pro | pin | eway | eway_rapid | worldpay | balanced_payments | beanstream | bluepay | elavon | first_data_global | hdfc | migs | nmi | ogone | paymill | paypal_payflow_pro | sage_pay | tco | wirecard | amazon_payments | paypal_express_checkout | gocardless | orbital | moneris_us | moneris | bluesnap | cybersource | vantiv | checkout_com | paypal | ingenico_direct | exact | mollie | quickbooks | razorpay | global_payments | bank_of_america | ecentric | metrics_global | windcave | pay_com | ebanx | dlocal | nuvei | solidgate | paystack | jp_morgan | deutsche_bank | ezidebit | twikey | tempus | moyasar | payway | payu | not_applicable,
+    in?: string,
+    not_in?: string
+  },
+  gateway_account_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    in?: string,
+    not_in?: string
+  },
+  id_at_gateway?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string
+  },
+  reference_number?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string,
+    is_present?: true | false
+  },
+  type?: {
+    is?: authorization | payment | refund | payment_reversal,
+    is_not?: authorization | payment | refund | payment_reversal,
+    in?: string,
+    not_in?: string
+  },
+  date?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  },
+  amount?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  amount_capturable?: {
+    is?: string,
+    is_not?: string,
+    lt?: string,
+    lte?: string,
+    gt?: string,
+    gte?: string,
+    between?: string
+  },
+  status?: {
+    is?: in_progress | success | voided | failure | timeout | needs_attention | late_failure,
+    is_not?: in_progress | success | voided | failure | timeout | needs_attention | late_failure,
+    in?: string,
+    not_in?: string
+  },
+  updated_at?: {
+    after?: string,
+    before?: string,
+    on?: string,
+    between?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `export` | `object \| null` | No | Export resource represents an export job and contains the status of the job and the download URL, if the job is successfully completed. Export operations are asynchronous and will return "Export" resource in response . The export resource will contain the status of the export job (like in-process, completed...) . If the status is completed, it will contain the download url pointing to the zip/pdf containing the exported data. **Note:** At any given point, only 5 export jobs can be processed. Beyond that, an error stating that the API request limit has been reached will be returned. **Note:** Export operations are eventually consistent, so exported data might not reflect a recent write. For more information, see [Read consistency](/docs/api/read-consistency). |
+
+<AccordionGroup>
+<Accordion title="export full type">
+
+```text
+{
+  id?: string | null,
+  operation_type?: string | null,
+  mime_type?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  download?: {
+    download_url?: string | null,
+    valid_till?: number | null,
+    mime_type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

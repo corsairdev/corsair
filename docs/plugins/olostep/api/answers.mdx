@@ -1,0 +1,163 @@
+---
+title: "Olostep API: Answers"
+sidebarTitle: "Answers"
+description: "Olostep API reference for Answers: 2 `olostep.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Olostep API reference](/plugins/olostep/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`answers.create`
+
+Create Answer on the connected Olostep account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.olostep.api.answers.create({ task: 'Summarize the documentation page' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storage` | `object` | No | Controls how long this answer's stored files (its result file and the pages fetched to build it) are retained. When omitted, they are kept for 7 days. The value in effect is returned in the response as storage.expires_in. See the Storage section in the feature docs. An invalid value returns 400 with code invalid_storage_expires_in. |
+| `task` | `string` | Yes | The task to be performed. |
+| `json_format` | `object \| string` | No | The desired output JSON object with empty values as a schema, or simply describe the data you want as a string. |
+
+<AccordionGroup>
+<Accordion title="storage full type">
+
+```text
+{
+  expires_in?: 7d | 10d | 30d | 60d | 90d | 180d | 365d | never
+}
+```
+</Accordion>
+
+<Accordion title="json_format full type">
+
+```text
+{
+} | string
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storage` | `object \| null` | No | Retention applied to this answer's stored files. |
+| `id` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `created` | `number \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `task` | `string \| null` | No | — |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="storage full type">
+
+```text
+{
+  expires_in?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  json_content?: string | null,
+  json_hosted_url?: string | null,
+  sources?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`answers.get`
+
+Get Answer on the connected Olostep account.
+
+**Risk:** `read`
+
+```ts
+await corsair.olostep.api.answers.get({ answer_id: 'answer_a1b2c3d4e5f6g7h8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `answer_id` | `string` | Yes | Unique identifier for the answer to be retrieved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storage` | `object \| null` | No | Retention applied to this answer's stored files. |
+| `id` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `created` | `number \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `task` | `string \| null` | No | — |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="storage full type">
+
+```text
+{
+  expires_in?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  json_content?: string | null,
+  json_hosted_url?: string | null,
+  sources?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

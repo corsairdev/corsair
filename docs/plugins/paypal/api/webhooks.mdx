@@ -1,0 +1,869 @@
+---
+title: "PayPal API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "PayPal API reference for Webhooks: 16 `paypal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PayPal API reference](/plugins/paypal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## availableEventTypes
+
+`webhooks.availableEventTypes`
+
+List available events
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.webhooks.availableEventTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_types` | `object[] \| null` | No | An array of webhook events. |
+
+<AccordionGroup>
+<Accordion title="event_types full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  resource_versions?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`webhooks.create`
+
+Create webhook
+
+**Risk:** `write`
+
+```ts
+await corsair.paypal.api.webhooks.create({
+	url: 'https://example.com/hooks/corsair',
+	event_types: [{ name: 'PAYMENT.CAPTURE.COMPLETED' }, { name: 'CHECKOUT.ORDER.APPROVED' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | The URL that is configured to listen on `localhost` for incoming `POST` notification messages that contain event information. |
+| `event_types` | `object[]` | Yes | An array of events to which to subscribe your webhook. To subscribe to all events, including events as they are added, specify the asterisk wild card. To replace the `event_types` array, specify the asterisk wild card. To list all supported events, list available events. |
+| `links` | `object[]` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links/). |
+
+<AccordionGroup>
+<Accordion title="event_types full type">
+
+```text
+{
+  name: string,
+  resource_versions?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href: string,
+  rel: string,
+  method?: GET | POST | PUT | DELETE | HEAD | CONNECT | OPTIONS | PATCH
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the webhook. |
+| `url` | `string \| null` | No | The URL that is configured to listen on `localhost` for incoming `POST` notification messages that contain event information. |
+| `event_types` | `object[] \| null` | No | An array of events to which to subscribe your webhook. To subscribe to all events, including events as they are added, specify the asterisk wild card. To replace the `event_types` array, specify the asterisk wild card. To list all supported events, list available events. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links/). |
+
+<AccordionGroup>
+<Accordion title="event_types full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  resource_versions?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete webhook
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paypal.api.webhooks.delete({ webhook_id: '0EH40505U7160970P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | The ID of the webhook for which to list subscriptions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PayPal accepted the call; it answered with no body (204). |
+
+
+
+---
+
+## events.get
+
+`webhooks.events.get`
+
+Show event notification details
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.webhooks.events.get({ event_id: 'WH6TD369808N914414D' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | The ID of the webhook event notification to resend. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the webhook event notification. |
+| `create_time` | `string \| null` | No | The date and time when the webhook event notification was created, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6). |
+| `resource_type` | `string \| null` | No | The name of the resource related to the webhook notification event. |
+| `event_version` | `string \| null` | No | The event version in the webhook notification. |
+| `event_type` | `string \| null` | No | The event that triggered the webhook event notification. |
+| `summary` | `string \| null` | No | A summary description for the event notification. |
+| `resource_version` | `string \| null` | No | The resource version in the webhook notification. |
+| `resource` | `object \| null` | No | The resource that triggered the webhook event notification. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## events.list
+
+`webhooks.events.list`
+
+List event notifications
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.webhooks.events.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The number of webhook event notifications to return in the response. |
+| `start_time` | `string` | No | Filters the webhook event notifications in the response to those created on or after this date and time and on or before the `end_time` value. Both values are in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6) format. Example: `start_time=2013-03-06T11:00:00Z`. |
+| `end_time` | `string` | No | Filters the webhook event notifications in the response to those created on or after the `start_time` and on or before this date and time. Both values are in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6) format. Example: `end_time=2013-03-06T11:00:00Z`. |
+| `transaction_id` | `string` | No | Filters the response to a single transaction, by ID. |
+| `event_type` | `string` | No | Filters the response to a single event. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | An array of webhooks events. |
+| `count` | `number \| null` | No | The number of items in each range of results. Note that the response might have fewer items than the requested `page_size` value. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | null,
+  create_time?: string | null,
+  resource_type?: string | null,
+  event_version?: string | null,
+  event_type?: string | null,
+  summary?: string | null,
+  resource_version?: string | null,
+  resource?: {
+  } | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null,
+    method?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## events.resend
+
+`webhooks.events.resend`
+
+Resend event notification
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paypal.api.webhooks.events.resend({ event_id: 'WH6TD369808N914414D' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | The ID of the webhook event notification to resend. |
+| `webhook_ids` | `string[]` | No | An array of webhook account IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the webhook event notification. |
+| `create_time` | `string \| null` | No | The date and time when the webhook event notification was created, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6). |
+| `resource_type` | `string \| null` | No | The name of the resource related to the webhook notification event. |
+| `event_version` | `string \| null` | No | The event version in the webhook notification. |
+| `event_type` | `string \| null` | No | The event that triggered the webhook event notification. |
+| `summary` | `string \| null` | No | A summary description for the event notification. |
+| `resource_version` | `string \| null` | No | The resource version in the webhook notification. |
+| `resource` | `object \| null` | No | The resource that triggered the webhook event notification. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## eventTypes
+
+`webhooks.eventTypes`
+
+List event subscriptions for webhook
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.webhooks.eventTypes({ webhook_id: '0EH40505U7160970P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | The ID of the webhook for which to list subscriptions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_types` | `object[] \| null` | No | An array of webhook events. |
+
+<AccordionGroup>
+<Accordion title="event_types full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  resource_versions?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Show webhook details
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.webhooks.get({ webhook_id: '0EH40505U7160970P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | The ID of the webhook for which to list subscriptions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the webhook. |
+| `url` | `string \| null` | No | The URL that is configured to listen on `localhost` for incoming `POST` notification messages that contain event information. |
+| `event_types` | `object[] \| null` | No | An array of events to which to subscribe your webhook. To subscribe to all events, including events as they are added, specify the asterisk wild card. To replace the `event_types` array, specify the asterisk wild card. To list all supported events, list available events. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links/). |
+
+<AccordionGroup>
+<Accordion title="event_types full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  resource_versions?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List webhooks
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `anchor_type` | `APPLICATION \| ACCOUNT` | No | Filters the webhooks in the response by an `anchor_id` entity type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object[] \| null` | No | An array of webhooks. |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  event_types?: {
+    name?: string | null,
+    description?: string | null,
+    status?: string | null,
+    resource_versions?: string[] | null
+  }[] | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null,
+    method?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lookups.create
+
+`webhooks.lookups.create`
+
+Create webhook lookup
+
+**Risk:** `write`
+
+```ts
+await corsair.paypal.api.webhooks.lookups.create({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the webhook lookup. |
+| `client_id` | `string \| null` | No | The application client ID. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links/). |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lookups.delete
+
+`webhooks.lookups.delete`
+
+Delete webhook lookup
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paypal.api.webhooks.lookups.delete({ webhook_lookup_id: '0EH40505U7160970P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_lookup_id` | `string` | Yes | The ID of the webhook lookup to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PayPal accepted the call; it answered with no body (204). |
+
+
+
+---
+
+## lookups.get
+
+`webhooks.lookups.get`
+
+Show webhook lookup details
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.webhooks.lookups.get({ webhook_lookup_id: '0EH40505U7160970P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_lookup_id` | `string` | Yes | The ID of the webhook lookup to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the webhook lookup. |
+| `client_id` | `string \| null` | No | The application client ID. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links/). |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lookups.list
+
+`webhooks.lookups.list`
+
+List webhook lookups
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.webhooks.lookups.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks_lookups` | `object[] \| null` | No | An array of webhook lookups. |
+
+<AccordionGroup>
+<Accordion title="webhooks_lookups full type">
+
+```text
+{
+  id?: string | null,
+  client_id?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null,
+    method?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## simulateEvent
+
+`webhooks.simulateEvent`
+
+Send a sample event of a type to a webhook (sandbox and live)
+
+**Risk:** `write`
+
+```ts
+await corsair.paypal.api.webhooks.simulateEvent({ event_type: 'PAYMENT.CAPTURE.COMPLETED' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | No | The ID of the webhook. If omitted, the URL is required. |
+| `url` | `string` | No | The URL for the webhook endpoint. If omitted, the webhook ID is required. |
+| `event_type` | `string` | Yes | The event name. Specify one of the subscribed events. For each request, provide only one event. |
+| `resource_version` | `string` | No | The identifier for event type ex: 1.0/2.0 etc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the webhook event notification. |
+| `create_time` | `string \| null` | No | The date and time when the webhook event notification was created, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6). |
+| `resource_type` | `string \| null` | No | The name of the resource related to the webhook notification event. |
+| `event_version` | `string \| null` | No | The event version in the webhook notification. |
+| `event_type` | `string \| null` | No | The event that triggered the webhook event notification. |
+| `summary` | `string \| null` | No | A summary description for the event notification. |
+| `resource_version` | `string \| null` | No | The resource version in the webhook notification. |
+| `resource` | `object \| null` | No | The resource that triggered the webhook event notification. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="resource full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update webhook
+
+**Risk:** `write`
+
+```ts
+await corsair.paypal.api.webhooks.update({
+	webhook_id: '0EH40505U7160970P',
+	patch: [{ op: 'add' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | The ID of the webhook for which to list subscriptions. |
+| `patch` | `object[]` | Yes | An array of JSON patch objects to apply partial updates to resources. |
+
+<AccordionGroup>
+<Accordion title="patch full type">
+
+```text
+{
+  op: add | remove | replace | move | copy | test,
+  path?: string,
+  value?: number | number | string | boolean | any[] | {
+  } | null,
+  from?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the webhook. |
+| `url` | `string \| null` | No | The URL that is configured to listen on `localhost` for incoming `POST` notification messages that contain event information. |
+| `event_types` | `object[] \| null` | No | An array of events to which to subscribe your webhook. To subscribe to all events, including events as they are added, specify the asterisk wild card. To replace the `event_types` array, specify the asterisk wild card. To list all supported events, list available events. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links/). |
+
+<AccordionGroup>
+<Accordion title="event_types full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  resource_versions?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifySignature
+
+`webhooks.verifySignature`
+
+Verify a webhook delivery's signature with PayPal (the plugin's webhooks verify offline with PayPal's certificate)
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.webhooks.verifySignature({
+	auth_algo: 'example',
+	cert_url: 'https://example.com/hooks/corsair',
+	transmission_id: 'example',
+	transmission_sig: 'example',
+	transmission_time: '2026-04-09T10:00:00Z',
+	webhook_id: '0EH40505U7160970P',
+	webhook_event: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auth_algo` | `string` | Yes | The algorithm that PayPal uses to generate the signature and that you can use to verify the signature. Extract this value from the `PAYPAL-AUTH-ALGO` response header, which is received with the webhook notification. |
+| `cert_url` | `string` | Yes | The X.509 public key certificate. Download the certificate from this URL and use it to verify the signature. Extract this value from the `PAYPAL-CERT-URL` response header, which is received with the webhook notification. |
+| `transmission_id` | `string` | Yes | The ID of the HTTP transmission. Contained in the `PAYPAL-TRANSMISSION-ID` header of the notification message. |
+| `transmission_sig` | `string` | Yes | The PayPal-generated asymmetric signature. Appears in the `PAYPAL-TRANSMISSION-SIG` header of the notification message. |
+| `transmission_time` | `string` | Yes | The date and time of the HTTP transmission, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6). Appears in the `PAYPAL-TRANSMISSION-TIME` header of the notification message. |
+| `webhook_id` | `string` | Yes | The ID of the webhook as configured in your Developer Portal account. |
+| `webhook_event` | `object` | Yes | A webhook event notification. |
+
+<AccordionGroup>
+<Accordion title="webhook_event full type">
+
+```text
+{
+  event_version?: string,
+  resource_version?: string,
+  resource?: {
+  },
+  links?: {
+    href: string,
+    rel: string,
+    method?: GET | POST | PUT | DELETE | HEAD | CONNECT | OPTIONS | PATCH
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `verification_status` | `string \| null` | No | The status of the signature verification. |
+
+
+
+---
+

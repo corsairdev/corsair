@@ -1,0 +1,3005 @@
+---
+title: "Procore API: Rfis"
+sidebarTitle: "Rfis"
+description: "Procore API reference for Rfis: 12 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batchUpdate
+
+`rfis.batchUpdate`
+
+Batch Update RFIs. Update specified RFIs in a specified project. Specify the RFIs by their IDs. Pass in the same values for each specified RFI for the action to succeed. Needs approval: it can change who can see the record (private).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.rfis.batchUpdate({
+	project_id: 6778,
+	data: [{ id: '12345' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `run_configurable_validations` | `boolean` | No | If true, validations are run for the corresponding Configurable Field Set. |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  add_assignee_ids?: number[],
+  add_required_assignee_ids?: number[],
+  remove_assignee_ids?: number[],
+  add_distribution_ids?: number[],
+  remove_distribution_ids?: number[],
+  cost_code_id?: number,
+  cost_impact?: {
+    status?: yes_known | yes_unknown | no_impact | tbd | n_a,
+    value?: number
+  },
+  drawing_number?: string,
+  due_date?: string,
+  location_id?: number,
+  private?: boolean,
+  received_from_login_information_id?: number,
+  reference?: string,
+  responsible_contractor_id?: number,
+  rfi_manager_id?: number,
+  schedule_impact?: {
+    status?: yes_known | yes_unknown | no_impact | tbd | n_a,
+    value?: number
+  },
+  specification_section_id?: number,
+  sub_job_id?: number,
+  subject?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`rfis.create`
+
+Create RFI. Creates a new RFI in a specified Project. Takes `project_id`, `rfi`; optional `run_configurable_validations`. Needs approval: it can email the people named in distribution_ids.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.rfis.create({
+	project_id: 6778,
+	rfi: {
+		subject: 'Wall Color',
+		question: { body: 'What color should the kitchen wall be?' },
+		rfi_manager_id: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `run_configurable_validations` | `boolean` | No | If true, validations are run for the corresponding Configurable Field Set. |
+| `rfi` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rfi full type">
+
+```text
+{
+  subject: string,
+  reference?: string,
+  assignee_id?: number,
+  assignee_ids?: number[],
+  required_assignee_ids?: number[],
+  draft?: boolean,
+  due_date?: string,
+  received_from_login_information_id?: number,
+  responsible_contractor_id?: number,
+  distribution_ids?: number[],
+  number?: string,
+  private?: boolean,
+  project_stage_id?: number,
+  schedule_impact?: {
+    status?: yes_known | yes_unknown | no_impact | tbd | n_a,
+    value?: number
+  },
+  cost_impact?: {
+    status?: yes_known | yes_unknown | no_impact | tbd | n_a,
+    value?: number
+  },
+  location_id?: number,
+  drawing_number?: string,
+  specification_section_id?: number,
+  cost_code_id?: number,
+  rfi_manager_id: number,
+  question: {
+    body: string,
+    attachments?: (string | {
+      url: string,
+      filename?: string,
+      contentType?: string
+    } | {
+      base64: string,
+      filename?: string,
+      contentType?: string
+    } | custom)[],
+    prostore_file_ids?: number[],
+    drawing_revision_ids?: number[],
+    file_version_ids?: number[],
+    form_ids?: number[],
+    image_ids?: number[],
+    upload_ids?: string[],
+    file_access_file_ids?: string[],
+    document_management_document_revision_ids?: string[]
+  },
+  custom_textfield_1?: string,
+  custom_textfield_2?: string,
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[],
+  revision?: string,
+  source_rfi_header_id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accepted` | `boolean \| null` | No | — |
+| `ball_in_court_role` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `custom_textfield_1` | `object \| null` | No | — |
+| `custom_textfield_2` | `object \| null` | No | — |
+| `distribution_list` | `object[] \| null` | No | — |
+| `draft` | `boolean \| null` | No | — |
+| `drawing_ids` | `(number \| string)[] \| null` | No | — |
+| `drawing_number` | `string \| number \| null \| null` | No | — |
+| `questions` | `object[] \| null` | No | — |
+| `specification_section` | `object \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `assignee` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `ball_in_court` | `object \| null` | No | — |
+| `ball_in_courts` | `object[] \| null` | No | — |
+| `cost_code` | `object \| null` | No | — |
+| `cost_impact` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `initiated_at` | `string \| number \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `full_number` | `string \| number \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `prefix` | `string \| number \| null \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `received_from` | `object \| null` | No | — |
+| `reference` | `string \| number \| null \| null` | No | — |
+| `responsible_contractor` | `object \| null` | No | — |
+| `rfi_manager` | `object \| null` | No | — |
+| `schedule_impact` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `translated_status` | `string \| number \| null` | No | — |
+| `subject` | `string \| number \| null` | No | — |
+| `revision` | `string \| number \| null` | No | — |
+| `source_rfi_header_id` | `number \| string \| null` | No | — |
+| `current_revision` | `boolean \| null` | No | — |
+| `has_revisions` | `boolean \| null` | No | — |
+| `time_resolved` | `string \| number \| null \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `connect_export_origin` | `object \| null` | No | — |
+| `connect_exported_project_ids` | `(number \| string)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null,
+  locale?: string | number | null | null,
+  vendor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_textfield_1 full type">
+
+```text
+{
+  label?: string | number | null,
+  value?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_textfield_2 full type">
+
+```text
+{
+  label?: string | number | null,
+  value?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="distribution_list full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="questions full type">
+
+```text
+{
+  id?: number | string | null,
+  question_date?: string | number | null,
+  plain_text_body?: string | number | null,
+  rich_text_body?: string | number | null,
+  created_by?: string | number | null,
+  attachments?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    url?: string | number | null,
+    filename?: string | number | null,
+    content_type?: string | number | null | null,
+    viewable?: boolean | null,
+    type?: string | number | null,
+    attached_to_item_id?: string | number | null | null,
+    attached_to_item_type?: string | number | null | null
+  }[] | null,
+  answers?: {
+    id?: number | string | null,
+    official?: boolean | null,
+    answer_date?: string | number | null,
+    plain_text_body?: string | number | null,
+    rich_text_body?: string | number | null,
+    created_by?: string | number | null,
+    created_by_id?: number | string | null,
+    attachments?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      url?: string | number | null,
+      filename?: string | number | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="specification_section full type">
+
+```text
+{
+  id?: number | string | null,
+  description?: string | number | null,
+  number?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ball_in_court full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ball_in_courts full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cost_code full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="cost_impact full type">
+
+```text
+{
+  status?: string | null | null,
+  value?: string | number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="received_from full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="responsible_contractor full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="rfi_manager full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule_impact full type">
+
+```text
+{
+  status?: string | null | null,
+  value?: number | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="connect_export_origin full type">
+
+```text
+{
+  source_provider_name?: string | number | null,
+  rfi_number?: string | number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadList
+
+`rfis.downloadList`
+
+Download RFIs List. Downloads a PDF or CSV of the RFIs List Takes `project_id`; optional `export_format`, `table_config`, `filters`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.rfis.downloadList({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `export_format` | `pdf \| csv` | No | File format for the export - 'pdf' or 'csv'. |
+| `table_config` | `object` | No | URL-encoded JSON table configuration that controls which columns appear in the generated PDF or CSV and in what order. Visible columns are exported in the order they appear in `columnState`; hidden columns and columns without an identifier are skipped. Row action and other non-data list columns are never exported. If this parameter is not provided, the export uses default column visibility and order based on configurable field sets. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="table_config full type">
+
+```text
+{
+  columnState?: {
+    field?: subject | received_from_login_information_id | received_from | revision | status | position | number | responsible_contractor_id | responsible_contractor | initiated_at | created_at | created_by | rfi_manager_id | rfi_manager | assignees | ball_in_courts | distribution_list | due_date | time_resolved | closed_date | latest_assignee_response_date | location_id | location | schedule_impact | cost_impact | cost_code_id | cost_code | sub_job_id | sub_job | project_stage_id | project_stage | drawing_number | reference | linked_to | priority | private | string,
+    colId?: string,
+    hidden?: boolean,
+    hide?: boolean
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  query?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| number \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | number | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`rfis.get`
+
+Show RFI. Return detailed information about a specified RFI in a specified Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.rfis.get({ project_id: 6778, id: 262632 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | RFI ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accepted` | `boolean \| null` | No | — |
+| `ball_in_court_role` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `custom_textfield_1` | `object \| null` | No | — |
+| `custom_textfield_2` | `object \| null` | No | — |
+| `distribution_list` | `object[] \| null` | No | — |
+| `draft` | `boolean \| null` | No | — |
+| `drawing_ids` | `(number \| string)[] \| null` | No | — |
+| `drawing_number` | `string \| number \| null \| null` | No | — |
+| `questions` | `object[] \| null` | No | — |
+| `specification_section` | `object \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `assignee` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `ball_in_court` | `object \| null` | No | — |
+| `ball_in_courts` | `object[] \| null` | No | — |
+| `cost_code` | `object \| null` | No | — |
+| `cost_impact` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `initiated_at` | `string \| number \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `full_number` | `string \| number \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `prefix` | `string \| number \| null \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `received_from` | `object \| null` | No | — |
+| `reference` | `string \| number \| null \| null` | No | — |
+| `responsible_contractor` | `object \| null` | No | — |
+| `rfi_manager` | `object \| null` | No | — |
+| `schedule_impact` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `translated_status` | `string \| number \| null` | No | — |
+| `subject` | `string \| number \| null` | No | — |
+| `revision` | `string \| number \| null` | No | — |
+| `source_rfi_header_id` | `number \| string \| null` | No | — |
+| `current_revision` | `boolean \| null` | No | — |
+| `has_revisions` | `boolean \| null` | No | — |
+| `time_resolved` | `string \| number \| null \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `connect_export_origin` | `object \| null` | No | — |
+| `connect_exported_project_ids` | `(number \| string)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null,
+  locale?: string | number | null | null,
+  vendor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_textfield_1 full type">
+
+```text
+{
+  label?: string | number | null,
+  value?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_textfield_2 full type">
+
+```text
+{
+  label?: string | number | null,
+  value?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="distribution_list full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="questions full type">
+
+```text
+{
+  id?: number | string | null,
+  question_date?: string | number | null,
+  plain_text_body?: string | number | null,
+  rich_text_body?: string | number | null,
+  created_by?: string | number | null,
+  attachments?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    url?: string | number | null,
+    filename?: string | number | null,
+    content_type?: string | number | null | null,
+    viewable?: boolean | null,
+    type?: string | number | null,
+    attached_to_item_id?: string | number | null | null,
+    attached_to_item_type?: string | number | null | null
+  }[] | null,
+  answers?: {
+    id?: number | string | null,
+    official?: boolean | null,
+    answer_date?: string | number | null,
+    plain_text_body?: string | number | null,
+    rich_text_body?: string | number | null,
+    created_by?: string | number | null,
+    created_by_id?: number | string | null,
+    attachments?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      url?: string | number | null,
+      filename?: string | number | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="specification_section full type">
+
+```text
+{
+  id?: number | string | null,
+  description?: string | number | null,
+  number?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ball_in_court full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ball_in_courts full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cost_code full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="cost_impact full type">
+
+```text
+{
+  status?: string | null | null,
+  value?: string | number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="received_from full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="responsible_contractor full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="rfi_manager full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule_impact full type">
+
+```text
+{
+  status?: string | null | null,
+  value?: number | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="connect_export_origin full type">
+
+```text
+{
+  source_provider_name?: string | number | null,
+  rfi_number?: string | number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInPdfFormat
+
+`rfis.getInPdfFormat`
+
+Show RFI in PDF format. Return detailed information (as a PDF) about a specified RFI in a specified Project. Procore answers with a redirect to the file; the plugin follows it and returns the file.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.rfis.getInPdfFormat({ project_id: 6778, id: 262632 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | RFI ID |
+| `only_official` | `boolean` | No | If true, include only official responses; if false return all responses. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`rfis.list`
+
+List RFIs. Returns all RFIs in a specified Project. Use the `serializer_view` query parameter to request alternate list item response shapes for existing web or mobile clients.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.rfis.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `serializer_view` | `ids_only \| base_web_index \| web_index \| web_index_v2 \| flatten_v0` | No | Controls the RFI list item response shape. The default response schema shown for this endpoint documents the standard list item shape; the values below return alternate shapes used by existing clients. - `ids_only` - Returns an array of RFI IDs only. Filters and pagination apply as usual, but `search`, `q`, and `sort[attribute]` are ignored for this view; results are always ordered by RFI ID descending. - `base_web_index` - Returns compact web index objects containing only the RFI ID, full RFI number, and subject. - `web_index` - Returns web index objects with list display fields, full object associations for project stage, cost code, location, sub job, responsible contractor, user fields, assignees, ball-in-court users, custom fields, requester edit permissions, linked external RFIs, and connected RFI origin data. - `web_index_v2` - Returns the `web_index` shape without `created_at`, `updated_at`, `custom_fields`, `has_revisions`, `link`, `linked_external_rfis`, `prefix`, `proposed_solution`, and `source_rfi_header_id`. Intended for list clients that do not read those fields; every field it does return matches `web_index` in name, type, and value. Request `web_index` instead if you need any of the omitted fields. - `flatten_v0` - Returns flattened mobile-compatible objects with related resource IDs instead of several full objects, question and answer data, assignees, ball-in-court users, distribution list users, linked external RFIs, deletion metadata, and connected RFI origin data. - Default (not specified) - Returns the standard RFI list item shape shown in the response schema. Unrecognized values are not rejected. Any value outside the list above returns the default RFI list item shape, so a misspelled view returns a successful response in the wrong shape. |
+| `as_datetimes` | `boolean` | No | When true, returns date fields as datetime format |
+| `search` | `string` | No | Search for RFIs by subject or number. This parameter will return all RFIs that match the search term. |
+| `q` | `string` | No | Alias for `search`. Search for RFIs by subject or number. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+| `sort` | `object` | No | `sort[name]` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: number | string | (number | string)[],
+  status?: open | closed | draft | closed_with_revision | closed_draft | (open | closed | draft | closed_with_revision | closed_draft)[],
+  assigned_id?: number | string | (number | string)[],
+  created_at?: string,
+  responsible_contractor_id?: number | string | (number | string)[],
+  cost_code_id?: number | string | (number | string)[],
+  received_from_login_information_id?: number | string | (number | string)[],
+  ball_in_court_id?: number | string | (number | string)[],
+  location_id?: number | string | (number | string)[],
+  for_location_id_with_sublocations?: number | string | (number | string)[],
+  updated_at?: string,
+  initiated_at?: string,
+  rfi_manager_id?: number | string | (number | string)[],
+  number?: string | string[],
+  prefix_stage_id?: number | string | (number | string)[],
+  current_revision?: boolean | boolean[],
+  sub_job_id?: number | string | (number | string)[],
+  priority?: low | medium | high | urgent | 0 | 1 | 2 | 3 | 0 | 1 | 2 | 3 | (low | medium | high | urgent | 0 | 1 | 2 | 3 | 0 | 1 | 2 | 3)[],
+  linked_to_connected_rfis?: boolean,
+  linked_to_external_rfis?: boolean,
+  overdue?: boolean | boolean[]
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  attribute?: assigned_id | ball_in_court_id | cost_code_id | cost_impact | created_by_id | date_created | drawing_number | due_date | due_date_variance | initiated_at | location_id | number | position | priority | received_from_login_information_id | reference | responsible_contractor_id | schedule_impact | specification_section_id | status | subject | time_resolved | rfi_manager_id,
+  direction?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `(number \| string)[] \| object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(number | string)[] | {
+  created_by?: {
+    login?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  link?: string | number | null,
+  location_id?: number | string | null,
+  specification_section_id?: number | string | null,
+  questions?: {
+    id?: number | string | null,
+    body?: string | number | null,
+    errors?: {
+      errors?: string | number | null
+    }[] | null
+  }[] | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: string | number | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: number | string | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      }[] | null
+    } | null
+  } | null,
+  id?: number | string | null,
+  assignee?: {
+    login?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  assignees?: {
+    login?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null,
+    locale?: string | number | null,
+    response_required?: boolean | null
+  }[] | null,
+  ball_in_court?: {
+    login?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  ball_in_courts?: {
+    login?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null
+  }[] | null,
+  cost_code?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  cost_impact?: {
+    status?: string | null,
+    value?: number | string | null
+  } | null,
+  created_at?: string | number | null,
+  deleted?: boolean | null,
+  deleted_at?: string | number | null,
+  due_date?: string | number | string | number | null,
+  initiated_at?: string | number | null,
+  location?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    node_name?: string | number | null,
+    parent_id?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  full_number?: string | number | null,
+  number?: string | number | null,
+  prefix?: string | number | null,
+  private?: boolean | null,
+  project_stage?: {
+    id?: number | string | null,
+    default_stage?: boolean | null,
+    dependent_projects?: number | string | null,
+    formatted_name?: string | number | null,
+    formatted_parent_name?: string | number | null,
+    name?: string | number | null,
+    parent_id?: number | string | null,
+    procore_category?: boolean | null
+  } | null,
+  received_from?: {
+    login?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  reference?: string | number | null,
+  responsible_contractor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  rfi_manager?: {
+    login?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  schedule_impact?: {
+    status?: string | null,
+    value?: number | string | null
+  } | null,
+  status?: string | null,
+  translated_status?: string | number | null,
+  sub_job?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    code?: string | number | null
+  } | null,
+  subject?: string | number | null,
+  revision?: string | number | null,
+  current_revision?: boolean | null,
+  has_revisions?: boolean | null,
+  source_rfi_header_id?: number | string | null,
+  time_resolved?: string | number | null,
+  updated_at?: string | number | null,
+  connect_export_origin?: {
+    source_provider_name?: string | number | null,
+    rfi_number?: string | number | null
+  } | null | null
+}[] | {
+  id?: number | string | null,
+  rfi_full_number?: string | number | null | null,
+  rfi_subject?: string | number | null
+}[] | {
+  id?: number | string | null,
+  number?: string | number | null | null,
+  full_number?: string | number | null | null,
+  prefix?: string | number | null | null,
+  subject?: string | number | null,
+  status?: string | number | null,
+  translated_status?: string | number | null,
+  revision?: string | number | null,
+  current_revision?: boolean | null,
+  source_rfi_header_id?: number | string | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  initiated_at?: string | number | null | null,
+  due_date?: string | number | string | number | null | null,
+  time_resolved?: string | number | null | null,
+  proposed_solution?: string | number | null | null,
+  private?: boolean | null,
+  link?: string | number | null,
+  has_revisions?: boolean | null,
+  cost_code?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null,
+  location?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    node_name?: string | number | null,
+    parent_id?: number | string | null | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null | null,
+  sub_job?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    code?: string | number | null
+  } | null | null,
+  responsible_contractor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null,
+  project_stage?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    is_concept_stage?: boolean | null,
+    procore_category?: boolean | null,
+    default_stage?: boolean | null,
+    parent_id?: number | string | null | null,
+    formatted_name?: string | number | null,
+    formatted_parent_name?: string | number | null | null,
+    dependent_projects?: number | string | null
+  } | null | null,
+  created_by?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null,
+  rfi_manager?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null,
+  received_from?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null,
+  assignees?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    response_required?: boolean | null
+  }[] | null,
+  ball_in_courts?: {
+    id?: number | string | null,
+    name?: string | number | null
+  }[] | null,
+  distribution_list?: {
+    id?: number | string | null,
+    name?: string | number | null
+  }[] | null,
+  linked_external_rfis?: {
+    id?: number | string | null,
+    formatted_name?: string | number | null | null,
+    status?: string | null,
+    sync_status?: string | null,
+    connection_status?: string | null,
+    upstream_company_name?: string | number | null,
+    project_connection?: {
+      upstream_project_name?: string | number | null,
+      upstream_company_name?: string | number | null,
+      upstream_project_id?: number | string | null,
+      upstream_company_id?: number | string | null
+    } | null | null,
+    origin_rfi_url?: string | number | null | null
+  }[] | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: string | number | null,
+      variant?: string | number | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: number | string | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      } | null,
+      variant?: string | number | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      }[] | null
+    } | null
+  } | null,
+  cost_impact?: {
+    status?: string | number | null | null,
+    value?: number | string | null | null
+  } | null,
+  priority?: {
+    name?: string | number | null | null,
+    value?: string | number | null | null
+  } | null,
+  schedule_impact?: {
+    status?: string | number | null | null,
+    value?: number | string | null | null
+  } | null,
+  permissions?: {
+    can_update?: boolean | null,
+    can_edit_due_date?: boolean | null,
+    can_edit_subject?: boolean | null,
+    can_edit_project_stage?: boolean | null,
+    can_edit_distribution_list?: boolean | null
+  } | null,
+  connect_export_origin?: {
+    source_provider_name?: string | number | null,
+    rfi_number?: string | number | null
+  } | null | null
+}[] | {
+  id?: number | string | null,
+  number?: string | number | null | null,
+  full_number?: string | number | null | null,
+  subject?: string | number | null,
+  status?: string | number | null,
+  translated_status?: string | number | null,
+  revision?: string | number | null,
+  current_revision?: boolean | null,
+  initiated_at?: string | number | null | null,
+  due_date?: string | number | string | number | null | null,
+  time_resolved?: string | number | null | null,
+  private?: boolean | null,
+  cost_code?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null,
+  location?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    node_name?: string | number | null,
+    parent_id?: number | string | null | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null | null,
+  sub_job?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    code?: string | number | null
+  } | null | null,
+  responsible_contractor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null,
+  project_stage?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    is_concept_stage?: boolean | null,
+    procore_category?: boolean | null,
+    default_stage?: boolean | null,
+    parent_id?: number | string | null | null,
+    formatted_name?: string | number | null,
+    formatted_parent_name?: string | number | null | null,
+    dependent_projects?: number | string | null
+  } | null | null,
+  created_by?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null,
+  rfi_manager?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null,
+  received_from?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null,
+  assignees?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    response_required?: boolean | null
+  }[] | null,
+  ball_in_courts?: {
+    id?: number | string | null,
+    name?: string | number | null
+  }[] | null,
+  distribution_list?: {
+    id?: number | string | null,
+    name?: string | number | null
+  }[] | null,
+  linked_external_rfis?: {
+    id?: number | string | null,
+    formatted_name?: string | number | null | null,
+    status?: string | null,
+    sync_status?: string | null,
+    connection_status?: string | null,
+    upstream_company_name?: string | number | null,
+    project_connection?: {
+      upstream_project_name?: string | number | null,
+      upstream_company_name?: string | number | null,
+      upstream_project_id?: number | string | null,
+      upstream_company_id?: number | string | null
+    } | null | null,
+    origin_rfi_url?: string | number | null | null
+  }[] | null,
+  cost_impact?: {
+    status?: string | number | null | null,
+    value?: number | string | null | null
+  } | null,
+  priority?: {
+    name?: string | number | null | null,
+    value?: string | number | null | null
+  } | null,
+  schedule_impact?: {
+    status?: string | number | null | null,
+    value?: number | string | null | null
+  } | null,
+  permissions?: {
+    can_update?: boolean | null,
+    can_edit_due_date?: boolean | null,
+    can_edit_subject?: boolean | null,
+    can_edit_project_stage?: boolean | null,
+    can_edit_distribution_list?: boolean | null
+  } | null,
+  connect_export_origin?: {
+    source_provider_name?: string | number | null,
+    rfi_number?: string | number | null
+  } | null | null
+}[] | {
+  id?: number | string | null,
+  number?: string | number | null | null,
+  full_number?: string | number | null | null,
+  prefix?: string | number | null | null,
+  subject?: string | number | null,
+  status?: string | number | null,
+  translated_status?: string | number | null,
+  revision?: string | number | null,
+  current_revision?: boolean | null,
+  source_rfi_header_id?: number | string | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  initiated_at?: string | number | null | null,
+  due_date?: string | number | string | number | null | null,
+  time_resolved?: string | number | null | null,
+  proposed_solution?: string | number | null | null,
+  private?: boolean | null,
+  deleted_at?: string | number | null | null,
+  draft?: boolean | null,
+  drawing_number?: string | number | null | null,
+  drawing_ids?: (number | string)[] | null,
+  has_revisions?: boolean | null,
+  reference?: string | number | null | null,
+  cost_code_id?: number | string | null | null,
+  location_id?: number | string | null | null,
+  project_stage_id?: number | string | null | null,
+  sub_job_id?: number | string | null | null,
+  specification_section_id?: number | string | null | null,
+  created_by?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null,
+    locale?: string | number | null | null,
+    vendor?: {
+      id?: number | string | null,
+      name?: string | number | null
+    } | null | null
+  } | null,
+  rfi_manager?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null | null,
+  received_from?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null | null,
+  responsible_contractor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null,
+  assignees?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    response_required?: boolean | null,
+    login?: string | number | null,
+    locale?: string | number | null | null
+  }[] | null,
+  ball_in_courts?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null,
+    locale?: string | number | null | null
+  }[] | null,
+  distribution_list?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null,
+    locale?: string | number | null | null
+  }[] | null,
+  questions?: {
+    id?: number | string | null,
+    question_date?: string | number | null,
+    plain_text_body?: string | number | null,
+    rich_text_body?: string | number | null,
+    created_by?: string | number | null,
+    attachments?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      url?: string | number | null,
+      filename?: string | number | null,
+      content_type?: string | number | null | null,
+      can_be_viewed?: boolean | null,
+      viewable?: boolean | null,
+      type?: string | number | null,
+      attached_to_item_id?: string | number | null | null,
+      attached_to_item_type?: string | number | null | null,
+      viewer_url?: string | number | null | null
+    }[] | null,
+    answers?: {
+      id?: number | string | null,
+      official?: boolean | null,
+      answer_date?: string | number | null,
+      plain_text_body?: string | number | null,
+      rich_text_body?: string | number | null,
+      created_by?: string | number | null,
+      created_by_id?: number | string | null,
+      attachments?: {
+        id?: number | string | null,
+        name?: string | number | null,
+        url?: string | number | null,
+        filename?: string | number | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  linked_external_rfis?: {
+    id?: number | string | string | number | null,
+    formatted_name?: string | number | null | null,
+    subject?: string | number | null | null,
+    question?: string | number | null | null,
+    created_at?: string | number | null | null,
+    last_updated_at?: string | number | null | null,
+    due_date?: string | number | null | null,
+    proposed_solution?: string | number | null | null,
+    initiated_at?: string | number | null | null,
+    full_position?: string | number | null | null,
+    time_resolved?: string | number | null | null,
+    status?: string | null | null,
+    sync_status?: string | null,
+    connection_status?: string | number | null,
+    project_connection?: {
+      upstream_project_name?: string | number | null,
+      upstream_company_name?: string | number | null,
+      upstream_project_id?: number | string | null,
+      upstream_company_id?: number | string | null
+    } | null | null,
+    responses?: {
+      id?: number | string | null,
+      body?: string | number | null | null,
+      official?: boolean | null,
+      created_at?: string | number | null,
+      created_by?: {
+        id?: number | string | null,
+        name?: string | number | null | null
+      } | null,
+      attachments?: {
+        id?: number | string | null,
+        name?: string | number | null,
+        url?: string | number | null,
+        viewable?: boolean | null
+      }[] | null,
+      download_all_attachments_url?: string | number | null
+    }[] | null,
+    responsible_contractor?: {
+      id?: number | string | null,
+      name?: string | number | null | null
+    } | null | null,
+    rfi_manager?: {
+      id?: number | string | null,
+      name?: string | number | null | null
+    } | null,
+    received_from?: {
+      id?: number | string | null,
+      name?: string | number | null | null
+    } | null | null,
+    created_by?: {
+      id?: number | string | null,
+      name?: string | number | null | null
+    } | null,
+    attachments?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      url?: string | number | null,
+      viewable?: boolean | null
+    }[] | null,
+    linked_drawings?: {
+      id?: number | string | null,
+      attachment?: {
+        id?: number | string | null,
+        name?: string | number | null,
+        url?: string | number | null,
+        viewable?: boolean | null
+      } | null
+    }[] | null,
+    cover_sheet?: {
+      id?: number | string | null,
+      attachment?: {
+        id?: number | string | null,
+        name?: string | number | null,
+        url?: string | number | null,
+        viewable?: boolean | null
+      } | null
+    } | null | null
+  }[] | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: string | number | null,
+      variant?: string | number | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: number | string | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      } | null,
+      variant?: string | number | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      }[] | null
+    } | null
+  } | null,
+  cost_impact?: {
+    status?: string | number | null | null,
+    value?: number | string | null | null
+  } | null,
+  priority?: {
+    name?: string | number | null | null,
+    value?: string | number | null | null
+  } | null,
+  schedule_impact?: {
+    status?: string | number | null | null,
+    value?: number | string | null | null
+  } | null,
+  connect_export_origin?: {
+    source_provider_name?: string | number | null,
+    rfi_number?: string | number | null
+  } | null | null,
+  connect_exported_project_ids?: (number | string)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecycled
+
+`rfis.listRecycled`
+
+List Recycled RFIs. Returns all deleted RFIs in a specified Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.rfis.listRecycled({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created_by?: {
+    login?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  link?: string | number | null,
+  location_id?: number | string | null,
+  specification_section_id?: number | string | null,
+  questions?: {
+    id?: number | string | null,
+    body?: string | number | null,
+    errors?: {
+      errors?: string | number | null
+    }[] | null
+  }[] | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: string | number | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: number | string | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      }[] | null
+    } | null
+  } | null,
+  id?: number | string | null,
+  assignee?: {
+    login?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  assignees?: {
+    login?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null,
+    locale?: string | number | null,
+    response_required?: boolean | null
+  }[] | null,
+  ball_in_court?: {
+    login?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  ball_in_courts?: {
+    login?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null
+  }[] | null,
+  cost_code?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  cost_impact?: {
+    status?: string | null,
+    value?: number | string | null
+  } | null,
+  created_at?: string | number | null,
+  deleted?: boolean | null,
+  deleted_at?: string | number | null,
+  due_date?: string | number | string | number | null,
+  initiated_at?: string | number | null,
+  location?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    node_name?: string | number | null,
+    parent_id?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  } | null,
+  full_number?: string | number | null,
+  number?: string | number | null,
+  prefix?: string | number | null,
+  private?: boolean | null,
+  project_stage?: {
+    id?: number | string | null,
+    default_stage?: boolean | null,
+    dependent_projects?: number | string | null,
+    formatted_name?: string | number | null,
+    formatted_parent_name?: string | number | null,
+    name?: string | number | null,
+    parent_id?: number | string | null,
+    procore_category?: boolean | null
+  } | null,
+  received_from?: {
+    login?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  reference?: string | number | null,
+  responsible_contractor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  rfi_manager?: {
+    login?: string | number | null,
+    id?: number | string | null,
+    name?: string | number | null
+  } | null,
+  schedule_impact?: {
+    status?: string | null,
+    value?: number | string | null
+  } | null,
+  status?: string | null,
+  translated_status?: string | number | null,
+  sub_job?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    code?: string | number | null
+  } | null,
+  subject?: string | number | null,
+  revision?: string | number | null,
+  current_revision?: boolean | null,
+  has_revisions?: boolean | null,
+  source_rfi_header_id?: number | string | null,
+  time_resolved?: string | number | null,
+  updated_at?: string | number | null,
+  connect_export_origin?: {
+    source_provider_name?: string | number | null,
+    rfi_number?: string | number | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recycle
+
+`rfis.recycle`
+
+Recycle RFI. Send a specified RFI to the Recycle Bin. Takes `project_id`, `id`. Needs approval: its action (recycle) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.rfis.recycle({ project_id: 6778, id: 262632 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | RFI ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## restore
+
+`rfis.restore`
+
+Retrieve Recycled RFI. Retrieve a specified RFI from the Recycle Bin.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.rfis.restore({ project_id: 6778, id: 262632 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | RFI ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`rfis.update`
+
+Update RFI. Updates a specified RFI in a specified Project. Takes `project_id`, `id`, `rfi`; optional `run_configurable_validations`. Needs approval: it can email the people named in distribution_ids.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.rfis.update({
+	project_id: 6778,
+	id: 262632,
+	rfi: { subject: 'Wall Color' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | RFI ID |
+| `run_configurable_validations` | `boolean` | No | If true, validations are run for the corresponding Configurable Field Set. |
+| `rfi` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rfi full type">
+
+```text
+{
+  subject?: string,
+  reference?: string,
+  accepted?: boolean,
+  assignee_id?: number,
+  assignee_ids?: number[],
+  required_assignee_ids?: number[],
+  ball_in_court_id?: number,
+  draft?: boolean,
+  due_date?: string,
+  received_from_login_information_id?: number,
+  responsible_contractor_id?: number,
+  distribution_ids?: number[],
+  number?: string,
+  private?: boolean,
+  project_stage_id?: number,
+  schedule_impact?: {
+    status?: yes_known | yes_unknown | no_impact | tbd | n_a,
+    value?: number
+  },
+  cost_impact?: {
+    status?: yes_known | yes_unknown | no_impact | tbd | n_a,
+    value?: number
+  },
+  location_id?: number,
+  drawing_number?: string,
+  specification_section_id?: number,
+  cost_code_id?: number,
+  rfi_manager_id?: number,
+  question?: {
+    body: string,
+    prostore_file_ids?: number[],
+    drawing_revision_ids?: number[],
+    file_version_ids?: number[],
+    form_ids?: number[],
+    image_ids?: number[],
+    upload_ids?: string[],
+    file_access_file_ids?: string[],
+    document_management_document_revision_ids?: string[]
+  },
+  custom_textfield_1?: string,
+  custom_textfield_2?: string,
+  custom_field_%{
+    custom_field_definition_id
+  }?: string | number | boolean | number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accepted` | `boolean \| null` | No | — |
+| `ball_in_court_role` | `string \| number \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `custom_textfield_1` | `object \| null` | No | — |
+| `custom_textfield_2` | `object \| null` | No | — |
+| `distribution_list` | `object[] \| null` | No | — |
+| `draft` | `boolean \| null` | No | — |
+| `drawing_ids` | `(number \| string)[] \| null` | No | — |
+| `drawing_number` | `string \| number \| null \| null` | No | — |
+| `questions` | `object[] \| null` | No | — |
+| `specification_section` | `object \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `assignee` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `ball_in_court` | `object \| null` | No | — |
+| `ball_in_courts` | `object[] \| null` | No | — |
+| `cost_code` | `object \| null` | No | — |
+| `cost_impact` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `initiated_at` | `string \| number \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `full_number` | `string \| number \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `prefix` | `string \| number \| null \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `received_from` | `object \| null` | No | — |
+| `reference` | `string \| number \| null \| null` | No | — |
+| `responsible_contractor` | `object \| null` | No | — |
+| `rfi_manager` | `object \| null` | No | — |
+| `schedule_impact` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `translated_status` | `string \| number \| null` | No | — |
+| `subject` | `string \| number \| null` | No | — |
+| `revision` | `string \| number \| null` | No | — |
+| `source_rfi_header_id` | `number \| string \| null` | No | — |
+| `current_revision` | `boolean \| null` | No | — |
+| `has_revisions` | `boolean \| null` | No | — |
+| `time_resolved` | `string \| number \| null \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `connect_export_origin` | `object \| null` | No | — |
+| `connect_exported_project_ids` | `(number \| string)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null,
+  locale?: string | number | null | null,
+  vendor?: {
+    id?: number | string | null,
+    name?: string | number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_textfield_1 full type">
+
+```text
+{
+  label?: string | number | null,
+  value?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_textfield_2 full type">
+
+```text
+{
+  label?: string | number | null,
+  value?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="distribution_list full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="questions full type">
+
+```text
+{
+  id?: number | string | null,
+  question_date?: string | number | null,
+  plain_text_body?: string | number | null,
+  rich_text_body?: string | number | null,
+  created_by?: string | number | null,
+  attachments?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    url?: string | number | null,
+    filename?: string | number | null,
+    content_type?: string | number | null | null,
+    viewable?: boolean | null,
+    type?: string | number | null,
+    attached_to_item_id?: string | number | null | null,
+    attached_to_item_type?: string | number | null | null
+  }[] | null,
+  answers?: {
+    id?: number | string | null,
+    official?: boolean | null,
+    answer_date?: string | number | null,
+    plain_text_body?: string | number | null,
+    rich_text_body?: string | number | null,
+    created_by?: string | number | null,
+    created_by_id?: number | string | null,
+    attachments?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      url?: string | number | null,
+      filename?: string | number | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="specification_section full type">
+
+```text
+{
+  id?: number | string | null,
+  description?: string | number | null,
+  number?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ball_in_court full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ball_in_courts full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cost_code full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="cost_impact full type">
+
+```text
+{
+  status?: string | null | null,
+  value?: string | number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="received_from full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="responsible_contractor full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="rfi_manager full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule_impact full type">
+
+```text
+{
+  status?: string | null | null,
+  value?: number | string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="connect_export_origin full type">
+
+```text
+{
+  source_provider_name?: string | number | null,
+  rfi_number?: string | number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAdvanceBallInCourt
+
+`rfis.updateAdvanceBallInCourt`
+
+Update Advance Ball in Court. Advances the ball in court to the specified ball in court. The RFI Manager can move ball in court between the RFI Manager and the Assignee. The Assignee can move the ball in court back to the RFI Manager, if the Assignee has responded. Needs approval: it moves the ball in court to another person, whom Procore notifies.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.rfis.updateAdvanceBallInCourt({ project_id: 6778, id: 262632 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | RFI ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_by` | `object \| null` | No | — |
+| `link` | `string \| number \| null` | No | — |
+| `location_id` | `number \| string \| null` | No | — |
+| `specification_section_id` | `number \| string \| null` | No | — |
+| `questions` | `object[] \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `assignee` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `ball_in_court` | `object \| null` | No | — |
+| `ball_in_courts` | `object[] \| null` | No | — |
+| `cost_code` | `object \| null` | No | — |
+| `cost_impact` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `due_date` | `string \| number \| string \| number \| null` | No | — |
+| `initiated_at` | `string \| number \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `full_number` | `string \| number \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `prefix` | `string \| number \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `project_stage` | `object \| null` | No | — |
+| `received_from` | `object \| null` | No | — |
+| `reference` | `string \| number \| null` | No | — |
+| `responsible_contractor` | `object \| null` | No | — |
+| `rfi_manager` | `object \| null` | No | — |
+| `schedule_impact` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `translated_status` | `string \| number \| null` | No | — |
+| `sub_job` | `object \| null` | No | — |
+| `subject` | `string \| number \| null` | No | — |
+| `revision` | `string \| number \| null` | No | — |
+| `current_revision` | `boolean \| null` | No | — |
+| `has_revisions` | `boolean \| null` | No | — |
+| `source_rfi_header_id` | `number \| string \| null` | No | — |
+| `time_resolved` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `connect_export_origin` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="questions full type">
+
+```text
+{
+  id?: number | string | null,
+  body?: string | number | null,
+  errors?: {
+    errors?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null,
+  locale?: string | number | null,
+  response_required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ball_in_court full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ball_in_courts full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cost_code full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost_impact full type">
+
+```text
+{
+  status?: string | null,
+  value?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project_stage full type">
+
+```text
+{
+  id?: number | string | null,
+  default_stage?: boolean | null,
+  dependent_projects?: number | string | null,
+  formatted_name?: string | number | null,
+  formatted_parent_name?: string | number | null,
+  name?: string | number | null,
+  parent_id?: number | string | null,
+  procore_category?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="received_from full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="responsible_contractor full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rfi_manager full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule_impact full type">
+
+```text
+{
+  status?: string | null,
+  value?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sub_job full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="connect_export_origin full type">
+
+```text
+{
+  source_provider_name?: string | number | null,
+  rfi_number?: string | number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateForwardForReview
+
+`rfis.updateForwardForReview`
+
+Update Forward For Review. Assignee can forward the RFI to a forwardee who becomes a new ball in court. Needs approval: it moves the ball in court to another person, whom Procore notifies.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.rfis.updateForwardForReview({
+	project_id: 6778,
+	id: 262632,
+	rfi: {
+		forwardee_ids: [223073],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `id` | `number` | Yes | RFI ID |
+| `rfi` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rfi full type">
+
+```text
+{
+  forwardee_ids?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_by` | `object \| null` | No | — |
+| `link` | `string \| number \| null` | No | — |
+| `location_id` | `number \| string \| null` | No | — |
+| `specification_section_id` | `number \| string \| null` | No | — |
+| `questions` | `object[] \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `assignee` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `ball_in_court` | `object \| null` | No | — |
+| `ball_in_courts` | `object[] \| null` | No | — |
+| `cost_code` | `object \| null` | No | — |
+| `cost_impact` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `due_date` | `string \| number \| string \| number \| null` | No | — |
+| `initiated_at` | `string \| number \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `full_number` | `string \| number \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `prefix` | `string \| number \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `project_stage` | `object \| null` | No | — |
+| `received_from` | `object \| null` | No | — |
+| `reference` | `string \| number \| null` | No | — |
+| `responsible_contractor` | `object \| null` | No | — |
+| `rfi_manager` | `object \| null` | No | — |
+| `schedule_impact` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `translated_status` | `string \| number \| null` | No | — |
+| `sub_job` | `object \| null` | No | — |
+| `subject` | `string \| number \| null` | No | — |
+| `revision` | `string \| number \| null` | No | — |
+| `current_revision` | `boolean \| null` | No | — |
+| `has_revisions` | `boolean \| null` | No | — |
+| `source_rfi_header_id` | `number \| string \| null` | No | — |
+| `time_resolved` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `connect_export_origin` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="created_by full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="questions full type">
+
+```text
+{
+  id?: number | string | null,
+  body?: string | number | null,
+  errors?: {
+    errors?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null,
+  locale?: string | number | null,
+  response_required?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ball_in_court full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ball_in_courts full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cost_code full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost_impact full type">
+
+```text
+{
+  status?: string | null,
+  value?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project_stage full type">
+
+```text
+{
+  id?: number | string | null,
+  default_stage?: boolean | null,
+  dependent_projects?: number | string | null,
+  formatted_name?: string | number | null,
+  formatted_parent_name?: string | number | null,
+  name?: string | number | null,
+  parent_id?: number | string | null,
+  procore_category?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="received_from full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="responsible_contractor full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rfi_manager full type">
+
+```text
+{
+  login?: string | number | null,
+  id?: number | string | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedule_impact full type">
+
+```text
+{
+  status?: string | null,
+  value?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sub_job full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  code?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="connect_export_origin full type">
+
+```text
+{
+  source_provider_name?: string | number | null,
+  rfi_number?: string | number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,726 @@
+---
+title: "Clover API: Categories"
+sidebarTitle: "Categories"
+description: "Clover API reference for Categories: 12 `clover.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clover API reference](/plugins/clover/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`categories.create`
+
+Create an item category. Clover POST /v3/merchants/&#123;mId&#125;/categories.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.categories.create({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', name: '' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `expand` | `string` | No | Expandable field: [items] |
+| `id` | `string` | No | Unique identifier |
+| `name` | `string` | Yes | The name of the category which will appear in Clover Register App. |
+| `sortOrder` | `number` | No | Integer used to determine how this category is sorted against other categories. |
+| `items` | `object[]` | No | Ordered list of items associated with this category. |
+| `colorCode` | `string` | No | Hex code representation of the color assigned to this category and its items, in the form of #fff, #ffffff, or #ffffffff |
+| `deleted` | `boolean` | No | Whether the category has been deleted. |
+| `modifiedTime` | `number` | No | The time this category was last modified |
+| `canonical` | `object` | No | Reference to canonical category |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="canonical full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## createBulkSortOrders
+
+`categories.createBulkSortOrders`
+
+Update the order for categories on the menu at a time, up to 1000 categories. Clover POST /v3/merchants/&#123;mId&#125;/categories/bulk_sort_orders.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.categories.createBulkSortOrders({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `categorySortOrders` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="categorySortOrders full type">
+
+```text
+{
+  id?: string,
+  sortOrder?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## createSubCategories
+
+`categories.createSubCategories`
+
+Create a Subcategory. Clover POST /v3/merchants/&#123;mId&#125;/categories/&#123;categoryId&#125;/sub_categories.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.categories.createSubCategories({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', categoryId: 'd0b2a5b0-135d-52ca-bc11-7217d47b3572', name: '' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `categoryId` | `string` | Yes | Unique identifier of the parent category. |
+| `name` | `string` | Yes | Subcategory name as it displays in the Register app. |
+| `colorCode` | `string` | No | Hex code of the color assigned to the subcategory and its items. Format: #fff, #ffffff, or #ffffffff. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the subcategory. |
+| `name` | `string \| null` | No | Subcategory name as it displays in the Register app. |
+| `sortOrder` | `number \| null` | No | Ascending or descending sort order of the subcategory. |
+| `colorCode` | `string \| null` | No | Hex code of the color assigned to the subcategory and its items. Format: #fff, #ffffff, or #ffffffff. |
+| `parentCategory` | `object \| null` | No | Reference to the parent category of this subcategory. |
+| `deleted` | `boolean \| null` | No | Indicates whether the subcategory can be deleted. |
+
+<AccordionGroup>
+<Accordion title="parentCategory full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`categories.delete`
+
+Delete a single item category. Clover DELETE /v3/merchants/&#123;mId&#125;/categories/&#123;catId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.categories.delete({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', catId: '75d902e7-2e76-58bc-8456-7ba9dbc35b1d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `catId` | `string` | Yes | Category Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteMany
+
+`categories.deleteMany`
+
+Delete categories. Clover DELETE /v3/merchants/&#123;mId&#125;/categories.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.categories.deleteMany({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteSubcategory
+
+`categories.deleteSubcategory`
+
+Delete a Subcategory. Clover DELETE /v3/merchants/&#123;mId&#125;/categories/&#123;subcatid&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.clover.api.categories.deleteSubcategory({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', subcatid: '29da3f30-b9b1-5d05-974a-9e98a1106223' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `subcatid` | `string` | Yes | Unique identifier of the subcategory. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`categories.get`
+
+Get a category. Clover GET /v3/merchants/&#123;mId&#125;/categories/&#123;catId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.categories.get({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', catId: '75d902e7-2e76-58bc-8456-7ba9dbc35b1d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `catId` | `string` | Yes | Category Id |
+| `expand` | `string` | No | Expandable field: [items] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier |
+| `name` | `string \| null` | No | The name of the category which will appear in Clover Register App. |
+| `sortOrder` | `number \| null` | No | Integer used to determine how this category is sorted against other categories. |
+| `items` | `object[] \| null` | No | Ordered list of items associated with this category. |
+| `colorCode` | `string \| null` | No | Hex code representation of the color assigned to this category and its items, in the form of #fff, #ffffff, or #ffffffff |
+| `deleted` | `boolean \| null` | No | Whether the category has been deleted. |
+| `modifiedTime` | `number \| null` | No | The time this category was last modified |
+| `canonical` | `object \| null` | No | Reference to canonical category |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="canonical full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCategoryDetailsWithSubcategories
+
+`categories.getCategoryDetailsWithSubcategories`
+
+View subcategories in a category. Clover GET /v3/merchants/&#123;mId&#125;/categories/&#123;categoryId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.categories.getCategoryDetailsWithSubcategories({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', categoryId: 'd0b2a5b0-135d-52ca-bc11-7217d47b3572' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `categoryId` | `string` | Yes | Category identifier. |
+| `expand` | `subCategories \| subCategories.items` | No | Expandable fields to display additional nested information: [subCategories, subCategories.items]. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the subcategory. |
+| `name` | `string \| null` | No | Subcategory name as it displays in the Register app. |
+| `sortOrder` | `number \| null` | No | Ascending or descending sort order of the subcategory. |
+| `parentCategory` | `object \| null` | No | Reference to the parent category of this subcategory. |
+| `deleted` | `boolean \| null` | No | Indicates whether the subcategory can be deleted. |
+
+<AccordionGroup>
+<Accordion title="parentCategory full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`categories.list`
+
+Get all categories. Clover GET /v3/merchants/&#123;mId&#125;/categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.categories.list({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `filter` | `string` | No | Filter fields to display search results: [modifiedTime, deleted, sortOrder, name, colorCode, id] |
+| `expand` | `string` | No | Additional information provided as an expanded response: [items] |
+| `offset` | `number` | No | Position of the first line item returned in the search results. Indicates the number of line items that are excluded from the search results. |
+| `limit` | `number` | No | Maximum number of line items returned in the search result. Default: 100 Maximum limit: 1000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the category. |
+| `name` | `string \| null` | No | Category name as it displays in the Register app. |
+| `sortOrder` | `number \| null` | No | Integer that determines the sort order of the category against other categories. |
+| `items` | `object[] \| null` | No | Ordered list of items associated with the category. |
+| `colorCode` | `string \| null` | No | Hex code of the color assigned to the category and its items. Format: #fff, #ffffff, or #ffffffff. |
+| `deleted` | `boolean \| null` | No | Indicates whether the category can be deleted. |
+| `modifiedTime` | `number \| null` | No | Time when the category was modified. |
+| `canonical` | `object \| null` | No | Reference to a canonical category in an item inventory. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="canonical full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listItems
+
+`categories.listItems`
+
+Get all items in a single category. Clover GET /v3/merchants/&#123;mId&#125;/categories/&#123;catId&#125;/items.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.categories.listItems({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', catId: '75d902e7-2e76-58bc-8456-7ba9dbc35b1d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `catId` | `string` | Yes | Category identifier. |
+| `filter` | `string` | No | Filter fields to display search results: [modifiedTime, deleted, sortOrder, name, colorCode, id] |
+| `expand` | `string` | No | Expandable fields to display additional nested information: [categories, itemStock, modifierRates, options, tags, taxRates] |
+| `offset` | `number` | No | Position of the first line item returned in the search results. Indicates the number of line items that are excluded from the search results. |
+| `limit` | `number` | No | Maximum number of line items returned in the search result. Default: 100 Maximum limit: 1000 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Merchant identifier (mId). |
+| `hidden` | `boolean \| null` | No | Indicates whether the inventory item does not display on the Register app. |
+| `available` | `boolean \| null` | No | Indicates whether the inventory item is available for sale across all channels. |
+| `autoManage` | `boolean \| null` | No | Indicates whether the inventory item's availability is automatically or manually managed. Values: True - Item availability is automatically managed. False - Item availability is manually managed. |
+| `itemGroup` | `object \| null` | No | Information for an item group. |
+| `options` | `object[] \| null` | No | List of variants (options) available within an attribute. For example, an attribute of size can have small, medium, and large options. |
+| `name` | `string \| null` | No | Name of the item. |
+| `alternateName` | `string \| null` | No | Alternate name of the item |
+| `code` | `string \| null` | No | Item product code, such as Universal Product Code (UPC) or European Article Number (EAN). |
+| `sku` | `string \| null` | No | Stock keeping unit (SKU). |
+| `price` | `number \| null` | No | Price of the item. Use price type and merchant currency to determine the actual item price. For non-VAT merchants who do not pay value-added tax, this field is exclusive of tax. For VAT merchants, this field is inclusive of tax. Format: Cents. |
+| `priceType` | `string \| null` | No | Price type, such as fixed, variable, or per unit price. |
+| `defaultTaxRates` | `boolean \| null` | No | Indicates whether or not to use the default tax rate. |
+| `unitName` | `string \| null` | No | Unit of measurement for the item, such as pound or meter. |
+| `cost` | `number \| null` | No | Cost of the item to a merchant as compared to the price payable by the customer, for example: wholesale versus retail price. |
+| `isRevenue` | `boolean \| null` | No | Indicates whether this item is counted as revenue, for example: gift cards and donations are not counted as revenue. |
+| `stockCount` | `number \| null` | No | DEPRECATED. Use itemStock. |
+| `taxRates` | `object[] \| null` | No | Tax rate. |
+| `modifierGroups` | `object[] \| null` | No | — |
+| `categories` | `object[] \| null` | No | Categories associated with the item. |
+| `tags` | `object[] \| null` | No | Tags associated with the item. |
+| `canonical` | `object \| null` | No | Reference to canonical category in an item inventory. |
+| `itemStock` | `object \| null` | No | Item stock attribute that can contain the stock quantity. |
+| `modifiedTime` | `number \| null` | No | Time when the item was modified. |
+| `deletedTime` | `number \| null` | No | Time when the item was deleted. |
+| `priceWithoutVat` | `number \| null` | No | Item price without value-added tax (VAT). For non-VAT merchants, this field is not used. For VAT merchants, this field is the base price of an item. |
+| `colorCode` | `string \| null` | No | Hex code of the color assigned to the category and its items. Format: #fff, #ffffff, or #ffffffff. |
+
+<AccordionGroup>
+<Accordion title="itemGroup full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  attribute?: {
+    id?: string | null
+  } | null,
+  items?: {
+    id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="taxRates full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  taxType?: string | null,
+  rate?: number | null,
+  isDefault?: boolean | null,
+  items?: {
+    id?: string | null
+  }[] | null,
+  taxAmount?: number | null,
+  deletedTime?: number | null,
+  modifiedTime?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="modifierGroups full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  alternateName?: string | null,
+  minRequired?: number | null,
+  maxAllowed?: number | null,
+  showByDefault?: boolean | null,
+  modifiers?: {
+    id?: string | null,
+    name?: string | null,
+    alternateName?: string | null,
+    available?: boolean | null,
+    price?: number | null,
+    modifierGroup?: {
+      id?: string | null
+    } | null
+  }[] | null,
+  modifierIds?: string | null,
+  items?: {
+    id?: string | null
+  }[] | null,
+  sortOrder?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  sortOrder?: number | null,
+  items?: {
+    id?: string | null
+  }[] | null,
+  colorCode?: string | null,
+  deleted?: boolean | null,
+  modifiedTime?: number | null,
+  canonical?: {
+    id?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  showInReporting?: boolean | null,
+  items?: {
+    id?: string | null
+  }[] | null,
+  printers?: {
+    id?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="canonical full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="itemStock full type">
+
+```text
+{
+  item?: {
+    id?: string | null
+  } | null,
+  stockCount?: number | null,
+  quantity?: number | null,
+  modifiedTime?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`categories.update`
+
+Update a category. Clover POST /v3/merchants/&#123;mId&#125;/categories/&#123;catId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.categories.update({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', catId: '75d902e7-2e76-58bc-8456-7ba9dbc35b1d', name: '' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `catId` | `string` | Yes | Category Id |
+| `expand` | `string` | No | Expandable field: [items] |
+| `id` | `string` | No | Unique identifier |
+| `name` | `string` | Yes | The name of the category which will appear in Clover Register App. |
+| `sortOrder` | `number` | No | Integer used to determine how this category is sorted against other categories. |
+| `items` | `object[]` | No | Ordered list of items associated with this category. |
+| `colorCode` | `string` | No | Hex code representation of the color assigned to this category and its items, in the form of #fff, #ffffff, or #ffffffff |
+| `deleted` | `boolean` | No | Whether the category has been deleted. |
+| `modifiedTime` | `number` | No | The time this category was last modified |
+| `canonical` | `object` | No | Reference to canonical category |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="canonical full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateSubCategorie
+
+`categories.updateSubCategorie`
+
+Update Subcategory Information. Clover PUT /v3/merchants/&#123;mId&#125;/categories/&#123;categoryId&#125;/sub_categories/&#123;subcategoryId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.categories.updateSubCategorie({ mId: 'fe46178e-8b62-57a4-b990-c50e889beb34', categoryId: 'd0b2a5b0-135d-52ca-bc11-7217d47b3572', subcategoryId: 'bd33204d-685c-5a0d-bb13-946f51adac08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier. |
+| `categoryId` | `string` | Yes | Unique identifier of the parent category. |
+| `subcategoryId` | `string` | Yes | Unique identifier of the subcategory. |
+| `name` | `string` | No | Subcategory name as it displays in the Register app. |
+| `colorCode` | `string` | No | Hex code of the color assigned to the subcategory and its items. Format: #fff, #ffffff, or #ffffffff. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the subcategory. |
+| `name` | `string \| null` | No | Subcategory name as it displays in the Register app. |
+| `sortOrder` | `number \| null` | No | Ascending or descending sort order of the subcategory. |
+| `parentCategory` | `object \| null` | No | Reference to the parent category of this subcategory. |
+| `colorCode` | `string \| null` | No | Hex code of the color assigned to the subcategory and its items. Format: #fff, #ffffff, or #ffffffff. |
+| `deleted` | `boolean \| null` | No | Indicates whether the subcategory can be deleted. |
+
+<AccordionGroup>
+<Accordion title="parentCategory full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

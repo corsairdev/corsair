@@ -1,0 +1,806 @@
+---
+title: "Auth0 API: Tenants"
+sidebarTitle: "Tenants"
+description: "Auth0 API reference for Tenants: 2 `auth0.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Auth0 API reference](/plugins/auth0/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getSettings
+
+`tenants.getSettings`
+
+Get tenant settings (GET /tenants/settings).
+
+**Risk:** `read`
+
+```ts
+await corsair.auth0.api.tenants.getSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Comma-separated list of fields to include or exclude (based on value provided for include_fields) in the result. Leave empty to retrieve all fields. |
+| `include_fields` | `boolean` | No | Whether specified fields are to be included (true) or excluded (false). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `change_password` | `object \| null` | No | Change Password page customization. |
+| `guardian_mfa_page` | `object \| null` | No | Guardian page customization. |
+| `default_audience` | `string \| null` | No | Default audience for API authorization. |
+| `default_directory` | `string \| null` | No | Name of connection used for password grants at the `/token`endpoint. The following connection types are supported: LDAP, AD, Database Connections, Passwordless, Windows Azure Active Directory, ADFS. |
+| `error_page` | `object \| null` | No | Error page customization. |
+| `device_flow` | `object \| null` | No | Device Flow configuration |
+| `default_token_quota` | `object \| null` | No | Token Quota configuration, to configure quotas for token issuance for clients and organizations. Applied to all clients and organizations unless overridden in individual client or organization settings. |
+| `flags` | `object \| null` | No | Flags used to change the behavior of this tenant. |
+| `friendly_name` | `string \| null` | No | Friendly name for this tenant. |
+| `picture_url` | `string \| null` | No | URL of logo to be shown for this tenant (recommended size: 150x150) |
+| `support_email` | `string \| null` | No | End-user support email address. |
+| `support_url` | `string \| null` | No | End-user support URL. |
+| `allowed_logout_urls` | `string[] \| null` | No | URLs that are valid to redirect to after logout from Auth0. |
+| `session_lifetime` | `number \| null` | No | Number of hours a session will stay valid. |
+| `idle_session_lifetime` | `number \| null` | No | Number of hours for which a session can be inactive before the user must log in again. |
+| `ephemeral_session_lifetime` | `number \| null` | No | Number of hours an ephemeral (non-persistent) session will stay valid. |
+| `idle_ephemeral_session_lifetime` | `number \| null` | No | Number of hours for which an ephemeral (non-persistent) session can be inactive before the user must log in again. |
+| `sandbox_version` | `string \| null` | No | Selected sandbox version for the extensibility environment. |
+| `legacy_sandbox_version` | `string \| null` | No | Selected sandbox version for rules and hooks extensibility. |
+| `sandbox_versions_available` | `string[] \| null` | No | Available sandbox versions for the extensibility environment. |
+| `default_redirection_uri` | `string \| null` | No | The default absolute redirection uri, must be https |
+| `enabled_locales` | `string[] \| null` | No | Supported locales for the user interface. |
+| `access_token` | `object \| null` | No | Custom configuration for access tokens |
+| `security_headers` | `object \| null` | No | Security headers configuration for tenant responses. |
+| `session_cookie` | `object \| null` | No | Session cookie configuration |
+| `sessions` | `object \| null` | No | Sessions related settings for tenant |
+| `oidc_logout` | `object \| null` | No | Settings related to OIDC RP-initiated Logout |
+| `allow_organization_name_in_authentication_api` | `boolean \| null` | No | Whether to accept an organization name instead of an ID on auth endpoints |
+| `customize_mfa_in_postlogin_action` | `boolean \| null` | No | Whether to enable flexible factors for MFA in the PostLogin action |
+| `acr_values_supported` | `string[] \| null \| null` | No | Supported ACR values |
+| `mtls` | `object \| null` | No | mTLS configuration. |
+| `pushed_authorization_requests_supported` | `boolean \| null` | No | Enables the use of Pushed Authorization Requests |
+| `authorization_response_iss_parameter_supported` | `boolean \| null \| null` | No | Supports iss parameter in authorization responses |
+| `dpop_strict_refresh_token_binding` | `boolean \| null \| null` | No | Enables strict DPoP refresh token binding per RFC 9449: all refresh tokens issued to public clients that present a DPoP proof are bound to the sender's key, and the binding is validated on every subsequent exchange. When disabled, DPoP refresh token binding may still apply for specific audiences for backwards compatibility. |
+| `skip_non_verifiable_callback_uri_confirmation_prompt` | `boolean \| null \| null` | No | Controls whether a confirmation prompt is shown during login flows when the redirect URI uses non-verifiable callback URIs (for example, a custom URI schema such as `myapp://`, or `localhost`). If set to true, a confirmation prompt will not be shown. We recommend that this is set to false for improved protection from malicious apps. See https://auth0.com/docs/secure/security-guidance/measures-against-app-impersonation for more information. |
+| `resource_parameter_profile` | `string \| null` | No | Profile that determines how the identity of the protected resource (i.e., API) can be specified in the OAuth endpoints when access is being requested. When set to audience (default), the audience parameter is used to specify the resource server. When set to compatibility, the audience parameter is still checked first, but if it not provided, then the resource parameter can be used to specify the resource server. |
+| `client_id_metadata_document_supported` | `boolean \| null` | No | Whether the authorization server supports retrieving client metadata from a client_id URL. |
+| `client_id_metadata_document_dynamic_registration_supported` | `boolean \| null` | No | Whether the authorization server supports registering clients dynamically from a client_id URL. Requires client_id_metadata_document_supported to be enabled. |
+| `phone_consolidated_experience` | `boolean \| null` | No | Whether Phone Consolidated Experience is enabled for this tenant. |
+| `enable_ai_guide` | `boolean \| null` | No | Whether Auth0 Guide (AI-powered assistance) is enabled for this tenant. |
+| `include_session_metadata_in_tenant_logs` | `boolean \| null` | No | Whether session metadata is included in specific tenant logs (slo, oidc_backchannel_logout_failed, oidc_backchannel_logout_succeeded). |
+| `dynamic_client_registration_security_mode` | `string \| null` | No | Sets the `third_party_security_mode` assigned to clients created via Dynamic Client Registration. `strict` applies enhanced security controls. `permissive` preserves &lt;a href="https://auth0.com/docs/get-started/applications/third-party-applications/permissive-mode#dynamic-client-registration-in-permissive-mode"&gt;pre-existing behavior&lt;/a&gt; and is only available to tenants with prior third-party client usage. |
+| `country_codes` | `object \| null` | No | Phone country code configuration for identifier input. |
+| `personal_agent_protocol_company_domains` | `string[] \| null` | No | Company domains associated with the Personal Agent Protocol. |
+
+<AccordionGroup>
+<Accordion title="change_password full type">
+
+```text
+{
+  enabled?: boolean | null,
+  html?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="guardian_mfa_page full type">
+
+```text
+{
+  enabled?: boolean | null,
+  html?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error_page full type">
+
+```text
+{
+  html?: string | null,
+  show_log_link?: boolean | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="device_flow full type">
+
+```text
+{
+  charset?: string | null,
+  mask?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="default_token_quota full type">
+
+```text
+{
+  clients?: {
+    client_credentials?: {
+      enforce?: boolean | null,
+      per_day?: number | null,
+      per_hour?: number | null
+    } | null
+  } | null,
+  organizations?: {
+    client_credentials?: {
+      enforce?: boolean | null,
+      per_day?: number | null,
+      per_hour?: number | null
+    } | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="flags full type">
+
+```text
+{
+  change_pwd_flow_v1?: boolean | null,
+  enable_apis_section?: boolean | null,
+  disable_impersonation?: boolean | null,
+  enable_client_connections?: boolean | null,
+  enable_pipeline2?: boolean | null,
+  allow_legacy_delegation_grant_types?: boolean | null,
+  allow_legacy_ro_grant_types?: boolean | null,
+  allow_legacy_tokeninfo_endpoint?: boolean | null,
+  enable_legacy_profile?: boolean | null,
+  enable_idtoken_api2?: boolean | null,
+  enable_public_signup_user_exists_error?: boolean | null,
+  enable_sso?: boolean | null,
+  allow_changing_enable_sso?: boolean | null,
+  disable_clickjack_protection_headers?: boolean | null,
+  no_disclose_enterprise_connections?: boolean | null,
+  enforce_client_authentication_on_passwordless_start?: boolean | null,
+  enable_adfs_waad_email_verification?: boolean | null,
+  revoke_refresh_token_grant?: boolean | null,
+  dashboard_log_streams_next?: boolean | null,
+  dashboard_insights_view?: boolean | null,
+  disable_fields_map_fix?: boolean | null,
+  mfa_show_factor_list_on_enrollment?: boolean | null,
+  remove_alg_from_jwks?: boolean | null,
+  improved_signup_bot_detection_in_classic?: boolean | null,
+  local_resource_discovery?: boolean | null,
+  enable_dynamic_client_registration?: boolean | null,
+  disable_management_api_sms_obfuscation?: boolean | null,
+  trust_azure_adfs_email_verified_connection_property?: boolean | null,
+  custom_domains_provisioning?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="access_token full type">
+
+```text
+{
+  claims_mapping?: {
+    custom_claims?: {
+      name?: string | null,
+      expression?: string | null
+    }[] | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="security_headers full type">
+
+```text
+{
+  content_security_policy?: {
+    enabled?: boolean | null,
+    policies?: {
+      mode?: string | null,
+      directives?: Record<string, string[]> | null,
+      flags?: string[] | null,
+      reporting?: {
+        report_uri?: string | null,
+        report_to_group?: string | null
+      } | null | null
+    }[] | null,
+    reporting_infrastructure?: {
+      report_to?: {
+        group?: string | null,
+        max_age?: number | null,
+        endpoints?: {
+          url?: string | null
+        }[] | null
+      } | null | null,
+      reporting_endpoints?: Record<string, string> | null
+    } | null | null
+  } | null | null,
+  x_xss_protection?: {
+    enabled?: boolean | null,
+    mode?: string | null,
+    report_uri?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="session_cookie full type">
+
+```text
+{
+  mode?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  oidc_logout_prompt_enabled?: boolean | null,
+  anonymous?: {
+    lifetime_in_minutes?: number | null,
+    activate_cookie?: boolean | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="oidc_logout full type">
+
+```text
+{
+  rp_logout_end_session_endpoint_discovery?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mtls full type">
+
+```text
+{
+  enable_endpoint_aliases?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="country_codes full type">
+
+```text
+{
+  list?: string[] | null,
+  mode?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`tenants.updateSettings`
+
+Update tenant settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.auth0.api.tenants.updateSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `change_password` | `object \| null` | No | Change Password page customization. |
+| `device_flow` | `object \| null` | No | Device Flow configuration |
+| `guardian_mfa_page` | `object \| null` | No | Guardian page customization. |
+| `default_audience` | `string` | No | Default audience for API Authorization. |
+| `default_directory` | `string` | No | Name of connection used for password grants at the `/token` endpoint. The following connection types are supported: LDAP, AD, Database Connections, Passwordless, Windows Azure Active Directory, ADFS. |
+| `error_page` | `object \| null` | No | Error page customization. |
+| `default_token_quota` | `object \| null` | No | Token Quota configuration, to configure quotas for token issuance for clients and organizations. Applied to all clients and organizations unless overridden in individual client or organization settings. |
+| `flags` | `object` | No | Flags used to change the behavior of this tenant. |
+| `friendly_name` | `string` | No | Friendly name for this tenant. |
+| `picture_url` | `string` | No | URL of logo to be shown for this tenant (recommended size: 150x150) |
+| `support_email` | `string` | No | End-user support email. |
+| `support_url` | `string` | No | End-user support url. |
+| `allowed_logout_urls` | `string[]` | No | URLs that are valid to redirect to after logout from Auth0. |
+| `session_lifetime` | `number` | No | Number of hours a session will stay valid. |
+| `session_lifetime_in_minutes` | `number` | No | Number of minutes a session will stay valid. Cannot be specified together with `session_lifetime`. |
+| `idle_session_lifetime` | `number` | No | Number of hours for which a session can be inactive before the user must log in again. |
+| `idle_session_lifetime_in_minutes` | `number` | No | Number of minutes a session can be inactive before the user must log in again. Cannot be specified together with `idle_session_lifetime`. |
+| `ephemeral_session_lifetime` | `number` | No | Number of hours an ephemeral (non-persistent) session will stay valid. |
+| `idle_ephemeral_session_lifetime` | `number` | No | Number of hours for which an ephemeral (non-persistent) session can be inactive before the user must log in again. |
+| `ephemeral_session_lifetime_in_minutes` | `number` | No | Number of minutes an ephemeral (non-persistent) session will stay valid. Cannot be specified together with `ephemeral_session_lifetime`. |
+| `idle_ephemeral_session_lifetime_in_minutes` | `number` | No | Number of minutes an ephemeral (non-persistent) session can be inactive before the user must log in again. Cannot be specified together with `idle_ephemeral_session_lifetime`. |
+| `sandbox_version` | `string` | No | Selected sandbox version for the extensibility environment |
+| `legacy_sandbox_version` | `string` | No | Selected legacy sandbox version for the extensibility environment |
+| `default_redirection_uri` | `string` | No | The default absolute redirection uri, must be https |
+| `enabled_locales` | `(am \| ar \| ar-EG \| ar-SA \| az \| bg \| bn \| bs \| ca-ES \| cnr \| cs \| cy \| da \| de \| el \| en \| en-CA \| es \| es-419 \| es-AR \| es-MX \| et \| eu-ES \| fa \| fi \| fr \| fr-CA \| fr-FR \| gl-ES \| gu \| he \| hi \| hr \| hu \| hy \| id \| is \| it \| ja \| ka \| kk \| kn \| ko \| lt \| lv \| mk \| ml \| mn \| mr \| ms \| my \| nb \| nl \| nn \| no \| pa \| pl \| pt \| pt-BR \| pt-PT \| ro \| ru \| sk \| sl \| so \| sq \| sr \| sv \| sw \| ta \| te \| th \| tl \| tr \| uk \| ur \| vi \| zgh \| zh-CN \| zh-HK \| zh-MO \| zh-TW)[]` | No | Supported locales for the user interface |
+| `access_token` | `object \| null` | No | Custom configuration for access tokens |
+| `security_headers` | `object \| null` | No | Security headers configuration for tenant responses. |
+| `session_cookie` | `object \| null` | No | Session cookie configuration |
+| `sessions` | `object \| null` | No | Sessions related settings for tenant |
+| `oidc_logout` | `object` | No | Settings related to OIDC RP-initiated Logout |
+| `customize_mfa_in_postlogin_action` | `boolean \| null` | No | Whether to enable flexible factors for MFA in the PostLogin action |
+| `allow_organization_name_in_authentication_api` | `boolean \| null` | No | Whether to accept an organization name instead of an ID on auth endpoints |
+| `acr_values_supported` | `string[] \| null` | No | Supported ACR values |
+| `mtls` | `object \| null` | No | mTLS configuration. |
+| `pushed_authorization_requests_supported` | `boolean \| null` | No | Enables the use of Pushed Authorization Requests |
+| `authorization_response_iss_parameter_supported` | `boolean \| null` | No | Supports iss parameter in authorization responses |
+| `dpop_strict_refresh_token_binding` | `boolean \| null` | No | Enables strict DPoP refresh token binding per RFC 9449: all refresh tokens issued to public clients that present a DPoP proof are bound to the sender's key, and the binding is validated on every subsequent exchange. When disabled, DPoP refresh token binding may still apply for specific audiences for backwards compatibility. |
+| `skip_non_verifiable_callback_uri_confirmation_prompt` | `boolean \| null` | No | Controls whether a confirmation prompt is shown during login flows when the redirect URI uses non-verifiable callback URIs (for example, a custom URI schema such as `myapp://`, or `localhost`). If set to true, a confirmation prompt will not be shown. We recommend that this is set to false for improved protection from malicious apps. See https://auth0.com/docs/secure/security-guidance/measures-against-app-impersonation for more information. |
+| `resource_parameter_profile` | `audience \| compatibility` | No | Profile that determines how the identity of the protected resource (i.e., API) can be specified in the OAuth endpoints when access is being requested. When set to audience (default), the audience parameter is used to specify the resource server. When set to compatibility, the audience parameter is still checked first, but if it not provided, then the resource parameter can be used to specify the resource server. |
+| `client_id_metadata_document_supported` | `boolean` | No | Whether the authorization server supports retrieving client metadata from a client_id URL. |
+| `client_id_metadata_document_dynamic_registration_supported` | `boolean` | No | Whether the authorization server supports registering clients dynamically from a client_id URL. Requires client_id_metadata_document_supported to be enabled. |
+| `enable_ai_guide` | `boolean` | No | Whether Auth0 Guide (AI-powered assistance) is enabled for this tenant. |
+| `phone_consolidated_experience` | `boolean` | No | Whether Phone Consolidated Experience is enabled for this tenant. |
+| `include_session_metadata_in_tenant_logs` | `boolean` | No | Whether session metadata is included in specific tenant logs (slo, oidc_backchannel_logout_failed, oidc_backchannel_logout_succeeded). |
+| `dynamic_client_registration_security_mode` | `strict \| permissive` | No | Sets the `third_party_security_mode` assigned to clients created via Dynamic Client Registration. `strict` applies enhanced security controls. `permissive` preserves &lt;a href="https://auth0.com/docs/get-started/applications/third-party-applications/permissive-mode#dynamic-client-registration-in-permissive-mode"&gt;pre-existing behavior&lt;/a&gt; and is only available to tenants with prior third-party client usage. |
+| `country_codes` | `object \| null` | No | Phone country code configuration for identifier input. |
+| `personal_agent_protocol_company_domains` | `string[] \| null` | No | Company domains associated with the Personal Agent Protocol. Each entry must be a bare, lowercase hostname (no scheme, port, path, or trailing slash). The array must contain at most 5 unique entries. |
+
+<AccordionGroup>
+<Accordion title="change_password full type">
+
+```text
+{
+  enabled?: boolean,
+  html?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="device_flow full type">
+
+```text
+{
+  charset?: base20 | digits,
+  mask?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="guardian_mfa_page full type">
+
+```text
+{
+  enabled?: boolean,
+  html?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="error_page full type">
+
+```text
+{
+  html?: string,
+  show_log_link?: boolean,
+  url?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="default_token_quota full type">
+
+```text
+{
+  clients?: {
+    client_credentials: {
+      enforce?: boolean,
+      per_day?: number,
+      per_hour?: number
+    }
+  },
+  organizations?: {
+    client_credentials: {
+      enforce?: boolean,
+      per_day?: number,
+      per_hour?: number
+    }
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="flags full type">
+
+```text
+{
+  change_pwd_flow_v1?: boolean,
+  enable_apis_section?: boolean,
+  disable_impersonation?: boolean,
+  enable_client_connections?: boolean,
+  enable_pipeline2?: boolean,
+  allow_legacy_delegation_grant_types?: boolean,
+  allow_legacy_ro_grant_types?: boolean,
+  allow_legacy_tokeninfo_endpoint?: boolean,
+  enable_legacy_profile?: boolean,
+  enable_idtoken_api2?: boolean,
+  enable_public_signup_user_exists_error?: boolean,
+  enable_sso?: boolean,
+  allow_changing_enable_sso?: boolean,
+  disable_clickjack_protection_headers?: boolean,
+  no_disclose_enterprise_connections?: boolean,
+  enforce_client_authentication_on_passwordless_start?: boolean,
+  enable_adfs_waad_email_verification?: boolean,
+  revoke_refresh_token_grant?: boolean,
+  dashboard_log_streams_next?: boolean,
+  dashboard_insights_view?: boolean,
+  disable_fields_map_fix?: boolean,
+  mfa_show_factor_list_on_enrollment?: boolean,
+  remove_alg_from_jwks?: boolean,
+  improved_signup_bot_detection_in_classic?: boolean,
+  local_resource_discovery?: boolean,
+  enable_dynamic_client_registration?: boolean,
+  disable_management_api_sms_obfuscation?: boolean,
+  trust_azure_adfs_email_verified_connection_property?: boolean,
+  custom_domains_provisioning?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="access_token full type">
+
+```text
+{
+  claims_mapping?: {
+    custom_claims?: {
+      name: string,
+      expression: string
+    }[]
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="security_headers full type">
+
+```text
+{
+  content_security_policy?: {
+    enabled?: boolean,
+    policies?: {
+      mode?: enforcing | reporting,
+      directives?: Record<string, string[]>,
+      flags?: (upgrade-insecure-requests | block-all-mixed-content)[],
+      reporting?: {
+        report_uri?: string,
+        report_to_group?: string
+      } | null
+    }[],
+    reporting_infrastructure?: {
+      report_to?: {
+        group?: string,
+        max_age?: number,
+        endpoints?: {
+          url?: string
+        }[]
+      } | null,
+      reporting_endpoints?: Record<string, string>
+    } | null
+  } | null,
+  x_xss_protection?: {
+    enabled?: boolean,
+    mode?: block,
+    report_uri?: string
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="session_cookie full type">
+
+```text
+{
+  mode: persistent | non-persistent
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  oidc_logout_prompt_enabled?: boolean,
+  anonymous?: {
+    lifetime_in_minutes?: number,
+    activate_cookie?: boolean
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="oidc_logout full type">
+
+```text
+{
+  rp_logout_end_session_endpoint_discovery?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="mtls full type">
+
+```text
+{
+  enable_endpoint_aliases?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="country_codes full type">
+
+```text
+{
+  list?: string[],
+  mode?: allow | deny
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `change_password` | `object \| null` | No | Change Password page customization. |
+| `guardian_mfa_page` | `object \| null` | No | Guardian page customization. |
+| `default_audience` | `string \| null` | No | Default audience for API authorization. |
+| `default_directory` | `string \| null` | No | Name of connection used for password grants at the `/token`endpoint. The following connection types are supported: LDAP, AD, Database Connections, Passwordless, Windows Azure Active Directory, ADFS. |
+| `error_page` | `object \| null` | No | Error page customization. |
+| `device_flow` | `object \| null` | No | Device Flow configuration |
+| `default_token_quota` | `object \| null` | No | Token Quota configuration, to configure quotas for token issuance for clients and organizations. Applied to all clients and organizations unless overridden in individual client or organization settings. |
+| `flags` | `object \| null` | No | Flags used to change the behavior of this tenant. |
+| `friendly_name` | `string \| null` | No | Friendly name for this tenant. |
+| `picture_url` | `string \| null` | No | URL of logo to be shown for this tenant (recommended size: 150x150) |
+| `support_email` | `string \| null` | No | End-user support email address. |
+| `support_url` | `string \| null` | No | End-user support URL. |
+| `allowed_logout_urls` | `string[] \| null` | No | URLs that are valid to redirect to after logout from Auth0. |
+| `session_lifetime` | `number \| null` | No | Number of hours a session will stay valid. |
+| `idle_session_lifetime` | `number \| null` | No | Number of hours for which a session can be inactive before the user must log in again. |
+| `ephemeral_session_lifetime` | `number \| null` | No | Number of hours an ephemeral (non-persistent) session will stay valid. |
+| `idle_ephemeral_session_lifetime` | `number \| null` | No | Number of hours for which an ephemeral (non-persistent) session can be inactive before the user must log in again. |
+| `sandbox_version` | `string \| null` | No | Selected sandbox version for the extensibility environment. |
+| `legacy_sandbox_version` | `string \| null` | No | Selected sandbox version for rules and hooks extensibility. |
+| `sandbox_versions_available` | `string[] \| null` | No | Available sandbox versions for the extensibility environment. |
+| `default_redirection_uri` | `string \| null` | No | The default absolute redirection uri, must be https |
+| `enabled_locales` | `string[] \| null` | No | Supported locales for the user interface. |
+| `access_token` | `object \| null` | No | Custom configuration for access tokens |
+| `security_headers` | `object \| null` | No | Security headers configuration for tenant responses. |
+| `session_cookie` | `object \| null` | No | Session cookie configuration |
+| `sessions` | `object \| null` | No | Sessions related settings for tenant |
+| `oidc_logout` | `object \| null` | No | Settings related to OIDC RP-initiated Logout |
+| `allow_organization_name_in_authentication_api` | `boolean \| null` | No | Whether to accept an organization name instead of an ID on auth endpoints |
+| `customize_mfa_in_postlogin_action` | `boolean \| null` | No | Whether to enable flexible factors for MFA in the PostLogin action |
+| `acr_values_supported` | `string[] \| null \| null` | No | Supported ACR values |
+| `mtls` | `object \| null` | No | mTLS configuration. |
+| `pushed_authorization_requests_supported` | `boolean \| null` | No | Enables the use of Pushed Authorization Requests |
+| `authorization_response_iss_parameter_supported` | `boolean \| null \| null` | No | Supports iss parameter in authorization responses |
+| `dpop_strict_refresh_token_binding` | `boolean \| null \| null` | No | Enables strict DPoP refresh token binding per RFC 9449: all refresh tokens issued to public clients that present a DPoP proof are bound to the sender's key, and the binding is validated on every subsequent exchange. When disabled, DPoP refresh token binding may still apply for specific audiences for backwards compatibility. |
+| `skip_non_verifiable_callback_uri_confirmation_prompt` | `boolean \| null \| null` | No | Controls whether a confirmation prompt is shown during login flows when the redirect URI uses non-verifiable callback URIs (for example, a custom URI schema such as `myapp://`, or `localhost`). If set to true, a confirmation prompt will not be shown. We recommend that this is set to false for improved protection from malicious apps. See https://auth0.com/docs/secure/security-guidance/measures-against-app-impersonation for more information. |
+| `resource_parameter_profile` | `string \| null` | No | Profile that determines how the identity of the protected resource (i.e., API) can be specified in the OAuth endpoints when access is being requested. When set to audience (default), the audience parameter is used to specify the resource server. When set to compatibility, the audience parameter is still checked first, but if it not provided, then the resource parameter can be used to specify the resource server. |
+| `client_id_metadata_document_supported` | `boolean \| null` | No | Whether the authorization server supports retrieving client metadata from a client_id URL. |
+| `client_id_metadata_document_dynamic_registration_supported` | `boolean \| null` | No | Whether the authorization server supports registering clients dynamically from a client_id URL. Requires client_id_metadata_document_supported to be enabled. |
+| `phone_consolidated_experience` | `boolean \| null` | No | Whether Phone Consolidated Experience is enabled for this tenant. |
+| `enable_ai_guide` | `boolean \| null` | No | Whether Auth0 Guide (AI-powered assistance) is enabled for this tenant. |
+| `include_session_metadata_in_tenant_logs` | `boolean \| null` | No | Whether session metadata is included in specific tenant logs (slo, oidc_backchannel_logout_failed, oidc_backchannel_logout_succeeded). |
+| `dynamic_client_registration_security_mode` | `string \| null` | No | Sets the `third_party_security_mode` assigned to clients created via Dynamic Client Registration. `strict` applies enhanced security controls. `permissive` preserves &lt;a href="https://auth0.com/docs/get-started/applications/third-party-applications/permissive-mode#dynamic-client-registration-in-permissive-mode"&gt;pre-existing behavior&lt;/a&gt; and is only available to tenants with prior third-party client usage. |
+| `country_codes` | `object \| null` | No | Phone country code configuration for identifier input. |
+| `personal_agent_protocol_company_domains` | `string[] \| null` | No | Company domains associated with the Personal Agent Protocol. |
+
+<AccordionGroup>
+<Accordion title="change_password full type">
+
+```text
+{
+  enabled?: boolean | null,
+  html?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="guardian_mfa_page full type">
+
+```text
+{
+  enabled?: boolean | null,
+  html?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="error_page full type">
+
+```text
+{
+  html?: string | null,
+  show_log_link?: boolean | null,
+  url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="device_flow full type">
+
+```text
+{
+  charset?: string | null,
+  mask?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="default_token_quota full type">
+
+```text
+{
+  clients?: {
+    client_credentials?: {
+      enforce?: boolean | null,
+      per_day?: number | null,
+      per_hour?: number | null
+    } | null
+  } | null,
+  organizations?: {
+    client_credentials?: {
+      enforce?: boolean | null,
+      per_day?: number | null,
+      per_hour?: number | null
+    } | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="flags full type">
+
+```text
+{
+  change_pwd_flow_v1?: boolean | null,
+  enable_apis_section?: boolean | null,
+  disable_impersonation?: boolean | null,
+  enable_client_connections?: boolean | null,
+  enable_pipeline2?: boolean | null,
+  allow_legacy_delegation_grant_types?: boolean | null,
+  allow_legacy_ro_grant_types?: boolean | null,
+  allow_legacy_tokeninfo_endpoint?: boolean | null,
+  enable_legacy_profile?: boolean | null,
+  enable_idtoken_api2?: boolean | null,
+  enable_public_signup_user_exists_error?: boolean | null,
+  enable_sso?: boolean | null,
+  allow_changing_enable_sso?: boolean | null,
+  disable_clickjack_protection_headers?: boolean | null,
+  no_disclose_enterprise_connections?: boolean | null,
+  enforce_client_authentication_on_passwordless_start?: boolean | null,
+  enable_adfs_waad_email_verification?: boolean | null,
+  revoke_refresh_token_grant?: boolean | null,
+  dashboard_log_streams_next?: boolean | null,
+  dashboard_insights_view?: boolean | null,
+  disable_fields_map_fix?: boolean | null,
+  mfa_show_factor_list_on_enrollment?: boolean | null,
+  remove_alg_from_jwks?: boolean | null,
+  improved_signup_bot_detection_in_classic?: boolean | null,
+  local_resource_discovery?: boolean | null,
+  enable_dynamic_client_registration?: boolean | null,
+  disable_management_api_sms_obfuscation?: boolean | null,
+  trust_azure_adfs_email_verified_connection_property?: boolean | null,
+  custom_domains_provisioning?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="access_token full type">
+
+```text
+{
+  claims_mapping?: {
+    custom_claims?: {
+      name?: string | null,
+      expression?: string | null
+    }[] | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="security_headers full type">
+
+```text
+{
+  content_security_policy?: {
+    enabled?: boolean | null,
+    policies?: {
+      mode?: string | null,
+      directives?: Record<string, string[]> | null,
+      flags?: string[] | null,
+      reporting?: {
+        report_uri?: string | null,
+        report_to_group?: string | null
+      } | null | null
+    }[] | null,
+    reporting_infrastructure?: {
+      report_to?: {
+        group?: string | null,
+        max_age?: number | null,
+        endpoints?: {
+          url?: string | null
+        }[] | null
+      } | null | null,
+      reporting_endpoints?: Record<string, string> | null
+    } | null | null
+  } | null | null,
+  x_xss_protection?: {
+    enabled?: boolean | null,
+    mode?: string | null,
+    report_uri?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="session_cookie full type">
+
+```text
+{
+  mode?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  oidc_logout_prompt_enabled?: boolean | null,
+  anonymous?: {
+    lifetime_in_minutes?: number | null,
+    activate_cookie?: boolean | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="oidc_logout full type">
+
+```text
+{
+  rp_logout_end_session_endpoint_discovery?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mtls full type">
+
+```text
+{
+  enable_endpoint_aliases?: boolean | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="country_codes full type">
+
+```text
+{
+  list?: string[] | null,
+  mode?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

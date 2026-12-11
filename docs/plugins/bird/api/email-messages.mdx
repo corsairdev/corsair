@@ -1,0 +1,978 @@
+---
+title: "Bird API: Email Messages"
+sidebarTitle: "Email Messages"
+description: "Bird API reference for Email Messages: 9 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`emailMessages.cancel`
+
+Cancel a scheduled message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.emailMessages.cancel({ message_id: 'em_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Bird accepted the call; it answered with no body. |
+
+
+
+---
+
+## createBatch
+
+`emailMessages.createBatch`
+
+Create a batch of email messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.emailMessages.createBatch({
+	messages: [{
+		from: 'agent@northwind.test',
+		to: ['jane.doe@northwind.test'],
+		subject: 'Order update',
+		text: 'Your order is on the way.',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `messages` | `object[]` | Yes | Email message send requests, up to 100. All items are validated before any are queued. Attachments are allowed on individual messages. Each message must stay within the 20 MB estimated generated message-size cap. The serialized JSON request body for the batch has a hard 20 MB cap. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  from: string | {
+    email: string,
+    name?: string
+  },
+  to: (string | {
+    email: string,
+    name?: string
+  })[],
+  cc?: (string | {
+    email: string,
+    name?: string
+  })[],
+  bcc?: (string | {
+    email: string,
+    name?: string
+  })[],
+  subject?: string,
+  html?: string,
+  text?: string,
+  reply_to?: (string | {
+    email: string,
+    name?: string
+  })[],
+  headers?: Record<string, string>,
+  tags?: {
+    name: string,
+    value: string
+  }[],
+  metadata?: {
+  },
+  reference?: string,
+  parameters?: {
+  },
+  template?: {
+    id?: string,
+    slug?: string,
+    language?: string,
+    parameters?: {
+    }
+  },
+  track_opens?: boolean,
+  track_clicks?: boolean,
+  ip_pool_id?: string,
+  category?: marketing | transactional,
+  attachments?: {
+    filename: string,
+    content: string,
+    content_type?: string,
+    content_id?: string
+  }[],
+  scheduled_at?: string,
+  brand_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | One entry per message in the batch, in submission order. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  category?: string | null,
+  requested_language?: string | null | null,
+  resolved_language?: string | null | null,
+  template_id?: string | null | null,
+  template_version_id?: string | null | null,
+  scheduled_at?: string | null,
+  brand_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`emailMessages.get`
+
+Get a message using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailMessages.get({ message_id: 'em_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `from` | `object \| null` | No | An email address with an optional display name. |
+| `to` | `object[] \| null` | No | Primary recipients. Length is the recipient count. Use the broadcasts endpoint for audience-targeted sends. Each entry's `name` is present when a display name was provided on the send. |
+| `cc` | `object[] \| null` | No | CC recipients. |
+| `bcc` | `object[] \| null` | No | BCC recipients. |
+| `subject` | `string \| null` | No | The resolved subject. For a template send with recipient snapshots, this is the subject accepted for the first To recipient in the original request. It remains available when body storage is disabled. Legacy messages use their message-wide subject and caller parameters. For sends with recipient snapshots, `subject_recipient_id` identifies the recipient represented by `subject` and is present for scheduled and canceled messages too. |
+| `subject_recipient_id` | `string \| null` | No | — |
+| `category` | `string \| null` | No | Content classification, which controls suppression policy: - `marketing`: Blocks on all suppression reasons. - `transactional`: Allows delivery through complaint and unsubscribe suppressions, for receipts, password resets, and similar operational mail. |
+| `reply_to` | `object[] \| null` | No | Reply-To addresses, if set on the send. Empty/null when no Reply-To was provided. |
+| `status` | `string \| null` | No | Aggregate delivery status of an email, derived from its recipients' states. In flight: - `scheduled`: The message is queued to send at a future time and has not been dispatched yet. - `accepted`: The initial status of an immediate send. The message is queued for its recipients. - `processed`: Delivery is underway, so at least one recipient's message is on its way out and none has failed. - `deferred`: At least one recipient's mailbox provider asked for a retry, and delivery attempts continue. Final: - `delivered`: Every recipient's mail server accepted the message. - `bounced`: Every recipient permanently failed (bounced or was rejected). - `rejected`: Every recipient was rejected before a delivery attempt (for example, all recipients were suppressed). - `partial_failure`: Some recipients permanently failed while others were delivered or are still in flight. - `canceled`: A scheduled message was canceled before it was sent. `complained` takes precedence over every other status: at least one recipient reported the message as spam, regardless of what happened to the rest. |
+| `accepted_count` | `number \| null` | No | How many recipients are in the `accepted` state, meaning we have the message and are getting ready to deliver it. |
+| `processed_count` | `number \| null` | No | How many recipients the message has been prepared for and queued for delivery. |
+| `delivered_count` | `number \| null` | No | How many recipients' messages were accepted by their mail server. |
+| `bounced_count` | `number \| null` | No | Number of recipients that resulted in a permanent delivery failure. |
+| `complained_count` | `number \| null` | No | Number of recipients that reported spam. |
+| `deferred_count` | `number \| null` | No | Number of recipients in transient delivery deferral. Their mail server asked for a retry, and delivery attempts continue. |
+| `rejected_count` | `number \| null` | No | Number of recipients rejected before delivery. Read the per-recipient `rejection_reason` field on `GET /v1/email/messages/{message_id}/recipients` for the specific cause. |
+| `processing_latency_ms` | `number \| null \| null` | No | Time between the send being accepted and the message being prepared for delivery, in milliseconds, for the fastest recipient. Null until the first recipient reaches `processed`. |
+| `delivery_latency_ms` | `number \| null \| null` | No | Time between the message being processed and the receiving mail server accepting it, in milliseconds, for the fastest delivered recipient. Null until the first recipient is delivered. |
+| `total_latency_ms` | `number \| null \| null` | No | End-to-end accept → delivered time for the fastest delivered recipient, in milliseconds. Null until the first recipient is delivered. |
+| `open_count` | `number \| null` | No | Total open events across all recipients. |
+| `click_count` | `number \| null` | No | Total click events across all recipients. |
+| `requested_language` | `string \| null \| null` | No | The template language this send asked for, in canonical form (`pt-BR` for a request of `pt-br`). Null when the send named no language (it took the template's default) or used no template at all. Compare it with `resolved_language`: when they differ, the language you asked for was not available and the template's `on_missing_language` policy chose the one shown there instead. |
+| `resolved_language` | `string \| null \| null` | No | The template language this send was actually delivered in, in canonical form. Null when the send used no template. A non-null value with a null `requested_language` means the send named no language and took the template's default. |
+| `template_id` | `string \| null \| null` | No | The template this send rendered from, or null for a send that supplied its content inline. |
+| `template_version_id` | `string \| null \| null` | No | The exact template version this send rendered from, or null for an inline send. A template's live version changes every time you submit it, so this identifies the source of the send, together with `resolved_language`. Reading that version later does not reproduce the delivered wording when the template links a reusable block, because the block shows its latest published content. The stored message content holds the delivered body while it is available. |
+| `broadcast_id` | `string \| null` | No | — |
+| `tags` | `object[] \| null` | No | Labels on this message, each one a `name` and a `value`, that you can filter and search messages by. Use tags for anything you want to find messages by later, and `metadata` for data you only want handed back to you. |
+| `metadata` | `object \| null` | No | Any JSON you kept on the message. We store it and hand it back in webhook payloads, and that is all it does. If you want to search or filter by it, use `tags` instead. |
+| `reference` | `string \| null` | No | The `reference` from the send request. Absent when the send set none. |
+| `parameters` | `object \| null` | No | Public substitution values used for the subject and message bodies, whether supplied inline or through a template. Reserved internal keys and the exact top-level `bird_unsub_token` key are omitted, even if caller-supplied. Returns null when no public values remain. |
+| `attachments` | `object[] \| null` | No | Attachment metadata for the send. Empty when no attachments were included. Raw content is not echoed. When content storage is enabled, download an attachment by its `id` via the message's attachment endpoint. |
+| `track_opens` | `boolean \| null` | No | Whether open tracking is enabled for this send. |
+| `track_clicks` | `boolean \| null` | No | Whether click tracking is enabled for this send. |
+| `created_at` | `string \| null` | No | When the send request was accepted. |
+| `thread_id` | `string \| null \| null` | No | Thread this message belongs to, or null when the message is not part of one. |
+| `in_reply_to_message_id` | `string \| null \| null` | No | The message this one is a reply to, if any. |
+| `delivered_at` | `string \| null \| null` | No | When all recipients reached a terminal delivered state, or null if not yet fully delivered. |
+| `scheduled_at` | `string \| null` | No | When this message is scheduled to send, for a send created with a future send time. Absent for an immediate send. Stays set after the scheduled send fires. |
+| `brand_id` | `string \| null \| null` | No | The business whose email preferences and unsubscribe page apply. |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cc full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bcc full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reply_to full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | null,
+  filename?: string | null,
+  content_type?: string | null,
+  size?: number | null,
+  inline?: boolean | null,
+  content_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAttachment
+
+`emailMessages.getAttachment`
+
+Get a message attachment.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailMessages.getAttachment({ message_id: 'em_01krdgeqcxet5s7t44vh8rt9mg', attachment_id: 'ea_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `attachment_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getContent
+
+`emailMessages.getContent`
+
+Get stored message content.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailMessages.getContent({ message_id: 'em_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `recipient_id` | `string` | No | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `html` | `string \| null` | No | The HTML body of the message as delivered, if it was stored. |
+| `text` | `string \| null` | No | The plain-text body of the message as delivered, if it was stored. |
+
+
+
+---
+
+## list
+
+`emailMessages.list`
+
+List messages using the Bird API.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailMessages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `created_after` | `string` | No | Limits the response to resources created at or after this timestamp. Combine it with `created_before` to select a time window. Use an RFC 3339 timestamp with a timezone offset. |
+| `created_before` | `string` | No | Limits the response to resources created before this timestamp. Combine it with `created_after` to select a time window. Use an RFC 3339 timestamp with a timezone offset. |
+| `broadcast_id` | `string` | No | — |
+| `status` | `scheduled \| accepted \| processed \| deferred \| delivered \| partial_failure \| bounced \| complained \| rejected \| canceled` | No | Aggregate delivery status of an email, derived from its recipients' states. In flight: - `scheduled`: The message is queued to send at a future time and has not been dispatched yet. - `accepted`: The initial status of an immediate send. The message is queued for its recipients. - `processed`: Delivery is underway, so at least one recipient's message is on its way out and none has failed. - `deferred`: At least one recipient's mailbox provider asked for a retry, and delivery attempts continue. Final: - `delivered`: Every recipient's mail server accepted the message. - `bounced`: Every recipient permanently failed (bounced or was rejected). - `rejected`: Every recipient was rejected before a delivery attempt (for example, all recipients were suppressed). - `partial_failure`: Some recipients permanently failed while others were delivered or are still in flight. - `canceled`: A scheduled message was canceled before it was sent. `complained` takes precedence over every other status: at least one recipient reported the message as spam, regardless of what happened to the rest. |
+| `tag` | `string[]` | No | Filter by tag. Accepts `name` to match any record carrying that tag name, or `name:value` to match a specific tag pair (for example `category:welcome`). Repeat the parameter to add more tags. A record must match every tag listed to be returned. |
+| `reference` | `string` | No | Your own reference for a message, such as an order or ticket identifier. Several messages can share one. |
+| `category` | `marketing \| transactional` | No | Content classification, which controls suppression policy: - `marketing`: Blocks on all suppression reasons. - `transactional`: Allows delivery through complaint and unsubscribe suppressions, for receipts, password resets, and similar operational mail. |
+| `to` | `string` | No | Filter by recipient address. Exact match against any `to`/`cc`/`bcc` recipient on the message. The address is normalized to lowercase before comparison. |
+| `from` | `string` | No | Filter by sender address. Exact match against the message `from` field. The address is normalized to lowercase before comparison. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of message objects. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  from?: {
+    email?: string | null,
+    name?: string | null
+  } | null,
+  to?: {
+    email?: string | null,
+    name?: string | null
+  }[] | null,
+  cc?: {
+    email?: string | null,
+    name?: string | null
+  }[] | null,
+  bcc?: {
+    email?: string | null,
+    name?: string | null
+  }[] | null,
+  subject?: string | null,
+  subject_recipient_id?: string | null,
+  category?: string | null,
+  reply_to?: {
+    email?: string | null,
+    name?: string | null
+  }[] | null | null,
+  status?: string | null,
+  accepted_count?: number | null,
+  processed_count?: number | null,
+  delivered_count?: number | null,
+  bounced_count?: number | null,
+  complained_count?: number | null,
+  deferred_count?: number | null,
+  rejected_count?: number | null,
+  processing_latency_ms?: number | null | null,
+  delivery_latency_ms?: number | null | null,
+  total_latency_ms?: number | null | null,
+  open_count?: number | null,
+  click_count?: number | null,
+  requested_language?: string | null | null,
+  resolved_language?: string | null | null,
+  template_id?: string | null | null,
+  template_version_id?: string | null | null,
+  broadcast_id?: string | null,
+  tags?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  metadata?: {
+  } | null,
+  reference?: string | null,
+  parameters?: {
+  } | null | null,
+  attachments?: {
+    id?: string | null,
+    filename?: string | null,
+    content_type?: string | null,
+    size?: number | null,
+    inline?: boolean | null,
+    content_id?: string | null | null
+  }[] | null,
+  track_opens?: boolean | null,
+  track_clicks?: boolean | null,
+  created_at?: string | null,
+  thread_id?: string | null | null,
+  in_reply_to_message_id?: string | null | null,
+  delivered_at?: string | null | null,
+  scheduled_at?: string | null,
+  brand_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`emailMessages.listEvents`
+
+List events for a message.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailMessages.listEvents({ message_id: 'em_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `type` | `string` | No | Type of an event in a message's per-recipient delivery timeline. - `email.scheduled`: We accepted a send scheduled for a future time. Fires once for each message regardless of its recipient count. - `email.accepted`: We accepted the send and are getting ready to deliver it. Fires once per requested recipient. - `email.processed`: We queued the message for delivery to the recipient's mail server. - `email.deferred`: The recipient's mail server temporarily refused the message. Delivery remains pending and is retried. Can fire more than once per recipient. - `email.delivered`: The recipient's mail server accepted the message. - `email.bounced`: Delivery permanently failed at the recipient's mail server. - `email.out_of_band_bounce`: A bounce notification arrived after the message had already been accepted for delivery. - `email.rejected`: We rejected the message before attempting delivery, for example because the recipient is suppressed. - `email.canceled`: A scheduled send was canceled before it fired. Fires once for each message regardless of its recipient count. - `email.opened`: The recipient opened the message. Can fire more than once per recipient. - `email.clicked`: The recipient clicked a tracked link in the message. Can fire more than once per recipient. - `email.unsubscribed`: The recipient opted out through a tracked unsubscribe link in the message. - `email.list_unsubscribed`: The recipient opted out through the one-click unsubscribe control in their mail client. - `email.complained`: The recipient reported the message as spam through their mailbox provider. We can add new event types to this list over time, so treat a value you do not recognize as a new type rather than as an error. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of timeline events for this email send, in chronological order. |
+| `next` | `object[] \| null` | No | What to do next, given what this page reports. Present only where the read computes it: an empty list means the answer you were looking for is here and there is nothing further to do. Absent entirely on reads that do not report next actions. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  occurred_at?: string | null,
+  recipient_id?: string | null,
+  broadcast_id?: string | null | null,
+  bounce_type?: string | null | null,
+  bounce_class?: number | null | null,
+  bounce_code?: string | null | null,
+  bounce_description?: string | null | null,
+  rejection_reason?: string | null | null,
+  sending_ip?: string | null | null,
+  mailbox_provider?: string | null | null,
+  mailbox_provider_region?: string | null | null,
+  is_prefetched?: boolean | null | null,
+  url?: string | null | null,
+  link_name?: string | null | null,
+  country?: string | null | null,
+  ip_address?: string | null | null,
+  user_agent?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecipients
+
+`emailMessages.listRecipients`
+
+List recipients of a message.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.emailMessages.listRecipients({ message_id: 'em_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string` | Yes | — |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Page of recipient objects for this email send. |
+| `next` | `object[] \| null` | No | What to do next, given what this page reports. Present only where the read computes it: an empty list means the answer you were looking for is here and there is nothing further to do. Absent entirely on reads that do not report next actions. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  parent_id?: string | null,
+  role?: string | null,
+  recipient?: string | null,
+  name?: string | null | null,
+  subject?: string | null,
+  copy_of_recipient_id?: string | null,
+  status?: string | null,
+  rejection_reason?: string | null | null,
+  bounce_type?: string | null | null,
+  bounce_code?: string | null | null,
+  bounce_description?: string | null | null,
+  processed_at?: string | null | null,
+  delivered_at?: string | null | null,
+  processing_latency_ms?: number | null | null,
+  delivery_latency_ms?: number | null | null,
+  total_latency_ms?: number | null | null,
+  open_count?: number | null,
+  click_count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`emailMessages.send`
+
+Create an email message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.emailMessages.send({
+	from: 'agent@northwind.test',
+	to: ['jane.doe@northwind.test'],
+	subject: 'Order update',
+	text: 'Your order is on the way.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `from` | `string \| object` | Yes | A sender or recipient address. Accepts a plain email string (`jane@acme.com`), an RFC 5322 mailbox string with an embedded display name (`Jane Doe <jane@acme.com>`), or an object carrying the address and an optional display name. All forms can be mixed freely within one request. Responses always return the object form. |
+| `to` | `object[]` | Yes | Primary recipients. Each entry is a plain email string, an RFC 5322 mailbox string (`Jane <jane@acme.com>`), or an object with an optional display name. |
+| `cc` | `object[]` | No | CC recipients. Each entry is a plain email string, an RFC 5322 mailbox string (`Jane <jane@acme.com>`), or an object with an optional display name. |
+| `bcc` | `object[]` | No | BCC recipients. Each entry is a plain email string, an RFC 5322 mailbox string (`Jane <jane@acme.com>`), or an object with an optional display name. |
+| `subject` | `string` | No | Message subject line. Required for inline sends. Omit it when sending a `template` (the template supplies the subject). |
+| `html` | `string` | No | HTML body. At least one of html or text must be provided. |
+| `text` | `string` | No | Plain-text body. At least one of html or text must be provided. |
+| `reply_to` | `object[]` | No | Reply-To addresses, each a plain email string, an RFC 5322 mailbox string, or an object with an optional display name. RFC 5322 allows multiple. Every recipient reply hits all listed addresses, so 1-2 is typical. The 25 cap exists to prevent header sizes that some receiving mail servers reject. |
+| `headers` | `Record<string, string>` | No | Custom email headers, such as `References`, `In-Reply-To`, and `X-*` headers. Reserved headers and values containing carriage returns or line feeds return `422`. Set addressing and subject through their dedicated fields. Transactional sends accept `List-Unsubscribe` and `List-Unsubscribe-Post`. Marketing sends use Bird-managed unsubscribe by default. |
+| `tags` | `object[]` | No | Structured `{name, value}` labels, up to 20 per send. You can filter the list endpoint by tag name, slice analytics by tag, and read them in webhook payloads. Use them for low-cardinality dimensions such as `category`, `experiment_variant` or `template_id`, and `metadata` for context you do not filter by. |
+| `metadata` | `object` | No | JSON object returned on reads and in webhook payloads, up to 2 KB serialized. Analytics can query its paths, such as `metadata.order_id`, but the dashboard cannot filter by it. Use it for per-send context such as order IDs and customer references, and `tags` for low-cardinality labels you filter by. |
+| `reference` | `string` | No | An identifier you want to find this message by, such as an order or ticket number, matched exactly by the message list's `reference` filter. Set it only when you need to search on it, and put any other data in `metadata`. Stored on the message, returned on reads and echoed in webhook payloads. Several messages can share one. |
+| `parameters` | `object` | No | Values for the Liquid tokens in inline content, shared by every recipient: `{{ animal }}` takes the `animal` value, and a missing value renders empty. Include the object, even as `{}`, to render Liquid, or omit it to leave tokens unchanged. Names are single words other than `bird`, and the object is capped at 16 KB serialized. A stored template takes `template.parameters` instead. [Inline personalization](https://bird.com/docs/guides/email/sending-email#content) covers validation and URL encoding. |
+| `template` | `object` | No | Send a stored template instead of inline content. When set, omit `subject`, `html` and `text`, because the template supplies them. Personalize with `template.parameters`. Add `scheduled_at` to send it later. |
+| `track_opens` | `boolean` | No | Whether to track open events for this message. |
+| `track_clicks` | `boolean` | No | Whether to track click events for this message. |
+| `ip_pool_id` | `string` | No | ID of the IP pool to send from (`ipp_` prefix), or `ipp_shared` to route through the shared pool explicitly. Omit to use the sending domain's default pool in this workspace, or the organization's default when the domain has none. An unknown pool, or a pool with no dedicated IPs available to send from, is rejected with a `422`. |
+| `category` | `marketing \| transactional` | No | Content classification, which controls suppression policy: - `marketing`: Blocks on all suppression reasons. - `transactional`: Allows delivery through complaint and unsubscribe suppressions, for receipts, password resets, and similar operational mail. |
+| `attachments` | `object[]` | No | Files to attach, up to 20 per message. A generated message is capped at 20 MB, and a send over it is refused. The cap counts the HTML and text bodies and every attachment and inline image after base64 encoding, which adds about a third, so 15 MB of raw files uses most of it. Each batch item has the same cap, and the whole request body is capped at 20 MB too. |
+| `scheduled_at` | `string` | No | Send at this future time instead of immediately, at least 30 seconds and at most 30 days ahead; outside that range returns `422`. The message returns `accepted` and reads as `scheduled` until it sends, and the message cancel endpoint cancels it before then. Scheduled sends count against your plan's monthly scheduled-email allowance, and a send over it returns `422`. A stored template's published version, language and parameter values are pinned at acceptance, so a later publication does not change what sends; deleting the template before the message is due rejects it with `generation_failure`. Sender eligibility and send-volume allowance are checked again when it is due. Bodies and attachment contents count toward the same 20 MB message limit as an immediate send. The rest of the request, such as recipients, `headers`, `metadata`, parameters and attachment file names, shares a separate 31 KB limit, and a send over it returns `422`. Batch items take this field too, so one batch can mix scheduled and immediate messages. |
+| `brand_id` | `string \| null` | No | Selects the business whose email preferences and unsubscribe page apply; omission or null selects the workspace's default Brand. The selection stays fixed for scheduled sends and retries. An explicit ID must belong to this workspace and must not be archived. An unknown, foreign or archived Brand returns `422`. |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+string | {
+  email: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+(string | {
+  email: string,
+  name?: string
+})[]
+```
+</Accordion>
+
+<Accordion title="cc full type">
+
+```text
+(string | {
+  email: string,
+  name?: string
+})[]
+```
+</Accordion>
+
+<Accordion title="bcc full type">
+
+```text
+(string | {
+  email: string,
+  name?: string
+})[]
+```
+</Accordion>
+
+<Accordion title="reply_to full type">
+
+```text
+(string | {
+  email: string,
+  name?: string
+})[]
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  id?: string,
+  slug?: string,
+  language?: string,
+  parameters?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  filename: string,
+  content: string,
+  content_type?: string,
+  content_id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `from` | `object \| null` | No | An email address with an optional display name. |
+| `to` | `object[] \| null` | No | Primary recipients. Length is the recipient count. Use the broadcasts endpoint for audience-targeted sends. Each entry's `name` is present when a display name was provided on the send. |
+| `cc` | `object[] \| null` | No | CC recipients. |
+| `bcc` | `object[] \| null` | No | BCC recipients. |
+| `subject` | `string \| null` | No | The resolved subject. For a template send with recipient snapshots, this is the subject accepted for the first To recipient in the original request. It remains available when body storage is disabled. Legacy messages use their message-wide subject and caller parameters. For sends with recipient snapshots, `subject_recipient_id` identifies the recipient represented by `subject` and is present for scheduled and canceled messages too. |
+| `subject_recipient_id` | `string \| null` | No | — |
+| `category` | `string \| null` | No | Content classification, which controls suppression policy: - `marketing`: Blocks on all suppression reasons. - `transactional`: Allows delivery through complaint and unsubscribe suppressions, for receipts, password resets, and similar operational mail. |
+| `reply_to` | `object[] \| null` | No | Reply-To addresses, if set on the send. Empty/null when no Reply-To was provided. |
+| `status` | `string \| null` | No | Aggregate delivery status of an email, derived from its recipients' states. In flight: - `scheduled`: The message is queued to send at a future time and has not been dispatched yet. - `accepted`: The initial status of an immediate send. The message is queued for its recipients. - `processed`: Delivery is underway, so at least one recipient's message is on its way out and none has failed. - `deferred`: At least one recipient's mailbox provider asked for a retry, and delivery attempts continue. Final: - `delivered`: Every recipient's mail server accepted the message. - `bounced`: Every recipient permanently failed (bounced or was rejected). - `rejected`: Every recipient was rejected before a delivery attempt (for example, all recipients were suppressed). - `partial_failure`: Some recipients permanently failed while others were delivered or are still in flight. - `canceled`: A scheduled message was canceled before it was sent. `complained` takes precedence over every other status: at least one recipient reported the message as spam, regardless of what happened to the rest. |
+| `accepted_count` | `number \| null` | No | How many recipients are in the `accepted` state, meaning we have the message and are getting ready to deliver it. |
+| `processed_count` | `number \| null` | No | How many recipients the message has been prepared for and queued for delivery. |
+| `delivered_count` | `number \| null` | No | How many recipients' messages were accepted by their mail server. |
+| `bounced_count` | `number \| null` | No | Number of recipients that resulted in a permanent delivery failure. |
+| `complained_count` | `number \| null` | No | Number of recipients that reported spam. |
+| `deferred_count` | `number \| null` | No | Number of recipients in transient delivery deferral. Their mail server asked for a retry, and delivery attempts continue. |
+| `rejected_count` | `number \| null` | No | Number of recipients rejected before delivery. Read the per-recipient `rejection_reason` field on `GET /v1/email/messages/{message_id}/recipients` for the specific cause. |
+| `processing_latency_ms` | `number \| null \| null` | No | Time between the send being accepted and the message being prepared for delivery, in milliseconds, for the fastest recipient. Null until the first recipient reaches `processed`. |
+| `delivery_latency_ms` | `number \| null \| null` | No | Time between the message being processed and the receiving mail server accepting it, in milliseconds, for the fastest delivered recipient. Null until the first recipient is delivered. |
+| `total_latency_ms` | `number \| null \| null` | No | End-to-end accept → delivered time for the fastest delivered recipient, in milliseconds. Null until the first recipient is delivered. |
+| `open_count` | `number \| null` | No | Total open events across all recipients. |
+| `click_count` | `number \| null` | No | Total click events across all recipients. |
+| `requested_language` | `string \| null \| null` | No | The template language this send asked for, in canonical form (`pt-BR` for a request of `pt-br`). Null when the send named no language (it took the template's default) or used no template at all. Compare it with `resolved_language`: when they differ, the language you asked for was not available and the template's `on_missing_language` policy chose the one shown there instead. |
+| `resolved_language` | `string \| null \| null` | No | The template language this send was actually delivered in, in canonical form. Null when the send used no template. A non-null value with a null `requested_language` means the send named no language and took the template's default. |
+| `template_id` | `string \| null \| null` | No | The template this send rendered from, or null for a send that supplied its content inline. |
+| `template_version_id` | `string \| null \| null` | No | The exact template version this send rendered from, or null for an inline send. A template's live version changes every time you submit it, so this identifies the source of the send, together with `resolved_language`. Reading that version later does not reproduce the delivered wording when the template links a reusable block, because the block shows its latest published content. The stored message content holds the delivered body while it is available. |
+| `broadcast_id` | `string \| null` | No | — |
+| `tags` | `object[] \| null` | No | Labels on this message, each one a `name` and a `value`, that you can filter and search messages by. Use tags for anything you want to find messages by later, and `metadata` for data you only want handed back to you. |
+| `metadata` | `object \| null` | No | Any JSON you kept on the message. We store it and hand it back in webhook payloads, and that is all it does. If you want to search or filter by it, use `tags` instead. |
+| `reference` | `string \| null` | No | The `reference` from the send request. Absent when the send set none. |
+| `parameters` | `object \| null` | No | Public substitution values used for the subject and message bodies, whether supplied inline or through a template. Reserved internal keys and the exact top-level `bird_unsub_token` key are omitted, even if caller-supplied. Returns null when no public values remain. |
+| `attachments` | `object[] \| null` | No | Attachment metadata for the send. Empty when no attachments were included. Raw content is not echoed. When content storage is enabled, download an attachment by its `id` via the message's attachment endpoint. |
+| `track_opens` | `boolean \| null` | No | Whether open tracking is enabled for this send. |
+| `track_clicks` | `boolean \| null` | No | Whether click tracking is enabled for this send. |
+| `created_at` | `string \| null` | No | When the send request was accepted. |
+| `thread_id` | `string \| null \| null` | No | Thread this message belongs to, or null when the message is not part of one. |
+| `in_reply_to_message_id` | `string \| null \| null` | No | The message this one is a reply to, if any. |
+| `delivered_at` | `string \| null \| null` | No | When all recipients reached a terminal delivered state, or null if not yet fully delivered. |
+| `scheduled_at` | `string \| null` | No | When this message is scheduled to send, for a send created with a future send time. Absent for an immediate send. Stays set after the scheduled send fires. |
+| `brand_id` | `string \| null \| null` | No | The business whose email preferences and unsubscribe page apply. |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cc full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bcc full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reply_to full type">
+
+```text
+{
+  email?: string | null,
+  name?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: string | null,
+  filename?: string | null,
+  content_type?: string | null,
+  size?: number | null,
+  inline?: boolean | null,
+  content_id?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

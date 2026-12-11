@@ -1,0 +1,5154 @@
+{
+  "id": "daily",
+  "displayName": "Daily",
+  "description": "Manage Daily video rooms, calls, recordings, post-processing jobs, and webhooks (78 operations).",
+  "npmPackageName": "@corsair-dev/daily",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 78,
+    "webhooks": 34,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "daily.api.dialIn.updatePinlessCall",
+      "shortPath": "dialIn.updatePinlessCall",
+      "description": "/dialin/pinlessCallUpdate.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "callId",
+            "optional": true,
+            "type": "string",
+            "description": "CallId is represented by UUID and represents the sessionId in the SIP Network. This is obtained from the [webhook payload](/guides/features/dial-in-dial-out/sip-interconnect-pinless)."
+          },
+          {
+            "key": "callDomain",
+            "optional": true,
+            "type": "string",
+            "description": "Call Domain is represented by UUID and represents your Daily Domain on the SIP Network. This is obtained from the [webhook payload](/guides/features/dial-in-dial-out/sip-interconnect-pinless)."
+          },
+          {
+            "key": "sipUri",
+            "optional": true,
+            "type": "string",
+            "description": "This SIP URI is associated to the Daily Room that you want to forward the SIP Interconnect call to."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "daily.api.dialInConfigs.create",
+      "shortPath": "dialInConfigs.create",
+      "description": "create new config through the Daily API.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "pin_dialin | pinless_dialin",
+            "description": "The type of dial-in configuration to create."
+          },
+          {
+            "key": "phone_number",
+            "optional": false,
+            "type": "string",
+            "description": "The phone number to configure for pinless_dialin or pin_dialin, in E.164 format (e.g. \"+18058700061\"). If the same number is used by any other config then the API will fail. Required for pinless_dialin, optional for pin_dialin."
+          },
+          {
+            "key": "name_prefix",
+            "optional": true,
+            "type": "string",
+            "description": "friendly name for the configuration."
+          },
+          {
+            "key": "hmac",
+            "optional": true,
+            "type": "string",
+            "description": "The [HMAC signature](/guides/products/dial-in-dial-out/dialin-pinless#hmac) used to verify the webhook called to \"room_creation_api\". (only for pinless_dialin type)"
+          },
+          {
+            "key": "room_creation_api",
+            "optional": true,
+            "type": "string",
+            "description": "The API to request when a call is received on configured phoneNumber or sip_uri. (only for pinless_dialin type). flow is described [here](/guides/products/dial-in-dial-out/dialin-pinless#quick-overview)"
+          },
+          {
+            "key": "hold_music_url",
+            "optional": true,
+            "type": "string",
+            "description": "The URL to the hold music to play when the call is received, (only for pinless_dialin type). The hold music must be a publicly accessible URL in MP3 format. The hold music must be less than 10MB in size and less than 60 seconds in duration. In pinless_dialin, the hold music will be played twice."
+          },
+          {
+            "key": "timeout_config",
+            "optional": true,
+            "type": "{ message?: string }",
+            "description": "The timeout configuration for the dial-in config."
+          },
+          {
+            "key": "ivr_greeting",
+            "optional": true,
+            "type": "{ message?: string }",
+            "description": "configuration when the call is received on phone number (only for pin_dialin)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "A unique, opaque ID for this object. You can use this ID in API calls, and in paginated list operations."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null",
+            "description": "describes the type of configuration. It can be pinless_dialin or pin_dialin."
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ type?: string | null, phone_number?: string | null, name_prefix?: string | null, hmac?: string | null, room_creation_api?: string | null, hold_music_url?: string | null, timeout_config?: { message?: string | null } | null, ivr_greeting?: { message?: string | null } | null } | null",
+            "description": "the configuration object passed to the POST API that creates the dial-in config."
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.dialInConfigs.delete",
+      "shortPath": "dialInConfigs.delete",
+      "description": "domain-dialin-config/:id.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.dialInConfigs.get",
+      "shortPath": "dialInConfigs.get",
+      "description": "domain-dialin-config/:id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "A unique, opaque ID for this object. You can use this ID in API calls, and in paginated list operations."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null",
+            "description": "describes the type of configuration. It can be pinless_dialin or pin_dialin."
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ type?: string | null, phone_number?: string | null, name_prefix?: string | null, hmac?: string | null, room_creation_api?: string | null, hold_music_url?: string | null, timeout_config?: { message?: string | null } | null, ivr_greeting?: { message?: string | null } | null } | null",
+            "description": "the configuration object passed to the POST API that creates the dial-in config."
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.dialInConfigs.list",
+      "shortPath": "dialInConfigs.list",
+      "description": "/domain-dialin-config.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "phone_numbers",
+            "optional": true,
+            "type": "string",
+            "description": "a comma separated list of phone numbers to filter by. The filter will match any phone number that contains the provided numbers as a substring (partial match)."
+          },
+          {
+            "key": "sip_username",
+            "optional": true,
+            "type": "string",
+            "description": "The sip username associated with this dial-in config (only the username part of the sip uri)"
+          },
+          {
+            "key": "name_prefix",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "The type of dial-in config. It can be pinless_dialin or pin_dialin."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, config?: { type?: string | null, phone_number?: string | null, name_prefix?: string | null, hmac?: string | null, room_creation_api?: string | null, hold_music_url?: string | null, timeout_config?: { message?: string | null } | null, ivr_greeting?: { message?: string | null } | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.dialInConfigs.update",
+      "shortPath": "dialInConfigs.update",
+      "description": "domain-dialin-config/:id.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "string",
+            "description": "The phone number to update to the existing dial-in config, in E.164 format (e.g. \"+18058700061\"). If the same number is used by any other config then the API will fail."
+          },
+          {
+            "key": "name_prefix",
+            "optional": true,
+            "type": "string",
+            "description": "Update the name_prefix of an existing config."
+          },
+          {
+            "key": "hmac",
+            "optional": true,
+            "type": "string",
+            "description": "The [HMAC signature](/guides/products/dial-in-dial-out/dialin-pinless#hmac) used to verify the webhook called to \"room_creation_api\". (only for pinless_dialin type)."
+          },
+          {
+            "key": "room_creation_api",
+            "optional": true,
+            "type": "string",
+            "description": "The URL to call when a call is received on configured phoneNumber or sip_uri. (only for pinless_dialin type). flow is described [here](/guides/products/dial-in-dial-out/dialin-pinless#quick-overview)"
+          },
+          {
+            "key": "hold_music_url",
+            "optional": true,
+            "type": "string",
+            "description": "The URL to the hold music to play when the call is received, (only for pinless_dialin type). The hold music must be a publicly accessible URL in MP3 format. The hold music must be less than 10MB in size and less than 60 seconds in duration. In pinless_dialin, the hold music will be played twice."
+          },
+          {
+            "key": "timeout_config",
+            "optional": true,
+            "type": "{ message?: string }",
+            "description": "The timeout configuration for the dial-in config."
+          },
+          {
+            "key": "ivr_greeting",
+            "optional": true,
+            "type": "{ message?: string }",
+            "description": "configuration when the call is received on phone number (only for pin_dialin)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "A unique, opaque ID for this object. You can use this ID in API calls, and in paginated list operations."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null",
+            "description": "describes the type of configuration. It can be pinless_dialin or pin_dialin."
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ type?: string | null, phone_number?: string | null, name_prefix?: string | null, hmac?: string | null, room_creation_api?: string | null, hold_music_url?: string | null, timeout_config?: { message?: string | null } | null, ivr_greeting?: { message?: string | null } | null } | null",
+            "description": "the configuration object passed to the POST API that creates the dial-in config."
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.dialOut.sendDtmf",
+      "shortPath": "dialOut.sendDtmf",
+      "description": "rooms/:name/dialOut/sendDTMF.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sessionId",
+            "optional": false,
+            "type": "string",
+            "description": "The participant ID of the dialOut session"
+          },
+          {
+            "key": "tones",
+            "optional": false,
+            "type": "string",
+            "description": "Combined string of DTMF tones to send (e.g., \"1234#\"). Maximum 20 characters."
+          },
+          {
+            "key": "digitDurationMs",
+            "optional": true,
+            "type": "number",
+            "description": "Duration in milliseconds that Daily signals for each DTMF digit. This is not the gap between digits: when several tones are sent in one request over SIP INFO, Daily waits a fixed 100ms between them and that gap is not configurable. Must be between 50 and 2000. The default duration is 500ms."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "daily.api.dialOut.start",
+      "shortPath": "dialOut.start",
+      "description": "rooms/:name/dialOut/start.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sipUri",
+            "optional": true,
+            "type": "string",
+            "description": "sipUri to call. uri should start with `sip:`. Query parameters appended to the sipUri will appear as SIP Headers in the INTIVE message at the remote SIP endpoint. Headers must start with \"X-\", e.g. to append a header \"myexampleHeader\" it is appended to sipUri as \"sip:<dialout_sip_uri>?X-header-1=val-1&X-header-2=val-2\"."
+          },
+          {
+            "key": "phoneNumber",
+            "optional": true,
+            "type": "string",
+            "description": "phone number to call. number must start with country code e.g `+1`"
+          },
+          {
+            "key": "extension",
+            "optional": true,
+            "type": "string",
+            "description": "the extension to dial after dialed number is connected. e.g. `1234`"
+          },
+          {
+            "key": "waitBeforeExtensionDialSec",
+            "optional": true,
+            "type": "number",
+            "description": "number of seconds to wait before dialing the extension, once dialed number is connected."
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string",
+            "description": "The sipUri or The phone participant is shown with this name in the web UI."
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string",
+            "description": "userId to assign to the participant. default `userId` is null."
+          },
+          {
+            "key": "callerId",
+            "optional": true,
+            "type": "string",
+            "description": "The `id` of a [purchased phone number](/reference/rest-api/phone-numbers/list-purchased) on the domain, not the phone number itself. The phone number associated with this `id` is displayed as the caller ID on the called phone."
+          },
+          {
+            "key": "callerName",
+            "optional": true,
+            "type": "string",
+            "description": "SIP only. The name the called device shows for the incoming call: the display-name of the SIP `From` header. Independent of `displayName`, which names the participant inside the room. Max 70 characters; `\"`, `\\` and control characters are rejected. Not allowed with `phoneNumber`. A back-to-back user agent (B2BUA) between Daily and the device decides what its own leg shows; see [caller name on the called device](/docs/guides/features/dial-in-dial-out/sip#caller-name-on-the-called-device)."
+          },
+          {
+            "key": "video",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enable SIP video in the room, only available for sipUri."
+          },
+          {
+            "key": "videoSettings",
+            "optional": true,
+            "type": "{ width?: number, height?: number, fps?: number, videoBitrate?: number, layout?: { preset: sip-active | sip-grid | sip-single | sip-portrait, maxCamStreams?: number, participants?: { video?: string[], audio?: string[] }, videoParticipant?: string, audioParticipant?: string, variant?: vertical | inset, mainParticipant?: string, insetParticipant?: string } }",
+            "description": "Video settings for the SIP participant. Only applicable when `video` is `true`."
+          },
+          {
+            "key": "provider",
+            "optional": true,
+            "type": "signalwire | daily",
+            "description": "The SIP provider for this dial-out. Applies to `sipUri` dial-out only. `\"daily\"` dials the `sipUri` through the Daily SIP provider, the recommended choice for SIP dial-out. A `phoneNumber` dial-out with `\"daily\"` returns `400`. See [SIP providers](/docs/guides/features/dial-in-dial-out#sip-providers)."
+          },
+          {
+            "key": "codecs",
+            "optional": true,
+            "type": "{ audio?: (OPUS | G722 | PCMU | PCMA)[], video?: (H264 | VP8)[] }",
+            "description": "Specify the codecs to use for dial-out."
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "{ canReceive: {} }",
+            "description": "Sets which media the dialed participant can receive."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sessionId",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.dialOut.stop",
+      "shortPath": "dialOut.stop",
+      "description": "rooms/:name/dialOut/stop.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sessionId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "daily.api.domain.get",
+      "shortPath": "domain.get",
+      "description": "Get domain configuration.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "domain_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ hide_daily_branding?: boolean | null, redirect_on_meeting_exit?: string | null, redirect_on_meeting_exit_allowed_hosts?: string[] | null, meeting_join_hook?: string | null, hipaa?: boolean | null, intercom_auto_record?: boolean | null, intercom_manual_record?: string | null, sfu_impl?: string | null, sfu_switchover?: number | null, switchover_impl?: string | null, lang?: string | null, webhook_meeting_end?: string | null, recordings_bucket?: { bucket_name?: string | null, bucket_region?: string | null } | null, max_live_streams?: number | null, max_streaming_instances_per_room?: number | null, enable_daily_logger?: boolean | null, enable_prejoin_ui?: boolean | null, enable_live_captions_ui?: boolean | null, enable_network_ui?: boolean | null, disable_rate_limiting?: boolean | null, attach_callobject_to_window?: boolean | null, enable_raw_tracks_transcoded_audio?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.domain.update",
+      "shortPath": "domain.update",
+      "description": "Set domain configuration.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ enable_advanced_chat?: boolean, enable_people_ui?: boolean, enable_cpu_warning_notifications?: boolean, enable_pip_ui?: boolean, enable_emoji_reactions?: boolean, enable_hand_raising?: boolean, enable_prejoin_ui?: boolean, enable_breakout_rooms?: boolean, enable_live_captions_ui?: boolean, enable_network_ui?: boolean, enable_noise_cancellation_ui?: boolean, enable_video_processing_ui?: boolean, hide_daily_branding?: boolean, redirect_on_meeting_exit?: string, redirect_on_meeting_exit_allowed_hosts?: string[], hipaa?: boolean, intercom_auto_record?: boolean, lang?: da | de | en | es | fi | fr | it | jp | ka | nl | no | pt | pt-BR | pl | ru | sv | tr | user, meeting_join_hook?: string | null, geo?: string | null, rtmp_geo?: string | null, disable_rtmp_geo_fallback?: boolean, enable_terse_logging?: boolean, enable_transcription_storage?: boolean, transcription_bucket?: { storage_provider?: aws | oci, bucket_name?: string, bucket_region?: string, namespace?: string, assume_role_arn?: string, allow_api_access?: boolean }, recordings_template?: string | null, transcription_template?: string | null, enable_mesh_sfu?: boolean, sfu_switchover?: number, enable_adaptive_simulcast?: boolean, enable_multiparty_adaptive_simulcast?: boolean, enforce_unique_user_ids?: boolean, recordings_bucket?: { storage_provider?: aws | oci, bucket_name?: string, bucket_region?: string, namespace?: string, assume_role_arn?: string, allow_api_access?: boolean, allow_streaming_from_bucket?: boolean }, permissions?: { hasPresence?: boolean, canSend?: boolean | string[], canReceive?: {}, canAdmin?: boolean | string[] }, batch_processor_bucket?: {}, enable_opus_fec?: boolean, pinless_dialin?: { phone_number?: string, room_creation_api?: string, name_prefix?: string, sip_uri?: string, hold_music_url?: string, timeout_config?: { message?: string } }[], pin_dialin?: { phone_number?: string, name_prefix?: string, ivr_greeting?: { message?: string } }[], enable_raw_tracks_transcoded_audio?: aac | wav | wav-48k | wav-48k-stereo | wav-48k-mono | wav-44k1 | wav-44k1-stereo | wav-44k1-mono | \"\" }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "daily.api.jobs.delete",
+      "shortPath": "jobs.delete",
+      "description": "Delete a recording post-processing job.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "preset",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Retrieve a recording post-processing job.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "preset",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.jobs.getAccessLink",
+      "shortPath": "jobs.getAccessLink",
+      "description": "Get a post-processing output link.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "download_link",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.jobs.list",
+      "shortPath": "jobs.list",
+      "description": "List recording post-processing jobs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "recordingId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, jobId?: string | null, status?: string | null, preset?: string | null, created_at?: number | null, updated_at?: number | null, error?: {} | null }[] | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.jobs.submit",
+      "shortPath": "jobs.submit",
+      "description": "Submit a recording post-processing job.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "preset",
+            "optional": false,
+            "type": "transcript | summarize"
+          },
+          {
+            "key": "inParams",
+            "optional": false,
+            "type": "{ sourceType: uri, uri: string, language?: string } | { sourceType: recordingId, recordingId: string, language?: string }"
+          },
+          {
+            "key": "outParams",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "transformParams",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "preset",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.liveStreams.addDestinations",
+      "shortPath": "liveStreams.addDestinations",
+      "description": "rooms/:name/live-streaming/add-endpoints.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "endpoints",
+            "optional": false,
+            "type": "{ endpoint: string }[]",
+            "description": "The destinations to add or remove. Each `endpoint` is the `name` of an `rtmp` entry in the room's `streaming_endpoints` property."
+          },
+          {
+            "key": "instanceId",
+            "optional": true,
+            "type": "string",
+            "description": "UUID of the live streaming instance to change. Required when several live streams are running in the room; otherwise the default instance is used."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "daily.api.liveStreams.removeDestinations",
+      "shortPath": "liveStreams.removeDestinations",
+      "description": "rooms/:name/live-streaming/remove-endpoints.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "endpoints",
+            "optional": false,
+            "type": "{ endpoint: string }[]",
+            "description": "The destinations to add or remove. Each `endpoint` is the `name` of an `rtmp` entry in the room's `streaming_endpoints` property."
+          },
+          {
+            "key": "instanceId",
+            "optional": true,
+            "type": "string",
+            "description": "UUID of the live streaming instance to change. Required when several live streams are running in the room; otherwise the default instance is used."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "daily.api.liveStreams.start",
+      "shortPath": "liveStreams.start",
+      "description": "rooms/:name/live-streaming/start.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number",
+            "description": "Property that specifies the output width of the given stream."
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number",
+            "description": "Property that specifies the output height of the given stream."
+          },
+          {
+            "key": "fps",
+            "optional": true,
+            "type": "number",
+            "description": "Property that specifies the video frame rate per second."
+          },
+          {
+            "key": "videoBitrate",
+            "optional": true,
+            "type": "number",
+            "description": "Property that specifies the video bitrate for the output video in kilobits per second (kbps)."
+          },
+          {
+            "key": "audioBitrate",
+            "optional": true,
+            "type": "number",
+            "description": "Property that specifies the audio bitrate for the output audio in kilobits per second (kbps)."
+          },
+          {
+            "key": "minIdleTimeOut",
+            "optional": true,
+            "type": "number",
+            "description": "Amount of time in seconds to wait before ending a recording or live stream when the room is idle (e.g. when all users have muted video and audio). Default: 300 (seconds). Note: Once the timeout has been reached, it typically takes an additional 1-3 minutes for the recording or live stream to be shut down."
+          },
+          {
+            "key": "maxDuration",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum duration in seconds after which recording/streaming is forcefully stopped. Default: \\`15000\\` seconds (3 hours). This is a preventive circuit breaker to prevent billing surprises in case a user starts recording/streaming and leaves the room."
+          },
+          {
+            "key": "backgroundColor",
+            "optional": true,
+            "type": "string",
+            "description": "Specifies the background color of the stream, formatted as \\#rrggbb or \\#aarrggbb string."
+          },
+          {
+            "key": "instanceId",
+            "optional": true,
+            "type": "string",
+            "description": "UUID for a streaming or recording session. Used when multiple streaming or recording sessions are running for single room."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "cloud | cloud-audio-only | raw-tracks",
+            "description": "The type of recording that will be started."
+          },
+          {
+            "key": "layout",
+            "optional": true,
+            "type": "{ preset: default, max_cam_streams?: number } | { preset: single-participant, session_id: string } | { preset: active-participant } | { preset: portrait, variant?: vertical | inset, max_cam_streams?: number } | { preset: custom, composition_id: string, composition_params?: Record<string, boolean | number | string>, session_assets?: Record<string, string> }"
+          },
+          {
+            "key": "dataOutputs",
+            "optional": true,
+            "type": "string[]",
+            "description": "Specifies the types of recording-associated data outputs (\"event-json\", \"transcript-webvtt\", \"chat-webvtt\") to start. Value must be an array listing the requested data outputs."
+          },
+          {
+            "key": "rtmpUrl",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "endpoints",
+            "optional": true,
+            "type": "{ endpoint: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "daily.api.liveStreams.stop",
+      "shortPath": "liveStreams.stop",
+      "description": "rooms/:name/live-streaming/stop.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "daily.api.liveStreams.update",
+      "shortPath": "liveStreams.update",
+      "description": "rooms/:name/live-streaming/update.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number",
+            "description": "Property that specifies the output width of the given stream."
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number",
+            "description": "Property that specifies the output height of the given stream."
+          },
+          {
+            "key": "fps",
+            "optional": true,
+            "type": "number",
+            "description": "Property that specifies the video frame rate per second."
+          },
+          {
+            "key": "videoBitrate",
+            "optional": true,
+            "type": "number",
+            "description": "Property that specifies the video bitrate for the output video in kilobits per second (kbps)."
+          },
+          {
+            "key": "audioBitrate",
+            "optional": true,
+            "type": "number",
+            "description": "Property that specifies the audio bitrate for the output audio in kilobits per second (kbps)."
+          },
+          {
+            "key": "minIdleTimeOut",
+            "optional": true,
+            "type": "number",
+            "description": "Amount of time in seconds to wait before ending a recording or live stream when the room is idle (e.g. when all users have muted video and audio). Default: 300 (seconds). Note: Once the timeout has been reached, it typically takes an additional 1-3 minutes for the recording or live stream to be shut down."
+          },
+          {
+            "key": "maxDuration",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum duration in seconds after which recording/streaming is forcefully stopped. Default: \\`15000\\` seconds (3 hours). This is a preventive circuit breaker to prevent billing surprises in case a user starts recording/streaming and leaves the room."
+          },
+          {
+            "key": "backgroundColor",
+            "optional": true,
+            "type": "string",
+            "description": "Specifies the background color of the stream, formatted as \\#rrggbb or \\#aarrggbb string."
+          },
+          {
+            "key": "instanceId",
+            "optional": true,
+            "type": "string",
+            "description": "UUID for a streaming or recording session. Used when multiple streaming or recording sessions are running for single room."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "cloud | cloud-audio-only | raw-tracks",
+            "description": "The type of recording that will be started."
+          },
+          {
+            "key": "layout",
+            "optional": true,
+            "type": "{ preset: default, max_cam_streams?: number } | { preset: single-participant, session_id: string } | { preset: active-participant } | { preset: portrait, variant?: vertical | inset, max_cam_streams?: number } | { preset: custom, composition_id: string, composition_params?: Record<string, boolean | number | string>, session_assets?: Record<string, string> }"
+          },
+          {
+            "key": "dataOutputs",
+            "optional": true,
+            "type": "string[]",
+            "description": "Specifies the types of recording-associated data outputs (\"event-json\", \"transcript-webvtt\", \"chat-webvtt\") to start. Value must be an array listing the requested data outputs."
+          },
+          {
+            "key": "rtmpUrl",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "endpoints",
+            "optional": true,
+            "type": "{ endpoint: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "daily.api.logs.list",
+      "shortPath": "logs.list",
+      "description": "/logs through the Daily API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "includeLogs",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, you get a \"logs\" array in the results"
+          },
+          {
+            "key": "includeMetrics",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, results have \"metrics\" array"
+          },
+          {
+            "key": "userSessionId",
+            "optional": true,
+            "type": "string",
+            "description": "Filters by this user ID (aka \"participant ID\"). Required if `mtgSessionId` is not present in the request"
+          },
+          {
+            "key": "mtgSessionId",
+            "optional": true,
+            "type": "string",
+            "description": "Filters by this Session ID. Required if `userSessionId` is not present in the request"
+          },
+          {
+            "key": "logLevel",
+            "optional": true,
+            "type": "ERROR | INFO | DEBUG",
+            "description": "Filters by the given log level name"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "string",
+            "description": "ASC or DESC, case insensitive"
+          },
+          {
+            "key": "startTime",
+            "optional": true,
+            "type": "number",
+            "description": "A JS timestamp (ms since epoch in UTC)"
+          },
+          {
+            "key": "endTime",
+            "optional": true,
+            "type": "number",
+            "description": "A JS timestamp (ms since epoch), defaults to the current time"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of logs and/or metrics returned"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records to skip before returning results"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "logs",
+            "optional": true,
+            "type": "{ time?: string | null, clientTime?: string | null, message?: string | null, mtgSessionId?: string | null, userSessionId?: string | null, peerId?: string | null | null, domainName?: string | null, level?: number | null, code?: number | null | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.logs.listApiRequests",
+      "shortPath": "logs.listApiRequests",
+      "description": "/logs/api through the Daily API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string",
+            "description": "Given the log ID, will return all records after that ID. See [pagination docs](/docs/rest-api#pagination)"
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string",
+            "description": "Given the log ID, will return all records before that ID. See [pagination docs](/docs/rest-api#pagination)"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit the number of logs and/or metrics returned"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "The source of the given logs, either `\"api\"` or `\"webhook\"`"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "Either the webhook server URL, or the API endpoint that was logged"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, userId?: string | null, domainId?: string | null, source?: string | null, ip?: string | null, method?: string | null, url?: string | null, status?: number | null, createdAt?: string | null, request?: string | null | null, response?: string | null | null }[]"
+      }
+    },
+    {
+      "path": "daily.api.meetings.get",
+      "shortPath": "meetings.get",
+      "description": "/meetings/:meeting through the Daily API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meeting",
+            "optional": false,
+            "type": "string",
+            "description": "the ID of the meeting session"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "room",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "ongoing",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "max_participants",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.meetings.list",
+      "shortPath": "meetings.list",
+      "description": "/meetings through the Daily API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room",
+            "optional": true,
+            "type": "string[]",
+            "description": "A room name to filter meetings by. May be repeated (e.g. ?room=a&room=b) to filter by multiple rooms, up to a maximum of 100."
+          },
+          {
+            "key": "timeframe_start",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "timeframe_end",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ongoing",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "no_participants",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of meetings matching the query."
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, room?: string | null, start_time?: number | null, duration?: number | null, ongoing?: boolean | null, max_participants?: number | null, participants?: { user_id?: string | null | null, participant_id?: string | null, user_name?: string | null | null, join_time?: number | null, duration?: number | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.meetings.listParticipants",
+      "shortPath": "meetings.listParticipants",
+      "description": "/meetings/:meeting/participants.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meeting",
+            "optional": false,
+            "type": "string",
+            "description": "the ID of the meeting session"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "the largest number of participant records to return"
+          },
+          {
+            "key": "joined_after",
+            "optional": true,
+            "type": "string",
+            "description": "limit to participants who joined after the given participant, identified by `participant_id`"
+          },
+          {
+            "key": "joined_before",
+            "optional": true,
+            "type": "string",
+            "description": "limit to participants who joined before the given participant, identified by `participant_id`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ participant_id?: string | null, user_id?: string | null, user_name?: string | null, join_time?: number | null, duration?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.meetingTokens.create",
+      "shortPath": "meetingTokens.create",
+      "description": "meeting-tokens through the Daily API.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ room_name?: string, eject_at_token_exp?: boolean, eject_after_elapsed?: number, nbf?: number, exp?: number, is_owner?: boolean, user_name?: string, user_id?: string, enable_screenshare?: boolean, start_video_off?: boolean, start_audio_off?: boolean, enable_recording?: cloud | cloud-audio-only | local | raw-tracks | (cloud | cloud-audio-only | local | raw-tracks)[], enable_prejoin_ui?: boolean, enable_live_captions_ui?: boolean, enable_recording_ui?: boolean, enable_terse_logging?: boolean, knocking?: boolean, start_cloud_recording?: boolean, start_cloud_recording_opts?: {}, auto_start_transcription?: boolean, close_tab_on_exit?: boolean, redirect_on_meeting_exit?: string, lang?: da | de | en | es | fi | fr | it | jp | ka | nl | no | pt | pt-BR | pl | ru | sv | tr | user, permissions?: { hasPresence?: boolean, canSend?: boolean | string[], canReceive?: {}, canAdmin?: boolean | string[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.meetingTokens.get",
+      "shortPath": "meetingTokens.get",
+      "description": "meeting-tokens/:meeting_token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meeting_token",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ignoreNbf",
+            "optional": true,
+            "type": "boolean",
+            "description": "Ignore the `nbf` in a JWT, if given"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_owner",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "user_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "start_video_off",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "start_audio_off",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.participants.eject",
+      "shortPath": "participants.eject",
+      "description": "rooms/:name/eject through the Daily API.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "List of participant ids (max 100) to eject from the existing meeting session."
+          },
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "List of user_ids (max 100) to eject from the existing meeting session."
+          },
+          {
+            "key": "ban",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, participants are prevented from (re)joining with the given user_ids."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ejectedIds",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.participants.list",
+      "shortPath": "participants.list",
+      "description": "rooms/:name/presence.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the room"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Sets the number of participants returned."
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string",
+            "description": "Returns presence for the user with the given userId, if available. The userId is specified via a [meeting token](/products/rest-api/meeting-tokens/config#user_id)."
+          },
+          {
+            "key": "userName",
+            "optional": true,
+            "type": "string",
+            "description": "Returns presence for the user with the given name, if available."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, room?: string | null, userId?: string | null, userName?: string | null, mtgSessionId?: string | null, joinTime?: string | null, duration?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.participants.updatePermissions",
+      "shortPath": "participants.updatePermissions",
+      "description": "rooms/:name/update-permissions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, { hasPresence?: boolean, canSend?: boolean | string[], canReceive?: {}, canAdmin?: boolean | string[] }>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "daily.api.phoneNumbers.buy",
+      "shortPath": "phoneNumbers.buy",
+      "description": "/buy-phone-number through the Daily API.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number",
+            "optional": true,
+            "type": "string",
+            "description": "The phone number to purchase, in E.164 format (e.g. \"+18058700061\"). If not provided, a random US number will be purchased."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "daily.api.phoneNumbers.list",
+      "shortPath": "phoneNumbers.list",
+      "description": "/purchased-phone-numbers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "filter_number",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "daily.api.phoneNumbers.listAvailable",
+      "shortPath": "phoneNumbers.listAvailable",
+      "description": "/list-available-numbers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "areacode",
+            "optional": true,
+            "type": "string",
+            "description": "An areacode to search within."
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string",
+            "description": "A region or state to search within. Must be an ISO 3166-2 alpha-2 code, i.e. CA for California. Cannot be used in combination with areacode."
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string",
+            "description": "City name such as New York. Use with region. Cannot be combined with areacode, starts_with, contains, or ends_with."
+          },
+          {
+            "key": "contains",
+            "optional": true,
+            "type": "string",
+            "description": "A string of 3 to 7 digits that should appear somewhere in the number."
+          },
+          {
+            "key": "starts_with",
+            "optional": true,
+            "type": "string",
+            "description": "A string of 3 to 7 digits that should be used as the start of a number. Cannot be used in combination with contains or ends_with."
+          },
+          {
+            "key": "ends_with",
+            "optional": true,
+            "type": "string",
+            "description": "A string of 3 to 7 digits that should be used as the end of a number. Cannot be used in combination with starts_with or contains."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "daily.api.phoneNumbers.release",
+      "shortPath": "phoneNumbers.release",
+      "description": "release-phone-number/:id.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.presence.list",
+      "shortPath": "presence.list",
+      "description": "/presence through the Daily API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, { room?: string | null, id?: string | null, userId?: string | null | null, userName?: string | null | null, mtgSessionId?: string | null, joinTime?: string | null, duration?: number | null }[]>"
+      }
+    },
+    {
+      "path": "daily.api.recordings.delete",
+      "shortPath": "recordings.delete",
+      "description": "recordings/:id through the Daily API.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recording_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "s3_bucket",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "s3_region",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "s3_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "storage_provider",
+            "optional": true,
+            "type": "string | null",
+            "description": "The storage provider the recording was written to. `aws` for Amazon S3 (including Daily's own storage), `oci` for OCI Object Storage. Returned only for recordings stored in a customer-managed bucket; absent for recordings held in Daily's own storage."
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.recordings.get",
+      "shortPath": "recordings.get",
+      "description": "recordings/:id through the Daily API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recording_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "A unique, opaque ID for this object. You can use this ID in API calls, and in paginated list operations."
+          },
+          {
+            "key": "room_name",
+            "optional": true,
+            "type": "string | null",
+            "description": "The name of the [room](/reference/rest-api/rooms)."
+          },
+          {
+            "key": "start_ts",
+            "optional": true,
+            "type": "number | null",
+            "description": "When the recording started. This is a unix timestamp (seconds since the epoch)."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "max_participants",
+            "optional": true,
+            "type": "number | null",
+            "description": "The maximum number of participants that were ever in this room together during the meeting session that was recorded."
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null",
+            "description": "How many seconds long the recording is, approximately. This property is not returned for recordings that are in-progress."
+          },
+          {
+            "key": "share_token",
+            "optional": true,
+            "type": "string | null",
+            "description": "Deprecated."
+          },
+          {
+            "key": "s3key",
+            "optional": true,
+            "type": "string | null",
+            "description": "The S3 Key associated with this recording."
+          },
+          {
+            "key": "mtgSessionId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The meeting session ID for this recording."
+          },
+          {
+            "key": "tracks",
+            "optional": true,
+            "type": "{ size?: number | null, type?: string | null, s3key?: string | null }[] | null",
+            "description": "If the recording is a raw-tracks recording, a tracks field will be provided. If role permissions have been removed, the tracks field may be null."
+          },
+          {
+            "key": "storage_provider",
+            "optional": true,
+            "type": "string | null",
+            "description": "The storage provider the recording was written to. `aws` for Amazon S3 (including Daily's own storage), `oci` for OCI Object Storage."
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.recordings.getAccessLink",
+      "shortPath": "recordings.getAccessLink",
+      "description": "recordings/:id/access-link.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recording_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "valid_for_secs",
+            "optional": true,
+            "type": "number",
+            "description": "How long the returned `download_link` remains valid, in seconds. Accepts 900 (15 minutes) through 43200 (12 hours). A value outside that range returns a `400`. Read the response's `expires` field rather than adding `valid_for_secs` to the current time. `expires` is the Unix timestamp at which the link stops working, and it is authoritative when Daily grants a shorter lifetime than the one requested. Recordings stored in your own Amazon S3 bucket have a maximum link lifetime of 3600 seconds. A larger `valid_for_secs` still returns a `200`, with `expires` set one hour out and `validity_capped` set to `true`. Request a new link when you need the file again. Recordings in Daily storage and in customer-owned OCI Object Storage buckets are not affected. See [Custom S3 storage](/docs/guides/features/recording/custom-s3-storage#download-link-lifetime)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "download_link",
+            "optional": true,
+            "type": "string | null",
+            "description": "A short-lived signed download URL that must be used exactly as returned. See the [access links guide](/docs/rest-api/access-links) for more information."
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "storage_provider",
+            "optional": true,
+            "type": "string | null",
+            "description": "The storage provider the recording was written to. `aws` for Amazon S3 (including Daily's own storage), `oci` for OCI Object Storage."
+          },
+          {
+            "key": "validity_capped",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Present and `true` only when the requested `valid_for_secs` exceeded the maximum lifetime allowed for where this recording is stored, and the link was signed for the shorter lifetime instead. Absent otherwise. `expires` always reports the lifetime actually granted, so a client that reads `expires` needs no special handling for this case."
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.recordings.list",
+      "shortPath": "recordings.list",
+      "description": "/recordings through the Daily API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "room_name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, start_ts?: number | null, status?: string | null, max_participants?: number | null, share_token?: string | null, s3key?: string | null, mtgSessionId?: string | null, storage_provider?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.recordings.start",
+      "shortPath": "recordings.start",
+      "description": "rooms/:name/recordings/start.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number",
+            "description": "Property that specifies the output width of the given stream."
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number",
+            "description": "Property that specifies the output height of the given stream."
+          },
+          {
+            "key": "fps",
+            "optional": true,
+            "type": "number",
+            "description": "Property that specifies the video frame rate per second."
+          },
+          {
+            "key": "videoBitrate",
+            "optional": true,
+            "type": "number",
+            "description": "Property that specifies the video bitrate for the output video in kilobits per second (kbps)."
+          },
+          {
+            "key": "audioBitrate",
+            "optional": true,
+            "type": "number",
+            "description": "Property that specifies the audio bitrate for the output audio in kilobits per second (kbps)."
+          },
+          {
+            "key": "minIdleTimeOut",
+            "optional": true,
+            "type": "number",
+            "description": "Amount of time in seconds to wait before ending a recording or live stream when the room is idle (e.g. when all users have muted video and audio). Default: 300 (seconds). Note: Once the timeout has been reached, it typically takes an additional 1-3 minutes for the recording or live stream to be shut down."
+          },
+          {
+            "key": "maxDuration",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum duration in seconds after which recording/streaming is forcefully stopped. Default: \\`15000\\` seconds (3 hours). This is a preventive circuit breaker to prevent billing surprises in case a user starts recording/streaming and leaves the room."
+          },
+          {
+            "key": "backgroundColor",
+            "optional": true,
+            "type": "string",
+            "description": "Specifies the background color of the stream, formatted as \\#rrggbb or \\#aarrggbb string."
+          },
+          {
+            "key": "instanceId",
+            "optional": true,
+            "type": "string",
+            "description": "UUID for a streaming or recording session. Used when multiple streaming or recording sessions are running for single room."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "cloud | cloud-audio-only | raw-tracks",
+            "description": "The type of recording that will be started."
+          },
+          {
+            "key": "layout",
+            "optional": true,
+            "type": "{ preset: default, max_cam_streams?: number } | { preset: single-participant, session_id: string } | { preset: active-participant } | { preset: portrait, variant?: vertical | inset, max_cam_streams?: number } | { preset: custom, composition_id: string, composition_params?: Record<string, boolean | number | string>, session_assets?: Record<string, string> }"
+          },
+          {
+            "key": "dataOutputs",
+            "optional": true,
+            "type": "string[]",
+            "description": "Specifies the types of recording-associated data outputs (\"event-json\", \"transcript-webvtt\", \"chat-webvtt\") to start. Value must be an array listing the requested data outputs."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "daily.api.recordings.stop",
+      "shortPath": "recordings.stop",
+      "description": "rooms/:name/recordings/stop.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "daily.api.recordings.testOciBucket",
+      "shortPath": "recordings.testOciBucket",
+      "description": "/recordings/test-oci-bucket.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "property",
+            "optional": true,
+            "type": "recordings_bucket | transcription_bucket",
+            "description": "Which bucket property to test. Defaults to `recordings_bucket`."
+          },
+          {
+            "key": "roomName",
+            "optional": true,
+            "type": "string",
+            "description": "Test the property set on this room instead of the domain-level property. There is no fallback to the domain configuration: if the room does not set the property, the request returns a `400`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "recordings_bucket",
+            "optional": true,
+            "type": "{ storage_provider?: string | null, bucket_name?: string | null, bucket_region?: string | null, namespace?: string | null, assume_role_arn?: string | null, allow_api_access?: boolean | null, allow_streaming_from_bucket?: boolean | null } | null",
+            "description": "The configuration that was tested. Returned **only** when `property` is `recordings_bucket` (the default). Exactly one of `recordings_bucket` or `transcription_bucket` is present in a response, never both."
+          },
+          {
+            "key": "transcription_bucket",
+            "optional": true,
+            "type": "{ storage_provider?: string | null, bucket_name?: string | null, bucket_region?: string | null, namespace?: string | null, assume_role_arn?: string | null, allow_api_access?: boolean | null } | null",
+            "description": "The configuration that was tested. Returned **only** when `property` is `transcription_bucket`. Exactly one of `recordings_bucket` or `transcription_bucket` is present in a response, never both."
+          },
+          {
+            "key": "test_file_key",
+            "optional": true,
+            "type": "string | null",
+            "description": "The object key of the test file written to your bucket."
+          },
+          {
+            "key": "download_link",
+            "optional": true,
+            "type": "string | null",
+            "description": "A presigned link to the test file, valid for one hour. Only a real link when `allow_api_access` is `true`; otherwise a short string explaining that no link was generated."
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "number | null",
+            "description": "When `download_link` expires, as a unix timestamp. Returned only when `allow_api_access` is `true`."
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.recordings.update",
+      "shortPath": "recordings.update",
+      "description": "rooms/:name/recordings/update.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number",
+            "description": "Property that specifies the output width of the given stream."
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number",
+            "description": "Property that specifies the output height of the given stream."
+          },
+          {
+            "key": "fps",
+            "optional": true,
+            "type": "number",
+            "description": "Property that specifies the video frame rate per second."
+          },
+          {
+            "key": "videoBitrate",
+            "optional": true,
+            "type": "number",
+            "description": "Property that specifies the video bitrate for the output video in kilobits per second (kbps)."
+          },
+          {
+            "key": "audioBitrate",
+            "optional": true,
+            "type": "number",
+            "description": "Property that specifies the audio bitrate for the output audio in kilobits per second (kbps)."
+          },
+          {
+            "key": "minIdleTimeOut",
+            "optional": true,
+            "type": "number",
+            "description": "Amount of time in seconds to wait before ending a recording or live stream when the room is idle (e.g. when all users have muted video and audio). Default: 300 (seconds). Note: Once the timeout has been reached, it typically takes an additional 1-3 minutes for the recording or live stream to be shut down."
+          },
+          {
+            "key": "maxDuration",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum duration in seconds after which recording/streaming is forcefully stopped. Default: \\`15000\\` seconds (3 hours). This is a preventive circuit breaker to prevent billing surprises in case a user starts recording/streaming and leaves the room."
+          },
+          {
+            "key": "backgroundColor",
+            "optional": true,
+            "type": "string",
+            "description": "Specifies the background color of the stream, formatted as \\#rrggbb or \\#aarrggbb string."
+          },
+          {
+            "key": "instanceId",
+            "optional": true,
+            "type": "string",
+            "description": "UUID for a streaming or recording session. Used when multiple streaming or recording sessions are running for single room."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "specify type of recording (`cloud`, `raw-tracks`, `local`) to start. Particular recording type must be enabled for the room or domain with enable_recording property."
+          },
+          {
+            "key": "layout",
+            "optional": true,
+            "type": "{ preset: default, max_cam_streams?: number } | { preset: single-participant, session_id: string } | { preset: active-participant } | { preset: portrait, variant?: vertical | inset, max_cam_streams?: number } | { preset: custom, composition_id: string, composition_params?: Record<string, boolean | number | string>, session_assets?: Record<string, string> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "daily.api.rooms.create",
+      "shortPath": "rooms.create",
+      "description": "/rooms through the Daily API.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ nbf?: number, exp?: number, max_participants?: number, enable_people_ui?: boolean, enable_cpu_warning_notifications?: boolean, enable_pip_ui?: boolean, enable_emoji_reactions?: boolean, enable_hand_raising?: boolean, enable_prejoin_ui?: boolean, enable_live_captions_ui?: boolean, enable_network_ui?: boolean, enable_noise_cancellation_ui?: boolean, enable_breakout_rooms?: boolean, enable_knocking?: boolean, enable_screenshare?: boolean, enable_video_processing_ui?: boolean, enable_chat?: boolean, enable_shared_chat_history?: boolean, start_video_off?: boolean, start_audio_off?: boolean, enable_recording?: cloud | cloud-audio-only | local | raw-tracks | (cloud | cloud-audio-only | local | raw-tracks)[] | null | null, enable_raw_tracks_transcoded_audio?: aac | wav | wav-48k | wav-48k-stereo | wav-48k-mono | wav-44k1 | wav-44k1-stereo | wav-44k1-mono | \"\", eject_at_room_exp?: boolean, eject_after_elapsed?: number, enable_advanced_chat?: boolean, enable_hidden_participants?: boolean, enable_mesh_sfu?: boolean, sfu_switchover?: number, enable_adaptive_simulcast?: boolean, enable_multiparty_adaptive_simulcast?: boolean, enforce_unique_user_ids?: boolean, experimental_optimize_large_calls?: boolean, lang?: da | de | en | es | fi | fr | it | jp | ka | nl | no | pt | pt-BR | pl | ru | sv | tr | user, meeting_join_hook?: string, geo?: string | null, rtmp_geo?: string | null, disable_rtmp_geo_fallback?: boolean, recordings_bucket?: { storage_provider?: aws | oci, bucket_name?: string, bucket_region?: string, namespace?: string, assume_role_arn?: string, allow_api_access?: boolean, allow_streaming_from_bucket?: boolean }, enable_terse_logging?: boolean, auto_transcription_settings?: {}, enable_transcription_storage?: boolean, transcription_bucket?: { storage_provider?: aws | oci, bucket_name?: string, bucket_region?: string, namespace?: string, assume_role_arn?: string, allow_api_access?: boolean }, recordings_template?: string | null, transcription_template?: string | null, enable_dialout?: boolean, dialout_config?: { allow_room_start?: boolean, dialout_geo?: string, max_idle_timeout_sec?: number, max_idle_timeout_post_conversation_sec?: number }, streaming_endpoints?: { name?: string, type?: string, hls_config?: { storage?: { path?: string, path_template?: string, bucket_name?: string, bucket_region?: string, assume_role_arn?: string }, save_hls_recording?: boolean, variants?: { width?: number, height?: number, fps?: number, bitrate?: number, iframe_only?: boolean }[] }, rtmp_config?: { url?: string } }[] | null, permissions?: { hasPresence?: boolean, canSend?: boolean | string[], canReceive?: {}, canAdmin?: boolean | string[] }, sip?: { display_name: string, sip_mode: dial-in, video?: boolean, video_settings?: { width?: number, height?: number, fps?: number, videoBitrate?: number, layout?: { preset: sip-active | sip-grid | sip-single | sip-portrait, maxCamStreams?: number, participants?: { video?: string[], audio?: string[] }, videoParticipant?: string, audioParticipant?: string, variant?: vertical | inset, mainParticipant?: string, insetParticipant?: string } }, num_endpoints?: number, codecs?: { audio?: (OPUS | G722 | PCMU | PCMA)[], video?: (H264 | VP8)[] }, provider?: signalwire | daily, user_id?: string, permissions?: { canReceive: {} } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "api_created",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ nbf?: number | null, exp?: number | null, max_participants?: number | null, enable_people_ui?: boolean | null, enable_cpu_warning_notifications?: boolean | null, enable_pip_ui?: boolean | null, enable_emoji_reactions?: boolean | null, enable_hand_raising?: boolean | null, enable_prejoin_ui?: boolean | null, enable_live_captions_ui?: boolean | null, enable_network_ui?: boolean | null, enable_noise_cancellation_ui?: boolean | null, enable_breakout_rooms?: boolean | null, enable_knocking?: boolean | null, enable_screenshare?: boolean | null, enable_video_processing_ui?: boolean | null, enable_chat?: boolean | null, enable_shared_chat_history?: boolean | null, start_video_off?: boolean | null, start_audio_off?: boolean | null, enable_recording?: string | string[] | null, enable_raw_tracks_transcoded_audio?: string | null, eject_at_room_exp?: boolean | null, eject_after_elapsed?: number | null, enable_advanced_chat?: boolean | null, enable_hidden_participants?: boolean | null, enable_mesh_sfu?: boolean | null, sfu_switchover?: number | null, enable_adaptive_simulcast?: boolean | null, enable_multiparty_adaptive_simulcast?: boolean | null, enforce_unique_user_ids?: boolean | null, experimental_optimize_large_calls?: boolean | null, lang?: string | null, meeting_join_hook?: string | null, geo?: string | null | null, rtmp_geo?: string | null | null, disable_rtmp_geo_fallback?: boolean | null, recordings_bucket?: { storage_provider?: string | null, bucket_name?: string | null, bucket_region?: string | null, namespace?: string | null, assume_role_arn?: string | null, allow_api_access?: boolean | null, allow_streaming_from_bucket?: boolean | null } | null, enable_terse_logging?: boolean | null, auto_transcription_settings?: {} | null, enable_transcription_storage?: boolean | null, transcription_bucket?: { storage_provider?: string | null, bucket_name?: string | null, bucket_region?: string | null, namespace?: string | null, assume_role_arn?: string | null, allow_api_access?: boolean | null } | null, recordings_template?: string | null | null, transcription_template?: string | null | null, enable_dialout?: boolean | null, dialout_config?: { allow_room_start?: boolean | null, dialout_geo?: string | null, max_idle_timeout_sec?: number | null, max_idle_timeout_post_conversation_sec?: number | null } | null, streaming_endpoints?: { name?: string | null, type?: string | null, hls_config?: { storage?: { path?: string | null, path_template?: string | null, bucket_name?: string | null, bucket_region?: string | null, assume_role_arn?: string | null } | null, save_hls_recording?: boolean | null, variants?: { width?: number | null, height?: number | null, fps?: number | null, bitrate?: number | null, iframe_only?: boolean | null }[] | null } | null, rtmp_config?: { url?: string | null } | null }[] | null, permissions?: { hasPresence?: boolean | null, canSend?: boolean | string[] | null, canReceive?: {} | null, canAdmin?: boolean | string[] | null } | null, sip_uri?: { endpoint?: string | null, extra_endpoints?: string[] | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.rooms.createMany",
+      "shortPath": "rooms.createMany",
+      "description": "/batch/rooms through the Daily API.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rooms",
+            "optional": true,
+            "type": "{ name?: string, privacy?: string, properties?: { nbf?: number, exp?: number, max_participants?: number, enable_people_ui?: boolean, enable_cpu_warning_notifications?: boolean, enable_pip_ui?: boolean, enable_emoji_reactions?: boolean, enable_hand_raising?: boolean, enable_prejoin_ui?: boolean, enable_live_captions_ui?: boolean, enable_network_ui?: boolean, enable_noise_cancellation_ui?: boolean, enable_breakout_rooms?: boolean, enable_knocking?: boolean, enable_screenshare?: boolean, enable_video_processing_ui?: boolean, enable_chat?: boolean, enable_shared_chat_history?: boolean, start_video_off?: boolean, start_audio_off?: boolean, enable_recording?: cloud | cloud-audio-only | local | raw-tracks | (cloud | cloud-audio-only | local | raw-tracks)[] | null | null, enable_raw_tracks_transcoded_audio?: aac | wav | wav-48k | wav-48k-stereo | wav-48k-mono | wav-44k1 | wav-44k1-stereo | wav-44k1-mono | \"\", eject_at_room_exp?: boolean, eject_after_elapsed?: number, enable_advanced_chat?: boolean, enable_hidden_participants?: boolean, enable_mesh_sfu?: boolean, sfu_switchover?: number, enable_adaptive_simulcast?: boolean, enable_multiparty_adaptive_simulcast?: boolean, enforce_unique_user_ids?: boolean, experimental_optimize_large_calls?: boolean, lang?: da | de | en | es | fi | fr | it | jp | ka | nl | no | pt | pt-BR | pl | ru | sv | tr | user, meeting_join_hook?: string, geo?: string | null, rtmp_geo?: string | null, disable_rtmp_geo_fallback?: boolean, recordings_bucket?: { storage_provider?: aws | oci, bucket_name?: string, bucket_region?: string, namespace?: string, assume_role_arn?: string, allow_api_access?: boolean, allow_streaming_from_bucket?: boolean }, enable_terse_logging?: boolean, auto_transcription_settings?: {}, enable_transcription_storage?: boolean, transcription_bucket?: { storage_provider?: aws | oci, bucket_name?: string, bucket_region?: string, namespace?: string, assume_role_arn?: string, allow_api_access?: boolean }, recordings_template?: string | null, transcription_template?: string | null, enable_dialout?: boolean, dialout_config?: { allow_room_start?: boolean, dialout_geo?: string, max_idle_timeout_sec?: number, max_idle_timeout_post_conversation_sec?: number }, streaming_endpoints?: { name?: string, type?: string, hls_config?: { storage?: { path?: string, path_template?: string, bucket_name?: string, bucket_region?: string, assume_role_arn?: string }, save_hls_recording?: boolean, variants?: { width?: number, height?: number, fps?: number, bitrate?: number, iframe_only?: boolean }[] }, rtmp_config?: { url?: string } }[] | null, permissions?: { hasPresence?: boolean, canSend?: boolean | string[], canReceive?: {}, canAdmin?: boolean | string[] }, sip?: { display_name: string, sip_mode: dial-in, video?: boolean, video_settings?: { width?: number, height?: number, fps?: number, videoBitrate?: number, layout?: { preset: sip-active | sip-grid | sip-single | sip-portrait, maxCamStreams?: number, participants?: { video?: string[], audio?: string[] }, videoParticipant?: string, audioParticipant?: string, variant?: vertical | inset, mainParticipant?: string, insetParticipant?: string } }, num_endpoints?: number, codecs?: { audio?: (OPUS | G722 | PCMU | PCMA)[], video?: (H264 | VP8)[] }, provider?: signalwire | daily, user_id?: string, permissions?: { canReceive: {} } } } }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, api_created?: boolean | null, privacy?: string | null, url?: string | null, created_at?: string | null, config?: { nbf?: number | null, exp?: number | null, max_participants?: number | null, enable_people_ui?: boolean | null, enable_cpu_warning_notifications?: boolean | null, enable_pip_ui?: boolean | null, enable_emoji_reactions?: boolean | null, enable_hand_raising?: boolean | null, enable_prejoin_ui?: boolean | null, enable_live_captions_ui?: boolean | null, enable_network_ui?: boolean | null, enable_noise_cancellation_ui?: boolean | null, enable_breakout_rooms?: boolean | null, enable_knocking?: boolean | null, enable_screenshare?: boolean | null, enable_video_processing_ui?: boolean | null, enable_chat?: boolean | null, enable_shared_chat_history?: boolean | null, start_video_off?: boolean | null, start_audio_off?: boolean | null, enable_recording?: string | string[] | null, enable_raw_tracks_transcoded_audio?: string | null, eject_at_room_exp?: boolean | null, eject_after_elapsed?: number | null, enable_advanced_chat?: boolean | null, enable_hidden_participants?: boolean | null, enable_mesh_sfu?: boolean | null, sfu_switchover?: number | null, enable_adaptive_simulcast?: boolean | null, enable_multiparty_adaptive_simulcast?: boolean | null, enforce_unique_user_ids?: boolean | null, experimental_optimize_large_calls?: boolean | null, lang?: string | null, meeting_join_hook?: string | null, geo?: string | null | null, rtmp_geo?: string | null | null, disable_rtmp_geo_fallback?: boolean | null, recordings_bucket?: { storage_provider?: string | null, bucket_name?: string | null, bucket_region?: string | null, namespace?: string | null, assume_role_arn?: string | null, allow_api_access?: boolean | null, allow_streaming_from_bucket?: boolean | null } | null, enable_terse_logging?: boolean | null, auto_transcription_settings?: {} | null, enable_transcription_storage?: boolean | null, transcription_bucket?: { storage_provider?: string | null, bucket_name?: string | null, bucket_region?: string | null, namespace?: string | null, assume_role_arn?: string | null, allow_api_access?: boolean | null } | null, recordings_template?: string | null | null, transcription_template?: string | null | null, enable_dialout?: boolean | null, dialout_config?: { allow_room_start?: boolean | null, dialout_geo?: string | null, max_idle_timeout_sec?: number | null, max_idle_timeout_post_conversation_sec?: number | null } | null, streaming_endpoints?: { name?: string | null, type?: string | null, hls_config?: { storage?: { path?: string | null, path_template?: string | null, bucket_name?: string | null, bucket_region?: string | null, assume_role_arn?: string | null } | null, save_hls_recording?: boolean | null, variants?: { width?: number | null, height?: number | null, fps?: number | null, bitrate?: number | null, iframe_only?: boolean | null }[] | null } | null, rtmp_config?: { url?: string | null } | null }[] | null, permissions?: { hasPresence?: boolean | null, canSend?: boolean | string[] | null, canReceive?: {} | null, canAdmin?: boolean | string[] | null } | null, sip_uri?: { endpoint?: string | null, extra_endpoints?: string[] | null } | null } | null }[]"
+      }
+    },
+    {
+      "path": "daily.api.rooms.delete",
+      "shortPath": "rooms.delete",
+      "description": "rooms/:name through the Daily API.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.rooms.deleteMany",
+      "shortPath": "rooms.deleteMany",
+      "description": "/batch/rooms through the Daily API.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.rooms.get",
+      "shortPath": "rooms.get",
+      "description": "rooms/:name through the Daily API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "api_created",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ nbf?: number | null, exp?: number | null, max_participants?: number | null, enable_people_ui?: boolean | null, enable_cpu_warning_notifications?: boolean | null, enable_pip_ui?: boolean | null, enable_emoji_reactions?: boolean | null, enable_hand_raising?: boolean | null, enable_prejoin_ui?: boolean | null, enable_live_captions_ui?: boolean | null, enable_network_ui?: boolean | null, enable_noise_cancellation_ui?: boolean | null, enable_breakout_rooms?: boolean | null, enable_knocking?: boolean | null, enable_screenshare?: boolean | null, enable_video_processing_ui?: boolean | null, enable_chat?: boolean | null, enable_shared_chat_history?: boolean | null, start_video_off?: boolean | null, start_audio_off?: boolean | null, enable_recording?: string | string[] | null, enable_raw_tracks_transcoded_audio?: string | null, eject_at_room_exp?: boolean | null, eject_after_elapsed?: number | null, enable_advanced_chat?: boolean | null, enable_hidden_participants?: boolean | null, enable_mesh_sfu?: boolean | null, sfu_switchover?: number | null, enable_adaptive_simulcast?: boolean | null, enable_multiparty_adaptive_simulcast?: boolean | null, enforce_unique_user_ids?: boolean | null, experimental_optimize_large_calls?: boolean | null, lang?: string | null, meeting_join_hook?: string | null, geo?: string | null | null, rtmp_geo?: string | null | null, disable_rtmp_geo_fallback?: boolean | null, recordings_bucket?: { storage_provider?: string | null, bucket_name?: string | null, bucket_region?: string | null, namespace?: string | null, assume_role_arn?: string | null, allow_api_access?: boolean | null, allow_streaming_from_bucket?: boolean | null } | null, enable_terse_logging?: boolean | null, auto_transcription_settings?: {} | null, enable_transcription_storage?: boolean | null, transcription_bucket?: { storage_provider?: string | null, bucket_name?: string | null, bucket_region?: string | null, namespace?: string | null, assume_role_arn?: string | null, allow_api_access?: boolean | null } | null, recordings_template?: string | null | null, transcription_template?: string | null | null, enable_dialout?: boolean | null, dialout_config?: { allow_room_start?: boolean | null, dialout_geo?: string | null, max_idle_timeout_sec?: number | null, max_idle_timeout_post_conversation_sec?: number | null } | null, streaming_endpoints?: { name?: string | null, type?: string | null, hls_config?: { storage?: { path?: string | null, path_template?: string | null, bucket_name?: string | null, bucket_region?: string | null, assume_role_arn?: string | null } | null, save_hls_recording?: boolean | null, variants?: { width?: number | null, height?: number | null, fps?: number | null, bitrate?: number | null, iframe_only?: boolean | null }[] | null } | null, rtmp_config?: { url?: string | null } | null }[] | null, permissions?: { hasPresence?: boolean | null, canSend?: boolean | string[] | null, canReceive?: {} | null, canAdmin?: boolean | string[] | null } | null, sip_uri?: { endpoint?: string | null, extra_endpoints?: string[] | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.rooms.list",
+      "shortPath": "rooms.list",
+      "description": "/rooms through the Daily API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Sets the number of rooms listed"
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string",
+            "description": "Returns room objects created before a provided room id"
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string",
+            "description": "Returns room objects created after a provided room id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, api_created?: boolean | null, privacy?: string | null, url?: string | null, created_at?: string | null, config?: { start_video_off?: boolean | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.rooms.sendMessage",
+      "shortPath": "rooms.sendMessage",
+      "description": "rooms/:name/send-app-message.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{}",
+            "description": "A javascript object that can be serialized into JSON. Data sent must be within the 4kb size limit."
+          },
+          {
+            "key": "recipient",
+            "optional": true,
+            "type": "string",
+            "description": "Determines who will recieve the message. It can be either a participant session_id, or `*`. The `*` value is the default, and means that the message is a \"broadcast\" message intended for all participants."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "daily.api.rooms.update",
+      "shortPath": "rooms.update",
+      "description": "rooms/:name through the Daily API.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{ nbf?: number, exp?: number, max_participants?: number, enable_people_ui?: boolean, enable_cpu_warning_notifications?: boolean, enable_pip_ui?: boolean, enable_emoji_reactions?: boolean, enable_hand_raising?: boolean, enable_prejoin_ui?: boolean, enable_live_captions_ui?: boolean, enable_network_ui?: boolean, enable_noise_cancellation_ui?: boolean, enable_breakout_rooms?: boolean, enable_knocking?: boolean, enable_screenshare?: boolean, enable_video_processing_ui?: boolean, enable_chat?: boolean, enable_shared_chat_history?: boolean, start_video_off?: boolean, start_audio_off?: boolean, enable_recording?: cloud | cloud-audio-only | local | raw-tracks | (cloud | cloud-audio-only | local | raw-tracks)[] | null | null, enable_raw_tracks_transcoded_audio?: aac | wav | wav-48k | wav-48k-stereo | wav-48k-mono | wav-44k1 | wav-44k1-stereo | wav-44k1-mono | \"\", eject_at_room_exp?: boolean, eject_after_elapsed?: number, enable_advanced_chat?: boolean, enable_hidden_participants?: boolean, enable_mesh_sfu?: boolean, sfu_switchover?: number, enable_adaptive_simulcast?: boolean, enable_multiparty_adaptive_simulcast?: boolean, enforce_unique_user_ids?: boolean, experimental_optimize_large_calls?: boolean, lang?: da | de | en | es | fi | fr | it | jp | ka | nl | no | pt | pt-BR | pl | ru | sv | tr | user, meeting_join_hook?: string, geo?: string | null, rtmp_geo?: string | null, disable_rtmp_geo_fallback?: boolean, recordings_bucket?: { storage_provider?: aws | oci, bucket_name?: string, bucket_region?: string, namespace?: string, assume_role_arn?: string, allow_api_access?: boolean, allow_streaming_from_bucket?: boolean }, enable_terse_logging?: boolean, auto_transcription_settings?: {}, enable_transcription_storage?: boolean, transcription_bucket?: { storage_provider?: aws | oci, bucket_name?: string, bucket_region?: string, namespace?: string, assume_role_arn?: string, allow_api_access?: boolean }, recordings_template?: string | null, transcription_template?: string | null, enable_dialout?: boolean, dialout_config?: { allow_room_start?: boolean, dialout_geo?: string, max_idle_timeout_sec?: number, max_idle_timeout_post_conversation_sec?: number }, streaming_endpoints?: { name?: string, type?: string, hls_config?: { storage?: { path?: string, path_template?: string, bucket_name?: string, bucket_region?: string, assume_role_arn?: string }, save_hls_recording?: boolean, variants?: { width?: number, height?: number, fps?: number, bitrate?: number, iframe_only?: boolean }[] }, rtmp_config?: { url?: string } }[] | null, permissions?: { hasPresence?: boolean, canSend?: boolean | string[], canReceive?: {}, canAdmin?: boolean | string[] }, sip?: { display_name: string, sip_mode: dial-in, video?: boolean, video_settings?: { width?: number, height?: number, fps?: number, videoBitrate?: number, layout?: { preset: sip-active | sip-grid | sip-single | sip-portrait, maxCamStreams?: number, participants?: { video?: string[], audio?: string[] }, videoParticipant?: string, audioParticipant?: string, variant?: vertical | inset, mainParticipant?: string, insetParticipant?: string } }, num_endpoints?: number, codecs?: { audio?: (OPUS | G722 | PCMU | PCMA)[], video?: (H264 | VP8)[] }, provider?: signalwire | daily, user_id?: string, permissions?: { canReceive: {} } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "daily.api.sessions.getData",
+      "shortPath": "sessions.getData",
+      "description": "rooms/:name/get-session-data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "daily.api.sessions.setData",
+      "shortPath": "sessions.setData",
+      "description": "rooms/:name/set-session-data.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{}",
+            "description": "A javascript object that can be serialized into JSON. Defaults to `{}`."
+          },
+          {
+            "key": "mergeStrategy",
+            "optional": true,
+            "type": "replace | shallow-merge",
+            "description": "`replace` to replace the existing meeting session data object or `shallow-merge` to merge with it."
+          },
+          {
+            "key": "keysToDelete",
+            "optional": true,
+            "type": "string[]",
+            "description": "Optional list of keys to delete from the existing meeting session data object when using `shallow-merge`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "daily.api.sipCalls.refer",
+      "shortPath": "sipCalls.refer",
+      "description": "rooms/:name/sipRefer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sessionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "toEndPoint",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "info",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.sipCalls.transfer",
+      "shortPath": "sipCalls.transfer",
+      "description": "rooms/:name/sipCallTransfer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sessionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "toEndPoint",
+            "optional": true,
+            "type": "string",
+            "description": "the SIP/phoneNumber endpoint to transfer the call to."
+          },
+          {
+            "key": "callerId",
+            "optional": true,
+            "type": "string",
+            "description": "The `id` of a [purchased phone number](/reference/rest-api/phone-numbers/list-purchased) on the domain, not the phone number itself. The phone number associated with this `id` is displayed as the caller ID on the called phone."
+          },
+          {
+            "key": "callerName",
+            "optional": true,
+            "type": "string",
+            "description": "The name the destination device shows for the incoming call: the display-name of the SIP `From` header. Only valid when `toEndPoint` is a SIP address, and not accepted by `/sipRefer`. Max 70 characters; `\"`, `\\` and control characters are rejected. A back-to-back user agent (B2BUA) between Daily and the device decides what its own leg shows; see [caller name on the called device](/docs/guides/features/dial-in-dial-out/sip#caller-name-on-the-called-device)."
+          },
+          {
+            "key": "waitBeforeExtensionDialSec",
+            "optional": true,
+            "type": "number",
+            "description": "number of seconds to wait before dialing the extension, once dialed number is connected."
+          },
+          {
+            "key": "extension",
+            "optional": true,
+            "type": "string",
+            "description": "the extension to dial after dialed number is connected. e.g. `1234`"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "daily.api.sipClients.create",
+      "shortPath": "sipClients.create",
+      "description": "/sip-clients through the Daily API.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "SIP username: letters, digits, '-' and '_' (a room name), optionally followed by .<number> (e.g. myroom.0). Up to 64 chars. Must be unique within your domain."
+          },
+          {
+            "key": "password",
+            "optional": true,
+            "type": "string",
+            "description": "Optional. 12-64 chars with at least one letter and one digit. If omitted, a password is generated and returned once in the response."
+          },
+          {
+            "key": "expires_in_seconds",
+            "optional": true,
+            "type": "number",
+            "description": "Optional TTL in seconds (60-2592000). The client is removed automatically after it elapses. Omit for a long-lived client."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sip_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "password",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.sipClients.delete",
+      "shortPath": "sipClients.delete",
+      "description": "/sip-clients/{username}.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.sipClients.get",
+      "shortPath": "sipClients.get",
+      "description": "/sip-clients/{username}.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sip_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.sipClients.list",
+      "shortPath": "sipClients.list",
+      "description": "/sip-clients through the Daily API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Max results (1-100, default 50)."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to skip (default 0)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sip_clients",
+            "optional": true,
+            "type": "{ username?: string | null, domain?: string | null, sip_uri?: string | null, expires_at?: string | null | null }[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.sipClients.rotate",
+      "shortPath": "sipClients.rotate",
+      "description": "/sip-clients/{username}/rotate.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "password",
+            "optional": true,
+            "type": "string",
+            "description": "Optional. 12-64 chars with at least one letter and one digit. If omitted, a new password is generated."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "username",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sip_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "password",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.sipTrunks.create",
+      "shortPath": "sipTrunks.create",
+      "description": "/sip-trunk through the Daily API.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trunk_name",
+            "optional": false,
+            "type": "string",
+            "description": "Lowercase alphanumeric, 3-63 chars, no hyphens; the combined `<domain>-<trunk_name>` label must be <= 63 chars. Immutable after create."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Free text (max 2048). Echoed to your webhook as trunk.description."
+          },
+          {
+            "key": "room_template",
+            "optional": false,
+            "type": "{}",
+            "description": "Room-creation properties, passed to room create. An optional `sip` block (applied at dial-in start) may set display name, codecs, video_settings, dialin_config, etc. Trunk rooms always use the Daily SIP provider, so `sip.provider`, if set, must be `\"daily\"`. Absolute `exp`/`nbf` are rejected - use trunk_config.exp_offset."
+          },
+          {
+            "key": "notification",
+            "optional": false,
+            "type": "{ webhook_url: string, hmac?: string }"
+          },
+          {
+            "key": "trunk_config",
+            "optional": true,
+            "type": "{ allowed_ips?: string[], credential?: { username?: string, password?: string }, is_open?: boolean, exp_offset?: number }"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "trunk_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sip_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.sipTrunks.delete",
+      "shortPath": "sipTrunks.delete",
+      "description": "/sip-trunk/{id} through the Daily API.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Daily accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.sipTrunks.get",
+      "shortPath": "sipTrunks.get",
+      "description": "/sip-trunk/{id} through the Daily API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "trunk_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sip_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.sipTrunks.list",
+      "shortPath": "sipTrunks.list",
+      "description": "/sip-trunk through the Daily API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Max results (1-100, default 20)."
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "trunk_name",
+            "optional": true,
+            "type": "string",
+            "description": "Substring match."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Substring match."
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, description?: string | null, trunk_name?: string | null, sip_uri?: string | null, enabled?: boolean | null, config?: {} | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.sipTrunks.update",
+      "shortPath": "sipTrunks.update",
+      "description": "/sip-trunk/{id} through the Daily API.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "room_template",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "notification",
+            "optional": true,
+            "type": "{ webhook_url?: string, hmac?: string | null }"
+          },
+          {
+            "key": "trunk_config",
+            "optional": true,
+            "type": "{ allowed_ips?: string[], credential?: { username?: string, password?: string } | null, is_open?: boolean, exp_offset?: number }"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "trunk_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sip_uri",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.transcripts.delete",
+      "shortPath": "transcripts.delete",
+      "description": "transcript/:id through the Daily API.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transcriptId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transcriptId",
+            "optional": true,
+            "type": "string | null",
+            "description": "A unique, opaque ID for this object. You can use this ID in API calls, and in paginated list operations."
+          },
+          {
+            "key": "domainId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ID of the domain [domain](/reference/rest-api/domain)."
+          },
+          {
+            "key": "roomId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ID of the room [room](/reference/rest-api/rooms)."
+          },
+          {
+            "key": "mtgSessionId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The meeting session ID for this transcription."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isVttAvailable",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the transcription has been stored in a WebVTT file. See [transcription storage](/docs/guides/features/transcription#storage)."
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null",
+            "description": "Transcription length in seconds"
+          },
+          {
+            "key": "outParams",
+            "optional": true,
+            "type": "{ s3key?: string | null, bucket?: string | null, region?: string | null, storage_provider?: string | null } | null",
+            "description": "Object representing the storage location for the transcript if `transcription_bucket` is defined."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the transcript record was created (i.e. transcription started)."
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.transcripts.get",
+      "shortPath": "transcripts.get",
+      "description": "transcript/:transcriptId.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transcriptId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transcriptId",
+            "optional": true,
+            "type": "string | null",
+            "description": "A unique, opaque ID for this object. You can use this ID in API calls, and in paginated list operations."
+          },
+          {
+            "key": "domainId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The Id of the [domain](/reference/rest-api/domain)."
+          },
+          {
+            "key": "roomId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The id of the [room](/reference/rest-api/rooms)."
+          },
+          {
+            "key": "mtgSessionId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The meeting session ID for this transcription."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isVttAvailable",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the transcription has been stored in a WebVTT file. See [transcription storage](/docs/guides/features/transcription#storage)."
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null",
+            "description": "How many seconds long the transcription is, approximately."
+          },
+          {
+            "key": "outParams",
+            "optional": true,
+            "type": "{ s3key?: string | null, bucket?: string | null, region?: string | null, storage_provider?: string | null } | null",
+            "description": "Object representing the storage location for the transcript if `transcription_bucket` is defined."
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null",
+            "description": "If `status` is `t_error`, this provide the description of the error, otherwise `null`."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the transcript record was created (i.e. transcription started)."
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the transcript record was last updated."
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.transcripts.getAccessLink",
+      "shortPath": "transcripts.getAccessLink",
+      "description": "transcript/:id/access-link.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transcriptId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "transcriptId",
+            "optional": true,
+            "type": "string | null",
+            "description": "A unique, opaque ID for this object. You can use this ID in API calls, and in paginated list operations."
+          },
+          {
+            "key": "link",
+            "optional": true,
+            "type": "string | null",
+            "description": "A short-lived signed download URL that must be used exactly as returned. See the [access links guide](/docs/rest-api/access-links) for more information."
+          },
+          {
+            "key": "outParams",
+            "optional": true,
+            "type": "{ s3key?: string | null, bucket?: string | null, region?: string | null, storage_provider?: string | null } | null",
+            "description": "Object representing the storage location for the transcript if `transcription_bucket` is defined."
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.transcripts.list",
+      "shortPath": "transcripts.list",
+      "description": "/transcript through the Daily API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "ending_before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "starting_after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "roomId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "room_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mtgSessionId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ transcriptId?: string | null, domainId?: string | null, roomId?: string | null, mtgSessionId?: string | null, status?: string | null, isVttAvailable?: boolean | null, duration?: number | null, created_at?: string | null, updated_at?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.transcripts.start",
+      "shortPath": "transcripts.start",
+      "description": "rooms/:name/transcription/start.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string",
+            "description": "See Deepgram's documentation for [`language`](https://developers.deepgram.com/docs/language)"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string",
+            "description": "See Deepgram's documentation for [`model`](https://developers.deepgram.com/docs/model)"
+          },
+          {
+            "key": "tier",
+            "optional": true,
+            "type": "string",
+            "description": "This field is deprecated, use `model` instead"
+          },
+          {
+            "key": "profanity_filter",
+            "optional": true,
+            "type": "boolean",
+            "description": "See Deepgram's documentation for [`profanity filter`](https://developers.deepgram.com/docs/profanity-filter)"
+          },
+          {
+            "key": "punctuate",
+            "optional": true,
+            "type": "boolean",
+            "description": "See Deepgram's documentation for [`punctuate`](https://developers.deepgram.com/docs/punctuation)"
+          },
+          {
+            "key": "endpointing",
+            "optional": true,
+            "type": "number | boolean",
+            "description": "See Deepgram's documentation for [`endpointing`](https://developers.deepgram.com/docs/endpointing)"
+          },
+          {
+            "key": "redact",
+            "optional": true,
+            "type": "boolean | string[] | boolean[]",
+            "description": "See Deepgram's documentation for [`redact`](https://developers.deepgram.com/docs/redaction)"
+          },
+          {
+            "key": "extra",
+            "optional": true,
+            "type": "{}",
+            "description": "Specify any Deepgram parameters. See Deepgram's documentation for [available streaming options](https://developers.deepgram.com/docs/features-overview)"
+          },
+          {
+            "key": "includeRawResponse",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether Deepgram's raw response should be included in all transcription messages"
+          },
+          {
+            "key": "instanceId",
+            "optional": true,
+            "type": "string",
+            "description": "A developer provided ID of an instance, which is used for multi-instance transcription."
+          },
+          {
+            "key": "participants",
+            "optional": true,
+            "type": "string[]",
+            "description": "A list of participant IDs to be transcribed. Only the participant IDs included in this array will be processed."
+          },
+          {
+            "key": "transcription_geo",
+            "optional": true,
+            "type": "global | eu",
+            "description": "The geographic region where transcription is processed. Set to `eu` to ensure transcription data stays within the European Union."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "daily.api.transcripts.stop",
+      "shortPath": "transcripts.stop",
+      "description": "rooms/:name/transcription/stop.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "instanceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "daily.api.transcripts.update",
+      "shortPath": "transcripts.update",
+      "description": "rooms/:name/transcription/update.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "room_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "instanceId",
+            "optional": true,
+            "type": "string",
+            "description": "instanceId to be updated."
+          },
+          {
+            "key": "participants",
+            "optional": true,
+            "type": "string[]",
+            "description": "A list of participant IDs to be transcribed. Only the participant IDs included in this array will be processed"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "daily.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "/webhooks through the Daily API.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "The webhook server endpoint that was provided."
+          },
+          {
+            "key": "basicAuth",
+            "optional": true,
+            "type": "string",
+            "description": "The basic auth credentials that will be used to POST to the webhook URL."
+          },
+          {
+            "key": "retryType",
+            "optional": true,
+            "type": "circuit-breaker | exponential",
+            "description": "The retry configuration for this webhook endpoint to use. The default is circuit-breaker."
+          },
+          {
+            "key": "eventTypes",
+            "optional": true,
+            "type": "(recording.ready-to-download | recording.started | recording.error | streaming.started | streaming.updated | streaming.ended | streaming.error | streaming.warning | meeting.started | meeting.ended | participant.joined | participant.left | waiting-participant.joined | waiting-participant.left | batch-processor.job-finished | batch-processor.error | dialout.connected | dialout.error | dialout.stopped | dialout.warning | dialout.answered | dialin.ready | dialin.connected | dialin.error | dialin.stopped | dialin.warning | transcript.ready-to-download | transcript.started | transcript.error | calltransfer.triggered | calltransfer.initiated | calltransfer.answered | calltransfer.completed)[]",
+            "description": "The set of event types this webhook is subscribed to. Deliveries can be duplicated, and in rare cases a duplicate `participant.joined` or `participant.left` delivery carries a different `id` than the original. Deduplicate those two events on the event `type` plus the payload's `session_id` rather than on `id`. See the [webhooks overview](/reference/rest-api/webhooks) for details."
+          },
+          {
+            "key": "hmac",
+            "optional": true,
+            "type": "string",
+            "description": "A secret that can be used to verify the signature of the webhook. If not provided, an hmac will be provisioned for you and returned."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier for this webhook."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The webhook server endpoint that was provided."
+          },
+          {
+            "key": "hmac",
+            "optional": true,
+            "type": "string | null",
+            "description": "A secret that can be used to verify the signature of the webhook."
+          },
+          {
+            "key": "basicAuth",
+            "optional": true,
+            "type": "string | null",
+            "description": "The basic auth credentials that will be used to POST to the webhook URL."
+          },
+          {
+            "key": "retryType",
+            "optional": true,
+            "type": "string | null",
+            "description": "The retry configuration for this webhook endpoint to use. The default is circuit-breaker."
+          },
+          {
+            "key": "eventTypes",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The set of event types this webhook is subscribed to. Deliveries can be duplicated, and in rare cases a duplicate `participant.joined` or `participant.left` delivery carries a different `id` than the original. Deduplicate those two events on the event `type` plus the payload's `session_id` rather than on `id`. See the [webhooks overview](/reference/rest-api/webhooks) for details."
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null",
+            "description": "The current state of the webhook. \"FAILED\" | \"ACTIVE\""
+          },
+          {
+            "key": "failedCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of consecutive failures this webhook has made."
+          },
+          {
+            "key": "lastMomentPushed",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ISO 8601 time of the last moment an event was pushed to the webhook server."
+          },
+          {
+            "key": "domainId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The domain ID this webhook is associated with."
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ISO 8601 time of when this webhook was created."
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ISO 8601 time of when this webhook was last updated."
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "webhooks/:id through the Daily API.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Daily accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "daily.api.webhooks.get",
+      "shortPath": "webhooks.get",
+      "description": "webhooks/:id through the Daily API.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ uuid?: string | null, url?: string | null, hmac?: string | null, basicAuth?: string | null, retryType?: string | null, eventTypes?: string[] | null, state?: string | null, failedCount?: number | null, lastMomentPushed?: string | null, domainId?: string | null, createdAt?: string | null, updatedAt?: string | null }[]"
+      }
+    },
+    {
+      "path": "daily.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "/webhooks through the Daily API.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ uuid?: string | null, url?: string | null, hmac?: string | null, basicAuth?: string | null, retryType?: string | null, eventTypes?: string[] | null, state?: string | null, failedCount?: number | null, lastMomentPushed?: string | null, domainId?: string | null, createdAt?: string | null, updatedAt?: string | null }[]"
+      }
+    },
+    {
+      "path": "daily.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "webhooks/:id through the Daily API.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "The webhook server endpoint that was provided."
+          },
+          {
+            "key": "basicAuth",
+            "optional": true,
+            "type": "string",
+            "description": "The basic auth credentials that will be used to POST to the webhook URL."
+          },
+          {
+            "key": "retryType",
+            "optional": true,
+            "type": "circuit-breaker | exponential",
+            "description": "The retry configuration for this webhook endpoint to use. The default is circuit-breaker."
+          },
+          {
+            "key": "eventTypes",
+            "optional": true,
+            "type": "(recording.ready-to-download | recording.started | recording.error | streaming.started | streaming.updated | streaming.ended | streaming.error | streaming.warning | meeting.started | meeting.ended | participant.joined | participant.left | waiting-participant.joined | waiting-participant.left | batch-processor.job-finished | batch-processor.error | dialout.connected | dialout.error | dialout.stopped | dialout.warning | dialout.answered | dialin.ready | dialin.connected | dialin.error | dialin.stopped | dialin.warning | transcript.ready-to-download | transcript.started | transcript.error | calltransfer.triggered | calltransfer.initiated | calltransfer.answered | calltransfer.completed)[]",
+            "description": "The set of event types this webhook is subscribed to. Deliveries can be duplicated, and in rare cases a duplicate `participant.joined` or `participant.left` delivery carries a different `id` than the original. Deduplicate those two events on the event `type` plus the payload's `session_id` rather than on `id`. See the [webhooks overview](/reference/rest-api/webhooks) for details."
+          },
+          {
+            "key": "hmac",
+            "optional": true,
+            "type": "string",
+            "description": "A secret that can be used to verify the signature of the webhook."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier for this webhook."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The webhook server endpoint that was provided."
+          },
+          {
+            "key": "hmac",
+            "optional": true,
+            "type": "string | null",
+            "description": "A secret that can be used to verify the signature of the webhook."
+          },
+          {
+            "key": "basicAuth",
+            "optional": true,
+            "type": "string | null",
+            "description": "The basic auth credentials that will be used to POST to the webhook URL."
+          },
+          {
+            "key": "retryType",
+            "optional": true,
+            "type": "string | null",
+            "description": "The retry configuration for this webhook endpoint to use. The default is circuit-breaker."
+          },
+          {
+            "key": "eventTypes",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "The set of event types this webhook is subscribed to. Deliveries can be duplicated, and in rare cases a duplicate `participant.joined` or `participant.left` delivery carries a different `id` than the original. Deduplicate those two events on the event `type` plus the payload's `session_id` rather than on `id`. See the [webhooks overview](/reference/rest-api/webhooks) for details."
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null",
+            "description": "The current state of the webhook. \"FAILED\" | \"ACTIVE\""
+          },
+          {
+            "key": "failedCount",
+            "optional": true,
+            "type": "number | null",
+            "description": "The number of consecutive failures this webhook has made."
+          },
+          {
+            "key": "lastMomentPushed",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ISO 8601 time of the last moment an event was pushed to the webhook server."
+          },
+          {
+            "key": "domainId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The domain ID this webhook is associated with."
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ISO 8601 time of when this webhook was created."
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ISO 8601 time of when this webhook was last updated."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "daily.webhooks.events.batchProcessorError",
+      "shortPath": "events.batchProcessorError",
+      "description": "Handle Daily batch-processor.error events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "batch-processor.error"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            batchProcessorError: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.batchProcessorJobFinished",
+      "shortPath": "events.batchProcessorJobFinished",
+      "description": "Handle Daily batch-processor.job-finished events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "batch-processor.job-finished"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            batchProcessorJobFinished: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.calltransferAnswered",
+      "shortPath": "events.calltransferAnswered",
+      "description": "Handle Daily calltransfer.answered events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "calltransfer.answered"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            calltransferAnswered: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.calltransferCompleted",
+      "shortPath": "events.calltransferCompleted",
+      "description": "Handle Daily calltransfer.completed events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "calltransfer.completed"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            calltransferCompleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.calltransferInitiated",
+      "shortPath": "events.calltransferInitiated",
+      "description": "Handle Daily calltransfer.initiated events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "calltransfer.initiated"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            calltransferInitiated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.calltransferTriggered",
+      "shortPath": "events.calltransferTriggered",
+      "description": "Handle Daily calltransfer.triggered events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "calltransfer.triggered"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            calltransferTriggered: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.dialinConnected",
+      "shortPath": "events.dialinConnected",
+      "description": "Handle Daily dialin.connected events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "dialin.connected"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            dialinConnected: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.dialinError",
+      "shortPath": "events.dialinError",
+      "description": "Handle Daily dialin.error events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "dialin.error"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            dialinError: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.dialinReady",
+      "shortPath": "events.dialinReady",
+      "description": "Handle Daily dialin.ready events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "dialin.ready"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            dialinReady: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.dialinStopped",
+      "shortPath": "events.dialinStopped",
+      "description": "Handle Daily dialin.stopped events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "dialin.stopped"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            dialinStopped: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.dialinWarning",
+      "shortPath": "events.dialinWarning",
+      "description": "Handle Daily dialin.warning events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "dialin.warning"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            dialinWarning: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.dialoutAnswered",
+      "shortPath": "events.dialoutAnswered",
+      "description": "Handle Daily dialout.answered events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "dialout.answered"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            dialoutAnswered: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.dialoutConnected",
+      "shortPath": "events.dialoutConnected",
+      "description": "Handle Daily dialout.connected events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "dialout.connected"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            dialoutConnected: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.dialoutError",
+      "shortPath": "events.dialoutError",
+      "description": "Handle Daily dialout.error events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "dialout.error"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            dialoutError: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.dialoutStopped",
+      "shortPath": "events.dialoutStopped",
+      "description": "Handle Daily dialout.stopped events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "dialout.stopped"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            dialoutStopped: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.dialoutWarning",
+      "shortPath": "events.dialoutWarning",
+      "description": "Handle Daily dialout.warning events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "dialout.warning"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            dialoutWarning: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.meetingEnded",
+      "shortPath": "events.meetingEnded",
+      "description": "Handle Daily meeting.ended events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "meeting.ended"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            meetingEnded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.meetingStarted",
+      "shortPath": "events.meetingStarted",
+      "description": "Handle Daily meeting.started events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "meeting.started"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            meetingStarted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.participantJoined",
+      "shortPath": "events.participantJoined",
+      "description": "Handle Daily participant.joined events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "participant.joined"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            participantJoined: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.participantLeft",
+      "shortPath": "events.participantLeft",
+      "description": "Handle Daily participant.left events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "participant.left"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            participantLeft: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.recordingError",
+      "shortPath": "events.recordingError",
+      "description": "Handle Daily recording.error events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "recording.error"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            recordingError: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.recordingReadyToDownload",
+      "shortPath": "events.recordingReadyToDownload",
+      "description": "Handle Daily recording.ready-to-download events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "recording.ready-to-download"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            recordingReadyToDownload: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.recordingStarted",
+      "shortPath": "events.recordingStarted",
+      "description": "Handle Daily recording.started events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "recording.started"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            recordingStarted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.streamingEnded",
+      "shortPath": "events.streamingEnded",
+      "description": "Handle Daily streaming.ended events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "streaming.ended"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            streamingEnded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.streamingError",
+      "shortPath": "events.streamingError",
+      "description": "Handle Daily streaming.error events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "streaming.error"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            streamingError: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.streamingStarted",
+      "shortPath": "events.streamingStarted",
+      "description": "Handle Daily streaming.started events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "streaming.started"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            streamingStarted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.streamingUpdated",
+      "shortPath": "events.streamingUpdated",
+      "description": "Handle Daily streaming.updated events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "streaming.updated"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            streamingUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.streamingWarning",
+      "shortPath": "events.streamingWarning",
+      "description": "Handle Daily streaming.warning events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "streaming.warning"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            streamingWarning: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.transcriptError",
+      "shortPath": "events.transcriptError",
+      "description": "Handle Daily transcript.error events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "transcript.error"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            transcriptError: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.transcriptReadyToDownload",
+      "shortPath": "events.transcriptReadyToDownload",
+      "description": "Handle Daily transcript.ready-to-download events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "transcript.ready-to-download"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            transcriptReadyToDownload: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.transcriptStarted",
+      "shortPath": "events.transcriptStarted",
+      "description": "Handle Daily transcript.started events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "transcript.started"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            transcriptStarted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.waitingParticipantJoined",
+      "shortPath": "events.waitingParticipantJoined",
+      "description": "Handle Daily waiting-participant.joined events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "waiting-participant.joined"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            waitingParticipantJoined: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.events.waitingParticipantLeft",
+      "shortPath": "events.waitingParticipantLeft",
+      "description": "Handle Daily waiting-participant.left events.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "waiting-participant.left"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{ domain_id?: string | null } | null"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        events: {\n            waitingParticipantLeft: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "daily.webhooks.registration.probe",
+      "shortPath": "registration.probe",
+      "description": "Acknowledge the signed Daily webhook setup test.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "test",
+            "optional": false,
+            "type": "test"
+          }
+        ]
+      },
+      "usageExample": "daily({\n    webhookHooks: {\n        registration: {\n            probe: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": [],
+  "category": "calendar"
+}

@@ -1,0 +1,957 @@
+---
+title: "Dify API: Knowledge Bases"
+sidebarTitle: "Knowledge Bases"
+description: "Dify API reference for Knowledge Bases: 6 `dify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dify API reference](/plugins/dify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`knowledgeBases.create`
+
+Creates an empty knowledge base. Add documents to it with Create Document by Text or Create Document by File.
+
+**Risk:** `write`
+
+```ts
+await corsair.dify.api.knowledgeBases.create({ name: 'Product handbook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | Description of the knowledge base. Self-hosted deployments adjust the length limit with the `DATASET_DESCRIPTION_MAX_LENGTH` [environment variable](https://docs.dify.ai/en/self-host/deploy/configuration/environments). |
+| `embedding_model` | `string` | No | Embedding model name. Use the `model` field from [Get Available Models](https://docs.dify.ai/en/api-reference/models/get-available-models) with `model_type=text-embedding`. |
+| `embedding_model_provider` | `string` | No | Embedding model provider identifier, formatted as `organization/plugin_name/provider_name` (e.g. `langgenius/openai/openai`). A bare name like `openai` expands to `langgenius/<name>/<name>` and works only for langgenius-published plugins. Get valid values from the `provider` field of [Get Available Models](https://docs.dify.ai/en/api-reference/models/get-available-models) with `model_type=text-embedding`. |
+| `external_knowledge_api_id` | `string` | No | ID of the external knowledge API connection. |
+| `external_knowledge_id` | `string` | No | ID of the external knowledge base. |
+| `indexing_technique` | `high_quality \| economy \| null` | No | `high_quality` uses embedding models for precise search; `economy` uses keyword-based indexing. |
+| `name` | `string` | Yes | Name of the knowledge base. |
+| `permission` | `only_me \| all_team_members \| partial_members` | No | Controls who can access this knowledge base. `only_me` restricts to the creator, `all_team_members` grants access to the entire workspace, `partial_members` grants access to specified members. |
+| `provider` | `vendor \| external` | No | `vendor` for internal knowledge base, `external` for external knowledge base. |
+| `retrieval_model` | `object` | No | — |
+| `summary_index_setting` | `object \| null` | No | Summary index configuration. |
+
+<AccordionGroup>
+<Accordion title="retrieval_model full type">
+
+```text
+{
+  metadata_filtering_conditions?: {
+    conditions?: (
+      {
+        comparison_operator: contains | not contains | start with | end with | is | is not | empty | not empty | in | not in | = | ≠ |
+      > | < | ≥ | ≤ | before | after, name: string, value?: string | string[] | number | null}
+    )[] | null,
+    logical_operator?: and | or | null
+  } | null,
+  reranking_enable: boolean,
+  reranking_mode?: reranking_model | weighted_score | null,
+  reranking_model?: {
+    reranking_model_name?: string,
+    reranking_provider_name?: string
+  },
+  score_threshold?: number | null,
+  score_threshold_enabled: boolean,
+  search_method: keyword_search | semantic_search | full_text_search | hybrid_search,
+  top_k: number,
+  weights?: {
+    keyword_setting?: {
+      keyword_weight?: number
+    },
+    vector_setting?: {
+      embedding_model_name?: string,
+      embedding_provider_name?: string,
+      vector_weight?: number
+    },
+    weight_type?: semantic_first | keyword_first | customized
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="summary_index_setting full type">
+
+```text
+{
+  enable?: boolean,
+  model_name?: string,
+  model_provider_name?: string,
+  summary_prompt?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_count` | `number \| null` | No | Number of applications currently using this knowledge base. |
+| `author_name` | `string \| null` | No | Display name of the creator. |
+| `built_in_field_enabled` | `boolean \| null` | No | Whether built-in metadata fields (e.g., `document_name`, `uploader`) are enabled. |
+| `chunk_structure` | `string \| null \| null` | No | Chunk structure configuration. |
+| `created_at` | `number \| null` | No | Creation timestamp (Unix epoch in seconds). |
+| `created_by` | `string \| null` | No | ID of the user who created the knowledge base. |
+| `data_source_type` | `string \| null` | No | Data source type of the documents, `null` if not yet configured. |
+| `description` | `string \| null` | No | Optional text describing the purpose or contents of the knowledge base. |
+| `doc_form` | `string \| null` | No | Document chunking mode. `text_model` for standard text chunking, `hierarchical_model` for parent-child structure, `qa_model` for QA pair extraction. |
+| `doc_metadata` | `object[] \| null` | No | Metadata field definitions for the knowledge base. |
+| `document_count` | `number \| null` | No | Total number of documents in the knowledge base. |
+| `embedding_available` | `boolean \| null` | No | Whether the configured embedding model is currently available. |
+| `embedding_model` | `string \| null` | No | Name of the embedding model used for indexing. |
+| `embedding_model_provider` | `string \| null` | No | Embedding model provider identifier, formatted as `organization/plugin_name/provider_name` (e.g. `langgenius/openai/openai`). Legacy knowledge bases may return the bare short form (e.g. `openai`). |
+| `enable_api` | `boolean \| null` | No | Whether API access is enabled for this knowledge base. |
+| `external_knowledge_info` | `object \| null` | No | Connection details for external knowledge bases. Present when `provider` is `external`. |
+| `external_retrieval_model` | `object \| null` | No | Retrieval settings for external knowledge bases. `null` for internal knowledge bases. |
+| `icon_info` | `object \| null` | No | Icon display configuration for the knowledge base. |
+| `id` | `string \| null` | No | Unique identifier of the knowledge base. |
+| `indexing_technique` | `string \| null` | No | `high_quality` uses embedding models for precise search; `economy` uses keyword-based indexing. |
+| `is_multimodal` | `boolean \| null` | No | Whether multimodal content processing is enabled. |
+| `is_published` | `boolean \| null` | No | Whether the knowledge base is published. |
+| `maintainer` | `string \| null \| null` | No | Display name of the knowledge base maintainer. `null` if not set. |
+| `name` | `string \| null` | No | Display name of the knowledge base. Unique within the workspace. |
+| `partial_member_list` | `string[] \| null \| null` | No | Account IDs of members granted access when `permission` is `partial_members`. Always present on the update response; on the detail response, present only when `permission` is `partial_members`. |
+| `permission` | `string \| null` | No | Controls who can access this knowledge base. Possible values: `only_me`, `all_team_members`, `partial_members`. |
+| `pipeline_id` | `string \| null \| null` | No | Pipeline ID, if a custom processing pipeline is configured. |
+| `provider` | `string \| null` | No | Provider type. `vendor` for internally managed, `external` for external knowledge base connections. |
+| `retrieval_model_dict` | `object \| null` | No | Retrieval configuration for the knowledge base. |
+| `runtime_mode` | `string \| null \| null` | No | Runtime processing mode. |
+| `summary_index_setting` | `object \| null` | No | Summary index configuration. |
+| `tags` | `object[] \| null` | No | Tags associated with this knowledge base. |
+| `total_available_documents` | `number \| null` | No | Number of documents that are enabled and available. |
+| `total_documents` | `number \| null` | No | Total number of documents. |
+| `updated_at` | `number \| null` | No | Last update timestamp (Unix epoch in seconds). |
+| `updated_by` | `string \| null` | No | ID of the user who last updated the knowledge base. |
+| `word_count` | `number \| null` | No | Total word count across all documents. |
+
+<AccordionGroup>
+<Accordion title="doc_metadata full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="external_knowledge_info full type">
+
+```text
+{
+  external_knowledge_api_endpoint?: string | null,
+  external_knowledge_api_id?: string | null,
+  external_knowledge_api_name?: string | null,
+  external_knowledge_id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="external_retrieval_model full type">
+
+```text
+{
+  score_threshold?: number | null,
+  score_threshold_enabled?: boolean | null,
+  top_k?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="icon_info full type">
+
+```text
+{
+  icon?: string | null,
+  icon_background?: string | null,
+  icon_type?: string | null,
+  icon_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="retrieval_model_dict full type">
+
+```text
+{
+  reranking_enable?: boolean | null,
+  reranking_mode?: string | null | null,
+  reranking_model?: {
+    reranking_model_name?: string | null,
+    reranking_provider_name?: string | null
+  } | null,
+  score_threshold?: number | null,
+  score_threshold_enabled?: boolean | null,
+  search_method?: string | null,
+  top_k?: number | null,
+  weights?: {
+    keyword_setting?: {
+      keyword_weight?: number | null
+    } | null,
+    vector_setting?: {
+      embedding_model_name?: string | null,
+      embedding_provider_name?: string | null,
+      vector_weight?: number | null
+    } | null,
+    weight_type?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary_index_setting full type">
+
+```text
+{
+  enable?: boolean | null,
+  model_name?: string | null,
+  model_provider_name?: string | null,
+  summary_prompt?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`knowledgeBases.delete`
+
+Permanently deletes a knowledge base, all of its documents, and any API key scoped only to it. Keys that also cover other knowledge bases keep working for those.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.knowledgeBases.delete({ dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Dify accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`knowledgeBases.get`
+
+Returns detailed information about a knowledge base, including its embedding model, retrieval configuration, and document statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.knowledgeBases.get({ dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_count` | `number \| null` | No | Number of applications currently using this knowledge base. |
+| `author_name` | `string \| null` | No | Display name of the creator. |
+| `built_in_field_enabled` | `boolean \| null` | No | Whether built-in metadata fields (e.g., `document_name`, `uploader`) are enabled. |
+| `chunk_structure` | `string \| null \| null` | No | Chunk structure configuration. |
+| `created_at` | `number \| null` | No | Creation timestamp (Unix epoch in seconds). |
+| `created_by` | `string \| null` | No | ID of the user who created the knowledge base. |
+| `data_source_type` | `string \| null` | No | Data source type of the documents, `null` if not yet configured. |
+| `description` | `string \| null` | No | Optional text describing the purpose or contents of the knowledge base. |
+| `doc_form` | `string \| null` | No | Document chunking mode. `text_model` for standard text chunking, `hierarchical_model` for parent-child structure, `qa_model` for QA pair extraction. |
+| `doc_metadata` | `object[] \| null` | No | Metadata field definitions for the knowledge base. |
+| `document_count` | `number \| null` | No | Total number of documents in the knowledge base. |
+| `embedding_available` | `boolean \| null` | No | Whether the configured embedding model is currently available. |
+| `embedding_model` | `string \| null` | No | Name of the embedding model used for indexing. |
+| `embedding_model_provider` | `string \| null` | No | Embedding model provider identifier, formatted as `organization/plugin_name/provider_name` (e.g. `langgenius/openai/openai`). Legacy knowledge bases may return the bare short form (e.g. `openai`). |
+| `enable_api` | `boolean \| null` | No | Whether API access is enabled for this knowledge base. |
+| `external_knowledge_info` | `object \| null` | No | Connection details for external knowledge bases. Present when `provider` is `external`. |
+| `external_retrieval_model` | `object \| null` | No | Retrieval settings for external knowledge bases. `null` for internal knowledge bases. |
+| `icon_info` | `object \| null` | No | Icon display configuration for the knowledge base. |
+| `id` | `string \| null` | No | Unique identifier of the knowledge base. |
+| `indexing_technique` | `string \| null` | No | `high_quality` uses embedding models for precise search; `economy` uses keyword-based indexing. |
+| `is_multimodal` | `boolean \| null` | No | Whether multimodal content processing is enabled. |
+| `is_published` | `boolean \| null` | No | Whether the knowledge base is published. |
+| `maintainer` | `string \| null \| null` | No | Display name of the knowledge base maintainer. `null` if not set. |
+| `name` | `string \| null` | No | Display name of the knowledge base. Unique within the workspace. |
+| `partial_member_list` | `string[] \| null \| null` | No | Account IDs of members granted access when `permission` is `partial_members`. Always present on the update response; on the detail response, present only when `permission` is `partial_members`. |
+| `permission` | `string \| null` | No | Controls who can access this knowledge base. Possible values: `only_me`, `all_team_members`, `partial_members`. |
+| `pipeline_id` | `string \| null \| null` | No | Pipeline ID, if a custom processing pipeline is configured. |
+| `provider` | `string \| null` | No | Provider type. `vendor` for internally managed, `external` for external knowledge base connections. |
+| `retrieval_model_dict` | `object \| null` | No | Retrieval configuration for the knowledge base. |
+| `runtime_mode` | `string \| null \| null` | No | Runtime processing mode. |
+| `summary_index_setting` | `object \| null` | No | Summary index configuration. |
+| `tags` | `object[] \| null` | No | Tags associated with this knowledge base. |
+| `total_available_documents` | `number \| null` | No | Number of documents that are enabled and available. |
+| `total_documents` | `number \| null` | No | Total number of documents. |
+| `updated_at` | `number \| null` | No | Last update timestamp (Unix epoch in seconds). |
+| `updated_by` | `string \| null` | No | ID of the user who last updated the knowledge base. |
+| `word_count` | `number \| null` | No | Total word count across all documents. |
+
+<AccordionGroup>
+<Accordion title="doc_metadata full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="external_knowledge_info full type">
+
+```text
+{
+  external_knowledge_api_endpoint?: string | null,
+  external_knowledge_api_id?: string | null,
+  external_knowledge_api_name?: string | null,
+  external_knowledge_id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="external_retrieval_model full type">
+
+```text
+{
+  score_threshold?: number | null,
+  score_threshold_enabled?: boolean | null,
+  top_k?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="icon_info full type">
+
+```text
+{
+  icon?: string | null,
+  icon_background?: string | null,
+  icon_type?: string | null,
+  icon_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="retrieval_model_dict full type">
+
+```text
+{
+  reranking_enable?: boolean | null,
+  reranking_mode?: string | null | null,
+  reranking_model?: {
+    reranking_model_name?: string | null,
+    reranking_provider_name?: string | null
+  } | null,
+  score_threshold?: number | null,
+  score_threshold_enabled?: boolean | null,
+  search_method?: string | null,
+  top_k?: number | null,
+  weights?: {
+    keyword_setting?: {
+      keyword_weight?: number | null
+    } | null,
+    vector_setting?: {
+      embedding_model_name?: string | null,
+      embedding_provider_name?: string | null,
+      vector_weight?: number | null
+    } | null,
+    weight_type?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary_index_setting full type">
+
+```text
+{
+  enable?: boolean | null,
+  model_name?: string | null,
+  model_provider_name?: string | null,
+  summary_prompt?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`knowledgeBases.list`
+
+Returns a paginated list of the workspace's knowledge bases, whatever their permission settings, optionally filtered by keyword or tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.knowledgeBases.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number. Values below `1` are treated as `1`. |
+| `limit` | `number` | No | Number of items per page. Server caps at `100`, and values below `1` are treated as `1`. |
+| `keyword` | `string` | No | Search keyword to filter by name. |
+| `include_all` | `boolean` | No | Has no effect. The list isn't filtered by knowledge base permission settings. |
+| `tag_ids` | `string[]` | No | Tag IDs to filter by. Get tag IDs from [List Knowledge Type Tags](https://docs.dify.ai/en/api-reference/tags/list-knowledge-tags). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of knowledge base objects. |
+| `has_more` | `boolean \| null` | No | Whether more items exist on the next page. |
+| `limit` | `number \| null` | No | Number of items per page. |
+| `page` | `number \| null` | No | Current page number. |
+| `total` | `number \| null` | No | Total number of matching items. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app_count?: number | null,
+  author_name?: string | null,
+  built_in_field_enabled?: boolean | null,
+  chunk_structure?: string | null | null,
+  created_at?: number | null,
+  created_by?: string | null,
+  data_source_type?: string | null,
+  description?: string | null,
+  doc_form?: string | null,
+  doc_metadata?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  document_count?: number | null,
+  embedding_available?: boolean | null,
+  embedding_model?: string | null,
+  embedding_model_provider?: string | null,
+  enable_api?: boolean | null,
+  external_knowledge_info?: {
+    external_knowledge_api_endpoint?: string | null,
+    external_knowledge_api_id?: string | null,
+    external_knowledge_api_name?: string | null,
+    external_knowledge_id?: string | null
+  } | null | null,
+  external_retrieval_model?: {
+    score_threshold?: number | null,
+    score_threshold_enabled?: boolean | null,
+    top_k?: number | null
+  } | null | null,
+  icon_info?: {
+    icon?: string | null,
+    icon_background?: string | null,
+    icon_type?: string | null,
+    icon_url?: string | null
+  } | null | null,
+  id?: string | null,
+  indexing_technique?: string | null,
+  is_multimodal?: boolean | null,
+  is_published?: boolean | null,
+  maintainer?: string | null | null,
+  name?: string | null,
+  partial_member_list?: string[] | null | null,
+  permission?: string | null,
+  pipeline_id?: string | null | null,
+  provider?: string | null,
+  retrieval_model_dict?: {
+    reranking_enable?: boolean | null,
+    reranking_mode?: string | null | null,
+    reranking_model?: {
+      reranking_model_name?: string | null,
+      reranking_provider_name?: string | null
+    } | null,
+    score_threshold?: number | null,
+    score_threshold_enabled?: boolean | null,
+    search_method?: string | null,
+    top_k?: number | null,
+    weights?: {
+      keyword_setting?: {
+        keyword_weight?: number | null
+      } | null,
+      vector_setting?: {
+        embedding_model_name?: string | null,
+        embedding_provider_name?: string | null,
+        vector_weight?: number | null
+      } | null,
+      weight_type?: string | null
+    } | null | null
+  } | null,
+  runtime_mode?: string | null | null,
+  summary_index_setting?: {
+    enable?: boolean | null,
+    model_name?: string | null,
+    model_provider_name?: string | null,
+    summary_prompt?: string | null
+  } | null | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  total_available_documents?: number | null,
+  total_documents?: number | null,
+  updated_at?: number | null,
+  updated_by?: string | null,
+  word_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieve
+
+`knowledgeBases.retrieve`
+
+Searches a knowledge base and returns the chunks most relevant to the query, for both production retrieval and test retrieval. On a knowledge base whose index method is `economy`, retrieval always uses keyword search and ignores `retrieval_model.search_method`. On a `high_quality` knowledge base each call embeds the query, and reranking calls the rerank model; both use model tokens, and nothing is generated.
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.knowledgeBases.retrieve({ dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', query: 'How do I reset my password?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `attachment_ids` | `string[] \| null` | No | IDs of uploaded image files to search with, alongside `query`. A single ID that isn't a valid UUID rejects the whole request. |
+| `external_retrieval_model` | `object` | No | Retrieval settings for external knowledge bases. |
+| `query` | `string` | Yes | Search query text. |
+| `retrieval_model` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="external_retrieval_model full type">
+
+```text
+{
+  score_threshold?: number,
+  score_threshold_enabled?: boolean,
+  top_k?: number
+}
+```
+</Accordion>
+
+<Accordion title="retrieval_model full type">
+
+```text
+{
+  metadata_filtering_conditions?: {
+    conditions?: (
+      {
+        comparison_operator: contains | not contains | start with | end with | is | is not | empty | not empty | in | not in | = | ≠ |
+      > | < | ≥ | ≤ | before | after, name: string, value?: string | string[] | number | null}
+    )[] | null,
+    logical_operator?: and | or | null
+  } | null,
+  reranking_enable: boolean,
+  reranking_mode?: reranking_model | weighted_score | null,
+  reranking_model?: {
+    reranking_model_name?: string,
+    reranking_provider_name?: string
+  },
+  score_threshold?: number | null,
+  score_threshold_enabled: boolean,
+  search_method: keyword_search | semantic_search | full_text_search | hybrid_search,
+  top_k: number,
+  weights?: {
+    keyword_setting?: {
+      keyword_weight?: number
+    },
+    vector_setting?: {
+      embedding_model_name?: string,
+      embedding_provider_name?: string,
+      vector_weight?: number
+    },
+    weight_type?: semantic_first | keyword_first | customized
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object \| null` | No | The original query object. |
+| `records` | `object[] \| null` | No | List of matched retrieval records. |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  content?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="records full type">
+
+```text
+{
+  child_chunks?: {
+    content?: string | null,
+    id?: string | null,
+    position?: number | null,
+    score?: number | null
+  }[] | null,
+  files?: {
+    extension?: string | null,
+    id?: string | null,
+    mime_type?: string | null,
+    name?: string | null,
+    size?: number | null,
+    source_url?: string | null
+  }[] | null,
+  score?: number | null,
+  segment?: {
+    answer?: string | null,
+    completed_at?: number | null | null,
+    content?: string | null,
+    created_at?: number | null,
+    created_by?: string | null,
+    disabled_at?: number | null | null,
+    disabled_by?: string | null | null,
+    document?: {
+      data_source_type?: string | null,
+      doc_metadata?: {
+      } | null | null,
+      doc_type?: string | null | null,
+      id?: string | null,
+      name?: string | null
+    } | null,
+    document_id?: string | null,
+    enabled?: boolean | null,
+    error?: string | null | null,
+    hit_count?: number | null,
+    id?: string | null,
+    index_node_hash?: string | null,
+    index_node_id?: string | null,
+    indexing_at?: number | null | null,
+    keywords?: string[] | null,
+    position?: number | null,
+    sign_content?: string | null,
+    status?: string | null,
+    stopped_at?: number | null | null,
+    tokens?: number | null,
+    word_count?: number | null
+  } | null,
+  summary?: string | null | null,
+  tsne_position?: {
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`knowledgeBases.update`
+
+Updates a knowledge base. Only the fields included in the request body are changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.knowledgeBases.update({ dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', name: 'Support handbook', description: 'Refund, shipping and warranty answers for the support assistant.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `description` | `string` | No | Description of the knowledge base. Self-hosted deployments adjust the length limit with the `DATASET_DESCRIPTION_MAX_LENGTH` [environment variable](https://docs.dify.ai/en/self-host/deploy/configuration/environments). |
+| `embedding_model` | `string` | No | Embedding model name. Use the `model` field from [Get Available Models](https://docs.dify.ai/en/api-reference/models/get-available-models) with `model_type=text-embedding`. |
+| `embedding_model_provider` | `string` | No | Embedding model provider identifier, formatted as `organization/plugin_name/provider_name` (e.g. `langgenius/openai/openai`). A bare name like `openai` expands to `langgenius/<name>/<name>` and works only for langgenius-published plugins. Get valid values from the `provider` field of [Get Available Models](https://docs.dify.ai/en/api-reference/models/get-available-models) with `model_type=text-embedding`. |
+| `external_knowledge_api_id` | `string` | No | ID of the external knowledge API connection. |
+| `external_knowledge_id` | `string` | No | ID of the external knowledge base. |
+| `external_retrieval_model` | `object` | No | Retrieval settings for external knowledge bases. |
+| `indexing_technique` | `high_quality \| economy \| null` | No | `high_quality` uses embedding models for precise search; `economy` uses keyword-based indexing. |
+| `name` | `string` | No | Name of the knowledge base. |
+| `partial_member_list` | `object[]` | No | List of team members with access when `permission` is `partial_members`. |
+| `permission` | `only_me \| all_team_members \| partial_members` | No | Controls who can access this knowledge base. `only_me` restricts to the creator, `all_team_members` grants access to the entire workspace, `partial_members` grants access to specified members. |
+| `retrieval_model` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="external_retrieval_model full type">
+
+```text
+{
+  score_threshold?: number,
+  score_threshold_enabled?: boolean,
+  top_k?: number
+}
+```
+</Accordion>
+
+<Accordion title="partial_member_list full type">
+
+```text
+{
+  user_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="retrieval_model full type">
+
+```text
+{
+  metadata_filtering_conditions?: {
+    conditions?: (
+      {
+        comparison_operator: contains | not contains | start with | end with | is | is not | empty | not empty | in | not in | = | ≠ |
+      > | < | ≥ | ≤ | before | after, name: string, value?: string | string[] | number | null}
+    )[] | null,
+    logical_operator?: and | or | null
+  } | null,
+  reranking_enable: boolean,
+  reranking_mode?: reranking_model | weighted_score | null,
+  reranking_model?: {
+    reranking_model_name?: string,
+    reranking_provider_name?: string
+  },
+  score_threshold?: number | null,
+  score_threshold_enabled: boolean,
+  search_method: keyword_search | semantic_search | full_text_search | hybrid_search,
+  top_k: number,
+  weights?: {
+    keyword_setting?: {
+      keyword_weight?: number
+    },
+    vector_setting?: {
+      embedding_model_name?: string,
+      embedding_provider_name?: string,
+      vector_weight?: number
+    },
+    weight_type?: semantic_first | keyword_first | customized
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_count` | `number \| null` | No | Number of applications currently using this knowledge base. |
+| `author_name` | `string \| null` | No | Display name of the creator. |
+| `built_in_field_enabled` | `boolean \| null` | No | Whether built-in metadata fields (e.g., `document_name`, `uploader`) are enabled. |
+| `chunk_structure` | `string \| null \| null` | No | Chunk structure configuration. |
+| `created_at` | `number \| null` | No | Creation timestamp (Unix epoch in seconds). |
+| `created_by` | `string \| null` | No | ID of the user who created the knowledge base. |
+| `data_source_type` | `string \| null` | No | Data source type of the documents, `null` if not yet configured. |
+| `description` | `string \| null` | No | Optional text describing the purpose or contents of the knowledge base. |
+| `doc_form` | `string \| null` | No | Document chunking mode. `text_model` for standard text chunking, `hierarchical_model` for parent-child structure, `qa_model` for QA pair extraction. |
+| `doc_metadata` | `object[] \| null` | No | Metadata field definitions for the knowledge base. |
+| `document_count` | `number \| null` | No | Total number of documents in the knowledge base. |
+| `embedding_available` | `boolean \| null` | No | Whether the configured embedding model is currently available. |
+| `embedding_model` | `string \| null` | No | Name of the embedding model used for indexing. |
+| `embedding_model_provider` | `string \| null` | No | Embedding model provider identifier, formatted as `organization/plugin_name/provider_name` (e.g. `langgenius/openai/openai`). Legacy knowledge bases may return the bare short form (e.g. `openai`). |
+| `enable_api` | `boolean \| null` | No | Whether API access is enabled for this knowledge base. |
+| `external_knowledge_info` | `object \| null` | No | Connection details for external knowledge bases. Present when `provider` is `external`. |
+| `external_retrieval_model` | `object \| null` | No | Retrieval settings for external knowledge bases. `null` for internal knowledge bases. |
+| `icon_info` | `object \| null` | No | Icon display configuration for the knowledge base. |
+| `id` | `string \| null` | No | Unique identifier of the knowledge base. |
+| `indexing_technique` | `string \| null` | No | `high_quality` uses embedding models for precise search; `economy` uses keyword-based indexing. |
+| `is_multimodal` | `boolean \| null` | No | Whether multimodal content processing is enabled. |
+| `is_published` | `boolean \| null` | No | Whether the knowledge base is published. |
+| `maintainer` | `string \| null \| null` | No | Display name of the knowledge base maintainer. `null` if not set. |
+| `name` | `string \| null` | No | Display name of the knowledge base. Unique within the workspace. |
+| `partial_member_list` | `string[] \| null \| null` | No | Account IDs of members granted access when `permission` is `partial_members`. Always present on the update response; on the detail response, present only when `permission` is `partial_members`. |
+| `permission` | `string \| null` | No | Controls who can access this knowledge base. Possible values: `only_me`, `all_team_members`, `partial_members`. |
+| `pipeline_id` | `string \| null \| null` | No | Pipeline ID, if a custom processing pipeline is configured. |
+| `provider` | `string \| null` | No | Provider type. `vendor` for internally managed, `external` for external knowledge base connections. |
+| `retrieval_model_dict` | `object \| null` | No | Retrieval configuration for the knowledge base. |
+| `runtime_mode` | `string \| null \| null` | No | Runtime processing mode. |
+| `summary_index_setting` | `object \| null` | No | Summary index configuration. |
+| `tags` | `object[] \| null` | No | Tags associated with this knowledge base. |
+| `total_available_documents` | `number \| null` | No | Number of documents that are enabled and available. |
+| `total_documents` | `number \| null` | No | Total number of documents. |
+| `updated_at` | `number \| null` | No | Last update timestamp (Unix epoch in seconds). |
+| `updated_by` | `string \| null` | No | ID of the user who last updated the knowledge base. |
+| `word_count` | `number \| null` | No | Total word count across all documents. |
+
+<AccordionGroup>
+<Accordion title="doc_metadata full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="external_knowledge_info full type">
+
+```text
+{
+  external_knowledge_api_endpoint?: string | null,
+  external_knowledge_api_id?: string | null,
+  external_knowledge_api_name?: string | null,
+  external_knowledge_id?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="external_retrieval_model full type">
+
+```text
+{
+  score_threshold?: number | null,
+  score_threshold_enabled?: boolean | null,
+  top_k?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="icon_info full type">
+
+```text
+{
+  icon?: string | null,
+  icon_background?: string | null,
+  icon_type?: string | null,
+  icon_url?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="retrieval_model_dict full type">
+
+```text
+{
+  reranking_enable?: boolean | null,
+  reranking_mode?: string | null | null,
+  reranking_model?: {
+    reranking_model_name?: string | null,
+    reranking_provider_name?: string | null
+  } | null,
+  score_threshold?: number | null,
+  score_threshold_enabled?: boolean | null,
+  search_method?: string | null,
+  top_k?: number | null,
+  weights?: {
+    keyword_setting?: {
+      keyword_weight?: number | null
+    } | null,
+    vector_setting?: {
+      embedding_model_name?: string | null,
+      embedding_provider_name?: string | null,
+      vector_weight?: number | null
+    } | null,
+    weight_type?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary_index_setting full type">
+
+```text
+{
+  enable?: boolean | null,
+  model_name?: string | null,
+  model_provider_name?: string | null,
+  summary_prompt?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

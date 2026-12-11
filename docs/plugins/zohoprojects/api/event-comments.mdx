@@ -1,0 +1,231 @@
+---
+title: "Zoho Projects API: Event Comments"
+sidebarTitle: "Event Comments"
+description: "Zoho Projects API reference for Event Comments: 5 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNewEventComment
+
+`eventComments.addNewEventComment`
+
+Add a comment to a specific event in a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.eventComments.addNewEventComment({
+	portal_id: '123456789',
+	project_id: '123456789',
+	event_id: '123456789',
+	content: 'Quarterly inventory report',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `event_id` | `string` | Yes | Identifier of an event. Obtained from the [Get Project Events API](events#events-get_project_events) - the "id" field in the response corresponds to event_id. |
+| `content` | `string` | Yes | Content for the event comment. |
+| `attachment_ids` | `string[]` | No | Array of attachment IDs associated with the comment. You can obtain it from the [Get Project Attachments API](attachments#attachments-get_project_attachments) (the "attachment_id" field in the response). |
+| `thirdparty_id` | `string[]` | No | Enter the WorkDrive resource IDs of the files to associate. The WorkDrive resource ID is different from the attachment ID in Zoho Projects. Up to 50 IDs can be passed in a single request. To retrieve the resource ID, refer to the ([WorkDrive Upload Large File API](https://workdrive.zoho.com/apidocs/v1/filesfolders/uploadlargefile)). Users without upload permission to the folder or team folder can upload files up to 20 MB only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updated_on` | `string \| null` | No | — |
+| `event_id` | `string \| null` | No | — |
+| `attachments` | `any[] \| null` | No | — |
+| `created_on` | `string \| null` | No | — |
+| `project_id` | `string \| null` | No | — |
+| `added_by` | `object \| null` | No | — |
+| `addedvia` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="added_by full type">
+
+```text
+{
+  invoiceRate?: string | null,
+  zpuid?: string | null,
+  full_name?: string | null,
+  role?: string | null,
+  roleId?: string | null,
+  name?: string | null,
+  last_name?: string | null,
+  id?: string | null,
+  is_client_user?: boolean | null,
+  first_name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`eventComments.delete`
+
+Delete a comment associated with an event in a project within the Zoho Projects portal.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.eventComments.delete({
+	portal_id: '123456789',
+	project_id: '123456789',
+	event_id: '123456789',
+	comment_id: '123456789',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `event_id` | `string` | Yes | Identifier of an event. Obtained from the [Get Project Events API](events#events-get_project_events) - the "id" field in the response corresponds to event_id. |
+| `comment_id` | `string` | Yes | Unique, immutable identifier of the comment within the specified event. You can obtain it from the [Get Event Comments API](events/event_comments#events-event_comments-get_event_comments) (the "id" field in the response). |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`eventComments.get`
+
+Retrieve the details of a specific event comment using its comment ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.eventComments.get({ portal_id: '123456789', project_id: '123456789', eventcomment_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `eventcomment_id` | `string` | Yes | Identifier of an eventcomment. Obtained from the [Get Event Comment by ID API](events/event_comments#events-event_comments-get_event_comment_by_id) - the "id" field in the response corresponds to eventcomment_id. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## list
+
+`eventComments.list`
+
+Retrieve all comments on a specific event in a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.eventComments.list({ portal_id: '123456789', project_id: '123456789', event_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `event_id` | `string` | Yes | Identifier of an event. Obtained from the [Get Project Events API](events#events-get_project_events) - the "id" field in the response corresponds to event_id. |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Specify the number of entries per page. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`eventComments.update`
+
+Update an existing comment associated with an event in a project within the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.eventComments.update({
+	portal_id: '123456789',
+	project_id: '123456789',
+	event_id: '123456789',
+	comment_id: '123456789',
+	content: 'Quarterly inventory report',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `event_id` | `string` | Yes | Identifier of an event. Obtained from the [Get Project Events API](events#events-get_project_events) - the "id" field in the response corresponds to event_id. |
+| `comment_id` | `string` | Yes | Unique, immutable identifier of the comment within the specified event. You can obtain it from the [Get Event Comments API](events/event_comments#events-event_comments-get_event_comments) (the "id" field in the response). |
+| `content` | `string` | Yes | Content for the event comment. |
+| `attachment_ids` | `string[]` | No | Array of attachment IDs associated with the comment. You can obtain it from the [Get Project Attachments API](attachments#attachments-get_project_attachments) (the "attachment_id" field in the response). |
+| `thirdparty_id` | `string[]` | No | Enter the WorkDrive resource IDs of the files to associate. The WorkDrive resource ID is different from the attachment ID in Zoho Projects. Up to 50 IDs can be passed in a single request. To retrieve the resource ID, refer to the ([WorkDrive Upload Large File API](https://workdrive.zoho.com/apidocs/v1/filesfolders/uploadlargefile)). Users without upload permission to the folder or team folder can upload files up to 20 MB only. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+

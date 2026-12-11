@@ -1,0 +1,120 @@
+---
+title: "Sentry API: Auth Tokens"
+sidebarTitle: "Auth Tokens"
+description: "Sentry API reference for Auth Tokens: 3 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`authTokens.create`
+
+Create an Org Auth Token. Create an org auth token for an organization, for tools such as CI pipelines. The response includes the full token in `token`. This is the only time the token is returned: store it securely, because it can't be retrieved again. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.authTokens.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `name` | `string \| null` | No | Required. A name for the token, up to 255 characters, to tell it apart from the organization's other tokens. |
+| `scopes` | `string[]` | No | Scopes to grant the token. Org auth tokens can only be granted `org:ci`, which is also the default: `["org:ci"]`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of the org auth token |
+| `name` | `string \| null` | No | Name of the org auth token |
+| `scopes` | `(string \| null)[] \| null` | No | Scopes granted to the token, such as org:ci |
+| `tokenLastCharacters` | `string \| null \| null` | No | Last four characters of the token, to tell tokens apart, or null |
+| `dateCreated` | `string \| null` | No | When the token was created |
+| `dateLastUsed` | `string \| null \| null` | No | When the token last authenticated a request, or null |
+| `projectLastUsedId` | `string \| null \| null` | No | ID of the project the token was last used with, or null |
+| `token` | `string \| null` | No | The full token. Only included in the response that creates the token, and can't be retrieved again |
+
+
+
+---
+
+## delete
+
+`authTokens.delete`
+
+Revoke an Org Auth Token. Revoke an organization's org auth token, so it can no longer authenticate requests. The revocation is recorded in the organization's audit log. Revoking a token that was already revoked returns 404. Token scopes (any one): org:admin, org:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.authTokens.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `token_id` | `number \| string` | Yes | The ID of the org auth token to revoke. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## list
+
+`authTokens.list`
+
+List an Organization's Org Auth Tokens. Return an organization's active org auth tokens, most recently used first, with tokens that were never used last. The list is not paginated. The response never includes a token's value, only its last four characters. The full token is returned once, by the request that creates it. Token scopes (any one): org:admin, org:read, org:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.authTokens.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    scopes?: (string | null)[] | null,
+    tokenLastCharacters?: string | null | null,
+    dateCreated?: string | null,
+    dateLastUsed?: string | null | null,
+    projectLastUsedId?: string | null | null,
+    token?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

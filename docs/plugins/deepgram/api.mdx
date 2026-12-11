@@ -1,0 +1,2371 @@
+---
+title: "Deepgram API reference"
+sidebarTitle: "API"
+description: "API reference for the Deepgram plugin in Corsair: every `deepgram.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Audio
+
+### generate
+
+`audio.generate`
+
+Flux Text to Speech (batch).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deepgram.api.audio.generate({ model: 'flux-alexis-en', text: 'Spring products are available now.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mip_opt_out` | `boolean` | No | Opts out requests from the Deepgram Model Improvement Program. Refer to our Docs for pricing impacts before setting this to true. https://dpgr.am/deepgram-mip |
+| `tag` | `string \| string[]` | No | — |
+| `bit_rate` | `8000 \| 16000 \| 24000 \| 32000 \| 40000 \| 48000 \| number \| number` | No | — |
+| `container` | `none \| wav \| wav \| wav \| ogg` | No | — |
+| `encoding` | `linear16 \| flac \| mulaw \| alaw \| mp3 \| opus \| aac` | No | — |
+| `expressivity` | `0 \| 1 \| 2 \| -2 \| -1` | No | — |
+| `model` | `string` | Yes | Flux TTS model used to synthesize the submitted text, in the form `flux-{voice}-{language}` (for example, `flux-alexis-en`). Required; unlike the v1 (Aura) endpoint there is no default and only flux models are accepted. |
+| `normalize_volume` | `boolean` | No | Normalizes the loudness of the generated speech to a consistent level across voices and requests. On by default; set to `false` to opt out. Peak limiting is applied either way. |
+| `sample_rate` | `8000 \| 16000 \| 24000 \| 32000 \| 44100 \| 48000 \| 8000 \| 16000 \| 8000 \| 16000 \| 8000 \| 16000 \| 22050 \| 32000 \| 48000` | No | — |
+| `speed` | `number` | No | Speaking rate multiplier that adjusts the pace of generated speech while preserving natural prosody and voice quality. Accepted values run `0.5` to `1.5` in `0.05` increments. Not yet supported in all languages. When the text contains an inline pause marker, speed is capped at `1.15` (`PAUSE_SPEED_CAP_EXCEEDED` above that). A value other than `1.0` cannot be combined with inline pronunciation controls (`CONTROL_COMBINATION_INVALID`). |
+| `priority` | `low` | No | — |
+| `text` | `string` | Yes | The text content to be converted to speech. For English, German, Dutch, French, Hindi, Italian, Japanese, Portuguese, Russian and Spanish, the server normalizes the text (numbers, dates, abbreviations) before synthesis; the other languages are in Early Access without text normalization, so write numbers and dates out in words. May contain inline pause controls (`\\{pause:500ms\\}`, 500-3000 ms in 100 ms steps, at most 8 per request) and inline pronunciation controls (`\\{"word": "...", "pronounce": "<IPA>"\\}`, Early Access). Pronunciation cannot be combined with pause or with a `speed` other than `1.0`, and `speed` is capped at `1.15` when a pause is present. See [Speed, Pause, Pronunciation](https://developers.deepgram.com/docs/tts-voice-controls). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### generateLegacy
+
+`audio.generateLegacy`
+
+Text to Speech transformation.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deepgram.api.audio.generateLegacy({ text: 'Spring products are available now.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mip_opt_out` | `boolean` | No | Opts out requests from the Deepgram Model Improvement Program. Refer to our Docs for pricing impacts before setting this to true. https://dpgr.am/deepgram-mip |
+| `tag` | `string \| string[]` | No | — |
+| `bit_rate` | `32000 \| 48000 \| number \| number` | No | — |
+| `container` | `none \| wav \| wav \| wav \| ogg` | No | — |
+| `encoding` | `linear16 \| flac \| mulaw \| alaw \| mp3 \| opus \| aac` | No | — |
+| `model` | `aura-angus-en \| aura-arcas-en \| aura-asteria-en \| aura-athena-en \| aura-helios-en \| aura-hera-en \| aura-luna-en \| aura-orion-en \| aura-orpheus-en \| aura-perseus-en \| aura-stella-en \| aura-zeus-en \| aura-2-amalthea-en \| aura-2-andromeda-en \| aura-2-apollo-en \| aura-2-arcas-en \| aura-2-aries-en \| aura-2-asteria-en \| aura-2-athena-en \| aura-2-atlas-en \| aura-2-aurora-en \| aura-2-callista-en \| aura-2-cora-en \| aura-2-cordelia-en \| aura-2-delia-en \| aura-2-draco-en \| aura-2-electra-en \| aura-2-harmonia-en \| aura-2-helena-en \| aura-2-hera-en \| aura-2-hermes-en \| aura-2-hyperion-en \| aura-2-iris-en \| aura-2-janus-en \| aura-2-juno-en \| aura-2-jupiter-en \| aura-2-luna-en \| aura-2-mars-en \| aura-2-minerva-en \| aura-2-neptune-en \| aura-2-odysseus-en \| aura-2-ophelia-en \| aura-2-orion-en \| aura-2-orpheus-en \| aura-2-pandora-en \| aura-2-phoebe-en \| aura-2-pluto-en \| aura-2-saturn-en \| aura-2-selene-en \| aura-2-thalia-en \| aura-2-theia-en \| aura-2-vesta-en \| aura-2-zeus-en \| aura-2-agustina-es \| aura-2-alvaro-es \| aura-2-antonia-es \| aura-2-aquila-es \| aura-2-carina-es \| aura-2-celeste-es \| aura-2-diana-es \| aura-2-estrella-es \| aura-2-gloria-es \| aura-2-javier-es \| aura-2-luciano-es \| aura-2-nestor-es \| aura-2-olivia-es \| aura-2-selena-es \| aura-2-silvia-es \| aura-2-sirio-es \| aura-2-valerio-es \| aura-2-aurelia-de \| aura-2-elara-de \| aura-2-fabian-de \| aura-2-julius-de \| aura-2-kara-de \| aura-2-lara-de \| aura-2-viktoria-de \| aura-2-beatrix-nl \| aura-2-cornelia-nl \| aura-2-daphne-nl \| aura-2-hestia-nl \| aura-2-lars-nl \| aura-2-leda-nl \| aura-2-rhea-nl \| aura-2-roman-nl \| aura-2-sander-nl \| aura-2-agathe-fr \| aura-2-hector-fr \| aura-2-cesare-it \| aura-2-cinzia-it \| aura-2-demetra-it \| aura-2-dionisio-it \| aura-2-elio-it \| aura-2-flavio-it \| aura-2-livia-it \| aura-2-maia-it \| aura-2-melia-it \| aura-2-ama-ja \| aura-2-ebisu-ja \| aura-2-fujin-ja \| aura-2-izanami-ja \| aura-2-uzume-ja` | No | — |
+| `sample_rate` | `8000 \| 16000 \| 24000 \| 32000 \| 48000 \| 8000 \| 16000 \| 8000 \| 16000 \| 22050 \| 48000` | No | — |
+| `speed` | `number` | No | Speaking rate multiplier that adjusts the pace of generated speech while preserving natural prosody and voice quality. Not yet supported in all languages. |
+| `text` | `string` | Yes | The text content to be converted to speech |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## Balances
+
+### get
+
+`balances.get`
+
+Get a Project Balance.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepgram.api.balances.get({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c', balance_id: '0381442c-e854-5bf2-aff3-fac85dce6fd0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `balance_id` | `string` | Yes | The unique identifier of the balance |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balance_id` | `string \| null` | No | The unique identifier of the balance |
+| `amount` | `number \| null` | No | The amount of the balance |
+| `units` | `string \| null` | No | The units of the balance, such as "USD" |
+| `purchase_order_id` | `string \| null` | No | Description or reference of the purchase |
+
+
+
+---
+
+### list
+
+`balances.list`
+
+Get Project Balances.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepgram.api.balances.list({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balances` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="balances full type">
+
+```text
+{
+  balance_id?: string | null,
+  amount?: number | null,
+  units?: string | null,
+  purchase_order_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Billing
+
+### listBreakdowns
+
+`billing.listBreakdowns`
+
+Get Project Billing Breakdown.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepgram.api.billing.listBreakdowns({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `start` | `string` | No | Start date of the requested date range. Format accepted is YYYY-MM-DD |
+| `end` | `string` | No | End date of the requested date range. Format accepted is YYYY-MM-DD |
+| `accessor` | `string` | No | Filter for requests where a specific accessor was used |
+| `deployment` | `hosted \| beta \| self-hosted` | No | Deployment type for the requests |
+| `tag` | `string` | No | Filter for requests where a specific tag was used |
+| `line_item` | `string` | No | Filter requests by line item (e.g. streaming::nova-3) |
+| `grouping` | `(accessor \| deployment \| line_item \| tags)[]` | No | Group billing breakdown by one or more dimensions (accessor, deployment, line_item, tags) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string \| null` | No | Start date of the billing summmary period |
+| `end` | `string \| null` | No | End date of the billing summary period |
+| `resolution` | `object \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="resolution full type">
+
+```text
+{
+  units?: string | null,
+  amount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  dollars?: string | null,
+  grouping?: {
+    start?: string | null,
+    end?: string | null,
+    accessor?: string | null | null,
+    deployment?: string | null | null,
+    line_item?: string | null | null,
+    tags?: string[] | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Configurations
+
+### create
+
+`configurations.create`
+
+Create an Agent Configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.deepgram.api.configurations.create({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c', config: '{"language":"en","listen":{"provider":{"type":"deepgram","model":"nova-3"}},"think":{"provider":{"type":"open_ai","model":"gpt-4o-mini"}},"speak":{"provider":{"type":"deepgram","version":"v2","model":"flux-kit-en"}}}' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `config` | `string` | Yes | A valid JSON string representing the agent block of a Settings message |
+| `metadata` | `Record<string, string>` | No | A map of arbitrary key-value pairs for labeling or organizing the agent configuration |
+| `api_version` | `number` | No | API version. Defaults to 1 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string \| null` | No | The unique identifier of the newly created agent configuration |
+| `config` | `object \| null` | No | The parsed agent configuration object |
+| `metadata` | `Record<string, string> \| null` | No | Metadata associated with the agent configuration |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`configurations.delete`
+
+Delete an Agent Configuration.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deepgram.api.configurations.delete({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c', agent_id: '3fd64fbe-e013-58ea-a474-6ec713d8d4d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `agent_id` | `string` | Yes | The unique identifier of the agent configuration |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### get
+
+`configurations.get`
+
+Get an Agent Configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepgram.api.configurations.get({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c', agent_id: '3fd64fbe-e013-58ea-a474-6ec713d8d4d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `agent_id` | `string` | Yes | The unique identifier of the agent configuration |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string \| null` | No | The unique identifier of the agent configuration |
+| `config` | `object \| null` | No | The agent configuration object |
+| `metadata` | `Record<string, string> \| null` | No | A map of arbitrary key-value pairs for labeling or organizing the agent configuration |
+| `created_at` | `string \| null` | No | Timestamp when the configuration was created |
+| `updated_at` | `string \| null` | No | Timestamp when the configuration was last updated |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`configurations.list`
+
+List Agent Configurations.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepgram.api.configurations.list({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agents` | `object[] \| null` | No | A list of agent configurations for the project |
+
+<AccordionGroup>
+<Accordion title="agents full type">
+
+```text
+{
+  agent_id?: string | null,
+  config?: {
+  } | null,
+  metadata?: Record<string, string> | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`configurations.update`
+
+Update Agent Metadata.
+
+**Risk:** `write`
+
+```ts
+await corsair.deepgram.api.configurations.update({
+	project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c',
+	agent_id: '3fd64fbe-e013-58ea-a474-6ec713d8d4d3',
+	metadata: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `agent_id` | `string` | Yes | The unique identifier of the agent configuration |
+| `metadata` | `Record<string, string>` | Yes | A map of string key-value pairs to associate with this agent configuration |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string \| null` | No | The unique identifier of the agent configuration |
+| `config` | `object \| null` | No | The agent configuration object |
+| `metadata` | `Record<string, string> \| null` | No | A map of arbitrary key-value pairs for labeling or organizing the agent configuration |
+| `created_at` | `string \| null` | No | Timestamp when the configuration was created |
+| `updated_at` | `string \| null` | No | Timestamp when the configuration was last updated |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Fields
+
+### listForBilling
+
+`fields.listForBilling`
+
+List Project Billing Fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepgram.api.fields.listForBilling({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `start` | `string` | No | Start date of the requested date range. Format accepted is YYYY-MM-DD |
+| `end` | `string` | No | End date of the requested date range. Format accepted is YYYY-MM-DD |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accessors` | `string[] \| null` | No | List of accessor UUIDs for the time period |
+| `deployments` | `string[] \| null` | No | List of deployment types for the time period |
+| `tags` | `string[] \| null` | No | List of tags for the time period |
+| `line_items` | `Record<string, string> \| null` | No | Map of line item names to human-readable descriptions for the time period |
+
+
+
+---
+
+### listForUsage
+
+`fields.listForUsage`
+
+List Project Usage Fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepgram.api.fields.listForUsage({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `start` | `string` | No | Start date of the requested date range. Format accepted is YYYY-MM-DD |
+| `end` | `string` | No | End date of the requested date range. Format accepted is YYYY-MM-DD |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `string[] \| null` | No | List of tags associated with the project |
+| `models` | `object[] \| null` | No | List of models available for the project. |
+| `processing_methods` | `string[] \| null` | No | Processing methods supported by the API |
+| `features` | `string[] \| null` | No | API features available to the project |
+
+<AccordionGroup>
+<Accordion title="models full type">
+
+```text
+{
+  name?: string | null,
+  language?: string | null,
+  version?: string | null,
+  model_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Invites
+
+### create
+
+`invites.create`
+
+Create a Project Invite.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deepgram.api.invites.create({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c', email: 'ada@example.com', scope: 'member' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `email` | `string` | Yes | The email address of the invitee |
+| `scope` | `string` | Yes | The scope of the invitee |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | confirmation message |
+
+
+
+---
+
+### delete
+
+`invites.delete`
+
+Delete a Project Invite.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deepgram.api.invites.delete({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c', email: 'ada@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `email` | `string` | Yes | The email address of the member |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | confirmation message |
+
+
+
+---
+
+### list
+
+`invites.list`
+
+List Project Invites.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepgram.api.invites.list({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invites` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invites full type">
+
+```text
+{
+  email?: string | null,
+  scope?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Keys
+
+### create
+
+`keys.create`
+
+Create a Project Key.
+
+**Risk:** `write`
+
+```ts
+await corsair.deepgram.api.keys.create({
+	project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c',
+	comment: 'northwind-comment',
+	scopes: ['usage:read'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `comment` | `string` | Yes | — |
+| `scopes` | `string[]` | Yes | — |
+| `tags` | `string[]` | No | — |
+| `expiration_date` | `string` | No | — |
+| `time_to_live_in_seconds` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_key_id` | `string \| null` | No | The unique identifier of the API key |
+| `key` | `string \| null` | No | The API key |
+| `comment` | `string \| null` | No | A comment for the API key |
+| `scopes` | `string[] \| null` | No | The scopes for the API key |
+| `tags` | `string[] \| null` | No | The tags for the API key |
+| `expiration_date` | `string \| null` | No | The expiration date of the API key |
+
+
+
+---
+
+### delete
+
+`keys.delete`
+
+Delete a Project Key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deepgram.api.keys.delete({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c', key_id: '3eba019b-857f-59d4-9319-f19578b786a8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `key_id` | `string` | Yes | The unique identifier of the API key |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`keys.get`
+
+Retrieves information about a specified API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepgram.api.keys.get({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c', key_id: '3eba019b-857f-59d4-9319-f19578b786a8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `key_id` | `string` | Yes | The unique identifier of the API key |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `item` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="item full type">
+
+```text
+{
+  member?: {
+    member_id?: string | null,
+    email?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    api_key?: {
+      api_key_id?: string | null,
+      comment?: string | null,
+      scopes?: string[] | null,
+      tags?: string[] | null,
+      expiration_date?: string | null,
+      created?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`keys.list`
+
+Retrieves all API keys associated with the specified project.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepgram.api.keys.list({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `status` | `active \| expired` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_keys` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="api_keys full type">
+
+```text
+{
+  member?: {
+    member_id?: string | null,
+    email?: string | null
+  } | null,
+  api_key?: {
+    api_key_id?: string | null,
+    comment?: string | null,
+    scopes?: string[] | null,
+    created?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Media
+
+### transcribe
+
+`media.transcribe`
+
+Transcribe and analyze pre-recorded audio and video.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deepgram.api.media.transcribe({ url: 'https://dpgr.am/spacewalk.wav' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callback` | `string` | No | URL to which we'll make the callback request |
+| `callback_method` | `POST \| PUT` | No | — |
+| `extra` | `string \| string[]` | No | — |
+| `sentiment` | `boolean` | No | Recognizes the sentiment throughout a transcript or text |
+| `summarize` | `v2 \| boolean` | No | — |
+| `tag` | `string \| string[]` | No | — |
+| `topics` | `boolean` | No | Detect topics throughout a transcript or text |
+| `custom_topic` | `string \| string[]` | No | — |
+| `custom_topic_mode` | `extended \| strict` | No | — |
+| `intents` | `boolean` | No | Recognizes speaker intent throughout a transcript or text |
+| `custom_intent` | `string \| string[]` | No | — |
+| `custom_intent_mode` | `extended \| strict` | No | — |
+| `detect_entities` | `boolean` | No | Identifies and extracts key entities from content in submitted audio |
+| `detect_language` | `boolean \| string[]` | No | — |
+| `diarize` | `boolean` | No | Deprecated: use `diarize_model` instead. Recognize speaker changes. Each word in the transcript will be assigned a speaker number starting at 0. |
+| `diarize_model` | `latest \| v1 \| v2` | No | — |
+| `dictation` | `boolean` | No | Dictation mode for controlling formatting with dictated speech |
+| `encoding` | `linear16 \| flac \| mulaw \| amr-nb \| amr-wb \| opus \| speex \| g729` | No | — |
+| `filler_words` | `boolean` | No | Filler Words can help transcribe interruptions in your audio, like "uh" and "um" |
+| `keyterm` | `string[]` | No | Key term prompting improves recognition of specialized terminology and brands. Only compatible with Nova-3. `keyterm` accepts plain terms only. Unlike the legacy `keywords` feature, it does not support weights or intensifiers. Appending one (for example, `keyterm=term:0.15`) is not rejected—the weight is silently ignored and the entire value is treated as a literal keyterm. To boost multiple separate keyterms, repeat the `keyterm` parameter (for example, `keyterm=term1&keyterm=term2`). To boost one multi-word phrase as a single keyterm, join the words with `%20` or `+` (for example, `keyterm=customer%20service`). Do not separate keyterms with commas, semicolons, or line breaks. |
+| `keywords` | `string \| string[]` | No | — |
+| `language` | `string` | No | The [BCP-47 language tag](https://tools.ietf.org/html/bcp47) that hints at the primary spoken language. Depending on the Model and API endpoint you choose only certain languages are available |
+| `language_hint` | `string \| string[]` | No | — |
+| `measurements` | `boolean` | No | Spoken measurements will be converted to their corresponding abbreviations |
+| `model` | `nova-3 \| nova-3-general \| nova-3-medical \| nova-2 \| nova-2-general \| nova-2-meeting \| nova-2-finance \| nova-2-conversationalai \| nova-2-voicemail \| nova-2-video \| nova-2-medical \| nova-2-drivethru \| nova-2-automotive \| nova \| nova-general \| nova-phonecall \| nova-medical \| enhanced \| enhanced-general \| enhanced-meeting \| enhanced-phonecall \| enhanced-finance \| base \| meeting \| phonecall \| finance \| conversationalai \| voicemail \| video \| string` | No | — |
+| `multichannel` | `boolean` | No | Transcribe each audio channel independently |
+| `numerals` | `boolean` | No | Numerals converts numbers from written format to numerical format |
+| `paragraphs` | `boolean` | No | Splits audio into paragraphs to improve transcript readability |
+| `profanity_filter` | `boolean` | No | Profanity Filter looks for recognized profanity and converts it to the nearest recognized non-profane word or removes it from the transcript completely |
+| `punctuate` | `boolean` | No | Add punctuation and capitalization to the transcript |
+| `redact` | `string \| (pci \| pii \| numbers)[]` | No | — |
+| `redact_usage` | `boolean` | No | Replaces the values of user-supplied text parameters (`keyterm`, `keywords`, `replace`, `search`, `extra`, `custom_topic`, and `custom_intent`) with `[REDACTED]` in this request's usage records. Does not affect transcription, the response, `tag`, or `callback`. Independent of `mip_opt_out`. https://developers.deepgram.com/docs/redact-usage |
+| `replace` | `string \| string[]` | No | — |
+| `search` | `string \| string[]` | No | — |
+| `smart_format` | `boolean` | No | Apply formatting to transcript output. When set to true, additional formatting will be applied to transcripts to improve readability |
+| `utterances` | `boolean` | No | Segments speech into meaningful semantic units |
+| `utt_split` | `number` | No | Seconds to wait before detecting a pause between words in submitted audio |
+| `version` | `latest \| string` | No | — |
+| `mip_opt_out` | `boolean` | No | Opts out requests from the Deepgram Model Improvement Program. Refer to our Docs for pricing impacts before setting this to true. https://dpgr.am/deepgram-mip |
+| `url` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  metadata?: {
+    transaction_key?: string | null,
+    request_id?: string | null,
+    sha256?: string | null,
+    created?: string | null,
+    duration?: number | null,
+    channels?: number | null,
+    models?: string[] | null,
+    model_info?: {
+    } | null,
+    diarize_info?: {
+      model_uuid?: string | null,
+      arch?: string | null
+    } | null,
+    summary_info?: {
+      model_uuid?: string | null,
+      input_tokens?: number | null,
+      output_tokens?: number | null
+    } | null,
+    sentiment_info?: {
+      model_uuid?: string | null,
+      input_tokens?: number | null,
+      output_tokens?: number | null
+    } | null,
+    topics_info?: {
+      model_uuid?: string | null,
+      input_tokens?: number | null,
+      output_tokens?: number | null
+    } | null,
+    intents_info?: {
+      model_uuid?: string | null,
+      input_tokens?: number | null,
+      output_tokens?: number | null
+    } | null,
+    tags?: string[] | null
+  } | null,
+  results?: {
+    channels?: {
+      search?: {
+        query?: string | null,
+        hits?: {
+          confidence?: string | null,
+          start?: string | null,
+          end?: string | null,
+          snippet?: string | null
+        }[] | null
+      }[] | null,
+      alternatives?: {
+        transcript?: string | null,
+        confidence?: number | null,
+        languages?: string[] | null,
+        languages_hinted?: string[] | null,
+        words?: {
+          word?: string | null,
+          start?: string | null,
+          end?: string | null,
+          confidence?: string | null,
+          language?: string | null,
+          speaker?: number | null,
+          speaker_confidence?: string | null
+        }[] | null,
+        paragraphs?: {
+          transcript?: string | null,
+          paragraphs?: {
+            sentences?: {
+              text?: string | null,
+              start?: string | null,
+              end?: string | null
+            }[] | null,
+            speaker?: number | null,
+            num_words?: number | null,
+            start?: string | null,
+            end?: string | null
+          }[] | null
+        } | null,
+        entities?: {
+          label?: string | null,
+          value?: string | null,
+          raw_value?: string | null,
+          confidence?: string | null,
+          start_word?: string | null,
+          end_word?: string | null
+        }[] | null,
+        summaries?: {
+          summary?: string | null,
+          start_word?: string | null,
+          end_word?: string | null
+        }[] | null,
+        topics?: {
+          text?: string | null,
+          start_word?: string | null,
+          end_word?: string | null,
+          topics?: string[] | null
+        }[] | null
+      }[] | null,
+      detected_language?: string | null
+    }[] | null,
+    utterances?: {
+      start?: string | null,
+      end?: string | null,
+      confidence?: string | null,
+      channel?: number | null,
+      transcript?: string | null,
+      languages?: string[] | null,
+      words?: {
+        word?: string | null,
+        start?: string | null,
+        end?: string | null,
+        confidence?: string | null,
+        language?: string | null,
+        speaker?: number | null,
+        speaker_confidence?: string | null,
+        punctuated_word?: string | null
+      }[] | null,
+      speaker?: number | null,
+      id?: string | null
+    }[] | null,
+    summary?: {
+      result?: string | null,
+      short?: string | null
+    } | null,
+    topics?: {
+      segments?: {
+        text?: string | null,
+        start_word?: number | null,
+        end_word?: number | null,
+        topics?: {
+          topic?: string | null,
+          confidence_score?: number | null
+        }[] | null
+      }[] | null
+    } | null,
+    intents?: {
+      segments?: {
+        text?: string | null,
+        start_word?: number | null,
+        end_word?: number | null,
+        intents?: {
+          intent?: string | null,
+          confidence_score?: number | null
+        }[] | null
+      }[] | null
+    } | null,
+    sentiments?: {
+      segments?: {
+        text?: string | null,
+        start_word?: number | null,
+        end_word?: number | null,
+        sentiment?: string | null,
+        sentiment_score?: number | null
+      }[] | null,
+      average?: {
+        sentiment?: string | null,
+        sentiment_score?: number | null
+      } | null
+    } | null
+  } | null
+} | {
+  request_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Members
+
+### delete
+
+`members.delete`
+
+Delete a Project Member.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deepgram.api.members.delete({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c', member_id: '4db57fdc-c9ea-5c44-97bb-7036982a0675' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `member_id` | `string` | Yes | The unique identifier of the Member |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | confirmation message |
+
+
+
+---
+
+### list
+
+`members.list`
+
+List Project Members.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepgram.api.members.list({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  member_id?: string | null,
+  scopes?: string[] | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Models
+
+### get
+
+`models.get`
+
+Get a specific Model.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepgram.api.models.get({ model_id: '20a6ed72-91b9-57ec-a1e9-53798ff53c42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | The specific UUID of the model |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  canonical_name?: string | null,
+  architecture?: string | null,
+  languages?: string[] | null,
+  version?: string | null,
+  uuid?: string | null,
+  batch?: boolean | null,
+  streaming?: boolean | null,
+  formatted_output?: boolean | null
+} | {
+  name?: string | null,
+  canonical_name?: string | null,
+  architecture?: string | null,
+  languages?: string[] | null,
+  version?: string | null,
+  uuid?: string | null,
+  metadata?: {
+    accent?: string | null,
+    age?: string | null,
+    color?: string | null,
+    image?: string | null,
+    sample?: string | null,
+    tags?: string[] | null,
+    use_cases?: string[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getForProject
+
+`models.getForProject`
+
+Returns metadata for a specific model.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepgram.api.models.getForProject({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c', model_id: '20a6ed72-91b9-57ec-a1e9-53798ff53c42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `model_id` | `string` | Yes | The specific UUID of the model |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  canonical_name?: string | null,
+  architecture?: string | null,
+  languages?: string[] | null,
+  version?: string | null,
+  uuid?: string | null,
+  batch?: boolean | null,
+  streaming?: boolean | null,
+  formatted_output?: boolean | null
+} | {
+  name?: string | null,
+  canonical_name?: string | null,
+  architecture?: string | null,
+  languages?: string[] | null,
+  version?: string | null,
+  uuid?: string | null,
+  metadata?: {
+    accent?: string | null,
+    age?: string | null,
+    color?: string | null,
+    image?: string | null,
+    sample?: string | null,
+    tags?: string[] | null,
+    use_cases?: string[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`models.list`
+
+Returns metadata on all the latest public models.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepgram.api.models.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_outdated` | `boolean` | No | returns non-latest versions of models |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stt` | `object[] \| null` | No | — |
+| `tts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stt full type">
+
+```text
+{
+  name?: string | null,
+  canonical_name?: string | null,
+  architecture?: string | null,
+  languages?: string[] | null,
+  version?: string | null,
+  uuid?: string | null,
+  batch?: boolean | null,
+  streaming?: boolean | null,
+  formatted_output?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tts full type">
+
+```text
+{
+  name?: string | null,
+  canonical_name?: string | null,
+  architecture?: string | null,
+  languages?: string[] | null,
+  version?: string | null,
+  uuid?: string | null,
+  metadata?: {
+    accent?: string | null,
+    age?: string | null,
+    color?: string | null,
+    image?: string | null,
+    sample?: string | null,
+    tags?: string[] | null,
+    use_cases?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listForAgents
+
+`models.listForAgents`
+
+List Agent Think Models.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepgram.api.models.listForAgents({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `models` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="models full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    provider?: any | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    provider?: any | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    provider?: any | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    provider?: any | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    provider?: any | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    provider?: any | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    provider?: any | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listForProject
+
+`models.listForProject`
+
+Returns metadata on all the latest models that a specific project has access to, including non-public models.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepgram.api.models.listForProject({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `include_outdated` | `boolean` | No | returns non-latest versions of models |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stt` | `object[] \| null` | No | — |
+| `tts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stt full type">
+
+```text
+{
+  name?: string | null,
+  canonical_name?: string | null,
+  architecture?: string | null,
+  languages?: string[] | null,
+  version?: string | null,
+  uuid?: string | null,
+  batch?: boolean | null,
+  streaming?: boolean | null,
+  formatted_output?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tts full type">
+
+```text
+{
+  name?: string | null,
+  canonical_name?: string | null,
+  architecture?: string | null,
+  languages?: string[] | null,
+  version?: string | null,
+  uuid?: string | null,
+  metadata?: {
+    accent?: string | null,
+    age?: string | null,
+    color?: string | null,
+    image?: string | null,
+    sample?: string | null,
+    tags?: string[] | null,
+    use_cases?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Projects
+
+### delete
+
+`projects.delete`
+
+Deletes the specified project.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deepgram.api.projects.delete({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Confirmation message |
+
+
+
+---
+
+### get
+
+`projects.get`
+
+Retrieves information about the specified project.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepgram.api.projects.get({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `limit` | `number` | No | Number of results to return per page. Default 10. Range [1,1000] |
+| `page` | `number` | No | Navigate and return the results to retrieve specific portions of information of the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| null` | No | The unique identifier of the project |
+| `mip_opt_out` | `boolean \| null` | No | Model Improvement Program opt-out |
+| `name` | `string \| null` | No | The name of the project |
+
+
+
+---
+
+### leave
+
+`projects.leave`
+
+Removes the authenticated account from the specific project.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deepgram.api.projects.leave({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | confirmation message |
+
+
+
+---
+
+### list
+
+`projects.list`
+
+Retrieves basic information about the projects associated with the API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepgram.api.projects.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projects` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  project_id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`projects.update`
+
+Updates the name or other properties of an existing project.
+
+**Risk:** `write`
+
+```ts
+await corsair.deepgram.api.projects.update({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `name` | `string` | No | The name of the project |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | confirmation message |
+
+
+
+---
+
+## Purchases
+
+### list
+
+`purchases.list`
+
+List Project Purchases.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepgram.api.purchases.list({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `limit` | `number` | No | Number of results to return per page. Default 10. Range [1,1000] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orders` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  order_id?: string | null,
+  expiration?: string | null,
+  created?: string | null,
+  amount?: string | null,
+  units?: string | null,
+  order_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Requests
+
+### get
+
+`requests.get`
+
+Get a Project Request.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepgram.api.requests.get({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c', request_id: '7da2cbcb-f72c-56ef-ad01-f0acca188996' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `request_id` | `string` | Yes | The unique identifier of the request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request` | `object \| null` | No | A single request |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+  request_id?: string | null,
+  project_uuid?: string | null,
+  created?: string | null,
+  path?: string | null,
+  api_key_id?: string | null,
+  response?: {
+  } | null,
+  code?: number | null,
+  deployment?: string | null,
+  callback?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`requests.list`
+
+List Project Requests.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepgram.api.requests.list({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `start` | `string` | No | Start date of the requested date range. Formats accepted are YYYY-MM-DD, YYYY-MM-DDTHH:MM:SS, or YYYY-MM-DDTHH:MM:SS+HH:MM |
+| `end` | `string` | No | End date of the requested date range. Formats accepted are YYYY-MM-DD, YYYY-MM-DDTHH:MM:SS, or YYYY-MM-DDTHH:MM:SS+HH:MM |
+| `limit` | `number` | No | Number of results to return per page. Default 10. Range [1,1000] |
+| `page` | `number` | No | Navigate and return the results to retrieve specific portions of information of the response |
+| `accessor` | `string` | No | Filter for requests where a specific accessor was used |
+| `request_id` | `string` | No | Filter for a specific request id |
+| `deployment` | `hosted \| beta \| self-hosted` | No | Deployment type for the requests |
+| `endpoint` | `listen \| read \| speak \| agent` | No | — |
+| `method` | `sync \| async \| streaming` | No | Method type for the request |
+| `status` | `succeeded \| failed` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | The page number of the paginated response |
+| `limit` | `number \| null` | No | The number of results per page |
+| `requests` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  request_id?: string | null,
+  project_uuid?: string | null,
+  created?: string | null,
+  path?: string | null,
+  api_key_id?: string | null,
+  response?: {
+  } | null,
+  code?: number | null,
+  deployment?: string | null,
+  callback?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Scopes
+
+### list
+
+`scopes.list`
+
+List Project Member Scopes.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepgram.api.scopes.list({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c', member_id: '4db57fdc-c9ea-5c44-97bb-7036982a0675' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `member_id` | `string` | Yes | The unique identifier of the Member |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scopes` | `string[] \| null` | No | The API scopes of the member |
+
+
+
+---
+
+### update
+
+`scopes.update`
+
+Update Project Member Scopes.
+
+**Risk:** `write`
+
+```ts
+await corsair.deepgram.api.scopes.update({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c', member_id: '4db57fdc-c9ea-5c44-97bb-7036982a0675', scope: 'member' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `member_id` | `string` | Yes | The unique identifier of the Member |
+| `scope` | `string` | Yes | A scope to update |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | confirmation message |
+
+
+
+---
+
+## Text
+
+### analyze
+
+`text.analyze`
+
+Analyze text content.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deepgram.api.text.analyze({ text: 'The call was resolved on Tuesday.', summarize: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `callback` | `string` | No | URL to which we'll make the callback request |
+| `callback_method` | `POST \| PUT` | No | — |
+| `sentiment` | `boolean` | No | Recognizes the sentiment throughout a transcript or text |
+| `summarize` | `v2 \| boolean` | No | — |
+| `tag` | `string \| string[]` | No | — |
+| `topics` | `boolean` | No | Detect topics throughout a transcript or text |
+| `custom_topic` | `string \| string[]` | No | — |
+| `custom_topic_mode` | `extended \| strict` | No | — |
+| `intents` | `boolean` | No | Recognizes speaker intent throughout a transcript or text |
+| `custom_intent` | `string \| string[]` | No | — |
+| `custom_intent_mode` | `extended \| strict` | No | — |
+| `language` | `string` | No | The [BCP-47 language tag](https://tools.ietf.org/html/bcp47) that hints at the primary spoken language. Depending on the Model and API endpoint you choose only certain languages are available |
+| `url` | `string` | No | A URL pointing to the text source |
+| `text` | `string` | No | The plain text to analyze |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `results` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  metadata?: {
+    request_id?: string | null,
+    created?: string | null,
+    language?: string | null,
+    summary_info?: {
+      model_uuid?: string | null,
+      input_tokens?: number | null,
+      output_tokens?: number | null
+    } | null,
+    sentiment_info?: {
+      model_uuid?: string | null,
+      input_tokens?: number | null,
+      output_tokens?: number | null
+    } | null,
+    topics_info?: {
+      model_uuid?: string | null,
+      input_tokens?: number | null,
+      output_tokens?: number | null
+    } | null,
+    intents_info?: {
+      model_uuid?: string | null,
+      input_tokens?: number | null,
+      output_tokens?: number | null
+    } | null
+  } | null,
+  request_id?: string | null,
+  created?: string | null,
+  language?: string | null,
+  summary_info?: {
+    model_uuid?: string | null,
+    input_tokens?: number | null,
+    output_tokens?: number | null
+  } | null,
+  sentiment_info?: {
+    model_uuid?: string | null,
+    input_tokens?: number | null,
+    output_tokens?: number | null
+  } | null,
+  topics_info?: {
+    model_uuid?: string | null,
+    input_tokens?: number | null,
+    output_tokens?: number | null
+  } | null,
+  intents_info?: {
+    model_uuid?: string | null,
+    input_tokens?: number | null,
+    output_tokens?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  summary?: {
+    results?: {
+      summary?: {
+        text?: string | null
+      } | null
+    } | null,
+    text?: string | null
+  } | null,
+  topics?: {
+    segments?: {
+      text?: string | null,
+      start_word?: number | null,
+      end_word?: number | null,
+      topics?: {
+        topic?: string | null,
+        confidence_score?: number | null
+      }[] | null
+    }[] | null
+  } | null,
+  intents?: {
+    segments?: {
+      text?: string | null,
+      start_word?: number | null,
+      end_word?: number | null,
+      intents?: {
+        intent?: string | null,
+        confidence_score?: number | null
+      }[] | null
+    }[] | null
+  } | null,
+  sentiments?: {
+    segments?: {
+      text?: string | null,
+      start_word?: number | null,
+      end_word?: number | null,
+      sentiment?: string | null,
+      sentiment_score?: number | null
+    }[] | null,
+    average?: {
+      sentiment?: string | null,
+      sentiment_score?: number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tokens
+
+### grant
+
+`tokens.grant`
+
+Token-based Authentication.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deepgram.api.tokens.grant({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ttl_seconds` | `number` | No | Time to live in seconds for the token. Defaults to 30 seconds. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string \| null` | No | JSON Web Token (JWT) |
+| `expires_in` | `number \| null` | No | Time in seconds until the JWT expires |
+
+
+
+---
+
+## Usage
+
+### getBreakdown
+
+`usage.getBreakdown`
+
+Get Project Usage Breakdown.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepgram.api.usage.getBreakdown({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `start` | `string` | No | Start date of the requested date range. Format accepted is YYYY-MM-DD |
+| `end` | `string` | No | End date of the requested date range. Format accepted is YYYY-MM-DD |
+| `grouping` | `accessor \| endpoint \| feature_set \| models \| method \| tags \| deployment` | No | — |
+| `accessor` | `string` | No | Filter for requests where a specific accessor was used |
+| `alternatives` | `boolean` | No | Filter for requests where alternatives were used |
+| `callback_method` | `boolean` | No | Filter for requests where callback method was used |
+| `callback` | `boolean` | No | Filter for requests where callback was used |
+| `channels` | `boolean` | No | Filter for requests where channels were used |
+| `custom_intent_mode` | `boolean` | No | Filter for requests where custom intent mode was used |
+| `custom_intent` | `boolean` | No | Filter for requests where custom intent was used |
+| `custom_topic_mode` | `boolean` | No | Filter for requests where custom topic mode was used |
+| `custom_topic` | `boolean` | No | Filter for requests where custom topic was used |
+| `deployment` | `hosted \| beta \| self-hosted` | No | Deployment type for the requests |
+| `detect_entities` | `boolean` | No | Filter for requests where detect entities was used |
+| `detect_language` | `boolean` | No | Filter for requests where detect language was used |
+| `diarize` | `boolean` | No | Filter for requests where diarize was used |
+| `dictation` | `boolean` | No | Filter for requests where dictation was used |
+| `encoding` | `boolean` | No | Filter for requests where encoding was used |
+| `endpoint` | `listen \| read \| speak \| agent` | No | — |
+| `extra` | `boolean` | No | Filter for requests where extra was used |
+| `filler_words` | `boolean` | No | Filter for requests where filler words was used |
+| `intents` | `boolean` | No | Filter for requests where intents was used |
+| `keyterm` | `boolean` | No | Filter for requests where keyterm was used |
+| `keywords` | `boolean` | No | Filter for requests where keywords was used |
+| `language` | `boolean` | No | Filter for requests where language was used |
+| `measurements` | `boolean` | No | Filter for requests where measurements were used |
+| `method` | `sync \| async \| streaming` | No | Method type for the request |
+| `model` | `string` | No | Filter for requests where a specific model uuid was used |
+| `multichannel` | `boolean` | No | Filter for requests where multichannel was used |
+| `numerals` | `boolean` | No | Filter for requests where numerals were used |
+| `paragraphs` | `boolean` | No | Filter for requests where paragraphs were used |
+| `profanity_filter` | `boolean` | No | Filter for requests where profanity filter was used |
+| `punctuate` | `boolean` | No | Filter for requests where punctuate was used |
+| `redact` | `boolean` | No | Filter for requests where redact was used |
+| `replace` | `boolean` | No | Filter for requests where replace was used |
+| `sample_rate` | `boolean` | No | Filter for requests where sample rate was used |
+| `search` | `boolean` | No | Filter for requests where search was used |
+| `sentiment` | `boolean` | No | Filter for requests where sentiment was used |
+| `smart_format` | `boolean` | No | Filter for requests where smart format was used |
+| `summarize` | `boolean` | No | Filter for requests where summarize was used |
+| `tag` | `string` | No | Filter for requests where a specific tag was used |
+| `topics` | `boolean` | No | Filter for requests where topics was used |
+| `utt_split` | `boolean` | No | Filter for requests where utt split was used |
+| `utterances` | `boolean` | No | Filter for requests where utterances was used |
+| `version` | `boolean` | No | Filter for requests where version was used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string \| null` | No | Start date of the usage period |
+| `end` | `string \| null` | No | End date of the usage period |
+| `resolution` | `object \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="resolution full type">
+
+```text
+{
+  units?: string | null,
+  amount?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  hours?: string | null,
+  total_hours?: string | null,
+  agent_hours?: string | null,
+  tokens_in?: number | null,
+  tokens_out?: number | null,
+  tts_characters?: number | null,
+  requests?: number | null,
+  grouping?: {
+    start?: string | null,
+    end?: string | null,
+    accessor?: string | null | null,
+    endpoint?: string | null | null,
+    feature_set?: string | null | null,
+    models?: string[] | null,
+    method?: string | null | null,
+    tags?: string[] | null | null,
+    deployment?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Variables
+
+### create
+
+`variables.create`
+
+Create an Agent Variable.
+
+**Risk:** `write`
+
+```ts
+await corsair.deepgram.api.variables.create({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c', key: 'DG_API_TIMEOUT', value: 30 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `key` | `string` | Yes | The variable name, following the DG_&lt;VARIABLE_NAME&gt; format |
+| `value` | `JsonValue` | Yes | — |
+| `api_version` | `number` | No | API version. Defaults to 1 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variable_id` | `string \| null` | No | The unique identifier of the variable |
+| `key` | `string \| null` | No | The variable name, following the DG_&lt;VARIABLE_NAME&gt; format |
+| `value` | `any \| null` | No | The value to substitute. Can be any valid JSON type |
+| `created_at` | `string \| null` | No | Timestamp when the variable was created |
+| `updated_at` | `string \| null` | No | Timestamp when the variable was last updated |
+
+
+
+---
+
+### delete
+
+`variables.delete`
+
+Delete an Agent Variable.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deepgram.api.variables.delete({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c', variable_id: '9ba7b39d-797d-5545-bbd0-9eb3c5b679ed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `variable_id` | `string` | Yes | The unique identifier of the agent variable |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### get
+
+`variables.get`
+
+Get an Agent Variable.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepgram.api.variables.get({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c', variable_id: '9ba7b39d-797d-5545-bbd0-9eb3c5b679ed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `variable_id` | `string` | Yes | The unique identifier of the agent variable |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variable_id` | `string \| null` | No | The unique identifier of the variable |
+| `key` | `string \| null` | No | The variable name, following the DG_&lt;VARIABLE_NAME&gt; format |
+| `value` | `any \| null` | No | The value to substitute. Can be any valid JSON type |
+| `created_at` | `string \| null` | No | Timestamp when the variable was created |
+| `updated_at` | `string \| null` | No | Timestamp when the variable was last updated |
+
+
+
+---
+
+### list
+
+`variables.list`
+
+List Agent Variables.
+
+**Risk:** `read`
+
+```ts
+await corsair.deepgram.api.variables.list({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variables` | `object[] \| null` | No | A list of agent variables for the project |
+
+<AccordionGroup>
+<Accordion title="variables full type">
+
+```text
+{
+  variable_id?: string | null,
+  key?: string | null,
+  value?: any | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`variables.update`
+
+Update an Agent Variable.
+
+**Risk:** `write`
+
+```ts
+await corsair.deepgram.api.variables.update({ project_id: 'a9ca2378-b6c7-4961-bef8-b649a52e8b4c', variable_id: '9ba7b39d-797d-5545-bbd0-9eb3c5b679ed', value: 'organic cotton' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The unique identifier of the project |
+| `variable_id` | `string` | Yes | The unique identifier of the agent variable |
+| `value` | `JsonValue` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variable_id` | `string \| null` | No | The unique identifier of the variable |
+| `key` | `string \| null` | No | The variable name, following the DG_&lt;VARIABLE_NAME&gt; format |
+| `value` | `any \| null` | No | The value to substitute. Can be any valid JSON type |
+| `created_at` | `string \| null` | No | Timestamp when the variable was created |
+| `updated_at` | `string \| null` | No | Timestamp when the variable was last updated |
+
+
+
+---
+

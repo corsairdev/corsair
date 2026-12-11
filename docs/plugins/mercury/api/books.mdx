@@ -1,0 +1,4409 @@
+---
+title: "Mercury API: Books"
+sidebarTitle: "Books"
+description: "Mercury API reference for Books: 43 `mercury.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mercury API reference](/plugins/mercury/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createBills
+
+`books.createBills`
+
+Create a bill (accounts payable). Mercury POST /api/v1/books/bills.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.books.createBills({
+	dueDate: '2026-05-01',
+	effectiveDate: '2026-04-01',
+	lines: [{ ledgerId: '4d60e2f3-41ed-510a-a429-f2b9fe368199', description: 'April office supplies', amount: 1 }],
+	vendor: { tag: 'counterpartyId', contents: '9bf8a020-4bdb-4bc2-abd7-10814a42d78b' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `idempotency-key` | `string` | No | — |
+| `dueDate` | `string` | Yes | — |
+| `effectiveDate` | `string` | Yes | — |
+| `lines` | `object[]` | Yes | Line items for the bill. At least one is required. |
+| `notes` | `string \| null` | No | Optional notes or memo for the bill. |
+| `referenceNumber` | `string` | No | Human-readable reference number (e.g. the vendor's bill number). Optional; an omitted, null, empty, or whitespace-only value is treated as absent, and leading and trailing whitespace is stripped. |
+| `vendor` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  amount: number,
+  description: string,
+  ledgerId: string
+}[]
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  contents: string,
+  tag: counterpartyId
+} | {
+  contents: string,
+  tag: recipientId
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amountRemaining` | `number \| null` | No | A dollar amount |
+| `displayStatus` | `string \| null` | No | — |
+| `dueDate` | `string \| null \| null` | No | — |
+| `effectiveDate` | `string \| null` | No | — |
+| `grossAmount` | `number \| null` | No | A dollar amount |
+| `id` | `string \| null` | No | The identifier of the bill. |
+| `lines` | `object[] \| null` | No | The line items. |
+| `notes` | `string \| null \| null` | No | The bill's notes or memo. Omitted when it has none. |
+| `paymentApplications` | `object[] \| null` | No | The payments applied. Empty when none. |
+| `referenceNumber` | `string \| null \| null` | No | The bill number. Omitted when it has none. |
+| `status` | `string \| null` | No | — |
+| `vendor` | `object \| null` | No | The vendor a bill is owed to. The id is the Books counterparty id (never a Bill Pay recipient id); the name is inlined because there is no public counterparties endpoint yet, so a bare id would be unusable. |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  amount?: number | null,
+  description?: string | null,
+  id?: string | null,
+  ledgerId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paymentApplications full type">
+
+```text
+{
+  amount?: number | null,
+  lineEntryId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCloses
+
+`books.createCloses`
+
+Close the books. Mercury POST /api/v1/books/closes.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mercury.api.books.createCloses({ closeDate: '2026-04-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `closeDate` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `closeDate` | `string \| null` | No | — |
+
+
+
+---
+
+## createInvoices
+
+`books.createInvoices`
+
+Create an invoice (accounts receivable). Mercury POST /api/v1/books/invoices.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.books.createInvoices({
+	customer: 'fdc81a9f-bc48-4936-aac2-44a6bb28be10',
+	dueDate: '2026-05-01',
+	effectiveDate: '2026-04-01',
+	lines: [{ ledgerId: '4d60e2f3-41ed-510a-a429-f2b9fe368199', description: 'April office supplies', amount: 1 }],
+	referenceNumber: 'REF-1042',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `idempotency-key` | `string` | No | — |
+| `customer` | `string` | Yes | The customer who will receive the invoice. Use the /api/v1/ar/customers endpoint to list your customers and find the corresponding id, or create a new customer first. |
+| `dueDate` | `string` | Yes | — |
+| `effectiveDate` | `string` | Yes | — |
+| `lines` | `object[]` | Yes | The line items (the Line items table of the form). At least one is required. |
+| `notes` | `string \| null` | No | An optional internal note, not shown to the customer. |
+| `referenceNumber` | `string` | Yes | The invoice number, as in the Invoice number field of the form (for example `INV-1042`): the number the business gives the invoice and its customer sees. Required, 1 to 299 characters; leading and trailing whitespace is stripped. With the Mercury Invoicing integration it becomes the Mercury Invoicing invoice number and must be unique among all of the organization's Mercury invoices, of any status. Without it, it is stored only in Books, which rejects a second invoice with the same invoice number for the same customer. |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  amount: number,
+  description: string,
+  ledgerId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  amountRemaining?: number | null,
+  customer?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  displayStatus?: string | null,
+  dueDate?: string | null | null,
+  effectiveDate?: string | null,
+  grossAmount?: number | null,
+  id?: string | null,
+  lines?: {
+    amount?: number | null,
+    description?: string | null,
+    id?: string | null,
+    ledgerId?: string | null
+  }[] | null,
+  notes?: string | null | null,
+  paymentApplications?: {
+    amount?: number | null,
+    lineEntryId?: string | null
+  }[] | null,
+  referenceNumber?: string | null | null,
+  status?: string | null
+} | {
+  customer?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  dueDate?: string | null,
+  effectiveDate?: string | null,
+  grossAmount?: number | null,
+  message?: string | null,
+  referenceNumber?: string | null,
+  syncStatus?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createJournalEntries
+
+`books.createJournalEntries`
+
+Create multiple journal entries. Mercury POST /api/v1/books/journal-entries.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.books.createJournalEntries({
+	body: [{
+		datetime: '2026-04-01T10:00:00Z',
+		description: 'April office supplies',
+		lineEntries: [{
+			amount: 1,
+			debitCredit: 'debit',
+			description: 'April office supplies',
+			ledgerId: '4d60e2f3-41ed-510a-a429-f2b9fe368199',
+		}],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `expand` | `lineEntries \| lineEntriesTransactions \| lineEntriesLedger \| lineEntriesOpposingLedgerIds \| lineEntriesPaymentApplications \| lineEntriesLinePaymentApplications \| accrualSource \| transfer \| autocatResult` | No | Comma-separated list of expandable paths. `lineEntriesLinePaymentApplications` is deprecated: it is still accepted and expands `lineEntries`, but no line-level payment applications. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  datetime: string,
+  description: string,
+  lineEntries: {
+    amount: number,
+    debitCredit: debit | credit,
+    description: string,
+    ledgerId: string,
+    tagIds?: string[] | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journalEntries` | `object[] \| null` | No | The created journal entries |
+
+<AccordionGroup>
+<Accordion title="journalEntries full type">
+
+```text
+{
+  accrualSource?: {
+    amountOutstanding?: number | null,
+    amountPaid?: number | null,
+    billPayInvoiceAttachment?: {
+      downloadUrl?: string | null,
+      fileName?: string | null,
+      id?: string | null
+    } | null | null,
+    displayStatus?: string | null,
+    dueDate?: string | null | null,
+    effectiveDate?: string | null,
+    externalId?: string | null | null,
+    externalPartyId?: {
+      contents?: string | null,
+      tag?: string | null
+    } | {
+      contents?: string | null,
+      tag?: string | null
+    } | null | null,
+    files?: {
+      fileName?: string | null,
+      id?: string | null
+    }[] | null | null,
+    grossAmount?: number | null,
+    id?: string | null | null,
+    journalEntryIds?: string[] | null,
+    lines?: {
+      accountId?: string | null,
+      accrualSourceId?: string | null,
+      amount?: number | null,
+      description?: string | null,
+      externalId?: string | null | null,
+      id?: string | null,
+      lineNumber?: number | null
+    }[] | null | null,
+    needsActionReason?: string | null | null,
+    notes?: string | null | null,
+    paymentApplications?: {
+      adjustments?: {
+        accrualAdjustmentId?: string | null,
+        amount?: number | null,
+        creditAccountId?: string | null,
+        debitAccountId?: string | null
+      }[] | null,
+      lineEntry?: {
+        journalEntryDescription?: string | null,
+        journalEntryId?: string | null,
+        lineEntryAmount?: number | null,
+        lineEntryDescription?: string | null,
+        lineEntryId?: string | null
+      } | null,
+      matchedAmount?: number | null,
+      paymentApplicationId?: string | null,
+      sourceType?: string | null,
+      status?: string | null
+    }[] | null | null,
+    referenceNumber?: string | null | null,
+    status?: string | null,
+    type?: string | null,
+    unappliedPayments?: {
+      amount?: number | null,
+      needsActionReason?: string | null
+    }[] | null | null
+  } | null | null,
+  autocatResult?: {
+    confidence?: number | null,
+    createdAt?: string | null,
+    id?: string | null,
+    ledgerId?: string | null,
+    method?: string | null,
+    ruleId?: string | null | null
+  } | null | null,
+  categorizationStatus?: string | null,
+  creationDate?: string | null,
+  creationSource?: string | null,
+  datetime?: string | null,
+  description?: string | null,
+  id?: string | null,
+  isOpeningBalance?: boolean | null,
+  lineEntries?: {
+    accrualSource?: {
+      amountOutstanding?: number | null,
+      amountPaid?: number | null,
+      displayStatus?: string | null,
+      dueDate?: string | null | null,
+      effectiveDate?: string | null,
+      externalId?: string | null | null,
+      externalPartyId?: {
+        contents?: string | null,
+        tag?: string | null
+      } | {
+        contents?: string | null,
+        tag?: string | null
+      } | null | null,
+      grossAmount?: number | null,
+      id?: string | null,
+      lines?: {
+        accountId?: string | null,
+        accrualSourceId?: string | null,
+        amount?: number | null,
+        description?: string | null,
+        externalId?: string | null | null,
+        id?: string | null,
+        lineNumber?: number | null
+      }[] | null | null,
+      notes?: string | null | null,
+      referenceNumber?: string | null | null,
+      status?: string | null,
+      type?: string | null
+    } | null | null,
+    amount?: number | null,
+    categorizationStatus?: string | null,
+    datetime?: string | null,
+    debitCredit?: string | null,
+    description?: string | null | null,
+    editable?: boolean | null,
+    id?: string | null,
+    journalEntryDescription?: string | null,
+    journalEntryId?: string | null,
+    ledgerId?: string | null,
+    ledgerName?: string | null,
+    opposingLedgerIds?: string[] | null | null,
+    paymentApplications?: {
+      accrualSource?: {
+        accrualSourceId?: string | null,
+        effectiveDate?: string | null,
+        externalId?: string | null | null,
+        externalPartyId?: {
+          contents?: string | null,
+          tag?: string | null
+        } | {
+          contents?: string | null,
+          tag?: string | null
+        } | null | null,
+        grossAmount?: number | null,
+        referenceNumber?: string | null | null,
+        type?: string | null
+      } | null | null,
+      adjustments?: {
+        accrualAdjustmentId?: string | null,
+        amount?: number | null,
+        creditAccountId?: string | null,
+        debitAccountId?: string | null
+      }[] | null,
+      matchedAmount?: number | null,
+      paymentApplicationId?: string | null,
+      sourceType?: string | null,
+      status?: string | null,
+      unappliedPayment?: {
+        lineEntryId?: string | null
+      } | null | null
+    }[] | null | null,
+    relatedLineEntryId?: string | null | null,
+    sortOrder?: number | null | null,
+    tags?: {
+      id?: string | null,
+      name?: string | null,
+      tagGroupId?: string | null
+    }[] | null | null,
+    transaction?: {
+      amount?: number | null,
+      attachments?: {
+        downloadUrl?: string | null,
+        fileName?: string | null,
+        id?: string | null
+      }[] | null | null,
+      cardLastFourDigits?: string | null | null,
+      categorizationMethod?: string | null | null,
+      counterpartyName?: string | null | null,
+      customCategoryId?: string | null | null,
+      customCategoryName?: string | null | null,
+      datetime?: string | null,
+      description?: string | null,
+      externalMetadataId?: string | null | null,
+      id?: string | null,
+      journalEntryId?: string | null | null,
+      ledgerId?: string | null | null,
+      lineEntryId?: string | null | null,
+      merchantType?: {
+        category?: string | null,
+        display?: string | null,
+        icon?: string | null
+      } | null | null,
+      note?: string | null | null,
+      opposingLineEntryIds?: string[] | null | null,
+      personal?: boolean | null,
+      postedStatus?: string | null,
+      reviewStatus?: string | null,
+      sourceAccountId?: string | null,
+      teamMemberId?: string | null | null,
+      teamMemberName?: string | null | null,
+      transactionMethodKind?: string | null | null
+    } | null | null,
+    transactionId?: string | null | null
+  }[] | null | null,
+  lineEntryIds?: string[] | null | null,
+  reviewStatus?: string | null,
+  reviewStatusSetAt?: string | null | null,
+  transfer?: {
+    fromEntry?: {
+      datetime?: string | null,
+      description?: string | null,
+      journalEntryId?: string | null,
+      lineEntries?: {
+        accrualSource?: {
+          amountOutstanding?: number | null,
+          amountPaid?: number | null,
+          displayStatus?: string | null,
+          dueDate?: string | null | null,
+          effectiveDate?: string | null,
+          externalId?: string | null | null,
+          externalPartyId?: {
+            contents?: string | null,
+            tag?: string | null
+          } | {
+            contents?: string | null,
+            tag?: string | null
+          } | null | null,
+          grossAmount?: number | null,
+          id?: string | null,
+          lines?: {
+            accountId?: string | null,
+            accrualSourceId?: string | null,
+            amount?: number | null,
+            description?: string | null,
+            externalId?: string | null | null,
+            id?: string | null,
+            lineNumber?: number | null
+          }[] | null | null,
+          notes?: string | null | null,
+          referenceNumber?: string | null | null,
+          status?: string | null,
+          type?: string | null
+        } | null | null,
+        amount?: number | null,
+        categorizationStatus?: string | null,
+        datetime?: string | null,
+        debitCredit?: string | null,
+        description?: string | null | null,
+        editable?: boolean | null,
+        id?: string | null,
+        journalEntryDescription?: string | null,
+        journalEntryId?: string | null,
+        ledgerId?: string | null,
+        ledgerName?: string | null,
+        opposingLedgerIds?: string[] | null | null,
+        paymentApplications?: {
+          accrualSource?: {
+            accrualSourceId?: string | null,
+            effectiveDate?: string | null,
+            externalId?: string | null | null,
+            externalPartyId?: {
+              contents?: string | null,
+              tag?: string | null
+            } | {
+              contents?: string | null,
+              tag?: string | null
+            } | null | null,
+            grossAmount?: number | null,
+            referenceNumber?: string | null | null,
+            type?: string | null
+          } | null | null,
+          adjustments?: {
+            accrualAdjustmentId?: string | null,
+            amount?: number | null,
+            creditAccountId?: string | null,
+            debitAccountId?: string | null
+          }[] | null,
+          matchedAmount?: number | null,
+          paymentApplicationId?: string | null,
+          sourceType?: string | null,
+          status?: string | null,
+          unappliedPayment?: {
+            lineEntryId?: string | null
+          } | null | null
+        }[] | null | null,
+        relatedLineEntryId?: string | null | null,
+        sortOrder?: number | null | null,
+        tags?: {
+          id?: string | null,
+          name?: string | null,
+          tagGroupId?: string | null
+        }[] | null | null,
+        transaction?: {
+          amount?: number | null,
+          attachments?: {
+            downloadUrl?: string | null,
+            fileName?: string | null,
+            id?: string | null
+          }[] | null | null,
+          cardLastFourDigits?: string | null | null,
+          categorizationMethod?: string | null | null,
+          counterpartyName?: string | null | null,
+          customCategoryId?: string | null | null,
+          customCategoryName?: string | null | null,
+          datetime?: string | null,
+          description?: string | null,
+          externalMetadataId?: string | null | null,
+          id?: string | null,
+          journalEntryId?: string | null | null,
+          ledgerId?: string | null | null,
+          lineEntryId?: string | null | null,
+          merchantType?: {
+            category?: string | null,
+            display?: string | null,
+            icon?: string | null
+          } | null | null,
+          note?: string | null | null,
+          opposingLineEntryIds?: string[] | null | null,
+          personal?: boolean | null,
+          postedStatus?: string | null,
+          reviewStatus?: string | null,
+          sourceAccountId?: string | null,
+          teamMemberId?: string | null | null,
+          teamMemberName?: string | null | null,
+          transactionMethodKind?: string | null | null
+        } | null | null,
+        transactionId?: string | null | null
+      }[] | null
+    } | null,
+    toEntry?: {
+      datetime?: string | null,
+      description?: string | null,
+      journalEntryId?: string | null,
+      lineEntries?: {
+        accrualSource?: {
+          amountOutstanding?: number | null,
+          amountPaid?: number | null,
+          displayStatus?: string | null,
+          dueDate?: string | null | null,
+          effectiveDate?: string | null,
+          externalId?: string | null | null,
+          externalPartyId?: {
+            contents?: string | null,
+            tag?: string | null
+          } | {
+            contents?: string | null,
+            tag?: string | null
+          } | null | null,
+          grossAmount?: number | null,
+          id?: string | null,
+          lines?: {
+            accountId?: string | null,
+            accrualSourceId?: string | null,
+            amount?: number | null,
+            description?: string | null,
+            externalId?: string | null | null,
+            id?: string | null,
+            lineNumber?: number | null
+          }[] | null | null,
+          notes?: string | null | null,
+          referenceNumber?: string | null | null,
+          status?: string | null,
+          type?: string | null
+        } | null | null,
+        amount?: number | null,
+        categorizationStatus?: string | null,
+        datetime?: string | null,
+        debitCredit?: string | null,
+        description?: string | null | null,
+        editable?: boolean | null,
+        id?: string | null,
+        journalEntryDescription?: string | null,
+        journalEntryId?: string | null,
+        ledgerId?: string | null,
+        ledgerName?: string | null,
+        opposingLedgerIds?: string[] | null | null,
+        paymentApplications?: {
+          accrualSource?: {
+            accrualSourceId?: string | null,
+            effectiveDate?: string | null,
+            externalId?: string | null | null,
+            externalPartyId?: {
+              contents?: string | null,
+              tag?: string | null
+            } | {
+              contents?: string | null,
+              tag?: string | null
+            } | null | null,
+            grossAmount?: number | null,
+            referenceNumber?: string | null | null,
+            type?: string | null
+          } | null | null,
+          adjustments?: {
+            accrualAdjustmentId?: string | null,
+            amount?: number | null,
+            creditAccountId?: string | null,
+            debitAccountId?: string | null
+          }[] | null,
+          matchedAmount?: number | null,
+          paymentApplicationId?: string | null,
+          sourceType?: string | null,
+          status?: string | null,
+          unappliedPayment?: {
+            lineEntryId?: string | null
+          } | null | null
+        }[] | null | null,
+        relatedLineEntryId?: string | null | null,
+        sortOrder?: number | null | null,
+        tags?: {
+          id?: string | null,
+          name?: string | null,
+          tagGroupId?: string | null
+        }[] | null | null,
+        transaction?: {
+          amount?: number | null,
+          attachments?: {
+            downloadUrl?: string | null,
+            fileName?: string | null,
+            id?: string | null
+          }[] | null | null,
+          cardLastFourDigits?: string | null | null,
+          categorizationMethod?: string | null | null,
+          counterpartyName?: string | null | null,
+          customCategoryId?: string | null | null,
+          customCategoryName?: string | null | null,
+          datetime?: string | null,
+          description?: string | null,
+          externalMetadataId?: string | null | null,
+          id?: string | null,
+          journalEntryId?: string | null | null,
+          ledgerId?: string | null | null,
+          lineEntryId?: string | null | null,
+          merchantType?: {
+            category?: string | null,
+            display?: string | null,
+            icon?: string | null
+          } | null | null,
+          note?: string | null | null,
+          opposingLineEntryIds?: string[] | null | null,
+          personal?: boolean | null,
+          postedStatus?: string | null,
+          reviewStatus?: string | null,
+          sourceAccountId?: string | null,
+          teamMemberId?: string | null | null,
+          teamMemberName?: string | null | null,
+          transactionMethodKind?: string | null | null
+        } | null | null,
+        transactionId?: string | null | null
+      }[] | null
+    } | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createLedgers
+
+`books.createLedgers`
+
+Create ledgers (general ledger accounts). Mercury POST /api/v1/books/ledgers.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.books.createLedgers({
+	ledgers: [{
+		name: 'Northwind Labs',
+		type: 'asset',
+		subType: 'currentAssets',
+		debitCredit: 'debit',
+		sortCode: '200000',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `ledgers` | `object[]` | Yes | The ledgers to create, from 1 to 100 ('maxBooksAPILedgerWrites'). |
+
+<AccordionGroup>
+<Accordion title="ledgers full type">
+
+```text
+{
+  debitCredit: debit | credit,
+  name: string,
+  parentId?: string | null,
+  sortCode: string,
+  subType: currentAssets | nonCurrentAssets | transfersBetweenAccounts | uncategorizedAssets | currentLiabilities | nonCurrentLiabilities | equity | operatingRevenues | otherIncome | costOfGoodsSold | operatingExpenses | otherExpenses | retainedEarnings,
+  type: asset | liability | equity | revenue | expense
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `failedCount` | `number \| null` | No | How many items in `results` failed, each with an `error`. Zero exactly when every item succeeded. `succeededCount` plus `failedCount` always equals the number of `results`. |
+| `results` | `object[] \| null` | No | One result per requested ledger, in request order. A failed item does not fail the others. |
+| `succeededCount` | `number \| null` | No | How many items in `results` succeeded. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null | null,
+  ledger?: {
+    debitCredit?: string | null,
+    deletable?: boolean | null,
+    deleteBlockedReason?: string | null | null,
+    editable?: boolean | null,
+    financialAccountType?: string | null | null,
+    id?: string | null,
+    isRequired?: boolean | null,
+    name?: string | null,
+    openingBalance?: number | null | null,
+    parentId?: string | null | null,
+    requiredLedgerPurpose?: string | null | null,
+    sortCode?: string | null,
+    subType?: string | null,
+    type?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createLineEntryPaymentApplications
+
+`books.createLineEntryPaymentApplications`
+
+Match a transaction to bills or invoices. Mercury POST /api/v1/books/line-entry/&#123;lineEntryId&#125;/payment-applications.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.books.createLineEntryPaymentApplications({
+	lineEntryId: '362f3c77-e3ec-5e52-8f22-ab64a50d6cd0',
+	applications: [{ amount: 1, billId: '26e67bc6-353e-4790-9bf4-393a43b32738' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lineEntryId` | `string` | Yes | unique id for a line entry; emitted as base-58, but a base-16 UUID is also accepted |
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `adjustments` | `object[] \| null` | No | Adjustments on the line entry itself rather than on a bill or invoice, such as closing out an overpayment, at most 100. |
+| `applications` | `object[]` | Yes | The bills, or the invoices, the line entry pays, from 1 to 100, each at most once. |
+
+<AccordionGroup>
+<Accordion title="adjustments full type">
+
+```text
+{
+  amount: number,
+  ledgerId: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="applications full type">
+
+```text
+{
+  adjustments?: {
+    amount: number,
+    ledgerId: string
+  }[] | null,
+  amount: number,
+  billId?: string | null,
+  invoiceId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bills` | `object[] \| null` | No | The bills the request matched or unmatched. Empty when the request matched invoices or the unmatch removed no bill. |
+| `invoices` | `object[] \| null` | No | The invoices the request matched or unmatched. Empty when the request matched bills or the unmatch removed no invoice. |
+| `lineEntry` | `object \| null` | No | The line entry after the match or unmatch. |
+| `payrollRuns` | `object[] \| null` | No | The payroll runs the unmatch removed, one per run, whether the line entry was matched to the whole run or to its lines. Always empty for a match. |
+
+<AccordionGroup>
+<Accordion title="bills full type">
+
+```text
+{
+  amountAdjusted?: number | null,
+  amountOutstanding?: number | null,
+  amountPaid?: number | null,
+  displayStatus?: string | null,
+  id?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="invoices full type">
+
+```text
+{
+  amountAdjusted?: number | null,
+  amountOutstanding?: number | null,
+  amountPaid?: number | null,
+  displayStatus?: string | null,
+  id?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lineEntry full type">
+
+```text
+{
+  amount?: number | null,
+  amountAdjusted?: number | null,
+  amountApplied?: number | null,
+  id?: string | null,
+  journalEntryId?: string | null,
+  transactionId?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payrollRuns full type">
+
+```text
+{
+  amountAdjusted?: number | null,
+  amountOutstanding?: number | null,
+  amountPaid?: number | null,
+  displayStatus?: string | null,
+  id?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createPayrollRunsPayments
+
+`books.createPayrollRunsPayments`
+
+Match a payment to payroll runs. Mercury POST /api/v1/books/payroll-runs/payments.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.books.createPayrollRunsPayments({
+	applications: [{ payrollRunId: 'de4e3179-536a-5432-aa06-3b6da9d7668b', amount: 1 }],
+	lineEntryId: '362f3c77-e3ec-5e52-8f22-ab64a50d6cd0',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `adjustments` | `object[] \| null` | No | Adjustments on the line entry itself, for any part of the payment no payroll run accounts for, such as a bank fee, at most 100. |
+| `applications` | `object[]` | Yes | One item per payroll run the withdrawal paid: at least 1 and at most 100 items, with no `payrollRunId` repeated. |
+| `lineEntryId` | `string` | Yes | The line entry of the bank withdrawal that paid the payroll runs, as `getBooksTransactions` and `getBooksTransaction` return its `lineEntryId`. |
+
+<AccordionGroup>
+<Accordion title="adjustments full type">
+
+```text
+{
+  amount: number,
+  ledgerId: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="applications full type">
+
+```text
+{
+  adjustments?: {
+    amount: number,
+    ledgerId: string
+  }[] | null,
+  amount: number,
+  payrollRunId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mercury accepted the call; it answered with no body. |
+
+
+
+---
+
+## createRules
+
+`books.createRules`
+
+Create a categorization rule. Mercury POST /api/v1/books/rules.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.books.createRules({
+	conditions: [{
+		tag: 'amount',
+		contents: { operator: 'lessThan', amount: 1 },
+	}],
+	outputs: [{
+		tag: 'setLedger',
+		contents: { ledgerId: '4d60e2f3-41ed-510a-a429-f2b9fe368199' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `conditions` | `object[]` | Yes | The conditions a transaction must match, from 1 to 10. Every condition must match (logical AND); there is no OR, so an "any of" rule is written as separate rules. The organization may not already have a rule with the same conditions. |
+| `outputs` | `object[]` | Yes | What the rule applies to a matching transaction: at most one output of each kind, so today exactly one `setLedger`. Its ledger must be one the caller may edit in this Books instance. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+(
+  {
+    contents: {
+      amount: number,
+      operator: lessThan | lessThanOrEqualTo | greaterThan | greaterThanOrEqualTo | equalTo
+    },
+    tag: amount
+  } | {
+    contents: {
+      contains: string
+    },
+    tag: description
+  } | {
+    contents: {
+      name: string
+    },
+    tag: counterparty
+  } | {
+    contents: {
+      debitCardId: string
+    },
+    tag: debitCard
+  } | {
+    contents: {
+      creditCardId: string
+    },
+    tag: creditCard
+  } | {
+    contents: {
+      userId: string
+    },
+    tag: user
+  } | {
+    contents: {
+      customCategoryId: string
+    },
+    tag: customCategory
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="outputs full type">
+
+```text
+{
+  contents: {
+    ledgerId: string
+  },
+  tag: setLedger
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule` | `object \| null` | No | A categorization rule: when a transaction matches all its `conditions`, Books applies its `outputs`, such as categorizing the transaction to a ledger. Only rules that Books can represent are listed: a rule with a condition or output outside this vocabulary (for example, an accounting-integration rule that sets a Mercury custom category), or whose GL account no longer maps to a Books ledger, is omitted. |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  conditions?: (
+    {
+      contents?: {
+        amount?: number | null,
+        operator?: string | null
+      } | null,
+      tag?: string | null
+    } | {
+      contents?: {
+        contains?: string | null
+      } | null,
+      tag?: string | null
+    } | {
+      contents?: {
+        name?: string | null
+      } | null,
+      tag?: string | null
+    } | {
+      contents?: {
+        debitCardId?: string | null
+      } | null,
+      tag?: string | null
+    } | {
+      contents?: {
+        creditCardId?: string | null
+      } | null,
+      tag?: string | null
+    } | {
+      contents?: {
+        userId?: string | null
+      } | null,
+      tag?: string | null
+    } | {
+      contents?: {
+        customCategoryId?: string | null
+      } | null,
+      tag?: string | null
+    }
+  )[] | null,
+  glCodeName?: string | null | null,
+  id?: string | null,
+  lastApplied?: string | null | null,
+  outputs?: {
+    contents?: {
+      ledgerId?: string | null
+    } | null,
+    tag?: string | null
+  }[] | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTransactionsCategorize
+
+`books.createTransactionsCategorize`
+
+Categorize or split transactions. Mercury POST /api/v1/books/transactions/categorize.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.books.createTransactionsCategorize({
+	items: [{
+		journalEntryId: 'c170875c-9040-527b-b041-7f61c9b6ae29',
+		splits: [{ ledgerId: '4d60e2f3-41ed-510a-a429-f2b9fe368199', amount: 1 }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `items` | `object[]` | Yes | The transactions to categorize, from 1 to 100, each at most once. Across all items, the splits may name at most 100 distinct ledgers. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  journalEntryId: string,
+  splits: {
+    amount: number,
+    description?: string | null,
+    ledgerId: string,
+    tagIds?: string[] | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | One per request item, in request order. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  categorizationLines?: {
+    amount?: number | null,
+    debitCredit?: string | null,
+    ledgerId?: string | null,
+    ledgerName?: string | null,
+    lineEntryId?: string | null
+  }[] | null,
+  journalEntryId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteManyJournalEntries
+
+`books.deleteManyJournalEntries`
+
+Delete multiple journal entries. Mercury DELETE /api/v1/books/journal-entries.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mercury.api.books.deleteManyJournalEntries({
+	journalEntryIds: ['c170875c-9040-527b-b041-7f61c9b6ae29'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `journalEntryIds` | `string[]` | Yes | A list of journal entry ids to delete |
+
+
+
+**Output:** `any`
+
+
+---
+
+## deleteManyLedgers
+
+`books.deleteManyLedgers`
+
+Delete ledgers (general ledger accounts). Mercury DELETE /api/v1/books/ledgers.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mercury.api.books.deleteManyLedgers({
+	ledgerIds: ['4d60e2f3-41ed-510a-a429-f2b9fe368199'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `ledgerIds` | `string[]` | Yes | The IDs of the ledgers to delete, from 1 to 100 distinct IDs, processed in order. List a child ledger before its parent: a parent that still has children when it is reached is not deleted. A repeated ID is processed once, at its first position. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `failedCount` | `number \| null` | No | How many items in `results` failed, each with an `error`. Zero exactly when every item succeeded. `succeededCount` plus `failedCount` always equals the number of `results`. |
+| `results` | `object[] \| null` | No | One result per distinct requested ledger ID, in request order. A failed item does not fail the others. |
+| `succeededCount` | `number \| null` | No | How many items in `results` succeeded. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  deleted?: boolean | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null | null,
+  ledgerId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteManyLineEntryPaymentApplications
+
+`books.deleteManyLineEntryPaymentApplications`
+
+Unmatch a transaction from its bills, invoices, or payroll runs. Mercury DELETE /api/v1/books/line-entry/&#123;lineEntryId&#125;/payment-applications.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mercury.api.books.deleteManyLineEntryPaymentApplications({ lineEntryId: '362f3c77-e3ec-5e52-8f22-ab64a50d6cd0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lineEntryId` | `string` | Yes | unique id for a line entry; emitted as base-58, but a base-16 UUID is also accepted |
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bills` | `object[] \| null` | No | The bills the request matched or unmatched. Empty when the request matched invoices or the unmatch removed no bill. |
+| `invoices` | `object[] \| null` | No | The invoices the request matched or unmatched. Empty when the request matched bills or the unmatch removed no invoice. |
+| `lineEntry` | `object \| null` | No | The line entry after the match or unmatch. |
+| `payrollRuns` | `object[] \| null` | No | The payroll runs the unmatch removed, one per run, whether the line entry was matched to the whole run or to its lines. Always empty for a match. |
+
+<AccordionGroup>
+<Accordion title="bills full type">
+
+```text
+{
+  amountAdjusted?: number | null,
+  amountOutstanding?: number | null,
+  amountPaid?: number | null,
+  displayStatus?: string | null,
+  id?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="invoices full type">
+
+```text
+{
+  amountAdjusted?: number | null,
+  amountOutstanding?: number | null,
+  amountPaid?: number | null,
+  displayStatus?: string | null,
+  id?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="lineEntry full type">
+
+```text
+{
+  amount?: number | null,
+  amountAdjusted?: number | null,
+  amountApplied?: number | null,
+  id?: string | null,
+  journalEntryId?: string | null,
+  transactionId?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payrollRuns full type">
+
+```text
+{
+  amountAdjusted?: number | null,
+  amountOutstanding?: number | null,
+  amountPaid?: number | null,
+  displayStatus?: string | null,
+  id?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteRule
+
+`books.deleteRule`
+
+Delete a categorization rule. Mercury DELETE /api/v1/books/rule/&#123;ruleId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mercury.api.books.deleteRule({ ruleId: '8aac1836-3018-58ab-9977-92bb4c14c789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleId` | `string` | Yes | The ID of the categorization rule, as returned by getBooksCategorizationRules. |
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mercury accepted the call; it answered with no body. |
+
+
+
+---
+
+## getBill
+
+`books.getBill`
+
+Retrieve a bill (accounts payable). Mercury GET /api/v1/books/bill/&#123;billId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.books.getBill({ billId: 'f9f2f44b-d1c4-51c3-9af4-bdfb3132f1cb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billId` | `string` | Yes | The ID of the bill to retrieve, as returned by getBooksBills or createBooksBill. |
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bill` | `object \| null` | No | A bill (accounts payable) recorded in Books, with its lines and the payments applied to it. |
+
+<AccordionGroup>
+<Accordion title="bill full type">
+
+```text
+{
+  amountRemaining?: number | null,
+  displayStatus?: string | null,
+  dueDate?: string | null | null,
+  effectiveDate?: string | null,
+  grossAmount?: number | null,
+  id?: string | null,
+  lines?: {
+    amount?: number | null,
+    description?: string | null,
+    id?: string | null,
+    ledgerId?: string | null
+  }[] | null,
+  notes?: string | null | null,
+  paymentApplications?: {
+    amount?: number | null,
+    lineEntryId?: string | null
+  }[] | null,
+  referenceNumber?: string | null | null,
+  status?: string | null,
+  vendor?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInvoice
+
+`books.getInvoice`
+
+Retrieve an invoice (accounts receivable). Mercury GET /api/v1/books/invoice/&#123;invoiceId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.books.getInvoice({ invoiceId: '6b802ba0-7d34-50a0-a198-cb1aa3482939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | The ID of the invoice to retrieve, as returned by getBooksInvoices or createBooksInvoice. |
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object \| null` | No | An invoice (accounts receivable) recorded in Books, with its lines and the payments applied to it. |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  amountRemaining?: number | null,
+  customer?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  displayStatus?: string | null,
+  dueDate?: string | null | null,
+  effectiveDate?: string | null,
+  grossAmount?: number | null,
+  id?: string | null,
+  lines?: {
+    amount?: number | null,
+    description?: string | null,
+    id?: string | null,
+    ledgerId?: string | null
+  }[] | null,
+  notes?: string | null | null,
+  paymentApplications?: {
+    amount?: number | null,
+    lineEntryId?: string | null
+  }[] | null,
+  referenceNumber?: string | null | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getJournalEntry
+
+`books.getJournalEntry`
+
+Retrieve a journal entry. Mercury GET /api/v1/books/journal-entry/&#123;journalEntryId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.books.getJournalEntry({ journalEntryId: 'c170875c-9040-527b-b041-7f61c9b6ae29' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journalEntryId` | `string` | Yes | unique id for a journal entry; emitted as base-58, but a base-16 UUID is also accepted |
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `expand` | `lineEntries \| lineEntriesTransactions \| lineEntriesLedger \| lineEntriesOpposingLedgerIds \| lineEntriesPaymentApplications \| lineEntriesLinePaymentApplications \| accrualSource \| transfer \| autocatResult` | No | Comma-separated list of expandable paths. `lineEntriesLinePaymentApplications` is deprecated: it is still accepted and expands `lineEntries`, but no line-level payment applications. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journalEntry` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="journalEntry full type">
+
+```text
+{
+  accrualSource?: {
+    amountOutstanding?: number | null,
+    amountPaid?: number | null,
+    billPayInvoiceAttachment?: {
+      downloadUrl?: string | null,
+      fileName?: string | null,
+      id?: string | null
+    } | null | null,
+    displayStatus?: string | null,
+    dueDate?: string | null | null,
+    effectiveDate?: string | null,
+    externalId?: string | null | null,
+    externalPartyId?: {
+      contents?: string | null,
+      tag?: string | null
+    } | {
+      contents?: string | null,
+      tag?: string | null
+    } | null | null,
+    files?: {
+      fileName?: string | null,
+      id?: string | null
+    }[] | null | null,
+    grossAmount?: number | null,
+    id?: string | null | null,
+    journalEntryIds?: string[] | null,
+    lines?: {
+      accountId?: string | null,
+      accrualSourceId?: string | null,
+      amount?: number | null,
+      description?: string | null,
+      externalId?: string | null | null,
+      id?: string | null,
+      lineNumber?: number | null
+    }[] | null | null,
+    needsActionReason?: string | null | null,
+    notes?: string | null | null,
+    paymentApplications?: {
+      adjustments?: {
+        accrualAdjustmentId?: string | null,
+        amount?: number | null,
+        creditAccountId?: string | null,
+        debitAccountId?: string | null
+      }[] | null,
+      lineEntry?: {
+        journalEntryDescription?: string | null,
+        journalEntryId?: string | null,
+        lineEntryAmount?: number | null,
+        lineEntryDescription?: string | null,
+        lineEntryId?: string | null
+      } | null,
+      matchedAmount?: number | null,
+      paymentApplicationId?: string | null,
+      sourceType?: string | null,
+      status?: string | null
+    }[] | null | null,
+    referenceNumber?: string | null | null,
+    status?: string | null,
+    type?: string | null,
+    unappliedPayments?: {
+      amount?: number | null,
+      needsActionReason?: string | null
+    }[] | null | null
+  } | null | null,
+  autocatResult?: {
+    confidence?: number | null,
+    createdAt?: string | null,
+    id?: string | null,
+    ledgerId?: string | null,
+    method?: string | null,
+    ruleId?: string | null | null
+  } | null | null,
+  categorizationStatus?: string | null,
+  creationDate?: string | null,
+  creationSource?: string | null,
+  datetime?: string | null,
+  description?: string | null,
+  id?: string | null,
+  isOpeningBalance?: boolean | null,
+  lineEntries?: {
+    accrualSource?: {
+      amountOutstanding?: number | null,
+      amountPaid?: number | null,
+      displayStatus?: string | null,
+      dueDate?: string | null | null,
+      effectiveDate?: string | null,
+      externalId?: string | null | null,
+      externalPartyId?: {
+        contents?: string | null,
+        tag?: string | null
+      } | {
+        contents?: string | null,
+        tag?: string | null
+      } | null | null,
+      grossAmount?: number | null,
+      id?: string | null,
+      lines?: {
+        accountId?: string | null,
+        accrualSourceId?: string | null,
+        amount?: number | null,
+        description?: string | null,
+        externalId?: string | null | null,
+        id?: string | null,
+        lineNumber?: number | null
+      }[] | null | null,
+      notes?: string | null | null,
+      referenceNumber?: string | null | null,
+      status?: string | null,
+      type?: string | null
+    } | null | null,
+    amount?: number | null,
+    categorizationStatus?: string | null,
+    datetime?: string | null,
+    debitCredit?: string | null,
+    description?: string | null | null,
+    editable?: boolean | null,
+    id?: string | null,
+    journalEntryDescription?: string | null,
+    journalEntryId?: string | null,
+    ledgerId?: string | null,
+    ledgerName?: string | null,
+    opposingLedgerIds?: string[] | null | null,
+    paymentApplications?: {
+      accrualSource?: {
+        accrualSourceId?: string | null,
+        effectiveDate?: string | null,
+        externalId?: string | null | null,
+        externalPartyId?: {
+          contents?: string | null,
+          tag?: string | null
+        } | {
+          contents?: string | null,
+          tag?: string | null
+        } | null | null,
+        grossAmount?: number | null,
+        referenceNumber?: string | null | null,
+        type?: string | null
+      } | null | null,
+      adjustments?: {
+        accrualAdjustmentId?: string | null,
+        amount?: number | null,
+        creditAccountId?: string | null,
+        debitAccountId?: string | null
+      }[] | null,
+      matchedAmount?: number | null,
+      paymentApplicationId?: string | null,
+      sourceType?: string | null,
+      status?: string | null,
+      unappliedPayment?: {
+        lineEntryId?: string | null
+      } | null | null
+    }[] | null | null,
+    relatedLineEntryId?: string | null | null,
+    sortOrder?: number | null | null,
+    tags?: {
+      id?: string | null,
+      name?: string | null,
+      tagGroupId?: string | null
+    }[] | null | null,
+    transaction?: {
+      amount?: number | null,
+      attachments?: {
+        downloadUrl?: string | null,
+        fileName?: string | null,
+        id?: string | null
+      }[] | null | null,
+      cardLastFourDigits?: string | null | null,
+      categorizationMethod?: string | null | null,
+      counterpartyName?: string | null | null,
+      customCategoryId?: string | null | null,
+      customCategoryName?: string | null | null,
+      datetime?: string | null,
+      description?: string | null,
+      externalMetadataId?: string | null | null,
+      id?: string | null,
+      journalEntryId?: string | null | null,
+      ledgerId?: string | null | null,
+      lineEntryId?: string | null | null,
+      merchantType?: {
+        category?: string | null,
+        display?: string | null,
+        icon?: string | null
+      } | null | null,
+      note?: string | null | null,
+      opposingLineEntryIds?: string[] | null | null,
+      personal?: boolean | null,
+      postedStatus?: string | null,
+      reviewStatus?: string | null,
+      sourceAccountId?: string | null,
+      teamMemberId?: string | null | null,
+      teamMemberName?: string | null | null,
+      transactionMethodKind?: string | null | null
+    } | null | null,
+    transactionId?: string | null | null
+  }[] | null | null,
+  lineEntryIds?: string[] | null | null,
+  reviewStatus?: string | null,
+  reviewStatusSetAt?: string | null | null,
+  transfer?: {
+    fromEntry?: {
+      datetime?: string | null,
+      description?: string | null,
+      journalEntryId?: string | null,
+      lineEntries?: {
+        accrualSource?: {
+          amountOutstanding?: number | null,
+          amountPaid?: number | null,
+          displayStatus?: string | null,
+          dueDate?: string | null | null,
+          effectiveDate?: string | null,
+          externalId?: string | null | null,
+          externalPartyId?: {
+            contents?: string | null,
+            tag?: string | null
+          } | {
+            contents?: string | null,
+            tag?: string | null
+          } | null | null,
+          grossAmount?: number | null,
+          id?: string | null,
+          lines?: {
+            accountId?: string | null,
+            accrualSourceId?: string | null,
+            amount?: number | null,
+            description?: string | null,
+            externalId?: string | null | null,
+            id?: string | null,
+            lineNumber?: number | null
+          }[] | null | null,
+          notes?: string | null | null,
+          referenceNumber?: string | null | null,
+          status?: string | null,
+          type?: string | null
+        } | null | null,
+        amount?: number | null,
+        categorizationStatus?: string | null,
+        datetime?: string | null,
+        debitCredit?: string | null,
+        description?: string | null | null,
+        editable?: boolean | null,
+        id?: string | null,
+        journalEntryDescription?: string | null,
+        journalEntryId?: string | null,
+        ledgerId?: string | null,
+        ledgerName?: string | null,
+        opposingLedgerIds?: string[] | null | null,
+        paymentApplications?: {
+          accrualSource?: {
+            accrualSourceId?: string | null,
+            effectiveDate?: string | null,
+            externalId?: string | null | null,
+            externalPartyId?: {
+              contents?: string | null,
+              tag?: string | null
+            } | {
+              contents?: string | null,
+              tag?: string | null
+            } | null | null,
+            grossAmount?: number | null,
+            referenceNumber?: string | null | null,
+            type?: string | null
+          } | null | null,
+          adjustments?: {
+            accrualAdjustmentId?: string | null,
+            amount?: number | null,
+            creditAccountId?: string | null,
+            debitAccountId?: string | null
+          }[] | null,
+          matchedAmount?: number | null,
+          paymentApplicationId?: string | null,
+          sourceType?: string | null,
+          status?: string | null,
+          unappliedPayment?: {
+            lineEntryId?: string | null
+          } | null | null
+        }[] | null | null,
+        relatedLineEntryId?: string | null | null,
+        sortOrder?: number | null | null,
+        tags?: {
+          id?: string | null,
+          name?: string | null,
+          tagGroupId?: string | null
+        }[] | null | null,
+        transaction?: {
+          amount?: number | null,
+          attachments?: {
+            downloadUrl?: string | null,
+            fileName?: string | null,
+            id?: string | null
+          }[] | null | null,
+          cardLastFourDigits?: string | null | null,
+          categorizationMethod?: string | null | null,
+          counterpartyName?: string | null | null,
+          customCategoryId?: string | null | null,
+          customCategoryName?: string | null | null,
+          datetime?: string | null,
+          description?: string | null,
+          externalMetadataId?: string | null | null,
+          id?: string | null,
+          journalEntryId?: string | null | null,
+          ledgerId?: string | null | null,
+          lineEntryId?: string | null | null,
+          merchantType?: {
+            category?: string | null,
+            display?: string | null,
+            icon?: string | null
+          } | null | null,
+          note?: string | null | null,
+          opposingLineEntryIds?: string[] | null | null,
+          personal?: boolean | null,
+          postedStatus?: string | null,
+          reviewStatus?: string | null,
+          sourceAccountId?: string | null,
+          teamMemberId?: string | null | null,
+          teamMemberName?: string | null | null,
+          transactionMethodKind?: string | null | null
+        } | null | null,
+        transactionId?: string | null | null
+      }[] | null
+    } | null,
+    toEntry?: {
+      datetime?: string | null,
+      description?: string | null,
+      journalEntryId?: string | null,
+      lineEntries?: {
+        accrualSource?: {
+          amountOutstanding?: number | null,
+          amountPaid?: number | null,
+          displayStatus?: string | null,
+          dueDate?: string | null | null,
+          effectiveDate?: string | null,
+          externalId?: string | null | null,
+          externalPartyId?: {
+            contents?: string | null,
+            tag?: string | null
+          } | {
+            contents?: string | null,
+            tag?: string | null
+          } | null | null,
+          grossAmount?: number | null,
+          id?: string | null,
+          lines?: {
+            accountId?: string | null,
+            accrualSourceId?: string | null,
+            amount?: number | null,
+            description?: string | null,
+            externalId?: string | null | null,
+            id?: string | null,
+            lineNumber?: number | null
+          }[] | null | null,
+          notes?: string | null | null,
+          referenceNumber?: string | null | null,
+          status?: string | null,
+          type?: string | null
+        } | null | null,
+        amount?: number | null,
+        categorizationStatus?: string | null,
+        datetime?: string | null,
+        debitCredit?: string | null,
+        description?: string | null | null,
+        editable?: boolean | null,
+        id?: string | null,
+        journalEntryDescription?: string | null,
+        journalEntryId?: string | null,
+        ledgerId?: string | null,
+        ledgerName?: string | null,
+        opposingLedgerIds?: string[] | null | null,
+        paymentApplications?: {
+          accrualSource?: {
+            accrualSourceId?: string | null,
+            effectiveDate?: string | null,
+            externalId?: string | null | null,
+            externalPartyId?: {
+              contents?: string | null,
+              tag?: string | null
+            } | {
+              contents?: string | null,
+              tag?: string | null
+            } | null | null,
+            grossAmount?: number | null,
+            referenceNumber?: string | null | null,
+            type?: string | null
+          } | null | null,
+          adjustments?: {
+            accrualAdjustmentId?: string | null,
+            amount?: number | null,
+            creditAccountId?: string | null,
+            debitAccountId?: string | null
+          }[] | null,
+          matchedAmount?: number | null,
+          paymentApplicationId?: string | null,
+          sourceType?: string | null,
+          status?: string | null,
+          unappliedPayment?: {
+            lineEntryId?: string | null
+          } | null | null
+        }[] | null | null,
+        relatedLineEntryId?: string | null | null,
+        sortOrder?: number | null | null,
+        tags?: {
+          id?: string | null,
+          name?: string | null,
+          tagGroupId?: string | null
+        }[] | null | null,
+        transaction?: {
+          amount?: number | null,
+          attachments?: {
+            downloadUrl?: string | null,
+            fileName?: string | null,
+            id?: string | null
+          }[] | null | null,
+          cardLastFourDigits?: string | null | null,
+          categorizationMethod?: string | null | null,
+          counterpartyName?: string | null | null,
+          customCategoryId?: string | null | null,
+          customCategoryName?: string | null | null,
+          datetime?: string | null,
+          description?: string | null,
+          externalMetadataId?: string | null | null,
+          id?: string | null,
+          journalEntryId?: string | null | null,
+          ledgerId?: string | null | null,
+          lineEntryId?: string | null | null,
+          merchantType?: {
+            category?: string | null,
+            display?: string | null,
+            icon?: string | null
+          } | null | null,
+          note?: string | null | null,
+          opposingLineEntryIds?: string[] | null | null,
+          personal?: boolean | null,
+          postedStatus?: string | null,
+          reviewStatus?: string | null,
+          sourceAccountId?: string | null,
+          teamMemberId?: string | null | null,
+          teamMemberName?: string | null | null,
+          transactionMethodKind?: string | null | null
+        } | null | null,
+        transactionId?: string | null | null
+      }[] | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLedger
+
+`books.getLedger`
+
+Retrieve a ledger (general ledger account). Mercury GET /api/v1/books/ledger/&#123;ledgerId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.books.getLedger({ ledgerId: '4d60e2f3-41ed-510a-a429-f2b9fe368199' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ledgerId` | `string` | Yes | unique id for a ledger; emitted as base-58, but a base-16 UUID is also accepted |
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ledger` | `object \| null` | No | A general ledger in an organization's live chart of accounts. |
+
+<AccordionGroup>
+<Accordion title="ledger full type">
+
+```text
+{
+  debitCredit?: string | null,
+  deletable?: boolean | null,
+  deleteBlockedReason?: string | null | null,
+  editable?: boolean | null,
+  financialAccountType?: string | null | null,
+  id?: string | null,
+  isRequired?: boolean | null,
+  name?: string | null,
+  openingBalance?: number | null | null,
+  parentId?: string | null | null,
+  requiredLedgerPurpose?: string | null | null,
+  sortCode?: string | null,
+  subType?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPayrollRun
+
+`books.getPayrollRun`
+
+Retrieve a payroll run. Mercury GET /api/v1/books/payroll-run/&#123;payrollRunId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.books.getPayrollRun({ payrollRunId: 'de4e3179-536a-5432-aa06-3b6da9d7668b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payrollRunId` | `string` | Yes | The ID of the payroll run to retrieve, as returned by getBooksPayrollRuns. |
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payrollRun` | `object \| null` | No | A payroll run synced from the organization's connected payroll provider, with how much of it is still awaiting payment and its lines. |
+
+<AccordionGroup>
+<Accordion title="payrollRun full type">
+
+```text
+{
+  amountOutstanding?: number | null,
+  amountPaid?: number | null,
+  employerCost?: number | null,
+  id?: string | null,
+  initialAccrualJournalEntryId?: string | null | null,
+  lines?: {
+    amount?: number | null,
+    amountOutstanding?: number | null,
+    amountPaid?: number | null,
+    description?: string | null,
+    matchable?: boolean | null,
+    matchingStatus?: string | null,
+    sourceLineId?: string | null
+  }[] | null,
+  matchingStatus?: string | null,
+  payPeriodEnd?: string | null,
+  payPeriodStart?: string | null,
+  postingDate?: string | null,
+  relatedJournalEntryIds?: string[] | null,
+  runType?: string | null,
+  totalPayroll?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTransaction
+
+`books.getTransaction`
+
+Retrieve a transaction. Mercury GET /api/v1/books/transaction/&#123;transactionId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.books.getTransaction({ transactionId: 'd02e1bbb-b659-5464-820c-bd1ad9043cd6', sourceAccountId: '01c34987-2eb0-563e-a6f4-5f182413fb88' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string` | Yes | unique id for a transaction |
+| `sourceAccountId` | `string` | Yes | The source account the transaction belongs to: the transaction's `sourceAccountId`. It must belong to the Books instance. |
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `enrich` | `boolean` | No | Whether to add Mercury banking details, such as the note, counterparty, and attachments, to the transaction. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction` | `object \| null` | No | A transaction imported into Books from a source account (a bank, card, or other feed). Once posted, it has a journal entry with one line on the source account's ledger (`lineEntryId`) and one or more `categorizationLines`. To recategorize it, pass its `journalEntryId` and its current `categorizationLines` IDs as the expected categorization. |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  amount?: number | null,
+  attachments?: {
+    downloadUrl?: string | null,
+    fileName?: string | null,
+    id?: string | null
+  }[] | null | null,
+  cardLastFourDigits?: string | null | null,
+  categorizationLines?: {
+    amount?: number | null,
+    debitCredit?: string | null,
+    ledgerId?: string | null,
+    ledgerName?: string | null,
+    lineEntryId?: string | null
+  }[] | null,
+  categorizationMethod?: string | null | null,
+  counterpartyName?: string | null | null,
+  customCategoryId?: string | null | null,
+  customCategoryName?: string | null | null,
+  datetime?: string | null,
+  description?: string | null,
+  id?: string | null,
+  journalEntryId?: string | null | null,
+  ledgerId?: string | null | null,
+  lineEntryId?: string | null | null,
+  merchantType?: string | null | null,
+  note?: string | null | null,
+  personal?: boolean | null,
+  postedStatus?: string | null,
+  reviewStatus?: string | null,
+  sourceAccountId?: string | null,
+  teamMemberId?: string | null | null,
+  teamMemberName?: string | null | null,
+  transactionMethodKind?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBills
+
+`books.listBills`
+
+List bills (accounts payable). Mercury GET /api/v1/books/bills.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.books.listBills({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `effectiveDateStart` | `string` | No | Only return bills dated on or after this date (inclusive, YYYY-MM-DD). |
+| `effectiveDateEnd` | `string` | No | Only return bills dated on or before this date (inclusive, YYYY-MM-DD). |
+| `dueDateStart` | `string` | No | Only return bills due on or after this date (inclusive, YYYY-MM-DD). |
+| `dueDateEnd` | `string` | No | Only return bills due on or before this date (inclusive, YYYY-MM-DD). |
+| `status` | `(open \| paid \| draft \| cancelled \| processing)[]` | No | Comma-separated list of stored statuses to include. |
+| `displayStatus` | `(open \| paid \| draft \| cancelled \| overdue \| partiallyPaid \| processing)[]` | No | Comma-separated list of display statuses to include, such as `overdue` or `partiallyPaid`. |
+| `vendorIds` | `string[]` | No | Comma-separated list of at most 100 distinct vendor (Books counterparty) IDs. |
+| `ids` | `string[]` | No | Comma-separated list of at most 100 distinct bill IDs. Use it to read specific bills. |
+| `referenceNumber` | `string` | No | Only return bills with this reference number. |
+| `grossAmount` | `number` | No | Only return bills with exactly this gross amount. minGrossAmount and maxGrossAmount are ignored when this is set. |
+| `minGrossAmount` | `number` | No | Only return bills with a gross amount of at least this value. |
+| `maxGrossAmount` | `number` | No | Only return bills with a gross amount of at most this value. |
+| `amountRemaining` | `number` | No | Only return bills with exactly this amount remaining. minAmountRemaining and maxAmountRemaining are ignored when this is set. |
+| `minAmountRemaining` | `number` | No | Only return bills with an amount remaining of at least this value. |
+| `maxAmountRemaining` | `number` | No | Only return bills with an amount remaining of at most this value. |
+| `keywords` | `string` | No | Search text, 3 to 100 characters. |
+| `sort` | `(referenceNumberAsc \| referenceNumberDesc \| effectiveDateAsc \| effectiveDateDesc \| dueDateAsc \| dueDateDesc \| displayStatusAsc \| displayStatusDesc \| grossAmountAsc \| grossAmountDesc \| amountRemainingAsc \| amountRemainingDesc)[]` | No | Comma-separated list of sort keys, applied in order. Defaults to effectiveDateDesc. |
+| `pageToken` | `string` | No | The nextPageToken or prevPageToken from a previous response, to fetch that page. |
+| `limit` | `number` | No | The maximum number of bills to return per page, from 1 to 1000. Defaults to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bills` | `object[] \| null` | No | The bills on this page. |
+| `nextPageToken` | `string \| null \| null` | No | Present when more results match the request. Pass it back as `pageToken`, with the same other parameters, to fetch the next page, and keep doing so until a response has no `nextPageToken`. |
+| `prevPageToken` | `string \| null \| null` | No | Present when there is an earlier page. Pass it back as `pageToken`, with the same other parameters, to fetch the previous page. |
+
+<AccordionGroup>
+<Accordion title="bills full type">
+
+```text
+{
+  amountRemaining?: number | null,
+  displayStatus?: string | null,
+  dueDate?: string | null | null,
+  effectiveDate?: string | null,
+  grossAmount?: number | null,
+  id?: string | null,
+  lines?: {
+    amount?: number | null,
+    description?: string | null,
+    id?: string | null,
+    ledgerId?: string | null
+  }[] | null,
+  notes?: string | null | null,
+  paymentApplications?: {
+    amount?: number | null,
+    lineEntryId?: string | null
+  }[] | null,
+  referenceNumber?: string | null | null,
+  status?: string | null,
+  vendor?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCloses
+
+`books.listCloses`
+
+List close dates. Mercury GET /api/v1/books/closes.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.books.listCloses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `closes` | `object[] \| null` | No | The closes, sorted by `closeDate`, latest first. The first item is the current close date; the list is empty when the books have never been closed. |
+
+<AccordionGroup>
+<Accordion title="closes full type">
+
+```text
+{
+  closeDate?: string | null,
+  closeId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInstances
+
+`books.listInstances`
+
+List the Books instances you can act on. Mercury GET /api/v1/books/instances.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.books.listInstances({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageToken` | `string` | No | token for pagination |
+| `limit` | `number` | No | The maximum number of instances to return per page, from 1 to 1000. Defaults to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instances` | `object[] \| null` | No | The Books instances on this page, sorted by company name. |
+| `nextPageToken` | `string \| null \| null` | No | Pass as `pageToken` to fetch the next page, or null on the last page. |
+
+<AccordionGroup>
+<Accordion title="instances full type">
+
+```text
+{
+  booksId?: string | null,
+  callsign?: string | null,
+  companyName?: string | null,
+  organizationId?: string | null,
+  relationship?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIntegrations
+
+`books.listIntegrations`
+
+List integrations. Mercury GET /api/v1/books/integrations.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.books.listIntegrations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `failedChecks` | `string[] \| null` | No | Areas whose health could not be checked. For a listed area, health is unknown, not broken: don't treat its missing providers as never connected, and don't tell the user to reconnect them. Other areas' integrations are still returned. When empty, a missing provider was never connected. |
+| `integrations` | `object[] \| null` | No | One entry per existing integration. A provider the organization never connected has no entry, and neither has a removed Plaid connection, so a missing bank entry doesn't tell a never-connected account from a removed one. A disabled connection that still exists is returned as `inactive`. Mercury accounts and manual accounts are never included. |
+
+<AccordionGroup>
+<Accordion title="integrations full type">
+
+```text
+{
+  connectionStatus?: string | null,
+  integrationId?: string | null,
+  lastSyncedAt?: string | null | null,
+  name?: string | null,
+  provider?: string | null,
+  requiredAction?: string | null,
+  sourceAccountId?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInvoices
+
+`books.listInvoices`
+
+List invoices (accounts receivable). Mercury GET /api/v1/books/invoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.books.listInvoices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `effectiveDateStart` | `string` | No | Only return invoices dated on or after this date (inclusive, YYYY-MM-DD). |
+| `effectiveDateEnd` | `string` | No | Only return invoices dated on or before this date (inclusive, YYYY-MM-DD). |
+| `dueDateStart` | `string` | No | Only return invoices due on or after this date (inclusive, YYYY-MM-DD). |
+| `dueDateEnd` | `string` | No | Only return invoices due on or before this date (inclusive, YYYY-MM-DD). |
+| `status` | `(open \| paid \| draft \| cancelled \| processing)[]` | No | Comma-separated list of stored statuses to include. |
+| `displayStatus` | `(open \| paid \| draft \| cancelled \| overdue \| partiallyPaid \| processing)[]` | No | Comma-separated list of display statuses to include, such as `overdue` or `partiallyPaid`. |
+| `customerIds` | `string[]` | No | Comma-separated list of at most 100 distinct Mercury Invoicing customer IDs. |
+| `ids` | `string[]` | No | Comma-separated list of at most 100 distinct invoice IDs. Use it to read specific invoices. |
+| `referenceNumber` | `string` | No | Only return invoices with this reference number (invoice number). |
+| `grossAmount` | `number` | No | Only return invoices with exactly this gross amount. minGrossAmount and maxGrossAmount are ignored when this is set. |
+| `minGrossAmount` | `number` | No | Only return invoices with a gross amount of at least this value. |
+| `maxGrossAmount` | `number` | No | Only return invoices with a gross amount of at most this value. |
+| `amountRemaining` | `number` | No | Only return invoices with exactly this amount remaining. minAmountRemaining and maxAmountRemaining are ignored when this is set. |
+| `minAmountRemaining` | `number` | No | Only return invoices with an amount remaining of at least this value. |
+| `maxAmountRemaining` | `number` | No | Only return invoices with an amount remaining of at most this value. |
+| `keywords` | `string` | No | Search text, 3 to 100 characters. |
+| `sort` | `(referenceNumberAsc \| referenceNumberDesc \| effectiveDateAsc \| effectiveDateDesc \| dueDateAsc \| dueDateDesc \| displayStatusAsc \| displayStatusDesc \| grossAmountAsc \| grossAmountDesc \| amountRemainingAsc \| amountRemainingDesc)[]` | No | Comma-separated list of sort keys, applied in order. Defaults to effectiveDateDesc. |
+| `pageToken` | `string` | No | The nextPageToken or prevPageToken from a previous response, to fetch that page. |
+| `limit` | `number` | No | The maximum number of invoices to return per page, from 1 to 1000. Defaults to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoices` | `object[] \| null` | No | The invoices on this page. |
+| `nextPageToken` | `string \| null \| null` | No | Present when more results match the request. Pass it back as `pageToken`, with the same other parameters, to fetch the next page, and keep doing so until a response has no `nextPageToken`. |
+| `prevPageToken` | `string \| null \| null` | No | Present when there is an earlier page. Pass it back as `pageToken`, with the same other parameters, to fetch the previous page. |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  amountRemaining?: number | null,
+  customer?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  displayStatus?: string | null,
+  dueDate?: string | null | null,
+  effectiveDate?: string | null,
+  grossAmount?: number | null,
+  id?: string | null,
+  lines?: {
+    amount?: number | null,
+    description?: string | null,
+    id?: string | null,
+    ledgerId?: string | null
+  }[] | null,
+  notes?: string | null | null,
+  paymentApplications?: {
+    amount?: number | null,
+    lineEntryId?: string | null
+  }[] | null,
+  referenceNumber?: string | null | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listJournalEntries
+
+`books.listJournalEntries`
+
+List journal entries. Mercury GET /api/v1/books/journal-entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.books.listJournalEntries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `startDate` | `string` | No | Only return Journal Entries after the start date (inclusive). |
+| `endDate` | `string` | No | Only return Journal Entries before the end date (inclusive). |
+| `ledgerId` | `string` | No | Only return Journal Entries where at least one Line Entry belongs to the specified Ledger. |
+| `creationSource` | `manual \| transaction \| accrual \| paymentApplication \| legacy \| scheduledAccrual` | No | Only return Journal Entries with the specified creation source. |
+| `creationSources` | `(manual \| transaction \| accrual \| paymentApplication \| legacy \| scheduledAccrual)[]` | No | Comma-separated list of creation sources. Only return Journal Entries whose creation source matches one of the specified values. |
+| `journalEntrySort` | `descriptionAsc \| descriptionDesc \| dateTimeAsc \| dateTimeDesc \| amountAsc \| amountDesc \| creationDateAsc \| creationDateDesc \| transactionSourceAccountAsc \| transactionSourceAccountDesc \| transactionContraLedgerAsc \| transactionContraLedgerDesc \| tagNameAsc \| tagNameDesc \| debitLedgerAsc \| debitLedgerDesc \| creditLedgerAsc \| creditLedgerDesc \| reconciliationContraLedgerAsc \| reconciliationContraLedgerDesc` | No | The sort order for the results. |
+| `expand` | `lineEntries \| lineEntriesTransactions \| lineEntriesLedger \| lineEntriesOpposingLedgerIds \| lineEntriesPaymentApplications \| lineEntriesLinePaymentApplications \| accrualSource \| transfer \| autocatResult` | No | Comma-separated list of expandable paths. `lineEntriesLinePaymentApplications` is deprecated: it is still accepted and expands `lineEntries`, but no line-level payment applications. |
+| `pageToken` | `string` | No | token for pagination |
+| `keywords` | `string` | No | Only return Journal Entries where the description matches the specified keyword(s). |
+| `amount` | `number` | No | Only return journal entries with the specified monetary amount. If specified, `minAmount` and `maxAmount` parameters are ignored. If no decimal place provided, rounded values will be matched. E.g. an input of `100` will match 100.13 and 100.45, but an input of `100.13` will only match that value. |
+| `minAmount` | `number` | No | Only return journal entries with a monetary amount of at least the specified amount. Ignored if `amount` is set. |
+| `maxAmount` | `number` | No | Only return journal entries with a monetary amount less than specified amount. Ignored if `amount` is set. |
+| `ledgerIdGroups` | `string[]` | No | A comma-separated list of ledger IDs forming one group. Repeat the parameter to send more groups (ledgerIdGroups=a,b&ledgerIdGroups=c): each occurrence is one group. Only return Journal Entries where at least one Line Entry belongs to one of the ledgers in each group, so multiple groups return the intersection of the matches. |
+| `limit` | `number` | No | The maximum number of journal entries to return per page, from 1 to 1000. Defaults to 50. |
+| `tagIds` | `string[]` | No | Comma-separated list of tag IDs. Only return Journal Entries with at least one of the specified tags. |
+| `categorizationStatus` | `(pending \| delayed \| completed \| notAttempted)[]` | No | Comma-separated list of categorization statuses ('pending', 'delayed', 'completed', 'notAttempted'). Only return Journal Entries whose categorization status matches one of the specified values. |
+| `reviewStatus` | `(unreviewed \| reviewed)[]` | No | Comma-separated list of review statuses ('unreviewed', 'reviewed'). Only return Journal Entries whose review status matches one of the specified values. |
+| `categorizationMethod` | `(ai \| rule \| user \| matched \| uncategorized)[]` | No | Comma-separated list of categorization methods ('ai', 'rule', 'user', 'matched', 'uncategorized'). Only return Journal Entries that were categorized by one of the specified methods. 'ai' matches every automatic method except 'rule'; 'user' matches Journal Entries with no live automatic categorization; 'matched' matches payment-application Journal Entries; 'uncategorized' matches Journal Entries with a Line Entry on an Uncategorized ledger. The other values never match the last two. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journalEntries` | `object[] \| null` | No | The journal entries matching the query |
+| `nextPageToken` | `string \| null \| null` | No | Token to fetch the next page of results |
+| `prevPageToken` | `string \| null \| null` | No | Token to fetch the previous page of results |
+
+<AccordionGroup>
+<Accordion title="journalEntries full type">
+
+```text
+{
+  accrualSource?: {
+    amountOutstanding?: number | null,
+    amountPaid?: number | null,
+    billPayInvoiceAttachment?: {
+      downloadUrl?: string | null,
+      fileName?: string | null,
+      id?: string | null
+    } | null | null,
+    displayStatus?: string | null,
+    dueDate?: string | null | null,
+    effectiveDate?: string | null,
+    externalId?: string | null | null,
+    externalPartyId?: {
+      contents?: string | null,
+      tag?: string | null
+    } | {
+      contents?: string | null,
+      tag?: string | null
+    } | null | null,
+    files?: {
+      fileName?: string | null,
+      id?: string | null
+    }[] | null | null,
+    grossAmount?: number | null,
+    id?: string | null | null,
+    journalEntryIds?: string[] | null,
+    lines?: {
+      accountId?: string | null,
+      accrualSourceId?: string | null,
+      amount?: number | null,
+      description?: string | null,
+      externalId?: string | null | null,
+      id?: string | null,
+      lineNumber?: number | null
+    }[] | null | null,
+    needsActionReason?: string | null | null,
+    notes?: string | null | null,
+    paymentApplications?: {
+      adjustments?: {
+        accrualAdjustmentId?: string | null,
+        amount?: number | null,
+        creditAccountId?: string | null,
+        debitAccountId?: string | null
+      }[] | null,
+      lineEntry?: {
+        journalEntryDescription?: string | null,
+        journalEntryId?: string | null,
+        lineEntryAmount?: number | null,
+        lineEntryDescription?: string | null,
+        lineEntryId?: string | null
+      } | null,
+      matchedAmount?: number | null,
+      paymentApplicationId?: string | null,
+      sourceType?: string | null,
+      status?: string | null
+    }[] | null | null,
+    referenceNumber?: string | null | null,
+    status?: string | null,
+    type?: string | null,
+    unappliedPayments?: {
+      amount?: number | null,
+      needsActionReason?: string | null
+    }[] | null | null
+  } | null | null,
+  autocatResult?: {
+    confidence?: number | null,
+    createdAt?: string | null,
+    id?: string | null,
+    ledgerId?: string | null,
+    method?: string | null,
+    ruleId?: string | null | null
+  } | null | null,
+  categorizationStatus?: string | null,
+  creationDate?: string | null,
+  creationSource?: string | null,
+  datetime?: string | null,
+  description?: string | null,
+  id?: string | null,
+  isOpeningBalance?: boolean | null,
+  lineEntries?: {
+    accrualSource?: {
+      amountOutstanding?: number | null,
+      amountPaid?: number | null,
+      displayStatus?: string | null,
+      dueDate?: string | null | null,
+      effectiveDate?: string | null,
+      externalId?: string | null | null,
+      externalPartyId?: {
+        contents?: string | null,
+        tag?: string | null
+      } | {
+        contents?: string | null,
+        tag?: string | null
+      } | null | null,
+      grossAmount?: number | null,
+      id?: string | null,
+      lines?: {
+        accountId?: string | null,
+        accrualSourceId?: string | null,
+        amount?: number | null,
+        description?: string | null,
+        externalId?: string | null | null,
+        id?: string | null,
+        lineNumber?: number | null
+      }[] | null | null,
+      notes?: string | null | null,
+      referenceNumber?: string | null | null,
+      status?: string | null,
+      type?: string | null
+    } | null | null,
+    amount?: number | null,
+    categorizationStatus?: string | null,
+    datetime?: string | null,
+    debitCredit?: string | null,
+    description?: string | null | null,
+    editable?: boolean | null,
+    id?: string | null,
+    journalEntryDescription?: string | null,
+    journalEntryId?: string | null,
+    ledgerId?: string | null,
+    ledgerName?: string | null,
+    opposingLedgerIds?: string[] | null | null,
+    paymentApplications?: {
+      accrualSource?: {
+        accrualSourceId?: string | null,
+        effectiveDate?: string | null,
+        externalId?: string | null | null,
+        externalPartyId?: {
+          contents?: string | null,
+          tag?: string | null
+        } | {
+          contents?: string | null,
+          tag?: string | null
+        } | null | null,
+        grossAmount?: number | null,
+        referenceNumber?: string | null | null,
+        type?: string | null
+      } | null | null,
+      adjustments?: {
+        accrualAdjustmentId?: string | null,
+        amount?: number | null,
+        creditAccountId?: string | null,
+        debitAccountId?: string | null
+      }[] | null,
+      matchedAmount?: number | null,
+      paymentApplicationId?: string | null,
+      sourceType?: string | null,
+      status?: string | null,
+      unappliedPayment?: {
+        lineEntryId?: string | null
+      } | null | null
+    }[] | null | null,
+    relatedLineEntryId?: string | null | null,
+    sortOrder?: number | null | null,
+    tags?: {
+      id?: string | null,
+      name?: string | null,
+      tagGroupId?: string | null
+    }[] | null | null,
+    transaction?: {
+      amount?: number | null,
+      attachments?: {
+        downloadUrl?: string | null,
+        fileName?: string | null,
+        id?: string | null
+      }[] | null | null,
+      cardLastFourDigits?: string | null | null,
+      categorizationMethod?: string | null | null,
+      counterpartyName?: string | null | null,
+      customCategoryId?: string | null | null,
+      customCategoryName?: string | null | null,
+      datetime?: string | null,
+      description?: string | null,
+      externalMetadataId?: string | null | null,
+      id?: string | null,
+      journalEntryId?: string | null | null,
+      ledgerId?: string | null | null,
+      lineEntryId?: string | null | null,
+      merchantType?: {
+        category?: string | null,
+        display?: string | null,
+        icon?: string | null
+      } | null | null,
+      note?: string | null | null,
+      opposingLineEntryIds?: string[] | null | null,
+      personal?: boolean | null,
+      postedStatus?: string | null,
+      reviewStatus?: string | null,
+      sourceAccountId?: string | null,
+      teamMemberId?: string | null | null,
+      teamMemberName?: string | null | null,
+      transactionMethodKind?: string | null | null
+    } | null | null,
+    transactionId?: string | null | null
+  }[] | null | null,
+  lineEntryIds?: string[] | null | null,
+  reviewStatus?: string | null,
+  reviewStatusSetAt?: string | null | null,
+  transfer?: {
+    fromEntry?: {
+      datetime?: string | null,
+      description?: string | null,
+      journalEntryId?: string | null,
+      lineEntries?: {
+        accrualSource?: {
+          amountOutstanding?: number | null,
+          amountPaid?: number | null,
+          displayStatus?: string | null,
+          dueDate?: string | null | null,
+          effectiveDate?: string | null,
+          externalId?: string | null | null,
+          externalPartyId?: {
+            contents?: string | null,
+            tag?: string | null
+          } | {
+            contents?: string | null,
+            tag?: string | null
+          } | null | null,
+          grossAmount?: number | null,
+          id?: string | null,
+          lines?: {
+            accountId?: string | null,
+            accrualSourceId?: string | null,
+            amount?: number | null,
+            description?: string | null,
+            externalId?: string | null | null,
+            id?: string | null,
+            lineNumber?: number | null
+          }[] | null | null,
+          notes?: string | null | null,
+          referenceNumber?: string | null | null,
+          status?: string | null,
+          type?: string | null
+        } | null | null,
+        amount?: number | null,
+        categorizationStatus?: string | null,
+        datetime?: string | null,
+        debitCredit?: string | null,
+        description?: string | null | null,
+        editable?: boolean | null,
+        id?: string | null,
+        journalEntryDescription?: string | null,
+        journalEntryId?: string | null,
+        ledgerId?: string | null,
+        ledgerName?: string | null,
+        opposingLedgerIds?: string[] | null | null,
+        paymentApplications?: {
+          accrualSource?: {
+            accrualSourceId?: string | null,
+            effectiveDate?: string | null,
+            externalId?: string | null | null,
+            externalPartyId?: {
+              contents?: string | null,
+              tag?: string | null
+            } | {
+              contents?: string | null,
+              tag?: string | null
+            } | null | null,
+            grossAmount?: number | null,
+            referenceNumber?: string | null | null,
+            type?: string | null
+          } | null | null,
+          adjustments?: {
+            accrualAdjustmentId?: string | null,
+            amount?: number | null,
+            creditAccountId?: string | null,
+            debitAccountId?: string | null
+          }[] | null,
+          matchedAmount?: number | null,
+          paymentApplicationId?: string | null,
+          sourceType?: string | null,
+          status?: string | null,
+          unappliedPayment?: {
+            lineEntryId?: string | null
+          } | null | null
+        }[] | null | null,
+        relatedLineEntryId?: string | null | null,
+        sortOrder?: number | null | null,
+        tags?: {
+          id?: string | null,
+          name?: string | null,
+          tagGroupId?: string | null
+        }[] | null | null,
+        transaction?: {
+          amount?: number | null,
+          attachments?: {
+            downloadUrl?: string | null,
+            fileName?: string | null,
+            id?: string | null
+          }[] | null | null,
+          cardLastFourDigits?: string | null | null,
+          categorizationMethod?: string | null | null,
+          counterpartyName?: string | null | null,
+          customCategoryId?: string | null | null,
+          customCategoryName?: string | null | null,
+          datetime?: string | null,
+          description?: string | null,
+          externalMetadataId?: string | null | null,
+          id?: string | null,
+          journalEntryId?: string | null | null,
+          ledgerId?: string | null | null,
+          lineEntryId?: string | null | null,
+          merchantType?: {
+            category?: string | null,
+            display?: string | null,
+            icon?: string | null
+          } | null | null,
+          note?: string | null | null,
+          opposingLineEntryIds?: string[] | null | null,
+          personal?: boolean | null,
+          postedStatus?: string | null,
+          reviewStatus?: string | null,
+          sourceAccountId?: string | null,
+          teamMemberId?: string | null | null,
+          teamMemberName?: string | null | null,
+          transactionMethodKind?: string | null | null
+        } | null | null,
+        transactionId?: string | null | null
+      }[] | null
+    } | null,
+    toEntry?: {
+      datetime?: string | null,
+      description?: string | null,
+      journalEntryId?: string | null,
+      lineEntries?: {
+        accrualSource?: {
+          amountOutstanding?: number | null,
+          amountPaid?: number | null,
+          displayStatus?: string | null,
+          dueDate?: string | null | null,
+          effectiveDate?: string | null,
+          externalId?: string | null | null,
+          externalPartyId?: {
+            contents?: string | null,
+            tag?: string | null
+          } | {
+            contents?: string | null,
+            tag?: string | null
+          } | null | null,
+          grossAmount?: number | null,
+          id?: string | null,
+          lines?: {
+            accountId?: string | null,
+            accrualSourceId?: string | null,
+            amount?: number | null,
+            description?: string | null,
+            externalId?: string | null | null,
+            id?: string | null,
+            lineNumber?: number | null
+          }[] | null | null,
+          notes?: string | null | null,
+          referenceNumber?: string | null | null,
+          status?: string | null,
+          type?: string | null
+        } | null | null,
+        amount?: number | null,
+        categorizationStatus?: string | null,
+        datetime?: string | null,
+        debitCredit?: string | null,
+        description?: string | null | null,
+        editable?: boolean | null,
+        id?: string | null,
+        journalEntryDescription?: string | null,
+        journalEntryId?: string | null,
+        ledgerId?: string | null,
+        ledgerName?: string | null,
+        opposingLedgerIds?: string[] | null | null,
+        paymentApplications?: {
+          accrualSource?: {
+            accrualSourceId?: string | null,
+            effectiveDate?: string | null,
+            externalId?: string | null | null,
+            externalPartyId?: {
+              contents?: string | null,
+              tag?: string | null
+            } | {
+              contents?: string | null,
+              tag?: string | null
+            } | null | null,
+            grossAmount?: number | null,
+            referenceNumber?: string | null | null,
+            type?: string | null
+          } | null | null,
+          adjustments?: {
+            accrualAdjustmentId?: string | null,
+            amount?: number | null,
+            creditAccountId?: string | null,
+            debitAccountId?: string | null
+          }[] | null,
+          matchedAmount?: number | null,
+          paymentApplicationId?: string | null,
+          sourceType?: string | null,
+          status?: string | null,
+          unappliedPayment?: {
+            lineEntryId?: string | null
+          } | null | null
+        }[] | null | null,
+        relatedLineEntryId?: string | null | null,
+        sortOrder?: number | null | null,
+        tags?: {
+          id?: string | null,
+          name?: string | null,
+          tagGroupId?: string | null
+        }[] | null | null,
+        transaction?: {
+          amount?: number | null,
+          attachments?: {
+            downloadUrl?: string | null,
+            fileName?: string | null,
+            id?: string | null
+          }[] | null | null,
+          cardLastFourDigits?: string | null | null,
+          categorizationMethod?: string | null | null,
+          counterpartyName?: string | null | null,
+          customCategoryId?: string | null | null,
+          customCategoryName?: string | null | null,
+          datetime?: string | null,
+          description?: string | null,
+          externalMetadataId?: string | null | null,
+          id?: string | null,
+          journalEntryId?: string | null | null,
+          ledgerId?: string | null | null,
+          lineEntryId?: string | null | null,
+          merchantType?: {
+            category?: string | null,
+            display?: string | null,
+            icon?: string | null
+          } | null | null,
+          note?: string | null | null,
+          opposingLineEntryIds?: string[] | null | null,
+          personal?: boolean | null,
+          postedStatus?: string | null,
+          reviewStatus?: string | null,
+          sourceAccountId?: string | null,
+          teamMemberId?: string | null | null,
+          teamMemberName?: string | null | null,
+          transactionMethodKind?: string | null | null
+        } | null | null,
+        transactionId?: string | null | null
+      }[] | null
+    } | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLedgerBalances
+
+`books.listLedgerBalances`
+
+Retrieve ledger balances over a date range. Mercury GET /api/v1/books/ledger-balances.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.books.listLedgerBalances({
+	ledgerIds: ['4d60e2f3-41ed-510a-a429-f2b9fe368199'],
+	startDate: '2026-04-01',
+	endDate: '2026-04-30',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ledgerIds` | `string[]` | Yes | Ledger IDs to report on. Send the parameter repeated (ledgerIds=a&ledgerIds=b) or as one comma-separated value (ledgerIds=a,b). At least one and at most 100 distinct IDs. |
+| `startDate` | `string` | Yes | First day of the range (inclusive), as YYYY-MM-DD. Opening balances are as of the end of the previous day. |
+| `endDate` | `string` | Yes | Last day of the range (inclusive), as YYYY-MM-DD. Must not be before startDate. Closing balances are as of the end of this day. |
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ledgerBalances` | `object[] \| null` | No | One entry per distinct requested ledger, in the order the ledgers were requested. |
+
+<AccordionGroup>
+<Accordion title="ledgerBalances full type">
+
+```text
+{
+  closingBalance?: number | null,
+  debitCredit?: string | null,
+  ledgerId?: string | null,
+  name?: string | null,
+  netActivity?: number | null,
+  openingBalance?: number | null,
+  specialType?: string | null | null,
+  subType?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLedgers
+
+`books.listLedgers`
+
+List the live chart of accounts. Mercury GET /api/v1/books/ledgers.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.books.listLedgers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `type` | `asset \| liability \| equity \| revenue \| expense` | No | Only return ledgers of this type. |
+| `subType` | `currentAssets \| nonCurrentAssets \| transfersBetweenAccounts \| uncategorizedAssets \| currentLiabilities \| nonCurrentLiabilities \| equity \| operatingRevenues \| otherIncome \| costOfGoodsSold \| operatingExpenses \| otherExpenses \| retainedEarnings` | No | Only return ledgers of this sub-type. |
+| `debitCredit` | `debit \| credit` | No | Only return ledgers with this natural balance. |
+| `ids` | `string[]` | No | Comma-separated list of at most 100 distinct ledger IDs. Only return these ledgers. Every ID must belong to the Books instance. Results are still paginated, so pass a `limit` of at least the number of IDs to get them all in one page. |
+| `pageToken` | `string` | No | token for pagination |
+| `limit` | `number` | No | The maximum number of accounts to return per page, from 1 to 1000. Defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ledgers` | `object[] \| null` | No | The ledgers on this page. Use each ledger's @parentId@ to reconstruct hierarchy. |
+| `nextPageToken` | `string \| null \| null` | No | Token to fetch the next page of results |
+| `prevPageToken` | `string \| null \| null` | No | Token to fetch the previous page of results |
+
+<AccordionGroup>
+<Accordion title="ledgers full type">
+
+```text
+{
+  debitCredit?: string | null,
+  deletable?: boolean | null,
+  deleteBlockedReason?: string | null | null,
+  editable?: boolean | null,
+  financialAccountType?: string | null | null,
+  id?: string | null,
+  isRequired?: boolean | null,
+  name?: string | null,
+  openingBalance?: number | null | null,
+  parentId?: string | null | null,
+  requiredLedgerPurpose?: string | null | null,
+  sortCode?: string | null,
+  subType?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLineEntries
+
+`books.listLineEntries`
+
+List line entries (general ledger activity) across ledgers. Mercury GET /api/v1/books/line-entries.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.books.listLineEntries({ startDate: '2026-04-01', endDate: '2026-04-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `startDate` | `string` | Yes | Only return line entries posted on or after this date (inclusive, YYYY-MM-DD). |
+| `endDate` | `string` | Yes | Only return line entries posted on or before this date (inclusive, YYYY-MM-DD). Must be on or after startDate. |
+| `ledgerIds` | `string[]` | No | Comma-separated list of at most 100 distinct ledger IDs. Only return line entries posted to one of these ledgers. Omit to return line entries from every ledger. |
+| `opposingLedgerIds` | `string[]` | No | Comma-separated list of at most 100 distinct ledger IDs. Only return line entries whose opposing ledgers (the other side of the journal entry) include one of these ledgers. |
+| `debitCredit` | `debit \| credit` | No | Only return debit ('debit') or credit ('credit') line entries. |
+| `minAmount` | `number` | No | Only return line entries with an amount of at least this value. Must be at most maxAmount when both are set. |
+| `maxAmount` | `number` | No | Only return line entries with an amount of at most this value. |
+| `sort` | `(descriptionAsc \| descriptionDesc \| datetimeAsc \| datetimeDesc \| creditAsc \| creditDesc \| debitAsc \| debitDesc \| journalEntryIdAsc \| journalEntryIdDesc \| ledgerNameAsc \| ledgerNameDesc \| contraLedgerNameAsc \| contraLedgerNameDesc \| tagNameAsc \| tagNameDesc)[]` | No | Comma-separated list of sort keys, applied in order. |
+| `pageToken` | `string` | No | The nextPageToken or prevPageToken from a previous response, to fetch that page. |
+| `limit` | `number` | No | The maximum number of line entries to return per page, from 1 to 1000. Defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lineEntries` | `object[] \| null` | No | The line entries on this page |
+| `nextPageToken` | `string \| null \| null` | No | Token to fetch the next page of results |
+| `prevPageToken` | `string \| null \| null` | No | Token to fetch the previous page of results |
+
+<AccordionGroup>
+<Accordion title="lineEntries full type">
+
+```text
+{
+  amount?: number | null,
+  datetime?: string | null,
+  debitCredit?: string | null,
+  description?: string | null | null,
+  id?: string | null,
+  journalEntryDescription?: string | null,
+  journalEntryId?: string | null,
+  ledgerId?: string | null,
+  ledgerName?: string | null,
+  opposingLedgerIds?: string[] | null,
+  tags?: {
+    id?: string | null,
+    name?: string | null,
+    tagGroupId?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPayrollRuns
+
+`books.listPayrollRuns`
+
+List payroll runs. Mercury GET /api/v1/books/payroll-runs.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.books.listPayrollRuns({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `matchingStatuses` | `(unmatched \| partiallyMatched \| fullyMatched)[]` | No | Comma-separated list of matching statuses to include: `unmatched`, `partiallyMatched`, or `fullyMatched`. Pass `unmatched,partiallyMatched` for runs still awaiting payment. |
+| `runTypes` | `(regular \| offCycle \| oneTime)[]` | No | Comma-separated list of run types to include: `regular`, `offCycle`, or `oneTime`. |
+| `payPeriodStartFrom` | `string` | No | Only return runs whose pay period starts on or after this date (inclusive, YYYY-MM-DD). |
+| `payPeriodStartTo` | `string` | No | Only return runs whose pay period starts on or before this date (inclusive, YYYY-MM-DD). |
+| `payPeriodEndFrom` | `string` | No | Only return runs whose pay period ends on or after this date (inclusive, YYYY-MM-DD). |
+| `payPeriodEndTo` | `string` | No | Only return runs whose pay period ends on or before this date (inclusive, YYYY-MM-DD). |
+| `postingDateFrom` | `string` | No | Only return runs posted on or after this date (inclusive, YYYY-MM-DD). |
+| `postingDateTo` | `string` | No | Only return runs posted on or before this date (inclusive, YYYY-MM-DD). |
+| `minTotalPayroll` | `number` | No | Only return runs with a `totalPayroll` of at least this many dollars. |
+| `maxTotalPayroll` | `number` | No | Only return runs with a `totalPayroll` of at most this many dollars. |
+| `minEmployerCost` | `number` | No | Only return runs with an `employerCost` of at least this many dollars. |
+| `maxEmployerCost` | `number` | No | Only return runs with an `employerCost` of at most this many dollars. |
+| `sort` | `payPeriodStartAsc \| payPeriodStartDesc \| payPeriodEndAsc \| payPeriodEndDesc \| payDateAsc \| payDateDesc \| totalPayrollAsc \| totalPayrollDesc \| employerCostAsc \| employerCostDesc \| runTypeAsc \| runTypeDesc \| matchingStatusAsc \| matchingStatusDesc` | No | The order to return runs in, as a single value. Defaults to the latest `postingDate` first. |
+| `pageToken` | `string` | No | The nextPageToken or prevPageToken from a previous response, to fetch that page. |
+| `limit` | `number` | No | The maximum number of payroll runs to return per page, from 1 to 250. Defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null \| null` | No | Token to fetch the next page of results |
+| `payrollRuns` | `object[] \| null` | No | The payroll runs on this page. |
+| `prevPageToken` | `string \| null \| null` | No | Token to fetch the previous page of results |
+
+<AccordionGroup>
+<Accordion title="payrollRuns full type">
+
+```text
+{
+  employerCost?: number | null,
+  id?: string | null,
+  matchingStatus?: string | null,
+  payPeriodEnd?: string | null,
+  payPeriodStart?: string | null,
+  postingDate?: string | null,
+  runType?: string | null,
+  totalPayroll?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReportsBalanceSheet
+
+`books.listReportsBalanceSheet`
+
+Retrieve a balance sheet. Mercury GET /api/v1/books/reports/balance-sheet.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.books.listReportsBalanceSheet({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `startDate` | `string` | No | The report covers the period containing this day and every later period. Defaults to endDate. |
+| `endDate` | `string` | No | The report covers the period containing this day and every earlier period. Must be on or after startDate. Defaults to today (UTC), or the latest date the span limit allows for startDate, whichever is earlier, but never before startDate. |
+| `period` | `daily \| monthly \| quarterly \| yearly` | No | The length of time each column covers. Daily reports can span at most 1 year; other periods at most 5 years. Defaults to daily. |
+| `includeEmpty` | `boolean` | No | Whether to include ledgers with no balance. Defaults to false. |
+| `includeOnlyClosed` | `boolean` | No | Whether to include only activity dated before the latest close. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `object[] \| null` | No | The report's columns, in chronological order. |
+| `retainedEarnings` | `object \| null` | No | System-calculated equity amounts that are added to the Retained Earnings and Current Year Earnings ledger rows. |
+| `rows` | `object[] \| null` | No | The report's top-level rows. |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  endDate?: string | null | null,
+  isPartial?: boolean | null,
+  label?: string | null,
+  startDate?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="retainedEarnings full type">
+
+```text
+{
+  calculatedCurrentYearEarnings?: number[] | null,
+  calculatedRetainedEarnings?: number[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  amounts?: number[] | null,
+  children?: {
+    amounts?: number[] | null,
+    children?: (recursive)[] | null,
+    debitCredit?: string | null,
+    ledgerId?: string | null | null,
+    name?: string | null,
+    parentId?: string | null | null,
+    rowKind?: string | null,
+    sortCode?: string | null | null,
+    subType?: string | null | null,
+    totalAmounts?: number[] | null,
+    type?: string | null | null
+  }[] | null,
+  debitCredit?: string | null,
+  ledgerId?: string | null | null,
+  name?: string | null,
+  parentId?: string | null | null,
+  rowKind?: string | null,
+  sortCode?: string | null | null,
+  subType?: string | null | null,
+  totalAmounts?: number[] | null,
+  type?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReportsCashFlow
+
+`books.listReportsCashFlow`
+
+Retrieve a cash flow report. Mercury GET /api/v1/books/reports/cash-flow.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.books.listReportsCashFlow({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `startDate` | `string` | No | The report covers the period containing this day and every later period. Defaults to the Books entries start date, or the earliest date the span limit allows for the end date, whichever is later, but never after the end date. |
+| `endDate` | `string` | No | The report covers the period containing this day and every earlier period. Must be on or after startDate. Defaults to today (UTC), or the latest date the span limit allows for startDate, whichever is earlier, but never before startDate. |
+| `period` | `daily \| monthly \| quarterly \| yearly` | No | The length of time each column covers. Daily reports can span at most 1 year; other periods at most 5 years. Defaults to a single column covering the whole range, which can also span at most 5 years. |
+| `includeOnlyClosed` | `boolean` | No | Whether to include only activity dated before the latest close. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `object[] \| null` | No | The report's columns, in chronological order. |
+| `endingBalances` | `object[] \| null` | No | The top-level cash ledgers' balances at the end of each column. |
+| `endingCashBalances` | `number[] \| null` | No | For each column, the total debit balance of all cash ledgers at the end of the column. |
+| `ledgers` | `object[] \| null` | No | The top-level ledgers that cash moved through. |
+| `startingBalances` | `object[] \| null` | No | The top-level cash ledgers' balances at the start of each column. |
+| `startingCashBalances` | `number[] \| null` | No | For each column, the total debit balance of all cash ledgers at the start of the column. |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  endDate?: string | null | null,
+  isPartial?: boolean | null,
+  label?: string | null,
+  startDate?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="endingBalances full type">
+
+```text
+{
+  balances?: number[] | null,
+  children?: {
+    balances?: number[] | null,
+    children?: (recursive)[] | null,
+    ledgerId?: string | null,
+    name?: string | null,
+    parentId?: string | null | null,
+    sortCode?: string | null,
+    totalBalances?: number[] | null
+  }[] | null,
+  ledgerId?: string | null,
+  name?: string | null,
+  parentId?: string | null | null,
+  sortCode?: string | null,
+  totalBalances?: number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ledgers full type">
+
+```text
+{
+  children?: {
+    children?: (recursive)[] | null,
+    ledgerId?: string | null,
+    name?: string | null,
+    netCashFlows?: number[] | null,
+    parentId?: string | null | null,
+    totalNetCashFlows?: number[] | null
+  }[] | null,
+  ledgerId?: string | null,
+  name?: string | null,
+  netCashFlows?: number[] | null,
+  parentId?: string | null | null,
+  totalNetCashFlows?: number[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="startingBalances full type">
+
+```text
+{
+  balances?: number[] | null,
+  children?: {
+    balances?: number[] | null,
+    children?: (recursive)[] | null,
+    ledgerId?: string | null,
+    name?: string | null,
+    parentId?: string | null | null,
+    sortCode?: string | null,
+    totalBalances?: number[] | null
+  }[] | null,
+  ledgerId?: string | null,
+  name?: string | null,
+  parentId?: string | null | null,
+  sortCode?: string | null,
+  totalBalances?: number[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReportsProfitAndLoss
+
+`books.listReportsProfitAndLoss`
+
+Retrieve a profit and loss statement. Mercury GET /api/v1/books/reports/profit-and-loss.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.books.listReportsProfitAndLoss({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `startDate` | `string` | No | The report covers the period containing this day and every later period. Defaults to the Books entries start date, or the earliest date the span limit allows for the end date, whichever is later, but never after the end date. |
+| `endDate` | `string` | No | The report covers the period containing this day and every earlier period. Must be on or after startDate. Defaults to today (UTC), or the latest date the span limit allows for startDate, whichever is earlier, but never before startDate. |
+| `period` | `daily \| monthly \| quarterly \| yearly` | No | The length of time each column covers. Daily reports can span at most 1 year; other periods at most 5 years. Defaults to a single column covering the whole range, which can also span at most 5 years. |
+| `includeEmpty` | `boolean` | No | Whether to include ledgers with no activity. Defaults to false. |
+| `includeOnlyClosed` | `boolean` | No | Whether to include only activity dated before the latest close. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `object[] \| null` | No | The report's columns, in chronological order. |
+| `retainedEarnings` | `object \| null` | No | System-calculated equity amounts that are added to the Retained Earnings and Current Year Earnings ledger rows. |
+| `rows` | `object[] \| null` | No | The report's top-level rows. |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  endDate?: string | null | null,
+  isPartial?: boolean | null,
+  label?: string | null,
+  startDate?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="retainedEarnings full type">
+
+```text
+{
+  calculatedCurrentYearEarnings?: number[] | null,
+  calculatedRetainedEarnings?: number[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+{
+  amounts?: number[] | null,
+  children?: {
+    amounts?: number[] | null,
+    children?: (recursive)[] | null,
+    debitCredit?: string | null,
+    ledgerId?: string | null | null,
+    name?: string | null,
+    parentId?: string | null | null,
+    rowKind?: string | null,
+    sortCode?: string | null | null,
+    subType?: string | null | null,
+    totalAmounts?: number[] | null,
+    type?: string | null | null
+  }[] | null,
+  debitCredit?: string | null,
+  ledgerId?: string | null | null,
+  name?: string | null,
+  parentId?: string | null | null,
+  rowKind?: string | null,
+  sortCode?: string | null | null,
+  subType?: string | null | null,
+  totalAmounts?: number[] | null,
+  type?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRules
+
+`books.listRules`
+
+List categorization rules. Mercury GET /api/v1/books/rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.books.listRules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `pageToken` | `string` | No | token for pagination |
+| `limit` | `number` | No | The maximum number of rules to return per page, from 1 to 100. Defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null \| null` | No | Pass as `pageToken` to fetch the next page, or null on the last page. |
+| `rules` | `object[] \| null` | No | The rules on this page, highest priority first. When several rules match a transaction, the first one applies. Rules Books can't represent are omitted. |
+
+<AccordionGroup>
+<Accordion title="rules full type">
+
+```text
+{
+  conditions?: (
+    {
+      contents?: {
+        amount?: number | null,
+        operator?: string | null
+      } | null,
+      tag?: string | null
+    } | {
+      contents?: {
+        contains?: string | null
+      } | null,
+      tag?: string | null
+    } | {
+      contents?: {
+        name?: string | null
+      } | null,
+      tag?: string | null
+    } | {
+      contents?: {
+        debitCardId?: string | null
+      } | null,
+      tag?: string | null
+    } | {
+      contents?: {
+        creditCardId?: string | null
+      } | null,
+      tag?: string | null
+    } | {
+      contents?: {
+        userId?: string | null
+      } | null,
+      tag?: string | null
+    } | {
+      contents?: {
+        customCategoryId?: string | null
+      } | null,
+      tag?: string | null
+    }
+  )[] | null,
+  glCodeName?: string | null | null,
+  id?: string | null,
+  lastApplied?: string | null | null,
+  outputs?: {
+    contents?: {
+      ledgerId?: string | null
+    } | null,
+    tag?: string | null
+  }[] | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSourceAccounts
+
+`books.listSourceAccounts`
+
+List source accounts (bank, card, and other transaction feeds). Mercury GET /api/v1/books/source-accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.books.listSourceAccounts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceAccounts` | `object[] \| null` | No | The Books instance's source accounts |
+
+<AccordionGroup>
+<Accordion title="sourceAccounts full type">
+
+```text
+{
+  businessPersonal?: string | null,
+  debitCredit?: string | null,
+  id?: string | null,
+  ledgerId?: string | null,
+  name?: string | null,
+  origin?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTagGroups
+
+`books.listTagGroups`
+
+List tag groups. Mercury GET /api/v1/books/tag-groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.books.listTagGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `pageToken` | `string` | No | The nextPageToken or prevPageToken from a previous response, to fetch that page. |
+| `limit` | `number` | No | The maximum number of tag groups to return per page, from 1 to 1000. Defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null \| null` | No | Token to fetch the next page of results |
+| `prevPageToken` | `string \| null \| null` | No | Token to fetch the previous page of results |
+| `tagGroups` | `object[] \| null` | No | The tag groups on this page. |
+
+<AccordionGroup>
+<Accordion title="tagGroups full type">
+
+```text
+{
+  createdAt?: string | null,
+  id?: string | null,
+  name?: string | null,
+  ownership?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTags
+
+`books.listTags`
+
+List tags. Mercury GET /api/v1/books/tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.books.listTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `tagGroupId` | `string` | No | Only return tags in this tag group. To find tag group IDs, use getBooksTagGroups. |
+| `name` | `string` | No | Only return tags with exactly this name. |
+| `includeDisabled` | `boolean` | No | Also return disabled tags. Defaults to false. |
+| `pageToken` | `string` | No | The nextPageToken or prevPageToken from a previous response, to fetch that page. |
+| `limit` | `number` | No | The maximum number of tags to return per page, from 1 to 1000. Defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null \| null` | No | Token to fetch the next page of results |
+| `prevPageToken` | `string \| null \| null` | No | Token to fetch the previous page of results |
+| `tags` | `object[] \| null` | No | The tags on this page. |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  enabled?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  tagGroupId?: string | null,
+  tagGroupName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactions
+
+`books.listTransactions`
+
+List a source account's transactions. Mercury GET /api/v1/books/transactions.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.books.listTransactions({
+	sourceAccountId: '01c34987-2eb0-563e-a6f4-5f182413fb88',
+	startDate: '2026-04-01',
+	endDate: '2026-04-30',
+	reviewStatus: 'reviewed',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sourceAccountId` | `string` | Yes | The `id` of a source account from `GET /books/source-accounts` (getBooksSourceAccounts). It must belong to the Books instance. |
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `startDate` | `string` | Yes | Only return transactions on or after this date (inclusive, YYYY-MM-DD, UTC). |
+| `endDate` | `string` | Yes | Only return transactions on or before this date (inclusive, YYYY-MM-DD, UTC). Must be on or after startDate. |
+| `reviewStatus` | `reviewed \| unreviewed` | Yes | Only return 'reviewed' or 'unreviewed' transactions. |
+| `pageToken` | `string` | No | The nextPageToken (or prevPageToken) of a previous response, to fetch that page. Send the same sourceAccountId, startDate, endDate, and reviewStatus as that request. Omit for the first page. |
+| `enrich` | `boolean` | No | Whether to add Mercury banking details, such as the note, counterparty, and attachments, to each transaction. Defaults to false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null \| null` | No | Present when more transactions match the request. Pass it back as `pageToken`, with the same other parameters, to fetch the next page, and keep doing so until a response has no `nextPageToken`; only then have you seen every transaction in the range. |
+| `prevPageToken` | `string \| null \| null` | No | Present when there is an earlier page. Pass it back as `pageToken`, with the same other parameters, to fetch the previous page. |
+| `transactions` | `object[] \| null` | No | The transactions on this page: at most one page, whose size Books decides, so not necessarily every transaction in the date range. |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  amount?: number | null,
+  attachments?: {
+    downloadUrl?: string | null,
+    fileName?: string | null,
+    id?: string | null
+  }[] | null | null,
+  cardLastFourDigits?: string | null | null,
+  categorizationLines?: {
+    amount?: number | null,
+    debitCredit?: string | null,
+    ledgerId?: string | null,
+    ledgerName?: string | null,
+    lineEntryId?: string | null
+  }[] | null,
+  categorizationMethod?: string | null | null,
+  counterpartyName?: string | null | null,
+  customCategoryId?: string | null | null,
+  customCategoryName?: string | null | null,
+  datetime?: string | null,
+  description?: string | null,
+  id?: string | null,
+  journalEntryId?: string | null | null,
+  ledgerId?: string | null | null,
+  lineEntryId?: string | null | null,
+  merchantType?: string | null | null,
+  note?: string | null | null,
+  personal?: boolean | null,
+  postedStatus?: string | null,
+  reviewStatus?: string | null,
+  sourceAccountId?: string | null,
+  teamMemberId?: string | null | null,
+  teamMemberName?: string | null | null,
+  transactionMethodKind?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVendors
+
+`books.listVendors`
+
+List vendors with their IDs. Mercury GET /api/v1/books/vendors.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.books.listVendors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `pageToken` | `string` | No | token for pagination |
+| `limit` | `number` | No | The maximum number of vendors to return per page, from 1 to 1000. Defaults to 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null \| null` | No | Present when more vendors remain: pass it as `pageToken`, with the same other parameters, to fetch the next page. Omitted on the last page. |
+| `vendors` | `object[] \| null` | No | The Books instance's vendors on this page, sorted by name, ignoring case. |
+
+<AccordionGroup>
+<Accordion title="vendors full type">
+
+```text
+{
+  counterpartyId?: string | null | null,
+  name?: string | null,
+  recipientId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBill
+
+`books.updateBill`
+
+Edit a bill (accounts payable). Mercury PATCH /api/v1/books/bill/&#123;billId&#125;.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mercury.api.books.updateBill({ billId: 'f9f2f44b-d1c4-51c3-9af4-bdfb3132f1cb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billId` | `string` | Yes | The ID of the bill to edit, as returned by createBooksBill. |
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `idempotency-key` | `string` | No | — |
+| `dueDate` | `string \| null` | No | — |
+| `effectiveDate` | `string \| null` | No | — |
+| `lineChanges` | `object \| null` | No | Changes to a bill's line items: new lines to create, existing lines to update, and existing line IDs to delete. Each list is optional. |
+| `notes` | `string \| null` | No | New notes or memo for the bill. |
+| `referenceNumber` | `string \| null` | No | A new reference number (e.g. the vendor's bill number). Non-empty; leading and trailing whitespace is stripped. Clearing the reference number is not supported. |
+| `vendor` | `string \| null` | No | ID for this books counterparty |
+
+<AccordionGroup>
+<Accordion title="lineChanges full type">
+
+```text
+{
+  create?: {
+    amount: number,
+    description: string,
+    ledgerId: string
+  }[] | null,
+  delete?: string[] | null,
+  update?: {
+    amount?: number | null,
+    description?: string | null,
+    id: string,
+    ledgerId?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amountRemaining` | `number \| null` | No | A dollar amount |
+| `displayStatus` | `string \| null` | No | — |
+| `dueDate` | `string \| null \| null` | No | — |
+| `effectiveDate` | `string \| null` | No | — |
+| `grossAmount` | `number \| null` | No | A dollar amount |
+| `id` | `string \| null` | No | The identifier of the bill. |
+| `lines` | `object[] \| null` | No | The line items. |
+| `notes` | `string \| null \| null` | No | The bill's notes or memo. Omitted when it has none. |
+| `paymentApplications` | `object[] \| null` | No | The payments applied. Empty when none. |
+| `referenceNumber` | `string \| null \| null` | No | The bill number. Omitted when it has none. |
+| `status` | `string \| null` | No | — |
+| `vendor` | `object \| null` | No | The vendor a bill is owed to. The id is the Books counterparty id (never a Bill Pay recipient id); the name is inlined because there is no public counterparties endpoint yet, so a bare id would be unusable. |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  amount?: number | null,
+  description?: string | null,
+  id?: string | null,
+  ledgerId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paymentApplications full type">
+
+```text
+{
+  amount?: number | null,
+  lineEntryId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="vendor full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateInvoice
+
+`books.updateInvoice`
+
+Edit an invoice (accounts receivable). Mercury PATCH /api/v1/books/invoice/&#123;invoiceId&#125;.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mercury.api.books.updateInvoice({ invoiceId: '6b802ba0-7d34-50a0-a198-cb1aa3482939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | The ID of the invoice to edit, as returned by getBooksInvoices or createBooksInvoice. |
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `idempotency-key` | `string` | No | — |
+| `customer` | `string \| null` | No | The customer who will receive the invoice. Use the /api/v1/ar/customers endpoint to list your customers and find the corresponding id, or create a new customer first. |
+| `dueDate` | `string \| null` | No | — |
+| `effectiveDate` | `string \| null` | No | — |
+| `lineChanges` | `object \| null` | No | Changes to an invoice's line items: new lines to create, existing lines to update, and existing line IDs to delete. Each list is optional. |
+| `notes` | `string \| null` | No | A new internal note, not shown to the customer. |
+| `referenceNumber` | `string \| null` | No | A new invoice number, the number the customer sees (for example `INV-1042`). 1 to 299 characters; leading and trailing whitespace is stripped. Clearing it is not supported. |
+
+<AccordionGroup>
+<Accordion title="lineChanges full type">
+
+```text
+{
+  create?: {
+    amount: number,
+    description: string,
+    ledgerId: string
+  }[] | null,
+  delete?: string[] | null,
+  update?: {
+    amount?: number | null,
+    description?: string | null,
+    id: string,
+    ledgerId?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  amountRemaining?: number | null,
+  customer?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  displayStatus?: string | null,
+  dueDate?: string | null | null,
+  effectiveDate?: string | null,
+  grossAmount?: number | null,
+  id?: string | null,
+  lines?: {
+    amount?: number | null,
+    description?: string | null,
+    id?: string | null,
+    ledgerId?: string | null
+  }[] | null,
+  notes?: string | null | null,
+  paymentApplications?: {
+    amount?: number | null,
+    lineEntryId?: string | null
+  }[] | null,
+  referenceNumber?: string | null | null,
+  status?: string | null
+} | {
+  id?: string | null,
+  message?: string | null,
+  syncStatus?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateJournalEntries
+
+`books.updateJournalEntries`
+
+Update multiple journal entries. Mercury PUT /api/v1/books/journal-entries.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mercury.api.books.updateJournalEntries({
+	updates: [{ journalEntryId: 'c170875c-9040-527b-b041-7f61c9b6ae29' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `updates` | `object[]` | Yes | The individual journal entry updates |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+  datetime?: string | null,
+  description?: string | null,
+  journalEntryId: string,
+  lineEntryChanges?: {
+    create?: {
+      amount: number,
+      debitCredit: debit | credit,
+      description: string,
+      ledgerId: string,
+      sortOrder?: number | null,
+      tagIds?: string[] | null
+    }[] | null,
+    delete?: string[] | null,
+    update?: {
+      amount?: number | null,
+      debitCredit?: debit | credit | null,
+      description?: string | null,
+      id: string,
+      ledgerId?: string | null,
+      sortOrder?: number | null,
+      tagIds?: string[] | null
+    }[] | null
+  } | null,
+  reviewStatus?: unreviewed | reviewed | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## updateLedgers
+
+`books.updateLedgers`
+
+Update ledgers (general ledger accounts). Mercury PUT /api/v1/books/ledgers.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.books.updateLedgers({
+	ledgers: [{ ledgerId: '4d60e2f3-41ed-510a-a429-f2b9fe368199' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `ledgers` | `object[]` | Yes | The ledger updates to apply, from 1 to 100 ('maxBooksAPILedgerWrites'), processed in order. Each `ledgerId` may appear at most once. |
+
+<AccordionGroup>
+<Accordion title="ledgers full type">
+
+```text
+{
+  clearFields?: parentId[] | null,
+  debitCredit?: debit | credit | null,
+  ledgerId: string,
+  name?: string | null,
+  parentId?: string | null,
+  sortCode?: string | null,
+  subType?: currentAssets | nonCurrentAssets | transfersBetweenAccounts | uncategorizedAssets | currentLiabilities | nonCurrentLiabilities | equity | operatingRevenues | otherIncome | costOfGoodsSold | operatingExpenses | otherExpenses | retainedEarnings | null,
+  type?: asset | liability | equity | revenue | expense | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `failedCount` | `number \| null` | No | How many items in `results` failed, each with an `error`. Zero exactly when every item succeeded. `succeededCount` plus `failedCount` always equals the number of `results`. |
+| `results` | `object[] \| null` | No | One result per requested ledger update, in request order. A failed item does not fail the others. |
+| `succeededCount` | `number \| null` | No | How many items in `results` succeeded. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null | null,
+  ledger?: {
+    debitCredit?: string | null,
+    deletable?: boolean | null,
+    deleteBlockedReason?: string | null | null,
+    editable?: boolean | null,
+    financialAccountType?: string | null | null,
+    id?: string | null,
+    isRequired?: boolean | null,
+    name?: string | null,
+    openingBalance?: number | null | null,
+    parentId?: string | null | null,
+    requiredLedgerPurpose?: string | null | null,
+    sortCode?: string | null,
+    subType?: string | null,
+    type?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLedgersOpeningBalances
+
+`books.updateLedgersOpeningBalances`
+
+Set or clear ledger opening balances. Mercury PUT /api/v1/books/ledgers/opening-balances.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mercury.api.books.updateLedgersOpeningBalances({
+	openingBalances: [{ ledgerId: '4d60e2f3-41ed-510a-a429-f2b9fe368199', balance: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booksId` | `string` | No | The Books instance to act on. Must be the token organization's own instance, which it defaults to. |
+| `openingBalances` | `object[]` | Yes | The opening balances to set, from 1 to 100 ('maxBooksAPIBulkWriteItems'), processed in order. Each `ledgerId` may appear at most once. |
+
+<AccordionGroup>
+<Accordion title="openingBalances full type">
+
+```text
+{
+  balance: number,
+  ledgerId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `failedCount` | `number \| null` | No | How many items in `results` failed, each with an `error`. Zero exactly when every item succeeded. `succeededCount` plus `failedCount` always equals the number of `results`. |
+| `results` | `object[] \| null` | No | One result per requested opening balance, in request order. A failed item does not fail the others. |
+| `succeededCount` | `number \| null` | No | How many items in `results` succeeded. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null | null,
+  ledgerId?: string | null,
+  success?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

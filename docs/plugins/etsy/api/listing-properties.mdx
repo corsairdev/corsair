@@ -1,0 +1,137 @@
+---
+title: "Etsy API: Listing Properties"
+sidebarTitle: "Listing Properties"
+description: "Etsy API reference for Listing Properties: 3 `etsy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Etsy API reference](/plugins/etsy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`listingProperties.delete`
+
+Deletes a property for a Listing.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.etsy.api.listingProperties.delete({ shop_id: 12345678, listing_id: 192837465, property_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `listing_id` | `number` | Yes | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+| `property_id` | `number` | Yes | The unique ID of an Etsy [listing property](/documentation/reference#operation/getListingProperties). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Etsy accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`listingProperties.list`
+
+Lists a listing's properties (attributes such as color, material or size): each property's id and name, its scale, and the value ids and values set on the listing. Public: needs no OAuth scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.etsy.api.listingProperties.list({ shop_id: 12345678, listing_id: 192837465 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `listing_id` | `number` | Yes | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  property_id?: number | null,
+  property_name?: string | null | null,
+  scale_id?: number | null | null,
+  scale_name?: string | null | null,
+  value_ids?: number[] | null,
+  values?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`listingProperties.update`
+
+Updates or populates the properties list defining product offerings for a listing. Each offering requires both a `value` and a `value_id` that are valid for a `scale_id` assigned to the listing or that you assign to the listing with this request.
+
+**Risk:** `write`
+
+```ts
+await corsair.etsy.api.listingProperties.update({
+	shop_id: 12345678,
+	listing_id: 192837465,
+	property_id: 54142601979,
+	scale_id: 17,
+	value_ids: [1363],
+	values: ['4 (Youth)'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shop_id` | `number` | Yes | The unique positive non-zero numeric ID for an Etsy Shop. |
+| `listing_id` | `number` | Yes | The numeric ID for the [listing](/documentation/reference#tag/ShopListing) associated to this transaction. |
+| `property_id` | `number` | Yes | The unique ID of an Etsy [listing property](/documentation/reference#operation/getListingProperties). |
+| `value_ids` | `number[]` | Yes | An array of unique IDs of multiple Etsy [listing property](/documentation/reference#operation/getListingProperties) values. For example, if your listing is composed of different materials, then the value ID list contains value IDs for each material. |
+| `values` | `string[]` | Yes | An array of value strings for multiple Etsy [listing property](/documentation/reference#operation/getListingProperties) values. For example, if your listing is painted in different colors, then the values array contains the color strings for each color. Note: parenthesis characters (`(` and `)`) are not allowed. |
+| `scale_id` | `number` | No | The numeric ID of a single Etsy.com measurement scale. For example, for shoe size, there are three `scale_id`s available - `UK`, `US/Canada`, and `EU`, where `US/Canada` has `scale_id` 19. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `property_id` | `number \| null` | No | The numeric ID of the Property. |
+| `property_name` | `string \| null \| null` | No | The name of the Property. |
+| `scale_id` | `number \| null \| null` | No | The numeric ID of the scale (if any). |
+| `scale_name` | `string \| null \| null` | No | The label used to describe the chosen scale (if any). |
+| `value_ids` | `number[] \| null` | No | The numeric IDs of the Property values |
+| `values` | `string[] \| null` | No | The Property values |
+
+
+
+---
+

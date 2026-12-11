@@ -1,0 +1,62 @@
+---
+title: "TheirStack API: App Urls"
+sidebarTitle: "App Urls"
+description: "TheirStack API reference for App Urls: 1 `theirstack.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [TheirStack API reference](/plugins/theirstack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## generate
+
+`appUrls.generate`
+
+Build a deep link into the TheirStack app for a given resource and return it as `{"url": ...}`. Pick the resource with the `type` field: `company_list` (view a list), `job_search` / `company_search` (open a search from the same filters a job or company search takes), `saved_search` (open a saved search), or `webhook` (view a webhook). Search links (`job_search` / `company_search`) are workspace-independent — the encoded query opens against whoever's session loads it, so the link is portable when shared. The other types point at a workspace-specific resource and include the workspace, which is taken from the authenticated caller, so it is never passed in.
+
+**Risk:** `read`
+
+```ts
+await corsair.theirstack.api.appUrls.generate({ type: 'company_list', list_id: 1 });
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  type: company_list,
+  list_id: number
+} | {
+  type: job_search,
+  filters?: {
+  }
+} | {
+  type: company_search,
+  filters?: {
+  }
+} | {
+  type: saved_search,
+  saved_search_id: number,
+  search_type: jobs | companies
+} | {
+  type: webhook,
+  webhook_id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | Full workspace-scoped URL into the TheirStack app |
+
+
+
+---
+

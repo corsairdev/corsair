@@ -1,0 +1,515 @@
+---
+title: "Quaderno API: Credits"
+sidebarTitle: "Credits"
+description: "Quaderno API reference for Credits: 6 `quaderno.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Quaderno API reference](/plugins/quaderno/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`credits.create`
+
+Issues a credit note against an existing invoice, by `invoice_id`, and records the refund. It credits the whole invoice unless `credited_amount` is given. It consumes a document number and cannot be deleted, only voided.
+
+**Risk:** `write`
+
+```ts
+await corsair.quaderno.api.credits.create({ invoice_id: 181235103 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `number` | Yes | The invoice being credited. |
+| `payment_method` | `credit_card \| cash \| wire_transfer \| direct_debit \| check \| iou \| paypal \| other` | No | How the credited amount is refunded. |
+| `credited_amount` | `number` | No | Amount to credit in major units, at most the invoice total. Only works for an invoice with a single line. Defaults to the full invoice total. |
+
+A credit note is issued against an invoice: pass `invoice_id`. It credits the full invoice unless `credited_amount` is set, which only works for an invoice with one line.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="credit full type">
+
+```text
+{
+  id: number,
+  number?: string | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  currency?: string | null,
+  state?: string | null,
+  blocked?: boolean | null,
+  delivery_state?: string | null,
+  contact?: Record<string, any> | null,
+  items?: {
+    id?: number | null,
+    description?: string | null,
+    quantity?: number | null,
+    unit_price?: string | number | null,
+    discount_rate?: string | number | null,
+    product_code?: string | null,
+    total_amount?: string | number | null,
+    subtotal_cents?: number | null,
+    discount_cents?: number | null,
+    tax_1_name?: string | null,
+    tax_1_rate?: number | null,
+    tax_1_country?: string | null,
+    tax_1_region?: string | null
+  }[] | null,
+  payments?: {
+    id?: number | null,
+    date?: string | null,
+    amount?: string | number | null,
+    amount_cents?: number | null,
+    payment_method?: string | null,
+    processor?: string | null,
+    processor_id?: string | null,
+    created_at?: number | null
+  }[] | null,
+  taxes?: Record<string, any>[] | null,
+  subtotal_cents?: number | null,
+  discount_cents?: number | null,
+  total_cents?: number | null,
+  processor_fee_cents?: number | null,
+  notes?: string | null,
+  payment_details?: string | null,
+  subject?: string | null,
+  po_number?: string | null,
+  tag_list?: string[] | null,
+  secure_id?: string | null,
+  verification_code?: string | null,
+  verification_permalink?: string | null,
+  permalink?: string | null,
+  pdf?: string | null,
+  url?: string | null,
+  created_at?: number | null,
+  custom_metadata?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deliver
+
+`credits.deliver`
+
+Emails the credit note to the address on file for its contact. A GET that mutates, so it is a write and is never replayed. Answers `delivered: true`.
+
+**Risk:** `write`
+
+```ts
+await corsair.quaderno.api.credits.deliver({ id: 181235112 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The credit note to email to its contact. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delivered` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`credits.get`
+
+One credit note by id, with its lines, payments and the document it credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.quaderno.api.credits.get({ id: 181235112 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="credit full type">
+
+```text
+{
+  id: number,
+  number?: string | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  currency?: string | null,
+  state?: string | null,
+  blocked?: boolean | null,
+  delivery_state?: string | null,
+  contact?: Record<string, any> | null,
+  items?: {
+    id?: number | null,
+    description?: string | null,
+    quantity?: number | null,
+    unit_price?: string | number | null,
+    discount_rate?: string | number | null,
+    product_code?: string | null,
+    total_amount?: string | number | null,
+    subtotal_cents?: number | null,
+    discount_cents?: number | null,
+    tax_1_name?: string | null,
+    tax_1_rate?: number | null,
+    tax_1_country?: string | null,
+    tax_1_region?: string | null
+  }[] | null,
+  payments?: {
+    id?: number | null,
+    date?: string | null,
+    amount?: string | number | null,
+    amount_cents?: number | null,
+    payment_method?: string | null,
+    processor?: string | null,
+    processor_id?: string | null,
+    created_at?: number | null
+  }[] | null,
+  taxes?: Record<string, any>[] | null,
+  subtotal_cents?: number | null,
+  discount_cents?: number | null,
+  total_cents?: number | null,
+  processor_fee_cents?: number | null,
+  notes?: string | null,
+  payment_details?: string | null,
+  subject?: string | null,
+  po_number?: string | null,
+  tag_list?: string[] | null,
+  secure_id?: string | null,
+  verification_code?: string | null,
+  verification_permalink?: string | null,
+  permalink?: string | null,
+  pdf?: string | null,
+  url?: string | null,
+  created_at?: number | null,
+  custom_metadata?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`credits.list`
+
+Credit notes, newest first, as a bare array. A voided invoice leaves one of these beside it.
+
+**Risk:** `read`
+
+```ts
+await corsair.quaderno.api.credits.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | — |
+| `date` | `string` | No | Issue-date range as two ISO dates joined by a comma, such as `2026-01-01,2026-12-31`. A range is required; a single date is not accepted. |
+| `state` | `string` | No | — |
+| `contact` | `number` | No | — |
+| `limit` | `number` | No | Records to return. Defaults to 25, maximum 100. |
+| `created_before` | `number` | No | Return records created before this object id, newest first. Pass the previous page’s last `id`; the response’s `next_created_before` carries it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credits` | `object[]` | Yes | — |
+| `next_created_before` | `number \| null` | Yes | The id to pass as `created_before` for the next page, or null when this is the last page. |
+
+<AccordionGroup>
+<Accordion title="credits full type">
+
+```text
+{
+  id: number,
+  number?: string | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  currency?: string | null,
+  state?: string | null,
+  blocked?: boolean | null,
+  delivery_state?: string | null,
+  contact?: Record<string, any> | null,
+  items?: {
+    id?: number | null,
+    description?: string | null,
+    quantity?: number | null,
+    unit_price?: string | number | null,
+    discount_rate?: string | number | null,
+    product_code?: string | null,
+    total_amount?: string | number | null,
+    subtotal_cents?: number | null,
+    discount_cents?: number | null,
+    tax_1_name?: string | null,
+    tax_1_rate?: number | null,
+    tax_1_country?: string | null,
+    tax_1_region?: string | null
+  }[] | null,
+  payments?: {
+    id?: number | null,
+    date?: string | null,
+    amount?: string | number | null,
+    amount_cents?: number | null,
+    payment_method?: string | null,
+    processor?: string | null,
+    processor_id?: string | null,
+    created_at?: number | null
+  }[] | null,
+  taxes?: Record<string, any>[] | null,
+  subtotal_cents?: number | null,
+  discount_cents?: number | null,
+  total_cents?: number | null,
+  processor_fee_cents?: number | null,
+  notes?: string | null,
+  payment_details?: string | null,
+  subject?: string | null,
+  po_number?: string | null,
+  tag_list?: string[] | null,
+  secure_id?: string | null,
+  verification_code?: string | null,
+  verification_permalink?: string | null,
+  permalink?: string | null,
+  pdf?: string | null,
+  url?: string | null,
+  created_at?: number | null,
+  custom_metadata?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`credits.update`
+
+Changes the administrative fields of a credit note: `notes`, `payment_details` and `tag_list`. Amounts, lines and the customer are immutable once it is issued.
+
+**Risk:** `write`
+
+```ts
+await corsair.quaderno.api.credits.update({ id: 181235112, notes: "Refund agreed by phone" });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `notes` | `string` | No | — |
+| `payment_details` | `string` | No | — |
+| `tag_list` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="credit full type">
+
+```text
+{
+  id: number,
+  number?: string | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  currency?: string | null,
+  state?: string | null,
+  blocked?: boolean | null,
+  delivery_state?: string | null,
+  contact?: Record<string, any> | null,
+  items?: {
+    id?: number | null,
+    description?: string | null,
+    quantity?: number | null,
+    unit_price?: string | number | null,
+    discount_rate?: string | number | null,
+    product_code?: string | null,
+    total_amount?: string | number | null,
+    subtotal_cents?: number | null,
+    discount_cents?: number | null,
+    tax_1_name?: string | null,
+    tax_1_rate?: number | null,
+    tax_1_country?: string | null,
+    tax_1_region?: string | null
+  }[] | null,
+  payments?: {
+    id?: number | null,
+    date?: string | null,
+    amount?: string | number | null,
+    amount_cents?: number | null,
+    payment_method?: string | null,
+    processor?: string | null,
+    processor_id?: string | null,
+    created_at?: number | null
+  }[] | null,
+  taxes?: Record<string, any>[] | null,
+  subtotal_cents?: number | null,
+  discount_cents?: number | null,
+  total_cents?: number | null,
+  processor_fee_cents?: number | null,
+  notes?: string | null,
+  payment_details?: string | null,
+  subject?: string | null,
+  po_number?: string | null,
+  tag_list?: string[] | null,
+  secure_id?: string | null,
+  verification_code?: string | null,
+  verification_permalink?: string | null,
+  permalink?: string | null,
+  pdf?: string | null,
+  url?: string | null,
+  created_at?: number | null,
+  custom_metadata?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## void
+
+`credits.void`
+
+Voids a credit note. `void_reason` is required, exactly as for an invoice.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.quaderno.api.credits.void({ id: 181235112, void_reason: "Issued in error" });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `void_reason` | `string` | Yes | Why the credit note is being voided. |
+| `void_description` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `credit` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="credit full type">
+
+```text
+{
+  id: number,
+  number?: string | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  currency?: string | null,
+  state?: string | null,
+  blocked?: boolean | null,
+  delivery_state?: string | null,
+  contact?: Record<string, any> | null,
+  items?: {
+    id?: number | null,
+    description?: string | null,
+    quantity?: number | null,
+    unit_price?: string | number | null,
+    discount_rate?: string | number | null,
+    product_code?: string | null,
+    total_amount?: string | number | null,
+    subtotal_cents?: number | null,
+    discount_cents?: number | null,
+    tax_1_name?: string | null,
+    tax_1_rate?: number | null,
+    tax_1_country?: string | null,
+    tax_1_region?: string | null
+  }[] | null,
+  payments?: {
+    id?: number | null,
+    date?: string | null,
+    amount?: string | number | null,
+    amount_cents?: number | null,
+    payment_method?: string | null,
+    processor?: string | null,
+    processor_id?: string | null,
+    created_at?: number | null
+  }[] | null,
+  taxes?: Record<string, any>[] | null,
+  subtotal_cents?: number | null,
+  discount_cents?: number | null,
+  total_cents?: number | null,
+  processor_fee_cents?: number | null,
+  notes?: string | null,
+  payment_details?: string | null,
+  subject?: string | null,
+  po_number?: string | null,
+  tag_list?: string[] | null,
+  secure_id?: string | null,
+  verification_code?: string | null,
+  verification_permalink?: string | null,
+  permalink?: string | null,
+  pdf?: string | null,
+  url?: string | null,
+  created_at?: number | null,
+  custom_metadata?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

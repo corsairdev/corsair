@@ -1,0 +1,322 @@
+---
+title: "Productlane API: Issues"
+sidebarTitle: "Issues"
+description: "Productlane API reference for Issues: 6 `productlane.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Productlane API reference](/plugins/productlane/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createIssue
+
+`issues.createIssue`
+
+Create an issue, filed in Linear first and mirrored to Productlane. Requires Linear to be connected and the issues:write scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.issues.createIssue({
+	title: 'content',
+	team_id: 'sample-id',
+	state_id: 'sample-id',
+	priority: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `team_id` | `string` | Yes | — |
+| `state_id` | `string` | Yes | — |
+| `priority` | `0 \| 1 \| 2 \| 3 \| 4` | Yes | — |
+| `project_id` | `string` | No | — |
+| `assignee_id` | `string` | No | — |
+| `label_ids` | `string[]` | No | — |
+| `is_visible` | `boolean` | No | — |
+| `portal_instance_ids` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `priority` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `linear_team_id` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `project_id` | `string \| null` | Yes | — |
+| `sort_order` | `number` | Yes | — |
+| `total_score` | `number` | Yes | — |
+| `is_visible` | `boolean \| null` | Yes | — |
+| `portal_instance_ids` | `string[]` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `linear_ticket_id` | `string` | Yes | — |
+
+
+
+---
+
+## deleteIssue
+
+`issues.deleteIssue`
+
+Archive the issue in Linear and soft-delete it locally. Linear failures are logged but do not block the local soft-delete. Requires the issues:write scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productlane.api.issues.deleteIssue({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## getIssue
+
+`issues.getIssue`
+
+Fetch an issue by id. Requires the issues:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.issues.getIssue({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `priority` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `linear_team_id` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `project_id` | `string \| null` | Yes | — |
+| `sort_order` | `number` | Yes | — |
+| `total_score` | `number` | Yes | — |
+| `is_visible` | `boolean \| null` | Yes | — |
+| `portal_instance_ids` | `string[]` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `linear_ticket_id` | `string` | Yes | — |
+
+
+
+---
+
+## listIssues
+
+`issues.listIssues`
+
+List roadmap issues in the workspace. Cursor-paginated. Requires the issues:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.issues.listIssues({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `project_id` | `string` | No | — |
+| `status` | `string` | No | — |
+| `name_contains` | `string` | No | — |
+| `linear_team_id` | `string` | No | — |
+| `portal_instance_id` | `string` | No | — |
+| `visibility` | `visible \| hidden \| pending` | No | — |
+| `sort` | `created_at \| total_score` | No | — |
+| `created_after` | `string` | No | — |
+| `created_before` | `string` | No | — |
+| `updated_after` | `string` | No | — |
+| `updated_before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `page` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  identifier: string,
+  title: string,
+  description: string | null,
+  priority: string,
+  status: string,
+  linear_team_id: string,
+  url: string,
+  project_id: string | null,
+  sort_order: number,
+  total_score: number,
+  is_visible: boolean | null,
+  portal_instance_ids: string[],
+  created_at: string,
+  updated_at: string,
+  linear_ticket_id: string
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor: string | null,
+  has_more: boolean,
+  limit: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkflows
+
+`issues.listWorkflows`
+
+List Linear workflow states for a team. Requires Linear to be connected and the issues:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.issues.listWorkflows({ team_id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  type: string,
+  color: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateIssue
+
+`issues.updateIssue`
+
+Update an issue, synced to Linear. Linear sync failures are logged but do not block the local update. Requires the issues:write scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.issues.updateIssue({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `state_id` | `string` | No | — |
+| `priority` | `0 \| 1 \| 2 \| 3 \| 4` | No | — |
+| `project_id` | `string \| null` | No | — |
+| `assignee_id` | `string \| null` | No | — |
+| `is_visible` | `boolean` | No | — |
+| `portal_instance_ids` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `identifier` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `priority` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `linear_team_id` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+| `project_id` | `string \| null` | Yes | — |
+| `sort_order` | `number` | Yes | — |
+| `total_score` | `number` | Yes | — |
+| `is_visible` | `boolean \| null` | Yes | — |
+| `portal_instance_ids` | `string[]` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `linear_ticket_id` | `string` | Yes | — |
+
+
+
+---
+
