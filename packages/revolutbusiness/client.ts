@@ -40,6 +40,7 @@ export async function tryGetStoredKey(
 /** What a call needs from the endpoint context. */
 export type RevolutBusinessCallContext = {
 	key: string;
+	credentialSource?: 'account';
 	tenantId?: string;
 	options: { sandbox?: boolean; signingPrivateKey?: string };
 	keys?: {
@@ -83,23 +84,28 @@ export type RevolutBusinessRequest = {
 export const SANDBOX_API_BASE = 'https://sandbox-b2b.revolut.com';
 
 async function accountOptions(ctx: RevolutBusinessCallContext) {
-	const isDefault = (ctx.tenantId ?? 'default') === 'default';
-	const storedEnvironment = await tryGetStoredKey(() =>
-		Promise.resolve(ctx.keys?.get_environment?.()),
-	);
-	const environment =
-		storedEnvironment ||
-		(isDefault && ctx.options.sandbox ? 'sandbox' : 'production');
-	if (environment !== 'sandbox' && environment !== 'production') {
+	const useStored =
+		ctx.credentialSource === 'account' ||
+		(ctx.tenantId ?? 'default') !== 'default';
+	const [environment, signingPrivateKey] = useStored
+		? await Promise.all([
+				tryGetStoredKey(() => ctx.keys?.get_environment?.()),
+				tryGetStoredKey(() => ctx.keys?.get_signing_private_key?.()),
+			])
+		: [
+				ctx.options.sandbox ? 'sandbox' : 'production',
+				ctx.options.signingPrivateKey,
+			];
+
+	if (
+		environment &&
+		environment !== 'sandbox' &&
+		environment !== 'production'
+	) {
 		throw new Error(
 			'Revolut Business environment must be sandbox or production',
 		);
 	}
-	const storedSigner = await tryGetStoredKey(() =>
-		Promise.resolve(ctx.keys?.get_signing_private_key?.()),
-	);
-	const signingPrivateKey =
-		storedSigner || (isDefault ? ctx.options.signingPrivateKey : undefined);
 	return {
 		base:
 			environment === 'sandbox' ? SANDBOX_API_BASE : REVOLUTBUSINESS_API_BASE,

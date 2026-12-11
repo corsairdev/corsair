@@ -142,17 +142,24 @@ it('falls back to option credentials with a database and prefers stored credenti
 	try {
 		await createIntegrationAndAccount(db.db, 'revolutbusiness');
 		const c = createCredentialTestClient({
-			plugins: [revolutbusiness({ key: optionKey })],
+			plugins: [revolutbusiness({ key: optionKey, sandbox: true })],
 			database: db.db,
 			kek: '0123456789abcdef0123456789abcdef',
 		});
 		const { keys } = c.revolutbusiness;
 		await keys.issue_new_dek();
+		await keys.set_environment('production');
 		expect(await keys.get_api_key()).toBeNull();
 		await c.revolutbusiness.api.accounts.list({});
 		await keys.set_api_key(storedKey);
 		await c.revolutbusiness.api.accounts.list({});
 		expect(fetchMock).toHaveBeenCalledTimes(2);
+		expect(String(fetchMock.mock.calls[0]?.[0])).toMatch(
+			/^https:\/\/sandbox-b2b\.revolut\.com\//,
+		);
+		expect(String(fetchMock.mock.calls[1]?.[0])).toMatch(
+			/^https:\/\/b2b\.revolut\.com\//,
+		);
 		for (const [i, key] of [optionKey, storedKey].entries()) {
 			const init = fetchMock.mock.calls[i]?.[1];
 			expect(new Headers(init?.headers).get('Authorization')).toEqual(

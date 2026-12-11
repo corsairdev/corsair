@@ -74,7 +74,10 @@ export function protectRevolutBusinessOutput(
 					!confidentialFields.has(key) &&
 					(key === 'nextpagetoken' ||
 						!/(?:token|secret|privatekey)$/.test(key)) &&
-					!(operation.startsWith('webhooks.') && key === 'url') &&
+					!(
+						operation.startsWith('webhooks.') &&
+						(key === 'url' || key === 'webhookurl')
+					) &&
 					!(
 						(operation === 'webhooks.event' ||
 							operation === 'webhooks.listFailedEvents') &&

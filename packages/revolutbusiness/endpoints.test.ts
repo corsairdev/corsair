@@ -9,6 +9,7 @@ import {
 	revolutbusinessDefinitions,
 	revolutbusinessOperations,
 } from './endpoints/manifest';
+import { getRevolutBusinessInputSchema } from './endpoints/openapi-schema';
 import { queryValue } from './endpoints/operations';
 import type { RevolutBusinessContext } from './index';
 import { protectRevolutBusinessOutput } from './privacy';
@@ -303,6 +304,7 @@ it('sends explicit card PATCH resets', async () => {
 
 it('redacts free text from retrieved failed webhook deliveries', () => {
 	const event = {
+		webhook_url: 'https://example.test/revolut?revolutRoute=mock-private-route',
 		payload: {
 			data: {
 				reference: 'Private customer',
@@ -315,4 +317,18 @@ it('redacts free text from retrieved failed webhook deliveries', () => {
 	).toEqual({
 		payload: { data: { legs: [{ amount: 12 }] } },
 	});
+});
+
+it('allows changing the period but rejects two active periodic card limits', () => {
+	const schema = getRevolutBusinessInputSchema('cards.update');
+	const card_id = '123e4567-e89b-12d3-a456-426614174000';
+	const limit = { amount: 50, currency: 'EUR' };
+	expect(
+		schema.safeParse({ card_id, spending_limits: { day: null, week: limit } })
+			.success,
+	).toBe(true);
+	expect(
+		schema.safeParse({ card_id, spending_limits: { day: limit, week: limit } })
+			.success,
+	).toBe(false);
 });

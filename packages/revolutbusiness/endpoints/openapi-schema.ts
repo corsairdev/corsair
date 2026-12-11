@@ -488,6 +488,25 @@ function buildInputSchema(
 	operation: RevolutBusinessOperationDefinition,
 ): z.ZodType {
 	const schema = schemaFromOpenApi(operation.input, 'request', new Map());
+	if (
+		operation.id === 'cards.update' ||
+		operation.id === 'cardInvitations.update'
+	) {
+		return schema.refine(
+			(input) => {
+				const limits = isRecord(input) ? input.spending_limits : undefined;
+				if (!isRecord(limits)) return true;
+				const periods = Object.entries(limits).filter(
+					([period, value]) => period !== 'single' && value != null,
+				);
+				return periods.length <= 1;
+			},
+			{
+				path: ['spending_limits'],
+				message: 'Set at most one periodic spending limit.',
+			},
+		);
+	}
 	// With no body every field is a path, query or header parameter, so an
 	// unknown key can only be a mistake (it would be dropped silently).
 	return operation.request === 'none' && schema instanceof z.ZodObject

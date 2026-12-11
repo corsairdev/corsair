@@ -151,11 +151,13 @@ export function revolutbusiness<const T extends RevolutBusinessPluginOptions>(
 				return JSON.stringify({ route, secrets: JSON.parse(stored) });
 			}
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key?.());
-			const key =
-				storedKey ||
-				((ctx.tenantId ?? 'default') === 'default' ? options.key : undefined);
-			if (!key) throw new AuthMissingError('revolutbusiness', 'api_key');
-			return key;
+			if (storedKey) {
+				Object.assign(ctx, { credentialSource: 'account' });
+				return storedKey;
+			}
+			if ((ctx.tenantId ?? 'default') === 'default' && options.key)
+				return options.key;
+			throw new AuthMissingError('revolutbusiness', 'api_key');
 		},
 	} satisfies InternalRevolutBusinessPlugin;
 }
