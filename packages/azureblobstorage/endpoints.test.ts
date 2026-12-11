@@ -5,6 +5,7 @@ import { Readable } from 'node:stream';
 import { gzipSync } from 'node:zlib';
 import { createCorsair } from 'corsair/core';
 import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { createAzureBlobStorageTokenResolver } from './auth';
 import { azureblobstorageEndpoints as endpoints } from './endpoints';
 import type { AzureBlobStorageContext } from './index';
 import { azureblobstorage } from './index';
@@ -522,4 +523,39 @@ it('rejects an oversized upload before decoding the base64 buffer', async () => 
 	).rejects.toThrow('upload exceeds the 25 MiB limit');
 	expect(decode.mock.calls.some(([input]) => input === file)).toBe(false);
 	expect(send).not.toHaveBeenCalled();
+});
+
+it('prefers stored default credentials and falls back when the key manager is empty', async () => {
+	const options = {
+		accountName: 'myaccount',
+		directoryTenant,
+		clientId: 'option-id',
+		clientSecret: 'option-secret',
+	};
+	const resolve = createAzureBlobStorageTokenResolver();
+	const keys = {
+		get_storage_account: async () => 'storedaccount',
+		get_directory_tenant: async () => directoryTenant,
+		get_client_id: async () => 'stored-id',
+		get_client_secret: async () => 'stored-secret',
+	};
+	const send = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () =>
+			Response.json({ access_token: token, expires_in: 3600 }),
+		);
+	await resolve('default', options, keys);
+	expect(
+		new URLSearchParams(String(send.mock.calls[0]?.[1]?.body)).get('client_id'),
+	).toBe('stored-id');
+	const missing = async () => null;
+	await resolve('default', options, {
+		get_storage_account: missing,
+		get_directory_tenant: missing,
+		get_client_id: missing,
+		get_client_secret: missing,
+	});
+	expect(
+		new URLSearchParams(String(send.mock.calls[1]?.[1]?.body)).get('client_id'),
+	).toBe('option-id');
 });
