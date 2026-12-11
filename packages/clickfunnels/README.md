@@ -127,7 +127,7 @@ pnpm add @corsair-dev/clickfunnels
 | `contactsExportAction.remove` | `clickfunnels.api.contactsExportAction.remove` | `destructive` | Remove Export Action for contacts exportaction. |
 | `contactsFilter.generateContactFilter` | `clickfunnels.api.contactsFilter.generateContactFilter` | `write` | Generate a Contact Filter. |
 | `contactsFilter.getContactFilter` | `clickfunnels.api.contactsFilter.getContactFilter` | `read` | Get a Contact Filter. |
-| `contactsRunWorkflowAction.create` | `clickfunnels.api.contactsRunWorkflowAction.create` | `write` | Create Run Workflow Action for contacts runworkflowaction. |
+| `contactsRunWorkflowAction.create` | `clickfunnels.api.contactsRunWorkflowAction.create` | `destructive` | Create Run Workflow Action for contacts runworkflowaction. |
 | `contactsRunWorkflowAction.get` | `clickfunnels.api.contactsRunWorkflowAction.get` | `read` | Fetch Run Workflow Action for contacts runworkflowaction. |
 | `contactsRunWorkflowAction.list` | `clickfunnels.api.contactsRunWorkflowAction.list` | `read` | List Run Workflow Actions for contacts runworkflowaction. |
 | `contactsRunWorkflowAction.remove` | `clickfunnels.api.contactsRunWorkflowAction.remove` | `destructive` | Remove Run Workflow Action for contacts runworkflowaction. |
@@ -315,7 +315,7 @@ pnpm add @corsair-dev/clickfunnels
 | `ordersInvoice.update` | `clickfunnels.api.ordersInvoice.update` | `destructive` | Update External Invoice. |
 | `ordersInvoicesRestock.getRestock` | `clickfunnels.api.ordersInvoicesRestock.getRestock` | `read` | Fetch Restock for orders invoices restock. |
 | `ordersInvoicesRestock.listRestocks` | `clickfunnels.api.ordersInvoicesRestock.listRestocks` | `read` | List Restocks for orders invoices restock. |
-| `ordersLineItemsChange.perform` | `clickfunnels.api.ordersLineItemsChange.perform` | `write` | Change Variant/Price. |
+| `ordersLineItemsChange.perform` | `clickfunnels.api.ordersLineItemsChange.perform` | `destructive` | Change Variant/Price. |
 | `ordersLineItemsChange.preview` | `clickfunnels.api.ordersLineItemsChange.preview` | `write` | Preview Variant/Price Change. |
 | `ordersTag.create` | `clickfunnels.api.ordersTag.create` | `write` | Create Tag for orders tag. |
 | `ordersTag.get` | `clickfunnels.api.ordersTag.get` | `read` | Fetch Tag for orders tag. |
@@ -478,12 +478,12 @@ pnpm add @corsair-dev/clickfunnels
 | `workflow.create` | `clickfunnels.api.workflow.create` | `write` | Create Workflow. |
 | `workflow.delete` | `clickfunnels.api.workflow.delete` | `destructive` | Delete Workflow. |
 | `workflow.disable` | `clickfunnels.api.workflow.disable` | `destructive` | Disable Workflow. |
-| `workflow.enable` | `clickfunnels.api.workflow.enable` | `write` | Enable Workflow. |
+| `workflow.enable` | `clickfunnels.api.workflow.enable` | `destructive` | Enable Workflow. |
 | `workflow.get` | `clickfunnels.api.workflow.get` | `read` | Fetch Workflow for workflow. |
 | `workflow.getWorkflowStructure` | `clickfunnels.api.workflow.getWorkflowStructure` | `read` | Fetch Workflow Structure. |
 | `workflow.list` | `clickfunnels.api.workflow.list` | `read` | List Workflows for workflow. |
 | `workflow.update` | `clickfunnels.api.workflow.update` | `write` | Update Workflow. |
-| `workflowsRun.createWorkflowRun` | `clickfunnels.api.workflowsRun.createWorkflowRun` | `write` | Enroll Contact (Create Run). |
+| `workflowsRun.createWorkflowRun` | `clickfunnels.api.workflowsRun.createWorkflowRun` | `destructive` | Enroll Contact (Create Run). |
 | `workflowsRun.getWorkflowRun` | `clickfunnels.api.workflowsRun.getWorkflowRun` | `read` | Fetch Run for workflows run. |
 | `workflowsRun.listWorkflowRuns` | `clickfunnels.api.workflowsRun.listWorkflowRuns` | `read` | List Runs for workflows run. |
 | `workflowsStep.createWorkflowStep` | `clickfunnels.api.workflowsStep.createWorkflowStep` | `write` | Create Step for workflows step. |

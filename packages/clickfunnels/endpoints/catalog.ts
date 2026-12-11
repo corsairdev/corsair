@@ -12039,7 +12039,7 @@ export const meta = {
 		description: 'List Run Workflow Actions for contacts runworkflowaction.',
 	},
 	'contactsRunWorkflowAction.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Create Run Workflow Action for contacts runworkflowaction.',
 	},
 	'contactsRunWorkflowAction.get': {
@@ -12970,7 +12970,7 @@ export const meta = {
 		description: 'Preview Variant/Price Change.',
 	},
 	'ordersLineItemsChange.perform': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Change Variant/Price.',
 	},
 	'ordersTag.list': {
@@ -13488,7 +13488,10 @@ export const meta = {
 		riskLevel: 'read',
 		description: 'Fetch Workflow Structure.',
 	},
-	'workflow.enable': { riskLevel: 'write', description: 'Enable Workflow.' },
+	'workflow.enable': {
+		riskLevel: 'destructive',
+		description: 'Enable Workflow.',
+	},
 	'workflow.disable': {
 		riskLevel: 'destructive',
 		description: 'Disable Workflow.',
@@ -13542,7 +13545,7 @@ export const meta = {
 		description: 'List Runs for workflows run.',
 	},
 	'workflowsRun.createWorkflowRun': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Enroll Contact (Create Run).',
 	},
 	'workflowsRun.getWorkflowRun': {
