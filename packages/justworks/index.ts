@@ -194,10 +194,14 @@ export function justworks<const T extends JustworksPluginOptions>(
 					throw new AuthMissingError('justworks', ctx.authType);
 				return token;
 			}
-			if (options.environment === 'tour')
-				throw new Error(
-					'Use a Tour access token or scoped API key for Justworks sandbox requests',
-				);
+			if (options.environment === 'tour') {
+				const token = await storedKey(() => ctx.keys.get_access_token());
+				if (!token?.trim())
+					throw new Error(
+						'Store a Tour access token or use a scoped API key for Justworks sandbox requests',
+					);
+				return token;
+			}
 			return getOAuthAccessToken(ctx, {
 				plugin: 'justworks',
 				tokenUrl: TOKEN_URL,

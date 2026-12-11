@@ -229,3 +229,28 @@ it('refreshes a Justworks OAuth token after an expired-token 401 and replays the
 		db.cleanup();
 	}
 });
+
+it('sends an empty filter object when requesting a time-off balance report', async () => {
+	const fetch = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json({}));
+	await client().justworks.api.timeOffBalances.createReport({});
+	const [url, init] = fetch.mock.calls[0] ?? [];
+	expect(url).toBe(`${HOST}/v1/time-off/balances`);
+	expect(new Headers(init?.headers).get('Content-Type')).toBe(
+		'application/json',
+	);
+	expect(init?.body).toBe('{}');
+});
+
+it('propagates a read failure after successful headers', async () => {
+	const stream = new ReadableStream({
+		start(controller) {
+			controller.error(new Error('Mock body read failure'));
+		},
+	});
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(stream));
+	await expect(client().justworks.api.company.get({})).rejects.toThrow(
+		'Mock body read failure',
+	);
+});

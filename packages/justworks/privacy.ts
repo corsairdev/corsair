@@ -5,7 +5,7 @@ const CREDENTIAL =
 const FINANCIAL_ID =
 	/^(?:(?:employee|employer|federal|national|bank|primary|secondary)*)(?:ssn|socialsecurity(?:number)?|(?:federal)?(?:employer)?identificationnumber|(?:bank)?(?:account|routing|routingtransit)(?:number|no)|aba(?:number)?|iban|(?:ein|tin|taxid)(?:number)?|passport(?:id|number)?|nationalid(?:number)?|driverslicense(?:number)?|accountnumberunmasked)$/i;
 const CONTACT_FIELD =
-	/(?:email|phone|pager|addressline|streetaddress|postaladdress|latitude|longitude)/i;
+	/(?:email|phone|pager|addressline|streetaddress|postaladdress|addresses|mobilenumber|latitude|longitude)/i;
 const CONTACT_VALUE =
 	/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|(?<![\d-])(?:\+1[ .-]?)?(?:\(\d{3}\)[ .-]?|\d{3}[ .-]?)\d{3}[ .-]?\d{4}(?![\d-])|\b\d{3}-\d{2}-\d{4}\b/gi;
 const SIGNED_LINK =
@@ -45,7 +45,8 @@ export function maskOutput(
 				const name = normalized(key);
 				return (
 					!isCredentialField(name) &&
-					(!webhook || !CONTACT_FIELD.test(name)) &&
+					(!webhook ||
+						(!CONTACT_FIELD.test(name) && !PERSON_NAME.test(name))) &&
 					(!list ||
 						!/^(?:case(?:no|number)|garnishmentcaseid|childsupportcaseid|courtordernumber|ordernumber)$/i.test(
 							name,

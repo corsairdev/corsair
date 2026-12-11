@@ -86,10 +86,6 @@ it('checks the raw payload against the secret of the explicitly named tenant', a
 				success: true,
 			},
 		});
-		const checked = await processWebhook(corsair, headers, raw, {
-			tenantId: 'harbor',
-		});
-		expect(JSON.stringify(checked.response)).not.toContain('000001234');
 		for (const [submitted, tenantId] of [
 			[raw, 'northside'],
 			[raw.replace('employee-1', 'employee-2'), 'harbor'],
@@ -103,4 +99,41 @@ it('checks the raw payload against the secret of the explicitly named tenant', a
 	} finally {
 		db.cleanup();
 	}
+});
+
+it('delivers member IDs and omits names and addresses from the after hook', async () => {
+	const after = jest.fn();
+	const corsair = createCorsair({
+		plugins: [justworks({ webhookHooks: { events: { received: { after } } } })],
+	});
+	const example = examples.find(
+		(row) => row.event_type === 'member.profile.updated',
+	);
+	if (!example) throw new Error('Missing member update example');
+	await processWebhook(
+		corsair,
+		{},
+		{
+			...example,
+			data: {
+				member: {
+					member_id: 'member_01j6ffn569w683aptpakmzjya1',
+					name: { given_name: 'Example First' },
+					addresses: [{ line1: 'Example Private Street' }],
+					account_number: '00000001',
+				},
+			},
+		},
+		undefined,
+		{ plugin: 'justworks', hubVerified: true },
+	);
+	const result = after.mock.calls[0]?.[1];
+	expect(result).toMatchObject({
+		data: {
+			data: { member: { member_id: 'member_01j6ffn569w683aptpakmzjya1' } },
+		},
+	});
+	expect(JSON.stringify(result)).not.toMatch(
+		/Example First|Example Private Street|00000001/,
+	);
 });

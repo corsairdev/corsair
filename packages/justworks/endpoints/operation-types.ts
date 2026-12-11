@@ -97,20 +97,20 @@ export type JustworksCreateEmployeeFullTimeInput =
 
 export type JustworksCreateMemberBaseInput = {
 	/** First name of the member. */
-	first_name?: JustworksSingleLineTextInput;
+	first_name: JustworksSingleLineTextInput;
 	/** Last name of the member. */
-	last_name?: JustworksSingleLineTextInput;
+	last_name: JustworksSingleLineTextInput;
 	/** Work email address for the member. Must not exceed 254 bytes in UTF-8. */
-	work_email?: string;
+	work_email: string;
 	/** Home email address for the member. Must not exceed 254 bytes in UTF-8. */
 	home_email?: string;
 	/** Start date for the member (YYYY-MM-DD). */
-	start_date?: string;
+	start_date: string;
 	/** Job title for the member. */
-	job_title?: JustworksSingleLineTextInput;
+	job_title: JustworksSingleLineTextInput;
 	/** Canonical department ID. Available via GET /v1/company. */
 	department_id?: JustworksDepartmentIDInput;
-	recipient_email?: JustworksRecipientEmailInput;
+	recipient_email: JustworksRecipientEmailInput;
 	/** Canonical member ID of the member's manager. */
 	manager_id?: JustworksMemberIDInput;
 	/** Canonical office ID to assign the member to. Available via GET /v1/company. */
@@ -118,7 +118,7 @@ export type JustworksCreateMemberBaseInput = {
 	/** Custom welcome message included in the onboarding email. */
 	message?: JustworksMultiLineTextInput;
 	/** Whether to send the onboarding email immediately. */
-	send_now?: boolean;
+	send_now: boolean;
 	/** Candidate ID from an external applicant tracking system (e.g. Greenhouse). */
 	ats_candidate_id?: JustworksSingleLineTextInput;
 };

@@ -100,9 +100,11 @@ const received: CorsairWebhook<JustworksContext, unknown> = {
 					error: 'Invalid Justworks webhook signature or tenant',
 				};
 		}
-		const parsed = envelope.safeParse(
-			maskOutput(record(request.payload), true),
-		);
+		const masked = asRecord(maskOutput(record(request.payload), true));
+		const member = asRecord(asRecord(masked.data).member);
+		delete member.name;
+		delete member.addresses;
+		const parsed = envelope.safeParse(masked);
 		if (!parsed.success)
 			return {
 				success: false,

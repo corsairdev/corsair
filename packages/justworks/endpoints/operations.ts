@@ -85,7 +85,10 @@ export function createJustworksOperation<Id extends JustworksOperationId>(
 			} else if (location === 'rawBody') rawBody = value;
 			else body[wire] = value;
 		}
-		const hasBody = rawBody !== undefined || Object.keys(body).length > 0;
+		const hasBody =
+			id === 'timeOffBalances.createReport' ||
+			rawBody !== undefined ||
+			Object.keys(body).length > 0;
 		if (operation.request === 'json' && !hasBody && !OPTIONAL_BODY.has(id)) {
 			throw new Error(
 				`Invalid Justworks input for ${id}: provide at least one request body field`,
@@ -113,7 +116,9 @@ export function createJustworksOperation<Id extends JustworksOperationId>(
 			operation.method === 'GET' && !operation.singleAttempt,
 		);
 
-		const raw = await readBody(response).catch(() => undefined);
+		const raw = response.ok
+			? await readBody(response)
+			: await readBody(response).catch(() => undefined);
 		if (!response.ok)
 			throw providerError(
 				operation.method,
@@ -136,8 +141,12 @@ export function createJustworksOperation<Id extends JustworksOperationId>(
 		if (result === undefined) return done as JustworksOperationOutputs[Id];
 		const output = getJustworksOutputSchema(id).safeParse(result);
 		if (output.success) return output.data as JustworksOperationOutputs[Id];
-		if (operation.method !== 'GET')
+		if (operation.method !== 'GET' && !id.startsWith('deductions.'))
 			return { ...done, body: masked } as JustworksOperationOutputs[Id];
+		if (operation.method !== 'GET')
+			throw new Error(
+				`Justworks ${id} returned HTTP ${response.status} with an invalid response. Reconcile the deduction before retrying.`,
+			);
 		throw new Error(
 			`Justworks ${id} response did not match its documented schema`,
 		);
