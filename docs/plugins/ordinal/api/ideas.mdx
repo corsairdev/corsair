@@ -1,0 +1,563 @@
+---
+title: "Ordinal API: Ideas"
+sidebarTitle: "Ideas"
+description: "Ordinal API reference for Ideas: 7 `ordinal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ordinal API reference](/plugins/ordinal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addToCalendar
+
+`ideas.addToCalendar`
+
+Convert an idea to a calendar post by assigning it a publish date. The idea becomes a regular post that can be scheduled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ordinal.api.ideas.addToCalendar({
+	id: '497f6eca-6276-4993-bfeb-53cbbbba6f08',
+	body: { publishDate: '2026-03-01' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  publishDate: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## archive
+
+`ideas.archive`
+
+Archive an idea by ID. The idea is moved to Trash and will be permanently deleted after 30 days. Use the unarchive endpoint to restore it.
+
+**Risk:** `write`
+
+```ts
+await corsair.ordinal.api.ideas.archive({ id: '497f6eca-6276-4993-bfeb-53cbbbba6f08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  archivedAt?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`ideas.create`
+
+Create a new idea in the workspace. At least one channel (linkedIn, x, or tikTok) is required.
+
+**Risk:** `write`
+
+```ts
+await corsair.ordinal.api.ideas.create({
+	body: {
+		title: 'My Idea',
+		linkedIn: { copy: 'This is my idea content for LinkedIn' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  labelIds?: string[],
+  campaignId?: string,
+  linkedIn?: {
+    profileId?: string,
+    copy?: string,
+    documentTitle?: string,
+    assets?: {
+      assetId: string
+    }[],
+    poll?: {
+      question?: string,
+      duration?: ONE_DAY | THREE_DAYS | ONE_WEEK | TWO_WEEKS,
+      options?: {
+        id?: string,
+        text?: string
+      }[]
+    },
+    linkPreview?: {
+      url?: string,
+      title?: string,
+      description?: string,
+      thumbnailId?: string
+    }
+  },
+  x?: {
+    profileId: string,
+    tweets: {
+      copy: string,
+      assets?: {
+        assetId: string
+      }[]
+    }[]
+  },
+  tikTok?: {
+    profileId: string,
+    copy: string,
+    assets: {
+      assetId: string
+    }[],
+    privacyLevel?: PUBLIC_TO_EVERYONE | FOLLOWER_OF_CREATOR | MUTUAL_FOLLOW_FRIENDS | SELF_ONLY,
+    isCommentDisabled?: boolean,
+    isDuetDisabled?: boolean,
+    isStitchDisabled?: boolean,
+    isPromotingBusiness?: boolean,
+    isPaidPartnership?: boolean,
+    videoCoverTimestampMs?: JsonValue | null
+  },
+  youTubeShorts?: {
+    profileId: string,
+    title: string,
+    description?: string,
+    assets: {
+      assetId: string
+    }[],
+    privacyStatus?: public | private | unlisted,
+    categoryId?: string,
+    notifySubscribers?: boolean,
+    isEmbeddable?: boolean,
+    isSelfDeclaredMadeForKids?: boolean
+  },
+  notes?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  title?: string | null,
+  channels?: string[] | null,
+  status?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  linkedIn?: {
+    copy?: string | null,
+    assets?: any[] | null
+  } | null,
+  x?: any | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`ideas.get`
+
+Get a single idea by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.ordinal.api.ideas.get({ id: '497f6eca-6276-4993-bfeb-53cbbbba6f08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  idea?: {
+    id?: string | null,
+    url?: string | null,
+    title?: string | null,
+    channels?: string[] | null,
+    status?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    linkedIn?: {
+      profile?: {
+        id?: string | null,
+        name?: string | null,
+        detail?: string | null
+      } | null,
+      copy?: string | null,
+      assets?: any[] | null
+    } | null,
+    x?: any | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`ideas.list`
+
+List all ideas in the workspace with pagination and filtering. Archived ideas are excluded from results.
+
+**Risk:** `read`
+
+```ts
+await corsair.ordinal.api.ideas.list({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `ids` | `string[] \| string` | No | — |
+| `channel` | `LinkedIn \| Twitter \| TikTok \| YouTubeShorts` | No | — |
+| `linkedInProfileId` | `string` | No | — |
+| `xProfileId` | `string` | No | — |
+| `tikTokProfileId` | `string` | No | — |
+| `youTubeProfileId` | `string` | No | — |
+| `labelIds` | `string[] \| string` | No | — |
+| `createdAtMin` | `string` | No | — |
+| `createdAtMax` | `string` | No | — |
+| `sortBy` | `createdAt` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ideas?: {
+    channels?: any[] | null,
+    createdAt?: string | null,
+    id?: string | null,
+    linkedIn?: {
+      assets?: any | null,
+      copy?: any | null,
+      documentTitle?: any | null,
+      profile?: any | null
+    } | null,
+    status?: string | null,
+    tikTok?: {
+      assets?: any | null,
+      copy?: any | null,
+      isCommentDisabled?: any | null,
+      isDuetDisabled?: any | null,
+      isPaidPartnership?: any | null,
+      isPromotingBusiness?: any | null,
+      isStitchDisabled?: any | null,
+      privacyLevel?: any | null,
+      profile?: any | null,
+      videoCoverTimestampMs?: any | null
+    } | null,
+    title?: string | null,
+    updatedAt?: string | null,
+    url?: string | null,
+    x?: {
+      profile?: any | null,
+      tweets?: any | null
+    } | null,
+    youTubeShorts?: {
+      assets?: any | null,
+      categoryId?: any | null,
+      description?: any | null,
+      isEmbeddable?: any | null,
+      isSelfDeclaredMadeForKids?: any | null,
+      notifySubscribers?: any | null,
+      privacyStatus?: any | null,
+      profile?: any | null,
+      title?: any | null
+    } | null
+  }[] | null,
+  nextCursor?: string | null,
+  hasMore?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unarchive
+
+`ideas.unarchive`
+
+Restore an archived idea from Trash. The idea will no longer be scheduled for permanent deletion.
+
+**Risk:** `write`
+
+```ts
+await corsair.ordinal.api.ideas.unarchive({ id: '497f6eca-6276-4993-bfeb-53cbbbba6f08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  archivedAt?: any | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`ideas.update`
+
+Update an existing idea by ID. All fields are optional - only include the fields you want to update. Archived ideas cannot be updated; unarchive them first.
+
+**Risk:** `write`
+
+```ts
+await corsair.ordinal.api.ideas.update({
+	id: '497f6eca-6276-4993-bfeb-53cbbbba6f08',
+	body: {
+		title: 'Updated Idea Title',
+		linkedIn: { copy: 'Updated LinkedIn content' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  labelIds?: string[],
+  campaignId?: string | null,
+  linkedIn?: {
+    copy?: string,
+    documentTitle?: string,
+    assets?: {
+      assetId: string
+    }[]
+  },
+  x?: {
+    tweets?: {
+      copy?: string,
+      assets?: {
+        assetId: string
+      }[]
+    }[]
+  },
+  tikTok?: {
+    profileId: string,
+    copy: string,
+    assets: {
+      assetId: string
+    }[],
+    privacyLevel?: PUBLIC_TO_EVERYONE | FOLLOWER_OF_CREATOR | MUTUAL_FOLLOW_FRIENDS | SELF_ONLY,
+    isCommentDisabled?: boolean,
+    isDuetDisabled?: boolean,
+    isStitchDisabled?: boolean,
+    isPromotingBusiness?: boolean,
+    isPaidPartnership?: boolean,
+    videoCoverTimestampMs?: JsonValue | null
+  },
+  youTubeShorts?: {
+    profileId: string,
+    title: string,
+    description?: string,
+    assets: {
+      assetId: string
+    }[],
+    privacyStatus?: public | private | unlisted,
+    categoryId?: string,
+    notifySubscribers?: boolean,
+    isEmbeddable?: boolean,
+    isSelfDeclaredMadeForKids?: boolean
+  },
+  notes?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  title?: string | null,
+  channels?: string[] | null,
+  status?: string | null,
+  updatedAt?: string | null,
+  linkedIn?: {
+    copy?: string | null,
+    assets?: any[] | null
+  } | null,
+  x?: any | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
