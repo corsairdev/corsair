@@ -48,7 +48,7 @@ function digest(value: string) {
 }
 
 const personalField =
-	/^(?:customer|first[-_]?name|last[-_]?name|full[-_]?name|email(?:[-_]?address)?|phone(?:[-_]?number)?|(?:billing|shipping)?[-_]?address|ip[-_]?address)$/i;
+	/^(?:customer|passthrough|first[-_]?name|last[-_]?name|full[-_]?name|email(?:[-_]?address)?|phone(?:[-_]?number)?|(?:billing|shipping)?[-_]?address|ip[-_]?address)$/i;
 
 function withoutCustomerDetails(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(withoutCustomerDetails);

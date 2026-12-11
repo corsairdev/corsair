@@ -17,6 +17,7 @@ function body(slug: string, secret: string) {
 			order_id: '42',
 			'customer[name]': 'Taylor',
 			'customer[email]': 'mock-buyer@example.com',
+			'passthrough[buyer_email]': 'mock-checkout@example.com',
 			'order[charges][0][reference]': 'product-1',
 			'fulfillment[url]': 'https://example.com/private-confirmation',
 		}),
@@ -94,7 +95,7 @@ it('routes form deliveries to two named tenants and verifies the whole stored se
 			{ tenant: 'northside', event: { webhook_id: 'delivery-1' } },
 		]);
 		expect(JSON.stringify(seen)).not.toMatch(
-			/thrivecart_secret|private-confirmation|Taylor|mock-buyer@example.com/,
+			/thrivecart_secret|private-confirmation|Taylor|mock-buyer@example.com|mock-checkout@example.com|passthrough/,
 		);
 	} finally {
 		db.cleanup();
@@ -265,7 +266,13 @@ it('uses the inline key for an empty default account and prefers its stored key'
 	try {
 		await createIntegrationAndAccount(db.db, 'thrivecart', 'default');
 		const corsair = createCorsair({
-			plugins: [thrivecart({ key: 'mock-inline' })],
+			plugins: [
+				thrivecart({
+					key: 'mock-inline',
+					baseUrl: 'https://override.example.com',
+					mode: 'test',
+				}),
+			],
 			database: db.db,
 			kek: Buffer.alloc(32, 51).toString('base64'),
 		});
@@ -285,6 +292,16 @@ it('uses the inline key for an empty default account and prefers its stored key'
 				new Headers(init?.headers).get('authorization'),
 			),
 		).toEqual(['Bearer mock-inline', 'Bearer mock-stored']);
+		expect(
+			mock.mock.calls.map(([, init]) =>
+				new Headers(init?.headers).get('x-tc-mode'),
+			),
+		).toEqual(['test', 'test']);
+		expect(
+			mock.mock.calls
+				.map(([url]) => new URL(String(url)))
+				.map((url) => url.origin),
+		).toEqual(['https://override.example.com', 'https://override.example.com']);
 	} finally {
 		db.cleanup();
 	}
@@ -316,6 +333,8 @@ it('uses the inline webhook secret for a stored default scope until a secret is 
 		await expect(deliver('mock-inline')).resolves.toMatchObject({
 			response: { success: false, statusCode: 401 },
 		});
+		await keys.set_account_slug(null);
+		expect(await keys.get_account_slug()).toBeNull();
 		await expect(deliver('mock-stored')).resolves.toMatchObject({
 			response: { success: true },
 		});
