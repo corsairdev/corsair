@@ -211,3 +211,33 @@ it('returns the usage-violation error with no immediate retry', async () => {
 	});
 	expect(fetcher).toHaveBeenCalledTimes(1);
 });
+
+it('returns the documented browser public key without returning the shared signing key', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		response({
+			chargify_js_keys: [
+				{
+					public_key: 'mock-published-browser-key',
+					shared_key: 'mock-private-signing-key',
+				},
+			],
+		}),
+	);
+	await expect(endpoints.sites.list(ctx(), {})).resolves.toEqual({
+		chargify_js_keys: [{ public_key: 'mock-published-browser-key' }],
+	});
+});
+
+it('retries a temporary read limit using Retry-After on the regular transport', async () => {
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			new Response('Rate limit reached', {
+				status: 429,
+				headers: { 'Retry-After': '0' },
+			}),
+		)
+		.mockResolvedValueOnce(response([]));
+	await expect(endpoints.customers.list(ctx(), {})).resolves.toEqual([]);
+	expect(mock).toHaveBeenCalledTimes(2);
+});

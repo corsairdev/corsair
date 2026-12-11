@@ -106,3 +106,17 @@ it('supports a default self-hosted connection and a trusted Hub replay', async (
 		response: { success: true },
 	});
 });
+
+it('routes catalog event aliases with a raw signature and no site payload', async () => {
+	const c = createCorsair({
+		plugins: [maxio({ site: 'example', webhookSecret: secretA })],
+	});
+	const body = JSON.stringify({
+		event: 'allocation_change',
+		id: 123,
+		payload: { component: { id: 456 } },
+	});
+	await expect(
+		processWebhook(c, signed(body, secretA), body),
+	).resolves.toMatchObject({ response: { success: true } });
+});

@@ -3,7 +3,7 @@ import type { CorsairWebhook, RawWebhookRequest } from 'corsair/core';
 import { z } from 'zod';
 import { tryGetStoredKey } from '../client';
 import type { MaxioContext } from '../index';
-import { protectMaxioOutput } from '../privacy';
+import { protectMaxioWebhookOutput } from '../privacy';
 
 const envelope = z.looseObject({
 	id: z.union([z.string(), z.number()]).optional(),
@@ -13,6 +13,19 @@ const envelope = z.looseObject({
 	}),
 });
 type Event = z.infer<typeof envelope>;
+
+const eventAliases: Record<string, string> = {
+	allocation_change: 'component_allocation_change',
+	subscription_plan_change: 'subscription_product_change',
+	subscription_plan_change_scheduled: 'subscription_product_change_scheduled',
+	product_billing_date_change: 'billing_date_change',
+};
+
+function eventName(event: string): string {
+	return Object.hasOwn(eventAliases, event)
+		? (eventAliases[event] ?? event)
+		: event;
+}
 
 export function verifyMaxioSignature(
 	rawBody: string,
@@ -28,12 +41,12 @@ export function verifyMaxioSignature(
 
 export function maxioWebhookMatcher(request: RawWebhookRequest): boolean {
 	const event = envelope.safeParse(request.body).data;
-	return event !== undefined && eventKeys.has(event.event);
+	return event !== undefined && eventKeys.has(eventName(event.event));
 }
 
 export function maxioTenantMatch(request: RawWebhookRequest) {
 	const event = envelope.safeParse(request.body).data;
-	if (!event || !eventKeys.has(event.event)) return null;
+	if (!event || !eventKeys.has(eventName(event.event))) return null;
 	const site = event.payload.site?.subdomain;
 	return site ? { linkType: 'site', externalId: site } : null;
 }
@@ -45,10 +58,15 @@ function register(event: string) {
 			typeof body === 'object' &&
 			body !== null &&
 			'event' in body &&
-			body.event === event,
+			typeof body.event === 'string' &&
+			eventName(body.event) === event,
 		handler: async (ctx, request) => {
-			const parsed = payload.safeParse(request.payload);
-			if (!parsed.success)
+			const raw = envelope.safeParse(request.payload);
+			const parsed =
+				raw.success && eventName(raw.data.event) === event
+					? payload.safeParse({ ...raw.data, event })
+					: undefined;
+			if (!parsed?.success)
 				return {
 					success: false,
 					statusCode: 400,
@@ -74,7 +92,8 @@ function register(event: string) {
 				const defaultTenant = (ctx.tenantId ?? 'default') === 'default';
 				const site =
 					storedSite || (defaultTenant ? ctx.options.site : undefined);
-				if (site && parsed.data.payload.site?.subdomain !== site)
+				const reportedSite = parsed.data.payload.site?.subdomain;
+				if (site && reportedSite && reportedSite !== site)
 					return {
 						success: false,
 						statusCode: 403,
@@ -83,7 +102,7 @@ function register(event: string) {
 			}
 			return {
 				success: true,
-				data: payload.parse(protectMaxioOutput(parsed.data)),
+				data: payload.parse(protectMaxioWebhookOutput(parsed.data)),
 			};
 		},
 	};

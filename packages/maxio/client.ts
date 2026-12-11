@@ -72,7 +72,7 @@ function requestUrl(base: string, options: MaxioRequest): URL {
 
 export const MAXIO_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	enabled: true,
-	maxRetries: 0,
+	maxRetries: 3,
 	initialRetryDelay: 1000,
 	backoffMultiplier: 2,
 	headerNames: { retryAfter: 'Retry-After' },
@@ -115,55 +115,66 @@ export async function makeMaxioRequest(
 		headers: options.headers,
 		body: options.body,
 	};
-	return withCappedRateLimitWaits(async () => {
-		let response: Response;
-		try {
-			response = await fetch(url, {
-				method: options.method,
-				redirect: 'error',
-				signal: AbortSignal.timeout(MAXIO_DEFAULT_TIMEOUT_MS),
-				headers: {
-					Accept: 'application/json',
-					...options.headers,
-					Authorization: authorization,
-					...(options.body === undefined
-						? {}
-						: { 'Content-Type': 'application/json' }),
-				},
-				body:
-					options.body === undefined ? undefined : JSON.stringify(options.body),
-			});
-		} catch {
-			throw new Error('Maxio request could not reach the API');
-		}
-		let body: unknown;
-		try {
-			const text = await response.text();
-			if (text.trim()) {
-				try {
-					body = JSON.parse(text);
-				} catch {
-					body = text;
+	return withCappedRateLimitWaits(
+		async () => {
+			let response: Response;
+			try {
+				response = await fetch(url, {
+					method: options.method,
+					redirect: 'error',
+					signal: AbortSignal.timeout(MAXIO_DEFAULT_TIMEOUT_MS),
+					headers: {
+						Accept: 'application/json',
+						...options.headers,
+						Authorization: authorization,
+						...(options.body === undefined
+							? {}
+							: { 'Content-Type': 'application/json' }),
+					},
+					body:
+						options.body === undefined
+							? undefined
+							: JSON.stringify(options.body),
+				});
+			} catch {
+				throw new Error('Maxio request could not reach the API');
+			}
+			let body: unknown;
+			try {
+				const text = await response.text();
+				if (text.trim()) {
+					try {
+						body = JSON.parse(text);
+					} catch {
+						body = text;
+					}
+				}
+			} catch {
+				if (response.ok && options.method === 'GET') {
+					throw new Error('Maxio response body could not be read');
 				}
 			}
-		} catch {
-			// The status still tells us whether Maxio accepted the request.
-		}
-		if (response.ok) return { status: response.status, body };
-		const error = new ApiError(
-			request,
-			{
-				url: url.origin + options.path,
-				status: response.status,
-				statusText: response.statusText,
-				body,
-				ok: false,
-			},
-			'Maxio request failed',
-			{ retryAfter: retryAfterMs(response.headers.get('Retry-After')) },
-		);
-		throw withoutRequestData(error, ctx.key, base, encoded);
-	}, MAXIO_RATE_LIMIT_CONFIG);
+			if (response.ok) return { status: response.status, body };
+			const error = new ApiError(
+				request,
+				{
+					url: url.origin + options.path,
+					status: response.status,
+					statusText: response.statusText,
+					body,
+					ok: false,
+				},
+				'Maxio request failed',
+				{ retryAfter: retryAfterMs(response.headers.get('Retry-After')) },
+			);
+			throw withoutRequestData(error, ctx.key, base, encoded);
+		},
+		{
+			...MAXIO_RATE_LIMIT_CONFIG,
+			maxRetries:
+				options.method === 'GET' ? MAXIO_RATE_LIMIT_CONFIG.maxRetries : 0,
+		},
+	);
 }
 
 /** The longest Retry-After this client waits out; a longer one fails at once. */
@@ -188,6 +199,7 @@ export async function withCappedRateLimitWaits<T>(
 			if (
 				!(error instanceof ApiError) ||
 				!rateLimit.enabled ||
+				/usage violation/i.test(error.message) ||
 				!(
 					error.status === 429 ||
 					rateLimit.isRateLimitError?.(error.status, error.body) === true

@@ -2,7 +2,7 @@ import type { CorsairEndpoint } from 'corsair/core';
 import type { MaxioRequest } from '../client';
 import { makeMaxioRequest } from '../client';
 import type { MaxioContext } from '../index';
-import { protectMaxioOutput } from '../privacy';
+import { protectMaxioOutput, protectMaxioSiteKeys } from '../privacy';
 import {
 	getMaxioInputSchema,
 	getMaxioOutputSchema,
@@ -162,7 +162,11 @@ export function createMaxioOperation<Id extends MaxioOperationId>(
 
 		const { status, body: received } = await makeMaxioRequest(ctx, request);
 		const sanitized =
-			typeof received === 'string' ? undefined : protectMaxioOutput(received);
+			typeof received === 'string'
+				? undefined
+				: id === 'sites.list'
+					? protectMaxioSiteKeys(received)
+					: protectMaxioOutput(received);
 		const completed = {
 			success: true,
 			status,
@@ -175,7 +179,10 @@ export function createMaxioOperation<Id extends MaxioOperationId>(
 
 		const schema = getMaxioOutputSchema(id);
 		const parsedOutput = schema.safeParse(response);
-		if (!parsedOutput.success && operation.method === 'GET') {
+		if (
+			!parsedOutput.success &&
+			(operation.method === 'GET' || id === 'subscriptions.preview')
+		) {
 			throw new Error(
 				`Maxio ${id} response did not match its documented schema: ${describeIssues(id, parsedOutput.error.issues, 'output', 3)}`,
 			);
