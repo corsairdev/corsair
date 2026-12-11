@@ -22,7 +22,10 @@ import type {
 	NmbrsEndpointOutputs,
 } from './endpoints/types.js';
 import { errorHandlers } from './error-handlers.js';
-import { NmbrsSchema } from './schema/index.js';
+import { NmbrsSchema } from './schema';
+
+// The structural validator checks the source import. The declaration uses an ESM path.
+type NmbrsDatabaseSchema = typeof import('./schema/index.js').NmbrsSchema;
 export type NmbrsPluginOptions = {
 	authType?: PickAuth<'oauth_2'>;
 	/** The OAuth access token for a local default connection. It expires without a refresh token. */
@@ -41,7 +44,7 @@ export const nmbrsAuthConfig = {
 } as const satisfies PluginAuthConfig;
 
 export type NmbrsContext = CorsairPluginContext<
-	typeof NmbrsSchema,
+	NmbrsDatabaseSchema,
 	NmbrsPluginOptions,
 	undefined,
 	typeof nmbrsAuthConfig
@@ -74,7 +77,7 @@ const defaultAuthType = 'oauth_2' as const;
 
 export type BaseNmbrsPlugin<T extends NmbrsPluginOptions> = CorsairPlugin<
 	'nmbrs',
-	typeof NmbrsSchema,
+	NmbrsDatabaseSchema,
 	typeof nmbrsEndpointsNested,
 	{},
 	T,
