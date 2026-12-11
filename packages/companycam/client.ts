@@ -463,7 +463,11 @@ function isSensitiveEchoField(field: string): boolean {
 	);
 }
 
-type SentString = { text: string; wholeWord: boolean };
+type SentString = {
+	text: string;
+	wholeWord: boolean;
+	punctuationSecret?: boolean;
+};
 
 type WireSchema = Record<string, unknown>;
 
@@ -492,18 +496,23 @@ function schemaVariants(schema: unknown, depth = 0): WireSchema[] {
 }
 
 function sentStrings(request: ApiError['request']): SentString[] {
-	const found = new Map<string, boolean>();
+	const found = new Map<string, SentString>();
 	const operation = companycamOperations.find(
 		(item) => item.method === request.method && item.path === request.url,
 	);
 	const wireFields = recordOf(operation?.input.properties) ?? {};
 	const add = (text: string, secret: boolean, wholeWord = false) => {
-		if (
-			text.length >= (secret ? 1 : 3) &&
-			/[\p{L}\p{N}]/u.test(text) &&
-			!found.has(text)
-		) {
-			found.set(text, wholeWord || text.length < WHOLE_WORD_BELOW);
+		const hasWord = /[\p{L}\p{N}]/u.test(text);
+		const punctuationSecret = secret && !hasWord && text.trim().length > 0;
+		if (text.length >= (secret ? 1 : 3) && (hasWord || punctuationSecret)) {
+			const prior = found.get(text);
+			if (!prior || punctuationSecret) {
+				found.set(text, {
+					text,
+					wholeWord: wholeWord || text.length < WHOLE_WORD_BELOW,
+					punctuationSecret,
+				});
+			}
 		}
 	};
 
@@ -588,7 +597,7 @@ function sentStrings(request: ApiError['request']): SentString[] {
 	visit(request.headers, root, 0, true);
 	visit(request.query, root, 0, false);
 	visit(request.path, root, 0, false);
-	return [...found].map(([text, wholeWord]) => ({ text, wholeWord }));
+	return [...found.values()];
 }
 
 function escapeRegExp(text: string): string {
@@ -603,16 +612,17 @@ function scrubSent(value: unknown, sent: SentString[], depth = 0): unknown {
 	if (typeof value === 'string') {
 		let text = value;
 		for (const item of sent) {
-			if (!/[\p{L}\p{N}]/u.test(item.text)) continue;
-			text = item.wholeWord
-				? text.replace(
-						new RegExp(
-							`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
-							'g',
-						),
-						REDACTED,
-					)
-				: text.split(item.text).join(REDACTED);
+			if (!item.punctuationSecret && !/[\p{L}\p{N}]/u.test(item.text)) continue;
+			text =
+				item.wholeWord && !item.punctuationSecret
+					? text.replace(
+							new RegExp(
+								`(?<![A-Za-z0-9])${escapeRegExp(item.text)}(?![A-Za-z0-9])`,
+								'g',
+							),
+							REDACTED,
+						)
+					: text.split(item.text).join(REDACTED);
 		}
 		return text;
 	}

@@ -918,6 +918,10 @@ export type CompanyCamOperationInputs = {
 		id: number;
 	};
 	'projectGroups.list': {
+		/** Pass meta.next_cursor from the previous page to continue. */
+		after?: string;
+		/** Pass meta.prev_cursor to retrieve the previous page. */
+		before?: string;
 		/** Maximum number of records per page. Defaults to 50; values above 100 are clamped to 100. */
 		limit?: number;
 	};

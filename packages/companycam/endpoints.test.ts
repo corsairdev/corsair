@@ -302,3 +302,36 @@ it('selects the saved webhook signing secret before the inline default', async (
 		db.cleanup();
 	}
 });
+
+it('passes project group continuation cursors to the list route', async () => {
+	const mock = queue(
+		json(envelope([], { has_next: true, next_cursor: 'test-continuation' })),
+		json(envelope([], { has_next: false, next_cursor: null })),
+	);
+	const list = createCompanyCamOperation('projectGroups.list');
+	await expect(list(ctx, { limit: 10 })).resolves.toMatchObject({
+		meta: { next_cursor: 'test-continuation' },
+	});
+	await list(ctx, { limit: 10, after: 'test-continuation' });
+	expect(sent(mock, 1).url.searchParams.get('after')).toBe('test-continuation');
+});
+
+it('removes an echoed punctuation-only password from the provider error', async () => {
+	const password = '!@#$%^&*!';
+	queue(
+		json({ errors: [{ message: `Password ${password} is invalid.` }] }, 422),
+	);
+	const error = await createCompanyCamOperation('users.create')(ctx, {
+		user: {
+			first_name: 'Test',
+			last_name: 'User',
+			email_address: 'builder@example.com',
+			password,
+		},
+	}).catch((reason: unknown) => reason);
+	expect(error).toMatchObject({
+		status: 422,
+		message: expect.stringContaining('[REDACTED]'),
+	});
+	expect(JSON.stringify(error)).not.toContain(password);
+});
