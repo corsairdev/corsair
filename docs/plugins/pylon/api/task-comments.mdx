@@ -1,0 +1,219 @@
+---
+title: "Pylon API: Task Comments"
+sidebarTitle: "Task Comments"
+description: "Pylon API reference for Task Comments: 4 `pylon.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pylon API reference](/plugins/pylon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`taskComments.create`
+
+Create a comment on a task. Creates a new comment on a task. The authenticated user is the author. Unless `is_internal` is true, the customer can see the comment in the customer portal. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.taskComments.create({ id: '9e1a3c5e-7f8b-4d2f-8b4d-6f8c0e2a4b6d', body_html: '<p>Shared the CSV export workaround with the customer; waiting on their confirmation.</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the task to add a comment to. |
+| `body_html` | `string` | Yes | The body of the comment in HTML format. |
+| `is_internal` | `boolean` | No | Whether the comment is visible only to internal users. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  author?: {
+    contact?: {
+      email?: string | null,
+      id?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null
+    } | null
+  } | null,
+  body_html?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  is_internal?: boolean | null,
+  last_edited_at?: string | null,
+  task_id?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`taskComments.delete`
+
+Delete a comment on a task. Deletes an existing comment. Only the original author can delete their comment. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pylon.api.taskComments.delete({ id: '9e1a3c5e-7f8b-4d2f-8b4d-6f8c0e2a4b6d', comment_id: '3c5e7a9b-1d2f-4a4c-8e6a-0b2c4d6e8f1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the task. |
+| `comment_id` | `string` | Yes | The ID of the comment to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+
+
+---
+
+## list
+
+`taskComments.list`
+
+Get comments for a task. Returns all comments for a task, ordered by creation time. Pylon allows 300 requests per minute to this route for the whole organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pylon.api.taskComments.list({ id: '9e1a3c5e-7f8b-4d2f-8b4d-6f8c0e2a4b6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the task to fetch comments for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The data payload of the response. |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  author?: {
+    contact?: {
+      email?: string | null,
+      id?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null
+    } | null
+  } | null,
+  body_html?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  is_internal?: boolean | null,
+  last_edited_at?: string | null,
+  task_id?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`taskComments.update`
+
+Update a comment on a task. Updates an existing comment. Only the original author can update their comment. Unless the comment is internal, the customer sees the change in the customer portal. Pylon allows 120 requests per minute to this route for the whole organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pylon.api.taskComments.update({ id: '9e1a3c5e-7f8b-4d2f-8b4d-6f8c0e2a4b6d', comment_id: '3c5e7a9b-1d2f-4a4c-8e6a-0b2c4d6e8f1a', body_html: '<p>Shared the CSV export workaround with the customer; waiting on their confirmation.</p>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the task. |
+| `comment_id` | `string` | Yes | The ID of the comment to update. |
+| `body_html` | `string` | Yes | The updated body of the comment in HTML format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | The request ID for tracking. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  author?: {
+    contact?: {
+      email?: string | null,
+      id?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null
+    } | null
+  } | null,
+  body_html?: string | null,
+  created_at?: string | null,
+  id?: string | null,
+  is_internal?: boolean | null,
+  last_edited_at?: string | null,
+  task_id?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

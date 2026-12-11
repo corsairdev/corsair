@@ -1,0 +1,314 @@
+---
+title: "Crowdin API: Managers"
+sidebarTitle: "Managers"
+description: "Crowdin API reference for Managers: 5 `crowdin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Crowdin API reference](/plugins/crowdin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`managers.create`
+
+Add Manager (POST /managers).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.managers.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | No | Username of a registered user. The user becomes an `active` manager at once. __Note:__ One of fields `username` or `email` is required. Both cannot be provided simultaneously |
+| `email` | `string` | No | Email of the person to add. If it belongs to a Crowdin account, the manager is `active` at once. Otherwise the person gets an invitation email and stays `pending` until they accept it. __Note:__ One of fields `username` or `email` is required. Both cannot be provided simultaneously |
+| `projectIds` | `number[]` | No | IDs of your projects, or projects you manage, to grant manager access to. Default TMs and glossaries of these projects are granted too. Get via [List Projects](#operation/api.projects.getMany) |
+| `tmIds` | `number[]` | No | IDs of your TMs, or TMs you manage, to grant access to. Get via [List TMs](#operation/api.tms.getMany) |
+| `glossaryIds` | `number[]` | No | IDs of your glossaries, or glossaries you manage, to grant access to. Get via [List Glossaries](#operation/api.glossaries.getMany) |
+| `styleGuideIds` | `number[]` | No | IDs of your style guides, or style guides you manage, to grant access to. Get via [List Style Guides](#operation/api.style-guides.getMany) __Note:__ At least one of `projectIds`, `tmIds`, `glossaryIds` or `styleGuideIds` must not be empty |
+| `message` | `string` | No | Personal message added to the notification email |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webUrl?: string | null,
+  id?: number | null,
+  user?: {
+    id?: number | null,
+    username?: string | null,
+    fullName?: string | null,
+    avatarUrl?: string | null
+  } | null,
+  status?: string | null,
+  isApplicationAgent?: boolean | null,
+  projectIds?: number[] | null,
+  tmIds?: number[] | null,
+  projectDefaultTmIds?: number[] | null,
+  glossaryIds?: number[] | null,
+  projectDefaultGlossaryIds?: number[] | null,
+  styleGuideIds?: number[] | null,
+  createdAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`managers.delete`
+
+Delete Manager (DELETE /managers/&#123;managerId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.managers.delete({ managerId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `managerId` | `number` | Yes | ID of the manager. The same as the manager's user ID for both `active` and `pending` managers. Get via [List Managers](#operation/api.managers.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`managers.get`
+
+Get Manager (GET /managers/&#123;managerId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.managers.get({ managerId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `managerId` | `number` | Yes | ID of the manager. The same as the manager's user ID for both `active` and `pending` managers. Get via [List Managers](#operation/api.managers.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webUrl?: string | null,
+  id?: number | null,
+  user?: {
+    id?: number | null,
+    username?: string | null,
+    fullName?: string | null,
+    avatarUrl?: string | null
+  } | null,
+  status?: string | null,
+  isApplicationAgent?: boolean | null,
+  projectIds?: number[] | null,
+  tmIds?: number[] | null,
+  projectDefaultTmIds?: number[] | null,
+  glossaryIds?: number[] | null,
+  projectDefaultGlossaryIds?: number[] | null,
+  styleGuideIds?: number[] | null,
+  createdAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`managers.list`
+
+List Managers (GET /managers).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.managers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | Filter results by manager status. It can be one status or a list of comma-separated ones. One of: `active`, `pending`. Default is both |
+| `email` | `string` | No | Filter results to the invitation sent to this email, ignoring case. Applies to `pending` managers only |
+| `search` | `string` | No | Filter results to managers whose username or full name contains this text, ignoring case |
+| `projectIds` | `string` | No | Filter results to managers with access to at least one of these projects. It can be one ID or a list of comma-separated ID values |
+| `orderBy` | `id \| username \| createdAt` | No | Read more about [sorting rules](#section/Introduction/Sorting). Default is `id` |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    webUrl?: string | null,
+    id?: number | null,
+    user?: {
+      id?: number | null,
+      username?: string | null,
+      fullName?: string | null,
+      avatarUrl?: string | null
+    } | null,
+    status?: string | null,
+    isApplicationAgent?: boolean | null,
+    projectIds?: number[] | null,
+    tmIds?: number[] | null,
+    projectDefaultTmIds?: number[] | null,
+    glossaryIds?: number[] | null,
+    projectDefaultGlossaryIds?: number[] | null,
+    styleGuideIds?: number[] | null,
+    createdAt?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`managers.update`
+
+Edit Manager (PATCH /managers/&#123;managerId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.managers.update({ managerId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `managerId` | `number` | Yes | ID of the manager. The same as the manager's user ID for both `active` and `pending` managers. Get via [List Managers](#operation/api.managers.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: add | replace | remove,
+  path: /projectIds | /tmIds | /glossaryIds | /styleGuideIds | /projectIds/- | /tmIds/- | /glossaryIds/- | /styleGuideIds/- | /projectIds/{
+    projectId
+  } | /tmIds/{
+    tmId
+  } | /glossaryIds/{
+    glossaryId
+  } | /styleGuideIds/{
+    styleGuideId
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webUrl?: string | null,
+  id?: number | null,
+  user?: {
+    id?: number | null,
+    username?: string | null,
+    fullName?: string | null,
+    avatarUrl?: string | null
+  } | null,
+  status?: string | null,
+  isApplicationAgent?: boolean | null,
+  projectIds?: number[] | null,
+  tmIds?: number[] | null,
+  projectDefaultTmIds?: number[] | null,
+  glossaryIds?: number[] | null,
+  projectDefaultGlossaryIds?: number[] | null,
+  styleGuideIds?: number[] | null,
+  createdAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

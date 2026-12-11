@@ -1,0 +1,426 @@
+---
+title: "Honeycomb API: Burn Alerts"
+sidebarTitle: "Burn Alerts"
+description: "Honeycomb API reference for Burn Alerts: 5 `honeycomb.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Honeycomb API reference](/plugins/honeycomb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`burnAlerts.create`
+
+Create a Burn Alert (POST /1/burn_alerts/&#123;datasetSlug&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.honeycomb.api.burnAlerts.create({
+	datasetSlug: 'backend',
+	alert_type: 'exhaustion_time',
+	slo: { id: 'hcxik_01jbr4k2m7n8p9q0r1s2t3v4wx' },
+	recipients: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+| `alert_type` | `string \| exhaustion_time \| budget_rate \| exhaustion_time \| budget_rate` | Yes | — |
+| `description` | `string` | No | A description of the Burn Alert. |
+| `exhaustion_minutes` | `number` | No | Required when `alert_type` is `exhaustion_time`. Must not be specified when `alert_type` is `budget_rate`. Amount of time (in minutes) left until your projected SLO budget is exhausted. The alert will fire when this exhaustion threshold is reached. |
+| `slo` | `object` | Yes | Details about the SLO associated with the burn alert. |
+| `recipients` | `object[]` | Yes | A list of [Recipients](/api/recipients/) to notify when an alert fires. Using `type`+`target` is deprecated. First, create the Recipient via the Recipients API, and then specify the ID. |
+| `budget_rate_window_minutes` | `number` | No | Required when `alert_type` is `budget_rate`. Must not be specified when `alert_type` is `exhaustion_time`. Time period (in minutes) over which a budget rate will be calculated. Must be no greater than the associated SLO's time period. |
+| `budget_rate_decrease_threshold_per_million` | `number` | No | Required when `alert_type` is `budget_rate`. Must not be specified when `alert_type` is `exhaustion_time`. The percent the budget has decreased over the budget rate window, represented as a value out of one million. The alert will fire when this budget decrease threshold is reached. See the table below for some example conversions from desired budget decrease percent to the representation as a value out of one million \| Desired percent \| Value per million \| \|-----------------\|-------------------\| \| 0.001% \| 1 \| \| 1% \| 10,000 \| \| 5% \| 50,000 \| \| 99.99% \| 999,900 \| |
+
+<AccordionGroup>
+<Accordion title="slo full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: string,
+  type?: pagerduty | email | slack | webhook | msteams | msteams_workflow,
+  target?: string,
+  details?: {
+    pagerduty_severity?: critical | error | warning | info,
+    variables?: {
+      name: string,
+      value?: string
+    }[],
+    muted?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  triggered?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  alert_type?: string | null,
+  exhaustion_minutes?: number | null,
+  slo?: {
+    id?: string | null
+  } | null,
+  recipients?: {
+    id?: string | null,
+    type?: string | null,
+    target?: string | null,
+    details?: {
+      pagerduty_severity?: string | null,
+      variables?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      muted?: boolean | null
+    } | null
+  }[] | null
+} | {
+  id?: string | null,
+  description?: string | null,
+  triggered?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  alert_type?: string | null,
+  budget_rate_window_minutes?: number | null,
+  budget_rate_decrease_threshold_per_million?: number | null,
+  slo?: {
+    id?: string | null
+  } | null,
+  recipients?: {
+    id?: string | null,
+    type?: string | null,
+    target?: string | null,
+    details?: {
+      pagerduty_severity?: string | null,
+      variables?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      muted?: boolean | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`burnAlerts.delete`
+
+Delete a Burn Alert (DELETE /1/burn_alerts/&#123;datasetSlug&#125;/&#123;burnAlertId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.honeycomb.api.burnAlerts.delete({ datasetSlug: 'backend', burnAlertId: 'ba3nFJD5yRt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+| `burnAlertId` | `string` | Yes | The unique identifier (ID) of a Burn Alert. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Honeycomb accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`burnAlerts.get`
+
+Get a Burn Alert (GET /1/burn_alerts/&#123;datasetSlug&#125;/&#123;burnAlertId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.burnAlerts.get({ datasetSlug: 'backend', burnAlertId: 'ba3nFJD5yRt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+| `burnAlertId` | `string` | Yes | The unique identifier (ID) of a Burn Alert. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  triggered?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  alert_type?: string | null,
+  exhaustion_minutes?: number | null,
+  slo?: {
+    id?: string | null
+  } | null,
+  recipients?: {
+    id?: string | null,
+    type?: string | null,
+    target?: string | null,
+    details?: {
+      pagerduty_severity?: string | null,
+      variables?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      muted?: boolean | null
+    } | null
+  }[] | null
+} | {
+  id?: string | null,
+  description?: string | null,
+  triggered?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  alert_type?: string | null,
+  budget_rate_window_minutes?: number | null,
+  budget_rate_decrease_threshold_per_million?: number | null,
+  slo?: {
+    id?: string | null
+  } | null,
+  recipients?: {
+    id?: string | null,
+    type?: string | null,
+    target?: string | null,
+    details?: {
+      pagerduty_severity?: string | null,
+      variables?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      muted?: boolean | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`burnAlerts.list`
+
+List All Burn Alerts for an SLO.
+
+**Risk:** `read`
+
+```ts
+await corsair.honeycomb.api.burnAlerts.list({ datasetSlug: 'backend', slo_id: 'BGfyxhFto' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+| `slo_id` | `string` | Yes | For use with the list endpoint to retrieve all burn alerts for a specified SLO. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: string | null,
+    description?: string | null,
+    triggered?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    alert_type?: string | null,
+    exhaustion_minutes?: number | null,
+    slo?: {
+      id?: string | null
+    } | null
+  } | {
+    id?: string | null,
+    description?: string | null,
+    triggered?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    alert_type?: string | null,
+    budget_rate_window_minutes?: number | null,
+    budget_rate_decrease_threshold_per_million?: number | null,
+    slo?: {
+      id?: string | null
+    } | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replace
+
+`burnAlerts.replace`
+
+Update a Burn Alert (PUT /1/burn_alerts/&#123;datasetSlug&#125;/&#123;burnAlertId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.honeycomb.api.burnAlerts.replace({
+	datasetSlug: 'backend',
+	burnAlertId: 'ba3nFJD5yRt',
+	alert_type: 'exhaustion_time',
+	recipients: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasetSlug` | `string` | Yes | The dataset slug or use `__all__` for endpoints that support environment-wide operations. |
+| `burnAlertId` | `string` | Yes | The unique identifier (ID) of a Burn Alert. |
+| `alert_type` | `string \| exhaustion_time \| budget_rate \| exhaustion_time \| budget_rate` | Yes | — |
+| `description` | `string` | No | A description of the Burn Alert. |
+| `exhaustion_minutes` | `number` | No | Required when `alert_type` is `exhaustion_time`. Must not be specified when `alert_type` is `budget_rate`. Amount of time (in minutes) left until your projected SLO budget is exhausted. The alert will fire when this exhaustion threshold is reached. |
+| `recipients` | `object[]` | Yes | A list of [Recipients](/api/recipients/) to notify when an alert fires. Using `type`+`target` is deprecated. First, create the Recipient via the Recipients API, and then specify the ID. |
+| `budget_rate_window_minutes` | `number` | No | Required when `alert_type` is `budget_rate`. Must not be specified when `alert_type` is `exhaustion_time`. Time period (in minutes) over which a budget rate will be calculated. Must be no greater than the associated SLO's time period. |
+| `budget_rate_decrease_threshold_per_million` | `number` | No | Required when `alert_type` is `budget_rate`. Must not be specified when `alert_type` is `exhaustion_time`. The percent the budget has decreased over the budget rate window, represented as a value out of one million. The alert will fire when this budget decrease threshold is reached. See the table below for some example conversions from desired budget decrease percent to the representation as a value out of one million \| Desired percent \| Value per million \| \|-----------------\|-------------------\| \| 0.001% \| 1 \| \| 1% \| 10,000 \| \| 5% \| 50,000 \| \| 99.99% \| 999,900 \| |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: string,
+  type?: pagerduty | email | slack | webhook | msteams | msteams_workflow,
+  target?: string,
+  details?: {
+    pagerduty_severity?: critical | error | warning | info,
+    variables?: {
+      name: string,
+      value?: string
+    }[],
+    muted?: boolean
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  description?: string | null,
+  triggered?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  alert_type?: string | null,
+  exhaustion_minutes?: number | null,
+  slo?: {
+    id?: string | null
+  } | null,
+  recipients?: {
+    id?: string | null,
+    type?: string | null,
+    target?: string | null,
+    details?: {
+      pagerduty_severity?: string | null,
+      variables?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      muted?: boolean | null
+    } | null
+  }[] | null
+} | {
+  id?: string | null,
+  description?: string | null,
+  triggered?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  alert_type?: string | null,
+  budget_rate_window_minutes?: number | null,
+  budget_rate_decrease_threshold_per_million?: number | null,
+  slo?: {
+    id?: string | null
+  } | null,
+  recipients?: {
+    id?: string | null,
+    type?: string | null,
+    target?: string | null,
+    details?: {
+      pagerduty_severity?: string | null,
+      variables?: {
+        name?: string | null,
+        value?: string | null
+      }[] | null,
+      muted?: boolean | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

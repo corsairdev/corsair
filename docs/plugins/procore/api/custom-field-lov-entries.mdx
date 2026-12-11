@@ -1,0 +1,132 @@
+---
+title: "Procore API: Custom Field Lov Entries"
+sidebarTitle: "Custom Field Lov Entries"
+description: "Procore API reference for Custom Field Lov Entries: 2 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreate
+
+`customFieldLovEntries.bulkCreate`
+
+Bulk Create Custom Field Lov Entries. Bulk Creates a Custom Field Lov Entries. Position is sorted descending, highest position is visually the top of the list.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.customFieldLovEntries.bulkCreate({
+	custom_field_definition_id: 675953,
+	custom_field_lov_entries: [{ label: 'Field-Label-23' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `custom_field_definition_id` | `number` | Yes | Unique identifier for the Custom Field Definition. |
+| `custom_field_lov_entries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="custom_field_lov_entries full type">
+
+```text
+{
+  label: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  label?: string | number | null,
+  position?: number | string | null,
+  active?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`customFieldLovEntries.list`
+
+List Custom Field Lov Entries. Return a list of all Custom Field Lov Entries associated with the Current Company and the Custom Field Definition passed by path param.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.customFieldLovEntries.list({ company_id: '8', custom_field_definition_id: '675953' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `custom_field_definition_id` | `string` | Yes | Unique identifier for the Custom Field Definition. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  start_with?: string,
+  active?: boolean,
+  label_with?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    label?: string | number | null,
+    position?: number | string | null,
+    active?: boolean | null,
+    code?: string | number | null | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

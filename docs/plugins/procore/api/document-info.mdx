@@ -1,0 +1,209 @@
+---
+title: "Procore API: Document Info"
+sidebarTitle: "Document Info"
+description: "Procore API reference for Document Info: 3 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkGetCreate
+
+`documentInfo.bulkGetCreate`
+
+Bulk get or create document info. Get or create a viewer document for each entry and return its viewer id and the caller's permissions. Accepts 1 to 100 entries as a JSON array, each in the same shape as a single get or create request. Entries the caller cannot view, or that do not exist, are left out of the response. Results are in request order.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.documentInfo.bulkGetCreate({
+	company_id: '8',
+	project_id: '6778',
+	items: [{ item_id: '706429' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  item_id?: string,
+  item_type?: string,
+  attachment_id?: string,
+  attachment_source?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  item_type?: string | number | null,
+  item_id?: string | number | null,
+  attachment_source?: string | number | null,
+  attachment_id?: string | number | null,
+  viewer_doc_id?: string | number | null,
+  permissions?: {
+    file_locked?: boolean | null,
+    allowed_actions?: (string | number)[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getorcreate
+
+`documentInfo.getorcreate`
+
+Get or create document info. Get or create a document and return only essential document information for UI.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.documentInfo.getorcreate({
+	company_id: '8',
+	project_id: '6778',
+	item_id: '706429',
+	item_type: 'Document info item type',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `item_id` | `string` | Yes | — |
+| `item_type` | `string` | Yes | — |
+| `attachment_id` | `string` | No | — |
+| `attachment_source` | `string` | No | — |
+| `internal_pdm_tool_data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="internal_pdm_tool_data full type">
+
+```text
+{
+  file_key?: string,
+  file_format?: string,
+  file_locked?: boolean,
+  document_container_id?: string,
+  position_within_container?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  item_type?: string | number | null,
+  item_id?: string | number | null,
+  attachment_source?: string | number | null,
+  attachment_id?: string | number | null,
+  viewer_doc_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResolveViewerUrl
+
+`documentInfo.listResolveViewerUrl`
+
+Resolve document viewer URL. Resolve the absolute document-viewer URL for a viewer document and redirect to it. Classic tools (Documents, Specifications, Drawings) are resolved to their prostore file; Document Management revisions are addressed by revision id. The host comes from the configured viewer host. Pass redirect=false to receive the URL as JSON instead of a 302.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.documentInfo.listResolveViewerUrl({ company_id: '8', project_id: '6778', viewer_doc_id: '52255' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `viewer_doc_id` | `string` | Yes | Unique identifier of the viewer document |
+| `redirect` | `boolean` | No | When true (default), respond with a 302 redirect to the viewer URL |
+| `issue_id` | `string` | No | Related item issue id; when present the viewer URL opens the related items panel for it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  viewer_doc_id?: string | number | null,
+  viewer_url?: string | number | null,
+  item_type?: string | number | null,
+  item_id?: string | number | null,
+  attachment_source?: string | number | null,
+  attachment_id?: string | number | null,
+  file_type?: string | number | null
+} | {
+  viewer_doc_id?: string | number | null,
+  viewer_url?: string | number | null,
+  item_type?: string | number | null,
+  item_id?: string | number | null,
+  attachment_source?: string | number | null,
+  attachment_id?: string | number | null,
+  file_type?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

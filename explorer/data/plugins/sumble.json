@@ -1,0 +1,2011 @@
+{
+  "id": "sumble",
+  "displayName": "Sumble",
+  "description": "Query Sumble organizations, companies, jobs, contacts, and signals and manage saved lists.",
+  "npmPackageName": "@corsair-dev/sumble",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 37,
+    "webhooks": 2,
+    "db": 0
+  },
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "webhook_routing_id"]
+    }
+  ],
+  "api": [
+    {
+      "path": "sumble.api.contactLists.addPeople",
+      "shortPath": "contactLists.addPeople",
+      "description": "Corsair sends up to 100 people per call. Sumble accepts up to 10,000. Existing contacts are skipped. Free and Pro lists return 403 contact_list_full when the addition would exceed 10,000 contacts.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "people_ids",
+            "optional": false,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "added",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "already_on_list",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.contactLists.create",
+      "shortPath": "contactLists.create",
+      "description": "Create a contact list.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.contactLists.get",
+      "shortPath": "contactLists.get",
+      "description": "Get the entire contact list at 1 credit per contact. Free and Pro lists hold up to 10,000 contacts and Enterprise lists have no published maximum. Read people_count from contactLists.list before requesting a large list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_used",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "list_info",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, people_count?: number | null, url?: string | null } | null"
+          },
+          {
+            "key": "people",
+            "optional": true,
+            "type": "{ id?: number | string | null, url?: string | null, name?: string | null, job_title?: string | null | null, job_function_name?: string | null | null, job_function_slug?: string | null | null, linkedin_url?: string | null | null, organization_id?: number | null | null, organization_name?: string | null | null, organization_slug?: string | null | null, contact_info?: { emails?: string[] | null, phone?: string | null | null, requested?: { email?: boolean | null, phone?: boolean | null } | null } | null | null }[] | null",
+            "description": "Person rows."
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.contactLists.list",
+      "shortPath": "contactLists.list",
+      "description": "List contact lists. Costs 1 credit for each contact list returned.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_used",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "contact_lists",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, people_count?: number | null, url?: string | null }[] | null",
+            "description": "Saved contact lists."
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.conversations.get",
+      "shortPath": "conversations.get",
+      "description": "Read the durable transcript, generated file links, and its credit usage. Open the links while signed in to Sumble. Free. Returns messages from `message_offset` on, up to about 60,000 characters of message text. Pass `next_message_offset` back to read the rest. Only the owner can read a conversation here, including when it is shared in the web app. Missing conversations and other users' conversations return the same 404. Historical messages may have no credit accounting.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversation_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message_offset",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 0."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sumble_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Open this conversation in the Sumble web app."
+          },
+          {
+            "key": "message_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "turn_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of user messages, including pending turns."
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ turn_id?: string | null | null, role?: string | null, text?: string | null, created_at?: string | null, attachments?: string[] | null, credits_charged?: number | null | null, credits_refunded?: number | null | null, elapsed_seconds?: number | null | null, files?: { file_id?: string | null, filename?: string | null, download_url?: string | null | null }[] | null }[] | null"
+          },
+          {
+            "key": "next_message_offset",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Pass this as message_offset to read the rest of the transcript; null means this page reaches the last message."
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.conversations.list",
+      "shortPath": "conversations.list",
+      "description": "Return 30 conversations per page, most recently updated first. Free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversations",
+            "optional": true,
+            "type": "{ id?: string | null, title?: string | null | null, created_at?: string | null, updated_at?: string | null, sumble_url?: string | null, message_count?: number | null, turn_count?: number | null }[] | null"
+          },
+          {
+            "key": "next_page",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Pass this as page to read more; null means there are no more results."
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.documentation.search",
+      "shortPath": "documentation.search",
+      "description": "Search the documentation corpus and return whole-page matches. Free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "Words or a short question to search for. Uses BM25 and bag of words."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 5."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ path?: string | null, title?: string | null, url?: string | null | null, excerpt?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.events.get",
+      "shortPath": "events.get",
+      "description": "Read one event, its matching sponsors and a page of attendees. Use events.search to find event IDs. The plugin defaults to 50 people and allows up to 50 per page at 1 credit each. Set limit to 0 to return event and sponsors for free. total_people counts attendees across pages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ keywords?: string | null, organization_ids?: number[] | null, account_list_ids?: number[] | null, speaker_organization_ids?: number[] | null, sponsor_organization_ids?: number[] | null, job_functions?: string[] | null, job_levels?: string[] | null, account_status?: (customer | prospect | not_in_crm | yours)[] | null, crm?: (champion | new_lead | yours)[] | null }",
+            "description": "Filters on an event's people and sponsors. Filters combine with AND; values inside one filter combine with OR. An empty list is no filter. `organization_ids` and `account_list_ids` can't be combined with `speaker_organization_ids` or `sponsor_organization_ids`."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of people to return. 0 returns only the event and its sponsors, at no cost. Defaults to 50."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of people to skip. Defaults to 0."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_used",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_people",
+            "optional": true,
+            "type": "number | null",
+            "description": "People matching the filter, across all pages."
+          },
+          {
+            "key": "event",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, starts_on?: string | null, ends_on?: string | null | null, location?: string | null | null, official_url?: string | null, sumble_url?: string | null, people_count?: number | null, matching_people_count?: number | null, people?: { person_id?: number | null, name?: string | null, job_title?: string | null | null, company?: string | null | null, role?: string | null, speaker_page_url?: string | null, roles?: { role?: string | null, session?: string | null | null, day?: string | null | null, url?: string | null | null, abstract?: string | null | null }[] | null, sumble_url?: string | null, organization?: { id?: number | null, name?: string | null, slug?: string | null, sumble_url?: string | null, account_status?: string | null | null, account_owned_by_you?: boolean | null | null, organization_lists?: { id?: number | null, name?: string | null }[] | null } | null | null, relevance?: number | null | null, crm?: { is_champion?: boolean | null, is_owned_by_you?: boolean | null, is_new_lead?: boolean | null } | null | null, contact_lists?: { id?: number | null, name?: string | null }[] | null }[] | null, sponsor_count?: number | null, matching_sponsor_count?: number | null, sponsors?: { name?: string | null, role?: string | null, tier?: string | null | null, website_url?: string | null | null, sponsor_page_url?: string | null | null, organization?: { id?: number | null, name?: string | null, slug?: string | null, sumble_url?: string | null, account_status?: string | null | null, account_owned_by_you?: boolean | null | null, organization_lists?: { id?: number | null, name?: string | null }[] | null } | null | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.events.search",
+      "shortPath": "events.search",
+      "description": "Conferences and other industry events, with the people Sumble matched as their speakers, and the companies their sites list as sponsors. Filter by the event (`period`, `locations`, `sizes`, `keywords`), by its sponsors, and by its people (person IDs, employer, organization list, job function, job level, CRM status); an event matches when any of its people do. `organization_ids` and `account_list_ids` match an event those organizations speak at or sponsor; `speaker_organization_ids` and `sponsor_organization_ids` match one side only. Each event carries up to 2 matching people, best fit to your ICP first, and up to 2 matching sponsors; `matching_people_count` and `matching_sponsor_count` count every match, and `people_count` and `sponsor_count` everyone at the event. Use events.get to read the rest. Your ICP ranks events and people but doesn't filter them; without one, `has_icp` is false. The plugin defaults to 20 events and caps pages at 50. Each event returned costs 1 credit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ keywords?: string | null, organization_ids?: number[] | null, account_list_ids?: number[] | null, speaker_organization_ids?: number[] | null, sponsor_organization_ids?: number[] | null, job_functions?: string[] | null, job_levels?: string[] | null, account_status?: (customer | prospect | not_in_crm | yours)[] | null, crm?: (champion | new_lead | yours)[] | null, period: upcoming | previous | all, locations?: string[] | null, sizes?: (small | medium | large)[] | null, person_ids?: number[] | null }",
+            "description": "Filters on events. People filters keep an event when any of its people match them, so they leave out an event with no matched people."
+          },
+          {
+            "key": "order_by_column",
+            "optional": true,
+            "type": "relevance | date",
+            "description": "`relevance` puts events with the most people who fit your ICP first. `date` puts the soonest start first. Defaults to \"relevance\"."
+          },
+          {
+            "key": "order_by_direction",
+            "optional": true,
+            "type": "ASC | DESC | null",
+            "description": "Reverses `order_by_column` when it differs from that column's own direction: DESC for `relevance`, ASC for `date`."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 20."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 0."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_used",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "has_icp",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether your ICP names a persona or a technology. Without one, `relevance` order falls back to start date, soonest first for upcoming events and latest first otherwise, and people's `relevance` is null."
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null",
+            "description": "Events matching the filter, across all pages."
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, starts_on?: string | null, ends_on?: string | null | null, location?: string | null | null, official_url?: string | null, sumble_url?: string | null, people_count?: number | null, matching_people_count?: number | null, people?: { person_id?: number | null, name?: string | null, job_title?: string | null | null, company?: string | null | null, role?: string | null, speaker_page_url?: string | null, roles?: { role?: string | null, session?: string | null | null, day?: string | null | null, url?: string | null | null, abstract?: string | null | null }[] | null, sumble_url?: string | null, organization?: { id?: number | null, name?: string | null, slug?: string | null, sumble_url?: string | null, account_status?: string | null | null, account_owned_by_you?: boolean | null | null, organization_lists?: { id?: number | null, name?: string | null }[] | null } | null | null, relevance?: number | null | null, crm?: { is_champion?: boolean | null, is_owned_by_you?: boolean | null, is_new_lead?: boolean | null } | null | null, contact_lists?: { id?: number | null, name?: string | null }[] | null }[] | null, sponsor_count?: number | null, matching_sponsor_count?: number | null, sponsors?: { name?: string | null, role?: string | null, tier?: string | null | null, website_url?: string | null | null, sponsor_page_url?: string | null | null, organization?: { id?: number | null, name?: string | null, slug?: string | null, sumble_url?: string | null, account_status?: string | null | null, account_owned_by_you?: boolean | null | null, organization_lists?: { id?: number | null, name?: string | null }[] | null } | null | null }[] | null }[] | null",
+            "description": "Each with up to 2 of the matching people, best fit to your ICP first, and up to 2 of the matching sponsors. Get the rest from events.get."
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.jobs.lookupTitles",
+      "shortPath": "jobs.lookupTitles",
+      "description": "Look up the function and level for job titles. One credit per 100 matched titles. The plugin caps each call at 100 titles to bound the lookup.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "titles",
+            "optional": false,
+            "type": "string[]",
+            "description": "List of job titles to look up"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_used",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "matched_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ input?: string | null, job_function?: { id?: number | null, slug?: string | null, name?: string | null } | null | null, job_level?: { id?: number | null, name?: string | null, level_rank?: number | null } | null | null }[] | null",
+            "description": "One classification per input title."
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.jobs.query",
+      "shortPath": "jobs.query",
+      "description": "Search by filters or match jobs by ID or URL. At most 50 jobs per call. Each match costs 1 credit plus 1 per paid attribute and up to 10 credits for related people returned. The conservative maximum is 1,050 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobs",
+            "optional": true,
+            "type": "{ job_id: number }[] | null",
+            "description": "List of jobs to enrich by id. One result row per entry, in input order. Mutually exclusive with `filter`."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ organization_ids?: number[] | null, organization_list_id?: number | null, query?: { query: string } | null, search?: { query: string, locations?: string[] | null, last_seen_from?: string | null, last_seen_to?: string | null, requested_total?: number | null } | null } | null",
+            "description": "Query selecting the jobs to return. Mutually exclusive with `jobs`."
+          },
+          {
+            "key": "select",
+            "optional": false,
+            "type": "{ attributes?: (title | description | location | posted_date | organization | technologies | teams | job_functions | job_levels | projects)[] | all, related_people?: { attributes?: (name | email | phone | linkedin_url | job_title | job_function | job_level | location | country | current_employer | technologies | experience | summary | person_score | confidence)[] | all, limit: number, job_levels?: string[], job_functions?: string[], sort_order: score | level, sort_direction: desc | asc } | null }"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of jobs to return (filter mode only; ignored when `jobs` is provided). Defaults to 10."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to skip (filter mode only; ignored when `jobs` is provided). Defaults to 0."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_used",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "jobs",
+            "optional": true,
+            "type": "{ input?: { job_id?: number | null } | null | null, job_id?: number | null | null, sumble_url?: string | null | null, attributes?: { title?: string | null | null, description?: string | null | null, location?: string | null | null, posted_date?: string | null | null, organization?: { organization_id?: number | null, name?: string | null | null, domain?: string | null | null, sumble_url?: string | null | null } | null | null, technologies?: { name?: string | null, slug?: string | null, used?: boolean | null, sumble_url?: string | null | null }[] | null | null, teams?: { team_id?: number | null, name?: string | null, slug?: string | null, sumble_url?: string | null | null }[] | null | null, job_functions?: { name?: string | null, slug?: string | null, sumble_url?: string | null | null }[] | null | null, job_levels?: { name?: string | null }[] | null | null, projects?: { name?: string | null, slug?: string | null, goal?: string | null | null, sumble_url?: string | null | null }[] | null | null } | null | null, related_people?: { person_id?: number | null, sumble_url?: string | null, confidence?: { score?: number | null, technology_contribution?: number | null, job_function_contribution?: number | null, team_contribution?: number | null, location_contribution?: number | null, title_similarity_contribution?: number | null, matched_features?: { match_type?: string | null, name?: string | null, slug?: string | null | null, contribution?: number | null }[] | null } | null | null, attributes?: { name?: string | null | null, email?: string | null | null, phone?: string | null | null, linkedin_url?: string | null | null, job_title?: string | null | null, job_function?: string | null | null, job_level?: string | null | null, location?: string | null | null, country?: string | null | null, current_employer?: { organization_id?: number | null, name?: string | null | null, slug?: string | null | null, start_date?: string | null | null, sumble_url?: string | null | null } | null | null, technologies?: { name?: string | null, slug?: string | null }[] | null | null, experience?: { title?: string | null | null, start_date?: string | null | null, end_date?: string | null | null, duration?: string | null | null, location?: string | null | null, description?: string | null | null, employer?: { organization_id?: number | null | null, name?: string | null | null, slug?: string | null | null, linkedin_url?: string | null | null, sumble_url?: string | null | null } | null }[] | null | null, summary?: string | null | null, person_score?: { value?: number | null, skill_contribution?: number | null, job_function_contribution?: number | null, seniority_contribution?: number | null, matched_features?: { name?: string | null, slug?: string | null, match_type?: string | null, contribution?: number | null }[] | null } | null | null } | null | null }[] | null | null }[] | null",
+            "description": "Jobs returned by the request."
+          },
+          {
+            "key": "matched_count",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "List mode only: how many input entries matched a Sumble job."
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "source_data_url",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.locations.find",
+      "shortPath": "locations.find",
+      "description": "Find codes for hq_location and country filters. Search names with query, list a location's children with parent, or omit both fields to list top-level regions and countries. Passing both fields or a blank value returns a 422 error. Name searches return up to 100 results. City listings return up to 500. A request with results costs 1 credit. A request with no matches costs no credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string | null",
+            "description": "Search country, state, and city names and aliases, such as 'austin'. Omit parent when using query."
+          },
+          {
+            "key": "parent",
+            "optional": true,
+            "type": "string | null",
+            "description": "List children of a region, country, or state code, such as 'EMEA', 'US', or 'US:Texas'. Omit query when using parent. Omit both fields to list top-level regions and countries. Codes are case-sensitive. An unknown code or a city code returns a 400 error."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_used",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "locations",
+            "optional": true,
+            "type": "{ code?: string | null, name?: string | null, type?: string | null, path?: string[] | null, expandable?: boolean | null, orgs_count?: number | null, jobs_count?: number | null, people_count?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.organizationLists.addOrganizations",
+      "shortPath": "organizationLists.addOrganizations",
+      "description": "The plugin accepts at most 100 IDs and slugs combined per call; Sumble sets no limit. Added accounts can start charged deliveries when an Enterprise webhook includes the list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "organization_ids",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "organization_slugs",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "added",
+            "optional": true,
+            "type": "number[] | null"
+          },
+          {
+            "key": "failed_ids",
+            "optional": true,
+            "type": "number[] | null"
+          },
+          {
+            "key": "failed_slugs",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.organizationLists.create",
+      "shortPath": "organizationLists.create",
+      "description": "Create an organization list included in signals by default. Accounts added to it can start charged deliveries on an enabled Enterprise webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.organizationLists.get",
+      "shortPath": "organizationLists.get",
+      "description": "Get the full organization list at 1 credit per organization. Check organizations_count in organizationLists.list before requesting a large list. This endpoint has no paging.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "include_deleted",
+            "optional": true,
+            "type": "boolean",
+            "description": "Defaults to false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_used",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "list_info",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, url?: string | null, organizations_count?: number | null, type?: string | null, read_only?: boolean | null, deletable?: boolean | null, deleted?: boolean | null, include_in_signals?: boolean | null } | null"
+          },
+          {
+            "key": "organizations",
+            "optional": true,
+            "type": "{ id?: number | null | null, name?: string | null | null, slug?: string | null | null, sumble_url?: string | null | null, url?: string | null | null, employee_count?: number | null | null, account_status?: string | null | null, crm_url?: string | null | null }[] | null",
+            "description": "Organization rows."
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.organizationLists.list",
+      "shortPath": "organizationLists.list",
+      "description": "List organization lists. Costs 1 credit for each organization list returned.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include_deleted",
+            "optional": true,
+            "type": "boolean",
+            "description": "Defaults to false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_used",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "organization_lists",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null, url?: string | null, organizations_count?: number | null, type?: string | null, read_only?: boolean | null, deletable?: boolean | null, deleted?: boolean | null, include_in_signals?: boolean | null }[] | null",
+            "description": "Saved organization lists."
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.organizationLists.rename",
+      "shortPath": "organizationLists.rename",
+      "description": "Rename one of your organization lists. Only the list's name changes: its id, url, and organizations are untouched. Names are not unique, so renaming never conflicts with another list. Group lists (read-only territories synced from your CRM) cannot be renamed.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.organizationLists.setDeleted",
+      "shortPath": "organizationLists.setDeleted",
+      "description": "Soft-delete or restore an organization list. Soft-deletion is reversible: pass `deleted=false` to restore a list. Deleting or restoring a list does not delete or restore individual organizations in the list. Pass `include_deleted=true` to the list/detail endpoints to see deleted lists.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.organizationLists.setSignals",
+      "shortPath": "organizationLists.setSignals",
+      "description": "Include or exclude an organization list's accounts from your signals feed. Pass `include_in_signals=false` to exclude this list's accounts from your signals, or `true` to include them again. Lists are included by default. This mirrors the per-list signals toggle in the dashboard. Enabling inclusion can result in recurring charged webhook deliveries.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "include_in_signals",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "include_in_signals",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.organizations.getIntelligenceBrief",
+      "shortPath": "organizations.getIntelligenceBrief",
+      "description": "Retrieve the intelligence brief for an organization. Calling may start generation. A completed brief costs 50 credits. A 202 response is free and includes retryAfterSeconds when the Retry-After header is present.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, credits_used?: number | null, credits_remaining?: number | null, organization_id?: number | null, organization_slug?: string | null, title?: string | null, body?: string | null, sumble_url?: string | null } | { status?: string | null, organization_id?: number | null, organization_slug?: string | null, message?: string | null, retryAfterSeconds?: number | null } | { status?: string | null, organization_id?: number | null, organization_slug?: string | null, message?: string | null, retryAfterSeconds?: number | null }"
+      }
+    },
+    {
+      "path": "sumble.api.organizations.getTechStack",
+      "shortPath": "organizations.getTechStack",
+      "description": "Get organization tech stack. Costs 1 credit per confirmed technology returned. Empty results are free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "custom_technology_categories",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Custom category slugs to add to the tech stack, such as custom:cloud."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_used",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "organization_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "organization_slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "business_functions",
+            "optional": true,
+            "type": "{ business_function?: string | null, categories?: { category_slug?: string | null, category_name?: string | null, category_name_full?: string | null, is_custom?: boolean | null, technologies?: { name?: string | null, slug?: string | null, job_post_used_count?: number | null, domain?: string | null | null }[] | null, evidence?: { name?: string | null, job_post_used_count?: number | null }[] | null }[] | null }[] | null",
+            "description": "The confirmed-used tech stack."
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.organizations.listSignals",
+      "shortPath": "organizations.listSignals",
+      "description": "Get organization signals. Costs 1 credit per signal returned. Empty results are free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organization_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "technology_slugs",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Technology slugs to filter signals by. Repeat this query parameter to filter by multiple technologies. Use technologies.lookup to resolve technology names, slugs, or aliases to canonical slugs; use technologies.find to search for matching technologies."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_used",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "signals",
+            "optional": true,
+            "type": "{ signal_id?: number | null | null, title?: string | null, subtitle?: string | null | null, explanation?: string | null | null, sales_angle?: string | null | null, date?: string | null, sumble_url?: string | null | null, display_type?: string | null, type?: string | null | null, matched_technologies?: { name?: string | null, slug?: string | null, label?: string | null | null }[] | null | null, organization_name?: string | null | null, organization_id?: number | null | null, job_post_id?: number | null | null, person_id?: number | null | null, person_sumble_url?: string | null | null, linkedin_url?: string | null | null, location?: string | null | null, job_function?: string | null | null, priority?: string | null | null, signal_config_id?: number | null | null, signal_config_name?: string | null | null, suggested_contacts?: { people?: { person_id?: number | null | null, name?: string | null | null, title?: string | null | null, sumble_url?: string | null | null, linkedin_url?: string | null | null, score?: number | null | null }[] | null, sumble_url?: string | null | null } | null | null, account_status?: string | null | null }[] | null",
+            "description": "Organization signals."
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.organizations.query",
+      "shortPath": "organizations.query",
+      "description": "Search by filters or match organizations by ID, URL or name. At most 50 organizations per request. Each match costs 1 credit plus 1 per paid attribute and up to 50 requested entity metrics. The conservative maximum is 6,250 credits per call. Unmatched entries are free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizations",
+            "optional": true,
+            "type": "{ name?: string | null, url?: string | null, location?: string | null, id?: number | null, slug?: string | null }[] | null",
+            "description": "List of organizations to resolve and enrich. Mutually exclusive with `filter`."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ query: string } | null",
+            "description": "Advanced query selecting the organizations to return. Mutually exclusive with `organizations`."
+          },
+          {
+            "key": "include_closed",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter mode only: include organizations marked permanently closed (`status` = 'closed') in the results — they are excluded by default. Request the `status` / `status_reason` attributes to identify which results are closed. Not valid with `organizations` (direct lookups always resolve closed organizations)."
+          },
+          {
+            "key": "select",
+            "optional": false,
+            "type": "{ attributes?: (id | slug | name | url | employee_count | industry | jobs_count | teams_count | jobs_count_rollup | jobs_count_no_rollup | teams_count_rollup | teams_count_no_rollup | people_count_rollup | people_count_no_rollup | headquarters_country | sumble_score | sumble_fit | sumble_url | linkedin_url | parent_id | subsidiary_ids | tags | status | status_reason | account_status | funding_total_raised | funding_valuation | funding_last_round_raised | funding_last_round_type | funding_last_round_date | funding_last_round_investors | revenue | revenue_currency | revenue_usd | revenue_usd_rate_year | revenue_usd_rate_source | revenue_basis | revenue_as_of | revenue_status | revenue_source | revenue_sources | revenue_note | revenue_is_floor | revenue_annual_is_floor | revenue_annual | revenue_annual_status | revenue_fiscal_year | revenue_fiscal_year_end | revenue_quarter | revenue_quarter_status | revenue_quarter_fiscal_year | revenue_quarter_fiscal_period | revenue_quarter_end | revenue_growth_yoy | revenue_annual_source | revenue_quarter_source | revenue_growth_sources | revenue_attribution | revenue_acquired_by_id | revenue_acquired_by_name | revenue_acquired_on | revenue_estimate_usd | revenue_estimate_basis | revenue_estimate_basis_note | revenue_estimate_low | revenue_estimate_high | revenue_estimate_as_of | revenue_estimate_source | revenue_estimate_source_url | total_employees_status | total_employees_basis | total_employees_source | total_employees_source_url | total_employees_as_of)[], entities?: { type: job_function | technology | project | advanced_query | technology_category, term: string, metrics: string[], granularity?: aggregate | null, since?: string | null }[] }"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of results to return. Defaults to 10."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to skip. Defaults to 0."
+          },
+          {
+            "key": "order_by_column",
+            "optional": true,
+            "type": "industry | employee_count | employee_count_int | first_activity_time | last_activity_time | jobs_count | teams_count | people_count | jobs_count_growth_6mo | cloud_spend_estimate_millions_usd | ai_token_spend_usd | account_score | people_concentration | people_count_growth_1y | job_post_concentration | null",
+            "description": "Column to order by (filter mode only). Parameterized sorts (this endpoint only): `people_concentration` and `people_count_growth_1y` sort by the named job function's people metrics — the all-time fraction of the org's tracked people in it, and its current YoY people growth % (latest month vs. one year earlier; orgs without growth data sort last) respectively — and require `order_by_job_function`. `job_post_concentration` sorts by the all-time fraction of the org's job posts matching `order_by_advanced_query`, which it requires. `source_data_url` is omitted for all three, since the listing page cannot reproduce their ordering."
+          },
+          {
+            "key": "order_by_direction",
+            "optional": true,
+            "type": "ASC | DESC | null",
+            "description": "Direction to order by (filter mode only)."
+          },
+          {
+            "key": "order_by_job_function",
+            "optional": true,
+            "type": "string | null",
+            "description": "Job function whose people metrics drive the sort. Required with (and only valid with) `order_by_column=\"people_concentration\"` or `order_by_column=\"people_count_growth_1y\"`."
+          },
+          {
+            "key": "order_by_advanced_query",
+            "optional": true,
+            "type": "string | null",
+            "description": "Advanced query whose matching job posts form the sort numerator. Required with (and only valid with) `order_by_column=\"job_post_concentration\"`. Allowed fields: technology, technology_category, job_function, project, job_level, country. Both the matching and total job counts are all-time."
+          },
+          {
+            "key": "match_source",
+            "optional": true,
+            "type": "any | job_post",
+            "description": "Filter mode only. Which evidence an organization may match the `filter` on. `any` (default) matches on either job posts or its employees' LinkedIn/Coresignal profiles: the skills they list, and where they are based. `job_post` restricts matches to job-post evidence only, so an org that matches solely through its employees is excluded, such as one whose employees list the technology but whose job posts never mention it, or one with staff in the `country` location but no job posts there. Applies to all job-side filters (technology, job function, `country`, etc.)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_used",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "organizations",
+            "optional": true,
+            "type": "{ input?: { name?: string | null | null, url?: string | null | null, location?: string | null | null, id?: number | null | null, slug?: string | null | null } | null | null, attributes?: { id?: number | null | null, slug?: string | null | null, name?: string | null | null, url?: string | null | null, employee_count?: number | null | null, industry?: string | null | null, jobs_count?: number | null | null, teams_count?: number | null | null, jobs_count_rollup?: number | null | null, jobs_count_no_rollup?: number | null | null, teams_count_rollup?: number | null | null, teams_count_no_rollup?: number | null | null, people_count_rollup?: number | null | null, people_count_no_rollup?: number | null | null, headquarters_country?: string | null | null, sumble_score?: number | null | null, sumble_fit?: string | null | null, sumble_url?: string | null | null, linkedin_url?: string | null | null, parent_id?: number | null | null, subsidiary_ids?: number[] | null | null, tags?: string[] | null | null, status?: string | null | null, status_reason?: string | null | null, account_status?: string | null | null, funding_total_raised?: number | null | null, funding_valuation?: number | null | null, funding_last_round_raised?: number | null | null, funding_last_round_type?: string | null | null, funding_last_round_date?: string | null | null, funding_last_round_investors?: string[] | null | null, revenue?: number | null | null, revenue_currency?: string | null | null, revenue_usd?: number | null | null, revenue_usd_rate_year?: number | null | null, revenue_usd_rate_source?: string | null | null, revenue_basis?: string | null | null, revenue_as_of?: string | null | null, revenue_status?: string | null | null, revenue_source?: string | null | null, revenue_sources?: { role?: string | null | null, period_type?: string | null | null, fiscal_year?: number | null | null, fiscal_period?: string | null | null, period_start?: string | null | null, period_end?: string | null | null, revenue?: number | null | null, document_type?: string | null | null, filed_on?: string | null | null, url?: string | null | null, quote?: string | null | null, stated_growth?: number | null | null }[] | null | null, revenue_note?: string | null | null, revenue_is_floor?: boolean | null | null, revenue_annual_is_floor?: boolean | null | null, revenue_annual?: number | null | null, revenue_annual_status?: string | null | null, revenue_fiscal_year?: number | null | null, revenue_fiscal_year_end?: string | null | null, revenue_quarter?: number | null | null, revenue_quarter_status?: string | null | null, revenue_quarter_fiscal_year?: number | null | null, revenue_quarter_fiscal_period?: string | null | null, revenue_quarter_end?: string | null | null, revenue_growth_yoy?: number | null | null, revenue_annual_source?: { role?: string | null | null, period_type?: string | null | null, fiscal_year?: number | null | null, fiscal_period?: string | null | null, period_start?: string | null | null, period_end?: string | null | null, revenue?: number | null | null, document_type?: string | null | null, filed_on?: string | null | null, url?: string | null | null, quote?: string | null | null, stated_growth?: number | null | null } | null | null, revenue_quarter_source?: { role?: string | null | null, period_type?: string | null | null, fiscal_year?: number | null | null, fiscal_period?: string | null | null, period_start?: string | null | null, period_end?: string | null | null, revenue?: number | null | null, document_type?: string | null | null, filed_on?: string | null | null, url?: string | null | null, quote?: string | null | null, stated_growth?: number | null | null } | null | null, revenue_growth_sources?: { role?: string | null | null, period_type?: string | null | null, fiscal_year?: number | null | null, fiscal_period?: string | null | null, period_start?: string | null | null, period_end?: string | null | null, revenue?: number | null | null, document_type?: string | null | null, filed_on?: string | null | null, url?: string | null | null, quote?: string | null | null, stated_growth?: number | null | null }[] | null | null, revenue_attribution?: string | null | null, revenue_acquired_by_id?: number | null | null, revenue_acquired_by_name?: string | null | null, revenue_acquired_on?: string | null | null, revenue_estimate_usd?: number | null | null, revenue_estimate_basis?: string | null | null, revenue_estimate_basis_note?: string | null | null, revenue_estimate_low?: number | null | null, revenue_estimate_high?: number | null | null, revenue_estimate_as_of?: string | null | null, revenue_estimate_source?: string | null | null, revenue_estimate_source_url?: string | null | null, total_employees?: number | null | null, total_employees_status?: string | null | null, total_employees_basis?: string | null | null, total_employees_source?: string | null | null, total_employees_source_url?: string | null | null, total_employees_as_of?: string | null | null, cloud_spend_estimate_millions_usd?: number | null | null, ai_token_spend_usd?: number | null | null } | null | null, entities?: { type?: string | null, term?: string | null, job_post_count?: number | null | null, job_post_count_url?: string | null | null, job_post_used_count?: number | null | null, team_count?: number | null | null, team_count_url?: string | null | null, people_count?: number | null | null, people_count_url?: string | null | null, job_post_concentration?: number | null | null, people_concentration?: number | null | null, people_count_growth_1y?: number | null | null, people_count_growth_1y_url?: string | null | null, job_post_count_growth_1y?: number | null | null, job_post_count_growth_1y_url?: string | null | null, job_post_count_no_rollup?: number | null | null, team_count_no_rollup?: number | null | null, people_count_no_rollup?: number | null | null, granularity?: string | null | null, components?: { type?: string | null, term?: string | null, job_post_count?: number | null | null, job_post_count_url?: string | null | null, job_post_used_count?: number | null | null, team_count?: number | null | null, team_count_url?: string | null | null, people_count?: number | null | null, people_count_url?: string | null | null, job_post_concentration?: number | null | null, people_concentration?: number | null | null, people_count_growth_1y?: number | null | null, people_count_growth_1y_url?: string | null | null, job_post_count_growth_1y?: number | null | null, job_post_count_growth_1y_url?: string | null | null, job_post_count_no_rollup?: number | null | null, team_count_no_rollup?: number | null | null, people_count_no_rollup?: number | null | null, granularity?: string | null | null, components?: (recursive)[] | null | null }[] | null | null }[] | null }[] | null",
+            "description": "Organizations returned by the request."
+          },
+          {
+            "key": "matched_count",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "source_data_url",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.people.enrich",
+      "shortPath": "people.enrich",
+      "description": "Match people by ID, profile, or email, or start a filtered search. Starts a job or polls one with request_id alone. At most 25 people per job. Email and phone reveals and filter.search require Pro or Enterprise. The job is gated because it can reveal contact details. A match costs 1 credit plus 1 per paid attribute, up to 20 for an email identifier and up to 90 for first contact reveals. The conservative maximum is 3,150 credits per job, charged once on the first successful poll. Failed jobs and unmatched inputs are free.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "people",
+            "optional": true,
+            "type": "{ person_id?: number | null, linkedin_url?: string | null, name?: string | null, company_name?: string | null, company_domain?: string | null, job_title?: string | null, email?: string | null }[] | null",
+            "description": "List of people to resolve and enrich. One result row per entry, in input order. Mutually exclusive with `filter`."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ organization_ids?: number[] | null, organization_list_id?: number | null, query?: { query: string } | null, search?: string | null, include_past_employers: boolean, locations?: string[] | null } | null",
+            "description": "Organization scope and an advanced `query` or plain-language `search` to select people. Scope is optional with `search`. Mutually exclusive with `people`."
+          },
+          {
+            "key": "select",
+            "optional": true,
+            "type": "{ attributes?: (name | email | phone | linkedin_url | job_title | job_function | job_level | location | country | current_employer | technologies | experience | summary | person_score | confidence)[] | all }"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of people to return (filter mode only; ignored when `people` is provided). Defaults to 10."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to skip (filter mode only; ignored when `people` is provided). Defaults to 0."
+          },
+          {
+            "key": "requested_total",
+            "optional": true,
+            "type": "number | null",
+            "description": "Maximum people for the whole search, across pages. Only available with `filter.search`; defaults to `limit`. Set this before the first page and keep it unchanged when paging with `limit` and `offset`."
+          },
+          {
+            "key": "order_by_column",
+            "optional": true,
+            "type": "person_score | start_date | job_level | null",
+            "description": "Column to order by (filter mode only): `start_date` (current role start), `job_level` (seniority rank), or `person_score`. `person_score` sorts people by how well they match your ideal customer profile (ICP) and includes — and charges for — the `person_score` attribute on every row; it requires the filter to resolve to exactly one organization and an ICP configured for your account, and only supports descending order. With `filter.search`, the sort covers the search's results up to `requested_total`. Default: Sumble's standard people ordering, or relevance with `filter.search`."
+          },
+          {
+            "key": "order_by_direction",
+            "optional": true,
+            "type": "ASC | DESC | null",
+            "description": "Sort direction; DESC when omitted."
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of a previously started async request (returned by the kickoff call). Provide this alone to poll for the status and result."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_used",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "ID of the async request. Poll people.enrich with this id to retrieve the status and result."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Request status: pending, running, succeeded, or failed. Null on the synchronous (<= v7) endpoint."
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ code?: string | null, message?: string | null, retry_at?: string | null | null } | null | null",
+            "description": "(v8 only) Why the request failed. Set only when status is failed."
+          },
+          {
+            "key": "people",
+            "optional": true,
+            "type": "{ input?: { person_id?: number | null | null, linkedin_url?: string | null | null, name?: string | null | null, company_name?: string | null | null, company_domain?: string | null | null, job_title?: string | null | null, email?: string | null | null } | null | null, person_id?: number | null | null, sumble_url?: string | null | null, attributes?: { name?: string | null | null, email?: string | null | null, phone?: string | null | null, linkedin_url?: string | null | null, job_title?: string | null | null, job_function?: string | null | null, job_level?: string | null | null, location?: string | null | null, country?: string | null | null, current_employer?: { organization_id?: number | null, name?: string | null | null, slug?: string | null | null, start_date?: string | null | null, sumble_url?: string | null | null } | null | null, technologies?: { name?: string | null, slug?: string | null }[] | null | null, experience?: { title?: string | null | null, start_date?: string | null | null, end_date?: string | null | null, duration?: string | null | null, location?: string | null | null, description?: string | null | null, employer?: { organization_id?: number | null | null, name?: string | null | null, slug?: string | null | null, linkedin_url?: string | null | null, sumble_url?: string | null | null } | null }[] | null | null, summary?: string | null | null, person_score?: { value?: number | null, skill_contribution?: number | null, job_function_contribution?: number | null, seniority_contribution?: number | null, matched_features?: { name?: string | null, slug?: string | null, match_type?: string | null, contribution?: number | null }[] | null } | null | null } | null | null, related_people?: { managers?: { person_id?: number | null, sumble_url?: string | null, confidence?: { score?: number | null, technology_contribution?: number | null, job_function_contribution?: number | null, team_contribution?: number | null, location_contribution?: number | null, title_similarity_contribution?: number | null, matched_features?: { match_type?: string | null, name?: string | null, slug?: string | null | null, contribution?: number | null }[] | null } | null | null, attributes?: { name?: string | null | null, email?: string | null | null, phone?: string | null | null, linkedin_url?: string | null | null, job_title?: string | null | null, job_function?: string | null | null, job_level?: string | null | null, location?: string | null | null, country?: string | null | null, current_employer?: { organization_id?: number | null, name?: string | null | null, slug?: string | null | null, start_date?: string | null | null, sumble_url?: string | null | null } | null | null, technologies?: { name?: string | null, slug?: string | null }[] | null | null, experience?: { title?: string | null | null, start_date?: string | null | null, end_date?: string | null | null, duration?: string | null | null, location?: string | null | null, description?: string | null | null, employer?: { organization_id?: number | null | null, name?: string | null | null, slug?: string | null | null, linkedin_url?: string | null | null, sumble_url?: string | null | null } | null }[] | null | null, summary?: string | null | null, person_score?: { value?: number | null, skill_contribution?: number | null, job_function_contribution?: number | null, seniority_contribution?: number | null, matched_features?: { name?: string | null, slug?: string | null, match_type?: string | null, contribution?: number | null }[] | null } | null | null } | null | null }[] | null | null, direct_reports?: { person_id?: number | null, sumble_url?: string | null, confidence?: { score?: number | null, technology_contribution?: number | null, job_function_contribution?: number | null, team_contribution?: number | null, location_contribution?: number | null, title_similarity_contribution?: number | null, matched_features?: { match_type?: string | null, name?: string | null, slug?: string | null | null, contribution?: number | null }[] | null } | null | null, attributes?: { name?: string | null | null, email?: string | null | null, phone?: string | null | null, linkedin_url?: string | null | null, job_title?: string | null | null, job_function?: string | null | null, job_level?: string | null | null, location?: string | null | null, country?: string | null | null, current_employer?: { organization_id?: number | null, name?: string | null | null, slug?: string | null | null, start_date?: string | null | null, sumble_url?: string | null | null } | null | null, technologies?: { name?: string | null, slug?: string | null }[] | null | null, experience?: { title?: string | null | null, start_date?: string | null | null, end_date?: string | null | null, duration?: string | null | null, location?: string | null | null, description?: string | null | null, employer?: { organization_id?: number | null | null, name?: string | null | null, slug?: string | null | null, linkedin_url?: string | null | null, sumble_url?: string | null | null } | null }[] | null | null, summary?: string | null | null, person_score?: { value?: number | null, skill_contribution?: number | null, job_function_contribution?: number | null, seniority_contribution?: number | null, matched_features?: { name?: string | null, slug?: string | null, match_type?: string | null, contribution?: number | null }[] | null } | null | null } | null | null }[] | null | null } | null | null }[] | null | null",
+            "description": "People returned by the request."
+          },
+          {
+            "key": "matched_count",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "List mode only: how many input entries resolved to a Sumble person."
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "source_data_url",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.projects.lookup",
+      "shortPath": "projects.lookup",
+      "description": "Look up projects by name. One credit per 100 matched projects. The plugin caps each call at 100 inputs to bound the lookup.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projects",
+            "optional": false,
+            "type": "string[]",
+            "description": "List of project names or slugs to look up"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_used",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "matched_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ input?: string | null, project?: { id?: number | null, slug?: string | null, name?: string | null } | null | null }[] | null",
+            "description": "One match per input project."
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.signals.getConfigHealth",
+      "shortPath": "signals.getConfigHealth",
+      "description": "Return delivery and engagement metrics for every signal config visible to your account. Metrics cover your own deliveries, except when you are a customer admin whose readable configs are the customer's shared configs, in which case they are aggregated across that customer. Read-only and free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "weeks",
+            "optional": true,
+            "type": "number",
+            "description": "Number of weeks of delivery and engagement history to include. Defaults to 12."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "weeks",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of weeks included in each config's delivery history."
+          },
+          {
+            "key": "audience",
+            "optional": true,
+            "type": "string | null",
+            "description": "'self' means metrics cover only signals delivered to you. 'customer' means they are aggregated across your customer's users."
+          },
+          {
+            "key": "signal_configs",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null | null, slug?: string | null, type?: string | null | null, priority?: string | null | null, scope?: string | null, sort_order?: number | null | null, sumble_url?: string | null | null, delivered?: number | null, clicked?: number | null, positive?: number | null, not_relevant?: number | null, not_my_account?: number | null, recipients?: number | null, click_rate?: number | null | null, positive_rate?: number | null | null, not_relevant_rate?: number | null | null, share_of_feed?: number | null | null, weekly_delivered?: number[] | null, zero_signal_weeks?: number | null, not_relevant_reasons?: { reason?: string | null, count?: number | null, top_values?: { value?: string | null, count?: number | null }[] | null }[] | null }[] | null",
+            "description": "Health metrics for each signal config visible to the audience."
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Explains when no signal configs are visible. Otherwise the REST API omits this field and MCP returns it as null."
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.signals.listConfigs",
+      "shortPath": "signals.listConfigs",
+      "description": "List the signal configs that decide which signals you receive -- their names, types, priorities, lookback windows, and filters, plus how many signals each has produced in the last 7 days and a link to its settings page. Read-only, and scoped exactly as the web app's signal settings page is: your own configs, your Sumble Enterprise account's shared configs, or your email domain's shared configs, whichever apply to you. Normal listings exclude deleted configs; an explicit ID lookup can return an authorized deleted config without a settings link. Free -- does not consume credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ signal_config_ids?: number[] | null, types?: (project | org_technology_first_mentions | team_technology_first_mentions | job_function_recent_hires | job_function_any_mentions | job_keyword_any_mentions | technology_any_mentions | technology_trends | technology_recent_hires | job_function_trends | champion_alert | funding_event | mna_event)[] | null, priorities?: (high | medium | low)[] | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signal_configs",
+            "optional": true,
+            "type": "{ id?: number | null, name?: string | null | null, slug?: string | null, type?: string | null | null, priority?: string | null | null, scope?: string | null, sumble_url?: string | null | null, deleted?: boolean | null, sort_order?: number | null | null, days?: number | null | null, job_level?: string | null | null, sales_play?: string | null | null, increasing?: boolean | null | null, filter_by?: string | null | null, people_filter?: string | null | null, advanced_query?: { operator?: string | null, children?: { operator?: string | null, children?: (recursive)[] | null | null, field?: string | null | null, value?: string | number | string | null | null, values?: string[] | number[] | string[] | (string | number | string)[] | null | null }[] | null | null, field?: string | null | null, value?: string | number | string | null | null, values?: string[] | number[] | string[] | (string | number | string)[] | null | null } | null | null, signal_count_7d?: number | null | null }[] | null",
+            "description": "Matching signal configs."
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Explains when the account has no signal configs or a requested `signal_config_ids` value is not visible. Otherwise the REST API omits this field and MCP returns it as null."
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.signals.search",
+      "shortPath": "signals.search",
+      "description": "Signals are sales-relevant events such as champion job changes, recent hires and promotions, technology and product mentions, projects and initiatives, and technology and job-function trends. Job-post signals (technology and product mentions, projects, and first mentions) also include `suggested_contacts`: the top few people to consider reaching out to at the account, plus a link to view all of them. Each signal also carries `account_status`: the CRM relationship between the signal's organization and the calling account ('customer', 'prospect', or 'not_in_crm'). Only populated when the calling account has a linked CRM seat (Salesforce or HubSpot). Results are paginated with `limit` (plugin default and maximum 50) and `offset` (default 0, maximum 10,000). Costs 1 credit per returned signal, up to 50 per call. Empty results are free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ organization_ids?: number[] | null, person_ids?: number[] | null, signal_ids?: number[] | null, technology_slugs?: string[] | null, job_functions?: string[] | null, priorities?: (high | medium | low)[] | null, account_list_ids?: number[] | null, signal_config_ids?: number[] | null }"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of signals to return. Defaults to 50."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of signals to skip. Defaults to 0."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_used",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "signals",
+            "optional": true,
+            "type": "{ signal_id?: number | null | null, title?: string | null, subtitle?: string | null | null, explanation?: string | null | null, sales_angle?: string | null | null, date?: string | null, sumble_url?: string | null | null, display_type?: string | null, type?: string | null | null, matched_technologies?: { name?: string | null, slug?: string | null, label?: string | null | null }[] | null | null, organization_name?: string | null | null, organization_id?: number | null | null, job_post_id?: number | null | null, person_id?: number | null | null, person_sumble_url?: string | null | null, linkedin_url?: string | null | null, location?: string | null | null, job_function?: string | null | null, priority?: string | null | null, signal_config_id?: number | null | null, signal_config_name?: string | null | null, suggested_contacts?: { people?: { person_id?: number | null | null, name?: string | null | null, title?: string | null | null, sumble_url?: string | null | null, linkedin_url?: string | null | null, score?: number | null | null }[] | null, sumble_url?: string | null | null } | null | null, account_status?: string | null | null }[] | null",
+            "description": "Matching signals."
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.signals.searchPriority",
+      "shortPath": "signals.searchPriority",
+      "description": "Priority signals are AI-generated digest items summarizing the most important signals in a user's account feed. They optionally can be searched by signal, organization, person, or job post IDs attached to their source signals. Returns the most recent priority signals based on the specified filters, or omit filters to simply return the latest. Results are paginated with `limit` (default 20, plugin maximum 50) and `offset` (default 0, maximum 10,000). Costs 1 credit per returned signal, up to 50 per call. Empty results are free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ organization_ids?: number[] | null, person_ids?: number[] | null, signal_ids?: number[] | null, job_post_ids?: number[] | null, is_relevant?: boolean | null, has_feedback?: boolean | null }"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of priority signals to return. Defaults to 20."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of priority signals to skip. Defaults to 0."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_used",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "priority_signals",
+            "optional": true,
+            "type": "{ id?: number | null, url?: string | null, headline?: string | null, content?: string | null, date?: string | null, signal_ids?: number[] | null, organization_ids?: number[] | null, person_ids?: number[] | null, job_post_ids?: number[] | null, is_relevant?: boolean | null | null, feedback?: string | null | null }[] | null",
+            "description": "Matching priority signals."
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.signals.setFeedback",
+      "shortPath": "signals.setFeedback",
+      "description": "Record why a priority signal (identified by its `id` from signals.searchPriority) was or wasn't relevant, in your own words. Replaces any earlier feedback; pass `feedback: null` to clear it. Sumble uses this feedback when it writes your future priority signals. Free -- does not consume credits.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "item_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "feedback",
+            "optional": false,
+            "type": "string | null",
+            "description": "Why this priority signal was or wasn't relevant, in your own words. Replaces any earlier feedback. Pass null or an empty string to clear it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "feedback",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.signals.setRelevance",
+      "shortPath": "signals.setRelevance",
+      "description": "Mark a priority signal (identified by its `id` from signals.searchPriority) as relevant or not relevant, or clear previously-set feedback by passing `is_relevant: null`. Mirrors the relevant / not relevant feedback available in the web app. Free -- does not consume credits.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "item_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "is_relevant",
+            "optional": false,
+            "type": "boolean | null",
+            "description": "Whether this priority signal is relevant (true) or not relevant (false). Pass null to clear previously-set feedback."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "is_relevant",
+            "optional": true,
+            "type": "boolean | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.support.reportDataQuality",
+      "shortPath": "support.reportDataQuality",
+      "description": "Report a data quality issue. Routed to the data team for triage.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "page_title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.support.submitRequest",
+      "shortPath": "support.submitRequest",
+      "description": "Submit a general support request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.teams.query",
+      "shortPath": "teams.query",
+      "description": "Search by filters or match teams by ID. At most 50 teams per call. Each match costs 1 credit plus 1 per paid attribute, up to 10 related people and up to 10 job posts. The conservative maximum is 1,500 credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teams",
+            "optional": true,
+            "type": "number[] | null",
+            "description": "List of Sumble team ids to retrieve and enrich. One result row per entry, in input order. Mutually exclusive with `filter`."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{ organization_ids: number[], query?: { query: string } | null, since?: string | null } | null",
+            "description": "Query selecting the teams to return. Mutually exclusive with `teams`."
+          },
+          {
+            "key": "select",
+            "optional": false,
+            "type": "{ attributes?: (organization | breadcrumbs | jobs_count | technology_list | job_function_list | location_list | first_activity | last_activity | score)[] | all, related_people?: { attributes?: (name | email | phone | linkedin_url | job_title | job_function | job_level | location | country | current_employer | technologies | experience | summary | person_score | confidence)[] | all, max_per_team: number } | null, job_posts?: { components?: (job_details | technologies | job_functions | job_level)[] | all, max_per_team: number, since?: string | null } | null }"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of teams to return (filter mode only; ignored when `teams` is provided). Defaults to 10."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to skip (filter mode only; ignored when `teams` is provided). Defaults to 0."
+          },
+          {
+            "key": "order_by_column",
+            "optional": true,
+            "type": "jobs_count | first_activity | last_activity | score | null",
+            "description": "Column to order by (filter mode only): `jobs_count`, `first_activity` or `last_activity`. Default: jobs_count."
+          },
+          {
+            "key": "order_by_direction",
+            "optional": true,
+            "type": "ASC | DESC | null",
+            "description": "Sort direction; DESC when omitted."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_used",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "teams",
+            "optional": true,
+            "type": "{ input?: number | null | null, team_id?: number | null | null, name?: string | null | null, sumble_url?: string | null | null, attributes?: { organization?: { organization_id?: number | null, name?: string | null | null, sumble_url?: string | null | null } | null | null, breadcrumbs?: { team_id?: number | null | null, name?: string | null, slug?: string | null | null, sumble_url?: string | null | null }[] | null | null, jobs_count?: number | null | null, technology_list?: { name?: string | null, slug?: string | null, used?: boolean | null, jobs_count?: number | null | null }[] | null | null, job_function_list?: { name?: string | null, slug?: string | null, jobs_count?: number | null | null }[] | null | null, location_list?: { name?: string | null, jobs_count?: number | null | null }[] | null | null, first_activity?: string | null | null, last_activity?: string | null | null, score?: { value?: number | null, fit?: string | null | null, components?: { name?: string | null | null, slug?: string | null | null, match_type?: string | null, contribution?: number | null }[] | null } | null | null } | null | null, related_people?: { person_id?: number | null, sumble_url?: string | null, confidence?: { score?: number | null, matched_features?: { match_type?: string | null, name?: string | null | null, slug?: string | null | null, is_parent?: boolean | null, score?: number | null }[] | null } | null | null, attributes?: { name?: string | null | null, email?: string | null | null, phone?: string | null | null, linkedin_url?: string | null | null, job_title?: string | null | null, job_function?: string | null | null, job_level?: string | null | null, location?: string | null | null, country?: string | null | null, current_employer?: { organization_id?: number | null, name?: string | null | null, slug?: string | null | null, start_date?: string | null | null, sumble_url?: string | null | null } | null | null, technologies?: { name?: string | null, slug?: string | null }[] | null | null, experience?: { title?: string | null | null, start_date?: string | null | null, end_date?: string | null | null, duration?: string | null | null, location?: string | null | null, description?: string | null | null, employer?: { organization_id?: number | null | null, name?: string | null | null, slug?: string | null | null, linkedin_url?: string | null | null, sumble_url?: string | null | null } | null }[] | null | null, summary?: string | null | null, person_score?: { value?: number | null, skill_contribution?: number | null, job_function_contribution?: number | null, seniority_contribution?: number | null, matched_features?: { name?: string | null, slug?: string | null, match_type?: string | null, contribution?: number | null }[] | null } | null | null } | null | null }[] | null | null, job_posts?: { job_id?: number | null, sumble_url?: string | null | null, attributes?: { title?: string | null | null, description?: string | null | null, location?: string | null | null, posted_date?: string | null | null, organization?: { organization_id?: number | null, name?: string | null | null, domain?: string | null | null, sumble_url?: string | null | null } | null | null, technologies?: { name?: string | null, slug?: string | null, used?: boolean | null, sumble_url?: string | null | null }[] | null | null, teams?: { team_id?: number | null, name?: string | null, slug?: string | null, sumble_url?: string | null | null }[] | null | null, job_functions?: { name?: string | null, slug?: string | null, sumble_url?: string | null | null }[] | null | null, job_levels?: { name?: string | null }[] | null | null, projects?: { name?: string | null, slug?: string | null, goal?: string | null | null, sumble_url?: string | null | null }[] | null | null } | null | null }[] | null | null }[] | null"
+          },
+          {
+            "key": "matched_count",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "List mode only: how many input ids matched a Sumble team."
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "source_data_url",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.technologies.find",
+      "shortPath": "technologies.find",
+      "description": "Find technologies by name. Costs one credit when there are results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_used",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "technologies",
+            "optional": true,
+            "type": "{ slug?: string | null, name?: string | null, count?: number | null }[] | null",
+            "description": "Matching technologies."
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.technologies.lookup",
+      "shortPath": "technologies.lookup",
+      "description": "Look up technologies by name, slug, or alias. One credit per 100 matched technologies. The plugin caps each call at 100 inputs to bound the lookup.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "technologies",
+            "optional": false,
+            "type": "string[]",
+            "description": "List of technology names, slugs, or aliases to look up"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_used",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "matched_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ input?: string | null, technology?: { id?: number | null, slug?: string | null, name?: string | null, categories?: { slug?: string | null, name?: string | null, name_short?: string | null }[] | null } | null | null }[] | null",
+            "description": "One match per input technology."
+          }
+        ]
+      }
+    },
+    {
+      "path": "sumble.api.technologies.lookupCategories",
+      "shortPath": "technologies.lookupCategories",
+      "description": "Look up technology categories by slug or name. One credit per 100 matched categories. The plugin caps each call at 100 inputs to bound the lookup.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "technology_categories",
+            "optional": false,
+            "type": "string[]",
+            "description": "List of technology category slugs or names to look up"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_used",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "matched_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ input?: string | null, category?: { slug?: string | null, name?: string | null, name_short?: string | null, is_custom?: boolean | null, technologies?: { id?: number | null, slug?: string | null, name?: string | null }[] | null } | null | null }[] | null",
+            "description": "One match per input category."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "sumble.webhooks.signals.priorityCreated",
+      "shortPath": "signals.priorityCreated",
+      "description": "Sumble created a priority signal.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "schema_version",
+            "optional": false,
+            "type": "1"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhook_config_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "test",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "signal.priority.created"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, headline: string, content: string, signal_ids: number[] }"
+          }
+        ]
+      },
+      "usageExample": "sumble({\n    webhookHooks: {\n        signals: {\n            priorityCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "sumble.webhooks.signals.rawCreated",
+      "shortPath": "signals.rawCreated",
+      "description": "Sumble created a raw signal.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "schema_version",
+            "optional": false,
+            "type": "1"
+          },
+          {
+            "key": "created_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhook_config_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "test",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "signal.raw.created"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ signal: { signal_id: number }, organization: {} }"
+          }
+        ]
+      },
+      "usageExample": "sumble({\n    webhookHooks: {\n        signals: {\n            rawCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

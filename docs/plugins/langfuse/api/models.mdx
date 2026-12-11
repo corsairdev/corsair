@@ -1,0 +1,460 @@
+---
+title: "Langfuse API: Models"
+sidebarTitle: "Models"
+description: "Langfuse API reference for Models: 5 `langfuse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Langfuse API reference](/plugins/langfuse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`models.create`
+
+Create a model (POST /api/public/models).
+
+**Risk:** `write`
+
+```ts
+await corsair.langfuse.api.models.create({
+	modelName: 'checkout-assistant',
+	matchPattern: '^checkout-assistant$',
+	unit: 'TOKENS',
+	inputPrice: 0.000003,
+	outputPrice: 0.000015,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelName` | `string` | Yes | Name of the model definition. If multiple with the same name exist, they are applied in the following order: (1) custom over built-in, (2) newest according to startTime where model.startTime&lt;observation.startTime |
+| `matchPattern` | `string` | Yes | Regex pattern which matches this model definition to generation.model. Useful in case of fine-tuned models. If you want to exact match, use `(?i)^modelname$` |
+| `startDate` | `string \| null` | No | Apply only to generations which are newer than this ISO date. |
+| `unit` | `CHARACTERS \| TOKENS \| MILLISECONDS \| SECONDS \| IMAGES \| REQUESTS` | Yes | Unit of usage in Langfuse |
+| `inputPrice` | `number \| null` | No | Deprecated. Use 'pricingTiers' instead. Price (USD) per input unit. Creates a default tier if pricingTiers not provided. |
+| `outputPrice` | `number \| null` | No | Deprecated. Use 'pricingTiers' instead. Price (USD) per output unit. Creates a default tier if pricingTiers not provided. |
+| `totalPrice` | `number \| null` | No | Deprecated. Use 'pricingTiers' instead. Price (USD) per total units. Cannot be set if input or output price is set. Creates a default tier if pricingTiers not provided. |
+| `pricingTiers` | `object[] \| null` | No | Optional. Array of pricing tiers for this model. Use pricing tiers for all models - both those with threshold-based pricing variations and those with simple flat pricing: - For models with standard flat pricing: Create a single default tier with your prices (e.g., one tier with isDefault=true, priority=0, conditions=[], and your standard prices) - For models with threshold-based pricing: Create a default tier plus additional conditional tiers (e.g., default tier for standard usage + high-volume tier for usage above certain thresholds) Requirements: - Cannot be provided with flat prices (inputPrice/outputPrice/totalPrice) - use one approach or the other - Must include exactly one default tier with isDefault=true, priority=0, and conditions=[] - All tier names and priorities must be unique within the model - Each tier must define at least one price If omitted, you must provide flat prices instead (inputPrice/outputPrice/totalPrice), which will automatically create a single default tier named "Standard". |
+| `tokenizerId` | `openai \| claude \| null` | No | Legacy tokenizer identifier retained for API compatibility. Ingestion no longer uses it to infer observation usage. |
+| `tokenizerConfig` | `any \| null` | No | Legacy tokenizer configuration retained for API compatibility. Ingestion no longer uses it to infer observation usage. |
+
+<AccordionGroup>
+<Accordion title="pricingTiers full type">
+
+```text
+{
+  name: string,
+  isDefault?: boolean | null,
+  priority: number,
+  conditions: (
+    {
+      usageDetailPattern: string,
+      operator: gt | gte | lt | lte | eq | neq,
+      value: number,
+      caseSensitive?: boolean | null
+    } | {
+      source: model_parameters | metadata,
+      key: string,
+      operator: in,
+      values: string[]
+    }
+  )[],
+  prices: Record<string, number>
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `modelName` | `string \| null` | No | Name of the model definition. If multiple with the same name exist, they are applied in the following order: (1) custom over built-in, (2) newest according to startTime where model.startTime&lt;observation.startTime |
+| `matchPattern` | `string \| null` | No | Regex pattern which matches this model definition to generation.model. Useful in case of fine-tuned models. If you want to exact match, use `(?i)^modelname$` |
+| `startDate` | `string \| null \| null` | No | Apply only to generations which are newer than this ISO date. |
+| `unit` | `string \| null \| null` | No | Unit of usage in Langfuse |
+| `inputPrice` | `number \| null \| null` | No | Deprecated. See 'prices' instead. Price (USD) per input unit |
+| `outputPrice` | `number \| null \| null` | No | Deprecated. See 'prices' instead. Price (USD) per output unit |
+| `totalPrice` | `number \| null \| null` | No | Deprecated. See 'prices' instead. Price (USD) per total unit. Cannot be set if input or output price is set. |
+| `tokenizerId` | `string \| null \| null` | No | Legacy tokenizer identifier retained for API compatibility. Ingestion no longer uses it to infer observation usage. |
+| `tokenizerConfig` | `any \| null` | No | Legacy tokenizer configuration retained for API compatibility. Ingestion no longer uses it to infer observation usage. |
+| `scope` | `string \| null` | No | Owner of a model definition. Project definitions take precedence over organization definitions, which take precedence over Langfuse definitions. |
+| `isLangfuseManaged` | `boolean \| null` | No | Deprecated. Use 'scope' instead. True when the model cannot be changed through the project models API, i.e. `scope` is `ORGANIZATION` or `LANGFUSE`. |
+| `createdAt` | `string \| null` | No | Timestamp when the model was created |
+| `prices` | `object \| null` | No | Deprecated. Use 'pricingTiers' instead for models with usage-based pricing variations. This field shows prices by usage type from the default pricing tier. Maintained for backward compatibility. If the model uses tiered pricing, this field will be populated from the default tier's prices. |
+| `pricingTiers` | `object[] \| null` | No | Array of pricing tiers with conditional pricing based on usage thresholds or observation attributes. Pricing tiers enable accurate cost tracking for models that charge different rates based on usage patterns or request attributes (e.g., high-volume usage, large context windows, cached tokens, or service tiers). Each model must have exactly one default tier (isDefault=true, priority=0) that serves as a fallback. Additional conditional tiers can be defined with specific matching criteria. If this array is empty, the model uses legacy flat pricing from the inputPrice/outputPrice/totalPrice fields. |
+
+<AccordionGroup>
+<Accordion title="prices full type">
+
+```text
+Record<string, {
+  price?: number | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="pricingTiers full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  isDefault?: boolean | null,
+  priority?: number | null,
+  conditions?: (
+    {
+      usageDetailPattern?: string | null,
+      operator?: string | null,
+      value?: number | null,
+      caseSensitive?: boolean | null
+    } | {
+      source?: string | null,
+      key?: string | null,
+      operator?: string | null,
+      values?: string[] | null
+    }
+  )[] | null,
+  prices?: Record<string, number> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`models.delete`
+
+Delete a project-owned model.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langfuse.api.models.delete({ id: 'cm0n19yj80000cnr7rpgmzv9p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Langfuse accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`models.get`
+
+Get a model (GET /api/public/models/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.models.get({ id: 'cm0n19yj80000cnr7rpgmzv9p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `modelName` | `string \| null` | No | Name of the model definition. If multiple with the same name exist, they are applied in the following order: (1) custom over built-in, (2) newest according to startTime where model.startTime&lt;observation.startTime |
+| `matchPattern` | `string \| null` | No | Regex pattern which matches this model definition to generation.model. Useful in case of fine-tuned models. If you want to exact match, use `(?i)^modelname$` |
+| `startDate` | `string \| null \| null` | No | Apply only to generations which are newer than this ISO date. |
+| `unit` | `string \| null \| null` | No | Unit of usage in Langfuse |
+| `inputPrice` | `number \| null \| null` | No | Deprecated. See 'prices' instead. Price (USD) per input unit |
+| `outputPrice` | `number \| null \| null` | No | Deprecated. See 'prices' instead. Price (USD) per output unit |
+| `totalPrice` | `number \| null \| null` | No | Deprecated. See 'prices' instead. Price (USD) per total unit. Cannot be set if input or output price is set. |
+| `tokenizerId` | `string \| null \| null` | No | Legacy tokenizer identifier retained for API compatibility. Ingestion no longer uses it to infer observation usage. |
+| `tokenizerConfig` | `any \| null` | No | Legacy tokenizer configuration retained for API compatibility. Ingestion no longer uses it to infer observation usage. |
+| `scope` | `string \| null` | No | Owner of a model definition. Project definitions take precedence over organization definitions, which take precedence over Langfuse definitions. |
+| `isLangfuseManaged` | `boolean \| null` | No | Deprecated. Use 'scope' instead. True when the model cannot be changed through the project models API, i.e. `scope` is `ORGANIZATION` or `LANGFUSE`. |
+| `createdAt` | `string \| null` | No | Timestamp when the model was created |
+| `prices` | `object \| null` | No | Deprecated. Use 'pricingTiers' instead for models with usage-based pricing variations. This field shows prices by usage type from the default pricing tier. Maintained for backward compatibility. If the model uses tiered pricing, this field will be populated from the default tier's prices. |
+| `pricingTiers` | `object[] \| null` | No | Array of pricing tiers with conditional pricing based on usage thresholds or observation attributes. Pricing tiers enable accurate cost tracking for models that charge different rates based on usage patterns or request attributes (e.g., high-volume usage, large context windows, cached tokens, or service tiers). Each model must have exactly one default tier (isDefault=true, priority=0) that serves as a fallback. Additional conditional tiers can be defined with specific matching criteria. If this array is empty, the model uses legacy flat pricing from the inputPrice/outputPrice/totalPrice fields. |
+
+<AccordionGroup>
+<Accordion title="prices full type">
+
+```text
+Record<string, {
+  price?: number | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="pricingTiers full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  isDefault?: boolean | null,
+  priority?: number | null,
+  conditions?: (
+    {
+      usageDetailPattern?: string | null,
+      operator?: string | null,
+      value?: number | null,
+      caseSensitive?: boolean | null
+    } | {
+      source?: string | null,
+      key?: string | null,
+      operator?: string | null,
+      values?: string[] | null
+    }
+  )[] | null,
+  prices?: Record<string, number> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`models.list`
+
+Get all models (GET /api/public/models).
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.models.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | page number, starts at 1 |
+| `limit` | `number \| null` | No | limit of items per page |
+| `scope` | `PROJECT \| ORGANIZATION \| LANGFUSE \| null` | No | Owner of a model definition. Project definitions take precedence over organization definitions, which take precedence over Langfuse definitions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  modelName?: string | null,
+  matchPattern?: string | null,
+  startDate?: string | null | null,
+  unit?: string | null | null,
+  inputPrice?: number | null | null,
+  outputPrice?: number | null | null,
+  totalPrice?: number | null | null,
+  tokenizerId?: string | null | null,
+  tokenizerConfig?: any | null,
+  scope?: string | null,
+  isLangfuseManaged?: boolean | null,
+  createdAt?: string | null,
+  prices?: Record<string, {
+    price?: number | null
+  }> | null,
+  pricingTiers?: {
+    id?: string | null,
+    name?: string | null,
+    isDefault?: boolean | null,
+    priority?: number | null,
+    conditions?: (
+      {
+        usageDetailPattern?: string | null,
+        operator?: string | null,
+        value?: number | null,
+        caseSensitive?: boolean | null
+      } | {
+        source?: string | null,
+        key?: string | null,
+        operator?: string | null,
+        values?: string[] | null
+      }
+    )[] | null,
+    prices?: Record<string, number> | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  limit?: number | null,
+  totalItems?: number | null,
+  totalPages?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`models.replace`
+
+Create or replace a project-owned model using its id.
+
+**Risk:** `write`
+
+```ts
+await corsair.langfuse.api.models.replace({
+	id: 'cm0n19yj80000cnr7rpgmzv9p',
+	modelName: 'checkout-assistant',
+	matchPattern: '^checkout-assistant$',
+	unit: 'TOKENS',
+	inputPrice: 0.000003,
+	outputPrice: 0.000015,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `modelName` | `string` | Yes | Name of the model definition. If multiple with the same name exist, they are applied in the following order: (1) custom over built-in, (2) newest according to startTime where model.startTime&lt;observation.startTime |
+| `matchPattern` | `string` | Yes | Regex pattern which matches this model definition to generation.model. Useful in case of fine-tuned models. If you want to exact match, use `(?i)^modelname$` |
+| `startDate` | `string \| null` | No | Apply only to generations which are newer than this ISO date. |
+| `unit` | `CHARACTERS \| TOKENS \| MILLISECONDS \| SECONDS \| IMAGES \| REQUESTS` | Yes | Unit of usage in Langfuse |
+| `inputPrice` | `number \| null` | No | Deprecated. Use 'pricingTiers' instead. Price (USD) per input unit. Creates a default tier if pricingTiers not provided. |
+| `outputPrice` | `number \| null` | No | Deprecated. Use 'pricingTiers' instead. Price (USD) per output unit. Creates a default tier if pricingTiers not provided. |
+| `totalPrice` | `number \| null` | No | Deprecated. Use 'pricingTiers' instead. Price (USD) per total units. Cannot be set if input or output price is set. Creates a default tier if pricingTiers not provided. |
+| `pricingTiers` | `object[] \| null` | No | Optional. Array of pricing tiers for this model. Use pricing tiers for all models - both those with threshold-based pricing variations and those with simple flat pricing: - For models with standard flat pricing: Create a single default tier with your prices (e.g., one tier with isDefault=true, priority=0, conditions=[], and your standard prices) - For models with threshold-based pricing: Create a default tier plus additional conditional tiers (e.g., default tier for standard usage + high-volume tier for usage above certain thresholds) Requirements: - Cannot be provided with flat prices (inputPrice/outputPrice/totalPrice) - use one approach or the other - Must include exactly one default tier with isDefault=true, priority=0, and conditions=[] - All tier names and priorities must be unique within the model - Each tier must define at least one price If omitted, you must provide flat prices instead (inputPrice/outputPrice/totalPrice), which will automatically create a single default tier named "Standard". |
+| `tokenizerId` | `openai \| claude \| null` | No | Legacy tokenizer identifier retained for API compatibility. Ingestion no longer uses it to infer observation usage. |
+| `tokenizerConfig` | `any \| null` | No | Legacy tokenizer configuration retained for API compatibility. Ingestion no longer uses it to infer observation usage. |
+
+<AccordionGroup>
+<Accordion title="pricingTiers full type">
+
+```text
+{
+  name: string,
+  isDefault?: boolean | null,
+  priority: number,
+  conditions: (
+    {
+      usageDetailPattern: string,
+      operator: gt | gte | lt | lte | eq | neq,
+      value: number,
+      caseSensitive?: boolean | null
+    } | {
+      source: model_parameters | metadata,
+      key: string,
+      operator: in,
+      values: string[]
+    }
+  )[],
+  prices: Record<string, number>
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `modelName` | `string \| null` | No | Name of the model definition. If multiple with the same name exist, they are applied in the following order: (1) custom over built-in, (2) newest according to startTime where model.startTime&lt;observation.startTime |
+| `matchPattern` | `string \| null` | No | Regex pattern which matches this model definition to generation.model. Useful in case of fine-tuned models. If you want to exact match, use `(?i)^modelname$` |
+| `startDate` | `string \| null \| null` | No | Apply only to generations which are newer than this ISO date. |
+| `unit` | `string \| null \| null` | No | Unit of usage in Langfuse |
+| `inputPrice` | `number \| null \| null` | No | Deprecated. See 'prices' instead. Price (USD) per input unit |
+| `outputPrice` | `number \| null \| null` | No | Deprecated. See 'prices' instead. Price (USD) per output unit |
+| `totalPrice` | `number \| null \| null` | No | Deprecated. See 'prices' instead. Price (USD) per total unit. Cannot be set if input or output price is set. |
+| `tokenizerId` | `string \| null \| null` | No | Legacy tokenizer identifier retained for API compatibility. Ingestion no longer uses it to infer observation usage. |
+| `tokenizerConfig` | `any \| null` | No | Legacy tokenizer configuration retained for API compatibility. Ingestion no longer uses it to infer observation usage. |
+| `scope` | `string \| null` | No | Owner of a model definition. Project definitions take precedence over organization definitions, which take precedence over Langfuse definitions. |
+| `isLangfuseManaged` | `boolean \| null` | No | Deprecated. Use 'scope' instead. True when the model cannot be changed through the project models API, i.e. `scope` is `ORGANIZATION` or `LANGFUSE`. |
+| `createdAt` | `string \| null` | No | Timestamp when the model was created |
+| `prices` | `object \| null` | No | Deprecated. Use 'pricingTiers' instead for models with usage-based pricing variations. This field shows prices by usage type from the default pricing tier. Maintained for backward compatibility. If the model uses tiered pricing, this field will be populated from the default tier's prices. |
+| `pricingTiers` | `object[] \| null` | No | Array of pricing tiers with conditional pricing based on usage thresholds or observation attributes. Pricing tiers enable accurate cost tracking for models that charge different rates based on usage patterns or request attributes (e.g., high-volume usage, large context windows, cached tokens, or service tiers). Each model must have exactly one default tier (isDefault=true, priority=0) that serves as a fallback. Additional conditional tiers can be defined with specific matching criteria. If this array is empty, the model uses legacy flat pricing from the inputPrice/outputPrice/totalPrice fields. |
+
+<AccordionGroup>
+<Accordion title="prices full type">
+
+```text
+Record<string, {
+  price?: number | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="pricingTiers full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  isDefault?: boolean | null,
+  priority?: number | null,
+  conditions?: (
+    {
+      usageDetailPattern?: string | null,
+      operator?: string | null,
+      value?: number | null,
+      caseSensitive?: boolean | null
+    } | {
+      source?: string | null,
+      key?: string | null,
+      operator?: string | null,
+      values?: string[] | null
+    }
+  )[] | null,
+  prices?: Record<string, number> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

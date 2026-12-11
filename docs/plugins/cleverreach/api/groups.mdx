@@ -1,0 +1,576 @@
+---
+title: "CleverReach API: Groups"
+sidebarTitle: "Groups"
+description: "CleverReach API reference for Groups: 16 `cleverreach.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CleverReach API reference](/plugins/cleverreach/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addToBlacklist
+
+`groups.addToBlacklist`
+
+Adds an email address to one group's blocklist, so that group's mailings skip it.
+
+**Risk:** `write`
+
+```ts
+await corsair.cleverreach.api.groups.addToBlacklist({ group_id: '1939', email: 'ras@guhl.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | group id |
+| `email` | `string` | Yes | Email to blocklist |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## clear
+
+`groups.clear`
+
+Deletes every receiver in a group but keeps the group and its settings. It can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.groups.clear({ id: '1939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Group ID |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## create
+
+`groups.create`
+
+Creates a group (receiver list). `name` is required; `receiver_info` describes who is on it, `locked` protects the group from being deleted, `backup` keeps a backup and `imprint` takes an imprint ID (imprints.list).
+
+**Risk:** `write`
+
+```ts
+await corsair.cleverreach.api.groups.create({ name: 'Batnews', receiver_info: 'Gotham citizens who asked for the Batnews newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Group Name |
+| `receiver_info` | `string` | No | Notes about the receivers in this list |
+| `locked` | `boolean` | No | Protects the group from being deleted. |
+| `backup` | `boolean` | No | backup group (default: true) |
+| `imprint` | `number` | No | Imprint ID (imprints.list) the group's mailings show in their footer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backup` | `any \| null` | No | — |
+| `id` | `any \| null` | No | — |
+| `imprint` | `any \| null` | No | — |
+| `last_changed` | `any \| null` | No | — |
+| `last_mailing` | `any \| null` | No | — |
+| `locked` | `any \| null` | No | — |
+| `name` | `any \| null` | No | — |
+| `receiver_info` | `any \| null` | No | — |
+| `stamp` | `any \| null` | No | — |
+
+
+
+---
+
+## createAttribute
+
+`groups.createAttribute`
+
+Creates a local attribute (custom receiver field) in one group. `name` and `type` (text, number, gender or date) are required.
+
+**Risk:** `write`
+
+```ts
+await corsair.cleverreach.api.groups.createAttribute({
+	group_id: '1939',
+	name: 'city',
+	type: 'text',
+	description: 'Home city',
+	preview_value: 'Gotham',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | ID of group |
+| `name` | `string` | Yes | name for internal use |
+| `type` | `text \| number \| gender \| date` | Yes | Type of data (text\|number\|gender\|date) |
+| `description` | `string` | No | description |
+| `preview_value` | `string` | No | preview value |
+| `default_value` | `string` | No | default value |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_value` | `any \| null` | No | — |
+| `description` | `any \| null` | No | — |
+| `group_id` | `any \| null` | No | — |
+| `id` | `any \| null` | No | — |
+| `name` | `any \| null` | No | — |
+| `preview_value` | `any \| null` | No | — |
+| `tag` | `any \| null` | No | — |
+| `type` | `any \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Deletes a group (receiver list) with its receivers. It can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.groups.delete({ id: '1939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Group ID |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## deleteAttribute
+
+`groups.deleteAttribute`
+
+Deletes a local attribute from a group, with its value on every receiver there. It can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.groups.deleteAttribute({ group_id: '1939', id: '4282' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID |
+| `id` | `string` | Yes | Attribute ID |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## get
+
+`groups.get`
+
+Returns one group (receiver list): name, receiver info, locked and backup flags, and its dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.groups.get({ id: '1939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | group id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backup` | `any \| null` | No | — |
+| `id` | `any \| null` | No | — |
+| `imprint` | `any \| null` | No | — |
+| `last_changed` | `any \| null` | No | — |
+| `last_mailing` | `any \| null` | No | — |
+| `locked` | `any \| null` | No | — |
+| `name` | `any \| null` | No | — |
+| `receiver_info` | `any \| null` | No | — |
+| `stamp` | `any \| null` | No | — |
+
+
+
+---
+
+## getAdvancedStats
+
+`groups.getAdvancedStats`
+
+Returns a group's detailed statistics, such as receiver growth and quality, beyond groups.getStats. A group with no mailing history answers 404 `Not Found: No stats found`.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.groups.getAdvancedStats({ group_id: '1939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getStats
+
+`groups.getStats`
+
+Returns a group's receiver counts (total, active, inactive, bounced), average points, quality and order count.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.groups.getStats({ id: '1939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Group ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_count` | `any \| null` | No | — |
+| `avg_points` | `any \| null` | No | — |
+| `bounce_count` | `any \| null` | No | — |
+| `inactive_count` | `any \| null` | No | — |
+| `order_count` | `any \| null` | No | — |
+| `quality` | `any \| null` | No | — |
+| `time` | `any \| null` | No | — |
+| `total_count` | `any \| null` | No | — |
+
+
+
+---
+
+## list
+
+`groups.list`
+
+Lists the account's groups (receiver lists): name, receiver info, locked and backup flags, imprint, and the created, changed and last-mailing times; `search` filters by name, `order` sorts by created or changed date.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.groups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `string` | No | order by statement (created ASC or DESC, changed ASC or DESC) |
+| `pagesize` | `number` | No | max amount of entries per query (max: 100) |
+| `page` | `number` | No | page |
+| `search` | `string` | No | filter groups by name (optional) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  backup?: any | null,
+  id?: any | null,
+  imprint?: any | null,
+  last_changed?: any | null,
+  last_mailing?: any | null,
+  locked?: any | null,
+  name?: any | null,
+  receiver_info?: any | null,
+  stamp?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAttributes
+
+`groups.listAttributes`
+
+Lists a group's local attributes (custom receiver fields that exist only in that group) with their names, types and default values.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.groups.listAttributes({ group_id: '1939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | ID of the group |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  client_id?: any | null,
+  default_value?: any | null,
+  description?: any | null,
+  groups_id?: any | null,
+  id?: any | null,
+  name?: any | null,
+  not_editable?: any | null,
+  order_id?: any | null,
+  preview_value?: any | null,
+  tag?: any | null,
+  type?: any | null,
+  used_in_form?: any | null,
+  value?: any | null,
+  variable?: any | null,
+  visible?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listBasic
+
+`groups.listBasic`
+
+Lists the account's groups (receiver lists) with fewer fields than groups.list, for picking a group ID quickly.
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.groups.listBasic({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | page |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: any | null,
+  name?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listBlacklist
+
+`groups.listBlacklist`
+
+Lists the email addresses on one group's blocklist (a group-only blacklist, on top of the account-wide one).
+
+**Risk:** `read`
+
+```ts
+await corsair.cleverreach.api.groups.listBlacklist({ group_id: '1939' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | Group ID |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## removeFromBlacklist
+
+`groups.removeFromBlacklist`
+
+Removes an email address from one group's blocklist, so that group's mailings can reach it again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cleverreach.api.groups.removeFromBlacklist({ id: '1939', email: 'ras@guhl.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | group id |
+| `email` | `string` | Yes | email |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## update
+
+`groups.update`
+
+Changes a group's name, receiver info, locked or backup flag, or imprint. Only the fields sent change.
+
+**Risk:** `write`
+
+```ts
+await corsair.cleverreach.api.groups.update({ id: '1939', name: 'Batnews', receiver_info: 'Gotham citizens who asked for the Batnews newsletter' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | id of group to be updated |
+| `name` | `string` | No | Group Name |
+| `receiver_info` | `string` | No | Notes about the receivers in this list |
+| `locked` | `boolean` | No | lock group from deleting (default: false) |
+| `backup` | `boolean` | No | backup group (default: true) |
+| `imprint` | `number` | No | default imprint id (default: null) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backup` | `any \| null` | No | — |
+| `id` | `any \| null` | No | — |
+| `imprint` | `any \| null` | No | — |
+| `last_changed` | `any \| null` | No | — |
+| `last_mailing` | `any \| null` | No | — |
+| `locked` | `any \| null` | No | — |
+| `name` | `any \| null` | No | — |
+| `receiver_info` | `any \| null` | No | — |
+| `stamp` | `any \| null` | No | — |
+
+
+
+---
+
+## updateAttribute
+
+`groups.updateAttribute`
+
+Changes a group attribute's type, description or preview value. Its name can't change.
+
+**Risk:** `write`
+
+```ts
+await corsair.cleverreach.api.groups.updateAttribute({
+	group_id: '1939',
+	id: '4282',
+	description: 'Home city',
+	preview_value: 'Gotham',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string` | Yes | group id |
+| `id` | `string` | Yes | Attribute ID |
+| `type` | `text \| number \| gender \| date` | No | Type of data (text\|number\|gender\|date) |
+| `description` | `string` | No | description |
+| `preview_value` | `string` | No | preview value |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `default_value` | `any \| null` | No | — |
+| `description` | `any \| null` | No | — |
+| `group_id` | `any \| null` | No | — |
+| `id` | `any \| null` | No | — |
+| `name` | `any \| null` | No | — |
+| `preview_value` | `any \| null` | No | — |
+| `tag` | `any \| null` | No | — |
+| `type` | `any \| null` | No | — |
+
+
+
+---
+

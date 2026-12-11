@@ -1,0 +1,795 @@
+---
+title: "Bland AI API: Memory"
+sidebarTitle: "Memory"
+description: "Bland AI API reference for Memory: 15 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addCall
+
+`memory.addCall`
+
+Add an existing call to a memory.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.memory.addCall({ memory_id: 'mem_123abc', call_id: 'call_abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_id` | `string` | Yes | The unique identifier of the memory to add the call to. |
+| `call_id` | `string` | Yes | The unique identifier of the call to add to the memory. Must be an existing call in your account. |
+| `external_memory_key` | `string` | No | Optional external key for additional memory validation or cross-referencing. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response data confirming call addition. |
+| `errors` | `any \| null \| null` | No | Error array (null on success). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  call?: {
+    call_id?: string | null,
+    memory_id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addUser
+
+`memory.addUser`
+
+Add a new user/phone number to an existing memory.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.memory.addUser({ memory_id: '12345678-1234-1234-1234-123456789012', phone_number: '+14155550102' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_id` | `string` | Yes | The unique identifier of the memory to add the user to. |
+| `phone_number` | `string` | Yes | The phone number of the user to add to the memory. |
+| `metadata` | `string` | No | Custom metadata text to associate with this user in the memory. |
+| `summary` | `string` | No | Initial summary text for this user's interactions. |
+| `external_memory_key` | `string` | No | Optional external key for additional memory validation or cross-referencing. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response data confirming user addition. |
+| `errors` | `any \| null \| null` | No | Error array (null on success). |
+| `phone_number` | `string \| null` | No | — |
+| `metadata` | `string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  user?: {
+    id?: string | null,
+    memory_id?: string | null,
+    phone_number?: string | null,
+    metadata?: string | null,
+    summary?: string | null,
+    created_at?: string | null,
+    call_count?: number | null,
+    last_call_at?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`memory.create`
+
+Create a new memory to organize and track call interactions by phone numbers.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.memory.create({ name: 'Docs Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name for the new memory. Used to identify and organize your memories. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The created memory object. |
+| `errors` | `any \| null \| null` | No | Error array (null on success). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  user_id?: string | null,
+  name?: string | null,
+  memory_duration?: any | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`memory.delete`
+
+Permanently delete an entire memory and all associated data including users, calls, and metadata.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.memory.delete({ memory_id: '12345678-1234-1234-1234-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_id` | `string` | Yes | The unique identifier of the memory to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response data confirming memory deletion. |
+| `errors` | `any \| null \| null` | No | Error array (null on success). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`memory.get`
+
+Retrieve detailed information about a specific memory store and its users.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.memory.get({ memory_id: '12345678-1234-1234-1234-123456789012' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_id` | `string` | Yes | The unique identifier of the memory to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Detailed memory data organized by users. |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  memory_id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  users?: {
+    phone_number?: string | null,
+    created_at?: string | null,
+    call_count?: number | null,
+    metadata?: string | null,
+    last_call_at?: string | null | null,
+    summary?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContext
+
+`memory.getContext`
+
+Retrieve the full memory context for a contact scoped to a persona or agent number. Returns everything the agent sees at the start of a conversation: summary, facts, recent messages, entities, and open items.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.memory.getContext({ contact_id: 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string` | Yes | The unique identifier of the contact. |
+| `persona_id` | `string` | No | The persona ID for memory scoping. Either `persona_id` or `agent_number` is required. |
+| `agent_number` | `string` | No | The agent phone number for memory scoping. Either `persona_id` or `agent_number` is required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The memory context object. |
+| `errors` | `any \| null \| null` | No | Error array (null on success). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  contact_id?: string | null,
+  recentMessages?: {
+    role?: string | null,
+    content?: string | null,
+    channel?: string | null,
+    timestamp?: string | null
+  }[] | null,
+  summary?: string | null | null,
+  contactFacts?: {
+    name?: string | null,
+    phone?: string | null,
+    preferred_contact?: string | null,
+    timezone?: string | null
+  } | null,
+  entities?: {
+    entity_type?: string | null,
+    entity_id?: string | null,
+    facts?: {
+      order_number?: string | null,
+      status?: string | null,
+      carrier?: string | null,
+      expected_delivery?: string | null
+    } | null,
+    status?: string | null,
+    last_discussed_at?: string | null,
+    notes?: any | null | null
+  }[] | null,
+  openItems?: {
+    type?: string | null,
+    description?: string | null,
+    created_at?: string | null,
+    priority?: string | null,
+    related_to?: {
+      entity_type?: string | null,
+      entity_id?: string | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUser
+
+`memory.getUser`
+
+Retrieve detailed memory information for a specific user or phone number in a memory store.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.memory.getUser({ memory_id: '12345678-1234-1234-1234-123456789012', phone_number: '+14155550102' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_id` | `string` | Yes | The unique identifier of the memory. |
+| `phone_number` | `string` | Yes | The phone number of the user to retrieve memory details for. |
+| `external_memory_key` | `string` | No | Optional external key for additional memory validation or cross-referencing. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | User memory data. |
+| `errors` | `any \| null \| null` | No | Error array (null on success). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  metadata?: string | null,
+  summary?: string | null,
+  last_call_at?: string | null,
+  call_count?: number | null,
+  calls?: {
+    c_id?: string | null,
+    created_at?: string | null,
+    summary?: string | null,
+    answered_by?: string | null,
+    call_length?: number | null,
+    inbound?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`memory.list`
+
+Retrieve all memory stores associated with your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.memory.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response data containing memories array. |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  memories?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    user_id?: string | null,
+    memory_duration?: any | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChanges
+
+`memory.listChanges`
+
+Retrieve what memory was captured or updated during a specific call or SMS conversation. Shows the memory state before and after the interaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.memory.listChanges({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string` | No | The call ID to get memory changes for. Either `call_id` or `conversation_id` is required. |
+| `conversation_id` | `string` | No | The SMS conversation ID to get memory changes for. Either `call_id` or `conversation_id` is required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Memory changes data. |
+| `errors` | `any \| null \| null` | No | Error array (null on success). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  initial_memory?: {
+    summary?: string | null,
+    facts?: {
+      name?: string | null
+    } | null
+  } | null,
+  changes?: {
+    summary?: string | null,
+    facts?: {
+      name?: string | null,
+      plan?: string | null,
+      order_id?: string | null
+    } | null
+  } | null,
+  memory_history?: {
+    timestamp?: string | null,
+    type?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeCall
+
+`memory.removeCall`
+
+Remove a specific call from a memory.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.memory.removeCall({ memory_id: '12345678-1234-1234-1234-123456789012', call_id: 'call_abc123', phone_number: '+14155550102' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_id` | `string` | Yes | The unique identifier of the memory containing the call. |
+| `call_id` | `string` | Yes | The unique identifier of the call to remove from the memory. |
+| `phone_number` | `string` | Yes | The phone number associated with the call to be removed. |
+| `external_memory_key` | `string` | No | Optional external key for additional memory validation or cross-referencing. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response data confirming call removal and updated summary. |
+| `errors` | `any \| null \| null` | No | Error array (null on success). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  summary?: string | null,
+  call_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeUser
+
+`memory.removeUser`
+
+Remove a specific user/phone number and all their associated data from a memory.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.memory.removeUser({ memory_id: '12345678-1234-1234-1234-123456789012', phone_number: '+14155550102' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_id` | `string` | Yes | The unique identifier of the memory to remove the user from. |
+| `phone_number` | `string` | Yes | The phone number of the user to remove from the memory. |
+| `external_memory_key` | `string` | No | Optional external key for additional memory validation or cross-referencing. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response data confirming user removal. |
+| `errors` | `any \| null \| null` | No | Error array (null on success). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchUserCalls
+
+`memory.searchUserCalls`
+
+Retrieve call history and data for a specific user/phone number within a memory.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.memory.searchUserCalls({ memory_id: '12345678-1234-1234-1234-123456789012', phone_number: '+14155550102' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_id` | `string` | Yes | The unique identifier of the memory to search within. |
+| `phone_number` | `string` | Yes | The phone number of the user to search for calls. |
+| `external_memory_key` | `string` | No | Optional external key for additional memory validation or cross-referencing. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of call objects for this user within the memory. |
+| `errors` | `any \| null \| null` | No | Error array (null on success). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  c_id?: string | null,
+  created_at?: string | null,
+  summary?: string | null,
+  answered_by?: string | null,
+  call_length?: number | null,
+  inbound?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setEnabled
+
+`memory.setEnabled`
+
+Enable or disable memory for a pathway or persona version.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.memory.setEnabled({ memory_enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pathway_id` | `string` | No | Pathway ID. Use with `version_number` and `memory_enabled`. |
+| `version_number` | `number` | No | Pathway version number. Required when `pathway_id` is provided. |
+| `persona_id` | `string` | No | Persona ID. Use with `version_id` and `memory_enabled`. |
+| `version_id` | `string` | No | Persona version ID (UUID). Required when `persona_id` is provided. |
+| `memory_enabled` | `boolean` | Yes | Set to `true` to enable memory, `false` to disable. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Success response data. |
+| `errors` | `object[] \| null` | No | Error array (null on success). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  error?: string | null,
+  message?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`memory.update`
+
+Update the name of an existing memory.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.memory.update({ memory_id: '12345678-1234-1234-1234-123456789012', name: 'Test Memory' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_id` | `string` | Yes | The unique identifier of the memory to update. |
+| `name` | `string` | Yes | The new name for the memory. Cannot be null or undefined. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The updated memory object. |
+| `errors` | `any \| null \| null` | No | Error array (null on success). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  user_id?: string | null,
+  memory_duration?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateUser
+
+`memory.updateUser`
+
+Update the metadata and summary information for a specific user within a memory.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.memory.updateUser({ memory_id: '12345678-1234-1234-1234-123456789012', phone_number: '+14155550102' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memory_id` | `string` | Yes | The unique identifier of the memory containing the user to update. |
+| `phone_number` | `string` | Yes | The phone number of the user to update within the memory. |
+| `metadata` | `string` | No | Updated metadata to associate with this user. Can include any key-value pairs relevant to your use case. |
+| `summary` | `string` | No | Updated summary text for this user's interactions. |
+| `external_memory_key` | `string` | No | Optional external key for additional memory validation or cross-referencing. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Response data confirming user update. |
+| `errors` | `any \| null \| null` | No | Error array (null on success). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  user?: {
+    id?: string | null,
+    memory_id?: string | null,
+    phone_number?: string | null,
+    metadata?: string | null,
+    summary?: string | null,
+    created_at?: string | null,
+    call_count?: number | null,
+    last_call_at?: string | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

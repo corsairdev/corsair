@@ -1,0 +1,1142 @@
+---
+title: "Zoho Expense API: Advances"
+sidebarTitle: "Advances"
+description: "Zoho Expense API reference for Advances: 15 `zohoexpense.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Expense API reference](/plugins/zohoexpense/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAttachment
+
+`advances.addAttachment`
+
+Upload attachments and link them to an advance payment. Allowed file extensions: gif, png, jpeg, jpg, bmp, webp, pdf, xls, xlsx, doc, docx, xml, csv, txt, tif, tiff, msg, eml, dwg, ai, eps, ppt, pptx, odt, ods, odf, rtf, json, zip, rar, 7z, key, numbers, pages, dst, asice. Max size 10240 KB. Max 20 files.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.advances.addAttachment({
+	advance_payment_id: '3888833000000114027',
+	organizationId: '10001',
+	attachment: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advance_payment_id` | `string` | Yes | Unique identifier of the advance payment. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `attachment` | `string \| object \| custom` | Yes | File to upload. Allowed extensions: gif, png, jpeg, jpg, bmp, webp, pdf, xls, xlsx, doc, docx, xml, csv, txt, tif, tiff, msg, eml, dwg, ai, eps, ppt, pptx, odt, ods, odf, rtf, json, zip, rar, 7z, key, numbers, pages, dst, asice. Max size 10240 KB. Max files 20. |
+| `document_ids` | `string` | No | Comma-separated list of existing document IDs to associate. |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `documents` | `object[] \| null` | No | Documents attached to the advance payment. |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  document_id?: string | null,
+  file_name?: string | null,
+  file_size_formatted?: string | null,
+  attachment_order?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addComment
+
+`advances.addComment`
+
+Add a comment to an advance payment.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.advances.addComment({ advance_payment_id: '3888833000000114027', organizationId: '10001', comments: 'Ready for review.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advance_payment_id` | `string` | Yes | Unique identifier of the advance payment. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `comments` | `string` | Yes | Comment text. Max-length [5000]. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `comments` | `object[] \| null` | No | Comments and approval history of the advance payment. |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+  comment_id?: string | null,
+  advance_id?: string | null,
+  commented_by?: string | null,
+  commented_by_id?: string | null,
+  date?: string | null,
+  type?: string | null,
+  previous_status?: string | null,
+  approval_status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## approve
+
+`advances.approve`
+
+Approve a submitted advance payment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohoexpense.api.advances.approve({ advance_payment_id: '3888833000000114027', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advance_payment_id` | `string` | Yes | Unique identifier of the advance payment. |
+| `organizationId` | `string` | Yes | ID of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## attachments.delete
+
+`advances.attachments.delete`
+
+Remove a file attached to an advance payment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoexpense.api.advances.attachments.delete({ advance_payment_id: '3888833000000114027', document_id: '3888833000000114027', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advance_payment_id` | `string` | Yes | Unique identifier of the advance payment. |
+| `document_id` | `string` | Yes | Unique identifier of the document. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `un_associate` | `boolean` | No | Whether to only un-associate the document and keep it in the org. Allowed values &lt;code&gt;true&lt;/code&gt; and &lt;code&gt;false&lt;/code&gt;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## comments.delete
+
+`advances.comments.delete`
+
+Delete an existing comment on an advance payment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoexpense.api.advances.comments.delete({ advance_payment_id: '3888833000000114027', comment_id: '3888833000000114027', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advance_payment_id` | `string` | Yes | Unique identifier of the advance payment. |
+| `comment_id` | `string` | Yes | Unique identifier of the comment. |
+| `organizationId` | `string` | Yes | ID of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`advances.create`
+
+Create a new advance payment for an employee. The &lt;code&gt;currency_id&lt;/code&gt;, &lt;code&gt;amount&lt;/code&gt;, &lt;code&gt;date&lt;/code&gt;, and &lt;code&gt;user_id&lt;/code&gt; fields are required.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.advances.create({
+	organizationId: '10001',
+	currency_id: '10002',
+	amount: 25,
+	date: '2026-12-08',
+	user_id: '3888833000000114027',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of the organization |
+| `delegate_user_id` | `string` | No | ID of the user on whose behalf the advance is being created. |
+| `date` | `string` | Yes | Date of the advance in &lt;code&gt;yyyy-MM-dd&lt;/code&gt; format. |
+| `amount` | `number` | Yes | Advance amount in the document currency. |
+| `exchange_rate` | `number` | No | Exchange rate to base currency. |
+| `rcy_exchange_rate` | `number` | No | Exchange rate to reimbursement currency. |
+| `notes` | `string` | No | Notes on the advance. Max-length [255]. |
+| `reference_number` | `string` | No | Reference number. Max-length [50]. |
+| `currency_id` | `string` | Yes | Unique ID of the currency. |
+| `account_id` | `string` | No | Unique ID of the paid-through account. |
+| `user_id` | `string` | Yes | Unique ID of the user receiving the advance. |
+| `trip_id` | `string` | No | Unique ID of the linked trip. |
+| `customer_id` | `string` | No | Unique ID of the customer. |
+| `project_id` | `string` | No | Unique ID of the project. |
+| `location_id` | `string` | No | Unique ID of the location. |
+| `custom_fields` | `object[]` | No | Custom fields recorded against the advance. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  customfield_id?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `advance_payment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="advance_payment full type">
+
+```text
+{
+  advance_payment_id?: string | null,
+  currency_id?: string | null,
+  currency_code?: string | null,
+  rcy_currency_id?: string | null,
+  rcy_currency_code?: string | null,
+  refund_currency_id?: string | null,
+  account_id?: string | null,
+  account_name?: string | null,
+  to_account_id?: string | null,
+  to_account_name?: string | null,
+  reference_number?: string | null,
+  notes?: string | null,
+  refund_notes?: string | null,
+  refund_reference_number?: string | null,
+  status?: string | null,
+  sub_status?: string | null,
+  advance_status?: string | null,
+  exchange_rate?: number | null,
+  rcy_exchange_rate?: number | null,
+  refund_exchange_rate?: number | null,
+  amount?: number | null,
+  bcy_amount?: number | null,
+  rcy_amount?: number | null,
+  refund_amount?: number | null,
+  refund_bcy_amount?: number | null,
+  refund_rcy_amount?: number | null,
+  date?: string | null,
+  refund_date?: string | null,
+  price_precision?: number | null,
+  created_time?: string | null,
+  created_date?: string | null,
+  last_modified_time?: string | null,
+  user_id?: string | null,
+  user_name?: string | null,
+  user_email?: string | null,
+  user_zuid?: string | null,
+  user_photo_url?: string | null,
+  employee_no?: string | null,
+  department_name?: string | null,
+  policy_id?: string | null,
+  policy_name?: string | null,
+  created_by?: string | null,
+  created_by_id?: string | null,
+  created_by_name?: string | null,
+  created_by_email?: string | null,
+  created_by_employee_no?: string | null,
+  creator_photo_url?: string | null,
+  submitted_date?: string | null,
+  last_submitted_date?: string | null,
+  approved_date?: string | null,
+  approver_id?: string | null,
+  approver_name?: string | null,
+  approver_email?: string | null,
+  approver_photo_url?: string | null,
+  approver_employee_no?: string | null,
+  approver_zuid?: string | null,
+  submitted_to_id?: string | null,
+  submitted_to_name?: string | null,
+  submitted_to_email?: string | null,
+  submitted_to_employee_no?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  report_id?: string | null,
+  report_name?: string | null,
+  report_number?: string | null,
+  report_status?: string | null,
+  trip_id?: string | null,
+  trip_number?: string | null,
+  trip_name?: string | null,
+  trip_status?: string | null,
+  is_carried_forward_advance?: boolean | null,
+  reference_report_id?: string | null,
+  refund_recorded_by?: string | null,
+  refund_recorded_by_id?: string | null,
+  location_id?: string | null,
+  documents?: {
+    document_id?: string | null,
+    file_name?: string | null,
+    file_size_formatted?: string | null,
+    attachment_order?: number | null
+  }[] | null,
+  expense_reports?: {
+    reimbursement_entity_id?: string | null,
+    report_id?: string | null,
+    report_name?: string | null,
+    amount?: number | null,
+    date?: string | null,
+    report_number?: string | null,
+    report_status?: string | null
+  }[] | null,
+  comments?: {
+    comment_id?: string | null,
+    advance_id?: string | null,
+    commented_by?: string | null,
+    commented_by_id?: string | null,
+    date?: string | null,
+    type?: string | null,
+    previous_status?: string | null,
+    approval_status?: string | null
+  }[] | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    label?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`advances.delete`
+
+Delete an existing advance payment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoexpense.api.advances.delete({ advance_payment_id: '3888833000000114027', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advance_payment_id` | `string` | Yes | Unique identifier of the advance payment. |
+| `organizationId` | `string` | Yes | ID of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`advances.get`
+
+Retrieve the details of an existing advance payment.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoexpense.api.advances.get({ advance_payment_id: '3888833000000114027', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advance_payment_id` | `string` | Yes | Unique identifier of the advance payment. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `print` | `boolean` | No | Whether the response is requested in a printable format. Allowed values &lt;code&gt;true&lt;/code&gt; and &lt;code&gt;false&lt;/code&gt;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `advance_payment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="advance_payment full type">
+
+```text
+{
+  advance_payment_id?: string | null,
+  currency_id?: string | null,
+  currency_code?: string | null,
+  rcy_currency_id?: string | null,
+  rcy_currency_code?: string | null,
+  refund_currency_id?: string | null,
+  account_id?: string | null,
+  account_name?: string | null,
+  to_account_id?: string | null,
+  to_account_name?: string | null,
+  reference_number?: string | null,
+  notes?: string | null,
+  refund_notes?: string | null,
+  refund_reference_number?: string | null,
+  status?: string | null,
+  sub_status?: string | null,
+  advance_status?: string | null,
+  exchange_rate?: number | null,
+  rcy_exchange_rate?: number | null,
+  refund_exchange_rate?: number | null,
+  amount?: number | null,
+  bcy_amount?: number | null,
+  rcy_amount?: number | null,
+  refund_amount?: number | null,
+  refund_bcy_amount?: number | null,
+  refund_rcy_amount?: number | null,
+  date?: string | null,
+  refund_date?: string | null,
+  price_precision?: number | null,
+  created_time?: string | null,
+  created_date?: string | null,
+  last_modified_time?: string | null,
+  user_id?: string | null,
+  user_name?: string | null,
+  user_email?: string | null,
+  user_zuid?: string | null,
+  user_photo_url?: string | null,
+  employee_no?: string | null,
+  department_name?: string | null,
+  policy_id?: string | null,
+  policy_name?: string | null,
+  created_by?: string | null,
+  created_by_id?: string | null,
+  created_by_name?: string | null,
+  created_by_email?: string | null,
+  created_by_employee_no?: string | null,
+  creator_photo_url?: string | null,
+  submitted_date?: string | null,
+  last_submitted_date?: string | null,
+  approved_date?: string | null,
+  approver_id?: string | null,
+  approver_name?: string | null,
+  approver_email?: string | null,
+  approver_photo_url?: string | null,
+  approver_employee_no?: string | null,
+  approver_zuid?: string | null,
+  submitted_to_id?: string | null,
+  submitted_to_name?: string | null,
+  submitted_to_email?: string | null,
+  submitted_to_employee_no?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  report_id?: string | null,
+  report_name?: string | null,
+  report_number?: string | null,
+  report_status?: string | null,
+  trip_id?: string | null,
+  trip_number?: string | null,
+  trip_name?: string | null,
+  trip_status?: string | null,
+  is_carried_forward_advance?: boolean | null,
+  reference_report_id?: string | null,
+  refund_recorded_by?: string | null,
+  refund_recorded_by_id?: string | null,
+  location_id?: string | null,
+  documents?: {
+    document_id?: string | null,
+    file_name?: string | null,
+    file_size_formatted?: string | null,
+    attachment_order?: number | null
+  }[] | null,
+  expense_reports?: {
+    reimbursement_entity_id?: string | null,
+    report_id?: string | null,
+    report_name?: string | null,
+    amount?: number | null,
+    date?: string | null,
+    report_number?: string | null,
+    report_status?: string | null
+  }[] | null,
+  comments?: {
+    comment_id?: string | null,
+    advance_id?: string | null,
+    commented_by?: string | null,
+    commented_by_id?: string | null,
+    date?: string | null,
+    type?: string | null,
+    previous_status?: string | null,
+    approval_status?: string | null
+  }[] | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    label?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAttachment
+
+`advances.getAttachment`
+
+Download a file attached to an advance payment.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoexpense.api.advances.getAttachment({ advance_payment_id: '3888833000000114027', document_id: '3888833000000114027', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advance_payment_id` | `string` | Yes | Unique identifier of the advance payment. |
+| `document_id` | `string` | Yes | Unique identifier of the document. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `image_size` | `xlarge \| large \| small \| tiny` | No | Size of the image to retrieve. Allowed values &lt;code&gt;xlarge&lt;/code&gt;, &lt;code&gt;large&lt;/code&gt;, &lt;code&gt;small&lt;/code&gt;, &lt;code&gt;tiny&lt;/code&gt;. |
+| `inline` | `boolean` | No | Whether the attachment is rendered inline. Allowed values &lt;code&gt;true&lt;/code&gt; and &lt;code&gt;false&lt;/code&gt;. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## list
+
+`advances.list`
+
+List all advance payments for the organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoexpense.api.advances.list({ organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of the organization |
+| `filter_by` | `string` | No | Filter advance payments by status or type. Allowed values: &lt;code&gt;Status.All&lt;/code&gt;, &lt;code&gt;Status.Draft&lt;/code&gt;, &lt;code&gt;Status.Submitted&lt;/code&gt;, &lt;code&gt;Status.Approved&lt;/code&gt;, &lt;code&gt;Status.UnApproved&lt;/code&gt;, &lt;code&gt;Status.Rejected&lt;/code&gt;, &lt;code&gt;Status.Unsubmitted&lt;/code&gt;, &lt;code&gt;Status.ModifiableAdvances&lt;/code&gt;, &lt;code&gt;Status.Void&lt;/code&gt;, &lt;code&gt;Status.Exported&lt;/code&gt;, &lt;code&gt;Status.Unexported&lt;/code&gt;, &lt;code&gt;Type.All&lt;/code&gt;, &lt;code&gt;Type.Approval&lt;/code&gt;, &lt;code&gt;Type.Advance&lt;/code&gt;, &lt;code&gt;Type.MyApproval&lt;/code&gt;, &lt;code&gt;Type.SharedAdvance&lt;/code&gt;. |
+| `status` | `string` | No | Filter by advance status. Allowed values: &lt;code&gt;all&lt;/code&gt;, &lt;code&gt;submitted&lt;/code&gt;, &lt;code&gt;draft&lt;/code&gt;, &lt;code&gt;recalled&lt;/code&gt;, &lt;code&gt;approved&lt;/code&gt;, &lt;code&gt;unapproved&lt;/code&gt;, &lt;code&gt;rejected&lt;/code&gt;, &lt;code&gt;unsubmitted&lt;/code&gt;, &lt;code&gt;modifiable&lt;/code&gt;, &lt;code&gt;applied&lt;/code&gt;, &lt;code&gt;unapplied&lt;/code&gt;, &lt;code&gt;unrefunded&lt;/code&gt;, &lt;code&gt;void&lt;/code&gt;. Multiple values can be combined with commas. |
+| `type` | `string` | No | Type of view. Allowed values: &lt;code&gt;approval&lt;/code&gt;, &lt;code&gt;myapproval&lt;/code&gt;, &lt;code&gt;advance&lt;/code&gt;. |
+| `advance_type` | `string` | No | Type of advance. Allowed value &lt;code&gt;cash&lt;/code&gt;. |
+| `user_id` | `string` | No | Filter by the employee's user ID. |
+| `created_by` | `string` | No | Filter advances by the user who created them. |
+| `trip_id` | `string` | No | Filter advances by trip. |
+| `report_id` | `string` | No | Filter advances by associated expense report. |
+| `customer_id` | `string` | No | Filter advances by customer. |
+| `project_id` | `string` | No | Filter advances by project. |
+| `currency_id` | `string` | No | Filter advances by currency. |
+| `from_account_id` | `string` | No | Filter advances by paid-through account. |
+| `to_account_id` | `string` | No | Filter advances by destination account. |
+| `export_status` | `string` | No | Filter by export status. Allowed values: &lt;code&gt;exported&lt;/code&gt;, &lt;code&gt;unexported&lt;/code&gt;. |
+| `approved_by` | `string` | No | Filter advances by the user who approved them. |
+| `submitted_by` | `string` | No | Filter advances by the user who submitted them. |
+| `submitted_to` | `string` | No | Filter advances by the user to whom they were submitted. |
+| `customview_id` | `string` | No | ID of the custom view. |
+| `search_text` | `string` | No | Search advances by reference number, notes, or user name. |
+| `sort_column` | `string` | No | Column to sort the results by. Allowed values: &lt;code&gt;user_name&lt;/code&gt;, &lt;code&gt;date&lt;/code&gt;, &lt;code&gt;reference_number&lt;/code&gt;, &lt;code&gt;created_by_name&lt;/code&gt;, &lt;code&gt;amount&lt;/code&gt;, &lt;code&gt;status&lt;/code&gt;, &lt;code&gt;approver_name&lt;/code&gt;, &lt;code&gt;customer_name&lt;/code&gt;, &lt;code&gt;employee_no&lt;/code&gt;, &lt;code&gt;account_name&lt;/code&gt;, &lt;code&gt;project_name&lt;/code&gt;, &lt;code&gt;report_number&lt;/code&gt;, &lt;code&gt;report_name&lt;/code&gt;, &lt;code&gt;submitted_date&lt;/code&gt;, &lt;code&gt;last_submitted_date&lt;/code&gt;, &lt;code&gt;trip_number&lt;/code&gt;. |
+| `sort_order` | `A \| D` | No | Sort order. Allowed values: &lt;code&gt;A&lt;/code&gt; for ascending, &lt;code&gt;D&lt;/code&gt; for descending. |
+| `page` | `number \| string` | No | Page number to be fetched. Default value is 1. |
+| `per_page` | `number \| string` | No | Number of records to be fetched per page. Default value is 200. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `advance_payments` | `object[] \| null` | No | — |
+| `page_context` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="advance_payments full type">
+
+```text
+{
+  advance_payment_id?: string | null,
+  currency_id?: string | null,
+  currency_code?: string | null,
+  rcy_currency_id?: string | null,
+  rcy_currency_code?: string | null,
+  refund_currency_id?: string | null,
+  account_id?: string | null,
+  account_name?: string | null,
+  to_account_id?: string | null,
+  to_account_name?: string | null,
+  reference_number?: string | null,
+  notes?: string | null,
+  refund_notes?: string | null,
+  refund_reference_number?: string | null,
+  status?: string | null,
+  sub_status?: string | null,
+  advance_status?: string | null,
+  exchange_rate?: number | null,
+  rcy_exchange_rate?: number | null,
+  refund_exchange_rate?: number | null,
+  amount?: number | null,
+  bcy_amount?: number | null,
+  rcy_amount?: number | null,
+  refund_amount?: number | null,
+  refund_bcy_amount?: number | null,
+  refund_rcy_amount?: number | null,
+  date?: string | null,
+  refund_date?: string | null,
+  price_precision?: number | null,
+  created_time?: string | null,
+  created_date?: string | null,
+  last_modified_time?: string | null,
+  user_id?: string | null,
+  user_name?: string | null,
+  user_email?: string | null,
+  user_zuid?: string | null,
+  user_photo_url?: string | null,
+  employee_no?: string | null,
+  department_name?: string | null,
+  policy_id?: string | null,
+  policy_name?: string | null,
+  created_by?: string | null,
+  created_by_id?: string | null,
+  created_by_name?: string | null,
+  created_by_email?: string | null,
+  created_by_employee_no?: string | null,
+  creator_photo_url?: string | null,
+  submitted_date?: string | null,
+  last_submitted_date?: string | null,
+  approved_date?: string | null,
+  approver_id?: string | null,
+  approver_name?: string | null,
+  approver_email?: string | null,
+  approver_photo_url?: string | null,
+  approver_employee_no?: string | null,
+  approver_zuid?: string | null,
+  submitted_to_id?: string | null,
+  submitted_to_name?: string | null,
+  submitted_to_email?: string | null,
+  submitted_to_employee_no?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  report_id?: string | null,
+  report_name?: string | null,
+  report_number?: string | null,
+  report_status?: string | null,
+  trip_id?: string | null,
+  trip_number?: string | null,
+  trip_name?: string | null,
+  trip_status?: string | null,
+  is_carried_forward_advance?: boolean | null,
+  reference_report_id?: string | null,
+  refund_recorded_by?: string | null,
+  refund_recorded_by_id?: string | null,
+  location_id?: string | null,
+  documents?: {
+    document_id?: string | null,
+    file_name?: string | null,
+    file_size_formatted?: string | null,
+    attachment_order?: number | null
+  }[] | null,
+  expense_reports?: {
+    reimbursement_entity_id?: string | null,
+    report_id?: string | null,
+    report_name?: string | null,
+    amount?: number | null,
+    date?: string | null,
+    report_number?: string | null,
+    report_status?: string | null
+  }[] | null,
+  comments?: {
+    comment_id?: string | null,
+    advance_id?: string | null,
+    commented_by?: string | null,
+    commented_by_id?: string | null,
+    date?: string | null,
+    type?: string | null,
+    previous_status?: string | null,
+    approval_status?: string | null
+  }[] | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    label?: string | null,
+    value?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_context full type">
+
+```text
+{
+  page?: number | null,
+  per_page?: number | null,
+  has_more_page?: boolean | null,
+  report_name?: string | null,
+  applied_filter?: string | null,
+  sort_column?: string | null,
+  sort_order?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recall
+
+`advances.recall`
+
+Recall a previously submitted advance payment.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoexpense.api.advances.recall({ advance_payment_id: '3888833000000114027', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advance_payment_id` | `string` | Yes | Unique identifier of the advance payment. |
+| `organizationId` | `string` | Yes | ID of the organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## reject
+
+`advances.reject`
+
+Reject a submitted advance payment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohoexpense.api.advances.reject({ advance_payment_id: '3888833000000114027', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advance_payment_id` | `string` | Yes | Unique identifier of the advance payment. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `comments` | `string` | No | Reason for rejecting the advance payment. Max-length [500]. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## submit
+
+`advances.submit`
+
+Submit a draft advance payment to the approver.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohoexpense.api.advances.submit({ advance_payment_id: '3888833000000114027', organizationId: '10001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advance_payment_id` | `string` | Yes | Unique identifier of the advance payment. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `approver_id` | `string` | No | ID of the user to submit the advance to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`advances.update`
+
+Update the details of an existing advance payment. Only draft advances can be edited.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohoexpense.api.advances.update({
+	advance_payment_id: '3888833000000114027',
+	organizationId: '10001',
+	currency_id: '10002',
+	amount: 25,
+	date: '2026-12-08',
+	user_id: '3888833000000114027',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advance_payment_id` | `string` | Yes | Unique identifier of the advance payment. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `send` | `boolean` | No | Whether to submit the advance for approval after update. Allowed values &lt;code&gt;true&lt;/code&gt; and &lt;code&gt;false&lt;/code&gt;. |
+| `date` | `string` | Yes | Date of the advance in &lt;code&gt;yyyy-MM-dd&lt;/code&gt; format. |
+| `amount` | `number` | Yes | Advance amount in the document currency. |
+| `exchange_rate` | `number` | No | Exchange rate to base currency. |
+| `rcy_exchange_rate` | `number` | No | Exchange rate to reimbursement currency. |
+| `notes` | `string` | No | Notes on the advance. Max-length [255]. |
+| `reference_number` | `string` | No | Reference number. Max-length [50]. |
+| `currency_id` | `string` | Yes | Unique ID of the currency. |
+| `account_id` | `string` | No | Unique ID of the paid-through account. |
+| `user_id` | `string` | Yes | Unique ID of the user receiving the advance. |
+| `trip_id` | `string` | No | Unique ID of the linked trip. |
+| `customer_id` | `string` | No | Unique ID of the customer. |
+| `project_id` | `string` | No | Unique ID of the project. |
+| `location_id` | `string` | No | Unique ID of the location. |
+| `custom_fields` | `object[]` | No | Custom fields recorded against the advance. |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  customfield_id?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `advance_payment` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="advance_payment full type">
+
+```text
+{
+  advance_payment_id?: string | null,
+  currency_id?: string | null,
+  currency_code?: string | null,
+  rcy_currency_id?: string | null,
+  rcy_currency_code?: string | null,
+  refund_currency_id?: string | null,
+  account_id?: string | null,
+  account_name?: string | null,
+  to_account_id?: string | null,
+  to_account_name?: string | null,
+  reference_number?: string | null,
+  notes?: string | null,
+  refund_notes?: string | null,
+  refund_reference_number?: string | null,
+  status?: string | null,
+  sub_status?: string | null,
+  advance_status?: string | null,
+  exchange_rate?: number | null,
+  rcy_exchange_rate?: number | null,
+  refund_exchange_rate?: number | null,
+  amount?: number | null,
+  bcy_amount?: number | null,
+  rcy_amount?: number | null,
+  refund_amount?: number | null,
+  refund_bcy_amount?: number | null,
+  refund_rcy_amount?: number | null,
+  date?: string | null,
+  refund_date?: string | null,
+  price_precision?: number | null,
+  created_time?: string | null,
+  created_date?: string | null,
+  last_modified_time?: string | null,
+  user_id?: string | null,
+  user_name?: string | null,
+  user_email?: string | null,
+  user_zuid?: string | null,
+  user_photo_url?: string | null,
+  employee_no?: string | null,
+  department_name?: string | null,
+  policy_id?: string | null,
+  policy_name?: string | null,
+  created_by?: string | null,
+  created_by_id?: string | null,
+  created_by_name?: string | null,
+  created_by_email?: string | null,
+  created_by_employee_no?: string | null,
+  creator_photo_url?: string | null,
+  submitted_date?: string | null,
+  last_submitted_date?: string | null,
+  approved_date?: string | null,
+  approver_id?: string | null,
+  approver_name?: string | null,
+  approver_email?: string | null,
+  approver_photo_url?: string | null,
+  approver_employee_no?: string | null,
+  approver_zuid?: string | null,
+  submitted_to_id?: string | null,
+  submitted_to_name?: string | null,
+  submitted_to_email?: string | null,
+  submitted_to_employee_no?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  project_id?: string | null,
+  project_name?: string | null,
+  report_id?: string | null,
+  report_name?: string | null,
+  report_number?: string | null,
+  report_status?: string | null,
+  trip_id?: string | null,
+  trip_number?: string | null,
+  trip_name?: string | null,
+  trip_status?: string | null,
+  is_carried_forward_advance?: boolean | null,
+  reference_report_id?: string | null,
+  refund_recorded_by?: string | null,
+  refund_recorded_by_id?: string | null,
+  location_id?: string | null,
+  documents?: {
+    document_id?: string | null,
+    file_name?: string | null,
+    file_size_formatted?: string | null,
+    attachment_order?: number | null
+  }[] | null,
+  expense_reports?: {
+    reimbursement_entity_id?: string | null,
+    report_id?: string | null,
+    report_name?: string | null,
+    amount?: number | null,
+    date?: string | null,
+    report_number?: string | null,
+    report_status?: string | null
+  }[] | null,
+  comments?: {
+    comment_id?: string | null,
+    advance_id?: string | null,
+    commented_by?: string | null,
+    commented_by_id?: string | null,
+    date?: string | null,
+    type?: string | null,
+    previous_status?: string | null,
+    approval_status?: string | null
+  }[] | null,
+  custom_fields?: {
+    customfield_id?: string | null,
+    label?: string | null,
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## void
+
+`advances.void`
+
+Mark an advance payment as fully returned and record the refund details. The returned &lt;code&gt;date&lt;/code&gt; is required.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoexpense.api.advances.void({ advance_payment_id: '3888833000000114027', organizationId: '10001', date: '2026-12-08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advance_payment_id` | `string` | Yes | Unique identifier of the advance payment. |
+| `organizationId` | `string` | Yes | ID of the organization |
+| `date` | `string` | Yes | Date the advance is voided in &lt;code&gt;yyyy-MM-dd&lt;/code&gt; format. |
+| `refund_notes` | `string` | No | Notes on the refund. |
+| `refund_reference_number` | `string` | No | Reference number of the refund. |
+| `account_id` | `string` | No | Unique ID of the account the refund is recorded against. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

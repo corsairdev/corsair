@@ -1,0 +1,1150 @@
+---
+title: "Sauce Labs API: Insights"
+sidebarTitle: "Insights"
+description: "Sauce Labs API reference for Insights: 15 `saucelabs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sauce Labs API reference](/plugins/saucelabs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## compareErrors
+
+`insights.compareErrors`
+
+Compares error counts in a period with the period before it, per error message. source is vdc (virtual devices: desktop and mobile browsers, emulators, simulators) or rdc (real devices). org_id is your organization id (identity.get returns it).
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.insights.compareErrors({ source: 'vdc', org_id: '5f436681bbfc4d9ca4aef1eba49ea3b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Return results only for tests run in virtual device cloud or real device cloud. Supported values are: - rdc - Real Device Cloud - vdc - Virtual Device Cloud |
+| `org_id` | `string` | Yes | Return results only for the specified org_id. |
+| `interval` | `string` | No | Relative date filter. Available values are: - 1m (1 minute) - 15m (15 minutes) - 1h (1 hour) - 6h (6 hours) - 12h (12 hours) - 1d (1 day) - 7d (7 days) - 30d (30 days)Default value is 1d |
+| `user_id` | `string` | No | Return only jobs that belongs to the specified user_id. |
+| `group_id` | `string` | No | Return results only for the specified group_id. |
+| `team_id` | `string` | No | Return results only for the specified team_id. |
+| `build` | `string[]` | No | Limit results to those grouped by this build name. |
+| `os` | `string[]` | No | Limit results to only those run on the specified operating systems. |
+| `device` | `string[]` | No | Limit results to only those run on the specified device. |
+| `start` | `string` | No | The starting date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `end` | `string` | No | The ending date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `time_zone` | `string` | No | Specified the time zone. Default value is +00:00. |
+| `automation_backend` | `string[]` | No | Limit results to only those run on the specified framework. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `histogram` | `object[] \| null` | No | — |
+| `trend` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="histogram full type">
+
+```text
+{
+  count?: number | null,
+  datetime?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="trend full type">
+
+```text
+{
+  current?: number | null,
+  past?: number | null,
+  tests_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exportCoverageCsv
+
+`insights.exportCoverageCsv`
+
+Return information about tests coverage for the specified `coverage_field` in a CSV format.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.insights.exportCoverageCsv({ source: 'vdc', coverage_field: 'browser', org_id: '5f436681bbfc4d9ca4aef1eba49ea3b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Return results only for tests run in virtual device cloud or real device cloud. Supported values are: - rdc - Real Device Cloud - vdc - Virtual Device Cloud |
+| `coverage_field` | `string` | Yes | Available values are:device, browser, os. |
+| `automation_backend` | `string[]` | No | Return results only for the specified framework used to run the test. |
+| `interval` | `string` | No | Relative date filter. Available values are: - 1m (1 minute) - 15m (15 minutes) - 1h (1 hour) - 6h (6 hours) - 12h (12 hours) - 1d (1 day) - 7d (7 days) - 30d (30 days)Default value is 1d |
+| `start` | `string` | No | The starting date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `end` | `string` | No | The ending date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `org_id` | `string` | Yes | Return results only for the specified org_id. |
+| `team_id` | `string` | No | Return results only for the specified team_id. |
+| `user_id` | `string` | No | Return only jobs that belongs to the specified user_id. |
+| `device_group` | `string` | No | Return results only for the specified device group. Available values are: - private - public |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## exportMaxConcurrencyCsv
+
+`insights.exportMaxConcurrencyCsv`
+
+Returns the highest concurrency used per day between start_date and end_date as CSV text. source is vdc (virtual devices: desktop and mobile browsers, emulators, simulators) or rdc (real devices). org_id is your organization id (identity.get returns it).
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.insights.exportMaxConcurrencyCsv({ source: 'vdc', org_id: '5f436681bbfc4d9ca4aef1eba49ea3b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Return results only for tests run in virtual device cloud. Supported values are: - vdc - Virtual Device Cloud |
+| `org_id` | `string` | Yes | Return results only for the specified org_id. |
+| `start_date` | `string` | No | The starting date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `end_date` | `string` | No | The ending date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## exportTestCasesCsv
+
+`insights.exportTestCasesCsv`
+
+Returns the test case list (runs grouped by test name, with pass, fail and error counts) as CSV text. source is vdc (virtual devices: desktop and mobile browsers, emulators, simulators) or rdc (real devices). org_id is your organization id (identity.get returns it).
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.insights.exportTestCasesCsv({ source: 'vdc', org_id: '5f436681bbfc4d9ca4aef1eba49ea3b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Return results only for tests run in virtual device cloud or real device cloud. Supported values are: - rdc - Real Device Cloud - vdc - Virtual Device Cloud |
+| `org_id` | `string` | Yes | Return results only for the specified org_id. |
+| `interval` | `string` | No | Relative date filter. Available values are: - 1m (1 minute) - 15m (15 minutes) - 1h (1 hour) - 6h (6 hours) - 12h (12 hours) - 1d (1 day) - 7d (7 days) - 30d (30 days)Default value is 1d |
+| `user_id` | `string` | No | Return only jobs that belongs to the specified user_id. |
+| `group_id` | `string` | No | Return results only for the specified group_id. |
+| `team_id` | `string` | No | Return results only for the specified team_id. |
+| `start` | `string` | No | The starting date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `end` | `string` | No | The ending date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `browser` | `string[]` | No | Limit results to only those run on the specified browsers. |
+| `build` | `string[]` | No | Limit results to those grouped by this build name. |
+| `device` | `string[]` | No | Limit results to only those run on the specified device. |
+| `os` | `string[]` | No | Limit results to only those run on the specified operating systems. |
+| `status` | `string[]` | No | Limit results to only those with a specified status. Supported values are: - complete - error - passed - failed |
+| `tag` | `string[]` | No | Limit results to only those run on the specified tag. |
+| `tag_filter_mode` | `string` | No | It changes the default behavior of tag filters: when you add multiple tag filters, the default behavior is or. When you add tag_filter_mode=and, the results are limited to only those with all tags provided. Available values are: - and - orDefault value is or. |
+| `sort_by` | `string` | No | Sort the dataset by the specified value. Available values are: - total_runs - name - complete_count - error_count - fail_count - pass_count - complete_rate - error_rate - failure_rate - pass_rate - avg_duration - median_duration - total_durationDefault value is total_runs. |
+| `sort` | `string` | No | Sort the dataset in ascending or descending order. Available values are: - asc - descDefault value is desc. |
+| `automation_backend` | `string[]` | No | Limit results to only those run on the specified framework. |
+| `device_group` | `string` | No | If source is rdc, return results only for the specified device group. Available values are: - private - public |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getBuildTestTrends
+
+`insights.getBuildTestTrends`
+
+Return information about builds and tests run included in the build. Also, it provides information about tests without build names.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.insights.getBuildTestTrends({ source: 'vdc', org_id: '5f436681bbfc4d9ca4aef1eba49ea3b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Return results only for tests run in virtual device cloud or real device cloud. Supported values are: - rdc - Real Device Cloud - vdc - Virtual Device Cloud |
+| `org_id` | `string` | Yes | Return results only for the specified org_id. |
+| `interval` | `string` | No | Relative date filter. Available values are: - 1m (1 minute) - 15m (15 minutes) - 1h (1 hour) - 6h (6 hours) - 12h (12 hours) - 1d (1 day) - 7d (7 days) - 30d (30 days)Default value is 1d |
+| `user_id` | `string` | No | Return only jobs that belongs to the specified user_id. |
+| `group_id` | `string` | No | Return results only for the specified group_id. |
+| `team_id` | `string` | No | Return results only for the specified team_id. |
+| `start` | `string` | No | The starting date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `end` | `string` | No | The ending date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `browser` | `string[]` | No | Limit results to only those run on the specified browsers. |
+| `build` | `string[]` | No | Limit results to those grouped by this build name. |
+| `device` | `string[]` | No | Limit results to only those run on the specified device. |
+| `os` | `string[]` | No | Limit results to only those run on the specified operating systems. |
+| `status` | `string[]` | No | Limit results to only those with a specified status. Supported values are: - complete - error - passed - failed |
+| `tag` | `string[]` | No | Limit results to only those run on the specified tag. |
+| `tag_filter_mode` | `string` | No | It changes the default behavior of tag filters: when you add multiple tag filters, the default behavior is or. When you add tag_filter_mode=and, the results are limited to only those with all tags provided. Available values are: - and - orDefault value is or. |
+| `automation_backend` | `string[]` | No | Limit results to only those run on the specified framework. |
+| `device_group` | `string` | No | If source is rdc, return results only for the specified device group. Available values are: - private - public |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `builds` | `object \| null` | No | — |
+| `tests_missing_build` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="builds full type">
+
+```text
+{
+  items?: {
+    name?: string | null,
+    tests_count?: number | null,
+    owner?: string | null,
+    duration?: number | null,
+    duration_absolute?: number | null,
+    duration_test_max?: number | null,
+    start_time?: string | null,
+    end_time?: string | null,
+    tests?: {
+      id?: string | null,
+      owner?: string | null,
+      ancestor?: string | null,
+      name?: string | null,
+      build?: string | null,
+      creation_time?: string | null,
+      start_time?: string | null,
+      end_time?: string | null,
+      duration?: number | null,
+      status?: string | null,
+      error?: string | null,
+      os?: string | null,
+      os_normalized?: string | null,
+      browser?: string | null,
+      browser_normalized?: string | null,
+      details_url?: string | null,
+      is_expired?: boolean | null
+    }[] | null,
+    aggs?: {
+      status?: {
+        name?: string | null,
+        count?: number | null
+      }[] | null
+    } | null
+  }[] | null,
+  has_more?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tests_missing_build full type">
+
+```text
+{
+  items?: {
+    id?: string | null,
+    owner?: string | null,
+    ancestor?: string | null,
+    name?: string | null,
+    build?: string | null,
+    creation_time?: string | null,
+    start_time?: string | null,
+    end_time?: string | null,
+    duration?: number | null,
+    status?: string | null,
+    error?: string | null,
+    os?: string | null,
+    os_normalized?: string | null,
+    browser?: string | null,
+    browser_normalized?: string | null,
+    details_url?: string | null,
+    is_expired?: boolean | null
+  }[] | null,
+  has_more?: boolean | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCoverage
+
+`insights.getCoverage`
+
+Returns how many tests ran per value of coverage_field (browser, os, device, ...) in a period, with pass and fail counts. source is vdc (virtual devices: desktop and mobile browsers, emulators, simulators) or rdc (real devices). org_id is your organization id (identity.get returns it).
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.insights.getCoverage({ source: 'vdc', coverage_field: 'browser', org_id: '5f436681bbfc4d9ca4aef1eba49ea3b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Return results only for tests run in virtual device cloud or real device cloud. Supported values are: - rdc - Real Device Cloud - vdc - Virtual Device Cloud |
+| `coverage_field` | `string` | Yes | Available values are: - device - browser - os |
+| `automation_backend` | `string[]` | No | Return results only for the specified framework used to run the test. |
+| `interval` | `string` | No | Relative date filter. Available values are: - 1m (1 minute) - 15m (15 minutes) - 1h (1 hour) - 6h (6 hours) - 12h (12 hours) - 1d (1 day) - 7d (7 days) - 30d (30 days)Default value is 1d |
+| `start` | `string` | No | The starting date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `end` | `string` | No | The ending date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `org_id` | `string` | Yes | Return results only for the specified org_id. |
+| `team_id` | `string` | No | Return results only for the specified team_id. |
+| `user_id` | `string` | No | Return only jobs that belongs to the specified user_id. |
+| `device_group` | `string` | No | Return results only for the specified device group. Available values are: - private - public |
+| `sort_by` | `string` | No | Sort the dataset by the specified value. Available values are: - name - count - total_durationDefault value is count. |
+| `sort` | `string` | No | Sort the dataset in ascending or descending order. Available values are: - asc - descDefault value is desc. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coverage` | `object[] \| null` | No | — |
+| `max_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="coverage full type">
+
+```text
+{
+  name?: string | null,
+  count?: number | null,
+  total_duration?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getErrorTrends
+
+`insights.getErrorTrends`
+
+Returns error statistics for tests run in a period: how often each error occurred per interval. source is vdc (virtual devices: desktop and mobile browsers, emulators, simulators) or rdc (real devices). org_id is your organization id (identity.get returns it).
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.insights.getErrorTrends({ source: 'vdc', org_id: '5f436681bbfc4d9ca4aef1eba49ea3b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Return results only for tests run in virtual device cloud or real device cloud. Supported values are: - rdc - Real Device Cloud - vdc - Virtual Device Cloud |
+| `org_id` | `string` | Yes | Return results only for the specified org_id. |
+| `interval` | `string` | No | Relative date filter. Available values are: - 1m (1 minute) - 15m (15 minutes) - 1h (1 hour) - 6h (6 hours) - 12h (12 hours) - 1d (1 day) - 7d (7 days) - 30d (30 days)Default value is 1d |
+| `user_id` | `string` | No | Return only jobs that belongs to the specified user_id. |
+| `group_id` | `string` | No | Return results only for the specified group_id. |
+| `team_id` | `string` | No | Return results only for the specified team_id. |
+| `start` | `string` | No | The starting date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `end` | `string` | No | The ending date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `browser` | `string[]` | No | Limit results to only those run on the specified browsers. |
+| `build` | `string[]` | No | Limit results to those grouped by this build name. |
+| `device` | `string[]` | No | Limit results to only those run on the specified device. |
+| `os` | `string[]` | No | Limit results to only those run on the specified operating systems. |
+| `status` | `string[]` | No | Limit results to only those with a specified status. Supported values are: - complete - error - passed - failed |
+| `tag` | `string[]` | No | Limit results to only those run on the specified tag. |
+| `tag_filter_mode` | `string` | No | It changes the default behavior of tag filters: when you add multiple tag filters, the default behavior is or. When you add tag_filter_mode=and, the results are limited to only those with all tags provided. Available values are: - and - orDefault value is or. |
+| `automation_backend` | `string[]` | No | Limit results to only those run on the specified framework. |
+| `device_group` | `string` | No | If source is rdc, return results only for the specified device group. Available values are: - private - public |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `buckets` | `object[] \| null` | No | — |
+| `all_items_count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="buckets full type">
+
+```text
+{
+  name?: string | null,
+  count?: number | null,
+  items?: {
+    id?: string | null,
+    owner?: string | null,
+    ancestor?: string | null,
+    name?: string | null,
+    build?: string | null,
+    creation_time?: string | null,
+    start_time?: string | null,
+    end_time?: string | null,
+    duration?: number | null,
+    status?: string | null,
+    error?: string | null,
+    os?: string | null,
+    os_normalized?: string | null,
+    browser?: string | null,
+    browser_normalized?: string | null,
+    details_url?: string | null
+  }[] | null,
+  has_more?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFilters
+
+`insights.getFilters`
+
+Returns the values the insights filters can take for the tests in a period (browsers, builds, devices, operating systems, tags, users), with how many tests have each. source is vdc (virtual devices: desktop and mobile browsers, emulators, simulators) or rdc (real devices). org_id is your organization id (identity.get returns it).
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.insights.getFilters({ source: 'vdc', org_id: '5f436681bbfc4d9ca4aef1eba49ea3b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Return results only for tests run in virtual device cloud or real device cloud. Supported values are: - rdc - Real Device Cloud - vdc - Virtual Device Cloud |
+| `org_id` | `string` | Yes | Return results only for the specified org_id. |
+| `status` | `string[]` | No | Limit results to only those with a specified status. Supported values are: - passed - error - failed - completeDefault value is: ["error", "failed", "passed", "complete"] |
+| `start` | `string` | No | The starting date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `end` | `string` | No | The ending date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `browser` | `string[]` | No | Limit results to only those run on the specified browsers. |
+| `build` | `string` | No | Limit results to those grouped by this build name. |
+| `os` | `string[]` | No | Limit results to only those run on the specified operating systems. |
+| `tag` | `string[]` | No | Limit results to only those run on the specified tag. |
+| `tag_filter_mode` | `string` | No | It changes the default behavior of tag filters: when you add multiple tag filters, the default behavior is or. When you add tag_filter_mode=and, the results are limited to only those with all tags provided. Available values are: - and - or Default value is or. |
+| `device` | `string[]` | No | Limit results to only those run on the specified device. |
+| `automation_backend` | `string[]` | No | Limit results to only those run on the specified framework. |
+| `user_id` | `string` | No | Return only jobs that belongs to the specified user_id |
+| `group_id` | `string` | No | Return results only for the specified group_id. |
+| `team_id` | `string` | No | Return results only for the specified team_id. |
+| `must_have` | `string` | No | It supports error as a value. When you set must_have=error, jobs took to calculate the response must have ended with an error. |
+| `name` | `string` | No | Limit results to only those with the specified name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation_backend` | `object[] \| null` | No | — |
+| `browser` | `object[] \| null` | No | — |
+| `build` | `object[] \| null` | No | — |
+| `os` | `object[] \| null` | No | — |
+| `device` | `object[] \| null` | No | — |
+| `tag` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="automation_backend full type">
+
+```text
+{
+  name?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="browser full type">
+
+```text
+{
+  name?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="build full type">
+
+```text
+{
+  name?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="os full type">
+
+```text
+{
+  name?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="device full type">
+
+```text
+{
+  name?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tag full type">
+
+```text
+{
+  name?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMaxConcurrency
+
+`insights.getMaxConcurrency`
+
+Returns the highest concurrency used per day between start_date and end_date. source is vdc (virtual devices: desktop and mobile browsers, emulators, simulators) or rdc (real devices). org_id is your organization id (identity.get returns it).
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.insights.getMaxConcurrency({ source: 'vdc', org_id: '5f436681bbfc4d9ca4aef1eba49ea3b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Return results only for tests run in virtual device cloud. Supported values are: - vdc - Virtual Device Cloud |
+| `org_id` | `string` | Yes | Return results only for the specified org_id. |
+| `start_date` | `string` | No | The starting date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `end_date` | `string` | No | The ending date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getStatusTrend
+
+`insights.getStatusTrend`
+
+Returns a histogram of test results per period (groupby: day, week or month) between start and end. source is vdc (virtual devices: desktop and mobile browsers, emulators, simulators) or rdc (real devices). org_id is your organization id (identity.get returns it).
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.insights.getStatusTrend({
+	source: 'vdc',
+	groupby: 'day',
+	org_id: '5f436681bbfc4d9ca4aef1eba49ea3b7',
+	start: '2026-11-01T00:00:00Z',
+	end: '2026-11-30T23:59:59Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Return results only for tests run in virtual device cloud or real device cloud. Supported values are: - rdc - Real Device Cloud - vdc - Virtual Device Cloud |
+| `groupby` | `string` | Yes | Time period for grouping. Available values are: - 1h - 1d - 7d |
+| `org_id` | `string` | Yes | Return results only for the specified org_id. |
+| `start` | `string` | Yes | The starting date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `end` | `string` | Yes | The ending date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `time_zone` | `string` | No | Specified the time zone. Default value is +00:00. |
+| `team_id` | `string` | No | Return results only for the specified team_id. |
+| `user_id` | `string` | No | Return only jobs that belongs to the specified user_id. |
+| `browser` | `string[]` | No | Limit results to only those run on the specified browsers. |
+| `build` | `string[]` | No | Limit results to those grouped by this build name. |
+| `device` | `string[]` | No | Limit results to only those run on the specified device. |
+| `os` | `string[]` | No | Limit results to only those run on the specified operating systems. |
+| `tag` | `string[]` | No | Limit results to only those run on the specified tag. |
+| `tag_filter_mode` | `string` | No | It changes the default behavior of tag filters: when you add multiple tag filters, the default behavior is or. When you add tag_filter_mode=and, the results are limited to only those with all tags provided. Available values are: - and - orDefault value is or. |
+| `name` | `string` | No | Limit results to only those with the specified name. |
+| `automation_backend` | `string[]` | No | Limit results to only those run on the specified framework. |
+| `device_group` | `string` | No | If source is rdc, return results only for the specified device group. Available values are: - private - public |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `histogram` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="histogram full type">
+
+```text
+{
+  timestamp_s?: number | null,
+  timestamp_ms?: number | null,
+  complete?: number | null,
+  error?: number | null,
+  failed?: number | null,
+  passed?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTestCaseStats
+
+`insights.getTestCaseStats`
+
+Returns totals over all test cases in a period: how many passed, failed, errored and the share of each. source is vdc (virtual devices: desktop and mobile browsers, emulators, simulators) or rdc (real devices). org_id is your organization id (identity.get returns it).
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.insights.getTestCaseStats({ source: 'vdc', org_id: '5f436681bbfc4d9ca4aef1eba49ea3b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Return results only for tests run in virtual device cloud or real device cloud. Supported values are: - rdc - Real Device Cloud - vdc - Virtual Device Cloud |
+| `org_id` | `string` | Yes | Return results only for the specified org_id. |
+| `user_id` | `string` | No | Return only jobs that belongs to the specified user_id. |
+| `group_id` | `string` | No | Return results only for the specified group_id. |
+| `team_id` | `string` | No | Return results only for the specified team_id. |
+| `interval` | `string` | No | Relative date filter. Available values are: - 1m (1 minute) - 15m (15 minutes) - 1h (1 hour) - 6h (6 hours) - 12h (12 hours) - 1d (1 day) - 7d (7 days) - 30d (30 days)Default value is 1d |
+| `start` | `string` | No | The starting date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `end` | `string` | No | The ending date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `browser` | `string[]` | No | Limit results to only those run on the specified browsers. |
+| `build` | `string[]` | No | Limit results to those grouped by this build name. |
+| `device` | `string[]` | No | Limit results to only those run on the specified device. |
+| `os` | `string[]` | No | Limit results to only those run on the specified operating systems. |
+| `status` | `string[]` | No | Limit results to only those with a specified status. Supported values are: - complete - error - passed - failed |
+| `tag` | `string[]` | No | Limit results to only those run on the specified tag. |
+| `tag_filter_mode` | `string` | No | It changes the default behavior of tag filters: when you add multiple tag filters, the default behavior is or. When you add tag_filter_mode=and, the results are limited to only those with all tags provided. Available values are: - and - orDefault value is or. |
+| `automation_backend` | `string[]` | No | Limit results to only those run on the specified framework. |
+| `device_group` | `string` | No | If source is rdc, return results only for the specified device group. Available values are: - private - public |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consistently_complete` | `number \| null` | No | — |
+| `consistently_error` | `number \| null` | No | — |
+| `consistently_failing` | `number \| null` | No | — |
+| `consistently_passing` | `number \| null` | No | — |
+| `total_test_cases` | `number \| null` | No | — |
+| `total_test_cases_limited` | `number \| null` | No | — |
+
+
+
+---
+
+## getTestTrends
+
+`insights.getTestTrends`
+
+Return an array of buckets with aggregations, such as number of tests run on a specific browser or device.
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.insights.getTestTrends({ source: 'vdc', org_id: '5f436681bbfc4d9ca4aef1eba49ea3b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Return results only for tests run in virtual device cloud or real device cloud. Supported values are: - rdc - Real Device Cloud - vdc - Virtual Device Cloud |
+| `org_id` | `string` | Yes | Return results only for the specified org_id. |
+| `interval` | `string` | No | Relative date filter. Available values are: - 1m (1 minute) - 15m (15 minutes) - 1h (1 hour) - 6h (6 hours) - 12h (12 hours) - 1d (1 day) - 7d (7 days) - 30d (30 days)Default value is 1d |
+| `time_zone` | `string` | No | Specified the time zone. Default value is +00:00. |
+| `user_id` | `string` | No | Return only jobs that belongs to the specified user_id. |
+| `group_id` | `string` | No | Return results only for the specified group_id. |
+| `team_id` | `string` | No | Return results only for the specified team_id. |
+| `start` | `string` | No | The starting date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `end` | `string` | No | The ending date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `browser` | `string[]` | No | Limit results to only those run on the specified browsers. |
+| `build` | `string[]` | No | Limit results to those grouped by this build name. |
+| `device` | `string[]` | No | Limit results to only those run on the specified device. |
+| `os` | `string[]` | No | Limit results to only those run on the specified operating systems. |
+| `status` | `string[]` | No | Limit results to only those with a specified status. Supported values are: - complete - error - passed - failed |
+| `tag` | `string[]` | No | Limit results to only those run on the specified tag. |
+| `tag_filter_mode` | `string` | No | It changes the default behavior of tag filters: when you add multiple tag filters, the default behavior is or. When you add tag_filter_mode=and, the results are limited to only those with all tags provided. Available values are: - and - or Default value is or. |
+| `automation_backend` | `string[]` | No | Limit results to only those run on the specified framework. |
+| `device_group` | `string` | No | If source is rdc, return results only for the specified device group. Available values are: - private - public |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `buckets` | `object[] \| null` | No | — |
+| `metrics` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="buckets full type">
+
+```text
+{
+  timestamp?: number | null,
+  datetime?: string | null,
+  count?: number | null,
+  aggs?: {
+    browser?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    browserError?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    browserFail?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    device?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    deviceError?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    deviceFail?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    errorMessage?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    framework?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    frameworkError?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    frameworkFail?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    os?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    osError?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    osFail?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    owner?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null,
+    status?: {
+      name?: string | null,
+      count?: number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+  additionalProp1?: {
+    additionalProp1?: number | null,
+    additionalProp2?: number | null,
+    additionalProp3?: number | null
+  } | null,
+  additionalProp2?: {
+    additionalProp1?: number | null,
+    additionalProp2?: number | null,
+    additionalProp3?: number | null
+  } | null,
+  additionalProp3?: {
+    additionalProp1?: number | null,
+    additionalProp2?: number | null,
+    additionalProp3?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listErrors
+
+`insights.listErrors`
+
+Lists the error messages of tests run in a period, each with how many times it occurred, filtered by build, device, operating system, user or team. source is vdc (virtual devices: desktop and mobile browsers, emulators, simulators) or rdc (real devices). org_id is your organization id (identity.get returns it).
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.insights.listErrors({ source: 'vdc', org_id: '5f436681bbfc4d9ca4aef1eba49ea3b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Return results only for tests run in virtual device cloud or real device cloud. Supported values are: - rdc - Real Device Cloud - vdc - Virtual Device Cloud |
+| `org_id` | `string` | Yes | Return results only for the specified org_id. |
+| `interval` | `string` | No | Relative date filter. Available values are: - 1m (1 minute) - 15m (15 minutes) - 1h (1 hour) - 6h (6 hours) - 12h (12 hours) - 1d (1 day) - 7d (7 days) - 30d (30 days) Default value is 1d |
+| `user_id` | `string` | No | Return only jobs that belongs to the specified user_id. |
+| `group_id` | `string` | No | Return results only for the specified group_id. |
+| `team_id` | `string` | No | Return results only for the specified team_id. |
+| `build` | `string[]` | No | Limit results to those grouped by this build name. |
+| `os` | `string[]` | No | Limit results to only those run on the specified operating systems. |
+| `device` | `string[]` | No | Limit results to only those run on the specified device. |
+| `start` | `string` | No | The starting date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `end` | `string` | No | The ending date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `limit` | `number` | No | Identifies the number of records to return. Default value is 50. |
+| `offset` | `number` | No | Specifies the number of items to be skipped from the beginning of the list. Default value is 0. |
+| `automation_backend` | `string[]` | No | Limit results to only those run on the specified framework. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buckets` | `object[] \| null` | No | — |
+| `all_items_count` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="buckets full type">
+
+```text
+{
+  name?: string | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTestCases
+
+`insights.listTestCases`
+
+Lists test cases (runs grouped by test name) with pass, fail and error counts, pass rate and average duration; pages with limit and offset. source is vdc (virtual devices: desktop and mobile browsers, emulators, simulators) or rdc (real devices). org_id is your organization id (identity.get returns it).
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.insights.listTestCases({ source: 'vdc', org_id: '5f436681bbfc4d9ca4aef1eba49ea3b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Return results only for tests run in virtual device cloud or real device cloud. Supported values are: - rdc - Real Device Cloud - vdc - Virtual Device Cloud |
+| `org_id` | `string` | Yes | Return results only for the specified org_id. |
+| `interval` | `string` | No | Relative date filter. Available values are: - 1m (1 minute) - 15m (15 minutes) - 1h (1 hour) - 6h (6 hours) - 12h (12 hours) - 1d (1 day) - 7d (7 days) - 30d (30 days)Default value is 1d |
+| `user_id` | `string` | No | Return only jobs that belongs to the specified user_id. |
+| `group_id` | `string` | No | Return results only for the specified group_id. |
+| `team_id` | `string` | No | Return results only for the specified team_id. |
+| `start` | `string` | No | The starting date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `end` | `string` | No | The ending date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `browser` | `string[]` | No | Limit results to only those run on the specified browsers. |
+| `build` | `string[]` | No | Limit results to those grouped by this build name. |
+| `device` | `string[]` | No | Limit results to only those run on the specified device. |
+| `os` | `string[]` | No | Limit results to only those run on the specified operating systems. |
+| `status` | `string[]` | No | Limit results to only those with a specified status. Supported values are: - complete - error - passed - failed |
+| `tag` | `string[]` | No | Limit results to only those run on the specified tag. |
+| `tag_filter_mode` | `string` | No | It changes the default behavior of tag filters: when you add multiple tag filters, the default behavior is or. When you add tag_filter_mode=and, the results are limited to only those with all tags provided. Available values are: - and - orDefault value is or. |
+| `limit` | `number` | No | Identifies the number of records to return. Default value is 50. |
+| `offset` | `number` | No | Specifies the number of items to be skipped from the beginning of the list. Default value is 0. |
+| `sort_by` | `string` | No | Sort the dataset by the specified value. Available values are: - total_runs - name - complete_count - error_count - fail_count - pass_count - complete_rate - error_rate - failure_rate - pass_rate - avg_duration - median_duration - total_durationDefault value is total_runs. |
+| `sort` | `string` | No | Sort the dataset in ascending or descending order. Available values are: - asc - descDefault value is desc. |
+| `automation_backend` | `string[]` | No | Limit results to only those run on the specified framework. |
+| `device_group` | `string` | No | If source is rdc, return results only for the specified device group. Available values are: - private - public |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `test_cases` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `statuses` | `object \| null` | No | — |
+| `avg_runtime` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="test_cases full type">
+
+```text
+{
+  name?: string | null,
+  statuses?: {
+    additionalProp1?: number | null,
+    additionalProp2?: number | null,
+    additionalProp3?: number | null
+  } | null,
+  total_runs?: number | null,
+  complete_rate?: number | null,
+  error_rate?: number | null,
+  fail_rate?: number | null,
+  pass_rate?: number | null,
+  avg_duration?: number | null,
+  median_duration?: number | null,
+  total_duration?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="statuses full type">
+
+```text
+{
+  additionalProp1?: number | null,
+  additionalProp2?: number | null,
+  additionalProp3?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTests
+
+`insights.listTests`
+
+Lists tests run in a period with their details (name, status, browser or device, build, duration, error), filtered and sorted; pages with limit and offset. source is vdc (virtual devices: desktop and mobile browsers, emulators, simulators) or rdc (real devices). org_id is your organization id (identity.get returns it).
+
+**Risk:** `read`
+
+```ts
+await corsair.saucelabs.api.insights.listTests({ source: 'vdc', org_id: '5f436681bbfc4d9ca4aef1eba49ea3b7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | Yes | Return results only for tests run in virtual device cloud or real device cloud. Supported values are: - rdc - Real Device Cloud - vdc - Virtual Device Cloud |
+| `org_id` | `string` | Yes | Return results only for the specified org_id. |
+| `user_id` | `string` | No | Return only jobs that belongs to the specified user_id. |
+| `group_id` | `string` | No | Return results only for the specified group_id. |
+| `team_id` | `string` | No | Return results only for the specified team_id. |
+| `build` | `string[]` | No | Limit results to those grouped by this build name. |
+| `os` | `string[]` | No | Limit results to only those run on the specified operating systems. |
+| `device` | `string[]` | No | Limit results to only those run on the specified device. |
+| `browser` | `string[]` | No | Limit results to only those run on the specified browsers. |
+| `tag` | `string[]` | No | Limit results to only those run on the specified tag. |
+| `tag_filter_mode` | `string` | No | It changes the default behavior of tag filters: when you add multiple tag filters, the default behavior is or. When you add tag_filter_mode=and, the results are limited to only those with all tags provided. Available values are: - and - orDefault value is or. |
+| `error` | `string[]` | No | Limit results to only those that threw the specified error message. |
+| `name` | `string` | No | Limit results to only those with the specified name. |
+| `start` | `string` | No | The starting date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `end` | `string` | No | The ending date of the period during which the test runs executed, in YYYY-MM-DDTHH:mm:ssZ (UTC) format. |
+| `limit` | `number` | No | Identifies the number of records to return. Default value is 50. |
+| `offset` | `number` | No | Specifies the number of items to be skipped from the beginning of the list. Default value is 0. |
+| `sort_by` | `string` | No | Sort the dataset by the specified value. Available values are: - duration - creation_timeDefault value is creation_time. |
+| `sort` | `string` | No | Sort the dataset in ascending or descending order. Available values are: - asc - descDefault value is desc. |
+| `automation_backend` | `string[]` | No | Limit results to only those run on the specified framework. |
+| `device_group` | `string` | No | If source is rdc, return results only for the specified device group. Available values are: - private - public |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `statuses` | `object \| null` | No | — |
+| `max_duration` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  creation_time?: string | null,
+  modification_time?: string | null,
+  error?: string | null,
+  passed?: boolean | null,
+  browser_normalized?: string | null,
+  os_normalized?: string | null,
+  device_name?: string | null,
+  device_group?: string | null,
+  build?: string | null,
+  automation_backend?: string | null,
+  duration?: number | null,
+  tags?: string[] | null,
+  owner?: string | null,
+  ancestor?: string | null,
+  user_id?: string | null,
+  team_id?: string | null,
+  group_id?: string | null,
+  org_id?: string | null,
+  start_time?: string | null,
+  end_time?: string | null,
+  deletion_time?: string | null,
+  is_expired?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="statuses full type">
+
+```text
+{
+  additionalProp1?: number | null,
+  additionalProp2?: number | null,
+  additionalProp3?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

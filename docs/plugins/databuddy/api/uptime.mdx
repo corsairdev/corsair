@@ -1,0 +1,431 @@
+---
+title: "Databuddy API: Uptime"
+sidebarTitle: "Uptime"
+description: "Databuddy API reference for Uptime: 10 `databuddy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Databuddy API reference](/plugins/databuddy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createSchedule
+
+`uptime.createSchedule`
+
+Creates an uptime monitor. Requires write:monitors scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.uptime.createSchedule({ url: 'https://example.com', granularity: 'minute' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `organizationId` | `string` | No | — |
+| `websiteId` | `string` | No | — |
+| `granularity` | `minute \| five_minutes \| ten_minutes \| thirty_minutes \| hour \| six_hours \| twelve_hours \| day` | Yes | — |
+| `timeout` | `number` | No | — |
+| `cacheBust` | `boolean` | No | — |
+| `isPublic` | `boolean` | No | — |
+| `alerts` | `object` | No | Who hears when this monitor goes down: uptime alert IDs to add it to, and whether to email the caller. Omit to add it to the organization's main uptime alert, or, when there is none, to an alert that emails the caller. |
+
+<AccordionGroup>
+<Accordion title="alerts full type">
+
+```text
+{
+  alarmIds: string[],
+  emailMe: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleId` | `string` | No | — |
+| `url` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `granularity` | `string` | No | — |
+| `alerts` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="alerts full type">
+
+```text
+{
+  alarmIds?: string[],
+  skipped?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteSchedule
+
+`uptime.deleteSchedule`
+
+Deletes an uptime schedule. Requires write:monitors scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.uptime.deleteSchedule({ scheduleId: 'schedule_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## getSchedule
+
+`uptime.getSchedule`
+
+Returns schedule with BullMQ scheduler status. Requires read:monitors scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.uptime.getSchedule({ scheduleId: 'schedule_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `websiteId` | `string \| null` | No | — |
+| `organizationId` | `string` | No | — |
+| `url` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `granularity` | `string` | No | — |
+| `isPaused` | `boolean` | No | — |
+| `isPublic` | `boolean` | No | — |
+| `timeout` | `number \| null` | No | — |
+| `cacheBust` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+| `schedulerStatus` | `string` | No | — |
+| `website` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="website full type">
+
+```text
+{
+  id?: string,
+  name?: string | null,
+  domain?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getScheduleByWebsiteId
+
+`uptime.getScheduleByWebsiteId`
+
+Returns uptime schedule for a website with BullMQ scheduler status. Requires read:monitors scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.uptime.getScheduleByWebsiteId({ websiteId: 'web_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `websiteId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `websiteId` | `string \| null` | No | — |
+| `organizationId` | `string` | No | — |
+| `url` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `granularity` | `string` | No | — |
+| `isPaused` | `boolean` | No | — |
+| `isPublic` | `boolean` | No | — |
+| `timeout` | `number \| null` | No | — |
+| `cacheBust` | `boolean` | No | — |
+| `createdAt` | `string` | No | — |
+| `updatedAt` | `string` | No | — |
+| `schedulerStatus` | `string` | No | — |
+| `website` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="website full type">
+
+```text
+{
+  id?: string,
+  name?: string | null,
+  domain?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSchedules
+
+`uptime.listSchedules`
+
+Returns uptime schedules for one organization or all accessible organizations. Requires read:monitors scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.databuddy.api.uptime.listSchedules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string,
+  websiteId?: string | null,
+  organizationId?: string,
+  url?: string,
+  name?: string | null,
+  granularity?: string,
+  isPaused?: boolean,
+  isPublic?: boolean,
+  timeout?: number | null,
+  cacheBust?: boolean,
+  createdAt?: string,
+  updatedAt?: string,
+  website?: {
+    id?: string,
+    name?: string | null,
+    domain?: string
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## manualCheck
+
+`uptime.manualCheck`
+
+Triggers an immediate uptime check for a monitor. Monitor must not be paused. Requires write:monitors scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.uptime.manualCheck({ scheduleId: 'schedule_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## pauseSchedule
+
+`uptime.pauseSchedule`
+
+Pauses an uptime schedule. Requires write:monitors scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.uptime.pauseSchedule({ scheduleId: 'schedule_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+| `isPaused` | `boolean` | No | — |
+
+
+
+---
+
+## resumeSchedule
+
+`uptime.resumeSchedule`
+
+Resumes an uptime schedule. Requires write:monitors scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.uptime.resumeSchedule({ scheduleId: 'schedule_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+| `isPaused` | `boolean` | No | — |
+
+
+
+---
+
+## transfer
+
+`uptime.transfer`
+
+Transfers an uptime monitor to another organization. Requires write:monitors scope on source and target.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.databuddy.api.uptime.transfer({ scheduleId: 'schedule_123', targetOrganizationId: 'org_456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleId` | `string` | Yes | — |
+| `targetOrganizationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## updateSchedule
+
+`uptime.updateSchedule`
+
+Updates an uptime schedule. Requires write:monitors scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.databuddy.api.uptime.updateSchedule({ scheduleId: 'schedule_123', granularity: 'five_minutes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleId` | `string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `granularity` | `minute \| five_minutes \| ten_minutes \| thirty_minutes \| hour \| six_hours \| twelve_hours \| day` | No | — |
+| `timeout` | `number \| null` | No | — |
+| `cacheBust` | `boolean` | No | — |
+| `isPublic` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleId` | `string` | No | — |
+| `url` | `string` | No | — |
+| `name` | `string \| null` | No | — |
+| `granularity` | `string` | No | — |
+
+
+
+---
+

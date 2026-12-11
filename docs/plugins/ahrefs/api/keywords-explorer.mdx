@@ -1,0 +1,397 @@
+---
+title: "Ahrefs API: Keywords Explorer"
+sidebarTitle: "Keywords Explorer"
+description: "Ahrefs API reference for Keywords Explorer: 6 `ahrefs.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ahrefs API reference](/plugins/ahrefs/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## matchingTerms
+
+`keywordsExplorer.matchingTerms`
+
+Find keyword ideas that contain the seed keywords
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.keywordsExplorer.matchingTerms({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `string` | Yes | A comma-separated list of columns to return. |
+| `where` | `string` | No | Filter expression as a JSON string; see the Ahrefs API docs for the fields this endpoint accepts. |
+| `order_by` | `string` | No | A column to order results by. |
+| `limit` | `number` | No | The number of results to return. |
+| `timeout` | `number` | No | A manual timeout duration in seconds. |
+| `keyword_list_id` | `number` | No | The id of an existing keyword list. |
+| `keywords` | `string` | No | A comma-separated list of keywords to show metrics for. |
+| `country` | `string \| all` | Yes | A country code, or all for matching terms across all locations. |
+| `terms` | `all \| questions \| global` | No | All keyword ideas (all), questions (questions), or global terms including translations (global). |
+| `match_mode` | `terms \| phrase` | No | Keyword ideas contain the words from your query in any order (terms) or in the exact order they are written (phrase). |
+| `output` | `json` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keywords` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="keywords full type">
+
+```text
+{
+  country?: string | null,
+  cpc?: number | null,
+  cps?: number | null,
+  difficulty?: number | null,
+  first_seen?: string | null,
+  global_traffic_potential?: number | null,
+  global_volume?: number | null,
+  intents?: Record<string, any> | null,
+  keyword?: string | null,
+  parent_topic?: string | null,
+  serp_features?: string[] | null,
+  serp_last_update?: string | null,
+  traffic_potential?: number | null,
+  volume?: number | null,
+  volume_desktop_pct?: number | null,
+  volume_mobile_pct?: number | null,
+  volume_monthly?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## overview
+
+`keywordsExplorer.overview`
+
+Get keyword metrics such as volume, difficulty, CPC, clicks, and traffic potential
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.keywordsExplorer.overview({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeout` | `number` | No | — |
+| `limit` | `number` | No | Defaults to 1000. |
+| `order_by` | `string` | No | — |
+| `where` | `string` | No | — |
+| `select` | `string` | Yes | — |
+| `volume_monthly_date_to` | `string` | No | — |
+| `volume_monthly_date_from` | `string` | No | — |
+| `mode` | `exact \| prefix \| domain \| subdomains` | No | — |
+| `target_mode` | `exact \| prefix \| domain \| subdomains` | No | — |
+| `target` | `string` | No | — |
+| `target_position` | `in_top10 \| in_top100` | No | — |
+| `country` | `string \| all` | Yes | — |
+| `keywords` | `string \| string[]` | No | — |
+| `keyword_list_id` | `number` | No | — |
+| `output` | `json` | No | Defaults to "json". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keywords` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="keywords full type">
+
+```text
+{
+  clicks?: number | null,
+  cpc?: number | null,
+  cps?: number | null,
+  difficulty?: number | null,
+  first_seen?: string | null,
+  global_volume?: number | null,
+  intents?: {
+    informational?: boolean,
+    navigational?: boolean,
+    commercial?: boolean,
+    transactional?: boolean,
+    branded?: boolean,
+    local?: boolean
+  } | null,
+  keyword?: string | null,
+  parent_topic?: string | null,
+  parent_volume?: number | null,
+  searches_pct_clicks_organic_and_paid?: number | null,
+  searches_pct_clicks_organic_only?: number | null,
+  searches_pct_clicks_paid_only?: number | null,
+  serp_features?: string[],
+  serp_last_update?: string | null,
+  traffic_potential?: number | null,
+  volume?: number | null,
+  volume_desktop_pct?: number | null,
+  volume_mobile_pct?: number | null,
+  volume_monthly?: number | null,
+  volume_monthly_history?: Record<string, any>[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## relatedTerms
+
+`keywordsExplorer.relatedTerms`
+
+Find related keyword ideas that top pages also rank for or talk about
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.keywordsExplorer.relatedTerms({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `string` | Yes | A comma-separated list of columns to return. |
+| `where` | `string` | No | Filter expression as a JSON string; see the Ahrefs API docs for the fields this endpoint accepts. |
+| `order_by` | `string` | No | A column to order results by. |
+| `limit` | `number` | No | The number of results to return. |
+| `timeout` | `number` | No | A manual timeout duration in seconds. |
+| `keyword_list_id` | `number` | No | The id of an existing keyword list. |
+| `keywords` | `string` | No | A comma-separated list of keywords to show metrics for. |
+| `country` | `string` | Yes | A two-letter country code (ISO 3166-1 alpha-2). |
+| `terms` | `all \| also_rank_for \| also_talk_about` | No | Related keywords which top-ranking pages also rank for (also_rank_for), additional keywords frequently mentioned in top-ranking pages (also_talk_about), or comb |
+| `view_for` | `top_10 \| top_100` | No | View keywords for the top 10 or top 100 ranking pages. |
+| `output` | `json` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keywords` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="keywords full type">
+
+```text
+{
+  country?: string | null,
+  cpc?: number | null,
+  cps?: number | null,
+  difficulty?: number | null,
+  first_seen?: string | null,
+  global_traffic_potential?: number | null,
+  global_volume?: number | null,
+  intents?: Record<string, any> | null,
+  keyword?: string | null,
+  parent_topic?: string | null,
+  serp_features?: string[] | null,
+  serp_last_update?: string | null,
+  traffic_potential?: number | null,
+  volume?: number | null,
+  volume_desktop_pct?: number | null,
+  volume_mobile_pct?: number | null,
+  volume_monthly?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchSuggestions
+
+`keywordsExplorer.searchSuggestions`
+
+Get search autocomplete suggestions for seed keywords
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.keywordsExplorer.searchSuggestions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `string` | Yes | A comma-separated list of columns to return. |
+| `where` | `string` | No | Filter expression as a JSON string; see the Ahrefs API docs for the fields this endpoint accepts. |
+| `order_by` | `string` | No | A column to order results by. |
+| `limit` | `number` | No | The number of results to return. |
+| `timeout` | `number` | No | A manual timeout duration in seconds. |
+| `keyword_list_id` | `number` | No | The id of an existing keyword list. |
+| `keywords` | `string` | No | A comma-separated list of keywords to show metrics for. |
+| `country` | `string` | Yes | A two-letter country code (ISO 3166-1 alpha-2). |
+| `output` | `json` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keywords` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="keywords full type">
+
+```text
+{
+  country?: string | null,
+  cpc?: number | null,
+  cps?: number | null,
+  difficulty?: number | null,
+  first_seen?: string | null,
+  global_traffic_potential?: number | null,
+  global_volume?: number | null,
+  intents?: Record<string, any> | null,
+  keyword?: string | null,
+  parent_topic?: string | null,
+  serp_features?: string[] | null,
+  serp_last_update?: string | null,
+  traffic_potential?: number | null,
+  volume?: number | null,
+  volume_desktop_pct?: number | null,
+  volume_mobile_pct?: number | null,
+  volume_monthly?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## volumeByCountry
+
+`keywordsExplorer.volumeByCountry`
+
+Get search volume for keywords in each country
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.keywordsExplorer.volumeByCountry({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `string` | No | A comma-separated list of fields to return. |
+| `order_by` | `string` | No | A field to order the results by, with optional direction. |
+| `limit` | `number` | No | The number of results to return. |
+| `offset` | `number` | No | The number of results to skip. |
+| `keyword_list_id` | `number` | No | The id of an existing keyword list. |
+| `keyword` | `string` | No | A comma-separated list of keywords to show metrics for. |
+| `countries` | `string` | No | A comma-separated list of two-letter country codes (ISO 3166-1 alpha-2). |
+| `volume_monthly_date_from` | `string` | No | The start date in YYYY-MM-DD format for retrieving historical monthly search volumes in the volume_monthly_history field. |
+| `volume_monthly_date_to` | `string` | No | The end date in YYYY-MM-DD format for retrieving historical monthly search volumes in the volume_monthly_history field. |
+| `output` | `json` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="countries full type">
+
+```text
+{
+  country?: string | null,
+  cpc?: number | null,
+  difficulty?: number | null,
+  growth_rate_12m?: number | null,
+  has_serp?: boolean | null,
+  top_keyword?: string | null,
+  top_page?: string | null,
+  top_page_title?: string | null,
+  traffic_potential?: number | null,
+  volume?: number | null,
+  volume_monthly_history?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## volumeHistory
+
+`keywordsExplorer.volumeHistory`
+
+Get monthly search volume history for a keyword
+
+**Risk:** `read`
+
+```ts
+await corsair.ahrefs.api.keywordsExplorer.volumeHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | Yes | The keyword to show metrics for. |
+| `country` | `string \| all` | Yes | A country code, or all for all locations. |
+| `date_from` | `string` | No | The start date of the historical period in YYYY-MM-DD format. |
+| `date_to` | `string` | No | The end date of the historical period in YYYY-MM-DD format. |
+| `output` | `json` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  date?: string | null,
+  volume?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

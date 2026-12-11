@@ -1,0 +1,692 @@
+---
+title: "Taggun API: Simple"
+sidebarTitle: "Simple"
+description: "Taggun API reference for Simple: 3 `taggun.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Taggun API reference](/plugins/taggun/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## encoded
+
+`simple.encoded`
+
+Scan a base64-encoded receipt or invoice and return the four core fields; each call is one billable scan
+
+**Risk:** `write`
+
+```ts
+await corsair.taggun.api.simple.encoded({ image: '<base64 of the document>', filename: 'receipt.jpg', contentType: 'image/jpeg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image` | `string` | Yes | Base64-encoded file content. The field is named `image` for legacy reasons but accepts any supported type, including PDF. |
+| `filename` | `string` | Yes | File name, used to tell Taggun the document type. |
+| `contentType` | `string` | Yes | File content type, for example `image/jpeg` or `application/pdf`. |
+| `language` | `string` | No | Two-letter language hint; leave empty for auto-detection. Taggun documents en, es, fr, jp, he/iw, et, lv, lt, fi, el, zh, th, ar and kh, recommends it for ar, kh, th and he, and ignores a code it does not act on. |
+| `near` | `string` | No | A location to help merchant search, typically city, state, country. |
+| `ipAddress` | `string` | No | End user IP address, used for a GeoIP lookup. |
+| `ignoreMerchantName` | `string` | No | Ignore this merchant name if detected, e.g. a customer name mistaken for the merchant. |
+| `refresh` | `boolean` | No | Force reprocessing when the receipt is already stored. Costs a scan either way. |
+| `incognito` | `boolean` | No | Do not store the receipt: Taggun's per-request storage opt-out. |
+| `userId` | `string` | No | End-user identifier; duplicate checks compare across users with this. |
+| `containerId` | `string` | No | Scope duplicate and similarity checks to scans with the same value; omit to compare account-wide. |
+| `subAccountId` | `string` | No | Attribute usage to a subdivision of your account for reporting. |
+| `referenceId` | `string` | No | Your own identifier for this submission, used by similarity checks and feedback. |
+| `extractTime` | `boolean` | No | Return the receipt time when found; otherwise Taggun sets it to 12:00:00.000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalAmount` | `object` | No | — |
+| `taxAmount` | `object` | No | — |
+| `confidenceLevel` | `number` | No | — |
+| `date` | `object` | No | — |
+| `merchantName` | `object` | No | — |
+| `merchantAddress` | `object` | No | — |
+| `merchantCity` | `object` | No | — |
+| `merchantState` | `object` | No | — |
+| `merchantCountryCode` | `object` | No | — |
+| `merchantPostalCode` | `object` | No | — |
+| `merchantTypes` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="totalAmount full type">
+
+```text
+{
+  data?: number,
+  confidenceLevel?: number,
+  text?: string,
+  index?: number,
+  keyword?: string,
+  currencyCode?: string,
+  regions?: {
+    x: number,
+    y: number
+  }[][]
+}
+```
+</Accordion>
+
+<Accordion title="taxAmount full type">
+
+```text
+{
+  data?: number,
+  confidenceLevel?: number,
+  text?: string,
+  index?: number,
+  keyword?: string,
+  currencyCode?: string,
+  regions?: {
+    x: number,
+    y: number
+  }[][]
+}
+```
+</Accordion>
+
+<Accordion title="date full type">
+
+```text
+{
+  data?: string,
+  confidenceLevel?: number,
+  text?: string,
+  index?: number,
+  keyword?: string,
+  currencyCode?: string,
+  regions?: {
+    x: number,
+    y: number
+  }[][]
+}
+```
+</Accordion>
+
+<Accordion title="merchantName full type">
+
+```text
+{
+  data?: string,
+  confidenceLevel?: number,
+  text?: string,
+  index?: number,
+  keyword?: string,
+  currencyCode?: string,
+  regions?: {
+    x: number,
+    y: number
+  }[][]
+}
+```
+</Accordion>
+
+<Accordion title="merchantAddress full type">
+
+```text
+{
+  data?: string,
+  confidenceLevel?: number,
+  text?: string,
+  index?: number,
+  keyword?: string,
+  currencyCode?: string,
+  regions?: {
+    x: number,
+    y: number
+  }[][]
+}
+```
+</Accordion>
+
+<Accordion title="merchantCity full type">
+
+```text
+{
+  data?: string,
+  confidenceLevel?: number,
+  text?: string,
+  index?: number,
+  keyword?: string,
+  currencyCode?: string,
+  regions?: {
+    x: number,
+    y: number
+  }[][]
+}
+```
+</Accordion>
+
+<Accordion title="merchantState full type">
+
+```text
+{
+  data?: string,
+  confidenceLevel?: number,
+  text?: string,
+  index?: number,
+  keyword?: string,
+  currencyCode?: string,
+  regions?: {
+    x: number,
+    y: number
+  }[][]
+}
+```
+</Accordion>
+
+<Accordion title="merchantCountryCode full type">
+
+```text
+{
+  data?: string,
+  confidenceLevel?: number,
+  text?: string,
+  index?: number,
+  keyword?: string,
+  currencyCode?: string,
+  regions?: {
+    x: number,
+    y: number
+  }[][]
+}
+```
+</Accordion>
+
+<Accordion title="merchantPostalCode full type">
+
+```text
+{
+  data?: string,
+  confidenceLevel?: number,
+  text?: string,
+  index?: number,
+  keyword?: string,
+  currencyCode?: string,
+  regions?: {
+    x: number,
+    y: number
+  }[][]
+}
+```
+</Accordion>
+
+<Accordion title="merchantTypes full type">
+
+```text
+{
+  data?: string[],
+  confidenceLevel?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## file
+
+`simple.file`
+
+Scan an uploaded receipt or invoice file and return the four core fields; each call is one billable scan
+
+**Risk:** `write`
+
+```ts
+await corsair.taggun.api.simple.file({ file: new File([bytes], 'receipt.jpg', { type: 'image/jpeg' }) });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `custom` | Yes | The receipt or invoice, under 20 MB: PDF, JPG, PNG, GIF or HEIC. A `File` carries its own name and type, so prefer it over a bare `Blob`. |
+| `language` | `string` | No | Two-letter language hint; leave empty for auto-detection. Taggun documents en, es, fr, jp, he/iw, et, lv, lt, fi, el, zh, th, ar and kh, recommends it for ar, kh, th and he, and ignores a code it does not act on. |
+| `near` | `string` | No | A location to help merchant search, typically city, state, country. |
+| `ipAddress` | `string` | No | End user IP address, used for a GeoIP lookup. |
+| `ignoreMerchantName` | `string` | No | Ignore this merchant name if detected, e.g. a customer name mistaken for the merchant. |
+| `refresh` | `boolean` | No | Force reprocessing when the receipt is already stored. Costs a scan either way. |
+| `incognito` | `boolean` | No | Do not store the receipt: Taggun's per-request storage opt-out. |
+| `userId` | `string` | No | End-user identifier; duplicate checks compare across users with this. |
+| `containerId` | `string` | No | Scope duplicate and similarity checks to scans with the same value; omit to compare account-wide. |
+| `subAccountId` | `string` | No | Attribute usage to a subdivision of your account for reporting. |
+| `referenceId` | `string` | No | Your own identifier for this submission, used by similarity checks and feedback. |
+| `extractTime` | `boolean` | No | Return the receipt time when found; otherwise Taggun sets it to 12:00:00.000. |
+
+The file must be under 20 MB. The request-size limit counts multipart framing, so a file at the limit plus its boundaries is a 413.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalAmount` | `object` | No | — |
+| `taxAmount` | `object` | No | — |
+| `confidenceLevel` | `number` | No | — |
+| `date` | `object` | No | — |
+| `merchantName` | `object` | No | — |
+| `merchantAddress` | `object` | No | — |
+| `merchantCity` | `object` | No | — |
+| `merchantState` | `object` | No | — |
+| `merchantCountryCode` | `object` | No | — |
+| `merchantPostalCode` | `object` | No | — |
+| `merchantTypes` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="totalAmount full type">
+
+```text
+{
+  data?: number,
+  confidenceLevel?: number,
+  text?: string,
+  index?: number,
+  keyword?: string,
+  currencyCode?: string,
+  regions?: {
+    x: number,
+    y: number
+  }[][]
+}
+```
+</Accordion>
+
+<Accordion title="taxAmount full type">
+
+```text
+{
+  data?: number,
+  confidenceLevel?: number,
+  text?: string,
+  index?: number,
+  keyword?: string,
+  currencyCode?: string,
+  regions?: {
+    x: number,
+    y: number
+  }[][]
+}
+```
+</Accordion>
+
+<Accordion title="date full type">
+
+```text
+{
+  data?: string,
+  confidenceLevel?: number,
+  text?: string,
+  index?: number,
+  keyword?: string,
+  currencyCode?: string,
+  regions?: {
+    x: number,
+    y: number
+  }[][]
+}
+```
+</Accordion>
+
+<Accordion title="merchantName full type">
+
+```text
+{
+  data?: string,
+  confidenceLevel?: number,
+  text?: string,
+  index?: number,
+  keyword?: string,
+  currencyCode?: string,
+  regions?: {
+    x: number,
+    y: number
+  }[][]
+}
+```
+</Accordion>
+
+<Accordion title="merchantAddress full type">
+
+```text
+{
+  data?: string,
+  confidenceLevel?: number,
+  text?: string,
+  index?: number,
+  keyword?: string,
+  currencyCode?: string,
+  regions?: {
+    x: number,
+    y: number
+  }[][]
+}
+```
+</Accordion>
+
+<Accordion title="merchantCity full type">
+
+```text
+{
+  data?: string,
+  confidenceLevel?: number,
+  text?: string,
+  index?: number,
+  keyword?: string,
+  currencyCode?: string,
+  regions?: {
+    x: number,
+    y: number
+  }[][]
+}
+```
+</Accordion>
+
+<Accordion title="merchantState full type">
+
+```text
+{
+  data?: string,
+  confidenceLevel?: number,
+  text?: string,
+  index?: number,
+  keyword?: string,
+  currencyCode?: string,
+  regions?: {
+    x: number,
+    y: number
+  }[][]
+}
+```
+</Accordion>
+
+<Accordion title="merchantCountryCode full type">
+
+```text
+{
+  data?: string,
+  confidenceLevel?: number,
+  text?: string,
+  index?: number,
+  keyword?: string,
+  currencyCode?: string,
+  regions?: {
+    x: number,
+    y: number
+  }[][]
+}
+```
+</Accordion>
+
+<Accordion title="merchantPostalCode full type">
+
+```text
+{
+  data?: string,
+  confidenceLevel?: number,
+  text?: string,
+  index?: number,
+  keyword?: string,
+  currencyCode?: string,
+  regions?: {
+    x: number,
+    y: number
+  }[][]
+}
+```
+</Accordion>
+
+<Accordion title="merchantTypes full type">
+
+```text
+{
+  data?: string[],
+  confidenceLevel?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## url
+
+`simple.url`
+
+Scan a receipt at an HTTPS URL and return the four core fields with confidence levels; each call is one billable scan and the receipt is stored unless `incognito` is set
+
+**Risk:** `write`
+
+```ts
+await corsair.taggun.api.simple.url({ url: 'https://files.readme.io/01cb130cf982ea1e0aec6ae8c39eab9f736cc3ecbbd1ef885c278ace6d364b26-example-file.png', incognito: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | HTTPS URL of the receipt or invoice, reachable by Taggun. Only https is accepted; localhost, loopback, link-local and private-network targets are rejected. |
+| `headers` | `Record<string, string>` | No | Headers to forward when fetching a protected HTTPS URL the document is hosted at. |
+| `language` | `string` | No | Two-letter language hint; leave empty for auto-detection. Taggun documents en, es, fr, jp, he/iw, et, lv, lt, fi, el, zh, th, ar and kh, recommends it for ar, kh, th and he, and ignores a code it does not act on. |
+| `near` | `string` | No | A location to help merchant search, typically city, state, country. |
+| `ipAddress` | `string` | No | End user IP address, used for a GeoIP lookup. |
+| `ignoreMerchantName` | `string` | No | Ignore this merchant name if detected, e.g. a customer name mistaken for the merchant. |
+| `refresh` | `boolean` | No | Force reprocessing when the receipt is already stored. Costs a scan either way. |
+| `incognito` | `boolean` | No | Do not store the receipt: Taggun's per-request storage opt-out. |
+| `userId` | `string` | No | End-user identifier; duplicate checks compare across users with this. |
+| `containerId` | `string` | No | Scope duplicate and similarity checks to scans with the same value; omit to compare account-wide. |
+| `subAccountId` | `string` | No | Attribute usage to a subdivision of your account for reporting. |
+| `referenceId` | `string` | No | Your own identifier for this submission, used by similarity checks and feedback. |
+| `extractTime` | `boolean` | No | Return the receipt time when found; otherwise Taggun sets it to 12:00:00.000. |
+
+Only https URLs are accepted, and localhost, loopback, link-local and private-network hosts are rejected before the request is sent. `incognito` keeps the receipt out of Taggun storage.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalAmount` | `object` | No | — |
+| `taxAmount` | `object` | No | — |
+| `confidenceLevel` | `number` | No | — |
+| `date` | `object` | No | — |
+| `merchantName` | `object` | No | — |
+| `merchantAddress` | `object` | No | — |
+| `merchantCity` | `object` | No | — |
+| `merchantState` | `object` | No | — |
+| `merchantCountryCode` | `object` | No | — |
+| `merchantPostalCode` | `object` | No | — |
+| `merchantTypes` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="totalAmount full type">
+
+```text
+{
+  data?: number,
+  confidenceLevel?: number,
+  text?: string,
+  index?: number,
+  keyword?: string,
+  currencyCode?: string,
+  regions?: {
+    x: number,
+    y: number
+  }[][]
+}
+```
+</Accordion>
+
+<Accordion title="taxAmount full type">
+
+```text
+{
+  data?: number,
+  confidenceLevel?: number,
+  text?: string,
+  index?: number,
+  keyword?: string,
+  currencyCode?: string,
+  regions?: {
+    x: number,
+    y: number
+  }[][]
+}
+```
+</Accordion>
+
+<Accordion title="date full type">
+
+```text
+{
+  data?: string,
+  confidenceLevel?: number,
+  text?: string,
+  index?: number,
+  keyword?: string,
+  currencyCode?: string,
+  regions?: {
+    x: number,
+    y: number
+  }[][]
+}
+```
+</Accordion>
+
+<Accordion title="merchantName full type">
+
+```text
+{
+  data?: string,
+  confidenceLevel?: number,
+  text?: string,
+  index?: number,
+  keyword?: string,
+  currencyCode?: string,
+  regions?: {
+    x: number,
+    y: number
+  }[][]
+}
+```
+</Accordion>
+
+<Accordion title="merchantAddress full type">
+
+```text
+{
+  data?: string,
+  confidenceLevel?: number,
+  text?: string,
+  index?: number,
+  keyword?: string,
+  currencyCode?: string,
+  regions?: {
+    x: number,
+    y: number
+  }[][]
+}
+```
+</Accordion>
+
+<Accordion title="merchantCity full type">
+
+```text
+{
+  data?: string,
+  confidenceLevel?: number,
+  text?: string,
+  index?: number,
+  keyword?: string,
+  currencyCode?: string,
+  regions?: {
+    x: number,
+    y: number
+  }[][]
+}
+```
+</Accordion>
+
+<Accordion title="merchantState full type">
+
+```text
+{
+  data?: string,
+  confidenceLevel?: number,
+  text?: string,
+  index?: number,
+  keyword?: string,
+  currencyCode?: string,
+  regions?: {
+    x: number,
+    y: number
+  }[][]
+}
+```
+</Accordion>
+
+<Accordion title="merchantCountryCode full type">
+
+```text
+{
+  data?: string,
+  confidenceLevel?: number,
+  text?: string,
+  index?: number,
+  keyword?: string,
+  currencyCode?: string,
+  regions?: {
+    x: number,
+    y: number
+  }[][]
+}
+```
+</Accordion>
+
+<Accordion title="merchantPostalCode full type">
+
+```text
+{
+  data?: string,
+  confidenceLevel?: number,
+  text?: string,
+  index?: number,
+  keyword?: string,
+  currencyCode?: string,
+  regions?: {
+    x: number,
+    y: number
+  }[][]
+}
+```
+</Accordion>
+
+<Accordion title="merchantTypes full type">
+
+```text
+{
+  data?: string[],
+  confidenceLevel?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,68 @@
+---
+title: "Dialpad API: Faxline"
+sidebarTitle: "Faxline"
+description: "Dialpad API reference for Faxline: 1 `dialpad.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Dialpad API reference](/plugins/dialpad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assign
+
+`faxline.assign`
+
+Fax Line -- Assign. Assigns a fax line to a target. Target includes user and department. Depending on the chosen line type, the number will be taken from the company's reserved pool if there are available reserved numbers, otherwise numbers can be auto-assigned using a provided area code. Requires a company admin API key. Rate limit: 1200 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.faxline.assign({ body: {"line":{"number":"sample-value","type":"reserved"},"target":{"target_id":1,"target_type":"department"}} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  line: {
+    number: string,
+    type: reserved
+  } | {
+    area_code: string,
+    type: search
+  } | {
+    type: tollfree
+  },
+  target: {
+    target_id: number | string,
+    target_type: department | user
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `area_code` | `string \| null` | No | — |
+| `company_id` | `number \| string \| null` | No | — |
+| `number` | `string` | Yes | — |
+| `office_id` | `number \| string \| null` | No | — |
+| `target_id` | `number \| string \| null` | No | — |
+| `target_type` | `callcenter \| callrouter \| channel \| coachinggroup \| coachingteam \| department \| office \| room \| staffgroup \| unknown \| user \| string \| null` | No | — |
+
+
+
+---
+

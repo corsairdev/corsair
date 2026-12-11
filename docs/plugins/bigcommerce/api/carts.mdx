@@ -1,0 +1,2330 @@
+---
+title: "BigCommerce API: Carts"
+sidebarTitle: "Carts"
+description: "BigCommerce API reference for Carts: 21 `bigcommerce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BigCommerce API reference](/plugins/bigcommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addLineItems
+
+`carts.addLineItems`
+
+Add Cart Line Items. BigCommerce POST /v3/carts/&#123;cartId&#125;/items.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.carts.addLineItems({ cartId: 'c2367957-f266-57ff-853a-fbc233a23234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `string` | Yes | The identifier of a specific cart. |
+| `include` | `(redirect_urls \| line_items.physical_items.options \| line_items.digital_items.options \| line_items.physical_items.stock_position \| line_items.digital_items.stock_position \| promotions.banners)[]` | No | * `redirect_urls`: Create a direct link to a cart. This can be used for the /POST request for carts. * `line_items.physical_items.options`: The cart returns an abbreviated result. Use this to return physical items product options. To return the extended cart object, use in a /POST request. * `line_items.digital_items.options`: The cart returns an abbreviated result. Use this to return digital items product options. To return the extended cart object, use in a /POST request. * `line_items.physical_items.stock_position`: Returns backorder and stock availability details for physical items. * `line_items.digital_items.stock_position`: Returns backorder and stock availability details for digital items. Since digital products cannot be backordered, backorder values are always zero. * `promotions.banners`: Returns a list of eligible banners. |
+| `line_items` | `object[]` | No | — |
+| `gift_certificates` | `object[]` | No | — |
+| `custom_items` | `object[]` | No | — |
+| `version` | `number` | No | The cart version that you expect to apply the updates. If the provided version doesn't match the current cart version, you will receive a conflict error. This field is optional; if not provided, optimistic concurrency control will not apply. |
+
+<AccordionGroup>
+<Accordion title="line_items full type">
+
+```text
+{
+  quantity?: number,
+  product_id?: number,
+  list_price?: number,
+  variant_id?: number,
+  name?: string,
+  gift_wrapping?: {
+    wrap_together?: boolean,
+    wrap_details?: {
+      id?: number,
+      message?: string
+    }[]
+  }
+}[] | {
+  quantity: number,
+  product_id: number,
+  list_price?: number,
+  name?: string,
+  option_selections?: {
+    option_id?: number,
+    option_value?: number,
+    name?: string,
+    value?: string,
+    nameId?: number,
+    valueId?: number
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="gift_certificates full type">
+
+```text
+{
+  name: string,
+  theme: Birthday | Boy | Celebration | Christmas | General | Girl,
+  amount: number,
+  quantity: number,
+  sender: {
+    name?: string,
+    email?: string
+  },
+  recipient: {
+    name?: string,
+    email?: string
+  },
+  message?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_items full type">
+
+```text
+{
+  sku: string,
+  name: string,
+  quantity: number,
+  list_price: number,
+  image_url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A cart contains a collection of items, prices, discounts, etc. It does not contain customer-related data. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: number | null,
+  channel_id?: number | null,
+  email?: string | null,
+  currency?: {
+    code?: string | null
+  } | null,
+  tax_included?: boolean | null,
+  base_amount?: number | null,
+  discount_amount?: number | null,
+  manual_discount_amount?: number | null,
+  cart_amount?: number | null,
+  coupons?: {
+    code?: string | null,
+    id?: string | null,
+    coupon_type?: string | null,
+    discounted_amount?: number | null,
+    display_name?: string | null
+  }[] | null,
+  discounts?: {
+    id?: string | null,
+    discounted_amount?: number | null
+  }[] | null,
+  line_items?: {
+    physical_items?: (
+      {
+        id?: string | null,
+        parent_id?: string | null,
+        variant_id?: number | null,
+        product_id?: number | null,
+        added_by_attribute_id?: string | null | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        quantity?: number | null,
+        taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | number | null,
+          discounted_amount?: number | null
+        }[] | null,
+        coupons?: number | {
+          id?: number | null,
+          code?: string | null,
+          name?: string | null,
+          discountType?: number | null,
+          discountAmount?: number | null,
+          expiresDate?: number | null,
+          totalDiscount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        is_require_shipping?: boolean | null,
+        is_mutable?: boolean | null,
+        added_by_promotion?: boolean | null,
+        is_custom_price?: boolean | null,
+        giftWrapping?: {
+          name?: string | null,
+          message?: string | null,
+          amount?: number | null
+        } | null,
+        stock_position?: {
+          quantity_on_hand?: number | null,
+          quantity_backordered?: number | null,
+          quantity_out_of_stock?: number | null,
+          backorder_message?: string | null | null
+        } | null
+      }& any
+    )[] | null,
+    digital_items?: {
+      id?: string | null,
+      parent_id?: string | null,
+      variant_id?: number | null,
+      product_id?: number | null,
+      added_by_attribute_id?: string | null | null,
+      sku?: string | null,
+      name?: string | null,
+      url?: string | null,
+      quantity?: number | null,
+      taxable?: boolean | null,
+      image_url?: string | null,
+      discounts?: {
+        id?: string | number | null,
+        discounted_amount?: number | null
+      }[] | null,
+      coupons?: number | {
+        id?: number | null,
+        code?: string | null,
+        name?: string | null,
+        discountType?: number | null,
+        discountAmount?: number | null,
+        expiresDate?: number | null,
+        totalDiscount?: number | null
+      }[] | null,
+      discount_amount?: number | null,
+      coupon_amount?: number | null,
+      original_price?: number | null,
+      list_price?: number | null,
+      sale_price?: number | null,
+      extended_list_price?: number | null,
+      extended_sale_price?: number | null,
+      is_require_shipping?: boolean | null,
+      is_mutable?: boolean | null,
+      added_by_promotion?: boolean | null,
+      is_custom_price?: boolean | null,
+      download_file_urls?: string[] | null,
+      download_page_url?: string | null,
+      download_size?: string | null
+    }[] | null,
+    gift_certificates?: {
+      id?: string | null,
+      name?: string | null,
+      theme?: string | null,
+      amount?: number | null,
+      taxable?: boolean | null,
+      sender?: {
+        name?: string | null,
+        email?: string | null
+      } | null,
+      recipient?: {
+        name?: string | null,
+        email?: string | null
+      } | null,
+      message?: string | null
+    }[] | null,
+    custom_items?: {
+      id?: string | null,
+      sku?: string | null,
+      name?: string | null,
+      quantity?: string | null,
+      list_price?: string | null,
+      extended_list_price?: number | null,
+      image_url?: string | null
+    }[] | null
+  } | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  locale?: string | null,
+  promotions?: {
+    banners?: {
+      id?: string | null,
+      type?: string | null,
+      page?: string[] | null,
+      text?: string | null
+    } | null
+  } | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`carts.create`
+
+Create Cart. BigCommerce POST /v3/carts.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.carts.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `(redirect_urls \| line_items.physical_items.options \| line_items.digital_items.options \| line_items.physical_items.stock_position \| line_items.digital_items.stock_position \| promotions.banners)[]` | No | * `redirect_urls`: Create a direct link to a cart. This can be used for the /POST request for carts. * `line_items.physical_items.options`: The cart returns an abbreviated result. Use this to return physical items product options. To return the extended cart object, use in a /POST request. * `line_items.digital_items.options`: The cart returns an abbreviated result. Use this to return digital items product options. To return the extended cart object, use in a /POST request. * `line_items.physical_items.stock_position`: Returns backorder and stock availability details for physical items. * `line_items.digital_items.stock_position`: Returns backorder and stock availability details for digital items. Since digital products cannot be backordered, backorder values are always zero. * `promotions.banners`: Returns a list of eligible banners. |
+| `customer_id` | `number` | No | — |
+| `line_items` | `object[]` | No | — |
+| `custom_items` | `object[]` | No | — |
+| `gift_certificates` | `object[]` | No | — |
+| `channel_id` | `number` | No | The Channel ID. If no channel is specified, defaults to 1. |
+| `currency` | `object` | No | — |
+| `locale` | `string` | No | The locale of the cart. Accepts strings of format `xx` or `xx-YY`. Uses the [ISO-639 standard](https://www.iso.org/iso-639-language-codes.html) format. |
+
+<AccordionGroup>
+<Accordion title="line_items full type">
+
+```text
+(
+  {
+    quantity?: number,
+    product_id?: number,
+    list_price?: number,
+    variant_id?: number,
+    name?: string,
+    gift_wrapping?: {
+      wrap_together?: boolean,
+      wrap_details?: {
+        id?: number,
+        message?: string
+      }[]
+    }
+  } | {
+    quantity: number,
+    product_id: number,
+    list_price?: number,
+    name?: string,
+    option_selections?: {
+      option_id?: number,
+      option_value?: number,
+      name?: string,
+      value?: string,
+      nameId?: number,
+      valueId?: number
+    }[]
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="custom_items full type">
+
+```text
+{
+  sku: string,
+  name: string,
+  quantity: number,
+  list_price: number,
+  image_url?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="gift_certificates full type">
+
+```text
+{
+  name: string,
+  theme: Birthday | Boy | Celebration | Christmas | General | Girl,
+  amount: number,
+  quantity: number,
+  sender: {
+    name?: string,
+    email?: string
+  },
+  recipient: {
+    name?: string,
+    email?: string
+  },
+  message?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="currency full type">
+
+```text
+{
+  code?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A cart contains a collection of items, prices, discounts, etc. It does not contain customer-related data. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: number | null,
+  channel_id?: number | null,
+  email?: string | null,
+  currency?: {
+    code?: string | null
+  } | null,
+  tax_included?: boolean | null,
+  base_amount?: number | null,
+  discount_amount?: number | null,
+  manual_discount_amount?: number | null,
+  cart_amount?: number | null,
+  coupons?: {
+    code?: string | null,
+    id?: string | null,
+    coupon_type?: string | null,
+    discounted_amount?: number | null,
+    display_name?: string | null
+  }[] | null,
+  discounts?: {
+    id?: string | null,
+    discounted_amount?: number | null
+  }[] | null,
+  line_items?: {
+    physical_items?: (
+      {
+        id?: string | null,
+        parent_id?: string | null,
+        variant_id?: number | null,
+        product_id?: number | null,
+        added_by_attribute_id?: string | null | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        quantity?: number | null,
+        taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | number | null,
+          discounted_amount?: number | null
+        }[] | null,
+        coupons?: number | {
+          id?: number | null,
+          code?: string | null,
+          name?: string | null,
+          discountType?: number | null,
+          discountAmount?: number | null,
+          expiresDate?: number | null,
+          totalDiscount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        is_require_shipping?: boolean | null,
+        is_mutable?: boolean | null,
+        added_by_promotion?: boolean | null,
+        is_custom_price?: boolean | null,
+        giftWrapping?: {
+          name?: string | null,
+          message?: string | null,
+          amount?: number | null
+        } | null,
+        stock_position?: {
+          quantity_on_hand?: number | null,
+          quantity_backordered?: number | null,
+          quantity_out_of_stock?: number | null,
+          backorder_message?: string | null | null
+        } | null
+      }& any
+    )[] | null,
+    digital_items?: {
+      id?: string | null,
+      parent_id?: string | null,
+      variant_id?: number | null,
+      product_id?: number | null,
+      added_by_attribute_id?: string | null | null,
+      sku?: string | null,
+      name?: string | null,
+      url?: string | null,
+      quantity?: number | null,
+      taxable?: boolean | null,
+      image_url?: string | null,
+      discounts?: {
+        id?: string | number | null,
+        discounted_amount?: number | null
+      }[] | null,
+      coupons?: number | {
+        id?: number | null,
+        code?: string | null,
+        name?: string | null,
+        discountType?: number | null,
+        discountAmount?: number | null,
+        expiresDate?: number | null,
+        totalDiscount?: number | null
+      }[] | null,
+      discount_amount?: number | null,
+      coupon_amount?: number | null,
+      original_price?: number | null,
+      list_price?: number | null,
+      sale_price?: number | null,
+      extended_list_price?: number | null,
+      extended_sale_price?: number | null,
+      is_require_shipping?: boolean | null,
+      is_mutable?: boolean | null,
+      added_by_promotion?: boolean | null,
+      is_custom_price?: boolean | null,
+      download_file_urls?: string[] | null,
+      download_page_url?: string | null,
+      download_size?: string | null
+    }[] | null,
+    gift_certificates?: {
+      id?: string | null,
+      name?: string | null,
+      theme?: string | null,
+      amount?: number | null,
+      taxable?: boolean | null,
+      sender?: {
+        name?: string | null,
+        email?: string | null
+      } | null,
+      recipient?: {
+        name?: string | null,
+        email?: string | null
+      } | null,
+      message?: string | null
+    }[] | null,
+    custom_items?: {
+      id?: string | null,
+      sku?: string | null,
+      name?: string | null,
+      quantity?: string | null,
+      list_price?: string | null,
+      extended_list_price?: number | null,
+      image_url?: string | null
+    }[] | null
+  } | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  locale?: string | null,
+  promotions?: {
+    banners?: {
+      id?: string | null,
+      type?: string | null,
+      page?: string[] | null,
+      text?: string | null
+    } | null
+  } | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMetafield
+
+`carts.createMetafield`
+
+Create Cart Metafield. BigCommerce POST /v3/carts/&#123;cart_id&#125;/metafields.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.carts.createMetafield({
+	cart_id: '5745cffd-118d-516f-a6af-c0995c0edf33',
+	permission_set: 'app_only',
+	namespace: 'catalog_specs',
+	key: 'material',
+	value: 'organic cotton',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cart_id` | `string` | Yes | The ID of the `Cart` to which the transactions belong. |
+| `permission_set` | `app_only \| read \| write \| read_and_sf_access \| write_and_sf_access` | Yes | Determines the visibility and writeability of the field by other API consumers. \| Value \| Description \| \| :--- \| :--- \| \| `app_only` \| Private to the app that owns the field. \| \| `read` \| Visible to other API consumers. \| \| `write` \| Open for reading and writing by other API consumers. \| \| `read_and_sf_access` \| Visible to other API consumers, including on the storefront. \| \| `write_and_sf_access` \| Open for reading and writing by other API consumers, including on the storefront. \| |
+| `namespace` | `string` | Yes | Namespace for the metafield, for organizational purposes. |
+| `key` | `string` | Yes | The name of the field, for example: `location_id`, `color`. |
+| `value` | `string` | Yes | The value of the field, for example: `1`, `blue`. |
+| `description` | `string` | No | Description for the metafields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Allows app partners to write custom data to various resources in the API. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: string | null,
+  id?: string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  owner_client_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMetafields
+
+`carts.createMetafields`
+
+Create Multiple Metafields. BigCommerce POST /v3/carts/metafields.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.carts.createMetafields({
+	body: [{
+		permission_set: 'app_only',
+		namespace: 'catalog_specs',
+		key: 'material',
+		value: 'organic cotton',
+		resource_id: '24b50c86-5e17-5de2-a0d2-ea090875b6a3',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  permission_set: app_only | read | write | read_and_sf_access | write_and_sf_access,
+  namespace: string,
+  key: string,
+  value: string,
+  description?: string,
+  resource_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `any[] \| null` | No | Empty for 200 responses. |
+| `meta` | `object \| null` | No | Additional data about the response. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: string | null,
+  id?: string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  owner_client_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | null,
+  success?: number | null,
+  failed?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRedirectUrl
+
+`carts.createRedirectUrl`
+
+Create Cart Redirect URL. BigCommerce POST /v3/carts/&#123;cartId&#125;/redirect_urls.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.carts.createRedirectUrl({ cartId: 'c2367957-f266-57ff-853a-fbc233a23234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `string` | Yes | The identifier of a specific cart. |
+| `query_params` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query_params full type">
+
+```text
+{
+  key?: string,
+  value?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cart_url?: string | null,
+  checkout_url?: string | null,
+  embedded_checkout_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`carts.delete`
+
+Delete Cart. BigCommerce DELETE /v3/carts/&#123;cartId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.carts.delete({ cartId: 'c2367957-f266-57ff-853a-fbc233a23234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `string` | Yes | The identifier of a specific cart. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteLineItem
+
+`carts.deleteLineItem`
+
+Delete Cart Line Item. BigCommerce DELETE /v3/carts/&#123;cartId&#125;/items/&#123;itemId&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.carts.deleteLineItem({ cartId: 'c2367957-f266-57ff-853a-fbc233a23234', itemId: 'a41ad7ce-afd3-52ec-ac99-a2475bd08233' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `string` | Yes | The identifier of a specific cart. |
+| `itemId` | `string` | Yes | The ID of the line item. |
+| `include` | `(redirect_urls \| line_items.physical_items.options \| line_items.digital_items.options \| line_items.physical_items.stock_position \| line_items.digital_items.stock_position \| promotions.banners)[]` | No | * `redirect_urls`: Create a direct link to a cart. This can be used for the /POST request for carts. * `line_items.physical_items.options`: The cart returns an abbreviated result. Use this to return physical items product options. To return the extended cart object, use in a /POST request. * `line_items.digital_items.options`: The cart returns an abbreviated result. Use this to return digital items product options. To return the extended cart object, use in a /POST request. * `line_items.physical_items.stock_position`: Returns backorder and stock availability details for physical items. * `line_items.digital_items.stock_position`: Returns backorder and stock availability details for digital items. Since digital products cannot be backordered, backorder values are always zero. * `promotions.banners`: Returns a list of eligible banners. |
+| `version` | `number` | No | The cart version that you expect to apply the updates. If the provided version doesn't match the current cart version, you will receive a conflict error. This field is optional; if not provided, optimistic concurrency control will not apply. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: number | null,
+  channel_id?: number | null,
+  email?: string | null,
+  currency?: {
+    code?: string | null
+  } | null,
+  tax_included?: boolean | null,
+  base_amount?: number | null,
+  discount_amount?: number | null,
+  manual_discount_amount?: number | null,
+  cart_amount?: number | null,
+  coupons?: {
+    code?: string | null,
+    id?: string | null,
+    coupon_type?: string | null,
+    discounted_amount?: number | null,
+    display_name?: string | null
+  }[] | null,
+  discounts?: {
+    id?: string | null,
+    discounted_amount?: number | null
+  }[] | null,
+  line_items?: {
+    physical_items?: (
+      {
+        id?: string | null,
+        parent_id?: string | null,
+        variant_id?: number | null,
+        product_id?: number | null,
+        added_by_attribute_id?: string | null | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        quantity?: number | null,
+        taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | number | null,
+          discounted_amount?: number | null
+        }[] | null,
+        coupons?: number | {
+          id?: number | null,
+          code?: string | null,
+          name?: string | null,
+          discountType?: number | null,
+          discountAmount?: number | null,
+          expiresDate?: number | null,
+          totalDiscount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        is_require_shipping?: boolean | null,
+        is_mutable?: boolean | null,
+        added_by_promotion?: boolean | null,
+        is_custom_price?: boolean | null,
+        giftWrapping?: {
+          name?: string | null,
+          message?: string | null,
+          amount?: number | null
+        } | null,
+        stock_position?: {
+          quantity_on_hand?: number | null,
+          quantity_backordered?: number | null,
+          quantity_out_of_stock?: number | null,
+          backorder_message?: string | null | null
+        } | null
+      }& any
+    )[] | null,
+    digital_items?: {
+      id?: string | null,
+      parent_id?: string | null,
+      variant_id?: number | null,
+      product_id?: number | null,
+      added_by_attribute_id?: string | null | null,
+      sku?: string | null,
+      name?: string | null,
+      url?: string | null,
+      quantity?: number | null,
+      taxable?: boolean | null,
+      image_url?: string | null,
+      discounts?: {
+        id?: string | number | null,
+        discounted_amount?: number | null
+      }[] | null,
+      coupons?: number | {
+        id?: number | null,
+        code?: string | null,
+        name?: string | null,
+        discountType?: number | null,
+        discountAmount?: number | null,
+        expiresDate?: number | null,
+        totalDiscount?: number | null
+      }[] | null,
+      discount_amount?: number | null,
+      coupon_amount?: number | null,
+      original_price?: number | null,
+      list_price?: number | null,
+      sale_price?: number | null,
+      extended_list_price?: number | null,
+      extended_sale_price?: number | null,
+      is_require_shipping?: boolean | null,
+      is_mutable?: boolean | null,
+      added_by_promotion?: boolean | null,
+      is_custom_price?: boolean | null,
+      download_file_urls?: string[] | null,
+      download_page_url?: string | null,
+      download_size?: string | null
+    }[] | null,
+    gift_certificates?: {
+      id?: string | null,
+      name?: string | null,
+      theme?: string | null,
+      amount?: number | null,
+      taxable?: boolean | null,
+      sender?: {
+        name?: string | null,
+        email?: string | null
+      } | null,
+      recipient?: {
+        name?: string | null,
+        email?: string | null
+      } | null,
+      message?: string | null
+    }[] | null,
+    custom_items?: {
+      id?: string | null,
+      sku?: string | null,
+      name?: string | null,
+      quantity?: string | null,
+      list_price?: string | null,
+      extended_list_price?: number | null,
+      image_url?: string | null
+    }[] | null
+  } | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  locale?: string | null,
+  promotions?: {
+    banners?: {
+      id?: string | null,
+      type?: string | null,
+      page?: string[] | null,
+      text?: string | null
+    } | null
+  } | null,
+  version?: number | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteManyMetafields
+
+`carts.deleteManyMetafields`
+
+Delete Multiple Metafields. BigCommerce DELETE /v3/carts/metafields.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.carts.deleteManyMetafields({
+	body: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `number[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `number[] \| null` | No | — |
+| `errors` | `any[] \| null` | No | Empty for 200 responses. |
+| `meta` | `object \| null` | No | Additional data about the response. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | null,
+  success?: number | null,
+  failed?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMetafield
+
+`carts.deleteMetafield`
+
+Delete Metafield. BigCommerce DELETE /v3/carts/&#123;cart_id&#125;/metafields/&#123;metafield_id&#125;.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bigcommerce.api.carts.deleteMetafield({ cart_id: '5745cffd-118d-516f-a6af-c0995c0edf33', metafield_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cart_id` | `string` | Yes | The ID of the `Cart` to which the transactions belong. |
+| `metafield_id` | `number` | Yes | The unique ID of the subject `Metafield`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BigCommerce accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`carts.get`
+
+Get Cart. BigCommerce GET /v3/carts/&#123;cartId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.carts.get({ cartId: 'c2367957-f266-57ff-853a-fbc233a23234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `string` | Yes | The identifier of a specific cart. |
+| `include` | `(redirect_urls \| line_items.physical_items.options \| line_items.digital_items.options \| line_items.physical_items.stock_position \| line_items.digital_items.stock_position \| promotions.banners)[]` | No | * `redirect_urls`: Create a direct link to a cart. This can be used for the /POST request for carts. * `line_items.physical_items.options`: The cart returns an abbreviated result. Use this to return physical items product options. To return the extended cart object, use in a /POST request. * `line_items.digital_items.options`: The cart returns an abbreviated result. Use this to return digital items product options. To return the extended cart object, use in a /POST request. * `line_items.physical_items.stock_position`: Returns backorder and stock availability details for physical items. * `line_items.digital_items.stock_position`: Returns backorder and stock availability details for digital items. Since digital products cannot be backordered, backorder values are always zero. * `promotions.banners`: Returns a list of eligible banners. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A cart contains a collection of items, prices, discounts, etc. It does not contain customer-related data. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: number | null,
+  channel_id?: number | null,
+  email?: string | null,
+  currency?: {
+    code?: string | null
+  } | null,
+  tax_included?: boolean | null,
+  base_amount?: number | null,
+  discount_amount?: number | null,
+  manual_discount_amount?: number | null,
+  cart_amount?: number | null,
+  coupons?: {
+    code?: string | null,
+    id?: string | null,
+    coupon_type?: string | null,
+    discounted_amount?: number | null,
+    display_name?: string | null
+  }[] | null,
+  discounts?: {
+    id?: string | null,
+    discounted_amount?: number | null
+  }[] | null,
+  line_items?: {
+    physical_items?: (
+      {
+        id?: string | null,
+        parent_id?: string | null,
+        variant_id?: number | null,
+        product_id?: number | null,
+        added_by_attribute_id?: string | null | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        quantity?: number | null,
+        taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | number | null,
+          discounted_amount?: number | null
+        }[] | null,
+        coupons?: number | {
+          id?: number | null,
+          code?: string | null,
+          name?: string | null,
+          discountType?: number | null,
+          discountAmount?: number | null,
+          expiresDate?: number | null,
+          totalDiscount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        is_require_shipping?: boolean | null,
+        is_mutable?: boolean | null,
+        added_by_promotion?: boolean | null,
+        is_custom_price?: boolean | null,
+        giftWrapping?: {
+          name?: string | null,
+          message?: string | null,
+          amount?: number | null
+        } | null,
+        stock_position?: {
+          quantity_on_hand?: number | null,
+          quantity_backordered?: number | null,
+          quantity_out_of_stock?: number | null,
+          backorder_message?: string | null | null
+        } | null
+      }& any
+    )[] | null,
+    digital_items?: {
+      id?: string | null,
+      parent_id?: string | null,
+      variant_id?: number | null,
+      product_id?: number | null,
+      added_by_attribute_id?: string | null | null,
+      sku?: string | null,
+      name?: string | null,
+      url?: string | null,
+      quantity?: number | null,
+      taxable?: boolean | null,
+      image_url?: string | null,
+      discounts?: {
+        id?: string | number | null,
+        discounted_amount?: number | null
+      }[] | null,
+      coupons?: number | {
+        id?: number | null,
+        code?: string | null,
+        name?: string | null,
+        discountType?: number | null,
+        discountAmount?: number | null,
+        expiresDate?: number | null,
+        totalDiscount?: number | null
+      }[] | null,
+      discount_amount?: number | null,
+      coupon_amount?: number | null,
+      original_price?: number | null,
+      list_price?: number | null,
+      sale_price?: number | null,
+      extended_list_price?: number | null,
+      extended_sale_price?: number | null,
+      is_require_shipping?: boolean | null,
+      is_mutable?: boolean | null,
+      added_by_promotion?: boolean | null,
+      is_custom_price?: boolean | null,
+      download_file_urls?: string[] | null,
+      download_page_url?: string | null,
+      download_size?: string | null
+    }[] | null,
+    gift_certificates?: {
+      id?: string | null,
+      name?: string | null,
+      theme?: string | null,
+      amount?: number | null,
+      taxable?: boolean | null,
+      sender?: {
+        name?: string | null,
+        email?: string | null
+      } | null,
+      recipient?: {
+        name?: string | null,
+        email?: string | null
+      } | null,
+      message?: string | null
+    }[] | null,
+    custom_items?: {
+      id?: string | null,
+      sku?: string | null,
+      name?: string | null,
+      quantity?: string | null,
+      list_price?: string | null,
+      extended_list_price?: number | null,
+      image_url?: string | null
+    }[] | null
+  } | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  locale?: string | null,
+  promotions?: {
+    banners?: {
+      id?: string | null,
+      type?: string | null,
+      page?: string[] | null,
+      text?: string | null
+    } | null
+  } | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getChannelSettings
+
+`carts.getChannelSettings`
+
+Get Channel Cart Settings. BigCommerce GET /v3/carts/settings/channels/&#123;channel_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.carts.getChannelSettings({ channel_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The channel ID of the settings overrides. ### OAuth scopes \| UI Name \| Permission \| Parameter \| \|:--------\|:-----------\|:----------\| \|Information & Settings \| modify \| `store_v2_information`\| \|Information & Settings \| read-only\| `store_v2_information`\| |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Represents all settings overrides related to the shopping cart functionality of a store for a channel. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  allow_purchasing?: boolean | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGlobalSettings
+
+`carts.getGlobalSettings`
+
+Get Global Cart Settings. BigCommerce GET /v3/carts/settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.carts.getGlobalSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Represents all settings related to the shopping cart functionality of a store. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  allow_purchasing?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetafield
+
+`carts.getMetafield`
+
+Get Cart Metafield. BigCommerce GET /v3/carts/&#123;cart_id&#125;/metafields/&#123;metafield_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.carts.getMetafield({ cart_id: '5745cffd-118d-516f-a6af-c0995c0edf33', metafield_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cart_id` | `string` | Yes | The ID of the `Cart` to which the transactions belong. |
+| `metafield_id` | `number` | Yes | The unique ID of the subject `Metafield`. |
+| `page` | `number` | No | Specifies the page number in a limited (paginated) list of products. |
+| `limit` | `number` | No | Controls the number of items per page in a limited (paginated) list of products. |
+| `key` | `string` | No | Filter based on a metafieldʼs key. |
+| `namespace` | `string` | No | Filter based on a metafieldʼs namespaces. |
+| `direction` | `asc \| desc` | No | Sort direction. Acceptable values are: `asc`, `desc`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Allows app partners to write custom data to various resources in the API. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: string | null,
+  id?: string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  owner_client_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAllMetafields
+
+`carts.listAllMetafields`
+
+List Cart Metafields. BigCommerce GET /v3/carts/metafields.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.carts.listAllMetafields({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Specifies the page number in a limited (paginated) list of products. |
+| `limit` | `number` | No | Controls the number of items per page in a limited (paginated) list of products. |
+| `key` | `string` | No | Filter based on a metafieldʼs key. |
+| `key:in` | `string[]` | No | Filter based on comma-separated metafieldʼs keys. Could be used with vanilla `key` query parameter. |
+| `namespace` | `string` | No | Filter based on a metafieldʼs namespaces. |
+| `namespace:in` | `string[]` | No | Filter based on comma-separated metafieldʼs namespaces. Could be used with vanilla `namespace` query parameter |
+| `direction` | `asc \| desc` | No | Sort direction. Acceptable values are: `asc`, `desc`. |
+| `include_fields` | `(resource_id \| key \| value \| namespace \| permission_set \| resource_type \| description \| owner_client_id \| date_created \| date_modified)[]` | No | Fields to include, in a comma-separated list. The ID and the specified fields will be returned. |
+| `date_modified:min` | `string` | No | 'Query parameter that lets you filter by the minimum date modified created, for example, `2024-05-14T09:34:00` or `2024-05-14`. Returns metafields modified after this date.' |
+| `date_modified:max` | `string` | No | 'Query parameter that lets you filter by the maximum date modified created, for example, `2024-05-14T09:34:00` or `2024-05-14`. Returns metafields modified before this date.' |
+| `date_created:min` | `string` | No | 'Query parameter that lets you filter by the minimum date created, for example, `2024-05-14T09:34:00` or `2024-05-14`. Returns metafields created after this date.' |
+| `date_created:max` | `string` | No | 'Query parameter that lets you filter by the maximum date created, for example, `2024-05-14T09:34:00` or `2024-05-14`. Returns metafields created before this date.' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Data about the response, including pagination and collection totals. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: string | null,
+  id?: string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  owner_client_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    count?: number | null,
+    per_page?: number | null,
+    current_page?: number | null,
+    total_pages?: number | null,
+    links?: {
+      previous?: string | null,
+      current?: string | null,
+      next?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMetafields
+
+`carts.listMetafields`
+
+List Cart Metafields. BigCommerce GET /v3/carts/&#123;cart_id&#125;/metafields.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.carts.listMetafields({ cart_id: '5745cffd-118d-516f-a6af-c0995c0edf33' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cart_id` | `string` | Yes | The ID of the `Cart` to which the transactions belong. |
+| `page` | `number` | No | Specifies the page number in a limited (paginated) list of products. |
+| `limit` | `number` | No | Controls the number of items per page in a limited (paginated) list of products. |
+| `key` | `string` | No | Filter based on a metafieldʼs key. |
+| `namespace` | `string` | No | Filter based on a metafieldʼs namespaces. |
+| `direction` | `asc \| desc` | No | Sort direction. Acceptable values are: `asc`, `desc`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Allows app partners to write custom data to various resources in the API. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: string | null,
+  id?: string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  owner_client_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`carts.update`
+
+Update Cart. BigCommerce PUT /v3/carts/&#123;cartId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.carts.update({ cartId: 'c2367957-f266-57ff-853a-fbc233a23234', customer_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `string` | Yes | The identifier of a specific cart. |
+| `include` | `(redirect_urls \| line_items.physical_items.options \| line_items.digital_items.options \| line_items.physical_items.stock_position \| line_items.digital_items.stock_position \| promotions.banners)[]` | No | * `redirect_urls`: Create a direct link to a cart. This can be used for the /POST request for carts. * `line_items.physical_items.options`: The cart returns an abbreviated result. Use this to return physical items product options. To return the extended cart object, use in a /POST request. * `line_items.digital_items.options`: The cart returns an abbreviated result. Use this to return digital items product options. To return the extended cart object, use in a /POST request. * `line_items.physical_items.stock_position`: Returns backorder and stock availability details for physical items. * `line_items.digital_items.stock_position`: Returns backorder and stock availability details for digital items. Since digital products cannot be backordered, backorder values are always zero. * `promotions.banners`: Returns a list of eligible banners. |
+| `customer_id` | `number` | Yes | ID of the customer to assign the cart to. Pass `0` to convert the cart to a guest cart. |
+| `version` | `number` | No | The cart version that you expect to apply the updates. If the provided version doesn't match the current cart version, you will receive a conflict error. This field is optional; if not provided, optimistic concurrency control will not apply. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A cart contains a collection of items, prices, discounts, etc. It does not contain customer-related data. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: number | null,
+  channel_id?: number | null,
+  email?: string | null,
+  currency?: {
+    code?: string | null
+  } | null,
+  tax_included?: boolean | null,
+  base_amount?: number | null,
+  discount_amount?: number | null,
+  manual_discount_amount?: number | null,
+  cart_amount?: number | null,
+  coupons?: {
+    code?: string | null,
+    id?: string | null,
+    coupon_type?: string | null,
+    discounted_amount?: number | null,
+    display_name?: string | null
+  }[] | null,
+  discounts?: {
+    id?: string | null,
+    discounted_amount?: number | null
+  }[] | null,
+  line_items?: {
+    physical_items?: (
+      {
+        id?: string | null,
+        parent_id?: string | null,
+        variant_id?: number | null,
+        product_id?: number | null,
+        added_by_attribute_id?: string | null | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        quantity?: number | null,
+        taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | number | null,
+          discounted_amount?: number | null
+        }[] | null,
+        coupons?: number | {
+          id?: number | null,
+          code?: string | null,
+          name?: string | null,
+          discountType?: number | null,
+          discountAmount?: number | null,
+          expiresDate?: number | null,
+          totalDiscount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        is_require_shipping?: boolean | null,
+        is_mutable?: boolean | null,
+        added_by_promotion?: boolean | null,
+        is_custom_price?: boolean | null,
+        giftWrapping?: {
+          name?: string | null,
+          message?: string | null,
+          amount?: number | null
+        } | null,
+        stock_position?: {
+          quantity_on_hand?: number | null,
+          quantity_backordered?: number | null,
+          quantity_out_of_stock?: number | null,
+          backorder_message?: string | null | null
+        } | null
+      }& any
+    )[] | null,
+    digital_items?: {
+      id?: string | null,
+      parent_id?: string | null,
+      variant_id?: number | null,
+      product_id?: number | null,
+      added_by_attribute_id?: string | null | null,
+      sku?: string | null,
+      name?: string | null,
+      url?: string | null,
+      quantity?: number | null,
+      taxable?: boolean | null,
+      image_url?: string | null,
+      discounts?: {
+        id?: string | number | null,
+        discounted_amount?: number | null
+      }[] | null,
+      coupons?: number | {
+        id?: number | null,
+        code?: string | null,
+        name?: string | null,
+        discountType?: number | null,
+        discountAmount?: number | null,
+        expiresDate?: number | null,
+        totalDiscount?: number | null
+      }[] | null,
+      discount_amount?: number | null,
+      coupon_amount?: number | null,
+      original_price?: number | null,
+      list_price?: number | null,
+      sale_price?: number | null,
+      extended_list_price?: number | null,
+      extended_sale_price?: number | null,
+      is_require_shipping?: boolean | null,
+      is_mutable?: boolean | null,
+      added_by_promotion?: boolean | null,
+      is_custom_price?: boolean | null,
+      download_file_urls?: string[] | null,
+      download_page_url?: string | null,
+      download_size?: string | null
+    }[] | null,
+    gift_certificates?: {
+      id?: string | null,
+      name?: string | null,
+      theme?: string | null,
+      amount?: number | null,
+      taxable?: boolean | null,
+      sender?: {
+        name?: string | null,
+        email?: string | null
+      } | null,
+      recipient?: {
+        name?: string | null,
+        email?: string | null
+      } | null,
+      message?: string | null
+    }[] | null,
+    custom_items?: {
+      id?: string | null,
+      sku?: string | null,
+      name?: string | null,
+      quantity?: string | null,
+      list_price?: string | null,
+      extended_list_price?: number | null,
+      image_url?: string | null
+    }[] | null
+  } | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  locale?: string | null,
+  promotions?: {
+    banners?: {
+      id?: string | null,
+      type?: string | null,
+      page?: string[] | null,
+      text?: string | null
+    } | null
+  } | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateChannelSettings
+
+`carts.updateChannelSettings`
+
+Update Channel Cart Settings. BigCommerce PUT /v3/carts/settings/channels/&#123;channel_id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.carts.updateChannelSettings({ channel_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The channel ID of the settings overrides. ### OAuth scopes \| UI Name \| Permission \| Parameter \| \|:--------\|:-----------\|:----------\| \|Information & Settings \| modify \| `store_v2_information`\| \|Information & Settings \| read-only\| `store_v2_information`\| |
+| `allow_purchasing` | `boolean \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Represents all settings overrides related to the shopping cart functionality of a store for a channel. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  allow_purchasing?: boolean | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateGlobalSettings
+
+`carts.updateGlobalSettings`
+
+Update Global Cart Settings. BigCommerce PUT /v3/carts/settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.carts.updateGlobalSettings({ allow_purchasing: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allow_purchasing` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Represents all settings related to the shopping cart functionality of a store. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  allow_purchasing?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLineItem
+
+`carts.updateLineItem`
+
+Update Cart Line Item. BigCommerce PUT /v3/carts/&#123;cartId&#125;/items/&#123;itemId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.carts.updateLineItem({ cartId: 'c2367957-f266-57ff-853a-fbc233a23234', itemId: 'a41ad7ce-afd3-52ec-ac99-a2475bd08233' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `string` | Yes | The identifier of a specific cart. |
+| `itemId` | `string` | Yes | The ID of the line item. |
+| `include` | `(redirect_urls \| line_items.physical_items.options \| line_items.digital_items.options \| line_items.physical_items.stock_position \| line_items.digital_items.stock_position \| promotions.banners)[]` | No | * `redirect_urls`: Create a direct link to a cart. This can be used for the /POST request for carts. * `line_items.physical_items.options`: The cart returns an abbreviated result. Use this to return physical items product options. To return the extended cart object, use in a /POST request. * `line_items.digital_items.options`: The cart returns an abbreviated result. Use this to return digital items product options. To return the extended cart object, use in a /POST request. * `line_items.physical_items.stock_position`: Returns backorder and stock availability details for physical items. * `line_items.digital_items.stock_position`: Returns backorder and stock availability details for digital items. Since digital products cannot be backordered, backorder values are always zero. * `promotions.banners`: Returns a list of eligible banners. |
+| `line_item` | `object` | No | Updates a physical or digital product line item. Send `product_id`, `variant_id`, or both. |
+| `custom_item` | `object` | No | Updates a custom item. |
+| `gift_certificate` | `object` | No | Updates a gift certificate. |
+| `version` | `number` | No | The cart version that you expect to apply the updates. If the provided version doesn't match the current cart version, you will receive a conflict error. This field is optional; if not provided, optimistic concurrency control will not apply. |
+
+<AccordionGroup>
+<Accordion title="line_item full type">
+
+```text
+{
+  quantity: number,
+  product_id?: number,
+  variant_id?: number,
+  list_price?: number,
+  name?: string,
+  weight?: number,
+  dimensions?: {
+    width: number,
+    height: number,
+    depth: number
+  },
+  product_options?: {
+    option_id: number,
+    option_value: number | string,
+    name?: string,
+    value?: string
+  }[],
+  gift_wrapping?: {
+    wrap_together: boolean,
+    wrap_details: {
+      id: number,
+      message?: string
+    }[]
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="custom_item full type">
+
+```text
+{
+  sku: string,
+  name: string,
+  quantity: number,
+  list_price: number
+}
+```
+</Accordion>
+
+<Accordion title="gift_certificate full type">
+
+```text
+{
+  name: string,
+  theme: Birthday | Boy | Celebration | Christmas | General | Girl,
+  amount: number,
+  quantity: number,
+  sender: {
+    name?: string,
+    email?: string
+  },
+  recipient: {
+    name?: string,
+    email?: string
+  },
+  message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | A cart contains a collection of items, prices, discounts, etc. It does not contain customer-related data. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: number | null,
+  channel_id?: number | null,
+  email?: string | null,
+  currency?: {
+    code?: string | null
+  } | null,
+  tax_included?: boolean | null,
+  base_amount?: number | null,
+  discount_amount?: number | null,
+  manual_discount_amount?: number | null,
+  cart_amount?: number | null,
+  coupons?: {
+    code?: string | null,
+    id?: string | null,
+    coupon_type?: string | null,
+    discounted_amount?: number | null,
+    display_name?: string | null
+  }[] | null,
+  discounts?: {
+    id?: string | null,
+    discounted_amount?: number | null
+  }[] | null,
+  line_items?: {
+    physical_items?: (
+      {
+        id?: string | null,
+        parent_id?: string | null,
+        variant_id?: number | null,
+        product_id?: number | null,
+        added_by_attribute_id?: string | null | null,
+        sku?: string | null,
+        name?: string | null,
+        url?: string | null,
+        quantity?: number | null,
+        taxable?: boolean | null,
+        image_url?: string | null,
+        discounts?: {
+          id?: string | number | null,
+          discounted_amount?: number | null
+        }[] | null,
+        coupons?: number | {
+          id?: number | null,
+          code?: string | null,
+          name?: string | null,
+          discountType?: number | null,
+          discountAmount?: number | null,
+          expiresDate?: number | null,
+          totalDiscount?: number | null
+        }[] | null,
+        discount_amount?: number | null,
+        coupon_amount?: number | null,
+        original_price?: number | null,
+        list_price?: number | null,
+        sale_price?: number | null,
+        extended_list_price?: number | null,
+        extended_sale_price?: number | null,
+        is_require_shipping?: boolean | null,
+        is_mutable?: boolean | null,
+        added_by_promotion?: boolean | null,
+        is_custom_price?: boolean | null,
+        giftWrapping?: {
+          name?: string | null,
+          message?: string | null,
+          amount?: number | null
+        } | null,
+        stock_position?: {
+          quantity_on_hand?: number | null,
+          quantity_backordered?: number | null,
+          quantity_out_of_stock?: number | null,
+          backorder_message?: string | null | null
+        } | null
+      }& any
+    )[] | null,
+    digital_items?: {
+      id?: string | null,
+      parent_id?: string | null,
+      variant_id?: number | null,
+      product_id?: number | null,
+      added_by_attribute_id?: string | null | null,
+      sku?: string | null,
+      name?: string | null,
+      url?: string | null,
+      quantity?: number | null,
+      taxable?: boolean | null,
+      image_url?: string | null,
+      discounts?: {
+        id?: string | number | null,
+        discounted_amount?: number | null
+      }[] | null,
+      coupons?: number | {
+        id?: number | null,
+        code?: string | null,
+        name?: string | null,
+        discountType?: number | null,
+        discountAmount?: number | null,
+        expiresDate?: number | null,
+        totalDiscount?: number | null
+      }[] | null,
+      discount_amount?: number | null,
+      coupon_amount?: number | null,
+      original_price?: number | null,
+      list_price?: number | null,
+      sale_price?: number | null,
+      extended_list_price?: number | null,
+      extended_sale_price?: number | null,
+      is_require_shipping?: boolean | null,
+      is_mutable?: boolean | null,
+      added_by_promotion?: boolean | null,
+      is_custom_price?: boolean | null,
+      download_file_urls?: string[] | null,
+      download_page_url?: string | null,
+      download_size?: string | null
+    }[] | null,
+    gift_certificates?: {
+      id?: string | null,
+      name?: string | null,
+      theme?: string | null,
+      amount?: number | null,
+      taxable?: boolean | null,
+      sender?: {
+        name?: string | null,
+        email?: string | null
+      } | null,
+      recipient?: {
+        name?: string | null,
+        email?: string | null
+      } | null,
+      message?: string | null
+    }[] | null,
+    custom_items?: {
+      id?: string | null,
+      sku?: string | null,
+      name?: string | null,
+      quantity?: string | null,
+      list_price?: string | null,
+      extended_list_price?: number | null,
+      image_url?: string | null
+    }[] | null
+  } | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  locale?: string | null,
+  promotions?: {
+    banners?: {
+      id?: string | null,
+      type?: string | null,
+      page?: string[] | null,
+      text?: string | null
+    } | null
+  } | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMetafield
+
+`carts.updateMetafield`
+
+Update Cart Metafield. BigCommerce PUT /v3/carts/&#123;cart_id&#125;/metafields/&#123;metafield_id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.carts.updateMetafield({
+	cart_id: '5745cffd-118d-516f-a6af-c0995c0edf33',
+	metafield_id: 1,
+	permission_set: 'app_only',
+	namespace: 'catalog_specs',
+	key: 'material',
+	value: 'organic cotton',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cart_id` | `string` | Yes | The ID of the `Cart` to which the transactions belong. |
+| `metafield_id` | `number` | Yes | The unique ID of the subject `Metafield`. |
+| `permission_set` | `app_only \| read \| write \| read_and_sf_access \| write_and_sf_access` | Yes | Determines the visibility and writeability of the field by other API consumers. \| Value \| Description \| \| :--- \| :--- \| \| `app_only` \| Private to the app that owns the field. \| \| `read` \| Visible to other API consumers. \| \| `write` \| Open for reading and writing by other API consumers. \| \| `read_and_sf_access` \| Visible to other API consumers, including on the storefront. \| \| `write_and_sf_access` \| Open for reading and writing by other API consumers, including on the storefront. \| |
+| `namespace` | `string` | Yes | Namespace for the metafield, for organizational purposes. |
+| `key` | `string` | Yes | The name of the field, for example: `location_id`, `color`. |
+| `value` | `string` | Yes | The value of the field, for example: `1`, `blue`. |
+| `description` | `string` | No | Description for the metafields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Allows app partners to write custom data to various resources in the API. |
+| `meta` | `object \| null` | No | Response metadata. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: string | null,
+  id?: string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  owner_client_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMetafields
+
+`carts.updateMetafields`
+
+Update Multiple Metafields. BigCommerce PUT /v3/carts/metafields.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.carts.updateMetafields({
+	body: [{
+		permission_set: 'app_only',
+		namespace: 'catalog_specs',
+		key: 'material',
+		value: 'organic cotton',
+		id: '23d91fb0-716b-5560-9200-da629770ad94',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  permission_set: app_only | read | write | read_and_sf_access | write_and_sf_access,
+  namespace: string,
+  key: string,
+  value: string,
+  description?: string,
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `any[] \| null` | No | Empty for 200 responses. |
+| `meta` | `object \| null` | No | Additional data about the response. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  permission_set?: string | null,
+  namespace?: string | null,
+  key?: string | null,
+  value?: string | null,
+  description?: string | null,
+  resource_type?: string | null,
+  resource_id?: string | null,
+  id?: string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  owner_client_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | null,
+  success?: number | null,
+  failed?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

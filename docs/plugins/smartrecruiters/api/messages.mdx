@@ -1,0 +1,141 @@
+---
+title: "SmartRecruiters API: Messages"
+sidebarTitle: "Messages"
+description: "SmartRecruiters API reference for Messages: 3 `smartrecruiters.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SmartRecruiters API reference](/plugins/smartrecruiters/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteShare
+
+`messages.deleteShare`
+
+Delete a message with a given id. Deleted message is no longer visible on Hireloop.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.messages.deleteShare({ id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | identifier of a message |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SmartRecruiters accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`messages.list`
+
+Fetch messages. Search for messages of given candidate. Use jobId parameter to filter results to messages only for specific job application. Accessible only for users with ADMINISTRATOR role.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.messages.list({ candidateId: 'b4e8c2d1-6f3a-4a9e-8c7b-1e2d3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidateId` | `string` | Yes | identifier of a candidate |
+| `jobId` | `string` | No | identifier of a job |
+| `pageId` | `string` | No | identifier of next page |
+| `limit` | `number` | No | limit |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as pageId to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  content?: string | null,
+  createdOn?: string | null,
+  visibility?: string | null,
+  authorId?: string | null,
+  context?: {
+    applications?: {
+      candidateId?: string | null,
+      jobId?: string | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## share
+
+`messages.share`
+
+Shares new messages on Hireloop with Users, Hiring Teams or Everyone and sends emails. How does it work: * In content field, provide a text to be shared. * @-mention users to send them an email * In content field use @[USER:id] to mention a User, e.g. @[USER:324132421] * Email responses are added as comments to your update * \#-tag candidates to link updates to their profiles * In content field use #[CANDIDATE:id] to tag a candidate, e.g. It posts the message on Hireloop and emails every @-mentioned user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.messages.share({ content: 'Strong backend profile; worth a call this week.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string` | Yes | Content of the message |
+| `correlationId` | `string` | No | CorrelationId is an optional parameter for you to add an additional ID reference to the note. This will simply be appended onto the note and will not be tracked/managed/process by SmartRecruiters in any way. |
+| `shareWith` | `object` | No | Sharing and message visibility options |
+
+<AccordionGroup>
+<Accordion title="shareWith full type">
+
+```text
+{
+  users?: string[],
+  hiringTeamOf?: string[],
+  everyone?: boolean,
+  openNote?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `shareRequired` | `boolean \| null` | No | — |
+
+
+
+---
+

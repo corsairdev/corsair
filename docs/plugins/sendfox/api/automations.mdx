@@ -1,0 +1,595 @@
+---
+title: "SendFox API: Automations"
+sidebarTitle: "Automations"
+description: "SendFox API reference for Automations: 6 `sendfox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SendFox API reference](/plugins/sendfox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addEmail
+
+`automations.addEmail`
+
+Add an email to an automation
+
+**Risk:** `write`
+
+```ts
+await corsair.sendfox.api.automations.addEmail({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `subject` | `string` | Yes | Can use personalization tags, such as `{{contact.first_name \| there}}`. |
+| `preview_text` | `string \| null` | No | Inbox preview text |
+| `html` | `string` | Yes | Can use personalization tags. SendFox adds the unsubscribe footer. Paragraphs are spaced on save the same way as when creating a campaign. |
+| `from_name` | `string` | No | Required unless the account has saved a default sender in Account Settings. |
+| `from_email` | `string` | No | Required unless the account has saved a default sender in Account Settings. |
+| `reply_to_email` | `string \| null` | No | Where replies go. Empty uses the account's default reply-to, then `from_email`. |
+| `delay_hours` | `number` | No | Hours to wait before sending (default 24, first email defaults to 0) |
+
+POST /automations/&#123;id&#125;/emails
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `automation_id` | `number \| null` | No | — |
+| `campaign_id` | `number \| null \| null` | No | The step's email. Null for a condition. |
+| `parent_item_id` | `number \| null \| null` | No | The condition this step's path belongs to. Null for a step in the main flow. |
+| `branch` | `string \| null \| null` | No | — |
+| `delay_hours` | `number \| null` | No | Hours to wait before this step. For a condition, the wait before the contact is checked. |
+| `send_order` | `number \| null` | No | — |
+| `condition_type` | `string \| null \| null` | No | What a condition checks. "Previous" is the nearest email before the condition. |
+| `condition_list_id` | `number \| null \| null` | No | — |
+| `condition_contact_tag_id` | `number \| null \| null` | No | — |
+| `condition_email_link_id` | `number \| null \| null` | No | For clicked_previous, the link that must be clicked. Null means any link. |
+| `yes_path_ends` | `boolean \| null` | No | Whether contacts leave the automation at the end of the Yes path, instead of continuing after the condition. |
+| `no_path_ends` | `boolean \| null` | No | Whether contacts leave the automation at the end of the No path, instead of continuing after the condition. |
+| `campaign` | `object \| null` | No | — |
+| `actions` | `object[] \| null` | No | Returned by GET /automations/&#123;id&#125;. What runs when this email is sent, opened or clicked. |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  id?: number | null,
+  title?: string | null,
+  subject?: string | null,
+  preview_text?: string | null | null,
+  html?: string | null,
+  from_name?: string | null,
+  from_email?: string | null,
+  reply_to_email?: string | null | null,
+  scheduled_at?: string | null | null,
+  sent_at?: string | null | null,
+  timezone?: string | null,
+  lists?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null,
+  is_web_gated?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  id?: number | null,
+  automation_email_id?: number | null,
+  event?: string | null,
+  action?: string | null,
+  contact_tag_id?: number | null | null,
+  list_id?: number | null | null,
+  link_url?: string | null | null,
+  ends_automation?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`automations.create`
+
+Create an automation
+
+**Risk:** `write`
+
+```ts
+await corsair.sendfox.api.automations.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `trigger_type` | `apply_list \| apply_tag \| open_campaign \| click_campaign` | No | — |
+| `trigger_list_id` | `number` | No | Required when trigger_type is apply_list |
+| `trigger_contact_tag_id` | `number` | No | Required when trigger_type is apply_tag |
+| `trigger_campaign_id` | `number` | No | Required when trigger_type is open_campaign or click_campaign. Any campaign you own, sent or not yet sent, including an email inside another automation. |
+| `active` | `boolean` | No | — |
+
+POST /automations
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `user_id` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `automation_triggers` | `object[] \| null` | No | — |
+| `automation_items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="automation_triggers full type">
+
+```text
+{
+  id?: number | null,
+  automation_id?: number | null,
+  type?: string | null,
+  list_id?: number | null | null,
+  contact_tag_id?: number | null | null,
+  campaign_id?: number | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="automation_items full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  automation_id?: number | null,
+  campaign_id?: number | null | null,
+  parent_item_id?: number | null | null,
+  branch?: string | null | null,
+  delay_hours?: number | null,
+  send_order?: number | null,
+  condition_type?: string | null | null,
+  condition_list_id?: number | null | null,
+  condition_contact_tag_id?: number | null | null,
+  condition_email_link_id?: number | null | null,
+  yes_path_ends?: boolean | null,
+  no_path_ends?: boolean | null,
+  campaign?: {
+    id?: number | null,
+    title?: string | null,
+    subject?: string | null,
+    preview_text?: string | null | null,
+    html?: string | null,
+    from_name?: string | null,
+    from_email?: string | null,
+    reply_to_email?: string | null | null,
+    scheduled_at?: string | null | null,
+    sent_at?: string | null | null,
+    timezone?: string | null,
+    lists?: {
+      id?: number | null,
+      name?: string | null
+    }[] | null,
+    is_web_gated?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  actions?: {
+    id?: number | null,
+    automation_email_id?: number | null,
+    event?: string | null,
+    action?: string | null,
+    contact_tag_id?: number | null | null,
+    list_id?: number | null | null,
+    link_url?: string | null | null,
+    ends_automation?: boolean | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`automations.delete`
+
+Delete an automation
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendfox.api.automations.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+DELETE /automations/&#123;id&#125;
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`automations.get`
+
+Get a specific automation
+
+**Risk:** `read`
+
+```ts
+await corsair.sendfox.api.automations.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+GET /automations/&#123;id&#125;
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `user_id` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `automation_triggers` | `object[] \| null` | No | — |
+| `automation_items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="automation_triggers full type">
+
+```text
+{
+  id?: number | null,
+  automation_id?: number | null,
+  type?: string | null,
+  list_id?: number | null | null,
+  contact_tag_id?: number | null | null,
+  campaign_id?: number | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="automation_items full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  automation_id?: number | null,
+  campaign_id?: number | null | null,
+  parent_item_id?: number | null | null,
+  branch?: string | null | null,
+  delay_hours?: number | null,
+  send_order?: number | null,
+  condition_type?: string | null | null,
+  condition_list_id?: number | null | null,
+  condition_contact_tag_id?: number | null | null,
+  condition_email_link_id?: number | null | null,
+  yes_path_ends?: boolean | null,
+  no_path_ends?: boolean | null,
+  campaign?: {
+    id?: number | null,
+    title?: string | null,
+    subject?: string | null,
+    preview_text?: string | null | null,
+    html?: string | null,
+    from_name?: string | null,
+    from_email?: string | null,
+    reply_to_email?: string | null | null,
+    scheduled_at?: string | null | null,
+    sent_at?: string | null | null,
+    timezone?: string | null,
+    lists?: {
+      id?: number | null,
+      name?: string | null
+    }[] | null,
+    is_web_gated?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  actions?: {
+    id?: number | null,
+    automation_email_id?: number | null,
+    event?: string | null,
+    action?: string | null,
+    contact_tag_id?: number | null | null,
+    list_id?: number | null | null,
+    link_url?: string | null | null,
+    ends_automation?: boolean | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`automations.list`
+
+List automations
+
+**Risk:** `read`
+
+```ts
+await corsair.sendfox.api.automations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1. |
+
+GET /automations
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `current_page` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  user_id?: number | null,
+  title?: string | null,
+  active?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  automation_triggers?: {
+    id?: number | null,
+    automation_id?: number | null,
+    type?: string | null,
+    list_id?: number | null | null,
+    contact_tag_id?: number | null | null,
+    campaign_id?: number | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  automation_items?: {
+    id?: number | null,
+    type?: string | null,
+    automation_id?: number | null,
+    campaign_id?: number | null | null,
+    parent_item_id?: number | null | null,
+    branch?: string | null | null,
+    delay_hours?: number | null,
+    send_order?: number | null,
+    condition_type?: string | null | null,
+    condition_list_id?: number | null | null,
+    condition_contact_tag_id?: number | null | null,
+    condition_email_link_id?: number | null | null,
+    yes_path_ends?: boolean | null,
+    no_path_ends?: boolean | null,
+    campaign?: {
+      id?: number | null,
+      title?: string | null,
+      subject?: string | null,
+      preview_text?: string | null | null,
+      html?: string | null,
+      from_name?: string | null,
+      from_email?: string | null,
+      reply_to_email?: string | null | null,
+      scheduled_at?: string | null | null,
+      sent_at?: string | null | null,
+      timezone?: string | null,
+      lists?: {
+        id?: number | null,
+        name?: string | null
+      }[] | null,
+      is_web_gated?: boolean | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    } | null,
+    actions?: {
+      id?: number | null,
+      automation_email_id?: number | null,
+      event?: string | null,
+      action?: string | null,
+      contact_tag_id?: number | null | null,
+      list_id?: number | null | null,
+      link_url?: string | null | null,
+      ends_automation?: boolean | null
+    }[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`automations.update`
+
+Update an automation
+
+**Risk:** `write`
+
+```ts
+await corsair.sendfox.api.automations.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `title` | `string` | No | — |
+| `active` | `boolean` | No | — |
+| `trigger_type` | `apply_list \| apply_tag \| open_campaign \| click_campaign` | No | — |
+| `trigger_list_id` | `number` | No | Required when trigger_type is apply_list |
+| `trigger_contact_tag_id` | `number` | No | Required when trigger_type is apply_tag |
+| `trigger_campaign_id` | `number` | No | Required when trigger_type is open_campaign or click_campaign |
+
+PATCH /automations/&#123;id&#125;
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `user_id` | `number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `automation_triggers` | `object[] \| null` | No | — |
+| `automation_items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="automation_triggers full type">
+
+```text
+{
+  id?: number | null,
+  automation_id?: number | null,
+  type?: string | null,
+  list_id?: number | null | null,
+  contact_tag_id?: number | null | null,
+  campaign_id?: number | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="automation_items full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  automation_id?: number | null,
+  campaign_id?: number | null | null,
+  parent_item_id?: number | null | null,
+  branch?: string | null | null,
+  delay_hours?: number | null,
+  send_order?: number | null,
+  condition_type?: string | null | null,
+  condition_list_id?: number | null | null,
+  condition_contact_tag_id?: number | null | null,
+  condition_email_link_id?: number | null | null,
+  yes_path_ends?: boolean | null,
+  no_path_ends?: boolean | null,
+  campaign?: {
+    id?: number | null,
+    title?: string | null,
+    subject?: string | null,
+    preview_text?: string | null | null,
+    html?: string | null,
+    from_name?: string | null,
+    from_email?: string | null,
+    reply_to_email?: string | null | null,
+    scheduled_at?: string | null | null,
+    sent_at?: string | null | null,
+    timezone?: string | null,
+    lists?: {
+      id?: number | null,
+      name?: string | null
+    }[] | null,
+    is_web_gated?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  actions?: {
+    id?: number | null,
+    automation_email_id?: number | null,
+    event?: string | null,
+    action?: string | null,
+    contact_tag_id?: number | null | null,
+    list_id?: number | null | null,
+    link_url?: string | null | null,
+    ends_automation?: boolean | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

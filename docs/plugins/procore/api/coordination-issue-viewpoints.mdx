@@ -1,0 +1,1277 @@
+---
+title: "Procore API: Coordination Issue Viewpoints"
+sidebarTitle: "Coordination Issue Viewpoints"
+description: "Procore API reference for Coordination Issue Viewpoints: 8 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batchGetModelManagerByUuid
+
+`coordinationIssueViewpoints.batchGetModelManagerByUuid`
+
+Batch-get Model Manager viewpoints by UUID (REST v2.0, issue-scoped). Request body must include `ids` (non-empty array of UUID strings). The server filters `ids` to those present on this issue as MM-backed mappings, preserves request order for the intersection, then calls Model Manager `POST .../bim/viewpoints/batch`. If no ids remain after filtering, returns `{ "data": [] }` without calling Model Manager. Response body is forwarded from Model Manager (typically `{ "data": [ ... ] }`). When `viewpoint_format=v1`, the Model Manager viewpoint objects are transformed to legacy shape (camera_data, sections_data, redlines_data as JSON strings).
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.coordinationIssueViewpoints.batchGetModelManagerByUuid({
+	company_id: '8',
+	project_id: '6778',
+	coordination_issue_id: '725092',
+	ids: ['00000000-0000-0000-4000-0000e9cd7ba9'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `coordination_issue_id` | `string` | Yes | Coordination Issue ID |
+| `viewpoint_format` | `v1 \| v2` | No | Specify the response format for viewpoint data. When `v1`, all viewpoints (including Model Manager-backed) are returned in legacy shape (`camera_data`, `sections_data`, `redlines_data` as JSON strings). Model Manager viewpoints are transformed to match the legacy BimViewpointBlueprint `:procore_v0_1` structure. When `v2` (default), all viewpoints (including legacy BimViewpoints) are returned in Model Manager shape (structured `payload` object with nested `camera`, `clipping`, `markup`, `visibility`, `render_mode`). Legacy viewpoints are transformed to match the Model Manager viewpoint response structure. Identity and reference fields (`id`, `uuid`, `scene_id`, `bim_file_id`, `company_id`, `project_id`, etc.) are never transformed — they pass through as-is from the source record. Fields not present on a source record appear as `null` in the response. |
+| `ids` | `string[]` | Yes | Requested MM viewpoint UUIDs (server filters to those mapped on the issue) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  company_id?: string | number | null,
+  project_id?: string | number | null,
+  scene_id?: string | number | null,
+  name?: string | number | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null | null,
+  snapshot_url?: string | number | null | null,
+  created_by?: {
+    id?: string | number | null,
+    name?: string | number | null | null,
+    first_name?: string | number | null | null,
+    last_name?: string | number | null | null,
+    email_address?: string | number | null | null,
+    avatar?: string | number | null | null,
+    job_title?: string | number | null | null
+  } | null | null,
+  updated_by?: {
+    id?: string | number | null,
+    name?: string | number | null | null,
+    first_name?: string | number | null | null,
+    last_name?: string | number | null | null,
+    email_address?: string | number | null | null,
+    avatar?: string | number | null | null,
+    job_title?: string | number | null | null
+  } | null | null,
+  payload?: {
+    camera?: {
+      orthogonal?: {
+        aspect_ratio?: number | string | null,
+        camera_up?: (number | string)[] | null | null,
+        direction?: (number | string)[] | null | null,
+        position?: (number | string)[] | null | null,
+        target_distance?: number | string | null,
+        vertical_extent?: number | string | null
+      } | null,
+      perspective?: {
+        aspect_ratio?: number | string | null,
+        camera_up?: (number | string)[] | null | null,
+        direction?: (number | string)[] | null | null,
+        fov?: number | string | null,
+        position?: (number | string)[] | null | null
+      } | null
+    } | null,
+    clipping?: {
+      box?: {
+        max_boundary?: (number | string)[] | null | null,
+        min_boundary?: (number | string)[] | null | null,
+        rotation?: (number | string)[] | null | null
+      } | null,
+      draw_outlines?: boolean | null,
+      draw_planes?: boolean | null,
+      enabled?: boolean | null,
+      mode?: string | number | null,
+      planes?: {
+        direction?: (number | string)[] | null | null,
+        location?: (number | string)[] | null | null
+      }[] | null | null
+    } | null,
+    grouping?: string | number | null | null,
+    groups?: {
+      id?: string | number | null,
+      status?: string | number | null
+    }[] | null | null,
+    id?: string | number | null,
+    markup?: {
+      arrows?: {
+      }[] | null | null,
+      ellipses?: {
+      }[] | null | null,
+      lines?: {
+      }[] | null | null,
+      texts?: {
+      }[] | null | null
+    } | null,
+    measurements?: {
+      area?: {
+      } | null,
+      measure?: {
+      } | null,
+      point_line?: {
+      } | null,
+      manhole?: {
+      } | null | null
+    } | null,
+    name?: string | number | null | null,
+    outline_measure?: {
+      laser_plane?: {
+      } | null,
+      lasers?: {
+      }[] | null | null
+    } | null,
+    render_mode?: string | number | null | null,
+    selection?: (string | number)[] | null | null,
+    snapshot?: {
+      content_type?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      url?: string | number | null
+    } | null,
+    unit?: string | number | null | null,
+    visibility?: {
+      default_visibility?: boolean | null,
+      exceptions?: {
+        object_ids?: (string | number)[] | null | null
+      } | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | number | null,
+  message?: string | number | null,
+  details?: {
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## copyModelManagerSnapshotsIntoProstore
+
+`coordinationIssueViewpoints.copyModelManagerSnapshotsIntoProstore`
+
+Copy Model Manager viewpoint snapshots into Prostore (REST v2.0, issue-scoped). Copies the snapshots of the issue's Model Manager viewpoints into the project as Prostore files, so they can be attached to other items (for example with `prostore_file_ids`). Model Manager snapshots are stored in File Access Service behind presigned URLs that browsers cannot read. Only Model Manager viewpoints mapped on this issue are copied; send `viewpoint_ids` to limit them, or omit it to copy all of them. Snapshot URLs are resolved from Model Manager, never from the request. Copies are reused: calling the endpoint again for the same snapshot returns the existing Prostore file instead of creating a new one.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.coordinationIssueViewpoints.copyModelManagerSnapshotsIntoProstore({
+	company_id: '8',
+	project_id: '6778',
+	coordination_issue_id: '725092',
+	viewpoint_ids: ['00000000-0000-0000-4000-00013462c2ad'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `coordination_issue_id` | `string` | Yes | Coordination Issue ID |
+| `viewpoint_ids` | `string[]` | No | Model Manager viewpoint UUIDs mapped on the issue |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  viewpoint_id?: string | number | null,
+  prostore_file?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    url?: string | number | null,
+    content_type?: string | number | null
+  } | null,
+  error?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createModelManagerLinkItTo
+
+`coordinationIssueViewpoints.createModelManagerLinkItTo`
+
+Create a Model Manager viewpoint and link it to the issue (REST v2.0). Proxies to Model Manager `POST /rest/v2.0/companies/{company_id}/projects/{project_id}/bim/viewpoints` (`RequestsCreateViewpointRequest`: `scene_id`, optional `name`, `payload` per MM OpenAPI), plus Procore-required `bim_model_uuid` for application validation. Then inserts `coordination_issue_bim_viewpoints` with `viewpoint_uuid` (MM viewpoint id). May trigger notification side effects for observers of the issue. Needs approval: it can change who can see the record (default_visibility, visibility).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.coordinationIssueViewpoints.createModelManagerLinkItTo({
+	company_id: '8',
+	project_id: '6778',
+	coordination_issue_id: '725092',
+	scene_id: '00000000-0000-0000-4000-00008e25fd5c',
+	bim_model_uuid: '00000000-0000-0000-4000-000124139236',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `coordination_issue_id` | `string` | Yes | Coordination Issue ID |
+| `name` | `string \| null` | No | Optional viewpoint name (MM `RequestsCreateViewpointRequest.name`). |
+| `scene_id` | `string` | Yes | Scene UUID (MM `scene_id` / `UuidUUID`). |
+| `bim_model_uuid` | `string` | Yes | Required by Procore `ViewpointCreateViaModelManagerService` validation (not sent to MM create as a top-level field). |
+| `payload` | `object \| string` | No | — |
+| `camera_data` | `object \| string` | No | Used when top-level `payload` is absent — becomes `camera` in the MM payload. Send a JSON object or a JSON string (parsed server-side). |
+| `redlines_data` | `object \| string` | No | Used when top-level `payload` is absent — becomes `markup` in the MM payload (object or JSON string). |
+| `sections_data` | `object \| string` | No | Used when top-level `payload` is absent — parsed value is set on `clipping.planes` in the MM payload. Model Manager expects an array of clipping planes (`TypesClippingPlane`); object or JSON string is accepted and passed through after parse. |
+| `render_mode` | `string` | No | — |
+| `bim_file_id` | `string` | No | Accepted in the JSON body for parity with other viewpoint APIs; **not** applied by MM create in this flow. |
+| `bim_view_folder_id` | `string` | No | Accepted in the JSON body for parity with other viewpoint APIs; **not** applied by MM create in this flow. |
+| `snapshot_upload_uuid` | `string` | No | Upload UUID of a previously uploaded snapshot image (via `POST /rest/v1.0/projects/{project_id}/uploads`). **Legacy strategy:** the image is attached to the created `BimViewpoint` as a `ProstoreFile`; the snapshot URL is returned on subsequent reads. **Model Manager strategy:** ignored at the top level — include snapshot data inside `payload` instead. |
+| `primary` | `boolean` | No | Sets `is_primary` on the coordination-issue viewpoint mapping. |
+| `position` | `number` | No | Sets ordering `position` on the coordination-issue viewpoint mapping (auto-incremented if omitted). |
+| `visibility` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  camera?: {
+    orthogonal?: {
+      aspect_ratio?: number,
+      camera_up?: number[] | null,
+      direction?: number[] | null,
+      position?: number[] | null,
+      target_distance?: number,
+      vertical_extent?: number
+    },
+    perspective?: {
+      aspect_ratio?: number,
+      camera_up?: number[] | null,
+      direction?: number[] | null,
+      fov?: number,
+      position?: number[] | null
+    }
+  },
+  clipping?: {
+    box?: {
+      max_boundary?: number[] | null,
+      min_boundary?: number[] | null,
+      rotation?: number[] | null
+    },
+    draw_outlines?: boolean,
+    draw_planes?: boolean,
+    enabled?: boolean,
+    mode?: string,
+    planes?: {
+      direction?: number[] | null,
+      location?: number[] | null
+    }[] | null
+  },
+  grouping?: string | null,
+  groups?: {
+    id?: string,
+    status?: string
+  }[] | null,
+  id?: string,
+  markup?: {
+    arrows?: {
+    }[] | null,
+    ellipses?: {
+    }[] | null,
+    lines?: {
+    }[] | null,
+    texts?: {
+    }[] | null
+  },
+  measurements?: {
+    area?: {
+    },
+    measure?: {
+    },
+    point_line?: {
+    },
+    manhole?: {
+    } | null
+  },
+  name?: string | null,
+  outline_measure?: {
+    laser_plane?: {
+    },
+    lasers?: {
+    }[] | null
+  },
+  render_mode?: string | null,
+  selection?: string[] | null,
+  snapshot?: {
+    content_type?: string,
+    id?: string,
+    name?: string,
+    url?: string
+  },
+  unit?: string | null,
+  visibility?: {
+    default_visibility?: boolean,
+    exceptions?: {
+      object_ids?: string[] | null
+    }
+  }
+} | string
+```
+</Accordion>
+
+<Accordion title="camera_data full type">
+
+```text
+{
+} | string
+```
+</Accordion>
+
+<Accordion title="redlines_data full type">
+
+```text
+{
+} | string
+```
+</Accordion>
+
+<Accordion title="sections_data full type">
+
+```text
+{
+} | string
+```
+</Accordion>
+
+<Accordion title="visibility full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  company_id?: string | number | null,
+  project_id?: string | number | null,
+  scene_id?: string | number | null,
+  name?: string | number | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null | null,
+  snapshot_url?: string | number | null | null,
+  created_by?: {
+    id?: string | number | null,
+    name?: string | number | null | null,
+    first_name?: string | number | null | null,
+    last_name?: string | number | null | null,
+    email_address?: string | number | null | null,
+    avatar?: string | number | null | null,
+    job_title?: string | number | null | null
+  } | null | null,
+  updated_by?: {
+    id?: string | number | null,
+    name?: string | number | null | null,
+    first_name?: string | number | null | null,
+    last_name?: string | number | null | null,
+    email_address?: string | number | null | null,
+    avatar?: string | number | null | null,
+    job_title?: string | number | null | null
+  } | null | null,
+  payload?: {
+    camera?: {
+      orthogonal?: {
+        aspect_ratio?: number | string | null,
+        camera_up?: (number | string)[] | null | null,
+        direction?: (number | string)[] | null | null,
+        position?: (number | string)[] | null | null,
+        target_distance?: number | string | null,
+        vertical_extent?: number | string | null
+      } | null,
+      perspective?: {
+        aspect_ratio?: number | string | null,
+        camera_up?: (number | string)[] | null | null,
+        direction?: (number | string)[] | null | null,
+        fov?: number | string | null,
+        position?: (number | string)[] | null | null
+      } | null
+    } | null,
+    clipping?: {
+      box?: {
+        max_boundary?: (number | string)[] | null | null,
+        min_boundary?: (number | string)[] | null | null,
+        rotation?: (number | string)[] | null | null
+      } | null,
+      draw_outlines?: boolean | null,
+      draw_planes?: boolean | null,
+      enabled?: boolean | null,
+      mode?: string | number | null,
+      planes?: {
+        direction?: (number | string)[] | null | null,
+        location?: (number | string)[] | null | null
+      }[] | null | null
+    } | null,
+    grouping?: string | number | null | null,
+    groups?: {
+      id?: string | number | null,
+      status?: string | number | null
+    }[] | null | null,
+    id?: string | number | null,
+    markup?: {
+      arrows?: {
+      }[] | null | null,
+      ellipses?: {
+      }[] | null | null,
+      lines?: {
+      }[] | null | null,
+      texts?: {
+      }[] | null | null
+    } | null,
+    measurements?: {
+      area?: {
+      } | null,
+      measure?: {
+      } | null,
+      point_line?: {
+      } | null,
+      manhole?: {
+      } | null | null
+    } | null,
+    name?: string | number | null | null,
+    outline_measure?: {
+      laser_plane?: {
+      } | null,
+      lasers?: {
+      }[] | null | null
+    } | null,
+    render_mode?: string | number | null | null,
+    selection?: (string | number)[] | null | null,
+    snapshot?: {
+      content_type?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      url?: string | number | null
+    } | null,
+    unit?: string | number | null | null,
+    visibility?: {
+      default_visibility?: boolean | null,
+      exceptions?: {
+        object_ids?: (string | number)[] | null | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | number | null,
+  message?: string | number | null,
+  details?: {
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getModelManagerLegacyBimviewpointRest
+
+`coordinationIssueViewpoints.getModelManagerLegacyBimviewpointRest`
+
+Get one coordination issue viewpoint (Model Manager or legacy BimViewpoint, REST v2.0). Resolves a join row on this issue: viewpoint_uuid match first, else legacy bim_viewpoint_id. - MM-backed: Model Manager `GET .../bim/viewpoints/{uuid}`; data is the MM viewpoint with primary and position merged from the join row (same idea as PATCH `200`). - Legacy: `BimViewpointBlueprint` view `:procore_v0_1` for the linked `BimViewpoint`, plus primary / position from the join row.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.coordinationIssueViewpoints.getModelManagerLegacyBimviewpointRest({
+	company_id: '8',
+	project_id: '6778',
+	coordination_issue_id: '725092',
+	viewpoint_id: '401425',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `coordination_issue_id` | `string` | Yes | Coordination Issue ID |
+| `viewpoint_id` | `string` | Yes | **MM-backed:** Model Manager viewpoint UUID (`[0-9a-f-]{36}`, case-insensitive). **Legacy:** numeric `bim_viewpoints.id` for a join row that has `bim_viewpoint_id` (no `viewpoint_uuid`). |
+| `included` | `string` | No | **Ignored.** The `viewpoint_format` query parameter now controls the response shape. When `viewpoint_format=v2` (default), all viewpoints are returned in Model Manager shape. When `viewpoint_format=v1`, all viewpoints are returned in legacy shape. |
+| `viewpoint_format` | `v1 \| v2` | No | Specify the response format for viewpoint data. When `v1`, all viewpoints (including Model Manager-backed) are returned in legacy shape (`camera_data`, `sections_data`, `redlines_data` as JSON strings). Model Manager viewpoints are transformed to match the legacy BimViewpointBlueprint `:procore_v0_1` structure. When `v2` (default), all viewpoints (including legacy BimViewpoints) are returned in Model Manager shape (structured `payload` object with nested `camera`, `clipping`, `markup`, `visibility`, `render_mode`). Legacy viewpoints are transformed to match the Model Manager viewpoint response structure. Identity and reference fields (`id`, `uuid`, `scene_id`, `bim_file_id`, `company_id`, `project_id`, etc.) are never transformed — they pass through as-is from the source record. Fields not present on a source record appear as `null` in the response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    company_id?: string | number | null,
+    project_id?: string | number | null,
+    scene_id?: string | number | null,
+    name?: string | number | null | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null | null,
+    snapshot_url?: string | number | null | null,
+    created_by?: {
+      id?: string | number | null,
+      name?: string | number | null | null,
+      first_name?: string | number | null | null,
+      last_name?: string | number | null | null,
+      email_address?: string | number | null | null,
+      avatar?: string | number | null | null,
+      job_title?: string | number | null | null
+    } | null | null,
+    updated_by?: {
+      id?: string | number | null,
+      name?: string | number | null | null,
+      first_name?: string | number | null | null,
+      last_name?: string | number | null | null,
+      email_address?: string | number | null | null,
+      avatar?: string | number | null | null,
+      job_title?: string | number | null | null
+    } | null | null,
+    payload?: {
+      camera?: {
+        orthogonal?: {
+          aspect_ratio?: number | string | null,
+          camera_up?: (number | string)[] | null | null,
+          direction?: (number | string)[] | null | null,
+          position?: (number | string)[] | null | null,
+          target_distance?: number | string | null,
+          vertical_extent?: number | string | null
+        } | null,
+        perspective?: {
+          aspect_ratio?: number | string | null,
+          camera_up?: (number | string)[] | null | null,
+          direction?: (number | string)[] | null | null,
+          fov?: number | string | null,
+          position?: (number | string)[] | null | null
+        } | null
+      } | null,
+      clipping?: {
+        box?: {
+          max_boundary?: (number | string)[] | null | null,
+          min_boundary?: (number | string)[] | null | null,
+          rotation?: (number | string)[] | null | null
+        } | null,
+        draw_outlines?: boolean | null,
+        draw_planes?: boolean | null,
+        enabled?: boolean | null,
+        mode?: string | number | null,
+        planes?: {
+          direction?: (number | string)[] | null | null,
+          location?: (number | string)[] | null | null
+        }[] | null | null
+      } | null,
+      grouping?: string | number | null | null,
+      groups?: {
+        id?: string | number | null,
+        status?: string | number | null
+      }[] | null | null,
+      id?: string | number | null,
+      markup?: {
+        arrows?: {
+        }[] | null | null,
+        ellipses?: {
+        }[] | null | null,
+        lines?: {
+        }[] | null | null,
+        texts?: {
+        }[] | null | null
+      } | null,
+      measurements?: {
+        area?: {
+        } | null,
+        measure?: {
+        } | null,
+        point_line?: {
+        } | null,
+        manhole?: {
+        } | null | null
+      } | null,
+      name?: string | number | null | null,
+      outline_measure?: {
+        laser_plane?: {
+        } | null,
+        lasers?: {
+        }[] | null | null
+      } | null,
+      render_mode?: string | number | null | null,
+      selection?: (string | number)[] | null | null,
+      snapshot?: {
+        content_type?: string | number | null,
+        id?: string | number | null,
+        name?: string | number | null,
+        url?: string | number | null
+      } | null,
+      unit?: string | number | null | null,
+      visibility?: {
+        default_visibility?: boolean | null,
+        exceptions?: {
+          object_ids?: (string | number)[] | null | null
+        } | null
+      } | null
+    } | null,
+    primary?: boolean | null,
+    position?: number | string | null | null
+  } | null
+} | {
+  data?: {
+    id?: string | number | null,
+    bim_file_id?: string | number | null | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    name?: string | number | null,
+    uuid?: string | number | null | null,
+    view_folder_id?: string | number | null | null,
+    render_mode?: string | number | null,
+    visibility?: {
+    } | null | null,
+    camera_data?: string | number | null,
+    sections_data?: string | number | null,
+    redlines_data?: string | number | null,
+    snapshot?: {
+    } | null,
+    primary?: boolean | null,
+    position?: number | string | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLegacyModelManagerRestV2
+
+`coordinationIssueViewpoints.listLegacyModelManagerRestV2`
+
+List coordination issue viewpoints (legacy + Model Manager, REST v2.0). GET collection — returns every viewpoint mapping on the issue. Legacy rows (join has `bim_viewpoint_id`) use BimViewpointBlueprint view :procore_v0_1 — the same shape as the viewpoints array on the coordination issue resource (`CoordinationIssueBlueprint` view `:extended_with_viewpoint_v0_1`): `camera_data`, `sections_data`, `redlines_data`, `snapshot`, `bim_file_id`, `uuid`, numeric `id`, etc. MM-backed rows (`viewpoint_uuid` only) are loaded in bulk from Model Manager (`POST .../bim/viewpoints/batch`) and appear as full MM viewpoint objects (same shape as `GET .../viewpoints/{uuid}` inner `data`).
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.coordinationIssueViewpoints.listLegacyModelManagerRestV2({ company_id: '8', project_id: '6778', coordination_issue_id: '725092' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `coordination_issue_id` | `string` | Yes | Coordination Issue ID |
+| `view` | `ids_only` | No | When `ids_only`, response body is `{ "data": [...] }`: legacy mappings use integer `bim_viewpoint_id`; MM-backed mappings use UUID strings. Order matches the full list (`position`, `created_at`). |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `primary` | `boolean` | No | When `true`, only mappings marked primary on the issue are returned. When `false`, only non-primary mappings. When omitted, all mappings are returned (subject to pagination). Applies to both the full list and `view=ids_only`. |
+| `included` | `string` | No | **Ignored.** The `viewpoint_format` query parameter now controls the response shape. When `viewpoint_format=v2` (default), all viewpoints are returned in Model Manager shape. When `viewpoint_format=v1`, all viewpoints are returned in legacy shape. |
+| `viewpoint_format` | `v1 \| v2` | No | Specify the response format for viewpoint data. When `v1`, all viewpoints (including Model Manager-backed) are returned in legacy shape (`camera_data`, `sections_data`, `redlines_data` as JSON strings). Model Manager viewpoints are transformed to match the legacy BimViewpointBlueprint `:procore_v0_1` structure. When `v2` (default), all viewpoints (including legacy BimViewpoints) are returned in Model Manager shape (structured `payload` object with nested `camera`, `clipping`, `markup`, `visibility`, `render_mode`). Legacy viewpoints are transformed to match the Model Manager viewpoint response structure. Identity and reference fields (`id`, `uuid`, `scene_id`, `bim_file_id`, `company_id`, `project_id`, etc.) are never transformed — they pass through as-is from the source record. Fields not present on a source record appear as `null` in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: (
+    {
+      id?: string | number | null,
+      bim_file_id?: string | number | null | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      name?: string | number | null,
+      uuid?: string | number | null | null,
+      view_folder_id?: string | number | null | null,
+      render_mode?: string | number | null,
+      visibility?: {
+      } | null | null,
+      camera_data?: string | number | null,
+      sections_data?: string | number | null,
+      redlines_data?: string | number | null,
+      snapshot?: {
+      } | null
+    } | {
+      id?: string | number | null,
+      company_id?: string | number | null,
+      project_id?: string | number | null,
+      scene_id?: string | number | null,
+      name?: string | number | null | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null | null,
+      snapshot_url?: string | number | null | null,
+      created_by?: {
+        id?: string | number | null,
+        name?: string | number | null | null,
+        first_name?: string | number | null | null,
+        last_name?: string | number | null | null,
+        email_address?: string | number | null | null,
+        avatar?: string | number | null | null,
+        job_title?: string | number | null | null
+      } | null | null,
+      updated_by?: {
+        id?: string | number | null,
+        name?: string | number | null | null,
+        first_name?: string | number | null | null,
+        last_name?: string | number | null | null,
+        email_address?: string | number | null | null,
+        avatar?: string | number | null | null,
+        job_title?: string | number | null | null
+      } | null | null,
+      payload?: {
+        camera?: {
+          orthogonal?: {
+            aspect_ratio?: number | string | null,
+            camera_up?: (number | string)[] | null | null,
+            direction?: (number | string)[] | null | null,
+            position?: (number | string)[] | null | null,
+            target_distance?: number | string | null,
+            vertical_extent?: number | string | null
+          } | null,
+          perspective?: {
+            aspect_ratio?: number | string | null,
+            camera_up?: (number | string)[] | null | null,
+            direction?: (number | string)[] | null | null,
+            fov?: number | string | null,
+            position?: (number | string)[] | null | null
+          } | null
+        } | null,
+        clipping?: {
+          box?: {
+            max_boundary?: (number | string)[] | null | null,
+            min_boundary?: (number | string)[] | null | null,
+            rotation?: (number | string)[] | null | null
+          } | null,
+          draw_outlines?: boolean | null,
+          draw_planes?: boolean | null,
+          enabled?: boolean | null,
+          mode?: string | number | null,
+          planes?: {
+            direction?: (number | string)[] | null | null,
+            location?: (number | string)[] | null | null
+          }[] | null | null
+        } | null,
+        grouping?: string | number | null | null,
+        groups?: {
+          id?: string | number | null,
+          status?: string | number | null
+        }[] | null | null,
+        id?: string | number | null,
+        markup?: {
+          arrows?: {
+          }[] | null | null,
+          ellipses?: {
+          }[] | null | null,
+          lines?: {
+          }[] | null | null,
+          texts?: {
+          }[] | null | null
+        } | null,
+        measurements?: {
+          area?: {
+          } | null,
+          measure?: {
+          } | null,
+          point_line?: {
+          } | null,
+          manhole?: {
+          } | null | null
+        } | null,
+        name?: string | number | null | null,
+        outline_measure?: {
+          laser_plane?: {
+          } | null,
+          lasers?: {
+          }[] | null | null
+        } | null,
+        render_mode?: string | number | null | null,
+        selection?: (string | number)[] | null | null,
+        snapshot?: {
+          content_type?: string | number | null,
+          id?: string | number | null,
+          name?: string | number | null,
+          url?: string | number | null
+        } | null,
+        unit?: string | number | null | null,
+        visibility?: {
+          default_visibility?: boolean | null,
+          exceptions?: {
+            object_ids?: (string | number)[] | null | null
+          } | null
+        } | null
+      } | null
+    }
+  )[] | null
+} | {
+  data?: (number | string | string | number)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResolveSceneIdToBim
+
+`coordinationIssueViewpoints.listResolveSceneIdToBim`
+
+Resolve scene_id to bim_model_id for viewpoint deep linking. Resolves a platform `scene_id` (from a Model Manager viewpoint) to the corresponding `bim_model_id`. This endpoint is used by the CI MFE to construct deep-link URLs to the document viewer with viewpoint restoration. The resolution happens via the Model Manager service: queries model revisions filtered by `current_platform_scene_id` and returns the `bim_model_id` from the first matching revision. Not nested under a coordination issue — authorized at the project level.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.coordinationIssueViewpoints.listResolveSceneIdToBim({ company_id: '8', project_id: '6778', scene_id: '00000000-0000-0000-4000-00008e25fd5c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `scene_id` | `string` | Yes | Platform scene UUID from the Model Manager viewpoint's `scene_id` field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  bim_model_id?: string | number | null
+} | {
+  bim_model_id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeAssociationFromRestV20
+
+`coordinationIssueViewpoints.removeAssociationFromRestV20`
+
+Remove viewpoint association from issue (REST v2.0; MM soft-delete when applicable). Path parameter viewpoint_id must be a UUID (route constraint). The server resolves the join row by viewpoint_uuid matching that id on this coordination issue (numeric `BimViewpoint` ids are not valid on this path). Transaction: 1. If the mapping has `viewpoint_uuid`, calls Model Manager `DELETE .../bim/viewpoints/{uuid}`. `404` from MM is ignored; local mapping is still removed. 2. Destroys the `coordination_issue_bim_viewpoints` row. May trigger notification side effects for observers of the issue. Success response: `head :ok` → HTTP 200 with no response body.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.coordinationIssueViewpoints.removeAssociationFromRestV20({
+	company_id: '8',
+	project_id: '6778',
+	coordination_issue_id: '725092',
+	viewpoint_id: '401425',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `coordination_issue_id` | `string` | Yes | Coordination Issue ID |
+| `viewpoint_id` | `string` | Yes | **MM-backed:** Model Manager viewpoint UUID (`[0-9a-f-]{36}`, case-insensitive). **Legacy:** numeric `bim_viewpoints.id` for a join row that has `bim_viewpoint_id` (no `viewpoint_uuid`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateMappingModelManagerContentRest
+
+`coordinationIssueViewpoints.updateMappingModelManagerContentRest`
+
+Update viewpoint mapping and/or Model Manager viewpoint content (REST v2.0). Updates the MM-backed mapping (`viewpoint_id` = `viewpoint_uuid`): primary and position on `bim_viewpoints_coordination_issues`, and optionally name` / payload fields via Model Manager PATCH. Discrete fields (`camera_data`, `sections_data`, `redlines_data`, `visibility`, `render_mode`) are merged into the current MM payload after loading the viewpoint from Model Manager, unless payload is sent (full replace of MM payload). Parity keys such as scene_id / bim_model_uuid are accepted but not applied on PATCH; a body containing only those (and similar no-op) fields returns 422. Needs approval: it can change who can see the record (default_visibility, visibility).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.coordinationIssueViewpoints.updateMappingModelManagerContentRest({
+	company_id: '8',
+	project_id: '6778',
+	coordination_issue_id: '725092',
+	viewpoint_id: '401425',
+	name: 'name',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `coordination_issue_id` | `string` | Yes | Coordination Issue ID |
+| `viewpoint_id` | `string` | Yes | **MM-backed:** Model Manager viewpoint UUID (`[0-9a-f-]{36}`, case-insensitive). **Legacy:** numeric `bim_viewpoints.id` for a join row that has `bim_viewpoint_id` (no `viewpoint_uuid`). |
+| `name` | `string \| null` | No | Passed to Model Manager viewpoint PATCH (`name`) when provided. |
+| `scene_id` | `string` | No | Accepted but not applied on PATCH (create-only relocation). |
+| `bim_model_uuid` | `string` | No | Accepted but not applied on PATCH. |
+| `payload` | `object \| string` | No | — |
+| `camera_data` | `object \| string` | No | When `payload` is absent — merged into MM payload as `camera` (object or JSON string). |
+| `redlines_data` | `object \| string` | No | When `payload` is absent — merged into MM payload as `markup`. |
+| `sections_data` | `object \| string` | No | When `payload` is absent — merged into MM payload as `clipping.planes`. |
+| `render_mode` | `string` | No | — |
+| `bim_file_id` | `string` | No | Accepted but not applied on this PATCH flow. |
+| `bim_view_folder_id` | `string` | No | Accepted but not applied on this PATCH flow. |
+| `snapshot_upload_uuid` | `string` | No | Accepted but not applied on this PATCH flow. |
+| `primary` | `boolean` | No | Sets `is_primary` on the coordination-issue viewpoint mapping. |
+| `position` | `number \| null` | No | Sort order on the join row; send `null` to clear when supported by validation. |
+| `visibility` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  camera?: {
+    orthogonal?: {
+      aspect_ratio?: number,
+      camera_up?: number[] | null,
+      direction?: number[] | null,
+      position?: number[] | null,
+      target_distance?: number,
+      vertical_extent?: number
+    },
+    perspective?: {
+      aspect_ratio?: number,
+      camera_up?: number[] | null,
+      direction?: number[] | null,
+      fov?: number,
+      position?: number[] | null
+    }
+  },
+  clipping?: {
+    box?: {
+      max_boundary?: number[] | null,
+      min_boundary?: number[] | null,
+      rotation?: number[] | null
+    },
+    draw_outlines?: boolean,
+    draw_planes?: boolean,
+    enabled?: boolean,
+    mode?: string,
+    planes?: {
+      direction?: number[] | null,
+      location?: number[] | null
+    }[] | null
+  },
+  grouping?: string | null,
+  groups?: {
+    id?: string,
+    status?: string
+  }[] | null,
+  id?: string,
+  markup?: {
+    arrows?: {
+    }[] | null,
+    ellipses?: {
+    }[] | null,
+    lines?: {
+    }[] | null,
+    texts?: {
+    }[] | null
+  },
+  measurements?: {
+    area?: {
+    },
+    measure?: {
+    },
+    point_line?: {
+    },
+    manhole?: {
+    } | null
+  },
+  name?: string | null,
+  outline_measure?: {
+    laser_plane?: {
+    },
+    lasers?: {
+    }[] | null
+  },
+  render_mode?: string | null,
+  selection?: string[] | null,
+  snapshot?: {
+    content_type?: string,
+    id?: string,
+    name?: string,
+    url?: string
+  },
+  unit?: string | null,
+  visibility?: {
+    default_visibility?: boolean,
+    exceptions?: {
+      object_ids?: string[] | null
+    }
+  }
+} | string
+```
+</Accordion>
+
+<Accordion title="camera_data full type">
+
+```text
+{
+} | string
+```
+</Accordion>
+
+<Accordion title="redlines_data full type">
+
+```text
+{
+} | string
+```
+</Accordion>
+
+<Accordion title="sections_data full type">
+
+```text
+{
+} | string
+```
+</Accordion>
+
+<Accordion title="visibility full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  company_id?: string | number | null,
+  project_id?: string | number | null,
+  scene_id?: string | number | null,
+  name?: string | number | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null | null,
+  snapshot_url?: string | number | null | null,
+  created_by?: {
+    id?: string | number | null,
+    name?: string | number | null | null,
+    first_name?: string | number | null | null,
+    last_name?: string | number | null | null,
+    email_address?: string | number | null | null,
+    avatar?: string | number | null | null,
+    job_title?: string | number | null | null
+  } | null | null,
+  updated_by?: {
+    id?: string | number | null,
+    name?: string | number | null | null,
+    first_name?: string | number | null | null,
+    last_name?: string | number | null | null,
+    email_address?: string | number | null | null,
+    avatar?: string | number | null | null,
+    job_title?: string | number | null | null
+  } | null | null,
+  payload?: {
+    camera?: {
+      orthogonal?: {
+        aspect_ratio?: number | string | null,
+        camera_up?: (number | string)[] | null | null,
+        direction?: (number | string)[] | null | null,
+        position?: (number | string)[] | null | null,
+        target_distance?: number | string | null,
+        vertical_extent?: number | string | null
+      } | null,
+      perspective?: {
+        aspect_ratio?: number | string | null,
+        camera_up?: (number | string)[] | null | null,
+        direction?: (number | string)[] | null | null,
+        fov?: number | string | null,
+        position?: (number | string)[] | null | null
+      } | null
+    } | null,
+    clipping?: {
+      box?: {
+        max_boundary?: (number | string)[] | null | null,
+        min_boundary?: (number | string)[] | null | null,
+        rotation?: (number | string)[] | null | null
+      } | null,
+      draw_outlines?: boolean | null,
+      draw_planes?: boolean | null,
+      enabled?: boolean | null,
+      mode?: string | number | null,
+      planes?: {
+        direction?: (number | string)[] | null | null,
+        location?: (number | string)[] | null | null
+      }[] | null | null
+    } | null,
+    grouping?: string | number | null | null,
+    groups?: {
+      id?: string | number | null,
+      status?: string | number | null
+    }[] | null | null,
+    id?: string | number | null,
+    markup?: {
+      arrows?: {
+      }[] | null | null,
+      ellipses?: {
+      }[] | null | null,
+      lines?: {
+      }[] | null | null,
+      texts?: {
+      }[] | null | null
+    } | null,
+    measurements?: {
+      area?: {
+      } | null,
+      measure?: {
+      } | null,
+      point_line?: {
+      } | null,
+      manhole?: {
+      } | null | null
+    } | null,
+    name?: string | number | null | null,
+    outline_measure?: {
+      laser_plane?: {
+      } | null,
+      lasers?: {
+      }[] | null | null
+    } | null,
+    render_mode?: string | number | null | null,
+    selection?: (string | number)[] | null | null,
+    snapshot?: {
+      content_type?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      url?: string | number | null
+    } | null,
+    unit?: string | number | null | null,
+    visibility?: {
+      default_visibility?: boolean | null,
+      exceptions?: {
+        object_ids?: (string | number)[] | null | null
+      } | null
+    } | null
+  } | null,
+  primary?: boolean | null,
+  position?: number | string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

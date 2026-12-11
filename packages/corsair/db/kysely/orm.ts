@@ -13,6 +13,8 @@ import { z } from 'zod';
 import { decryptDEK } from '../../core/auth/encryption';
 import { generateUUID } from '../../core/utils';
 import { isSealed, openJson, sealJson } from '../data-at-rest';
+import type { DataFieldType } from '../data-filter';
+import { matchesDataFilter } from '../data-filter';
 import type { CorsairEntity } from '../index';
 import type { PluginEntityClient, TypedEntity } from '../orm';
 import type { CorsairKyselyDatabase } from './database';
@@ -78,8 +80,6 @@ function parseJsonLike(value: unknown): unknown {
 	}
 	return value;
 }
-
-type DataFieldType = 'string' | 'number' | 'boolean' | 'date';
 
 function unwrapSchema(schema: ZodTypeAny): ZodTypeAny {
 	let current = schema;
@@ -338,10 +338,48 @@ function baseQuery(
 	return Array.isArray(accountId) ? q.orderBy('created_at').orderBy('id') : q;
 }
 
+/**
+ * Narrows a `data` search over sealed rows to candidate row ids, from an index
+ * the caller keeps beside the ciphertext (e.g. hashed words, plaintext state).
+ * The ids must include every row that matches: search opens each and checks
+ * the filters exactly, so extra ids cost time and never change the answer.
+ * Return null when the index cannot serve these filters; search then scans.
+ * Ids are opened 500 at a time in the order given, so a limited search over
+ * more candidates than that answers newest first only if they come that way.
+ */
+export type EncryptedSearchPrefilter = (input: {
+	plugin: string;
+	entityType: string;
+	accountIds: string[];
+	// unknown: the caller's filters for a plugin schema this hook is not typed against.
+	data: Record<string, unknown>;
+}) => Promise<string[] | null>;
+
+export type EncryptedSearchOptions = {
+	prefilter?: EncryptedSearchPrefilter;
+	/**
+	 * Most rows a search without a prefilter opens, newest first. Past it the
+	 * search throws rather than answer from part of the table. Defaults to
+	 * DEFAULT_MAX_SCAN_ROWS; `Infinity` opens every row.
+	 */
+	maxScanRows?: number;
+};
+
 export type EntityDataAtRest = {
 	encryptDataAtRest: true;
 	kek: string;
+	/** How `search` reads `data` filters on sealed rows; the plugin id names them to the prefilter. */
+	search?: EncryptedSearchOptions & { plugin?: string };
 };
+
+// Rows per read when search opens sealed rows; also under SQLite's 999-variable cap for an id list.
+const SEALED_BATCH = 500;
+
+/**
+ * A scan's default cap. Opening a row costs a read and a decrypt, so this keeps
+ * an unindexed search to a few seconds instead of a whole table.
+ */
+export const DEFAULT_MAX_SCAN_ROWS = 5000;
 
 export function createKyselyEntityClient<DataSchema extends ZodTypeAny>(
 	db: Kysely<CorsairKyselyDatabase>,
@@ -454,6 +492,119 @@ export function createKyselyEntityClient<DataSchema extends ZodTypeAny>(
 		return sealJson(data, await accountDek(accountId));
 	}
 
+	/**
+	 * A `data` search over sealed rows: candidates come from the prefilter's ids,
+	 * or from the newest rows in batches; each is opened and checked in memory.
+	 * offset and limit count matches, as they count rows on the SQL path.
+	 */
+	async function searchSealed(
+		q: EntityQueryBuilder,
+		ids: string | string[],
+		// unknown: the caller's filters, typed against the plugin schema by search's
+		// signature; matchesDataFilter narrows each value against the field's type.
+		dataFilters: Record<string, unknown>,
+		options: { limit?: number; offset?: number },
+		labels?: Map<string, string>,
+	): Promise<TypedEntity<DataSchema>[]> {
+		const offset = typeof options.offset === 'number' ? options.offset : 0;
+		const want =
+			typeof options.limit === 'number'
+				? offset + options.limit
+				: Number.POSITIVE_INFINITY;
+		const matches: TypedEntity<DataSchema>[] = [];
+		// Filters read the document as stored, as SQL does; only a match is parsed,
+		// so a schema transform cannot make the two paths disagree.
+		// Each account's keys, newest last. accountDek reads the account row on every
+		// call, so a key is loaded once and again only when a row will not open with
+		// the ones held: issue_new_dek re-seals every row and swaps the key in one
+		// transaction, so a batch read is all old key or all new, and holding both
+		// opens either side of a rotation that lands mid-search.
+		const keys = new Map<string, string[]>();
+		const open = async (row: CorsairEntity) => {
+			const sealed = parseJsonLike(row.data);
+			const held = keys.get(row.account_id) ?? [];
+			for (const dek of [...held].reverse()) {
+				try {
+					return openJson(sealed, dek);
+				} catch {
+					// another key held for this account may open it
+				}
+			}
+			const fresh = await accountDek(row.account_id);
+			if (held.includes(fresh)) return openJson(sealed, fresh); // throws: not a key problem
+			keys.set(row.account_id, [...held, fresh]);
+			return openJson(sealed, fresh);
+		};
+		// Loaded before any row is read, so a rotation after this point still leaves
+		// the old key held for rows read before it. An account with no key yet is
+		// loaded when one of its rows needs it, and fails there as parseRows would.
+		await Promise.all(
+			(Array.isArray(ids) ? ids : [ids]).map(async (id) => {
+				try {
+					keys.set(id, [await accountDek(id)]);
+				} catch {
+					// loaded on demand in open()
+				}
+			}),
+		);
+		const take = async (rows: CorsairEntity[]) => {
+			for (const row of rows) {
+				const stored = await open(row);
+				if (!matchesDataFilter(stored, dataFilters, dataFieldTypes)) continue;
+				const account = labels?.get(row.account_id);
+				const entity = {
+					...row,
+					data: dataSchema.parse(stored),
+				} as TypedEntity<DataSchema>;
+				matches.push(account ? { ...entity, account } : entity);
+				if (matches.length >= want) return true;
+			}
+			return false;
+		};
+		const done = () => matches.slice(offset, want);
+		// Newest first by id: ids are UUIDv7, so creation order, and an update never
+		// moves a row, so the batches below neither skip nor repeat one. This also
+		// replaces the fan-out's created_at order.
+		const ordered = q.clearOrderBy().orderBy('id', 'desc');
+
+		const prefilter = atRest?.search?.prefilter;
+		const candidates = prefilter
+			? await prefilter({
+					plugin: atRest?.search?.plugin ?? '',
+					entityType: entityTypeName,
+					accountIds: Array.isArray(ids) ? ids : [ids],
+					data: dataFilters,
+				})
+			: null;
+		if (candidates) {
+			const unique = [...new Set(candidates)];
+			for (let i = 0; i < unique.length; i += SEALED_BATCH) {
+				const chunk = unique.slice(i, i + SEALED_BATCH);
+				if (await take(await ordered.where('id', 'in', chunk).execute())) break;
+			}
+			return done();
+		}
+
+		const cap = atRest?.search?.maxScanRows ?? DEFAULT_MAX_SCAN_ROWS;
+		let after: string | undefined;
+		for (let read = 0; ; ) {
+			const from =
+				after === undefined ? ordered : ordered.where('id', '<', after);
+			if (read >= cap) {
+				if ((await from.limit(1).execute()).length === 0) break;
+				throw new Error(
+					`Entity search on sealed ${entityTypeName} opened ${read} rows (maxScanRows) without finishing. Narrow it with entity_id, a smaller limit, or a search prefilter.`,
+				);
+			}
+			const size = Math.min(SEALED_BATCH, cap - read);
+			const rows = await from.limit(size).execute();
+			read += rows.length;
+			after = rows.at(-1)?.id;
+			if ((await take(rows)) || rows.length < size) break;
+		}
+		return done();
+	}
+
 	return {
 		findByEntityId: async (entityId) => {
 			const { row, labels } = await findOldest(entityId);
@@ -501,16 +652,6 @@ export function createKyselyEntityClient<DataSchema extends ZodTypeAny>(
 		},
 
 		search: async (options) => {
-			if (
-				atRest &&
-				options.data &&
-				typeof options.data === 'object' &&
-				Object.keys(options.data).length > 0
-			) {
-				throw new Error(
-					'Entity JSON field search cannot run while encryptDataAtRest is enabled. The stored document is ciphertext.',
-				);
-			}
 			const { ids, labels } = await readScope();
 			let q = baseQuery(db, ids, entityTypeName);
 
@@ -518,6 +659,13 @@ export function createKyselyEntityClient<DataSchema extends ZodTypeAny>(
 			for (const [key, filterValue] of Object.entries(options)) {
 				if (reservedKeys.has(key) || filterValue === undefined) continue;
 				q = applyEntityFieldFilter(q, key as keyof CorsairEntity, filterValue);
+			}
+
+			const dataFilters = Object.fromEntries(
+				Object.entries(options.data ?? {}).filter(([, v]) => v !== undefined),
+			);
+			if (atRest && Object.keys(dataFilters).length > 0) {
+				return searchSealed(q, ids, dataFilters, options, labels);
 			}
 
 			if (options.data && typeof options.data === 'object') {

@@ -1,0 +1,3617 @@
+---
+title: "ShipStation API (formerly ShipEngine) API: Labels"
+sidebarTitle: "Labels"
+description: "ShipStation API (formerly ShipEngine) API reference for Labels: 12 `shipengine.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ShipStation API (formerly ShipEngine) API reference](/plugins/shipengine/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelLabelRefund
+
+`labels.cancelLabelRefund`
+
+Cancel a label refund request
+
+**Risk:** `write`
+
+```ts
+await corsair.shipengine.api.labels.cancelLabelRefund({
+	path: { label_id: 'se-28529731' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  label_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label_id` | `string` | No | — |
+| `status` | `processing \| completed \| error \| voided` | No | — |
+| `shipment_id` | `string` | No | — |
+| `external_shipment_id` | `string \| null` | No | — |
+| `external_order_id` | `string \| null` | No | — |
+| `ship_date` | `string` | No | — |
+| `created_at` | `string` | No | — |
+| `shipment_cost` | `object` | No | — |
+| `insurance_cost` | `object` | No | — |
+| `requested_comparison_amount` | `object` | No | — |
+| `rate_details` | `object[]` | No | — |
+| `tracking_number` | `string` | No | — |
+| `is_return_label` | `boolean` | No | — |
+| `rma_number` | `string \| null` | No | — |
+| `is_international` | `boolean` | No | — |
+| `batch_id` | `string` | No | — |
+| `carrier_id` | `string` | No | — |
+| `charge_event` | `carrier_default \| on_creation \| on_carrier_acceptance` | No | — |
+| `service_code` | `string` | No | — |
+| `package_code` | `string` | No | — |
+| `voided` | `boolean` | No | — |
+| `voided_at` | `string \| null` | No | — |
+| `label_format` | `pdf \| png \| zpl` | No | — |
+| `display_scheme` | `label \| paperless \| label_and_paperless` | No | — |
+| `label_layout` | `4x6 \| letter \| A4 \| A6` | No | — |
+| `trackable` | `boolean` | No | — |
+| `label_image_id` | `string \| null` | No | — |
+| `carrier_code` | `string` | No | — |
+| `tracking_status` | `unknown \| in_transit \| error \| delivered` | No | — |
+| `confirmation` | `none \| delivery \| signature \| adult_signature \| direct_signature \| delivery_mailed \| verbal_confirmation \| delivery_code \| age_verification_16_plus` | No | — |
+| `label_download` | `object` | No | — |
+| `form_download` | `object \| null` | No | — |
+| `qr_code_download` | `object \| null` | No | — |
+| `paperless_download` | `object \| null` | No | — |
+| `insurance_claim` | `object \| null` | No | — |
+| `packages` | `object[]` | No | — |
+| `alternative_identifiers` | `object[] \| null` | No | — |
+| `tracking_url` | `string \| null` | No | — |
+| `ship_to` | `object` | No | — |
+| `void_type` | `refund_assist \| manual \| null` | No | — |
+| `refund_details` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shipment_cost full type">
+
+```text
+{
+  currency: string,
+  amount: number
+}
+```
+</Accordion>
+
+<Accordion title="insurance_cost full type">
+
+```text
+{
+  currency: string,
+  amount: number
+}
+```
+</Accordion>
+
+<Accordion title="requested_comparison_amount full type">
+
+```text
+{
+  currency: string,
+  amount: number
+}
+```
+</Accordion>
+
+<Accordion title="rate_details full type">
+
+```text
+{
+  rate_detail_type?: uncategorized | shipping | insurance | confirmation | discount | fuel_charge | additional_fees | tariff | tax | delivery | handling | special_goods | pickup | location_fee | oversize | returns | notifications | tip | duties_and_taxes | brokerage_fee | admin_fee | adjustment,
+  carrier_description?: string,
+  carrier_billing_code?: string,
+  carrier_memo?: string,
+  amount?: {
+    currency: string,
+    amount: number
+  },
+  rate_detail_attributes?: {
+    tax_type?: vat,
+    tax_percentage?: number
+  },
+  billing_source?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="label_download full type">
+
+```text
+{
+  href?: string,
+  pdf?: string,
+  png?: string,
+  zpl?: string
+}
+```
+</Accordion>
+
+<Accordion title="form_download full type">
+
+```text
+{
+  href: string,
+  type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="qr_code_download full type">
+
+```text
+{
+  href?: string,
+  type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="paperless_download full type">
+
+```text
+{
+  href?: string,
+  instructions?: string | null,
+  handoff_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="insurance_claim full type">
+
+```text
+{
+  href: string,
+  type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  package_id?: number,
+  package_code?: string,
+  weight: {
+    value: number,
+    unit: pound | ounce | gram | kilogram
+  },
+  dimensions?: {
+    unit: inch | centimeter,
+    length: number,
+    width: number,
+    height: number
+  },
+  insured_value?: {
+    currency: string,
+    amount: number
+  },
+  tracking_number?: string,
+  label_download?: {
+    href?: string,
+    pdf?: string,
+    png?: string,
+    zpl?: string
+  },
+  form_download?: {
+    href?: string,
+    type?: string
+  },
+  qr_code_download?: {
+    href?: string,
+    type?: string
+  },
+  paperless_download?: {
+    href?: string,
+    instructions?: string | null,
+    handoff_code?: string | null
+  },
+  label_messages?: {
+    reference1: string | null,
+    reference2: string | null,
+    reference3: string | null
+  },
+  external_package_id?: string,
+  content_description?: string | null,
+  sequence?: number,
+  has_label_documents?: boolean,
+  has_form_documents?: boolean,
+  has_qr_code_documents?: boolean,
+  has_paperless_label_documents?: boolean,
+  alternative_identifiers?: {
+    type?: string,
+    value?: string
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="alternative_identifiers full type">
+
+```text
+{
+  type?: string,
+  value?: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ship_to full type">
+
+```text
+{
+  name: string,
+  phone?: string,
+  email?: string | null,
+  company_name?: string | null,
+  address_line1: string,
+  address_line2?: string | null,
+  address_line3?: string | null,
+  city_locality: string,
+  state_province: string,
+  postal_code: string,
+  country_code?: string,
+  address_residential_indicator?: unknown | yes | no,
+  instructions?: string | null,
+  geolocation?: {
+    type?: what3words,
+    value?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="refund_details full type">
+
+```text
+{
+  refund_status?: request_scheduled | pending | approved | rejected | excluded,
+  request_date?: string,
+  amount_paid?: {
+    currency: string,
+    amount: number
+  } | null,
+  amount_requested?: {
+    currency: string,
+    amount: number
+  } | null,
+  amount_approved?: {
+    currency: string,
+    amount: number
+  } | null,
+  amount_credited?: {
+    currency: string,
+    amount: number
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCombinedLabelDocument
+
+`labels.createCombinedLabelDocument`
+
+Created Combined Label Document
+
+**Risk:** `write`
+
+```ts
+await corsair.shipengine.api.labels.createCombinedLabelDocument({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  label_ids?: string[],
+  label_format?: pdf,
+  label_download_type?: url | inline
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label_download` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="label_download full type">
+
+```text
+{
+  href?: string,
+  pdf?: string,
+  png?: string,
+  zpl?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createLabel
+
+`labels.createLabel`
+
+Purchase Label
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shipengine.api.labels.createLabel({
+	body: {
+		shipment: {
+			carrier_id: 'se-28529731',
+			service_code: 'usps_first_class_mail',
+			ship_to: {
+				name: 'example',
+				address_line1: '123 Example St',
+				city_locality: 'Example City',
+				state_province: 'CA',
+				postal_code: '94000',
+			},
+			packages: [{
+				weight: { value: 0, unit: 'pound' },
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+Purchase Label purchases one or more carrier labels and can incur shipping charges. ShipStation wallet-carrier costs are deducted from the account balance; merchant carrier accounts follow carrier billing terms. Verify the rate before using a production key.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  shipment: {
+    carrier_id: string,
+    service_code: string,
+    shipping_rule_id?: string,
+    external_order_id?: string | null,
+    items?: {
+      name?: string,
+      sales_order_id?: string | null,
+      sales_order_item_id?: string | null,
+      quantity?: number,
+      sku?: string | null,
+      external_order_id?: string | null,
+      external_order_item_id?: string | null,
+      asin?: string | null,
+      order_source_code?: amazon_ca | amazon_us | brightpearl | channel_advisor | cratejoy | ebay | etsy | jane | groupon_goods | magento | paypal | seller_active | shopify | stitch_labs | squarespace | three_dcart | tophatter | walmart | woo_commerce | volusion
+    }[],
+    tax_identifiers?: {
+      taxable_entity_type: shipper | recipient | ior,
+      identifier_type: vat | eori | ssn | ein | tin | ioss | pan | voec | pccc | oss | passport | abn | ukims,
+      issuing_authority: string,
+      value: string
+    }[] | null,
+    external_shipment_id?: string | null,
+    shipment_number?: string | null,
+    ship_date?: string,
+    ship_to: {
+      name: string,
+      phone?: string,
+      email?: string | null,
+      company_name?: string | null,
+      address_line1: string,
+      address_line2?: string | null,
+      address_line3?: string | null,
+      city_locality: string,
+      state_province: string,
+      postal_code: string,
+      country_code?: string,
+      address_residential_indicator?: unknown | yes | no,
+      instructions?: string | null,
+      geolocation?: {
+        type?: what3words,
+        value?: string
+      }[]
+    },
+    ship_from?: {
+      name: string,
+      phone: string,
+      email?: string | null,
+      company_name?: string | null,
+      address_line1: string,
+      address_line2?: string | null,
+      address_line3?: string | null,
+      city_locality: string,
+      state_province: string,
+      postal_code: string,
+      country_code: string,
+      address_residential_indicator?: unknown | yes | no,
+      instructions?: string | null
+    },
+    warehouse_id?: string | null,
+    return_to?: {
+      name: string,
+      phone?: string,
+      email?: string | null,
+      company_name?: string | null,
+      address_line1: string,
+      address_line2?: string | null,
+      address_line3?: string | null,
+      city_locality: string,
+      state_province: string,
+      postal_code: string,
+      country_code?: string,
+      address_residential_indicator?: unknown | yes | no,
+      instructions?: string | null
+    },
+    is_return?: boolean | null,
+    confirmation?: none | delivery | signature | adult_signature | direct_signature | delivery_mailed | verbal_confirmation | delivery_code | age_verification_16_plus,
+    customs?: {
+      contents: merchandise | documents | gift | returned_goods | sample | other,
+      contents_explanation?: string,
+      non_delivery: return_to_sender | treat_as_abandoned,
+      terms_of_trade_code?: exw | fca | cpt | cip | dpu | dap | ddp | fas | fob | cfr | cif | ddu | daf | deq | des,
+      declaration?: string,
+      invoice_additional_details?: {
+        freight_charge?: {
+          currency: string,
+          amount: number
+        },
+        insurance_charge?: {
+          currency: string,
+          amount: number
+        },
+        discount?: {
+          currency: string,
+          amount: number
+        },
+        estimated_import_charges?: {
+          taxes?: {
+            currency: string,
+            amount: number
+          },
+          duties?: {
+            currency: string,
+            amount: number
+          }
+        },
+        other_charge?: {
+          currency: string,
+          amount: number
+        },
+        other_charge_description?: string,
+        invoice_number?: string
+      },
+      importer_of_record?: {
+        name: string,
+        phone?: string,
+        email?: string | null,
+        company_name?: string | null,
+        address_line1: string,
+        address_line2?: string | null,
+        address_line3?: string | null,
+        city_locality: string,
+        state_province?: string,
+        postal_code: string,
+        country_code: string
+      },
+      license_number?: string,
+      certificate_number?: string,
+      customs_items?: {
+        description?: string | null,
+        quantity?: number,
+        value?: number,
+        value_currency?: string,
+        weight?: {
+          value: number,
+          unit: pound | ounce | gram | kilogram
+        },
+        harmonized_tariff_code?: string | null,
+        country_of_origin?: string | null,
+        unit_of_measure?: string | null,
+        sku?: string | null,
+        sku_description?: string | null
+      }[]
+    } | null,
+    advanced_options?: {
+      bill_to_account?: string | null,
+      bill_to_country_code?: string | null,
+      bill_to_party?: recipient | third_party | null,
+      bill_to_postal_code?: string | null,
+      contains_alcohol?: boolean,
+      delivered_duty_paid?: boolean,
+      dry_ice?: boolean,
+      dry_ice_weight?: {
+        value: number,
+        unit: pound | ounce | gram | kilogram
+      } | null,
+      non_machinable?: boolean,
+      saturday_delivery?: boolean,
+      fedex_freight?: {
+        shipper_load_and_count?: string,
+        booking_confirmation?: string
+      },
+      use_ups_ground_freight_pricing?: boolean | null,
+      freight_class?: string | null,
+      custom_field1?: string | null,
+      custom_field2?: string | null,
+      custom_field3?: string | null,
+      origin_type?: pickup | drop_off | null,
+      additional_handling?: boolean | null,
+      shipper_release?: boolean | null,
+      collect_on_delivery?: {
+        payment_type?: any | cash | cash_equivalent | none,
+        payment_amount?: {
+          currency?: string,
+          amount?: number
+        }
+      },
+      third_party_consignee?: boolean,
+      dangerous_goods?: boolean,
+      dangerous_goods_contact?: {
+        name?: string,
+        phone?: string
+      },
+      windsor_framework_details?: {
+        movement_indicator?: c2c | b2c | c2b | b2b,
+        not_at_risk?: boolean
+      },
+      license_number?: string | null,
+      invoice_number?: string | null,
+      certificate_number?: string | null,
+      fragile?: boolean,
+      delivery-as-addressed?: boolean,
+      return-after-first-attempt?: boolean,
+      regulated_content_type?: day_old_poultry | other_live_animal | null
+    },
+    insurance_provider?: none | shipsurance | carrier | third_party,
+    order_source_code?: amazon_ca | amazon_us | brightpearl | channel_advisor | cratejoy | ebay | etsy | jane | groupon_goods | magento | paypal | seller_active | shopify | stitch_labs | squarespace | three_dcart | tophatter | walmart | woo_commerce | volusion,
+    packages: {
+      package_id?: string,
+      package_code?: string,
+      package_name?: string,
+      weight: {
+        value: number,
+        unit: pound | ounce | gram | kilogram
+      },
+      dimensions?: {
+        unit: inch | centimeter,
+        length: number,
+        width: number,
+        height: number
+      },
+      insured_value?: {
+        currency: string,
+        amount: number
+      },
+      label_messages?: {
+        reference1?: string | null,
+        reference2?: string | null,
+        reference3?: string | null
+      },
+      external_package_id?: string,
+      content_description?: string | null,
+      products?: {
+        description?: string | null,
+        quantity?: number,
+        value?: {
+          currency: string,
+          amount: number
+        },
+        weight?: {
+          value: number,
+          unit: pound | ounce | gram | kilogram
+        },
+        harmonized_tariff_code?: string | null,
+        country_of_origin?: string | null,
+        unit_of_measure?: string | null,
+        sku?: string | null,
+        sku_description?: string | null,
+        mid_code?: string | null,
+        product_url?: string | null,
+        vat_rate?: number | null,
+        dangerous_goods?: {
+          id_number?: string | null,
+          shipping_name?: string | null,
+          technical_name?: string | null,
+          product_class?: string | null,
+          product_class_subsidiary?: string | null,
+          packaging_group?: i | ii | iii,
+          dangerous_amount?: {
+            amount?: number,
+            unit?: string | null
+          },
+          quantity?: number,
+          packaging_instruction?: string | null,
+          packaging_instruction_section?: section_1 | section_2 | section_1a | section_1b,
+          packaging_type?: string | null,
+          transport_mean?: ground | water | cargo_aircraft_only | passenger_aircraft,
+          transport_category?: string | null,
+          regulation_authority?: string | null,
+          regulation_level?: lightly_regulated | fully_regulated | limited_quantities | excepted_quantity,
+          radioactive?: boolean | null,
+          reportable_quantity?: boolean | null,
+          tunnel_code?: string | null,
+          additional_description?: string | null
+        }[],
+        extended_details?: Record<string, JsonValue>
+      }[]
+    }[],
+    comparison_rate_type?: string | null
+  },
+  is_return_label?: boolean,
+  rma_number?: string | null,
+  charge_event?: carrier_default | on_creation | on_carrier_acceptance,
+  outbound_label_id?: string,
+  test_label?: boolean,
+  validate_address?: no_validation | validate_only | validate_and_clean,
+  label_download_type?: url | inline,
+  label_format?: pdf | png | zpl,
+  display_scheme?: label | paperless | label_and_paperless,
+  label_layout?: 4x6 | letter | A4 | A6,
+  label_image_id?: string | null,
+  ship_to_service_point_id?: string | null,
+  ship_from_service_point_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label_id` | `string` | Yes | — |
+| `status` | `processing \| completed \| error \| voided` | Yes | — |
+| `shipment_id` | `string` | Yes | — |
+| `external_shipment_id` | `string \| null` | Yes | — |
+| `external_order_id` | `string \| null` | Yes | — |
+| `ship_date` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `shipment_cost` | `object` | Yes | — |
+| `insurance_cost` | `object` | Yes | — |
+| `requested_comparison_amount` | `object` | No | — |
+| `rate_details` | `object[]` | No | — |
+| `tracking_number` | `string` | Yes | — |
+| `is_return_label` | `boolean` | Yes | — |
+| `rma_number` | `string \| null` | Yes | — |
+| `is_international` | `boolean` | Yes | — |
+| `batch_id` | `string` | Yes | — |
+| `carrier_id` | `string` | Yes | — |
+| `charge_event` | `carrier_default \| on_creation \| on_carrier_acceptance` | Yes | — |
+| `service_code` | `string` | Yes | — |
+| `package_code` | `string` | Yes | — |
+| `voided` | `boolean` | Yes | — |
+| `voided_at` | `string \| null` | No | — |
+| `label_format` | `pdf \| png \| zpl` | Yes | — |
+| `display_scheme` | `label \| paperless \| label_and_paperless` | Yes | — |
+| `label_layout` | `4x6 \| letter \| A4 \| A6` | Yes | — |
+| `trackable` | `boolean` | Yes | — |
+| `label_image_id` | `string \| null` | Yes | — |
+| `carrier_code` | `string` | Yes | — |
+| `tracking_status` | `unknown \| in_transit \| error \| delivered` | Yes | — |
+| `confirmation` | `none \| delivery \| signature \| adult_signature \| direct_signature \| delivery_mailed \| verbal_confirmation \| delivery_code \| age_verification_16_plus` | No | — |
+| `label_download` | `object` | Yes | — |
+| `form_download` | `object \| null` | Yes | — |
+| `qr_code_download` | `object \| null` | Yes | — |
+| `paperless_download` | `object \| null` | Yes | — |
+| `insurance_claim` | `object \| null` | Yes | — |
+| `packages` | `object[]` | Yes | — |
+| `alternative_identifiers` | `object[] \| null` | No | — |
+| `tracking_url` | `string \| null` | No | — |
+| `ship_to` | `object` | Yes | — |
+| `void_type` | `refund_assist \| manual \| null` | No | — |
+| `refund_details` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shipment_cost full type">
+
+```text
+{
+  currency: string,
+  amount: number
+}
+```
+</Accordion>
+
+<Accordion title="insurance_cost full type">
+
+```text
+{
+  currency: string,
+  amount: number
+}
+```
+</Accordion>
+
+<Accordion title="requested_comparison_amount full type">
+
+```text
+{
+  currency: string,
+  amount: number
+}
+```
+</Accordion>
+
+<Accordion title="rate_details full type">
+
+```text
+{
+  rate_detail_type?: uncategorized | shipping | insurance | confirmation | discount | fuel_charge | additional_fees | tariff | tax | delivery | handling | special_goods | pickup | location_fee | oversize | returns | notifications | tip | duties_and_taxes | brokerage_fee | admin_fee | adjustment,
+  carrier_description?: string,
+  carrier_billing_code?: string,
+  carrier_memo?: string,
+  amount?: {
+    currency: string,
+    amount: number
+  },
+  rate_detail_attributes?: {
+    tax_type?: vat,
+    tax_percentage?: number
+  },
+  billing_source?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="label_download full type">
+
+```text
+{
+  href?: string,
+  pdf?: string,
+  png?: string,
+  zpl?: string
+}
+```
+</Accordion>
+
+<Accordion title="form_download full type">
+
+```text
+{
+  href: string,
+  type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="qr_code_download full type">
+
+```text
+{
+  href?: string,
+  type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="paperless_download full type">
+
+```text
+{
+  href?: string,
+  instructions?: string | null,
+  handoff_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="insurance_claim full type">
+
+```text
+{
+  href: string,
+  type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  package_id?: number,
+  package_code?: string,
+  weight: {
+    value: number,
+    unit: pound | ounce | gram | kilogram
+  },
+  dimensions?: {
+    unit: inch | centimeter,
+    length: number,
+    width: number,
+    height: number
+  },
+  insured_value?: {
+    currency: string,
+    amount: number
+  },
+  tracking_number?: string,
+  label_download?: {
+    href?: string,
+    pdf?: string,
+    png?: string,
+    zpl?: string
+  },
+  form_download?: {
+    href?: string,
+    type?: string
+  },
+  qr_code_download?: {
+    href?: string,
+    type?: string
+  },
+  paperless_download?: {
+    href?: string,
+    instructions?: string | null,
+    handoff_code?: string | null
+  },
+  label_messages?: {
+    reference1: string | null,
+    reference2: string | null,
+    reference3: string | null
+  },
+  external_package_id?: string,
+  content_description?: string | null,
+  sequence?: number,
+  has_label_documents?: boolean,
+  has_form_documents?: boolean,
+  has_qr_code_documents?: boolean,
+  has_paperless_label_documents?: boolean,
+  alternative_identifiers?: {
+    type?: string,
+    value?: string
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="alternative_identifiers full type">
+
+```text
+{
+  type?: string,
+  value?: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ship_to full type">
+
+```text
+{
+  name: string,
+  phone?: string,
+  email?: string | null,
+  company_name?: string | null,
+  address_line1: string,
+  address_line2?: string | null,
+  address_line3?: string | null,
+  city_locality: string,
+  state_province: string,
+  postal_code: string,
+  country_code?: string,
+  address_residential_indicator?: unknown | yes | no,
+  instructions?: string | null,
+  geolocation?: {
+    type?: what3words,
+    value?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="refund_details full type">
+
+```text
+{
+  refund_status?: request_scheduled | pending | approved | rejected | excluded,
+  request_date?: string,
+  amount_paid?: {
+    currency: string,
+    amount: number
+  } | null,
+  amount_requested?: {
+    currency: string,
+    amount: number
+  } | null,
+  amount_approved?: {
+    currency: string,
+    amount: number
+  } | null,
+  amount_credited?: {
+    currency: string,
+    amount: number
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createLabelFromRate
+
+`labels.createLabelFromRate`
+
+Purchase Label with Rate ID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shipengine.api.labels.createLabelFromRate({
+	path: { rate_id: 'se-28529731' },
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+Purchase Label with Rate ID purchases one or more carrier labels and can incur shipping charges. ShipStation wallet-carrier costs are deducted from the account balance; merchant carrier accounts follow carrier billing terms. Verify the rate before using a production key.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  rate_id: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  validate_address?: no_validation | validate_only | validate_and_clean,
+  label_layout?: 4x6 | letter | A4 | A6,
+  label_format?: pdf | png | zpl,
+  label_download_type?: url | inline,
+  display_scheme?: label | paperless | label_and_paperless,
+  custom_field1?: string,
+  custom_field2?: string,
+  custom_field3?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label_id` | `string` | No | — |
+| `status` | `processing \| completed \| error \| voided` | No | — |
+| `shipment_id` | `string` | No | — |
+| `external_shipment_id` | `string \| null` | No | — |
+| `external_order_id` | `string \| null` | No | — |
+| `ship_date` | `string` | No | — |
+| `created_at` | `string` | No | — |
+| `shipment_cost` | `object` | No | — |
+| `insurance_cost` | `object` | No | — |
+| `requested_comparison_amount` | `object` | No | — |
+| `rate_details` | `object[]` | No | — |
+| `tracking_number` | `string` | No | — |
+| `is_return_label` | `boolean` | No | — |
+| `rma_number` | `string \| null` | No | — |
+| `is_international` | `boolean` | No | — |
+| `batch_id` | `string` | No | — |
+| `carrier_id` | `string` | No | — |
+| `charge_event` | `carrier_default \| on_creation \| on_carrier_acceptance` | No | — |
+| `service_code` | `string` | No | — |
+| `package_code` | `string` | No | — |
+| `voided` | `boolean` | No | — |
+| `voided_at` | `string \| null` | No | — |
+| `label_format` | `pdf \| png \| zpl` | No | — |
+| `display_scheme` | `label \| paperless \| label_and_paperless` | No | — |
+| `label_layout` | `4x6 \| letter \| A4 \| A6` | No | — |
+| `trackable` | `boolean` | No | — |
+| `label_image_id` | `string \| null` | No | — |
+| `carrier_code` | `string` | No | — |
+| `tracking_status` | `unknown \| in_transit \| error \| delivered` | No | — |
+| `confirmation` | `none \| delivery \| signature \| adult_signature \| direct_signature \| delivery_mailed \| verbal_confirmation \| delivery_code \| age_verification_16_plus` | No | — |
+| `label_download` | `object` | No | — |
+| `form_download` | `object \| null` | No | — |
+| `qr_code_download` | `object \| null` | No | — |
+| `paperless_download` | `object \| null` | No | — |
+| `insurance_claim` | `object \| null` | No | — |
+| `packages` | `object[]` | No | — |
+| `alternative_identifiers` | `object[] \| null` | No | — |
+| `tracking_url` | `string \| null` | No | — |
+| `ship_to` | `object` | No | — |
+| `void_type` | `refund_assist \| manual \| null` | No | — |
+| `refund_details` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shipment_cost full type">
+
+```text
+{
+  currency: string,
+  amount: number
+}
+```
+</Accordion>
+
+<Accordion title="insurance_cost full type">
+
+```text
+{
+  currency: string,
+  amount: number
+}
+```
+</Accordion>
+
+<Accordion title="requested_comparison_amount full type">
+
+```text
+{
+  currency: string,
+  amount: number
+}
+```
+</Accordion>
+
+<Accordion title="rate_details full type">
+
+```text
+{
+  rate_detail_type?: uncategorized | shipping | insurance | confirmation | discount | fuel_charge | additional_fees | tariff | tax | delivery | handling | special_goods | pickup | location_fee | oversize | returns | notifications | tip | duties_and_taxes | brokerage_fee | admin_fee | adjustment,
+  carrier_description?: string,
+  carrier_billing_code?: string,
+  carrier_memo?: string,
+  amount?: {
+    currency: string,
+    amount: number
+  },
+  rate_detail_attributes?: {
+    tax_type?: vat,
+    tax_percentage?: number
+  },
+  billing_source?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="label_download full type">
+
+```text
+{
+  href?: string,
+  pdf?: string,
+  png?: string,
+  zpl?: string
+}
+```
+</Accordion>
+
+<Accordion title="form_download full type">
+
+```text
+{
+  href: string,
+  type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="qr_code_download full type">
+
+```text
+{
+  href?: string,
+  type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="paperless_download full type">
+
+```text
+{
+  href?: string,
+  instructions?: string | null,
+  handoff_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="insurance_claim full type">
+
+```text
+{
+  href: string,
+  type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  package_id?: number,
+  package_code?: string,
+  weight: {
+    value: number,
+    unit: pound | ounce | gram | kilogram
+  },
+  dimensions?: {
+    unit: inch | centimeter,
+    length: number,
+    width: number,
+    height: number
+  },
+  insured_value?: {
+    currency: string,
+    amount: number
+  },
+  tracking_number?: string,
+  label_download?: {
+    href?: string,
+    pdf?: string,
+    png?: string,
+    zpl?: string
+  },
+  form_download?: {
+    href?: string,
+    type?: string
+  },
+  qr_code_download?: {
+    href?: string,
+    type?: string
+  },
+  paperless_download?: {
+    href?: string,
+    instructions?: string | null,
+    handoff_code?: string | null
+  },
+  label_messages?: {
+    reference1: string | null,
+    reference2: string | null,
+    reference3: string | null
+  },
+  external_package_id?: string,
+  content_description?: string | null,
+  sequence?: number,
+  has_label_documents?: boolean,
+  has_form_documents?: boolean,
+  has_qr_code_documents?: boolean,
+  has_paperless_label_documents?: boolean,
+  alternative_identifiers?: {
+    type?: string,
+    value?: string
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="alternative_identifiers full type">
+
+```text
+{
+  type?: string,
+  value?: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ship_to full type">
+
+```text
+{
+  name: string,
+  phone?: string,
+  email?: string | null,
+  company_name?: string | null,
+  address_line1: string,
+  address_line2?: string | null,
+  address_line3?: string | null,
+  city_locality: string,
+  state_province: string,
+  postal_code: string,
+  country_code?: string,
+  address_residential_indicator?: unknown | yes | no,
+  instructions?: string | null,
+  geolocation?: {
+    type?: what3words,
+    value?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="refund_details full type">
+
+```text
+{
+  refund_status?: request_scheduled | pending | approved | rejected | excluded,
+  request_date?: string,
+  amount_paid?: {
+    currency: string,
+    amount: number
+  } | null,
+  amount_requested?: {
+    currency: string,
+    amount: number
+  } | null,
+  amount_approved?: {
+    currency: string,
+    amount: number
+  } | null,
+  amount_credited?: {
+    currency: string,
+    amount: number
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createLabelFromRateShopper
+
+`labels.createLabelFromRateShopper`
+
+Purchase Label from Rate Shopper
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shipengine.api.labels.createLabelFromRateShopper({
+	path: { rate_shopper_id: 'best_value' },
+	body: {
+		shipment: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+Purchase Label from Rate Shopper purchases one or more carrier labels and can incur shipping charges. ShipStation wallet-carrier costs are deducted from the account balance; merchant carrier accounts follow carrier billing terms. Verify the rate before using a production key.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  rate_shopper_id: best_value | cheapest | fastest
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  shipment: {
+    external_order_id?: string | null,
+    items?: {
+      name?: string,
+      sales_order_id?: string | null,
+      sales_order_item_id?: string | null,
+      quantity?: number,
+      sku?: string | null,
+      external_order_id?: string | null,
+      external_order_item_id?: string | null,
+      asin?: string | null,
+      order_source_code?: amazon_ca | amazon_us | brightpearl | channel_advisor | cratejoy | ebay | etsy | jane | groupon_goods | magento | paypal | seller_active | shopify | stitch_labs | squarespace | three_dcart | tophatter | walmart | woo_commerce | volusion
+    }[],
+    tax_identifiers?: {
+      taxable_entity_type: shipper | recipient | ior,
+      identifier_type: vat | eori | ssn | ein | tin | ioss | pan | voec | pccc | oss | passport | abn | ukims,
+      issuing_authority: string,
+      value: string
+    }[] | null,
+    external_shipment_id?: string | null,
+    shipment_number?: string | null,
+    ship_date?: string,
+    ship_to?: {
+      name: string,
+      phone?: string,
+      email?: string | null,
+      company_name?: string | null,
+      address_line1: string,
+      address_line2?: string | null,
+      address_line3?: string | null,
+      city_locality: string,
+      state_province: string,
+      postal_code: string,
+      country_code?: string,
+      address_residential_indicator?: unknown | yes | no,
+      instructions?: string | null,
+      geolocation?: {
+        type?: what3words,
+        value?: string
+      }[]
+    },
+    ship_from?: {
+      name: string,
+      phone?: string,
+      email?: string | null,
+      company_name?: string | null,
+      address_line1: string,
+      address_line2?: string | null,
+      address_line3?: string | null,
+      city_locality: string,
+      state_province: string,
+      postal_code: string,
+      country_code?: string,
+      address_residential_indicator?: unknown | yes | no,
+      instructions?: string | null
+    },
+    warehouse_id?: string | null,
+    return_to?: {
+      name: string,
+      phone?: string,
+      email?: string | null,
+      company_name?: string | null,
+      address_line1: string,
+      address_line2?: string | null,
+      address_line3?: string | null,
+      city_locality: string,
+      state_province: string,
+      postal_code: string,
+      country_code?: string,
+      address_residential_indicator?: unknown | yes | no,
+      instructions?: string | null
+    },
+    is_return?: boolean | null,
+    confirmation?: none | delivery | signature | adult_signature | direct_signature | delivery_mailed | verbal_confirmation | delivery_code | age_verification_16_plus,
+    customs?: {
+      contents: merchandise | documents | gift | returned_goods | sample | other,
+      contents_explanation?: string,
+      non_delivery: return_to_sender | treat_as_abandoned,
+      terms_of_trade_code?: exw | fca | cpt | cip | dpu | dap | ddp | fas | fob | cfr | cif | ddu | daf | deq | des,
+      declaration?: string,
+      invoice_additional_details?: {
+        freight_charge?: {
+          currency: string,
+          amount: number
+        },
+        insurance_charge?: {
+          currency: string,
+          amount: number
+        },
+        discount?: {
+          currency: string,
+          amount: number
+        },
+        estimated_import_charges?: {
+          taxes?: {
+            currency: string,
+            amount: number
+          },
+          duties?: {
+            currency: string,
+            amount: number
+          }
+        },
+        other_charge?: {
+          currency: string,
+          amount: number
+        },
+        other_charge_description?: string,
+        invoice_number?: string
+      },
+      importer_of_record?: {
+        name: string,
+        phone?: string,
+        email?: string | null,
+        company_name?: string | null,
+        address_line1: string,
+        address_line2?: string | null,
+        address_line3?: string | null,
+        city_locality: string,
+        state_province?: string,
+        postal_code: string,
+        country_code: string
+      },
+      license_number?: string,
+      certificate_number?: string,
+      customs_items?: {
+        description?: string | null,
+        quantity?: number,
+        value?: number,
+        value_currency?: string,
+        weight?: {
+          value: number,
+          unit: pound | ounce | gram | kilogram
+        },
+        harmonized_tariff_code?: string | null,
+        country_of_origin?: string | null,
+        unit_of_measure?: string | null,
+        sku?: string | null,
+        sku_description?: string | null
+      }[]
+    } | null,
+    advanced_options?: {
+      bill_to_account?: string | null,
+      bill_to_country_code?: string | null,
+      bill_to_party?: recipient | third_party | null,
+      bill_to_postal_code?: string | null,
+      contains_alcohol?: boolean,
+      delivered_duty_paid?: boolean,
+      dry_ice?: boolean,
+      dry_ice_weight?: {
+        value: number,
+        unit: pound | ounce | gram | kilogram
+      } | null,
+      non_machinable?: boolean,
+      saturday_delivery?: boolean,
+      fedex_freight?: {
+        shipper_load_and_count?: string,
+        booking_confirmation?: string
+      },
+      use_ups_ground_freight_pricing?: boolean | null,
+      freight_class?: string | null,
+      custom_field1?: string | null,
+      custom_field2?: string | null,
+      custom_field3?: string | null,
+      origin_type?: pickup | drop_off | null,
+      additional_handling?: boolean | null,
+      shipper_release?: boolean | null,
+      collect_on_delivery?: {
+        payment_type?: any | cash | cash_equivalent | none,
+        payment_amount?: {
+          currency?: string,
+          amount?: number
+        }
+      },
+      third_party_consignee?: boolean,
+      dangerous_goods?: boolean,
+      dangerous_goods_contact?: {
+        name?: string,
+        phone?: string
+      },
+      windsor_framework_details?: {
+        movement_indicator?: c2c | b2c | c2b | b2b,
+        not_at_risk?: boolean
+      },
+      license_number?: string | null,
+      invoice_number?: string | null,
+      certificate_number?: string | null,
+      fragile?: boolean,
+      delivery-as-addressed?: boolean,
+      return-after-first-attempt?: boolean,
+      regulated_content_type?: day_old_poultry | other_live_animal | null
+    },
+    insurance_provider?: none | shipsurance | carrier | third_party,
+    order_source_code?: amazon_ca | amazon_us | brightpearl | channel_advisor | cratejoy | ebay | etsy | jane | groupon_goods | magento | paypal | seller_active | shopify | stitch_labs | squarespace | three_dcart | tophatter | walmart | woo_commerce | volusion,
+    packages?: {
+      package_id?: string,
+      package_code?: string,
+      package_name?: string,
+      weight: {
+        value: number,
+        unit: pound | ounce | gram | kilogram
+      },
+      dimensions?: {
+        unit: inch | centimeter,
+        length: number,
+        width: number,
+        height: number
+      },
+      insured_value?: {
+        currency: string,
+        amount: number
+      },
+      label_messages?: {
+        reference1?: string | null,
+        reference2?: string | null,
+        reference3?: string | null
+      },
+      external_package_id?: string,
+      content_description?: string | null,
+      products?: {
+        description?: string | null,
+        quantity?: number,
+        value?: {
+          currency: string,
+          amount: number
+        },
+        weight?: {
+          value: number,
+          unit: pound | ounce | gram | kilogram
+        },
+        harmonized_tariff_code?: string | null,
+        country_of_origin?: string | null,
+        unit_of_measure?: string | null,
+        sku?: string | null,
+        sku_description?: string | null,
+        mid_code?: string | null,
+        product_url?: string | null,
+        vat_rate?: number | null,
+        dangerous_goods?: {
+          id_number?: string | null,
+          shipping_name?: string | null,
+          technical_name?: string | null,
+          product_class?: string | null,
+          product_class_subsidiary?: string | null,
+          packaging_group?: i | ii | iii,
+          dangerous_amount?: {
+            amount?: number,
+            unit?: string | null
+          },
+          quantity?: number,
+          packaging_instruction?: string | null,
+          packaging_instruction_section?: section_1 | section_2 | section_1a | section_1b,
+          packaging_type?: string | null,
+          transport_mean?: ground | water | cargo_aircraft_only | passenger_aircraft,
+          transport_category?: string | null,
+          regulation_authority?: string | null,
+          regulation_level?: lightly_regulated | fully_regulated | limited_quantities | excepted_quantity,
+          radioactive?: boolean | null,
+          reportable_quantity?: boolean | null,
+          tunnel_code?: string | null,
+          additional_description?: string | null
+        }[],
+        extended_details?: Record<string, JsonValue>
+      }[]
+    }[],
+    comparison_rate_type?: string | null
+  },
+  is_return_label?: boolean,
+  rma_number?: string | null,
+  charge_event?: carrier_default | on_creation | on_carrier_acceptance,
+  outbound_label_id?: string,
+  test_label?: boolean,
+  validate_address?: no_validation | validate_only | validate_and_clean,
+  label_download_type?: url | inline,
+  label_format?: pdf | png | zpl,
+  display_scheme?: label | paperless | label_and_paperless,
+  label_layout?: 4x6 | letter | A4 | A6,
+  label_image_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label_id` | `string` | No | — |
+| `status` | `processing \| completed \| error \| voided` | No | — |
+| `shipment_id` | `string` | No | — |
+| `external_shipment_id` | `string \| null` | No | — |
+| `external_order_id` | `string \| null` | No | — |
+| `ship_date` | `string` | No | — |
+| `created_at` | `string` | No | — |
+| `shipment_cost` | `object` | No | — |
+| `insurance_cost` | `object` | No | — |
+| `requested_comparison_amount` | `object` | No | — |
+| `rate_details` | `object[]` | No | — |
+| `tracking_number` | `string` | No | — |
+| `is_return_label` | `boolean` | No | — |
+| `rma_number` | `string \| null` | No | — |
+| `is_international` | `boolean` | No | — |
+| `batch_id` | `string` | No | — |
+| `carrier_id` | `string` | No | — |
+| `charge_event` | `carrier_default \| on_creation \| on_carrier_acceptance` | No | — |
+| `service_code` | `string` | No | — |
+| `package_code` | `string` | No | — |
+| `voided` | `boolean` | No | — |
+| `voided_at` | `string \| null` | No | — |
+| `label_format` | `pdf \| png \| zpl` | No | — |
+| `display_scheme` | `label \| paperless \| label_and_paperless` | No | — |
+| `label_layout` | `4x6 \| letter \| A4 \| A6` | No | — |
+| `trackable` | `boolean` | No | — |
+| `label_image_id` | `string \| null` | No | — |
+| `carrier_code` | `string` | No | — |
+| `tracking_status` | `unknown \| in_transit \| error \| delivered` | No | — |
+| `confirmation` | `none \| delivery \| signature \| adult_signature \| direct_signature \| delivery_mailed \| verbal_confirmation \| delivery_code \| age_verification_16_plus` | No | — |
+| `label_download` | `object` | No | — |
+| `form_download` | `object \| null` | No | — |
+| `qr_code_download` | `object \| null` | No | — |
+| `paperless_download` | `object \| null` | No | — |
+| `insurance_claim` | `object \| null` | No | — |
+| `packages` | `object[]` | No | — |
+| `alternative_identifiers` | `object[] \| null` | No | — |
+| `tracking_url` | `string \| null` | No | — |
+| `ship_to` | `object` | No | — |
+| `void_type` | `refund_assist \| manual \| null` | No | — |
+| `refund_details` | `object \| null` | No | — |
+| `rate_shopper_id` | `best_value \| cheapest \| fastest` | No | — |
+
+<AccordionGroup>
+<Accordion title="shipment_cost full type">
+
+```text
+{
+  currency: string,
+  amount: number
+}
+```
+</Accordion>
+
+<Accordion title="insurance_cost full type">
+
+```text
+{
+  currency: string,
+  amount: number
+}
+```
+</Accordion>
+
+<Accordion title="requested_comparison_amount full type">
+
+```text
+{
+  currency: string,
+  amount: number
+}
+```
+</Accordion>
+
+<Accordion title="rate_details full type">
+
+```text
+{
+  rate_detail_type?: uncategorized | shipping | insurance | confirmation | discount | fuel_charge | additional_fees | tariff | tax | delivery | handling | special_goods | pickup | location_fee | oversize | returns | notifications | tip | duties_and_taxes | brokerage_fee | admin_fee | adjustment,
+  carrier_description?: string,
+  carrier_billing_code?: string,
+  carrier_memo?: string,
+  amount?: {
+    currency: string,
+    amount: number
+  },
+  rate_detail_attributes?: {
+    tax_type?: vat,
+    tax_percentage?: number
+  },
+  billing_source?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="label_download full type">
+
+```text
+{
+  href?: string,
+  pdf?: string,
+  png?: string,
+  zpl?: string
+}
+```
+</Accordion>
+
+<Accordion title="form_download full type">
+
+```text
+{
+  href: string,
+  type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="qr_code_download full type">
+
+```text
+{
+  href?: string,
+  type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="paperless_download full type">
+
+```text
+{
+  href?: string,
+  instructions?: string | null,
+  handoff_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="insurance_claim full type">
+
+```text
+{
+  href: string,
+  type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  package_id?: number,
+  package_code?: string,
+  weight: {
+    value: number,
+    unit: pound | ounce | gram | kilogram
+  },
+  dimensions?: {
+    unit: inch | centimeter,
+    length: number,
+    width: number,
+    height: number
+  },
+  insured_value?: {
+    currency: string,
+    amount: number
+  },
+  tracking_number?: string,
+  label_download?: {
+    href?: string,
+    pdf?: string,
+    png?: string,
+    zpl?: string
+  },
+  form_download?: {
+    href?: string,
+    type?: string
+  },
+  qr_code_download?: {
+    href?: string,
+    type?: string
+  },
+  paperless_download?: {
+    href?: string,
+    instructions?: string | null,
+    handoff_code?: string | null
+  },
+  label_messages?: {
+    reference1: string | null,
+    reference2: string | null,
+    reference3: string | null
+  },
+  external_package_id?: string,
+  content_description?: string | null,
+  sequence?: number,
+  has_label_documents?: boolean,
+  has_form_documents?: boolean,
+  has_qr_code_documents?: boolean,
+  has_paperless_label_documents?: boolean,
+  alternative_identifiers?: {
+    type?: string,
+    value?: string
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="alternative_identifiers full type">
+
+```text
+{
+  type?: string,
+  value?: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ship_to full type">
+
+```text
+{
+  name: string,
+  phone?: string,
+  email?: string | null,
+  company_name?: string | null,
+  address_line1: string,
+  address_line2?: string | null,
+  address_line3?: string | null,
+  city_locality: string,
+  state_province: string,
+  postal_code: string,
+  country_code?: string,
+  address_residential_indicator?: unknown | yes | no,
+  instructions?: string | null,
+  geolocation?: {
+    type?: what3words,
+    value?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="refund_details full type">
+
+```text
+{
+  refund_status?: request_scheduled | pending | approved | rejected | excluded,
+  request_date?: string,
+  amount_paid?: {
+    currency: string,
+    amount: number
+  } | null,
+  amount_requested?: {
+    currency: string,
+    amount: number
+  } | null,
+  amount_approved?: {
+    currency: string,
+    amount: number
+  } | null,
+  amount_credited?: {
+    currency: string,
+    amount: number
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createLabelFromShipment
+
+`labels.createLabelFromShipment`
+
+Purchase Label with Shipment ID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shipengine.api.labels.createLabelFromShipment({
+	path: { shipment_id: 'se-28529731' },
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+Purchase Label with Shipment ID purchases one or more carrier labels and can incur shipping charges. ShipStation wallet-carrier costs are deducted from the account balance; merchant carrier accounts follow carrier billing terms. Verify the rate before using a production key.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  shipment_id: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  validate_address?: no_validation | validate_only | validate_and_clean,
+  label_layout?: 4x6 | letter | A4 | A6,
+  label_format?: pdf | png | zpl,
+  label_download_type?: url | inline,
+  display_scheme?: label | paperless | label_and_paperless
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label_id` | `string` | No | — |
+| `status` | `processing \| completed \| error \| voided` | No | — |
+| `shipment_id` | `string` | No | — |
+| `external_shipment_id` | `string \| null` | No | — |
+| `external_order_id` | `string \| null` | No | — |
+| `ship_date` | `string` | No | — |
+| `created_at` | `string` | No | — |
+| `shipment_cost` | `object` | No | — |
+| `insurance_cost` | `object` | No | — |
+| `requested_comparison_amount` | `object` | No | — |
+| `rate_details` | `object[]` | No | — |
+| `tracking_number` | `string` | No | — |
+| `is_return_label` | `boolean` | No | — |
+| `rma_number` | `string \| null` | No | — |
+| `is_international` | `boolean` | No | — |
+| `batch_id` | `string` | No | — |
+| `carrier_id` | `string` | No | — |
+| `charge_event` | `carrier_default \| on_creation \| on_carrier_acceptance` | No | — |
+| `service_code` | `string` | No | — |
+| `package_code` | `string` | No | — |
+| `voided` | `boolean` | No | — |
+| `voided_at` | `string \| null` | No | — |
+| `label_format` | `pdf \| png \| zpl` | No | — |
+| `display_scheme` | `label \| paperless \| label_and_paperless` | No | — |
+| `label_layout` | `4x6 \| letter \| A4 \| A6` | No | — |
+| `trackable` | `boolean` | No | — |
+| `label_image_id` | `string \| null` | No | — |
+| `carrier_code` | `string` | No | — |
+| `tracking_status` | `unknown \| in_transit \| error \| delivered` | No | — |
+| `confirmation` | `none \| delivery \| signature \| adult_signature \| direct_signature \| delivery_mailed \| verbal_confirmation \| delivery_code \| age_verification_16_plus` | No | — |
+| `label_download` | `object` | No | — |
+| `form_download` | `object \| null` | No | — |
+| `qr_code_download` | `object \| null` | No | — |
+| `paperless_download` | `object \| null` | No | — |
+| `insurance_claim` | `object \| null` | No | — |
+| `packages` | `object[]` | No | — |
+| `alternative_identifiers` | `object[] \| null` | No | — |
+| `tracking_url` | `string \| null` | No | — |
+| `ship_to` | `object` | No | — |
+| `void_type` | `refund_assist \| manual \| null` | No | — |
+| `refund_details` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shipment_cost full type">
+
+```text
+{
+  currency: string,
+  amount: number
+}
+```
+</Accordion>
+
+<Accordion title="insurance_cost full type">
+
+```text
+{
+  currency: string,
+  amount: number
+}
+```
+</Accordion>
+
+<Accordion title="requested_comparison_amount full type">
+
+```text
+{
+  currency: string,
+  amount: number
+}
+```
+</Accordion>
+
+<Accordion title="rate_details full type">
+
+```text
+{
+  rate_detail_type?: uncategorized | shipping | insurance | confirmation | discount | fuel_charge | additional_fees | tariff | tax | delivery | handling | special_goods | pickup | location_fee | oversize | returns | notifications | tip | duties_and_taxes | brokerage_fee | admin_fee | adjustment,
+  carrier_description?: string,
+  carrier_billing_code?: string,
+  carrier_memo?: string,
+  amount?: {
+    currency: string,
+    amount: number
+  },
+  rate_detail_attributes?: {
+    tax_type?: vat,
+    tax_percentage?: number
+  },
+  billing_source?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="label_download full type">
+
+```text
+{
+  href?: string,
+  pdf?: string,
+  png?: string,
+  zpl?: string
+}
+```
+</Accordion>
+
+<Accordion title="form_download full type">
+
+```text
+{
+  href: string,
+  type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="qr_code_download full type">
+
+```text
+{
+  href?: string,
+  type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="paperless_download full type">
+
+```text
+{
+  href?: string,
+  instructions?: string | null,
+  handoff_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="insurance_claim full type">
+
+```text
+{
+  href: string,
+  type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  package_id?: number,
+  package_code?: string,
+  weight: {
+    value: number,
+    unit: pound | ounce | gram | kilogram
+  },
+  dimensions?: {
+    unit: inch | centimeter,
+    length: number,
+    width: number,
+    height: number
+  },
+  insured_value?: {
+    currency: string,
+    amount: number
+  },
+  tracking_number?: string,
+  label_download?: {
+    href?: string,
+    pdf?: string,
+    png?: string,
+    zpl?: string
+  },
+  form_download?: {
+    href?: string,
+    type?: string
+  },
+  qr_code_download?: {
+    href?: string,
+    type?: string
+  },
+  paperless_download?: {
+    href?: string,
+    instructions?: string | null,
+    handoff_code?: string | null
+  },
+  label_messages?: {
+    reference1: string | null,
+    reference2: string | null,
+    reference3: string | null
+  },
+  external_package_id?: string,
+  content_description?: string | null,
+  sequence?: number,
+  has_label_documents?: boolean,
+  has_form_documents?: boolean,
+  has_qr_code_documents?: boolean,
+  has_paperless_label_documents?: boolean,
+  alternative_identifiers?: {
+    type?: string,
+    value?: string
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="alternative_identifiers full type">
+
+```text
+{
+  type?: string,
+  value?: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ship_to full type">
+
+```text
+{
+  name: string,
+  phone?: string,
+  email?: string | null,
+  company_name?: string | null,
+  address_line1: string,
+  address_line2?: string | null,
+  address_line3?: string | null,
+  city_locality: string,
+  state_province: string,
+  postal_code: string,
+  country_code?: string,
+  address_residential_indicator?: unknown | yes | no,
+  instructions?: string | null,
+  geolocation?: {
+    type?: what3words,
+    value?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="refund_details full type">
+
+```text
+{
+  refund_status?: request_scheduled | pending | approved | rejected | excluded,
+  request_date?: string,
+  amount_paid?: {
+    currency: string,
+    amount: number
+  } | null,
+  amount_requested?: {
+    currency: string,
+    amount: number
+  } | null,
+  amount_approved?: {
+    currency: string,
+    amount: number
+  } | null,
+  amount_credited?: {
+    currency: string,
+    amount: number
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createReturnLabel
+
+`labels.createReturnLabel`
+
+Create a return label
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shipengine.api.labels.createReturnLabel({
+	path: { label_id: 'se-28529731' },
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | Yes | — |
+
+Create a return label purchases one or more carrier labels and can incur shipping charges. ShipStation wallet-carrier costs are deducted from the account balance; merchant carrier accounts follow carrier billing terms. Verify the rate before using a production key.
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  label_id: string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  charge_event?: carrier_default | on_creation | on_carrier_acceptance,
+  label_layout?: 4x6 | letter | A4 | A6,
+  label_format?: pdf | png | zpl,
+  label_download_type?: url | inline,
+  display_scheme?: label | paperless | label_and_paperless,
+  label_image_id?: string | null,
+  rma_number?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label_id` | `string` | No | — |
+| `status` | `processing \| completed \| error \| voided` | No | — |
+| `shipment_id` | `string` | No | — |
+| `external_shipment_id` | `string \| null` | No | — |
+| `external_order_id` | `string \| null` | No | — |
+| `ship_date` | `string` | No | — |
+| `created_at` | `string` | No | — |
+| `shipment_cost` | `object` | No | — |
+| `insurance_cost` | `object` | No | — |
+| `requested_comparison_amount` | `object` | No | — |
+| `rate_details` | `object[]` | No | — |
+| `tracking_number` | `string` | No | — |
+| `is_return_label` | `boolean` | No | — |
+| `rma_number` | `string \| null` | No | — |
+| `is_international` | `boolean` | No | — |
+| `batch_id` | `string` | No | — |
+| `carrier_id` | `string` | No | — |
+| `charge_event` | `carrier_default \| on_creation \| on_carrier_acceptance` | No | — |
+| `service_code` | `string` | No | — |
+| `package_code` | `string` | No | — |
+| `voided` | `boolean` | No | — |
+| `voided_at` | `string \| null` | No | — |
+| `label_format` | `pdf \| png \| zpl` | No | — |
+| `display_scheme` | `label \| paperless \| label_and_paperless` | No | — |
+| `label_layout` | `4x6 \| letter \| A4 \| A6` | No | — |
+| `trackable` | `boolean` | No | — |
+| `label_image_id` | `string \| null` | No | — |
+| `carrier_code` | `string` | No | — |
+| `tracking_status` | `unknown \| in_transit \| error \| delivered` | No | — |
+| `confirmation` | `none \| delivery \| signature \| adult_signature \| direct_signature \| delivery_mailed \| verbal_confirmation \| delivery_code \| age_verification_16_plus` | No | — |
+| `label_download` | `object` | No | — |
+| `form_download` | `object \| null` | No | — |
+| `qr_code_download` | `object \| null` | No | — |
+| `paperless_download` | `object \| null` | No | — |
+| `insurance_claim` | `object \| null` | No | — |
+| `packages` | `object[]` | No | — |
+| `alternative_identifiers` | `object[] \| null` | No | — |
+| `tracking_url` | `string \| null` | No | — |
+| `ship_to` | `object` | No | — |
+| `void_type` | `refund_assist \| manual \| null` | No | — |
+| `refund_details` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shipment_cost full type">
+
+```text
+{
+  currency: string,
+  amount: number
+}
+```
+</Accordion>
+
+<Accordion title="insurance_cost full type">
+
+```text
+{
+  currency: string,
+  amount: number
+}
+```
+</Accordion>
+
+<Accordion title="requested_comparison_amount full type">
+
+```text
+{
+  currency: string,
+  amount: number
+}
+```
+</Accordion>
+
+<Accordion title="rate_details full type">
+
+```text
+{
+  rate_detail_type?: uncategorized | shipping | insurance | confirmation | discount | fuel_charge | additional_fees | tariff | tax | delivery | handling | special_goods | pickup | location_fee | oversize | returns | notifications | tip | duties_and_taxes | brokerage_fee | admin_fee | adjustment,
+  carrier_description?: string,
+  carrier_billing_code?: string,
+  carrier_memo?: string,
+  amount?: {
+    currency: string,
+    amount: number
+  },
+  rate_detail_attributes?: {
+    tax_type?: vat,
+    tax_percentage?: number
+  },
+  billing_source?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="label_download full type">
+
+```text
+{
+  href?: string,
+  pdf?: string,
+  png?: string,
+  zpl?: string
+}
+```
+</Accordion>
+
+<Accordion title="form_download full type">
+
+```text
+{
+  href: string,
+  type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="qr_code_download full type">
+
+```text
+{
+  href?: string,
+  type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="paperless_download full type">
+
+```text
+{
+  href?: string,
+  instructions?: string | null,
+  handoff_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="insurance_claim full type">
+
+```text
+{
+  href: string,
+  type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  package_id?: number,
+  package_code?: string,
+  weight: {
+    value: number,
+    unit: pound | ounce | gram | kilogram
+  },
+  dimensions?: {
+    unit: inch | centimeter,
+    length: number,
+    width: number,
+    height: number
+  },
+  insured_value?: {
+    currency: string,
+    amount: number
+  },
+  tracking_number?: string,
+  label_download?: {
+    href?: string,
+    pdf?: string,
+    png?: string,
+    zpl?: string
+  },
+  form_download?: {
+    href?: string,
+    type?: string
+  },
+  qr_code_download?: {
+    href?: string,
+    type?: string
+  },
+  paperless_download?: {
+    href?: string,
+    instructions?: string | null,
+    handoff_code?: string | null
+  },
+  label_messages?: {
+    reference1: string | null,
+    reference2: string | null,
+    reference3: string | null
+  },
+  external_package_id?: string,
+  content_description?: string | null,
+  sequence?: number,
+  has_label_documents?: boolean,
+  has_form_documents?: boolean,
+  has_qr_code_documents?: boolean,
+  has_paperless_label_documents?: boolean,
+  alternative_identifiers?: {
+    type?: string,
+    value?: string
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="alternative_identifiers full type">
+
+```text
+{
+  type?: string,
+  value?: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ship_to full type">
+
+```text
+{
+  name: string,
+  phone?: string,
+  email?: string | null,
+  company_name?: string | null,
+  address_line1: string,
+  address_line2?: string | null,
+  address_line3?: string | null,
+  city_locality: string,
+  state_province: string,
+  postal_code: string,
+  country_code?: string,
+  address_residential_indicator?: unknown | yes | no,
+  instructions?: string | null,
+  geolocation?: {
+    type?: what3words,
+    value?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="refund_details full type">
+
+```text
+{
+  refund_status?: request_scheduled | pending | approved | rejected | excluded,
+  request_date?: string,
+  amount_paid?: {
+    currency: string,
+    amount: number
+  } | null,
+  amount_requested?: {
+    currency: string,
+    amount: number
+  } | null,
+  amount_approved?: {
+    currency: string,
+    amount: number
+  } | null,
+  amount_credited?: {
+    currency: string,
+    amount: number
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLabelByExternalShipmentId
+
+`labels.getLabelByExternalShipmentId`
+
+Get Label By External Shipment ID
+
+**Risk:** `read`
+
+```ts
+await corsair.shipengine.api.labels.getLabelByExternalShipmentId({
+	path: { external_shipment_id: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  external_shipment_id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  label_download_type?: url | inline
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label_id` | `string` | No | — |
+| `status` | `processing \| completed \| error \| voided` | No | — |
+| `shipment_id` | `string` | No | — |
+| `external_shipment_id` | `string \| null` | No | — |
+| `external_order_id` | `string \| null` | No | — |
+| `ship_date` | `string` | No | — |
+| `created_at` | `string` | No | — |
+| `shipment_cost` | `object` | No | — |
+| `insurance_cost` | `object` | No | — |
+| `requested_comparison_amount` | `object` | No | — |
+| `rate_details` | `object[]` | No | — |
+| `tracking_number` | `string` | No | — |
+| `is_return_label` | `boolean` | No | — |
+| `rma_number` | `string \| null` | No | — |
+| `is_international` | `boolean` | No | — |
+| `batch_id` | `string` | No | — |
+| `carrier_id` | `string` | No | — |
+| `charge_event` | `carrier_default \| on_creation \| on_carrier_acceptance` | No | — |
+| `service_code` | `string` | No | — |
+| `package_code` | `string` | No | — |
+| `voided` | `boolean` | No | — |
+| `voided_at` | `string \| null` | No | — |
+| `label_format` | `pdf \| png \| zpl` | No | — |
+| `display_scheme` | `label \| paperless \| label_and_paperless` | No | — |
+| `label_layout` | `4x6 \| letter \| A4 \| A6` | No | — |
+| `trackable` | `boolean` | No | — |
+| `label_image_id` | `string \| null` | No | — |
+| `carrier_code` | `string` | No | — |
+| `tracking_status` | `unknown \| in_transit \| error \| delivered` | No | — |
+| `confirmation` | `none \| delivery \| signature \| adult_signature \| direct_signature \| delivery_mailed \| verbal_confirmation \| delivery_code \| age_verification_16_plus` | No | — |
+| `label_download` | `object` | No | — |
+| `form_download` | `object \| null` | No | — |
+| `qr_code_download` | `object \| null` | No | — |
+| `paperless_download` | `object \| null` | No | — |
+| `insurance_claim` | `object \| null` | No | — |
+| `packages` | `object[]` | No | — |
+| `alternative_identifiers` | `object[] \| null` | No | — |
+| `tracking_url` | `string \| null` | No | — |
+| `ship_to` | `object` | No | — |
+| `void_type` | `refund_assist \| manual \| null` | No | — |
+| `refund_details` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shipment_cost full type">
+
+```text
+{
+  currency: string,
+  amount: number
+}
+```
+</Accordion>
+
+<Accordion title="insurance_cost full type">
+
+```text
+{
+  currency: string,
+  amount: number
+}
+```
+</Accordion>
+
+<Accordion title="requested_comparison_amount full type">
+
+```text
+{
+  currency: string,
+  amount: number
+}
+```
+</Accordion>
+
+<Accordion title="rate_details full type">
+
+```text
+{
+  rate_detail_type?: uncategorized | shipping | insurance | confirmation | discount | fuel_charge | additional_fees | tariff | tax | delivery | handling | special_goods | pickup | location_fee | oversize | returns | notifications | tip | duties_and_taxes | brokerage_fee | admin_fee | adjustment,
+  carrier_description?: string,
+  carrier_billing_code?: string,
+  carrier_memo?: string,
+  amount?: {
+    currency: string,
+    amount: number
+  },
+  rate_detail_attributes?: {
+    tax_type?: vat,
+    tax_percentage?: number
+  },
+  billing_source?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="label_download full type">
+
+```text
+{
+  href?: string,
+  pdf?: string,
+  png?: string,
+  zpl?: string
+}
+```
+</Accordion>
+
+<Accordion title="form_download full type">
+
+```text
+{
+  href: string,
+  type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="qr_code_download full type">
+
+```text
+{
+  href?: string,
+  type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="paperless_download full type">
+
+```text
+{
+  href?: string,
+  instructions?: string | null,
+  handoff_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="insurance_claim full type">
+
+```text
+{
+  href: string,
+  type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  package_id?: number,
+  package_code?: string,
+  weight: {
+    value: number,
+    unit: pound | ounce | gram | kilogram
+  },
+  dimensions?: {
+    unit: inch | centimeter,
+    length: number,
+    width: number,
+    height: number
+  },
+  insured_value?: {
+    currency: string,
+    amount: number
+  },
+  tracking_number?: string,
+  label_download?: {
+    href?: string,
+    pdf?: string,
+    png?: string,
+    zpl?: string
+  },
+  form_download?: {
+    href?: string,
+    type?: string
+  },
+  qr_code_download?: {
+    href?: string,
+    type?: string
+  },
+  paperless_download?: {
+    href?: string,
+    instructions?: string | null,
+    handoff_code?: string | null
+  },
+  label_messages?: {
+    reference1: string | null,
+    reference2: string | null,
+    reference3: string | null
+  },
+  external_package_id?: string,
+  content_description?: string | null,
+  sequence?: number,
+  has_label_documents?: boolean,
+  has_form_documents?: boolean,
+  has_qr_code_documents?: boolean,
+  has_paperless_label_documents?: boolean,
+  alternative_identifiers?: {
+    type?: string,
+    value?: string
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="alternative_identifiers full type">
+
+```text
+{
+  type?: string,
+  value?: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ship_to full type">
+
+```text
+{
+  name: string,
+  phone?: string,
+  email?: string | null,
+  company_name?: string | null,
+  address_line1: string,
+  address_line2?: string | null,
+  address_line3?: string | null,
+  city_locality: string,
+  state_province: string,
+  postal_code: string,
+  country_code?: string,
+  address_residential_indicator?: unknown | yes | no,
+  instructions?: string | null,
+  geolocation?: {
+    type?: what3words,
+    value?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="refund_details full type">
+
+```text
+{
+  refund_status?: request_scheduled | pending | approved | rejected | excluded,
+  request_date?: string,
+  amount_paid?: {
+    currency: string,
+    amount: number
+  } | null,
+  amount_requested?: {
+    currency: string,
+    amount: number
+  } | null,
+  amount_approved?: {
+    currency: string,
+    amount: number
+  } | null,
+  amount_credited?: {
+    currency: string,
+    amount: number
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLabelById
+
+`labels.getLabelById`
+
+Get Label By ID
+
+**Risk:** `read`
+
+```ts
+await corsair.shipengine.api.labels.getLabelById({
+	path: { label_id: 'se-28529731' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  label_id: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  label_download_type?: url | inline
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label_id` | `string` | No | — |
+| `status` | `processing \| completed \| error \| voided` | No | — |
+| `shipment_id` | `string` | No | — |
+| `external_shipment_id` | `string \| null` | No | — |
+| `external_order_id` | `string \| null` | No | — |
+| `ship_date` | `string` | No | — |
+| `created_at` | `string` | No | — |
+| `shipment_cost` | `object` | No | — |
+| `insurance_cost` | `object` | No | — |
+| `requested_comparison_amount` | `object` | No | — |
+| `rate_details` | `object[]` | No | — |
+| `tracking_number` | `string` | No | — |
+| `is_return_label` | `boolean` | No | — |
+| `rma_number` | `string \| null` | No | — |
+| `is_international` | `boolean` | No | — |
+| `batch_id` | `string` | No | — |
+| `carrier_id` | `string` | No | — |
+| `charge_event` | `carrier_default \| on_creation \| on_carrier_acceptance` | No | — |
+| `service_code` | `string` | No | — |
+| `package_code` | `string` | No | — |
+| `voided` | `boolean` | No | — |
+| `voided_at` | `string \| null` | No | — |
+| `label_format` | `pdf \| png \| zpl` | No | — |
+| `display_scheme` | `label \| paperless \| label_and_paperless` | No | — |
+| `label_layout` | `4x6 \| letter \| A4 \| A6` | No | — |
+| `trackable` | `boolean` | No | — |
+| `label_image_id` | `string \| null` | No | — |
+| `carrier_code` | `string` | No | — |
+| `tracking_status` | `unknown \| in_transit \| error \| delivered` | No | — |
+| `confirmation` | `none \| delivery \| signature \| adult_signature \| direct_signature \| delivery_mailed \| verbal_confirmation \| delivery_code \| age_verification_16_plus` | No | — |
+| `label_download` | `object` | No | — |
+| `form_download` | `object \| null` | No | — |
+| `qr_code_download` | `object \| null` | No | — |
+| `paperless_download` | `object \| null` | No | — |
+| `insurance_claim` | `object \| null` | No | — |
+| `packages` | `object[]` | No | — |
+| `alternative_identifiers` | `object[] \| null` | No | — |
+| `tracking_url` | `string \| null` | No | — |
+| `ship_to` | `object` | No | — |
+| `void_type` | `refund_assist \| manual \| null` | No | — |
+| `refund_details` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shipment_cost full type">
+
+```text
+{
+  currency: string,
+  amount: number
+}
+```
+</Accordion>
+
+<Accordion title="insurance_cost full type">
+
+```text
+{
+  currency: string,
+  amount: number
+}
+```
+</Accordion>
+
+<Accordion title="requested_comparison_amount full type">
+
+```text
+{
+  currency: string,
+  amount: number
+}
+```
+</Accordion>
+
+<Accordion title="rate_details full type">
+
+```text
+{
+  rate_detail_type?: uncategorized | shipping | insurance | confirmation | discount | fuel_charge | additional_fees | tariff | tax | delivery | handling | special_goods | pickup | location_fee | oversize | returns | notifications | tip | duties_and_taxes | brokerage_fee | admin_fee | adjustment,
+  carrier_description?: string,
+  carrier_billing_code?: string,
+  carrier_memo?: string,
+  amount?: {
+    currency: string,
+    amount: number
+  },
+  rate_detail_attributes?: {
+    tax_type?: vat,
+    tax_percentage?: number
+  },
+  billing_source?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="label_download full type">
+
+```text
+{
+  href?: string,
+  pdf?: string,
+  png?: string,
+  zpl?: string
+}
+```
+</Accordion>
+
+<Accordion title="form_download full type">
+
+```text
+{
+  href: string,
+  type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="qr_code_download full type">
+
+```text
+{
+  href?: string,
+  type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="paperless_download full type">
+
+```text
+{
+  href?: string,
+  instructions?: string | null,
+  handoff_code?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="insurance_claim full type">
+
+```text
+{
+  href: string,
+  type?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="packages full type">
+
+```text
+{
+  package_id?: number,
+  package_code?: string,
+  weight: {
+    value: number,
+    unit: pound | ounce | gram | kilogram
+  },
+  dimensions?: {
+    unit: inch | centimeter,
+    length: number,
+    width: number,
+    height: number
+  },
+  insured_value?: {
+    currency: string,
+    amount: number
+  },
+  tracking_number?: string,
+  label_download?: {
+    href?: string,
+    pdf?: string,
+    png?: string,
+    zpl?: string
+  },
+  form_download?: {
+    href?: string,
+    type?: string
+  },
+  qr_code_download?: {
+    href?: string,
+    type?: string
+  },
+  paperless_download?: {
+    href?: string,
+    instructions?: string | null,
+    handoff_code?: string | null
+  },
+  label_messages?: {
+    reference1: string | null,
+    reference2: string | null,
+    reference3: string | null
+  },
+  external_package_id?: string,
+  content_description?: string | null,
+  sequence?: number,
+  has_label_documents?: boolean,
+  has_form_documents?: boolean,
+  has_qr_code_documents?: boolean,
+  has_paperless_label_documents?: boolean,
+  alternative_identifiers?: {
+    type?: string,
+    value?: string
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="alternative_identifiers full type">
+
+```text
+{
+  type?: string,
+  value?: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ship_to full type">
+
+```text
+{
+  name: string,
+  phone?: string,
+  email?: string | null,
+  company_name?: string | null,
+  address_line1: string,
+  address_line2?: string | null,
+  address_line3?: string | null,
+  city_locality: string,
+  state_province: string,
+  postal_code: string,
+  country_code?: string,
+  address_residential_indicator?: unknown | yes | no,
+  instructions?: string | null,
+  geolocation?: {
+    type?: what3words,
+    value?: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="refund_details full type">
+
+```text
+{
+  refund_status?: request_scheduled | pending | approved | rejected | excluded,
+  request_date?: string,
+  amount_paid?: {
+    currency: string,
+    amount: number
+  } | null,
+  amount_requested?: {
+    currency: string,
+    amount: number
+  } | null,
+  amount_approved?: {
+    currency: string,
+    amount: number
+  } | null,
+  amount_credited?: {
+    currency: string,
+    amount: number
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrackingLogFromLabel
+
+`labels.getTrackingLogFromLabel`
+
+Get Label Tracking Information
+
+**Risk:** `read`
+
+```ts
+await corsair.shipengine.api.labels.getTrackingLogFromLabel({
+	path: { label_id: 'se-28529731' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  label_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tracking_number` | `string` | Yes | — |
+| `tracking_url` | `string` | No | — |
+| `status_code` | `UN \| AC \| IT \| DE \| EX \| AT \| NY \| SP` | Yes | — |
+| `status_detail_code` | `CARRIER_STATUS_NOT_MAPPED \| SHIPMENT_CREATED \| AWAITING_PICKUP_DROP_OFF \| DROPPED_OFF \| ELEC_ADVICE_RECD_BY_CARRIER \| PICKED_UP \| CUSTOMS_CLEARED \| CUSTOMS_PROCESSING \| DELIVERY_ARRANGED_WITH_RECIPIENT \| HUB_SCAN_OUT \| HUB_SCAN_IN \| IN_TRANSIT \| INFORMATION \| PARCEL_OVER_LABELLED \| PARCEL_UPDATE_NOTIFICATION \| RECEIVED_BY_CARRIER \| RECEIVED_LOCAL_DELIVERY_DEPOT \| SUB_CONTRACTOR_EVENT \| SUB_CONTRACTOR_RECEIVED \| PARCEL_REDIRECTED \| DELIVERY_SCHEDULED \| HUB_PROCESSING \| DELIVERY_RESCHEDULED \| ATTEMPTED_DELIVERY \| ATTEMPTED_DELIVERY_FINAL \| COD_AMOUNT_PAID \| CUSTOMER_CARDED \| OUT_FOR_DELIVERY \| AWAITING_COLLECTION_FROM_PICKUP_POINT \| COLLECT_AT_LOCAL_PO \| CUSTOMER_TO_COLLECT_FROM_CARRIER \| DELIVERED_TO_RECEPTION \| DELIVERED \| DELIVERED_DAMAGED \| DELIVERED_IN_PART \| DELIVERED_SPECIFIED_SAFE_PLACE \| DELIVERED_TO_ALTERNATIVE_DELIVERY_LOCATION \| DELIVERED_TO_NEIGHBOUR \| DELIVERED_TO_PO_BOX \| PARCEL_COLLECTED_FROM_PICKUP_POINT \| POST_TRANSIT_STATUS \| PROOF_OF_DELIVERY \| PICKUP_FAILED \| NOT_YET_RECEIVED_BY_CARRIER \| PARCEL_DAMAGED \| ADDRESS_QUERY \| CARRIER_DELAYS \| DELAYED_NOT_CARRIER \| HELD_BY_CARRIER \| HELD_BY_CARRIER_FOR_CLEARANCE_PRE_PROCESSING \| HELD_BY_CUSTOMS \| INCORRECT_DECLARATION \| MISROUTED \| PARCEL_REPACKED \| RECD_BY_CARRIER_NO_ELEC_ADVICE \| COD_AMOUNT_NOT_PAID \| CUSTOMER_IDENTIFICATION_FAILED \| NO_ACCESS_TO_RECIPIENTS_ADDRESS \| CANCELLED \| CUSTOMER_MOVED \| HAZARDOUS_PROHIBITED \| NOT_COLLECTED_FROM_PICKUP_POINT \| NOT_DELIVERED \| NOT_DELIVERED_ADDRESSEE_DECEASED \| PARCEL_DISPOSED \| PARCEL_LOST \| PARCEL_OUTSIDE_OF_SERVICE_CAPABILITY \| REFUSED_BY_CUSTOMER \| RETURN_TO_SENDER \| UNSPECIFIED_EXCEPTION \| TRACKING_EXPIRED \| DUTY_NOT_PAID \| PARCEL_REDIRECTED_BY_CARRIER \| DELIVERED_TO_PICKUP_POINT \| UNDELIVERABLE_RETURNED_TO_SENDER` | No | — |
+| `carrier_code` | `string` | No | — |
+| `carrier_id` | `number` | No | — |
+| `status_description` | `string` | No | — |
+| `status_detail_description` | `string` | No | — |
+| `carrier_status_code` | `string` | Yes | — |
+| `carrier_detail_code` | `string` | No | — |
+| `carrier_status_description` | `string` | No | — |
+| `ship_date` | `string` | No | — |
+| `estimated_delivery_date` | `string` | No | — |
+| `actual_delivery_date` | `string` | No | — |
+| `exception_description` | `string` | No | — |
+| `events` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  occurred_at: string,
+  carrier_occurred_at?: string,
+  city_locality: string,
+  state_province: string,
+  postal_code: string,
+  country_code?: string,
+  company_name?: string,
+  signer?: string,
+  event_code?: string,
+  carrier_detail_code: string,
+  status_code: UN | AC | IT | DE | EX | AT | NY | SP,
+  status_detail_code?: CARRIER_STATUS_NOT_MAPPED | SHIPMENT_CREATED | AWAITING_PICKUP_DROP_OFF | DROPPED_OFF | ELEC_ADVICE_RECD_BY_CARRIER | PICKED_UP | CUSTOMS_CLEARED | CUSTOMS_PROCESSING | DELIVERY_ARRANGED_WITH_RECIPIENT | HUB_SCAN_OUT | HUB_SCAN_IN | IN_TRANSIT | INFORMATION | PARCEL_OVER_LABELLED | PARCEL_UPDATE_NOTIFICATION | RECEIVED_BY_CARRIER | RECEIVED_LOCAL_DELIVERY_DEPOT | SUB_CONTRACTOR_EVENT | SUB_CONTRACTOR_RECEIVED | PARCEL_REDIRECTED | DELIVERY_SCHEDULED | HUB_PROCESSING | DELIVERY_RESCHEDULED | ATTEMPTED_DELIVERY | ATTEMPTED_DELIVERY_FINAL | COD_AMOUNT_PAID | CUSTOMER_CARDED | OUT_FOR_DELIVERY | AWAITING_COLLECTION_FROM_PICKUP_POINT | COLLECT_AT_LOCAL_PO | CUSTOMER_TO_COLLECT_FROM_CARRIER | DELIVERED_TO_RECEPTION | DELIVERED | DELIVERED_DAMAGED | DELIVERED_IN_PART | DELIVERED_SPECIFIED_SAFE_PLACE | DELIVERED_TO_ALTERNATIVE_DELIVERY_LOCATION | DELIVERED_TO_NEIGHBOUR | DELIVERED_TO_PO_BOX | PARCEL_COLLECTED_FROM_PICKUP_POINT | POST_TRANSIT_STATUS | PROOF_OF_DELIVERY | PICKUP_FAILED | NOT_YET_RECEIVED_BY_CARRIER | PARCEL_DAMAGED | ADDRESS_QUERY | CARRIER_DELAYS | DELAYED_NOT_CARRIER | HELD_BY_CARRIER | HELD_BY_CARRIER_FOR_CLEARANCE_PRE_PROCESSING | HELD_BY_CUSTOMS | INCORRECT_DECLARATION | MISROUTED | PARCEL_REPACKED | RECD_BY_CARRIER_NO_ELEC_ADVICE | COD_AMOUNT_NOT_PAID | CUSTOMER_IDENTIFICATION_FAILED | NO_ACCESS_TO_RECIPIENTS_ADDRESS | CANCELLED | CUSTOMER_MOVED | HAZARDOUS_PROHIBITED | NOT_COLLECTED_FROM_PICKUP_POINT | NOT_DELIVERED | NOT_DELIVERED_ADDRESSEE_DECEASED | PARCEL_DISPOSED | PARCEL_LOST | PARCEL_OUTSIDE_OF_SERVICE_CAPABILITY | REFUSED_BY_CUSTOMER | RETURN_TO_SENDER | UNSPECIFIED_EXCEPTION | TRACKING_EXPIRED | DUTY_NOT_PAID | PARCEL_REDIRECTED_BY_CARRIER | DELIVERED_TO_PICKUP_POINT | UNDELIVERABLE_RETURNED_TO_SENDER,
+  status_description: string,
+  status_detail_description?: string,
+  carrier_status_code: string,
+  carrier_status_description: string,
+  latitude?: number,
+  longitude?: number,
+  proof_of_delivery_url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLabels
+
+`labels.listLabels`
+
+List labels
+
+**Risk:** `read`
+
+```ts
+await corsair.shipengine.api.labels.listLabels({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  label_status?: processing | completed | error | voided,
+  service_code?: string,
+  carrier_id?: string,
+  tracking_number?: string,
+  batch_id?: string,
+  rate_id?: string,
+  shipment_id?: string,
+  warehouse_id?: string,
+  created_at_start?: string,
+  created_at_end?: string,
+  refund_status?: (request_scheduled | pending | approved | rejected | excluded)[],
+  page?: number,
+  page_size?: number,
+  sort_dir?: asc | desc,
+  sort_by?: modified_at | created_at | voided_at
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number` | Yes | — |
+| `page` | `number` | Yes | — |
+| `pages` | `number` | Yes | — |
+| `links` | `object` | Yes | — |
+| `labels` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  first: {
+    href: string,
+    type?: string
+  },
+  last: {
+    href: string,
+    type?: string
+  },
+  prev: {
+    href?: string,
+    type?: string
+  },
+  next: {
+    href?: string,
+    type?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  label_id?: string,
+  status?: processing | completed | error | voided,
+  shipment_id?: string,
+  external_shipment_id?: string | null,
+  external_order_id?: string | null,
+  ship_date?: string,
+  created_at?: string,
+  shipment_cost?: {
+    currency: string,
+    amount: number
+  },
+  insurance_cost?: {
+    currency: string,
+    amount: number
+  },
+  requested_comparison_amount?: {
+    currency: string,
+    amount: number
+  },
+  rate_details?: {
+    rate_detail_type?: uncategorized | shipping | insurance | confirmation | discount | fuel_charge | additional_fees | tariff | tax | delivery | handling | special_goods | pickup | location_fee | oversize | returns | notifications | tip | duties_and_taxes | brokerage_fee | admin_fee | adjustment,
+    carrier_description?: string,
+    carrier_billing_code?: string,
+    carrier_memo?: string,
+    amount?: {
+      currency: string,
+      amount: number
+    },
+    rate_detail_attributes?: {
+      tax_type?: vat,
+      tax_percentage?: number
+    },
+    billing_source?: string
+  }[],
+  tracking_number?: string,
+  is_return_label?: boolean,
+  rma_number?: string | null,
+  is_international?: boolean,
+  batch_id?: string,
+  carrier_id?: string,
+  charge_event?: carrier_default | on_creation | on_carrier_acceptance,
+  service_code?: string,
+  package_code?: string,
+  voided?: boolean,
+  voided_at?: string | null,
+  label_format?: pdf | png | zpl,
+  display_scheme?: label | paperless | label_and_paperless,
+  label_layout?: 4x6 | letter | A4 | A6,
+  trackable?: boolean,
+  label_image_id?: string | null,
+  carrier_code?: string,
+  tracking_status?: unknown | in_transit | error | delivered,
+  confirmation?: none | delivery | signature | adult_signature | direct_signature | delivery_mailed | verbal_confirmation | delivery_code | age_verification_16_plus,
+  label_download?: {
+    href?: string,
+    pdf?: string,
+    png?: string,
+    zpl?: string
+  },
+  form_download?: {
+    href: string,
+    type?: string
+  } | null,
+  qr_code_download?: {
+    href?: string,
+    type?: string
+  } | null,
+  paperless_download?: {
+    href?: string,
+    instructions?: string | null,
+    handoff_code?: string | null
+  } | null,
+  insurance_claim?: {
+    href: string,
+    type?: string
+  } | null,
+  packages?: {
+    package_id?: number,
+    package_code?: string,
+    weight: {
+      value: number,
+      unit: pound | ounce | gram | kilogram
+    },
+    dimensions?: {
+      unit: inch | centimeter,
+      length: number,
+      width: number,
+      height: number
+    },
+    insured_value?: {
+      currency: string,
+      amount: number
+    },
+    tracking_number?: string,
+    label_download?: {
+      href?: string,
+      pdf?: string,
+      png?: string,
+      zpl?: string
+    },
+    form_download?: {
+      href?: string,
+      type?: string
+    },
+    qr_code_download?: {
+      href?: string,
+      type?: string
+    },
+    paperless_download?: {
+      href?: string,
+      instructions?: string | null,
+      handoff_code?: string | null
+    },
+    label_messages?: {
+      reference1: string | null,
+      reference2: string | null,
+      reference3: string | null
+    },
+    external_package_id?: string,
+    content_description?: string | null,
+    sequence?: number,
+    has_label_documents?: boolean,
+    has_form_documents?: boolean,
+    has_qr_code_documents?: boolean,
+    has_paperless_label_documents?: boolean,
+    alternative_identifiers?: {
+      type?: string,
+      value?: string
+    }[] | null
+  }[],
+  alternative_identifiers?: {
+    type?: string,
+    value?: string
+  }[] | null,
+  tracking_url?: string | null,
+  ship_to?: {
+    name: string,
+    phone?: string,
+    email?: string | null,
+    company_name?: string | null,
+    address_line1: string,
+    address_line2?: string | null,
+    address_line3?: string | null,
+    city_locality: string,
+    state_province: string,
+    postal_code: string,
+    country_code?: string,
+    address_residential_indicator?: unknown | yes | no,
+    instructions?: string | null,
+    geolocation?: {
+      type?: what3words,
+      value?: string
+    }[]
+  },
+  void_type?: refund_assist | manual | null,
+  refund_details?: {
+    refund_status?: request_scheduled | pending | approved | rejected | excluded,
+    request_date?: string,
+    amount_paid?: {
+      currency: string,
+      amount: number
+    } | null,
+    amount_requested?: {
+      currency: string,
+      amount: number
+    } | null,
+    amount_approved?: {
+      currency: string,
+      amount: number
+    } | null,
+    amount_credited?: {
+      currency: string,
+      amount: number
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## voidLabel
+
+`labels.voidLabel`
+
+Void a Label By ID
+
+**Risk:** `destructive`
+
+```ts
+await corsair.shipengine.api.labels.voidLabel({
+	path: { label_id: 'se-28529731' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  label_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `approved` | `boolean` | Yes | — |
+| `message` | `string` | Yes | — |
+| `reason_code` | `unknown \| unspecified \| validation_failed \| label_not_found_within_void_period \| label_already_used \| label_already_voided \| contact_carrier` | No | — |
+
+
+
+---
+

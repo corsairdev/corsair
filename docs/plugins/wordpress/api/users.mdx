@@ -1,0 +1,500 @@
+---
+title: "WordPress API: Users"
+sidebarTitle: "Users"
+description: "WordPress API reference for Users: 15 `wordpress.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [WordPress API reference](/plugins/wordpress/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## applicationPasswords.create
+
+`users.applicationPasswords.create`
+
+Create an application password for a user; the response's `password` is shown once and can act as that user
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wordpress.api.users.applicationPasswords.create({ user_id: 'me', name: 'Corsair agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | A user id, or `me` for the authenticated user. |
+| `app_id` | `string \| ""` | No | A UUID provided by the application to uniquely identify it. It is recommended to use an UUID v5 with the URL or DNS namespace. |
+| `name` | `string` | Yes | The name of the application password. |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## applicationPasswords.delete
+
+`users.applicationPasswords.delete`
+
+Delete a application password
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wordpress.api.users.applicationPasswords.delete({ user_id: 1, uuid: '6d8a6a1c-1a7b-4b2b-9d4e-8a1f2c3b4d5e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | A user id, or `me` for the authenticated user. |
+| `uuid` | `string` | Yes | The application password uuid. |
+
+
+
+**Output:** `unknown \| unknown`
+
+
+---
+
+## applicationPasswords.deleteAll
+
+`users.applicationPasswords.deleteAll`
+
+Revoke every application password of a user, the one this call uses included
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wordpress.api.users.applicationPasswords.deleteAll({ user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | A user id, or `me` for the authenticated user. |
+
+
+
+**Output:** `unknown \| unknown`
+
+
+---
+
+## applicationPasswords.get
+
+`users.applicationPasswords.get`
+
+Get one application password of a user
+
+**Risk:** `read`
+
+```ts
+await corsair.wordpress.api.users.applicationPasswords.get({ user_id: 1, uuid: '6d8a6a1c-1a7b-4b2b-9d4e-8a1f2c3b4d5e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | A user id, or `me` for the authenticated user. |
+| `uuid` | `string` | Yes | The application password uuid. |
+| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## applicationPasswords.introspect
+
+`users.applicationPasswords.introspect`
+
+Get the application password this call is made with (name, uuid, last used)
+
+**Risk:** `read`
+
+```ts
+await corsair.wordpress.api.users.applicationPasswords.introspect({ user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | A user id, or `me` for the authenticated user. |
+| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## applicationPasswords.list
+
+`users.applicationPasswords.list`
+
+List the application passwords of a user
+
+**Risk:** `read`
+
+```ts
+await corsair.wordpress.api.users.applicationPasswords.list({ user_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | A user id, or `me` for the authenticated user. |
+| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
+
+
+
+**Output:** `unknown[]`
+
+
+---
+
+## applicationPasswords.update
+
+`users.applicationPasswords.update`
+
+Update a application password: only the fields you pass change
+
+**Risk:** `write`
+
+```ts
+await corsair.wordpress.api.users.applicationPasswords.update({ user_id: 1, uuid: '6d8a6a1c-1a7b-4b2b-9d4e-8a1f2c3b4d5e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | Yes | A user id, or `me` for the authenticated user. |
+| `uuid` | `string` | Yes | The application password uuid. |
+| `app_id` | `string \| ""` | No | A UUID provided by the application to uniquely identify it. It is recommended to use an UUID v5 with the URL or DNS namespace. |
+| `name` | `string` | No | The name of the application password. |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## create
+
+`users.create`
+
+Create a user
+
+**Risk:** `write`
+
+```ts
+await corsair.wordpress.api.users.create({
+	username: 'grace',
+	email: 'grace@example.com',
+	password: 'correct-horse-battery-staple',
+	roles: ['author'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | Login name for the user. |
+| `name` | `string` | No | Display name for the user. |
+| `first_name` | `string` | No | First name for the user. |
+| `last_name` | `string` | No | Last name for the user. |
+| `email` | `string` | Yes | The email address for the user. |
+| `url` | `string` | No | URL of the user. |
+| `description` | `string` | No | Description of the user. |
+| `locale` | `"" \| en_US` | No | Locale for the user. |
+| `nickname` | `string` | No | The nickname for the user. |
+| `slug` | `string` | No | An alphanumeric identifier for the user. |
+| `roles` | `string[]` | No | Roles assigned to the user. |
+| `password` | `string` | Yes | Password for the user (never included). |
+| `meta` | `object` | No | Meta fields. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  persisted_preferences?: {
+    _modified?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## delete
+
+`users.delete`
+
+Delete a user; WordPress needs force true for this type, which deletes it permanently
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wordpress.api.users.delete({ id: 3, force: true, reassign: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the user. |
+| `force` | `boolean` | No | Required to be true, as users do not support trashing. |
+| `reassign` | `number` | Yes | Reassign the deleted user's posts and links to this user ID. |
+
+
+
+**Output:** `unknown \| unknown`
+
+
+---
+
+## deleteMe
+
+`users.deleteMe`
+
+Delete the authenticated user's own account, reassigning their posts to another user (`reassign`, required with `force: true`)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wordpress.api.users.deleteMe({ force: true, reassign: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `force` | `boolean` | No | Required to be true, as users do not support trashing. |
+| `reassign` | `number` | Yes | Reassign the deleted user's posts and links to this user ID. |
+
+
+
+**Output:** `unknown \| unknown`
+
+
+---
+
+## get
+
+`users.get`
+
+Get one user
+
+**Risk:** `read`
+
+```ts
+await corsair.wordpress.api.users.get({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the user. |
+| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## list
+
+`users.list`
+
+List users, one page at a time, with search and filters
+
+**Risk:** `read`
+
+```ts
+await corsair.wordpress.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
+| `page` | `number` | No | Current page of the collection. |
+| `per_page` | `number` | No | Maximum number of items to be returned in result set. |
+| `search` | `string` | No | Limit results to those matching a string. |
+| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
+| `include` | `number[]` | No | Limit result set to specific IDs. |
+| `offset` | `number` | No | Offset the result set by a specific number of items. |
+| `order` | `asc \| desc` | No | Order sort attribute ascending or descending. |
+| `orderby` | `id \| include \| name \| registered_date \| slug \| include_slugs \| email \| url` | No | Sort collection by user attribute. |
+| `slug` | `string[]` | No | Limit result set to users with one or more specific slugs. |
+| `roles` | `string[]` | No | Limit result set to users matching at least one specific role provided. Accepts csv list or single role. |
+| `capabilities` | `string[]` | No | Limit result set to users matching at least one specific capability provided. Accepts csv list or single capability. |
+| `who` | `authors` | No | Limit result set to users who are considered authors. |
+| `has_published_posts` | `boolean \| string[]` | No | Limit result set to users who have published posts. |
+| `search_columns` | `(email \| name \| id \| username \| slug)[]` | No | Array of column names to be searched. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `unknown[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set when this page came back full (per_page entries), null once a page comes back short. |
+
+
+
+---
+
+## me
+
+`users.me`
+
+Get the user the application password belongs to: name, roles and (with context edit) email and capabilities
+
+**Risk:** `read`
+
+```ts
+await corsair.wordpress.api.users.me({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `view \| embed \| edit` | No | Scope under which the request is made; determines fields present in response. |
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## update
+
+`users.update`
+
+Update a user: only the fields you pass change
+
+**Risk:** `write`
+
+```ts
+await corsair.wordpress.api.users.update({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier for the user. |
+| `username` | `string` | No | Login name for the user. |
+| `name` | `string` | No | Display name for the user. |
+| `first_name` | `string` | No | First name for the user. |
+| `last_name` | `string` | No | Last name for the user. |
+| `email` | `string` | No | The email address for the user. |
+| `url` | `string` | No | URL of the user. |
+| `description` | `string` | No | Description of the user. |
+| `locale` | `"" \| en_US` | No | Locale for the user. |
+| `nickname` | `string` | No | The nickname for the user. |
+| `slug` | `string` | No | An alphanumeric identifier for the user. |
+| `roles` | `string[]` | No | Roles assigned to the user. |
+| `password` | `string` | No | Password for the user (never included). |
+| `meta` | `object` | No | Meta fields. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  persisted_preferences?: {
+    _modified?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `unknown`
+
+
+---
+
+## updateMe
+
+`users.updateMe`
+
+Update the authenticated user's own profile
+
+**Risk:** `write`
+
+```ts
+await corsair.wordpress.api.users.updateMe({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | No | Login name for the user. |
+| `name` | `string` | No | Display name for the user. |
+| `first_name` | `string` | No | First name for the user. |
+| `last_name` | `string` | No | Last name for the user. |
+| `email` | `string` | No | The email address for the user. |
+| `url` | `string` | No | URL of the user. |
+| `description` | `string` | No | Description of the user. |
+| `locale` | `"" \| en_US` | No | Locale for the user. |
+| `nickname` | `string` | No | The nickname for the user. |
+| `slug` | `string` | No | An alphanumeric identifier for the user. |
+| `roles` | `string[]` | No | Roles assigned to the user. |
+| `password` | `string` | No | Password for the user (never included). |
+| `meta` | `object` | No | Meta fields. |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  persisted_preferences?: {
+    _modified?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `unknown`
+
+
+---
+

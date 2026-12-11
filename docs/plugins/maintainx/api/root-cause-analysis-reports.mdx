@@ -1,0 +1,272 @@
+---
+title: "MaintainX API: Root Cause Analysis Reports"
+sidebarTitle: "Root Cause Analysis Reports"
+description: "MaintainX API reference for Root Cause Analysis Reports: 2 `maintainx.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MaintainX API reference](/plugins/maintainx/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`rootCauseAnalysisReports.get`
+
+Get root cause analysis report
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.rootCauseAnalysisReports.get({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  expand?: (main_asset | main_asset_status | problems | work_orders)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rootCauseAnalysisReport` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rootCauseAnalysisReport full type">
+
+```text
+{
+  id: number,
+  organizationId?: number,
+  status: DONE | DRAFT,
+  mainAssetId: number,
+  mainAssetStatusId: number | null,
+  createdAt: string,
+  updatedAt: string | null,
+  completedAt: string | null,
+  incidentStartedAt: string | null,
+  incidentEndedAt: string | null,
+  incidentDuration: number | null,
+  repairTime: number | null,
+  notes: {
+    text: string
+  } | null,
+  creatorId: number,
+  updaterId: number | null,
+  archivedAt: string | null,
+  relatedAssetIds: number[],
+  workOrderIds: number[],
+  mainAsset?: {
+    id: number,
+    name: string,
+    description: string | null,
+    parentId: number | null,
+    criticalityId: number | null,
+    locationId: number | null,
+    serialNumber: string | null,
+    createdAt: string,
+    updatedAt: string,
+    creatorId: number | null
+  } | null,
+  mainAssetStatus?: {
+    id?: number,
+    customStatus?: {
+      id?: number,
+      label: string,
+      createdAt?: string,
+      updatedAt?: string,
+      deletedAt?: string | null,
+      downtimeType?: PLANNED | UNPLANNED | null
+    } | null,
+    customStatusId?: number | null,
+    status?: IGNORE | OFFLINE | ONLINE,
+    downtimeType?: PLANNED | UNPLANNED | null,
+    startedAt?: string,
+    endedAt?: string | null,
+    description?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null
+  } | null,
+  problems?: {
+    id: number,
+    category: {
+      id: number,
+      label: string
+    } | null,
+    stepOptions: {
+      id: number,
+      label: string,
+      stepType: ACTION | CAUSE | FAILURE | PROBLEM_TYPE
+    }[],
+    notes: {
+      text: string
+    } | null
+  }[],
+  workOrders?: Record<string, any>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`rootCauseAnalysisReports.list`
+
+List root cause analysis reports
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.rootCauseAnalysisReports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+| `organizationIds` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  cursor?: string,
+  limit?: number,
+  assets?: number[],
+  statuses?: (DONE | DRAFT)[],
+  creators?: number[],
+  archived?: boolean,
+  createdAfter?: string,
+  createdBefore?: string,
+  expand?: (main_asset | main_asset_status | problems)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rootCauseAnalysisReports` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | The cursor to retrieve the next page of Root Cause Analysis Reports. |
+| `nextPageUrl` | `string \| null` | Yes | Path with query parameters that can be used to retrieve the next page of Root Cause Analysis Reports. |
+
+<AccordionGroup>
+<Accordion title="rootCauseAnalysisReports full type">
+
+```text
+{
+  id: number,
+  organizationId?: number,
+  status: DONE | DRAFT,
+  mainAssetId: number,
+  mainAssetStatusId: number | null,
+  createdAt: string,
+  updatedAt: string | null,
+  completedAt: string | null,
+  incidentStartedAt: string | null,
+  incidentEndedAt: string | null,
+  incidentDuration: number | null,
+  repairTime: number | null,
+  notes: {
+    text: string
+  } | null,
+  creatorId: number,
+  updaterId: number | null,
+  archivedAt: string | null,
+  relatedAssetIds: number[],
+  workOrderIds: number[],
+  mainAsset?: {
+    id: number,
+    name: string,
+    description: string | null,
+    parentId: number | null,
+    criticalityId: number | null,
+    locationId: number | null,
+    serialNumber: string | null,
+    createdAt: string,
+    updatedAt: string,
+    creatorId: number | null
+  } | null,
+  mainAssetStatus?: {
+    id?: number,
+    customStatus?: {
+      id?: number,
+      label: string,
+      createdAt?: string,
+      updatedAt?: string,
+      deletedAt?: string | null,
+      downtimeType?: PLANNED | UNPLANNED | null
+    } | null,
+    customStatusId?: number | null,
+    status?: IGNORE | OFFLINE | ONLINE,
+    downtimeType?: PLANNED | UNPLANNED | null,
+    startedAt?: string,
+    endedAt?: string | null,
+    description?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null
+  } | null,
+  problems?: {
+    id: number,
+    category: {
+      id: number,
+      label: string
+    } | null,
+    stepOptions: {
+      id: number,
+      label: string,
+      stepType: ACTION | CAUSE | FAILURE | PROBLEM_TYPE
+    }[],
+    notes: {
+      text: string
+    } | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

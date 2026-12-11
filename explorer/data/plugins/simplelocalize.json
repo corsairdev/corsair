@@ -1,0 +1,3032 @@
+{
+  "id": "simplelocalize",
+  "displayName": "SimpleLocalize",
+  "description": "Manage SimpleLocalize translation projects: translation keys and screenshots, translations, languages, tags, glossary, customers, file import and export, auto-translation jobs, QA checks, comments and suggestions, Translation Hosting environments and publishing, activity, contributors and member reports.",
+  "npmPackageName": "@corsair-dev/simplelocalize",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 67,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "personal_access_token"]
+    }
+  ],
+  "api": [
+    {
+      "path": "simplelocalize.api.activity.list",
+      "shortPath": "activity.list",
+      "description": "Lists the project's latest activity (imports, exports, edits, auto-translations, publications, up to the 500 newest), with who, when and how many keys. Page size defaults to 10, at most 50.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, source?: string | null, user?: string | null, numberOfKeys?: number | null, numberOfLanguages?: number | null, numberOfChanges?: number | null, running?: boolean | null, environment?: { key?: string | null, name?: string | null, color?: string | null } | null, createdAt?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.activity.listChanges",
+      "shortPath": "activity.listChanges",
+      "description": "Lists the changes of one activity entry: each key's old and new key or text, language and action.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activityId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ action?: string | null, key?: string | null, namespace?: string | null, oldNamespace?: string | null, oldKey?: string | null, newNamespace?: string | null, newKey?: string | null, word?: string | null, oldWord?: string | null, language?: string | null, overrideKey?: string | null, reviewStatus?: string | null, deprecatedAt?: string | null, occurred?: string | null, autoTranslatedBy?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.autoTranslation.startJobs",
+      "shortPath": "autoTranslation.startJobs",
+      "description": "Starts auto-translation jobs for the given languages (all target languages when omitted), with each language's configured provider, and returns the jobs (jobs.get follows them). Uses the project's auto-translation quota. options: FORCE_REPLACE overwrites existing translations, REPLACE_OUTDATED only outdated ones, AUTO_PUBLISH publishes when done, EXCLUDE_VARIABLES and USE_TRANSLATION_KEYS change what is sent.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "languageKeys",
+            "optional": true,
+            "type": "string[]",
+            "description": "Project language keys to translate into (the target languages); every language is translated when omitted. Each language uses its own auto-translation settings, from its last auto-translation job."
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "(FORCE_REPLACE | AUTO_PUBLISH | EXCLUDE_VARIABLES | USE_TRANSLATION_KEYS | REPLACE_OUTDATED)[]",
+            "description": "Options for auto-translation"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ jobId?: string | null, progress?: number | null, state?: string | null, type?: string | null, message?: string | null, started?: string | null, metadata?: Record<string, string> | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.autoTranslation.translateText",
+      "shortPath": "autoTranslation.translateText",
+      "description": "Translates a text into one project language with that language's configured provider, without storing it; sourceLanguage and context are optional. Counts against the auto-translation quota, except a text translated in the last 7 days (cached).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "Text to translate"
+          },
+          {
+            "key": "targetLanguage",
+            "optional": false,
+            "type": "string",
+            "description": "Project language key to translate the text into. The translation provider is taken from the auto-translation settings of this language."
+          },
+          {
+            "key": "sourceLanguage",
+            "optional": true,
+            "type": "string",
+            "description": "Project language key of the text. The project default language is used when not provided."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "string",
+            "description": "Context used by AI providers for a better translation, e.g. where the text is displayed."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ translatedText?: string | null, provider?: string | null, cached?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.autoTranslation.translateTextWithProvider",
+      "shortPath": "autoTranslation.translateTextWithProvider",
+      "description": "Translates a text with a provider you name (GOOGLE_TRANSLATE, DEEPL, OPEN_AI, OPEN_ROUTER, CUSTOM_AI, ANTHROPIC or GEMINI) into targetLanguage, without storing it. targetProjectLanguage and sourceProjectLanguage apply the project languages' settings; deeplFormality and description tune the result. Uses the auto-translation quota or the provider key in the project settings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetLanguage",
+            "optional": false,
+            "type": "string",
+            "description": "Provider target language key"
+          },
+          {
+            "key": "targetProjectLanguage",
+            "optional": true,
+            "type": "string",
+            "description": "Project target language key (optional). It's required to load additional information about the target language (e.g. DeepL glossary)."
+          },
+          {
+            "key": "deeplFormality",
+            "optional": true,
+            "type": "default | more | less",
+            "description": "DeepL formality"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Description that will be used as a context for translation. It's useful for better translation quality."
+          },
+          {
+            "key": "translationProvider",
+            "optional": false,
+            "type": "GOOGLE_TRANSLATE | DEEPL | OPEN_AI | OPEN_ROUTER | CUSTOM_AI | ANTHROPIC | GEMINI",
+            "description": "Provider for auto-translation"
+          },
+          {
+            "key": "sourceText",
+            "optional": false,
+            "type": "string",
+            "description": "Source text to translate"
+          },
+          {
+            "key": "sourceProjectLanguage",
+            "optional": true,
+            "type": "string",
+            "description": "Project source language key (optional). It's required to load additional information about the source language (e.g. DeepL glossary)."
+          },
+          {
+            "key": "sourceLanguage",
+            "optional": true,
+            "type": "string",
+            "description": "Provider source language key (optional). If not provided, the source language will be detected automatically."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ translatedText?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.comments.create",
+      "shortPath": "comments.create",
+      "description": "Adds a comment to one translation (key, namespace, language), posted as the personal token's user, who needs write access to the language. Project members can see it in the editor. Needs a personal token (personal_access_token or the personalAccessToken option).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string",
+            "description": "Namespace of the translation key"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "Translation key"
+          },
+          {
+            "key": "language",
+            "optional": false,
+            "type": "string",
+            "description": "Language key the comment is for"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string",
+            "description": "Comment content"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "SimpleLocalize accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.comments.list",
+      "shortPath": "comments.list",
+      "description": "Lists the comments on one translation (key, namespace and language): author, content and time. Paged with page (from 0) and size. Needs a personal token (personal_access_token or the personalAccessToken option).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "language",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, content?: string | null, votes?: number | null, userVote?: number | null, suggestedTranslation?: string | null, suggestedTranslationApprovedAt?: string | null, author?: { id?: string | null, name?: string | null, email?: string | null, role?: string | null, profileImageUrl?: string | null, isAnonymous?: boolean | null, acceptedSuggestions?: number | null } | null, createdAt?: string | null, deletedAt?: string | null, canDelete?: boolean | null, canModify?: boolean | null, canIgnore?: boolean | null, modifiedAt?: string | null, ignoredAt?: string | null, link?: string | null, namespace?: string | null, translationKey?: string | null, languageKey?: string | null, sourceText?: string | null }[] | null"
+          },
+          {
+            "key": "pageDetails",
+            "optional": true,
+            "type": "{ totalElements?: number | null, totalPages?: number | null, currentPage?: number | null, hasNext?: boolean | null, first?: boolean | null, last?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.contributors.invite",
+      "shortPath": "contributors.invite",
+      "description": "Invites a person to a project by email, as TRANSLATOR, DEVELOPER or ADMIN; SimpleLocalize emails them an invitation link. Translators can be limited to languages, tags and customers: each assignedLanguages, assignedTags and assignedCustomers entry takes access ALLOW or DENY, as do defaultLanguageAccess, defaultTagAccess and defaultCustomerAccess, and permissions are ALLOW or DENY each. Needs a paid plan; limited to 1 request per second. Needs a personal token (personal_access_token or the personalAccessToken option).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectToken",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email of the contributor. Must be a valid email address."
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "TRANSLATOR | ADMIN | DEVELOPER",
+            "description": "Role of the contributor. Only 'TRANSLATOR' role allows to define assigned languages, tags, and customers. 'DEVELOPER' has the same access as 'ADMIN', except for the project Settings tab and managing project members."
+          },
+          {
+            "key": "assignedLanguages",
+            "optional": true,
+            "type": "{ key: string, access: ALLOW | DENY }[]",
+            "description": "Assigned languages with access levels. Only applicable if role is 'TRANSLATOR'."
+          },
+          {
+            "key": "defaultLanguageAccess",
+            "optional": true,
+            "type": "ALLOW | DENY",
+            "description": "Default access level for languages. Only applicable if role is 'TRANSLATOR'."
+          },
+          {
+            "key": "assignedTags",
+            "optional": true,
+            "type": "{ name: string, access: ALLOW | DENY }[]",
+            "description": "Assigned tags with access levels. Only applicable if role is 'TRANSLATOR'."
+          },
+          {
+            "key": "defaultTagAccess",
+            "optional": true,
+            "type": "ALLOW | DENY",
+            "description": "Default access level for tags. Only applicable if role is 'TRANSLATOR'."
+          },
+          {
+            "key": "assignedCustomers",
+            "optional": true,
+            "type": "{ key: string, access: ALLOW | DENY }[]",
+            "description": "Assigned customers with access levels. Only applicable if role is 'TRANSLATOR'."
+          },
+          {
+            "key": "defaultCustomerAccess",
+            "optional": true,
+            "type": "ALLOW | DENY",
+            "description": "Default access level for customers. Only applicable if role is 'TRANSLATOR'."
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "{ key: AUTO_TRANSLATE | CHANGE_TRANSLATIONS | REVIEW_TRANSLATIONS | PUBLISH_TRANSLATIONS | PUBLISH_TO_OTHER_ENVIRONMENTS | MANAGE_TRANSLATION_KEYS | MANAGE_LANGUAGES | IMPORT_FILES | EXPORT_FILES | VIEW_ACTIVITY | VIEW_REPORTS | ACCESS_COMMENTS | CHANGE_CUSTOMER_TRANSLATIONS | REVIEW_CUSTOMER_TRANSLATIONS | CHANGE_DESCRIPTION, access: ALLOW | DENY }[]",
+            "description": "List of permissions for the contributor. If not provided, default permissions will be assigned based on the role."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "SimpleLocalize accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.contributors.list",
+      "shortPath": "contributors.list",
+      "description": "Lists a project's contributors: name, email, status (ACCEPTED or INVITED), role (TRANSLATOR, ADMIN or OWNER) and, for translators, their permissions and the languages, tags and customers they can access. Needs a paid plan. Needs a personal token (personal_access_token or the personalAccessToken option).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectToken",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ name?: string | null, email?: string | null, status?: string | null, role?: string | null, permissions?: { key?: string | null, access?: string | null }[] | null, assignedLanguages?: { key?: string | null, access?: string | null }[] | null, defaultLanguageAccess?: string | null, assignedTags?: { name?: string | null, access?: string | null }[] | null, defaultTagAccess?: string | null, assignedCustomers?: { key?: string | null, access?: string | null }[] | null, defaultCustomerAccess?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.contributors.remove",
+      "shortPath": "contributors.remove",
+      "description": "Removes a contributor (by email) from a project; they lose access at once. Needs a paid plan. Needs a personal token (personal_access_token or the personalAccessToken option).",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectToken",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "SimpleLocalize accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.customers.create",
+      "shortPath": "customers.create",
+      "description": "Creates a customer, for translations that differ per customer: key, optional display name and description. Returns the customer. Customers need the Business plan; the Community plan answers 402 Upgrade your plan.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ key?: string | null, displayName?: string | null, description?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.customers.delete",
+      "shortPath": "customers.delete",
+      "description": "Deletes a customer with its customer-specific translations.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customerKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "SimpleLocalize accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.customers.get",
+      "shortPath": "customers.get",
+      "description": "Returns one customer by key: display name and description.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customerKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ key?: string | null, displayName?: string | null, description?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.customers.list",
+      "shortPath": "customers.list",
+      "description": "Lists the project's customers (per-customer translation variants): key, display name and description.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ key?: string | null, displayName?: string | null, description?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.customers.update",
+      "shortPath": "customers.update",
+      "description": "Updates a customer's key, display name or description. Returns the customer.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customerKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "displayName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ key?: string | null, displayName?: string | null, description?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.environments.create",
+      "shortPath": "environments.create",
+      "description": "Creates a custom Translation Hosting environment: a unique key (not _latest or _production), a name and a color. Returns nothing. Custom environments need a paid plan; the Community plan answers 402 Upgrade your plan.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "Unique key for the environment. Must be lowercase, contain only letters, numbers, and dashes."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the environment. Can contain letters, numbers, spaces, underscores, and dashes."
+          },
+          {
+            "key": "color",
+            "optional": false,
+            "type": "string",
+            "description": "Color of the environment in hex format for Web UI. Must be 6 characters long and valid hex color."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "SimpleLocalize accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.environments.getStatus",
+      "shortPath": "environments.getStatus",
+      "description": "Returns one Translation Hosting environment (_latest, _production or a custom key): number of keys and languages, last publication and its hosted file URLs. Answers 404 until the environment's first publication.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "environmentKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ numberOfKeys?: number | null, numberOfLanguages?: number | null, numberOfNonEmptyTranslations?: number | null, createdAt?: string | null, labels?: string[] | null, resources?: { link?: string | null, customer?: string | null, language?: string | null, namespace?: string | null, size?: number | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.environments.list",
+      "shortPath": "environments.list",
+      "description": "Lists the project's Translation Hosting environments (_latest, _production and custom ones) with their key, name, color, number of keys, last publication and hosted file URLs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ key?: string | null, name?: string | null, color?: string | null, type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.environments.publish",
+      "shortPath": "environments.publish",
+      "description": "Publishes translations to a Translation Hosting environment; apps loading from it get them at once. _latest takes the editor's translations (labels, and translationKeys to publish only up to 100 key and namespace pairs); _production takes _latest's; a custom key takes what its project settings say. Limited to 10 requests a minute per project.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "environmentKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "translationKeys",
+            "optional": true,
+            "type": "{ key: string, namespace?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "SimpleLocalize accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.files.export",
+      "shortPath": "files.export",
+      "description": "Exports translations in downloadFormat and returns download links (one file, or one per language or namespace with downloadOptions SPLIT_BY_LANGUAGES or SPLIT_BY_NAMESPACES), filtered by languageKeys, tags, namespace or customerId. Other options include INCLUDE_DESCRIPTIONS, ONLY_NOT_TRANSLATED and ONLY_TRANSLATED. Limited to 60 requests a minute per project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "downloadFormat",
+            "optional": true,
+            "type": "android | android-strings | android-xml | csv-translations | tsv | excel | java-properties | localizable-xcstrings | localizable-strings | localizable-strings-dict | po-pot | php-array | string-resources | simplelocalize-json | single-language-json | multi-language-json | javascript | module-exports | yaml | qt-linguist | resx"
+          },
+          {
+            "key": "downloadOptions",
+            "optional": true,
+            "type": "(SPLIT_BY_LANGUAGES | SPLIT_BY_NAMESPACES | INCLUDE_DESCRIPTIONS | ONLY_NOT_TRANSLATED | ONLY_TRANSLATED | WRITE_NESTED | ESCAPE_NEW_LINES | ESCAPE_SINGLE_QUOTES | ZIP_FILES | SHEETS_AS_NAMESPACES | MULTI_LANGUAGE | LANGUAGES_NESTED)[]"
+          },
+          {
+            "key": "languageKeys",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "languageOrder",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "customerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "DEFAULT | NEWEST_KEYS_FIRST | NEWEST_KEYS_LAST | NAMESPACES | IMPORT_ORDER"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ files?: { url?: string | null, namespace?: string | null, language?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.files.import",
+      "shortPath": "files.import",
+      "description": "Imports a translation file (multipart field file) in uploadFormat (e.g. single-language-json, multi-language-json, yaml, android-strings, localizable-xcstrings, java-properties). languageKey names the language for single-language formats; namespace, tags and customerId apply to what's imported. importOptions: REPLACE_TRANSLATION_IF_FOUND overwrites existing translations, PUBLISH_AFTER_IMPORT publishes to Translation Hosting at once. Returns counts of keys and translations found and changed. Limited to 60 requests a minute per project.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uploadFormat",
+            "optional": false,
+            "type": "android | android-strings | android-xml | csv-translations | tsv | excel | java-properties | localizable-xcstrings | localizable-strings | localizable-strings-dict | po-pot | php-array | string-resources | simplelocalize-json | single-language-json | multi-language-json | javascript | module-exports | yaml | qt-linguist | resx"
+          },
+          {
+            "key": "importOptions",
+            "optional": true,
+            "type": "(PUBLISH_AFTER_IMPORT | REPLACE_TRANSLATION_IF_FOUND | TRIM_LEADING_TRAILING_SPACES | UNESCAPE_NEW_LINES | UNESCAPE_SINGLE_QUOTES | SHEETS_AS_NAMESPACES | MULTI_LANGUAGE | LANGUAGES_NESTED)[]"
+          },
+          {
+            "key": "languageKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "customerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "The translation file to import."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ numberOfKeysFound?: number | null, numberOfUniqueKeysFound?: number | null, foundLanguages?: { key?: string | null, name?: string | null, isDefault?: boolean | null, order?: number | null, flag?: string | null, access?: string | null, translationProvider?: string | null, providerLanguage?: string | null, sourceLanguage?: string | null, deeplFormality?: string | null, isLocked?: boolean | null, attributes?: Record<string, any> | null, context?: string | null, fallbackLanguage?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.files.listFormats",
+      "shortPath": "files.listFormats",
+      "description": "Lists the file formats SimpleLocalize imports and exports (the uploadFormat and downloadFormat values), with their options. SimpleLocalize answers it without a token, but the plugin still needs a connected account: it sends the project API key like every other call.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ fileFormats?: { value?: string | null, multiLanguageSupport?: boolean | null, deprecated?: boolean | null, beta?: boolean | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.glossary.delete",
+      "shortPath": "glossary.delete",
+      "description": "Deletes a glossary entry, found by its source term (sourceText), with all its translations.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sourceText",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "SimpleLocalize accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.glossary.list",
+      "shortPath": "glossary.list",
+      "description": "Lists the project's glossary entries, sorted by source term: each term with its source language, case sensitivity and translations (with accepted alternative forms) per target language.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ sourceText?: string | null, sourceLanguage?: string | null, caseSensitive?: boolean | null, targets?: { targetLanguage?: string | null, targetText?: string | null, forms?: string[] | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.glossary.upsert",
+      "shortPath": "glossary.upsert",
+      "description": "Adds a glossary entry (sourceText in sourceLanguage, with translations per targets[].targetLanguage); an entry with the same sourceText is updated instead. caseSensitive makes QA checks match exact capitalization; targets[].forms lists accepted plural or case forms. Each target takes targetLanguage and targetText. Languages must exist in the project.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sourceText",
+            "optional": false,
+            "type": "string",
+            "description": "Term in the source language"
+          },
+          {
+            "key": "sourceLanguage",
+            "optional": false,
+            "type": "string",
+            "description": "Source language key, must exist in the project"
+          },
+          {
+            "key": "caseSensitive",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, quality checks match the term and its translations exactly as written, including capitalization. Omitted: keeps the current value for an existing term, false for a new one"
+          },
+          {
+            "key": "targets",
+            "optional": false,
+            "type": "{ targetLanguage: string, targetText?: string, forms?: string[] }[]",
+            "description": "Translations of the term, one per target language"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ sourceText?: string | null, sourceLanguage?: string | null, caseSensitive?: boolean | null, targets?: { targetLanguage?: string | null, targetText?: string | null, forms?: string[] | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.hosting.updateCustomStorage",
+      "shortPath": "hosting.updateCustomStorage",
+      "description": "Sets where Translation Hosting publishes files: SimpleLocalize's CDN (provider NONE), or the project's own Amazon S3 (accessKey, secretKey, region, bucket), Azure Blob Storage (accountName, accountKey, containerName) or Google Cloud Storage (credentialsJson, bucket) with an optional pathPrefix. SimpleLocalize checks the connection first and keeps the old settings if it fails.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "provider",
+            "optional": false,
+            "type": "NONE | AMAZON_S3 | AZURE_BLOB_STORAGE | GOOGLE_CLOUD_STORAGE",
+            "description": "Custom translation hosting provider. Use 'NONE' to disable custom hosting."
+          },
+          {
+            "key": "accessKey",
+            "optional": true,
+            "type": "string",
+            "description": "AWS S3 access key"
+          },
+          {
+            "key": "secretKey",
+            "optional": true,
+            "type": "string",
+            "description": "AWS S3 secret key"
+          },
+          {
+            "key": "region",
+            "optional": true,
+            "type": "string",
+            "description": "AWS S3 region"
+          },
+          {
+            "key": "bucket",
+            "optional": true,
+            "type": "string",
+            "description": "AWS S3 bucket name"
+          },
+          {
+            "key": "accountName",
+            "optional": true,
+            "type": "string",
+            "description": "Azure Storage account name"
+          },
+          {
+            "key": "accountKey",
+            "optional": true,
+            "type": "string",
+            "description": "Azure Storage account key"
+          },
+          {
+            "key": "containerName",
+            "optional": true,
+            "type": "string",
+            "description": "Azure Blob Storage container name"
+          },
+          {
+            "key": "credentialsJson",
+            "optional": true,
+            "type": "string",
+            "description": "Google Cloud Storage credentials JSON"
+          },
+          {
+            "key": "pathPrefix",
+            "optional": true,
+            "type": "string",
+            "description": "Optional path prefix (folder) in the bucket/container where translation files are stored"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "SimpleLocalize accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.jobs.get",
+      "shortPath": "jobs.get",
+      "description": "Returns one job by its jobId (from jobs.list, qa.runChecks or autoTranslation.startJobs): type, status, progress and timing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ jobId?: string | null, progress?: number | null, status?: string | null, type?: string | null, source?: string | null, message?: string | null, createdAt?: string | null, metadata?: Record<string, string> | null, errorDetails?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.jobs.list",
+      "shortPath": "jobs.list",
+      "description": "Lists the project's jobs (auto-translation, QA checks and others) with their type, status and progress, optionally by status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ jobId?: string | null, progress?: number | null, status?: string | null, type?: string | null, source?: string | null, message?: string | null, createdAt?: string | null, metadata?: Record<string, string> | null, errorDetails?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.languages.create",
+      "shortPath": "languages.create",
+      "description": "Adds a language to the project: key (e.g. de, pt-BR, en_US; the key your translation files use) and an optional display name. Returns the language.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ key?: string | null, name?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.languages.delete",
+      "shortPath": "languages.delete",
+      "description": "Removes a language from the project with all its translations.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "languageKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "SimpleLocalize accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.languages.get",
+      "shortPath": "languages.get",
+      "description": "Returns one project language by key: its name and whether it is the default.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "languageKey",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ key?: string | null, name?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.languages.list",
+      "shortPath": "languages.list",
+      "description": "Lists the project's languages with their key, name and whether each is the default.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ key?: string | null, name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.languages.update",
+      "shortPath": "languages.update",
+      "description": "Renames a project language's key or name, or makes it the default language (isDefault). Returns the language.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "languageKey",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "isDefault",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ key?: string | null, name?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.project.get",
+      "shortPath": "project.get",
+      "description": "Returns the API key's project: name, project token, languages, namespaces, key and translation counts per language, plan and usage.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ name?: string | null, projectToken?: string | null, languages?: { key?: string | null, name?: string | null, isDefault?: boolean | null, translationProvider?: string | null, providerLanguage?: string | null }[] | null, customers?: { key?: string | null }[] | null, namespaces?: { name?: string | null }[] | null, environments?: { name?: string | null, key?: string | null, color?: string | null }[] | null, keys?: number | null, unpublishedChanges?: number | null, translatedPercentage?: number | null, lastActivityAt?: string | null, lastEditedAt?: string | null, createdAt?: string | null, translatedKeysByLanguage?: Record<string, number> | null, hostingResources?: { path?: string | null, namespace?: string | null, language?: string | null, customerId?: string | null, key?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.project.getAccess",
+      "shortPath": "project.getAccess",
+      "description": "Returns the personal token user's role in a project, the permissions it allows and the languages they can access. projectToken names the project (sent as X-Project-Token). Needs a personal token (personal_access_token or the personalAccessToken option).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectToken",
+            "optional": false,
+            "type": "string",
+            "description": "The project's token (projects.list, project.get), naming the project to read."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ role?: string | null, permissions?: string[] | null, languages?: { key?: string | null, access?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.project.getSettings",
+      "shortPath": "project.getSettings",
+      "description": "Returns the project settings by section: name, AI, auto-translation (with the AI context), Translation Hosting, QA checks, community suggestions and tasks. Translation provider API keys come back masked as **** (empty when not set).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ name?: string | null, ai?: { aiEnabled?: boolean | null } | null, autoTranslation?: { exclusionDialect?: string | null, exclusionCharacters?: string | null, excludedWords?: string | null, deeplApiKey?: string | null, googleTranslateApiKey?: string | null, aiContext?: string | null, applyMemoryMatches?: boolean | null, allowLargeAutoTranslate?: boolean | null, openAiSettings?: { apiKey?: string | null, model?: string | null, systemPrompt?: string | null } | null, deeplSettings?: { context?: string | null } | null, customAiSettings?: { apiKey?: string | null, baseUrl?: string | null, endpoint?: string | null, model?: string | null, systemPrompt?: string | null } | null, openRouterSettings?: { apiKey?: string | null, model?: string | null, systemPrompt?: string | null } | null, anthropicSettings?: { apiKey?: string | null, model?: string | null } | null, geminiSettings?: { apiKey?: string | null, model?: string | null } | null } | null, translationHosting?: { cdnMissingTranslations?: string | null, cdnFallbackTranslations?: string | null, cdnWriteNested?: boolean | null, cdnEnabled?: boolean | null, cdnPublicationLabels?: boolean | null, cdnPublishLanguagesList?: boolean | null, cdnPublishCustomersList?: boolean | null, cdnPublishTranslationsIndex?: boolean | null, cdnPublishTranslationsPerLanguage?: boolean | null, cdnPublishTranslationsPerCustomer?: boolean | null, cdnPublishTranslationsPerTag?: boolean | null } | null, qaChecks?: { checksEnabled?: boolean | null, ignoredCheckTypes?: { type?: string | null, ignored?: boolean | null }[] | null } | null, suggestions?: { enabled?: boolean | null, anonymousEnabled?: boolean | null, name?: string | null, website?: string | null, welcomeMessage?: string | null, logoUrl?: string | null, languageAccess?: { key?: string | null, level?: string | null }[] | null } | null, tasks?: { tasksEnabled?: boolean | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.project.getSetup",
+      "shortPath": "project.getSetup",
+      "description": "Returns the project's setup steps with their status, and what an app needs to load its translations: the project token, languages, namespaces and Translation Hosting URLs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ steps?: { step?: string | null, done?: boolean | null }[] | null, completed?: number | null, total?: number | null, integration?: { projectToken?: string | null, projectName?: string | null, defaultLanguage?: string | null, languages?: string[] | null, namespaces?: string[] | null, cdnUrls?: Record<string, string> | null, publishedEnvironments?: string[] | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.project.updateSettings",
+      "shortPath": "project.updateSettings",
+      "description": "Updates the sections and fields present in the body (same shape as project.getSettings) and returns the settings; everything else stays. A masked key (****) keeps the stored provider key and an empty string removes it. Changing translationHosting marks every hosted file as changed, so the next publication republishes them all. Needs the project API key, or the personal token of the owner or an administrator.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ai",
+            "optional": true,
+            "type": "{ aiEnabled?: boolean }"
+          },
+          {
+            "key": "autoTranslation",
+            "optional": true,
+            "type": "{ exclusionCharacters?: string, excludedWords?: string, deeplApiKey?: string, googleTranslateApiKey?: string, aiContext?: string, applyMemoryMatches?: boolean, allowLargeAutoTranslate?: boolean, openAiSettings?: { apiKey?: string, model?: string, systemPrompt?: string }, deeplSettings?: { context?: string }, openRouterSettings?: { apiKey?: string, model?: string, systemPrompt?: string }, customAiSettings?: { apiKey?: string, baseUrl?: string, endpoint?: string, model?: string, systemPrompt?: string }, anthropicSettings?: { apiKey?: string, model?: string }, geminiSettings?: { apiKey?: string, model?: string } }"
+          },
+          {
+            "key": "translationHosting",
+            "optional": true,
+            "type": "{ cdnMissingTranslations?: USE_EMPTY_STRING | EXCLUDE, cdnFallbackTranslations?: DEFAULT_LANGUAGE | NONE, cdnWriteNested?: boolean, environmentsOrder?: string[], cdnEnabled?: boolean, cdnPublicationLabels?: boolean, cdnPublishLanguagesList?: boolean, cdnPublishCustomersList?: boolean, cdnPublishTranslationsIndex?: boolean, cdnPublishTranslationsPerLanguage?: boolean, cdnPublishTranslationsPerCustomer?: boolean, cdnPublishTranslationsPerTag?: boolean }"
+          },
+          {
+            "key": "qaChecks",
+            "optional": true,
+            "type": "{ checksEnabled?: boolean, ignoredCheckTypes?: { type?: CAPITALIZATION | PUNCTUATION | WHITESPACE | LENGTH | LINEBREAK | VARIABLE | HTML | UNICODE | REPETITION | LINK | EMAIL | ICU_MESSAGE_FORMAT | MEANING | GLOSSARY | JSON, ignored?: boolean }[] }"
+          },
+          {
+            "key": "suggestions",
+            "optional": true,
+            "type": "{ enabled?: boolean, anonymousEnabled?: boolean, name?: string, website?: string, welcomeMessage?: string, languageAccess?: { key?: string, level?: OPEN | CLOSE | HIDE }[] }"
+          },
+          {
+            "key": "tasks",
+            "optional": true,
+            "type": "{ tasksEnabled?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ name?: string | null, ai?: { aiEnabled?: boolean | null } | null, autoTranslation?: { exclusionDialect?: string | null, exclusionCharacters?: string | null, excludedWords?: string | null, deeplApiKey?: string | null, googleTranslateApiKey?: string | null, aiContext?: string | null, applyMemoryMatches?: boolean | null, allowLargeAutoTranslate?: boolean | null, openAiSettings?: { apiKey?: string | null, model?: string | null, systemPrompt?: string | null } | null, deeplSettings?: { context?: string | null } | null, customAiSettings?: { apiKey?: string | null, baseUrl?: string | null, endpoint?: string | null, model?: string | null, systemPrompt?: string | null } | null, openRouterSettings?: { apiKey?: string | null, model?: string | null, systemPrompt?: string | null } | null, anthropicSettings?: { apiKey?: string | null, model?: string | null } | null, geminiSettings?: { apiKey?: string | null, model?: string | null } | null } | null, translationHosting?: { cdnMissingTranslations?: string | null, cdnFallbackTranslations?: string | null, cdnWriteNested?: boolean | null, cdnEnabled?: boolean | null, cdnPublicationLabels?: boolean | null, cdnPublishLanguagesList?: boolean | null, cdnPublishCustomersList?: boolean | null, cdnPublishTranslationsIndex?: boolean | null, cdnPublishTranslationsPerLanguage?: boolean | null, cdnPublishTranslationsPerCustomer?: boolean | null, cdnPublishTranslationsPerTag?: boolean | null } | null, qaChecks?: { checksEnabled?: boolean | null, ignoredCheckTypes?: { type?: string | null, ignored?: boolean | null }[] | null } | null, suggestions?: { enabled?: boolean | null, anonymousEnabled?: boolean | null, name?: string | null, website?: string | null, welcomeMessage?: string | null, logoUrl?: string | null, languageAccess?: { key?: string | null, level?: string | null }[] | null } | null, tasks?: { tasksEnabled?: boolean | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.projects.create",
+      "shortPath": "projects.create",
+      "description": "Creates a project owned by the personal token's user and returns it with its new project token and API key (a secret). Needs a personal token (personal_access_token or the personalAccessToken option).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ name?: string | null, languages?: { key?: string | null, name?: string | null, isDefault?: boolean | null, order?: number | null, flag?: string | null, access?: string | null, translationProvider?: string | null, providerLanguage?: string | null, sourceLanguage?: string | null, deeplFormality?: string | null, isLocked?: boolean | null, attributes?: Record<string, any> | null, context?: string | null, fallbackLanguage?: string | null }[] | null, customers?: { key?: string | null, description?: string | null, displayName?: string | null }[] | null, projectToken?: string | null, apiKey?: string | null, keys?: number | null, unpublishedChanges?: number | null, translatedPercentage?: number | null, translatedKeysByLanguage?: Record<string, number> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "Lists the projects of the personal token's user, each with its name, project token, API key, languages, key and translation counts, plan and role. The answer holds every project's API key, a secret. Needs a personal token (personal_access_token or the personalAccessToken option).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "alphabetical | translation_progress | number_of_keys | number_of_languages | number_of_members | last_edited | last_activity | created",
+            "description": "Select sorting method, default is alphabetical, case insensitive"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ name?: string | null, projectToken?: string | null, apiKey?: string | null, languages?: { key?: string | null, name?: string | null, isDefault?: boolean | null, translationProvider?: string | null, providerLanguage?: string | null }[] | null, customers?: { key?: string | null }[] | null, namespaces?: { name?: string | null }[] | null, keys?: number | null, unpublishedChanges?: number | null, translatedPercentage?: number | null, lastActivityAt?: string | null, lastEditedAt?: string | null, createdAt?: string | null, translatedKeysByLanguage?: Record<string, number> | null, features?: string[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.qa.countIssues",
+      "shortPath": "qa.countIssues",
+      "description": "Counts the project's open QA issues by language, check type and severity.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ groups?: { languageKey?: string | null, type?: string | null, severity?: string | null, issues?: number | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.qa.listTranslationsWithIssues",
+      "shortPath": "qa.listTranslationsWithIssues",
+      "description": "Lists translations with open QA issues, most severe first: key, namespace, language, text, check type, severity and how often the issue was found. Filter by language, check type or severity. Customer-specific translations are left out. Paged with page (from 0) and size.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "CAPITALIZATION | PUNCTUATION | WHITESPACE | LENGTH | LINEBREAK | VARIABLE | HTML | UNICODE | REPETITION | LINK | EMAIL | ICU_MESSAGE_FORMAT | MEANING | GLOSSARY | JSON"
+          },
+          {
+            "key": "severity",
+            "optional": true,
+            "type": "HINT | LOW | MEDIUM | HIGH"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ key?: string | null, namespace?: string | null, language?: string | null, text?: string | null, type?: string | null, severity?: string | null, issues?: number | null }[] | null"
+          },
+          {
+            "key": "pageDetails",
+            "optional": true,
+            "type": "{ totalElements?: number | null, totalPages?: number | null, currentPage?: number | null, hasNext?: boolean | null, first?: boolean | null, last?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.qa.runChecks",
+      "shortPath": "qa.runChecks",
+      "description": "Starts a job that runs QA checks over the whole project (placeholders, glossary terms, length, spelling and more); follow it with jobs.get (its jobId).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ jobId?: string | null, progress?: number | null, status?: string | null, type?: string | null, source?: string | null, message?: string | null, createdAt?: string | null, metadata?: Record<string, string> | null, errorDetails?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.reports.getMembersActivity",
+      "shortPath": "reports.getMembersActivity",
+      "description": "Returns each project member's activity between startDate and endDate (default: the current month): translation changes, reviews, words translated and reviewed by hand in the Translation Editor (counted in the source language) and hours in the editor. Lists members' names and emails. projectToken names the project (sent as X-Project-Token). Needs a personal token (personal_access_token or the personalAccessToken option).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "endDate",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "projectToken",
+            "optional": false,
+            "type": "string",
+            "description": "The project's token (projects.list, project.get), naming the project to read."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ name?: string | null, email?: string | null, changes?: number | null, reviews?: number | null, translatedWords?: number | null, reviewedWords?: number | null, hours?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.screenshots.create",
+      "shortPath": "screenshots.create",
+      "description": "Uploads one screenshot (base64 PNG or JPEG, with a name) and attaches it to several translation keys at once (translationKeys: key and namespace pairs). ocr can list texts found on the image.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "base64",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ocr",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "translationKeys",
+            "optional": true,
+            "type": "{ key: string, namespace?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "SimpleLocalize accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.suggestions.create",
+      "shortPath": "suggestions.create",
+      "description": "Suggests a translation for one key and language. With a personal token it is attributed to that user; without one it is anonymous, which works only when the project allows anonymous suggestions for the language.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string",
+            "description": "Namespace of the translation key"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "Translation key"
+          },
+          {
+            "key": "language",
+            "optional": false,
+            "type": "string",
+            "description": "Language key the suggestion is for"
+          },
+          {
+            "key": "suggestedTranslation",
+            "optional": false,
+            "type": "string",
+            "description": "Suggested translation text"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string",
+            "description": "Comment explaining the suggestion"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "SimpleLocalize accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.suggestions.list",
+      "shortPath": "suggestions.list",
+      "description": "Lists the community suggestions for one translation (key, namespace and language): suggested text, author (when not anonymous), votes and time. Paged with page (from 0) and size. A personal token is optional.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "language",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, content?: string | null, votes?: number | null, userVote?: number | null, suggestedTranslation?: string | null, suggestedTranslationApprovedAt?: string | null, author?: { id?: string | null, name?: string | null, email?: string | null, role?: string | null, profileImageUrl?: string | null, isAnonymous?: boolean | null, acceptedSuggestions?: number | null } | null, createdAt?: string | null, deletedAt?: string | null, canDelete?: boolean | null, canModify?: boolean | null, canIgnore?: boolean | null, modifiedAt?: string | null, ignoredAt?: string | null, link?: string | null, namespace?: string | null, translationKey?: string | null, languageKey?: string | null, sourceText?: string | null }[] | null"
+          },
+          {
+            "key": "pageDetails",
+            "optional": true,
+            "type": "{ totalElements?: number | null, totalPages?: number | null, currentPage?: number | null, hasNext?: boolean | null, first?: boolean | null, last?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.tags.create",
+      "shortPath": "tags.create",
+      "description": "Creates a tag: name (2 to 16 letters, digits, spaces, _, - or .) and color (6 hex digits without #, e.g. FF5733). Fails if the tag exists.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Tag name: 2 to 16 letters, digits, spaces, _, - or ."
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string",
+            "description": "Tag color: 6 hex digits without #, e.g. FF5733."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "SimpleLocalize accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.tags.delete",
+      "shortPath": "tags.delete",
+      "description": "Deletes a tag and removes it from every translation key.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tagName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "SimpleLocalize accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "Lists the project's tags with their name and color.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ name?: string | null, color?: string | null, usageCount?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.tags.update",
+      "shortPath": "tags.update",
+      "description": "Renames a tag: name is required and must differ from the current name (SimpleLocalize refuses the same name), and color (6 hex digits without #) can change with it. Keys keep the tag under its new name. Fails if the tag doesn't exist.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tagName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The tag's new name (required; it must differ from the current one): 2 to 16 letters, digits, spaces, _, - or ."
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string",
+            "description": "Tag color: 6 hex digits without #, e.g. FF5733."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "SimpleLocalize accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.translationKeys.create",
+      "shortPath": "translationKeys.create",
+      "description": "Creates a translation key in the project; fails if the key already exists in that namespace. namespace (default namespace when omitted), description (editable in the editor) and codeDescription (read-only there) are optional, up to 500 characters each; charactersLimit caps translation length.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "codeDescription",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "charactersLimit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lock",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "deprecated",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "Record<string, any>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "SimpleLocalize accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.translationKeys.createMany",
+      "shortPath": "translationKeys.createMany",
+      "description": "Creates up to 100 translation keys in one call, each as in translationKeys.create. Keys that already exist don't fail the call: the answer lists the failures.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "translationKeys",
+            "optional": true,
+            "type": "{ key: string, namespace?: string, description?: string, codeDescription?: string, charactersLimit?: number, lock?: boolean, deprecated?: boolean, tags?: string[], attributes?: Record<string, any> }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ failures?: { entry?: { key?: string | null, language?: string | null, text?: string | null, customerId?: string | null, namespace?: string | null, reviewStatus?: string | null } | null, message?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.translationKeys.delete",
+      "shortPath": "translationKeys.delete",
+      "description": "Deletes a translation key, found by key and namespace, with its translations in every language.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "SimpleLocalize accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.translationKeys.deleteById",
+      "shortPath": "translationKeys.deleteById",
+      "description": "Deletes a translation key by ID, with its translations in every language. Fails if the key doesn't exist.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "SimpleLocalize accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.translationKeys.deleteMany",
+      "shortPath": "translationKeys.deleteMany",
+      "description": "Deletes up to 100 translation keys (key and namespace each) with their translations. Missing keys don't fail the call: the answer lists the failures.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "translationKeys",
+            "optional": false,
+            "type": "{ key: string, namespace?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ failures?: { entry?: { key?: string | null, language?: string | null, text?: string | null, customerId?: string | null, namespace?: string | null, reviewStatus?: string | null } | null, message?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.translationKeys.get",
+      "shortPath": "translationKeys.get",
+      "description": "Returns one translation key by key and namespace (empty namespace when omitted) with its metadata: description, code description, character limit, tags, lock, screenshots and last seen date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ key?: string | null, namespace?: string | null, description?: string | null, codeDescription?: string | null, createdAt?: string | null, createdSource?: string | null, lastSeenAt?: string | null, lastSeenSource?: string | null, charactersLimit?: number | null, tags?: { name?: string | null, color?: string | null }[] | null, deprecated?: boolean | null, attributes?: Record<string, any> | null, codeReferences?: string[] | null, codeReferencesCount?: number | null, screenshotUrl?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.translationKeys.list",
+      "shortPath": "translationKeys.list",
+      "description": "Lists the project's translation keys with their metadata (description, code description, character limit, tags, lock, screenshots, last seen), filtered by exact key or namespace (case-sensitive). Page size defaults to 100, at most 2,500. Paged with page (from 0) and size.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "last_seen_at | modified_at | created_at | deprecated_at"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null",
+            "description": "Message"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null",
+            "description": "Status code"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ key?: string | null, namespace?: string | null, description?: string | null, codeDescription?: string | null, createdAt?: string | null, createdSource?: string | null, lastSeenAt?: string | null, lastSeenSource?: string | null, charactersLimit?: number | null, deprecated?: boolean | null, attributes?: Record<string, any> | null, codeReferences?: string[] | null, codeReferencesCount?: number | null }[] | null",
+            "description": "Response data"
+          },
+          {
+            "key": "pageDetails",
+            "optional": true,
+            "type": "{ totalElements?: number | null, totalPages?: number | null, currentPage?: number | null, hasNext?: boolean | null, first?: boolean | null, last?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.translationKeys.listAll",
+      "shortPath": "translationKeys.listAll",
+      "description": "Lists every translation key of the project with only its ID, key and namespace, without paging. id narrows it to one key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, key?: string | null, namespace?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.translationKeys.update",
+      "shortPath": "translationKeys.update",
+      "description": "Updates a translation key found by its current key and namespace: bodyKey and bodyNamespace rename or move it; description and code description (500 characters each), character limit (-1 clears it), tags, attributes, code references, deprecated, or lock: true to stop changes to it. Fails if the key doesn't exist or the new key and namespace are taken.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "bodyKey",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "bodyNamespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "codeDescription",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "charactersLimit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deprecated",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "lock",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "codeReferences",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "SimpleLocalize accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.translationKeys.updateById",
+      "shortPath": "translationKeys.updateById",
+      "description": "Updates a translation key by its ID (translationKeys.listAll): key, namespace, description, code description or character limit (-1 clears it). Null and empty fields are left as they are. Fails if the new key and namespace are taken.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "codeDescription",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "charactersLimit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deprecated",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "lock",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "codeReferences",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "SimpleLocalize accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.translationKeys.updateDescription",
+      "shortPath": "translationKeys.updateDescription",
+      "description": "Sets the editor description of a translation key found by key and namespace; description '' clears it (null is not accepted). Up to 500 characters.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "SimpleLocalize accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.translationKeys.uploadScreenshot",
+      "shortPath": "translationKeys.uploadScreenshot",
+      "description": "Attaches a screenshot (base64 PNG or JPEG, up to 2 MB) to a translation key found by key and namespace, replacing any screenshot it had. Fails if the key doesn't exist.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "base64",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "SimpleLocalize accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.translationKeys.uploadScreenshotFile",
+      "shortPath": "translationKeys.uploadScreenshotFile",
+      "description": "Attaches a screenshot file (multipart, PNG or JPEG, up to 4 MB) to a translation key found by key and namespace, replacing any screenshot it had. Fails if the key doesn't exist.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "SimpleLocalize accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.translations.list",
+      "shortPath": "translations.list",
+      "description": "Lists translations (key, namespace, language, text, review status, last change), filtered by key, namespace, language, text status, review status or customer, or searched by text or text-and-key (3 characters at least; a search returns at most 10). version REVIEWED returns each translation's last reviewed text. Customer filters need the Business plan. Paged with page (from 0) and size. Page size defaults to 100, at most 2,500.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by translation key"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by namespace"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by language key"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Search by translation text (case-insensitive, uses 'contains'). Minimum length: 3 characters. Limits results to 10."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Search by translation text or translation key (case-insensitive, uses 'contains'). Minimum length: 3 characters. Limits results to 10."
+          },
+          {
+            "key": "textStatus",
+            "optional": true,
+            "type": "EMPTY | NOT_EMPTY | \"\"",
+            "description": "Filter by translation text status"
+          },
+          {
+            "key": "customerId",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by customer id (Business plan only)"
+          },
+          {
+            "key": "baseOnly",
+            "optional": true,
+            "type": "boolean",
+            "description": "Use `true` to get translations without customer translations, default value is `false` (Business plan only)"
+          },
+          {
+            "key": "reviewStatus",
+            "optional": true,
+            "type": "REVIEWED | NOT_REVIEWED | \"\"",
+            "description": "Filter by review status"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Page size"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "\"\" | lastModifiedAt",
+            "description": "Sort by field"
+          },
+          {
+            "key": "sortOrder",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sort order"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "REVIEWED",
+            "description": "Use `REVIEWED` to get last reviewed version of translations if exists, otherwise it returns empty text"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ key?: string | null, namespace?: string | null, language?: string | null, customerId?: string | null, text?: string | null, reviewStatus?: string | null, review?: { by?: string | null, at?: string | null } | null, lastModifiedAt?: string | null }[] | null"
+          },
+          {
+            "key": "pageDetails",
+            "optional": true,
+            "type": "{ totalElements?: number | null, totalPages?: number | null, currentPage?: number | null, hasNext?: boolean | null, first?: boolean | null, last?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.translations.update",
+      "shortPath": "translations.update",
+      "description": "Sets one translation's text and review status (REVIEWED or NOT_REVIEWED), found by key, namespace and language (and customerId for a customer translation). text is required: to change only the review status, send the current text. Without reviewStatus the translation becomes NOT_REVIEWED. Fails if the key, language or customer doesn't exist.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "language",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "customerId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "namespace",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "reviewStatus",
+            "optional": true,
+            "type": "REVIEWED | NOT_REVIEWED | \"\""
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "SimpleLocalize accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "simplelocalize.api.translations.updateMany",
+      "shortPath": "translations.updateMany",
+      "description": "Updates up to 100 translations in one call, each as in translations.update (text is required; an omitted reviewStatus resets it to NOT_REVIEWED). Failed items don't fail the call: the answer lists them with their error.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "translations",
+            "optional": true,
+            "type": "{ key: string, language: string, text: string, customerId?: string, namespace?: string, reviewStatus?: REVIEWED | NOT_REVIEWED | \"\" }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ failures?: { entry?: { key?: string | null, language?: string | null, text?: string | null, customerId?: string | null, namespace?: string | null, reviewStatus?: string | null } | null, message?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [],
+  "category": "developer"
+}

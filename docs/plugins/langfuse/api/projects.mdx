@@ -1,0 +1,450 @@
+---
+title: "Langfuse API: Projects"
+sidebarTitle: "Projects"
+description: "Langfuse API reference for Projects: 10 `langfuse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Langfuse API reference](/plugins/langfuse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## apiKeys.create
+
+`projects.apiKeys.create`
+
+Create a new API key for a project (requires organization-scoped API key).
+
+**Risk:** `write`
+
+```ts
+await corsair.langfuse.api.projects.apiKeys.create({ projectId: 'xyz789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `name` | `string \| null` | No | Optional name for the API key. Cannot be provided together with note, even if either value is an empty string. |
+| `note` | `string \| null` | No | Deprecated alias for name. Cannot be provided together with name, even if either value is an empty string. |
+| `expiresAt` | `string \| null` | No | Optional expiration timestamp in ISO 8601 format. Must be in the future. Omit or set to null for a key that does not expire. |
+| `publicKey` | `string \| null` | No | Optional predefined public key. Must start with 'pk-lf-'. If provided, secretKey must also be provided. |
+| `secretKey` | `string \| null` | No | Optional predefined secret key. Must start with 'sk-lf-'. If provided, publicKey must also be provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `expiresAt` | `string \| null \| null` | No | Expiration timestamp. Null if the key does not expire. |
+| `publicKey` | `string \| null` | No | — |
+| `secretKey` | `string \| null` | No | — |
+| `displaySecretKey` | `string \| null` | No | — |
+| `name` | `string \| null \| null` | No | Name of the API key. Contains the same value as note; null if no name was provided. |
+| `note` | `string \| null \| null` | No | Deprecated alias for name. Contains the same value as name. |
+
+
+
+---
+
+## apiKeys.delete
+
+`projects.apiKeys.delete`
+
+Delete an API key for a project (requires organization-scoped API key).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langfuse.api.projects.apiKeys.delete({ projectId: 'xyz789', apiKeyId: '550e8400-e29b-41d4-a716-446655440000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `apiKeyId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## apiKeys.list
+
+`projects.apiKeys.list`
+
+Get all API keys for a project (requires organization-scoped API key).
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.projects.apiKeys.list({ projectId: 'xyz789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiKeys` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="apiKeys full type">
+
+```text
+{
+  id?: string | null,
+  createdAt?: string | null,
+  expiresAt?: string | null | null,
+  lastUsedAt?: string | null | null,
+  name?: string | null | null,
+  note?: string | null | null,
+  publicKey?: string | null,
+  displaySecretKey?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`projects.create`
+
+Create a new project (requires organization-scoped API key).
+
+**Risk:** `write`
+
+```ts
+await corsair.langfuse.api.projects.create({ name: 'movie-critic', retention: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `metadata` | `object \| null` | No | Optional metadata for the project |
+| `retention` | `number` | Yes | Number of days to retain data. Must be 0 or at least 3 days. Requires data-retention entitlement for non-zero values. Optional. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | Metadata for the project |
+| `retentionDays` | `number \| null \| null` | No | Number of days to retain data. Null or 0 means no retention. Omitted if no retention is configured. |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Delete a project by ID (requires organization-scoped API key).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langfuse.api.projects.delete({ projectId: 'xyz789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`projects.list`
+
+Get Project associated with API key (requires project-scoped API key).
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.projects.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  organization?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  metadata?: {
+  } | null,
+  retentionDays?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## memberships.deleteMany
+
+`projects.memberships.deleteMany`
+
+Delete a membership from a specific project (requires organization-scoped API key).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langfuse.api.projects.memberships.deleteMany({ projectId: 'xyz789', userId: 'checkout-user-42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+
+
+
+---
+
+## memberships.list
+
+`projects.memberships.list`
+
+Get all memberships for a specific project (requires organization-scoped API key).
+
+**Risk:** `read`
+
+```ts
+await corsair.langfuse.api.projects.memberships.list({ projectId: 'xyz789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberships` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="memberships full type">
+
+```text
+{
+  userId?: string | null,
+  role?: string | null,
+  email?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## memberships.replace
+
+`projects.memberships.replace`
+
+Create or update a membership for a specific project (requires organization-scoped API key).
+
+**Risk:** `write`
+
+```ts
+await corsair.langfuse.api.projects.memberships.replace({ projectId: 'xyz789', userId: 'checkout-user-42', role: 'OWNER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+| `role` | `OWNER \| ADMIN \| MEMBER \| VIEWER` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## replace
+
+`projects.replace`
+
+Update a project by ID (requires organization-scoped API key).
+
+**Risk:** `write`
+
+```ts
+await corsair.langfuse.api.projects.replace({ projectId: 'xyz789', name: 'movie-critic' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `metadata` | `object \| null` | No | Optional metadata for the project |
+| `retention` | `number \| null` | No | Number of days to retain data. Must be 0 or at least 3 days. Requires data-retention entitlement for non-zero values. Optional. Will retain existing retention setting if omitted. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `metadata` | `object \| null` | No | Metadata for the project |
+| `retentionDays` | `number \| null \| null` | No | Number of days to retain data. Null or 0 means no retention. Omitted if no retention is configured. |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

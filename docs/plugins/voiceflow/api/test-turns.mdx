@@ -1,0 +1,519 @@
+---
+title: "Voiceflow API: Test Turns"
+sidebarTitle: "Test Turns"
+description: "Voiceflow API reference for Test Turns: 6 `voiceflow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Voiceflow API reference](/plugins/voiceflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`testTurns.create`
+
+Adds a test turn to its test, one side of a scripted conversation, either what the user says or the agent reply the checks assert on. The response carries the ID that later calls address it by.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.testTurns.create({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	type: 'user',
+	testID: '6745c1a9e3b0f2a1d4c8e912',
+	payload: { response: 'Orders ship within two business days.', variableStates: '{}' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `type` | `user \| agent \| simulation` | Yes | Identifies a turn that sends a scripted user message. |
+| `testID` | `string` | Yes | The ID of the test this turn belongs to. |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  response: string,
+  variableStates: string | {
+    id: string,
+    variableID: string | null,
+    value: string | null
+  }[]
+} | {
+  sequential: boolean
+} | {
+  scenario: string,
+  maxTurns: number,
+  variableStates: string | {
+    id: string,
+    variableID: string | null,
+    value: string | null
+  }[],
+  successCriteria: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `turn` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="turn full type">
+
+```text
+{
+  id?: string | null,
+  testID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  type?: string | null,
+  payload?: {
+    response?: string | null,
+    variableStates?: string | {
+      id?: string | null,
+      variableID?: string | null | null,
+      value?: string | null | null
+    }[] | null
+  } | null
+} | {
+  id?: string | null,
+  testID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  type?: string | null,
+  payload?: {
+    sequential?: boolean | null
+  } | null,
+  checkOrder?: string[] | null
+} | {
+  id?: string | null,
+  testID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  type?: string | null,
+  payload?: {
+    scenario?: string | null,
+    maxTurns?: number | null,
+    variableStates?: string | {
+      id?: string | null,
+      variableID?: string | null | null,
+      value?: string | null | null
+    }[] | null,
+    successCriteria?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`testTurns.createMany`
+
+Adds several test turns to its test in one request, each taking the fields the single-create call takes. The response carries the created test turns in the same shape the list call returns.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.testTurns.createMany({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	testID: '6745c1a9e3b0f2a1d4c8e912',
+	turns: [{
+		type: 'user',
+		payload: { response: 'Orders ship within two business days.', variableStates: '{}' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `testID` | `string` | Yes | The ID of the test to attach these turns to. |
+| `turns` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="turns full type">
+
+```text
+(
+  {
+    type: user,
+    payload: {
+      response: string,
+      variableStates: string | {
+        id: string,
+        variableID: string | null,
+        value: string | null
+      }[]
+    }
+  } | {
+    type: agent,
+    payload: {
+      sequential: boolean
+    }
+  } | {
+    type: simulation,
+    payload: {
+      scenario: string,
+      maxTurns: number,
+      variableStates: string | {
+        id: string,
+        variableID: string | null,
+        value: string | null
+      }[],
+      successCriteria: string
+    }
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `turns` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="turns full type">
+
+```text
+(
+  {
+    id?: string | null,
+    testID?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    type?: string | null,
+    payload?: {
+      response?: string | null,
+      variableStates?: string | {
+        id?: string | null,
+        variableID?: string | null | null,
+        value?: string | null | null
+      }[] | null
+    } | null
+  } | {
+    id?: string | null,
+    testID?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    type?: string | null,
+    payload?: {
+      sequential?: boolean | null
+    } | null,
+    checkOrder?: string[] | null
+  } | {
+    id?: string | null,
+    testID?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    type?: string | null,
+    payload?: {
+      scenario?: string | null,
+      maxTurns?: number | null,
+      variableStates?: string | {
+        id?: string | null,
+        variableID?: string | null | null,
+        value?: string | null | null
+      }[] | null,
+      successCriteria?: string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`testTurns.delete`
+
+Deletes a single test turn by ID. A test turn is one side of a scripted conversation, either what the user says or the agent reply the checks assert on. The response carries only a confirmation message, so refetch the test turns to see what is left.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.testTurns.delete({ turnID: '6745c1a9e3b0f2a1d4c8e913', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `turnID` | `string` | Yes | The ID of the test turn to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the deletion. |
+
+
+
+---
+
+## get
+
+`testTurns.get`
+
+Returns a single test turn by ID, with the fields that define it. A test turn is one side of a scripted conversation, either what the user says or the agent reply the checks assert on.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.testTurns.get({ turnID: '6745c1a9e3b0f2a1d4c8e913', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `turnID` | `string` | Yes | The ID of the test turn to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `turn` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="turn full type">
+
+```text
+{
+  id?: string | null,
+  testID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  type?: string | null,
+  payload?: {
+    response?: string | null,
+    variableStates?: string | {
+      id?: string | null,
+      variableID?: string | null | null,
+      value?: string | null | null
+    }[] | null
+  } | null
+} | {
+  id?: string | null,
+  testID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  type?: string | null,
+  payload?: {
+    sequential?: boolean | null
+  } | null,
+  checkOrder?: string[] | null
+} | {
+  id?: string | null,
+  testID?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  type?: string | null,
+  payload?: {
+    scenario?: string | null,
+    maxTurns?: number | null,
+    variableStates?: string | {
+      id?: string | null,
+      variableID?: string | null | null,
+      value?: string | null | null
+    }[] | null,
+    successCriteria?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`testTurns.list`
+
+Returns every test turn in its test. A test turn is one side of a scripted conversation, either what the user says or the agent reply the checks assert on. The call takes no paging parameters, so one request yields the whole set.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.testTurns.list({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main', testID: '6745c1a9e3b0f2a1d4c8e912' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `testID` | `string` | Yes | The ID of the test whose turns to list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `turns` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="turns full type">
+
+```text
+(
+  {
+    id?: string | null,
+    testID?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    type?: string | null,
+    payload?: {
+      response?: string | null,
+      variableStates?: string | {
+        id?: string | null,
+        variableID?: string | null | null,
+        value?: string | null | null
+      }[] | null
+    } | null
+  } | {
+    id?: string | null,
+    testID?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    type?: string | null,
+    payload?: {
+      sequential?: boolean | null
+    } | null,
+    checkOrder?: string[] | null
+  } | {
+    id?: string | null,
+    testID?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    type?: string | null,
+    payload?: {
+      scenario?: string | null,
+      maxTurns?: number | null,
+      variableStates?: string | {
+        id?: string | null,
+        variableID?: string | null | null,
+        value?: string | null | null
+      }[] | null,
+      successCriteria?: string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`testTurns.update`
+
+Changes an existing test turn in place. The response carries only a confirmation message, so refetch the test turn to read its new values.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.testTurns.update({
+	turnID: '6745c1a9e3b0f2a1d4c8e913',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	type: 'user',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `turnID` | `string` | Yes | The ID of the test turn to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `type` | `user \| agent \| simulation` | Yes | Identifies a turn that sends a scripted user message. |
+| `payload` | `object` | No | — |
+| `checkOrder` | `string[]` | No | The IDs of the turn's checks, in evaluation order. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  response: string,
+  variableStates: string | {
+    id: string,
+    variableID: string | null,
+    value: string | null
+  }[]
+} | {
+  sequential: boolean
+} | {
+  scenario: string,
+  maxTurns: number,
+  variableStates: string | {
+    id: string,
+    variableID: string | null,
+    value: string | null
+  }[],
+  successCriteria: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+
+
+
+---
+

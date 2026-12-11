@@ -1,0 +1,5610 @@
+{
+  "id": "leadmagic",
+  "displayName": "LeadMagic",
+  "description": "LeadMagic contact and company data, job search, ads, and bulk enrichment (92 operations).",
+  "npmPackageName": "@corsair-dev/leadmagic",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 92,
+    "webhooks": 2,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "leadmagic.api.ads.getB2bDetails",
+      "shortPath": "ads.getB2bDetails",
+      "description": "Get detailed information about a specific B2B ad using its ad library URL, path, or numeric ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ad_url",
+            "optional": false,
+            "type": "string",
+            "description": "B2B ad library URL, path (/ad-library/detail/{id}), or numeric ad ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "{ name?: string | null | null, domain?: string | null | null, industry?: string | null | null, company_size?: string | null | null, linkedin_url?: string | null | null, logo_url?: string | null | null, city?: string | null | null, state?: string | null | null, country?: string | null | null } | null"
+          },
+          {
+            "key": "ad_details",
+            "optional": true,
+            "type": "{ ad_id?: string | null, headline?: string | null | null, description?: string | null | null, content?: string | null, link?: string | null, ad_url?: string | null, ad_type?: string | null | null, creative_type?: string | null | null, advertiser?: string | null | null, advertiser_linkedin_url?: string | null | null, cta_text?: string | null | null, landing_page_url?: string | null | null, image_url?: string | null | null, carousel_images?: string[] | null, video_url?: string | null | null, targeting?: {} | null | null, total_impressions?: string | null | null, impressions_by_country?: any[] | null, message_ad?: {} | null | null, raw?: {} | null } | null",
+            "description": "Normalized ad object (same shape as B2B Ads Search) plus raw source payload"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.ads.searchB2b",
+      "shortPath": "ads.searchB2b",
+      "description": "Search for B2B ads by company domain or name. Charged 1 base credit plus 1 credit per ad returned (minimum 1 credit).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_domain",
+            "optional": true,
+            "type": "string",
+            "description": "Company domain name"
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string",
+            "description": "Company name"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of ads to return. Because you are charged 1 credit per ad returned, this also caps the per-ad credits spent on the request; the 1 base credit per search still applies. Omit to return every ad found."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "ads_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "{ name?: string | null | null, domain?: string | null | null, industry?: string | null | null, company_size?: string | null | null, linkedin_url?: string | null | null, logo_url?: string | null | null, city?: string | null | null, state?: string | null | null, country?: string | null | null } | null"
+          },
+          {
+            "key": "ads",
+            "optional": true,
+            "type": "{ ad_id?: string | null, headline?: string | null | null, description?: string | null | null, content?: string | null, link?: string | null, ad_url?: string | null, image_url?: string | null | null, carousel_images?: string[] | null, ad_type?: string | null | null, creative_type?: string | null | null, advertiser?: string | null | null, advertiser_linkedin_url?: string | null | null, cta_text?: string | null | null, landing_page_url?: string | null | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.ads.searchGoogle",
+      "shortPath": "ads.searchGoogle",
+      "description": "Search for Google Ads run by a company to understand their advertising strategy.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_domain",
+            "optional": true,
+            "type": "string",
+            "description": "Company domain name"
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string",
+            "description": "Company name"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of ads to return. Because you are charged 1 credit per ad returned, this also caps the credits spent on the request. Omit to return every ad found."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "ads_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "ads",
+            "optional": true,
+            "type": "{ advertiser_id?: string | null, creative_id?: string | null, original_url?: string | null, variants?: { content?: string | null, height?: number | null | null, width?: number | null | null }[] | null, start?: string | null, last_seen?: string | null, advertiser_name?: string | null, format?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.ads.searchMeta",
+      "shortPath": "ads.searchMeta",
+      "description": "Search for Meta Ads by company domain or name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_domain",
+            "optional": true,
+            "type": "string",
+            "description": "Company domain name"
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string",
+            "description": "Company name"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of ads to return. Because you are charged 1 credit per ad returned, this also caps the credits spent on the request. Omit to return every ad found."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "ads_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "ads",
+            "optional": true,
+            "type": "{}[] | null",
+            "description": "Array of ad objects (structure varies by ad type)"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.analytics.getCredits",
+      "shortPath": "analytics.getCredits",
+      "description": "Get credit consumption history with daily breakdown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "days",
+            "optional": true,
+            "type": "number",
+            "description": "Number of days to include (1-90)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "period",
+            "optional": true,
+            "type": "{ start?: string | null, end?: string | null, days?: number | null } | null"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "{ total_credits?: number | null, total_requests?: number | null, chargeable_requests?: number | null, avg_credits_per_request?: number | null, chargeable_rate?: number | null } | null"
+          },
+          {
+            "key": "daily",
+            "optional": true,
+            "type": "{ date?: string | null, total_credits?: number | null, total_requests?: number | null, chargeable_requests?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.analytics.getDaily",
+      "shortPath": "analytics.getDaily",
+      "description": "Get detailed daily metrics with performance data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "days",
+            "optional": true,
+            "type": "number",
+            "description": "Number of days to include (1-90)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "period",
+            "optional": true,
+            "type": "{ start?: string | null, end?: string | null, days?: number | null } | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ date?: string | null, total_requests?: number | null, successful_requests?: number | null, failed_requests?: number | null, total_credits?: number | null, p50_latency_ms?: number | null, p95_latency_ms?: number | null, p99_latency_ms?: number | null, error_rate?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.analytics.getDashboard",
+      "shortPath": "analytics.getDashboard",
+      "description": "Get a real-time snapshot of your account including credits, rate limits, and usage statistics.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ id?: string | null, email?: string | null } | null"
+          },
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "{ current?: number | null, formatted?: string | null } | null"
+          },
+          {
+            "key": "rate_limit",
+            "optional": true,
+            "type": "{ minute?: { limit?: number | null, used?: number | null, remaining?: number | null, utilization?: number | null } | null, daily?: { limit?: number | null, used?: number | null, remaining?: number | null, utilization?: number | null } | null } | null"
+          },
+          {
+            "key": "concurrency",
+            "optional": true,
+            "type": "{ current?: number | null, peak?: number | null, active_reservations?: number | null } | null"
+          },
+          {
+            "key": "stats",
+            "optional": true,
+            "type": "{ today?: { requests?: number | null, credits?: number | null, chargeable_requests?: number | null, chargeable_rate?: number | null, unique_products?: number | null } | null, this_week?: { requests?: number | null, credits?: number | null, chargeable_requests?: number | null, chargeable_rate?: number | null, unique_products?: number | null } | null, this_month?: { requests?: number | null, credits?: number | null, chargeable_requests?: number | null, chargeable_rate?: number | null, unique_products?: number | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.analytics.getDay",
+      "shortPath": "analytics.getDay",
+      "description": "Get per-product breakdown for a specific day.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string",
+            "description": "Date in YYYY-MM-DD format"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "{ total_credits?: number | null, total_requests?: number | null, products_count?: number | null } | null"
+          },
+          {
+            "key": "products",
+            "optional": true,
+            "type": "{ product_id?: string | null, requests?: number | null, credits?: number | null, credits_percentage?: number | null, avg_credits_per_request?: number | null, max_credits?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.analytics.getProducts",
+      "shortPath": "analytics.getProducts",
+      "description": "Get per-product usage with requests, credits, and success rates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "days",
+            "optional": true,
+            "type": "number",
+            "description": "Number of days to include (1-90)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "period",
+            "optional": true,
+            "type": "{ start?: string | null, end?: string | null, days?: number | null } | null"
+          },
+          {
+            "key": "products",
+            "optional": true,
+            "type": "Record<string, { total_requests?: number | null, total_credits?: number | null, successful_requests?: number | null, failed_requests?: number | null, success_rate?: number | null, avg_credits_per_request?: number | null }> | null"
+          },
+          {
+            "key": "daily",
+            "optional": true,
+            "type": "{}[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.analytics.getSummary",
+      "shortPath": "analytics.getSummary",
+      "description": "Get lifetime statistics for your account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "Start date (YYYY-MM-DD)"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "End date (YYYY-MM-DD)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_api_requests",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_credits_consumed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "unique_products_used",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "successful_requests",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "failed_requests",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "success_rate",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "avg_response_time_ms",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "first_request",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "last_request",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.analytics.getUsage",
+      "shortPath": "analytics.getUsage",
+      "description": "Get daily usage summary with requests, credits consumed, and chargeable rates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "days",
+            "optional": true,
+            "type": "number",
+            "description": "Number of days to include (1-90)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "period",
+            "optional": true,
+            "type": "{ start?: string | null, end?: string | null, days?: number | null } | null"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "{ total_requests?: number | null, chargeable_requests?: number | null, total_credits?: number | null, avg_credits_per_request?: number | null, chargeable_rate?: number | null, unique_products?: number | null } | null"
+          },
+          {
+            "key": "daily",
+            "optional": true,
+            "type": "{ date?: string | null, total_requests?: number | null, chargeable_requests?: number | null, total_credits?: number | null, unique_products_used?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.batches.get",
+      "shortPath": "batches.get",
+      "description": "Return status, progress, cost, and metadata for a mixed-product batch.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "batchId",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the batch returned when it was submitted."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "leadmagic.api.batches.list",
+      "shortPath": "batches.list",
+      "description": "List batches across all products for the authenticated organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "client_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "leadmagic.api.batches.previewCost",
+      "shortPath": "batches.previewCost",
+      "description": "Estimate the credit cost and budget impact of a batch enrichment without reserving or consuming credits. FREE dry-run.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ product: string, input: {}, client_id?: string, client_name?: string, metadata?: {} }[]"
+          },
+          {
+            "key": "budget_user_id",
+            "optional": true,
+            "type": "string",
+            "description": "User ID to check against configured Credit Budgets."
+          },
+          {
+            "key": "client_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "client_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "totalItems",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "creditsPerItem",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "totalCredits",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "estimatedCostUsd",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "perProduct",
+            "optional": true,
+            "type": "{ product?: string | null, items?: number | null, creditsPerItem?: number | null, credits?: number | null }[] | null"
+          },
+          {
+            "key": "clientCreditRemaining",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "willExceedBudget",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.batches.submit",
+      "shortPath": "batches.submit",
+      "description": "Submit a Mixed-Product Batch.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ product: string, input: {}, client_id?: string, client_name?: string, metadata?: {} }[]",
+            "description": "Batch items. Each item carries `product` (required for mixed-product batches), `input`, and optional `client_id`, `client_name`, and `metadata`."
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string",
+            "description": "Submitting the same key twice returns the original batch instead of creating a duplicate."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{}",
+            "description": "Arbitrary metadata stored with the batch."
+          },
+          {
+            "key": "client_id",
+            "optional": true,
+            "type": "string",
+            "description": "Associate the whole batch with a client record."
+          },
+          {
+            "key": "client_name",
+            "optional": true,
+            "type": "string",
+            "description": "Client name recorded alongside the batch."
+          },
+          {
+            "key": "budget_user_id",
+            "optional": true,
+            "type": "string",
+            "description": "Charge the batch against this member's credit budget."
+          },
+          {
+            "key": "webhook_url",
+            "optional": true,
+            "type": "string",
+            "description": "HTTPS URL notified when the batch completes. SSRF-validated — must resolve to a public IP."
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "normal | low",
+            "description": "Queue priority for this batch."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "leadmagic.api.batches.update",
+      "shortPath": "batches.update",
+      "description": "Update Batch Metadata.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product",
+            "optional": false,
+            "type": "string",
+            "description": "Enrichment product slug, e.g. `email-finder`. Hyphens and underscores are both accepted."
+          },
+          {
+            "key": "batchId",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the batch returned when it was submitted."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "client_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Leadmagic accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.budgets.create",
+      "shortPath": "budgets.create",
+      "description": "Create Credit Budget.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scope",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "scope_value",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "max_credits",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "period",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "alert_threshold_pct",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "alert_email",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scope_value",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "max_credits",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "period",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "alert_threshold_pct",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "alert_email",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.budgets.delete",
+      "shortPath": "budgets.delete",
+      "description": "Delete Credit Budget.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the credit budget."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Leadmagic accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.budgets.getStatus",
+      "shortPath": "budgets.getStatus",
+      "description": "Consumption status for all budgets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ scope?: string | null, scopeValue?: string | null, maxCredits?: number | null, remainingCredits?: number | null, isExceeded?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "leadmagic.api.budgets.list",
+      "shortPath": "budgets.list",
+      "description": "List all credit budgets for the authenticated account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, scope?: string | null, scope_value?: string | null, max_credits?: number | null, period?: string | null, alert_threshold_pct?: number | null, alert_email?: string | null }[]"
+      }
+    },
+    {
+      "path": "leadmagic.api.budgets.update",
+      "shortPath": "budgets.update",
+      "description": "Update Credit Budget.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the credit budget."
+          },
+          {
+            "key": "max_credits",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "period",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "alert_threshold_pct",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "alert_email",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scope_value",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "max_credits",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "period",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "alert_threshold_pct",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "alert_email",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.bulkJobs.download",
+      "shortPath": "bulkJobs.download",
+      "description": "Download Bulk Job Results as CSV.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string",
+            "description": "UUID identifier of the bulk job."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.bulkJobs.get",
+      "shortPath": "bulkJobs.get",
+      "description": "Use the workspace API key to read a bulk job by ID. For a signed progress token, use bulkJobs.getProgress with your configured workspace API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string",
+            "description": "UUID identifier of the bulk job."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "products",
+            "optional": true,
+            "type": "string[] | null | null"
+          },
+          {
+            "key": "submission_product",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "submission_endpoint",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "execution_mode",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "total_rows",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "processed_items",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "succeeded_items",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "failed_items",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "skipped_items",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_credits_consumed",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "total_duration_ms",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "started_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "last_progress_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "callback_url",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "callback_event",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "output_transform",
+            "optional": true,
+            "type": "{} | null | null",
+            "description": "Optional output transform applied to result rows."
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "{ statusUrl?: string | null, streamUrl?: string | null, wsUrl?: string | null, resultsUrl?: string | null, rowsUrl?: string | null, errorsUrl?: string | null, eventsUrl?: string | null, eventsExportUrl?: string | null, logsUrl?: string | null, downloadUrl?: string | null, progressUrl?: string | null, token?: string | null, exp?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.bulkJobs.getProgress",
+      "shortPath": "bulkJobs.getProgress",
+      "description": "Read lightweight bulk job progress using a signed progress token and the configured workspace API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string",
+            "description": "UUID identifier of the bulk job."
+          },
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string",
+            "description": "Signed progress token returned as `token` when the job was submitted."
+          },
+          {
+            "key": "exp",
+            "optional": false,
+            "type": "number",
+            "description": "Token expiry (Unix seconds) returned as `exp` when the job was submitted."
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string",
+            "description": "Token subject embedded in the submitted `progressUrl`. Required for current tokens; omitted only by legacy web-app tokens."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "leadmagic.api.bulkJobs.list",
+      "shortPath": "bulkJobs.list",
+      "description": "Retrieve a paginated list of bulk jobs owned by the authenticated account, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "Filter jobs by current status."
+          },
+          {
+            "key": "product",
+            "optional": true,
+            "type": "string",
+            "description": "Filter jobs by enrichment product."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of jobs per page."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of jobs to skip."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobs",
+            "optional": true,
+            "type": "{ job_id?: string | null, status?: string | null, products?: string[] | null | null, submission_product?: string | null | null, submission_endpoint?: string | null | null, total_rows?: number | null, processed_items?: number | null, succeeded_items?: number | null, failed_items?: number | null, total_credits_consumed?: string | null | null, created_at?: string | null, started_at?: string | null | null, completed_at?: string | null | null, last_progress_at?: string | null | null, file_name?: string | null | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.bulkJobs.listCapabilities",
+      "shortPath": "bulkJobs.listCapabilities",
+      "description": "Get Bulk API Capabilities.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "leadmagic.api.bulkJobs.listErrors",
+      "shortPath": "bulkJobs.listErrors",
+      "description": "Get Failed Bulk Job Rows.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string",
+            "description": "UUID identifier of the bulk job."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows to return per page."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Zero-based row offset for pagination."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "Filter failed rows by status."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "leadmagic.api.bulkJobs.listEvents",
+      "shortPath": "bulkJobs.listEvents",
+      "description": "Return the append-only event log for a bulk job.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string",
+            "description": "UUID identifier of the bulk job."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Events to return, newest first."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "leadmagic.api.bulkJobs.listResults",
+      "shortPath": "bulkJobs.listResults",
+      "description": "Get Bulk Job Results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string",
+            "description": "UUID identifier of the bulk job."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "Filter rows by status."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "{ id?: string | null, row_index?: number | null, status?: string | null, lm_input?: {} | null | null, lm_output?: {} | null | null, credits_consumed?: string | null | null, error_message?: string | null | null, http_status_code?: number | null | null, response_time_ms?: number | null | null, completed_at?: string | null | null }[] | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.bulkJobs.pause",
+      "shortPath": "bulkJobs.pause",
+      "description": "Pause a queued or running bulk job.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string",
+            "description": "UUID identifier of the bulk job."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Leadmagic accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.bulkJobs.restart",
+      "shortPath": "bulkJobs.restart",
+      "description": "Restart a bulk job in full, from failed rows, or from a specified position.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string",
+            "description": "UUID identifier of the bulk job."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "full | failed_only | from_row | from_shard",
+            "description": "Which rows to reprocess."
+          },
+          {
+            "key": "startRowIndex",
+            "optional": true,
+            "type": "number",
+            "description": "Zero-based row to restart from. Required when `mode` is `from_row`."
+          },
+          {
+            "key": "startShardIndex",
+            "optional": true,
+            "type": "number",
+            "description": "Zero-based shard to restart from. Required when `mode` is `from_shard`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "leadmagic.api.bulkJobs.resume",
+      "shortPath": "bulkJobs.resume",
+      "description": "Resume a paused bulk job.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string",
+            "description": "UUID identifier of the bulk job."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Leadmagic accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.bulkJobs.review",
+      "shortPath": "bulkJobs.review",
+      "description": "Review Bulk Job (Cancel or Approve).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string",
+            "description": "UUID identifier of the bulk job."
+          },
+          {
+            "key": "action",
+            "optional": false,
+            "type": "approve | reject"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.bulkJobs.submit",
+      "shortPath": "bulkJobs.submit",
+      "description": "Submit data for bulk enrichment. Provide exactly one of rows (JSON array), csv (string), fileUrl (HTTPS URL), or scrape (browser rendering config). The job is processed asynchronously; use the returned jobId to poll status via GET /bulk/jobs/{jobId}. **Security**: fileUrl and callback.url are SSRF-validated server-side. Private/internal IP ranges, localhost, cloud metadata endpoints (169.254.169.254), and non-HTTPS protocols are rejected.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product",
+            "optional": false,
+            "type": "string",
+            "description": "The enrichment product to run on each row (e.g. email_finder, email_validation, mobile_finder, profile_search, company_search)."
+          },
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "{}[]",
+            "description": "JSON array of row objects for /bulk/json (or /bulk/submit auto-detect). Each row is an object whose keys match the input fields the selected product expects."
+          },
+          {
+            "key": "csv",
+            "optional": true,
+            "type": "string",
+            "description": "Inline CSV string for /bulk/csv (or /bulk/submit)."
+          },
+          {
+            "key": "fileUrl",
+            "optional": true,
+            "type": "string",
+            "description": "Public HTTPS URL to a remote file (CSV, JSON, JSONL). SSRF-validated server-side."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "csv | json | jsonl",
+            "description": "File format for fileUrl submissions."
+          },
+          {
+            "key": "scrape",
+            "optional": true,
+            "type": "{ url?: string, mode?: scrape | crawl | content | markdown | links | json | snapshot, extractPrompt?: string, render?: boolean, maxPages?: number, maxDepth?: number }",
+            "description": "Browser-rendering config for /bulk/scrape (or /bulk/submit)."
+          },
+          {
+            "key": "inputMapping",
+            "optional": true,
+            "type": "Record<string, { source?: string, column?: string, value?: any }>",
+            "description": "Optional column mapping from CSV/JSON columns to product input fields."
+          },
+          {
+            "key": "callback",
+            "optional": true,
+            "type": "{ url?: string, events?: (completed | failed | canceled | any | job.completed | job.failed | job.canceled)[], inlineResults?: boolean, secret?: string, metadata?: {} }",
+            "description": "Webhook configuration."
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string",
+            "description": "Optional idempotency key for safe retries."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "presetId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "outputTransform",
+            "optional": true,
+            "type": "{ model: @cf/deepseek-ai/deepseek-v4.1-flash-1017 | @cf/meta/llama-3.1-8b-instruct, prompt: string, jsonSchema: any }"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fileName",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": true,
+            "type": "string | null",
+            "description": "UUID identifier for the bulk job."
+          },
+          {
+            "key": "product",
+            "optional": true,
+            "type": "string | null",
+            "description": "The enrichment product this job is running."
+          },
+          {
+            "key": "endpoint",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "totalRows",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of rows in the submission."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Always 'uploaded' for a freshly submitted job."
+          },
+          {
+            "key": "queue",
+            "optional": true,
+            "type": "{ position?: number | null, started?: boolean | null, queuedAt?: string | null } | null"
+          },
+          {
+            "key": "statusUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "streamUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "wsUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "resultsUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rowsUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "errorsUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "eventsUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "eventsExportUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "logsUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloadUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "progressUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "token",
+            "optional": true,
+            "type": "string | null",
+            "description": "Progress token for follow-up reads without the API key."
+          },
+          {
+            "key": "exp",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unix timestamp when the progress token expires."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.bulkJobs.submitLocalLeads",
+      "shortPath": "bulkJobs.submitLocalLeads",
+      "description": "Submit a Local Leads Search.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keywords",
+            "optional": false,
+            "type": "string[]",
+            "description": "Business types to search (max 25). Each keyword runs once per location; duplicates are charged once."
+          },
+          {
+            "key": "cities",
+            "optional": false,
+            "type": "string[]",
+            "description": "Locations to search (max 100): city names (\"Austin\", \"Austin, TX\", \"Toronto\") or US ZIP codes (\"78704\"). ZIPs resolve to their city; unrecognized ZIPs and non-US postal codes return 400. Outside the US, use the city name and set the country with countryCodes."
+          },
+          {
+            "key": "countryCodes",
+            "optional": true,
+            "type": "string[]",
+            "description": "Two-letter country codes aligned by index with `cities`, or a single code applied to every city. Defaults to `US`."
+          },
+          {
+            "key": "fileName",
+            "optional": true,
+            "type": "string",
+            "description": "Label for the resulting job, shown in the dashboard."
+          },
+          {
+            "key": "dryRun",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return the resolved searches, `creditsRequired`, and remaining daily capacity without charging or queueing."
+          },
+          {
+            "key": "magicKey",
+            "optional": true,
+            "type": "string",
+            "description": "Promotional key that waives credit charges when valid."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ creditsRequired?: number | null, searches?: {}[] | null } | { jobId?: string | null, product?: string | null, totalSearches?: number | null, status?: string | null, position?: number | null | null, creditsCharged?: number | null, locations?: { input?: string | null, resolved?: string | null, country?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "leadmagic.api.bulkJobs.updatePriority",
+      "shortPath": "bulkJobs.updatePriority",
+      "description": "Update Bulk Job Priority.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "jobId",
+            "optional": false,
+            "type": "string",
+            "description": "UUID identifier of the bulk job."
+          },
+          {
+            "key": "priority",
+            "optional": false,
+            "type": "number",
+            "description": "Integer priority from -1000 to 1000. Jobs start at 0. Strings such as `\"low\"` are rejected with 400."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "leadmagic.api.bulkJobs.validate",
+      "shortPath": "bulkJobs.validate",
+      "description": "Validate a Bulk Submission.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product",
+            "optional": false,
+            "type": "string",
+            "description": "The enrichment product to run on each row (e.g. email_finder, email_validation, mobile_finder, profile_search, company_search)."
+          },
+          {
+            "key": "rows",
+            "optional": true,
+            "type": "{}[]",
+            "description": "JSON array of row objects for /bulk/json (or /bulk/submit auto-detect). Each row is an object whose keys match the input fields the selected product expects."
+          },
+          {
+            "key": "csv",
+            "optional": true,
+            "type": "string",
+            "description": "Inline CSV string for /bulk/csv (or /bulk/submit)."
+          },
+          {
+            "key": "fileUrl",
+            "optional": true,
+            "type": "string",
+            "description": "Public HTTPS URL to a remote file (CSV, JSON, JSONL). SSRF-validated server-side."
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "csv | json | jsonl",
+            "description": "File format for fileUrl submissions."
+          },
+          {
+            "key": "scrape",
+            "optional": true,
+            "type": "{ url?: string, mode?: scrape | crawl | content | markdown | links | json | snapshot, extractPrompt?: string, render?: boolean, maxPages?: number, maxDepth?: number }",
+            "description": "Browser-rendering config for /bulk/scrape (or /bulk/submit)."
+          },
+          {
+            "key": "inputMapping",
+            "optional": true,
+            "type": "Record<string, { source?: string, column?: string, value?: any }>",
+            "description": "Optional column mapping from CSV/JSON columns to product input fields."
+          },
+          {
+            "key": "callback",
+            "optional": true,
+            "type": "{ url?: string, events?: (completed | failed | canceled | any | job.completed | job.failed | job.canceled)[], inlineResults?: boolean, secret?: string, metadata?: {} }",
+            "description": "Webhook configuration."
+          },
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string",
+            "description": "Optional idempotency key for safe retries."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "presetId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "outputTransform",
+            "optional": true,
+            "type": "{ model: @cf/deepseek-ai/deepseek-v4.1-flash-1017 | @cf/meta/llama-3.1-8b-instruct, prompt: string, jsonSchema: any }"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "fileName",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "leadmagic.api.campaigns.getMetrics",
+      "shortPath": "campaigns.getMetrics",
+      "description": "Get Campaign Metrics.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string",
+            "description": "Campaign identifier used to group related batches."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "leadmagic.api.clients.create",
+      "shortPath": "clients.create",
+      "description": "Create a Batch Client.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Unique client identifier (slug). Lowercase, alphanumeric with hyphens."
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string",
+            "description": "Human-readable display name."
+          },
+          {
+            "key": "contact_email",
+            "optional": true,
+            "type": "string",
+            "description": "Contact email for notifications."
+          },
+          {
+            "key": "billing_rate",
+            "optional": true,
+            "type": "number",
+            "description": "Optional billing rate applied to this client."
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string",
+            "description": "Internal notes."
+          },
+          {
+            "key": "industry",
+            "optional": true,
+            "type": "string",
+            "description": "Industry classification."
+          },
+          {
+            "key": "website",
+            "optional": true,
+            "type": "string",
+            "description": "Client website."
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string",
+            "description": "Phone number."
+          },
+          {
+            "key": "address",
+            "optional": true,
+            "type": "{}",
+            "description": "Physical address object."
+          },
+          {
+            "key": "custom_fields",
+            "optional": true,
+            "type": "{}",
+            "description": "Arbitrary custom fields stored with the client."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "leadmagic.api.clients.getMetrics",
+      "shortPath": "clients.getMetrics",
+      "description": "Get Batch Client Metrics.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clientId",
+            "optional": false,
+            "type": "string",
+            "description": "UUID of the client record, returned when the client was created."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "leadmagic.api.clients.list",
+      "shortPath": "clients.list",
+      "description": "List client records for the authenticated organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "leadmagic.api.clientWebhooks.create",
+      "shortPath": "clientWebhooks.create",
+      "description": "Create a Batch Client Webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clientId",
+            "optional": false,
+            "type": "string",
+            "description": "UUID of the client record, returned when the client was created."
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_types",
+            "optional": true,
+            "type": "(batch.completed | batch.failed)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "event_types",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "secret",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_active",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.clientWebhooks.delete",
+      "shortPath": "clientWebhooks.delete",
+      "description": "Delete a client webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clientId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.clientWebhooks.list",
+      "shortPath": "clientWebhooks.list",
+      "description": "List Batch Client Webhooks.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clientId",
+            "optional": false,
+            "type": "string",
+            "description": "UUID of the client record, returned when the client was created."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ webhook_id?: string | null, url?: string | null, event_types?: string[] | null, secret?: string | null, is_active?: boolean | null, created_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "leadmagic.api.clientWebhooks.sendTest",
+      "shortPath": "clientWebhooks.sendTest",
+      "description": "Send a client webhook test delivery.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clientId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sent",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status_code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "ok",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.companies.competitorsSearch",
+      "shortPath": "companies.competitorsSearch",
+      "description": "Find competitors of a company by analyzing market position and industry data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_domain",
+            "optional": true,
+            "type": "string",
+            "description": "Company website domain"
+          },
+          {
+            "key": "company_url",
+            "optional": true,
+            "type": "string",
+            "description": "Company profile URL or identifier (optional)"
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string",
+            "description": "Company name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "competitors",
+            "optional": true,
+            "type": "{ name?: string | null, shortDescription?: string | null, founded_year?: string | null, companyType?: string | null, hq?: string | null, employeesCount?: number | null, valuation?: number | null, tags?: { name?: string | null, slug?: string | null, primary?: boolean | null }[] | null, twitter_followers?: number | null, growth?: number | null, non_hq_locations?: string[] | null, more_locations?: boolean | null, financial_metrics?: { currency_code?: string | null, period?: string | null, revenue?: number | null, cost_of_goods_sold?: number | null | null, gross_profit?: number | null | null, net_income?: number | null | null } | null, operating_metrics?: { period?: string | null, value?: string | null, definition?: string | null, operating_metric_group?: string | null, currency_code?: string | null | null }[] | null, funding_metrics?: { date?: string | null, latest?: number | null, currency_code?: string | null, total?: number | null } | null, twitterEngagement?: { handle?: string | null, analytics?: { collectedAt?: string | null, tweets?: number | null, following?: number | null, followers?: number | null, tweetsForPeriod?: number | null, avgTweetsPerDay?: number | null, avgRetweetsPerTweet?: number | null, avgLikesPerTweet?: number | null, tweetsPercentageEngagementForPeriod?: number | null }[] | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.companies.enrich",
+      "shortPath": "companies.enrich",
+      "description": "Search for companies and retrieve comprehensive company intelligence including funding, employees, industry, and more.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_url",
+            "optional": true,
+            "type": "string",
+            "description": "Business company profile URL or identifier"
+          },
+          {
+            "key": "company_domain",
+            "optional": true,
+            "type": "string",
+            "description": "Provide Company Domain"
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string",
+            "description": "Provide Company Name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null",
+            "description": "Status message"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null",
+            "description": "Number of credits consumed for this request"
+          },
+          {
+            "key": "companyName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "companyId",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "locations",
+            "optional": true,
+            "type": "{ country?: string | null, city?: string | null, geographicArea?: string | null, postalCode?: string | null, line1?: string | null, line2?: string | null | null, description?: string | null, headquarter?: boolean | null, localizedName?: string | null, latitude?: number | null, longitude?: number | null }[] | null"
+          },
+          {
+            "key": "employeeCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "specialities",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "employeeCountRange",
+            "optional": true,
+            "type": "{ start?: number | null, end?: number | null } | null"
+          },
+          {
+            "key": "tagline",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "followerCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "industry",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "websiteUrl",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "headquarter",
+            "optional": true,
+            "type": "{ country?: string | null, city?: string | null, geographicArea?: string | null, postalCode?: string | null, line1?: string | null, line2?: string | null | null, description?: string | null } | null"
+          },
+          {
+            "key": "foundedOn",
+            "optional": true,
+            "type": "{ month?: number | null | null, year?: number | null, day?: number | null | null } | null"
+          },
+          {
+            "key": "universalName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hashtag",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "logo_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Company logo URL from logo.leadmagic.io (generated from company domain)"
+          },
+          {
+            "key": "founded_year",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Year the company was founded"
+          },
+          {
+            "key": "ownership_status",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Ownership type (Public, Private, or Acquired)"
+          },
+          {
+            "key": "revenue",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Estimated annual revenue"
+          },
+          {
+            "key": "revenue_formatted",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Human-readable revenue format"
+          },
+          {
+            "key": "employee_range",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Employee count range"
+          },
+          {
+            "key": "total_funding",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Total funding raised"
+          },
+          {
+            "key": "funding_rounds",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Number of funding rounds completed"
+          },
+          {
+            "key": "last_funding_round",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Type of most recent funding round"
+          },
+          {
+            "key": "last_funding_amount",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Amount raised in most recent funding round"
+          },
+          {
+            "key": "last_funding_date",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Date of most recent funding round"
+          },
+          {
+            "key": "competitors",
+            "optional": true,
+            "type": "string[] | null | null",
+            "description": "List of competitor company names"
+          },
+          {
+            "key": "acquisitions_count",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Number of acquisitions made by the company"
+          },
+          {
+            "key": "twitter_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Twitter/X profile URL"
+          },
+          {
+            "key": "b2b_profile_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "B2B company profile URL"
+          },
+          {
+            "key": "facebook_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Facebook page URL"
+          },
+          {
+            "key": "stock_ticker",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Stock ticker symbol (if publicly traded)"
+          },
+          {
+            "key": "data_source",
+            "optional": true,
+            "type": "string | null",
+            "description": "`live` when the company profile page was read for this request; `stored` when the answer came from the LeadMagic company database, including while the live source is at capacity. Both are charged the same; a miss is `Company not found` and free."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.companies.findLookalikes",
+      "shortPath": "companies.findLookalikes",
+      "description": "Find similar companies from a seed domain or description with full company output.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_domain",
+            "optional": true,
+            "type": "string",
+            "description": "Seed company domain. Aliases include domain, website, company_website, seed.domain. Typos like companny_domain are remapped."
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string",
+            "description": "Alias for company_domain."
+          },
+          {
+            "key": "website",
+            "optional": true,
+            "type": "string",
+            "description": "Seed website URL or domain."
+          },
+          {
+            "key": "company_website",
+            "optional": true,
+            "type": "string",
+            "description": "Alias for website."
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string",
+            "description": "Seed company name used as text intent when no domain is supplied."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Alias for company_name."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Free-text seed description."
+          },
+          {
+            "key": "company_description",
+            "optional": true,
+            "type": "string",
+            "description": "Alias for description."
+          },
+          {
+            "key": "seed",
+            "optional": true,
+            "type": "{}",
+            "description": "Optional seed object. Prefer seed.domain."
+          },
+          {
+            "key": "company_filters",
+            "optional": true,
+            "type": "{}",
+            "description": "Same full company filter family as Company Search. Alias filters."
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{}",
+            "description": "Alias for company_filters."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Page size. Typos like limmit are remapped."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Offset into the similarity ranking (100, 200, …). Lookalike has no cursor. Deeper pages take longer."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null",
+            "description": "Flat 5 when results returned; 0 when empty"
+          },
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "{ company_domain?: string | null, company_name?: string | null, company_website?: string | null, company_industry_linkedin?: string | null, employee_range?: string | null, employee_min?: number | null, employee_max?: number | null, linkedin_employee_count?: number | null, revenue_range?: string | null, revenue_min?: string | null, revenue_max?: string | null, hq_country?: string | null, hq_country_code?: string | null, hq_city?: string | null, hq_state?: string | null, similarity?: number | null, source_seed_domain?: string | null, match_context?: string | null }[] | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "returned_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "limit_applied",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "interpreted_search",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Normalized seed and company_filters used for the query"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ query_name?: string | null, query_path?: string | null, preview?: boolean | null, has_more?: boolean | null, next_offset?: number | null | null, limit_clamped?: boolean | null, requested_limit?: number | null, applied_limit?: number | null, degraded?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.companies.funding",
+      "shortPath": "companies.funding",
+      "description": "Provide the Company Domain or Company Name and get back the complete funding details of the company.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string",
+            "description": "Provide Company Name"
+          },
+          {
+            "key": "company_domain",
+            "optional": true,
+            "type": "string",
+            "description": "Provide Company Domain"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "basicInfo",
+            "optional": true,
+            "type": "{ companyName?: string | null, description?: string | null, shortName?: string | null, founded?: string | null, headquarters?: { city?: string | null, state?: string | null, country?: string | null, fullAddress?: string | null } | null, primaryDomain?: string | null, phone?: string | null, status?: string | null, followers?: number | null, ownership?: string | null } | null"
+          },
+          {
+            "key": "financialInfo",
+            "optional": true,
+            "type": "{ revenue?: number | null, formattedRevenue?: string | null, totalFunding?: number | null, formattedFunding?: string | null, lastFundingRound?: { round?: string | null, date?: string | null, amount?: number | null } | null } | null"
+          },
+          {
+            "key": "fundingHistory",
+            "optional": true,
+            "type": "{ round?: string | null, date?: string | null, amount?: string | null, investors?: string[] | null }[] | null"
+          },
+          {
+            "key": "companySize",
+            "optional": true,
+            "type": "{ employees?: number | null, employeeRange?: string | null, employeeGrowth?: string | null } | null"
+          },
+          {
+            "key": "leadership",
+            "optional": true,
+            "type": "{ ceo?: { firstName?: string | null, lastName?: string | null, designation?: string | null, b2b_profile?: string | null, twitter?: string | null } | null } | null"
+          },
+          {
+            "key": "industryAndSectors",
+            "optional": true,
+            "type": "{ industrySectors?: string[] | null, industries?: string[] | null, technologyStack?: string | null } | null"
+          },
+          {
+            "key": "topCompetitors",
+            "optional": true,
+            "type": "{ name?: string | null, revenue?: string | null, employees?: string | null, totalFunding?: string | null, headquarters?: { city?: string | null, state?: string | null, country?: string | null, fullAddress?: string | null } | null, founded?: string | null, ownership?: string | null, website?: string | null }[] | null"
+          },
+          {
+            "key": "acquisitions",
+            "optional": true,
+            "type": "{ companyName?: string | null, acquisitionDate?: string | null, description?: string | null, source?: string | null }[] | null"
+          },
+          {
+            "key": "socialMedia",
+            "optional": true,
+            "type": "{ platform?: string | null, url?: string | null }[] | null"
+          },
+          {
+            "key": "news",
+            "optional": true,
+            "type": "{ title?: string | null, source?: string | null, date?: string | null }[] | null"
+          },
+          {
+            "key": "pressReleases",
+            "optional": true,
+            "type": "{ title?: string | null, source?: string | null, date?: string | null }[] | null"
+          },
+          {
+            "key": "keyHighlights",
+            "optional": true,
+            "type": "{ type?: string | null, text?: string | null, date?: string | null, src?: string | null, source?: string | null }[] | null"
+          },
+          {
+            "key": "summarySection",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.companies.search",
+      "shortPath": "companies.search",
+      "description": "Canonical V3 company lookup with all company filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_domain",
+            "optional": true,
+            "type": "string",
+            "description": "Direct one-company lookup input. Returns one rich company row plus legacy-friendly aliases when no broad filters or explicit limit are supplied."
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string",
+            "description": "Alias for company_domain."
+          },
+          {
+            "key": "website",
+            "optional": true,
+            "type": "string",
+            "description": "Company website URL or domain."
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string",
+            "description": "Company name lookup input."
+          },
+          {
+            "key": "profile_url",
+            "optional": true,
+            "type": "string",
+            "description": "Company profile URL."
+          },
+          {
+            "key": "linkedin_url",
+            "optional": true,
+            "type": "string",
+            "description": "Company profile URL."
+          },
+          {
+            "key": "company_filters",
+            "optional": true,
+            "type": "{}",
+            "description": "Full company filter object."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque next_cursor from the previous page. Send unchanged with the same filters and limit."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Legacy offset pagination; prefer cursor. Unstable ordering, uncached. Restart at offset 0 to obtain a cursor."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "{ company_domain?: string | null, company_name?: string | null, company_website?: string | null, company_industry_linkedin?: string | null, employee_range?: string | null, employee_min?: number | null, employee_max?: number | null, linkedin_employee_count?: number | null, revenue_range?: string | null, revenue_min?: string | null, revenue_max?: string | null, hq_country?: string | null, hq_country_code?: string | null, hq_city?: string | null, hq_state?: string | null, hq_street?: string | null | null, hq_postcode?: string | null | null, hq_region?: string | null, hq_continent?: string | null | null, location_city?: string | null | null, location_country_code?: string | null | null, location_region?: string | null | null, location_state_code?: string | null | null, founded_year?: number | null | null, specialties?: string | null | null, total_funding?: number | null | null, funding_investor_count?: number | null | null, last_funding_type?: string | null | null, last_funding_date?: string | null | null, last_funding_amount?: number | null | null, lead_investors?: string | null | null, linkedin_followers?: number | null | null, growth_rate?: number | null | null, linkedin_url?: string | null | null, linkedin_claimed?: boolean | null, company_headline?: string | null | null, company_about?: string | null | null, company_phone?: string | null | null, company_entity_type?: string | null | null, company_legal_type?: string | null | null, has_tech_stack?: boolean | null, profile_completeness_score?: number | null | null, total_contacts?: number | null, contacts_with_email?: number | null, contacts_with_phone?: number | null, valid_email_count?: number | null, website_active?: boolean | null, website_for_sale?: boolean | null, sic_code?: string | null | null, naics_code?: string | null | null, sic_description?: string | null | null, naics_description?: string | null | null, predicted_naics_2022_code?: string | null | null, domain_tld?: string | null, total_app_reviews?: number | null, crm_tech?: string | null | null, marketing_automation_tech?: string | null | null, sales_automation_tech?: string | null | null, analytics_tech?: string | null | null, cloud_provider_tech?: string | null | null, development_tech?: string | null | null, ecommerce_tech?: string | null | null, erp_tech?: string | null | null, email_hosting_tech?: string | null | null, email_security_tech?: string | null | null, abm_tech?: string | null | null, cms_tech?: string | null | null, conversation_intelligence_tech?: string | null | null, app_security_tech?: string | null | null, cloud_security_tech?: string | null | null, company_martech?: string | null | null, category?: string[] | null }[] | null"
+          },
+          {
+            "key": "found",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Present for one-company lookup requests."
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "{} | null | null",
+            "description": "Present for one-company lookup requests. Contains the first returned company row."
+          },
+          {
+            "key": "companyName",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Present for one-company lookup requests. Alias for company.company_name."
+          },
+          {
+            "key": "companyDomain",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Present for one-company lookup requests. Alias for company.company_domain."
+          },
+          {
+            "key": "websiteUrl",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Present for one-company lookup requests. Alias for company.company_website."
+          },
+          {
+            "key": "linkedinUrl",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Present for one-company lookup requests. Alias for company.linkedin_url."
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "returned_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "limit_applied",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Opaque signed token for the next page, or null on the last page. Send back as cursor with offset 0. Cursor pagination is stable and cached."
+          },
+          {
+            "key": "interpreted_search",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ pagination?: string | null } | null"
+          },
+          {
+            "key": "ignored_filters",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Qualified keys of selected criteria that were not applied."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Explanations of unavailable or unapplied criteria."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.companies.technographics",
+      "shortPath": "companies.technographics",
+      "description": "Company Technographics.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_domain",
+            "optional": false,
+            "type": "string",
+            "description": "The domain of the company to analyze"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ name?: string | null, description?: string | null, categories?: string[] | null, sub_technologies?: { name?: string | null, description?: string | null, categories?: string[] | null }[] | null }[] | null",
+            "description": "Array of technologies found. Omitted or empty when no data is available."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.credits.get",
+      "shortPath": "credits.get",
+      "description": "Check your current credit balance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "credits",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.jobs.exportSearch",
+      "shortPath": "jobs.exportSearch",
+      "description": "Bulk export of job postings using the full Job Search filter vocabulary. Returns up to 5,000 jobs per request with descriptions included by default. Credit-metered on all plans.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "titles",
+            "optional": true,
+            "type": "{}",
+            "description": "Same title filters as Job Search, including include/exclude and vector."
+          },
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "occupationTaxonomy",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "salary",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "workModes",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "postedWithin",
+            "optional": true,
+            "type": "number",
+            "description": "Days back, max 365."
+          },
+          {
+            "key": "includeDescription",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "includeCompany",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum jobs to export. Cursor pagination is not supported on export; narrow filters instead."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.jobs.findByCompany",
+      "shortPath": "jobs.findByCompany",
+      "description": "LeadMagic's Jobs Finder.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string",
+            "description": "Provide the Company Name. (Optional)"
+          },
+          {
+            "key": "company_website",
+            "optional": true,
+            "type": "string",
+            "description": "Provide the Company Website. (Optional)"
+          },
+          {
+            "key": "job_title",
+            "optional": true,
+            "type": "string",
+            "description": "Provide the Job Title."
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string",
+            "description": "Location of the job"
+          },
+          {
+            "key": "experience_level",
+            "optional": true,
+            "type": "string",
+            "description": "Indicates the required experience level for the job. Choose \"entry\" for Entry Level, \"mid\" for Mid Level, \"senior\" for Senior Level, or \"executive\" for Executive Level. If not specified, jobs from all experience levels will be included."
+          },
+          {
+            "key": "job_description",
+            "optional": true,
+            "type": "string",
+            "description": "Filters jobs based on specific keywords or phrases found in the job description."
+          },
+          {
+            "key": "city_name",
+            "optional": true,
+            "type": "string",
+            "description": "Filter jobs by city name. Pair with `country_id` to disambiguate cities that share a name."
+          },
+          {
+            "key": "country_id",
+            "optional": true,
+            "type": "string",
+            "description": "Filter jobs by country code, such as US or GB. Use the country helper for supported values."
+          },
+          {
+            "key": "region_id",
+            "optional": true,
+            "type": "number",
+            "description": "Filter jobs by region ID."
+          },
+          {
+            "key": "job_type_id",
+            "optional": true,
+            "type": "number",
+            "description": "Filter jobs by job type ID."
+          },
+          {
+            "key": "company_type_id",
+            "optional": true,
+            "type": "number",
+            "description": "Filter jobs by company type ID."
+          },
+          {
+            "key": "company_industry_id",
+            "optional": true,
+            "type": "number",
+            "description": "Filter jobs by company industry ID."
+          },
+          {
+            "key": "min_employees",
+            "optional": true,
+            "type": "number",
+            "description": "Minimum number of employees"
+          },
+          {
+            "key": "max_employees",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of employees"
+          },
+          {
+            "key": "has_remote",
+            "optional": true,
+            "type": "boolean",
+            "description": "Determines whether the jobs offer remote work options. Set to true to include remote-only listings, or false to include non-remote listings."
+          },
+          {
+            "key": "posted_within",
+            "optional": true,
+            "type": "number",
+            "description": "Specify the number of days within which the job was posted."
+          },
+          {
+            "key": "posted_after",
+            "optional": true,
+            "type": "string",
+            "description": "Filters jobs posted on or after a specific date. Use the format YYYY-MM-DD."
+          },
+          {
+            "key": "posted_before",
+            "optional": true,
+            "type": "string",
+            "description": "Filters jobs posted on or before a specific date. Use the format YYYY-MM-DD."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Provide number of results needed per page. (Maximum per_page can be 50)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ company?: { name?: string | null, website_url?: string | null, b2b_profile_url?: string | null | null, twitter_handle?: string | null | null, github_url?: string | null | null } | null, title?: string | null, location?: string | null, types?: { id?: number | null, name?: string | null }[] | null, cities?: { geonameid?: number | null, asciiname?: string | null, name?: string | null }[] | null, country?: {} | null, timezone?: string | null, latitude?: string | null, longitude?: string | null, countries?: { code?: string | null, name?: string | null }[] | null, region?: {} | null, regions?: { id?: number | null, name?: string | null }[] | null, has_remote?: boolean | null, published?: string | null, description?: string | null, application_url?: string | null, language?: string | null | null, clearance_required?: boolean | null, salary_min?: string | null | null, salary_max?: string | null | null, salary_currency?: string | null | null, experience_level?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.jobs.getBoardStats",
+      "shortPath": "jobs.getBoardStats",
+      "description": "Alias of Job Search Dataset Stats for job-board integrations. Free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "leadmagic.api.jobs.getCatalogs",
+      "shortPath": "jobs.getCatalogs",
+      "description": "Filter catalogs for countries, regions, job types, industries, company types, seniority, and public-safe Jobs Search stats.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "leadmagic.api.jobs.getCompanies",
+      "shortPath": "jobs.getCompanies",
+      "description": "Job Search Companies Helper.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "leadmagic.api.jobs.getCountry",
+      "shortPath": "jobs.getCountry",
+      "description": "Use this API to retrieve the country ID, which can then be used in the Jobs Finder API to filter jobs by country.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null }[]"
+      }
+    },
+    {
+      "path": "leadmagic.api.jobs.getIndustry",
+      "shortPath": "jobs.getIndustry",
+      "description": "Use this API to retrieve the Industry ID, which can then be used in the Jobs Finder API to filter jobs by Industry.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, name?: string | null }[]"
+      }
+    },
+    {
+      "path": "leadmagic.api.jobs.getLocations",
+      "shortPath": "jobs.getLocations",
+      "description": "Job Search Locations Helper.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "country | region | state | city"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "leadmagic.api.jobs.getOccupationTaxonomy",
+      "shortPath": "jobs.getOccupationTaxonomy",
+      "description": "Job Search Occupation Taxonomy Helper.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "level",
+            "optional": true,
+            "type": "level1 | level2 | level3"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "leadmagic.api.jobs.getRegions",
+      "shortPath": "jobs.getRegions",
+      "description": "Use this API to retrieve the region ID, which can then be used in the Jobs Finder API to filter jobs by region.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, name?: string | null }[]"
+      }
+    },
+    {
+      "path": "leadmagic.api.jobs.getRoles",
+      "shortPath": "jobs.getRoles",
+      "description": "Job Search Roles Helper.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "leadmagic.api.jobs.getSearchStats",
+      "shortPath": "jobs.getSearchStats",
+      "description": "Job Search Dataset Stats.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "leadmagic.api.jobs.getSearchStatsForFilters",
+      "shortPath": "jobs.getSearchStatsForFilters",
+      "description": "Free helper endpoint that returns cached high-level coverage, capabilities, and top dimensions for Jobs, Company, and People Search.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "products",
+            "optional": true,
+            "type": "(jobs | company | people)[]",
+            "description": "Search products to include — jobs, company, and/or people stats."
+          },
+          {
+            "key": "sections",
+            "optional": true,
+            "type": "(coverage | top | capabilities)[]",
+            "description": "Stat sections to return — coverage counts, top dimensions, and/or filter capabilities."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Max top values per dimension. Defaults to 3."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "leadmagic.api.jobs.getTags",
+      "shortPath": "jobs.getTags",
+      "description": "Job Search Tags Helper.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tag_type",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "leadmagic.api.jobs.getTitles",
+      "shortPath": "jobs.getTitles",
+      "description": "Job Search Titles Helper.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "leadmagic.api.jobs.listCompanyTypes",
+      "shortPath": "jobs.listCompanyTypes",
+      "description": "Use this API to retrieve the Company Type ID, which can then be used in the Jobs Finder API to filter jobs by Company Type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, name?: string | null }[]"
+      }
+    },
+    {
+      "path": "leadmagic.api.jobs.listTypes",
+      "shortPath": "jobs.listTypes",
+      "description": "Use this API to retrieve the Job Type ID, which can then be used in the Jobs Finder API to filter jobs by Job Type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | null, name?: string | null }[]"
+      }
+    },
+    {
+      "path": "leadmagic.api.jobs.resolve",
+      "shortPath": "jobs.resolve",
+      "description": "Resolve Job Search filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[], ids?: number[] }"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ include?: (string | number)[], exclude?: (string | number)[] }"
+          },
+          {
+            "key": "occupationTaxonomy",
+            "optional": true,
+            "type": "{ level1?: (string | number)[], level2?: (string | number)[], level3?: (string | number)[] }"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ countries?: (string | number)[], regions?: (string | number)[], states?: (string | number)[], cities?: (string | number)[] }"
+          },
+          {
+            "key": "titles",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "leadmagic.api.jobs.search",
+      "shortPath": "jobs.search",
+      "description": "Search jobs with title, occupation taxonomy, company, location, tag, salary, seniority, and date filters. The endpoint resolves friendly values into normalized filter IDs before searching. Company objects do not include logo fields.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "titles",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[], vector?: boolean }"
+          },
+          {
+            "key": "occupationTaxonomy",
+            "optional": true,
+            "type": "{ level1?: (string | number)[], level2?: (string | number)[], level3?: (string | number)[] }"
+          },
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[], ids?: number[] }"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ countries?: (string | number)[], regions?: (string | number)[], states?: (string | number)[], cities?: (string | number)[] }"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ include?: (string | number)[], exclude?: (string | number)[] }"
+          },
+          {
+            "key": "salary",
+            "optional": true,
+            "type": "{ min_usd?: number, max_usd?: number }"
+          },
+          {
+            "key": "seniority",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "postedAfter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "postedBefore",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "postedWithin",
+            "optional": true,
+            "type": "number",
+            "description": "Include jobs posted within the last N days."
+          },
+          {
+            "key": "languages",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "hasRemote",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "jobTypeIds",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "industryIds",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "companyTypeIds",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "companySizeCodes",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque cursor from pagination.next_cursor. Send unchanged with the same filters and limit."
+          },
+          {
+            "key": "includeDescription",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include job description text. Enabling descriptions may increase response time."
+          },
+          {
+            "key": "includeFacets",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include facet metadata. Enabling facets may increase response time."
+          },
+          {
+            "key": "totalMode",
+            "optional": true,
+            "type": "none | capped | exact"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "fast | deep",
+            "description": "fast returns paginated browsing results when descriptions and facets are omitted; deep enables broader text matching."
+          },
+          {
+            "key": "autoResolve",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signals",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "totalMode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ limit?: number | null, returned?: number | null, has_more?: boolean | null, next_cursor?: string | null | null } | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "resolved",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.localLeads.listCategories",
+      "shortPath": "localLeads.listCategories",
+      "description": "List Local Lead Categories.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string",
+            "description": "Two-letter country code. Comma-separate up to 5."
+          },
+          {
+            "key": "category_group",
+            "optional": true,
+            "type": "string",
+            "description": "Keep categories in one group. Comma-separate several."
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Text contained in the category name."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ category?: string | null, category_group?: string | null, places?: number | null }[] | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.localLeads.search",
+      "shortPath": "localLeads.search",
+      "description": "Search 59 million local business listings by location, category, name or map radius.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Two-letter country code. Up to 5 per search."
+          },
+          {
+            "key": "region_code",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "State or region code, such as TX. Alias region. Needs country."
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "City name. Needs country."
+          },
+          {
+            "key": "postal_code",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Postal code. A 5-digit US ZIP also matches ZIP+4 listings. Needs country."
+          },
+          {
+            "key": "street",
+            "optional": true,
+            "type": "string",
+            "description": "Text contained in the street address. Needs country."
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Exact category name, from GET /v3/local-leads/categories."
+          },
+          {
+            "key": "category_contains",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Text contained in the category name. roof matches roofing."
+          },
+          {
+            "key": "category_group",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Broader category group, such as food_and_drink."
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "business, civic or place."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Text contained in the business name."
+          },
+          {
+            "key": "website_domain",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Website host. A bare host, a www. host or a URL. Alias domain."
+          },
+          {
+            "key": "email_domain",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "Domain of an email on the listing."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "An exact email address on the listing."
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string",
+            "description": "A phone number in any format, 7 to 15 digits. Needs country."
+          },
+          {
+            "key": "has_email",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "has_business_email",
+            "optional": true,
+            "type": "boolean",
+            "description": "An email on the business's own domain, not a free mailbox."
+          },
+          {
+            "key": "has_phone",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "has_website",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "has_social",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_chain",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "min_confidence",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "confidence_tier",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "high or medium."
+          },
+          {
+            "key": "operating_status",
+            "optional": true,
+            "type": "string | string[]",
+            "description": "open, unknown, temporarily_closed or permanently_closed."
+          },
+          {
+            "key": "exclude_closed",
+            "optional": true,
+            "type": "boolean",
+            "description": "True keeps open and unknown listings only."
+          },
+          {
+            "key": "lat",
+            "optional": true,
+            "type": "number",
+            "description": "Latitude of a point search. Send with lon. Results are nearest first."
+          },
+          {
+            "key": "lon",
+            "optional": true,
+            "type": "number",
+            "description": "Longitude of a point search. Send with lat."
+          },
+          {
+            "key": "radius_m",
+            "optional": true,
+            "type": "number",
+            "description": "Radius of a point search, in metres."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "confidence | name",
+            "description": "Not allowed with a point search."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor from the previous page, sent with the same filters."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null",
+            "description": "0 on Professional and Ultimate, and 0 when the page was already paid for"
+          },
+          {
+            "key": "credits_previously_consumed",
+            "optional": true,
+            "type": "number | null",
+            "description": "Present when the page was first read by an earlier request"
+          },
+          {
+            "key": "leads",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, kind?: string | null, is_chain?: boolean | null, category?: string | null, category_group?: string | null, categories?: string[] | null, category_inferred?: boolean | null, street?: string | null, city?: string | null, region?: string | null, region_code?: string | null, postal_code?: string | null, country?: string | null, lat?: number | null, lon?: number | null, distance_m?: number | null, filled?: string[] | null, phone?: string | null | null, phones?: string[] | null, email?: string | null | null, emails?: string[] | null, email_domain?: string | null, website?: string | null | null, website_domain?: string | null, socials?: string[] | null, has_email?: boolean | null, has_phone?: boolean | null, has_website?: boolean | null, has_social?: boolean | null, has_business_email?: boolean | null, confidence?: number | null, confidence_tier?: string | null, operating_status?: string | null }[] | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Leads in this page"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number | null",
+            "description": "Always 25"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Every listing the search matches; null when the count did not finish in time"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "More pages remain in the stored result list"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Send back as cursor for the next page; null on the last page"
+          },
+          {
+            "key": "has_more_beyond_snapshot",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "The search matches more than the 1,000 leads it holds"
+          },
+          {
+            "key": "snapshot_limit_reached",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "This is the last page of the 1,000 and more listings exist"
+          },
+          {
+            "key": "interpreted_search",
+            "optional": true,
+            "type": "{} | null",
+            "description": "The filters as they were applied"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ query_name?: string | null, pagination?: string | null, snapshot_id?: string | null, snapshot_page_start?: number | null, snapshot_cache_status?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.people.b2bProfileEmail",
+      "shortPath": "people.b2bProfileEmail",
+      "description": "B2B Person Profile to Email.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_url",
+            "optional": false,
+            "type": "string",
+            "description": "B2B person profile URL or slug"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.people.detectJobChange",
+      "shortPath": "people.detectJobChange",
+      "description": "Monitor employee transitions and detect when someone has changed jobs. Costs 3 credits per check. The submitted company_name is authoritative; a company_domain lookup only adds matcher aliases. job_change_detected is true only when status is JOB_CHANGE_DETECTED. When the profile URL does not resolve, the response is status PROFILE_NOT_FOUND with resolution_reason PROFILE_NOT_FOUND and credits_consumed 0 — nothing is charged.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_url",
+            "optional": false,
+            "type": "string",
+            "description": "Professional profile URL or identifier"
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string",
+            "description": "Expected company name (either company_name or company_domain is required)"
+          },
+          {
+            "key": "company_domain",
+            "optional": true,
+            "type": "string",
+            "description": "Expected company domain (either company_name or company_domain is required)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_change_detected",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "true only when status is JOB_CHANGE_DETECTED."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "NO_CHANGE — the expected employer is a current role. JOB_CHANGE_DETECTED — a different primary employer is current, or the matched role has an explicit end date with nothing current, or the expected employer is absent from history while another primary employer is current. NEVER_WORKED_THERE — the expected employer is absent from history and no primary current role is listed. AMBIGUOUS_CURRENT_EMPLOYMENT — multiple substantive current roles; not safe to call. CURRENT_EMPLOYMENT_UNKNOWN — the expected employer matched but the role carries no dates; unknown, not a change. PROFILE_NOT_FOUND — the profile URL did not resolve; credits_consumed is 0."
+          },
+          {
+            "key": "resolution_reason",
+            "optional": true,
+            "type": "string | null",
+            "description": "Why the status was chosen. PROFILE_NOT_FOUND accompanies status PROFILE_NOT_FOUND."
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "employee_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expected_company",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "current_company",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "current_position",
+            "optional": true,
+            "type": "{ title?: string | null, company?: string | null, start_date?: string | null, days_at_job?: number | null, tenure_formatted?: string | null, is_current_position?: boolean | null } | null"
+          },
+          {
+            "key": "tenure_stats",
+            "optional": true,
+            "type": "{ average_tenure_months?: number | null, average_tenure_formatted?: string | null, total_positions?: number | null, longest_tenure_months?: number | null, longest_tenure_formatted?: string | null, shortest_tenure_months?: number | null, shortest_tenure_formatted?: string | null } | null"
+          },
+          {
+            "key": "work_history",
+            "optional": true,
+            "type": "{ title?: string | null, company?: string | null, duration?: string | null, is_present?: boolean | null }[] | null"
+          },
+          {
+            "key": "profile_found",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "profile_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null",
+            "description": "3 per check; 0 when status is PROFILE_NOT_FOUND."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.people.emailToB2BProfile",
+      "shortPath": "people.emailToB2BProfile",
+      "description": "Email Address to B2B Person Profile.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "work_email",
+            "optional": true,
+            "type": "string",
+            "description": "Provide the Work Email of the person"
+          },
+          {
+            "key": "personal_email",
+            "optional": true,
+            "type": "string",
+            "description": "Provide the Personal Email of the person"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.people.employeeFinder",
+      "shortPath": "people.employeeFinder",
+      "description": "Find employees at a company. Returns a list of employees with their profiles, titles, and locations. Costs 0.05 credits per employee returned — free when no employees are found.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_domain",
+            "optional": true,
+            "type": "string",
+            "description": "Company website domain (preferred — more accurate than company_name)"
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string",
+            "description": "Company name. Use if domain is not available."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of employees to return"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "employees",
+            "optional": true,
+            "type": "{ first_name?: string | null, last_name?: string | null, full_name?: string | null, profile_url?: string | null, job_title?: string | null, location?: string | null }[] | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total employees found (may exceed returned count when limit is set)"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null",
+            "description": "Credits used (0.05 per employee returned)"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null",
+            "description": "Possible success messages for employee finder"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.people.findPersonalEmail",
+      "shortPath": "people.findPersonalEmail",
+      "description": "Personal Email Finder.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_url",
+            "optional": false,
+            "type": "string",
+            "description": "Professional profile URL or identifier"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_personal_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "personal_emails",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.people.findWorkEmail",
+      "shortPath": "people.findWorkEmail",
+      "description": "Find a person's work email address using their name and company information.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string",
+            "description": "First name of the person (optional if full_name provided)"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Last name of the person (optional)"
+          },
+          {
+            "key": "full_name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Full name of the person (alternative to first_name + last_name)"
+          },
+          {
+            "key": "profile_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "LinkedIn person profile URL (alternative to a name; CRM synonym keys like linkedin_url are accepted and normalized server-side)"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string",
+            "description": "Company domain name (required if company_name not provided; aliases company_domain, website, url accepted)"
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string",
+            "description": "Company name (required if domain not provided; aliases company, organization, employer accepted)"
+          },
+          {
+            "key": "allow_domain_mismatch",
+            "optional": true,
+            "type": "boolean",
+            "description": "By default, an email found on a domain unrelated to the requested one is returned as a free not-found (`domain_mismatch: true`, `credits_consumed: 0`). Set to `true` to return that email instead, flagged `domain_mismatch: true` and charged like any other valid find."
+          },
+          {
+            "key": "company_domain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "website",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "companyUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "employer",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "businessName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "linkedin_url",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mx_record",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mx_provider",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mx_security_gateway",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "has_mx",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the domain has MX records"
+          },
+          {
+            "key": "mx_records_full",
+            "optional": true,
+            "type": "{ priority?: number | null, exchange?: string | null }[] | null",
+            "description": "Complete list of MX records with priorities"
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_industry",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_size",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_founded",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "company_location",
+            "optional": true,
+            "type": "{ name?: string | null, locality?: string | null, region?: string | null, metro?: string | null, country?: string | null, continent?: string | null, street_address?: string | null, address_line_2?: string | null, postal_code?: string | null, geo?: string | null } | null"
+          },
+          {
+            "key": "company_profile_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_profile_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_facebook_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_twitter_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "employment_verified",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether the employment at the domain was verified"
+          },
+          {
+            "key": "requested_domain",
+            "optional": true,
+            "type": "string | null",
+            "description": "The domain that was searched. Present when the result is on a different domain."
+          },
+          {
+            "key": "domain_mismatch",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "True when the only email found is on a domain unrelated to `requested_domain`. Free not-found by default; returned and charged only with `allow_domain_mismatch: true`."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.people.mobileFinder",
+      "shortPath": "people.mobileFinder",
+      "description": "Find a person's mobile phone number using their profile URL or email address.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_url",
+            "optional": true,
+            "type": "string",
+            "description": "Provide their Social Media URL"
+          },
+          {
+            "key": "work_email",
+            "optional": true,
+            "type": "string",
+            "description": "Provide the Work Email of the person"
+          },
+          {
+            "key": "personal_email",
+            "optional": true,
+            "type": "string",
+            "description": "Provide the Personal Email of the person"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_url",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Email address used in lookup (if provided)"
+          },
+          {
+            "key": "mobile_number",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Mobile phone number if found"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null",
+            "description": "Status message about the result"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.people.profileSearch",
+      "shortPath": "people.profileSearch",
+      "description": "Retrieve comprehensive B2B person profile information including work history, education, certifications, and more.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_url",
+            "optional": false,
+            "type": "string",
+            "description": "B2B person profile URL or slug"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "full_name",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "professional_title",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "bio",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "company_industry",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "company_website",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "total_tenure_months",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "total_tenure_days",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "total_tenure_years",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "followers_range",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Follower count range for privacy (e.g. \"45K-50K\", \"1M+\")"
+          },
+          {
+            "key": "personal_website",
+            "optional": true,
+            "type": "{ name?: string | null, link?: string | null } | null | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "work_experience",
+            "optional": true,
+            "type": "{ position_title?: string | null, company_name?: string | null, employment_period?: string | null, company_website?: string | null | null, company_logo_url?: string | null | null }[] | null | null"
+          },
+          {
+            "key": "education",
+            "optional": true,
+            "type": "{ institution_name?: string | null, degree?: string | null, attendance_period?: string | null }[] | null | null"
+          },
+          {
+            "key": "certifications",
+            "optional": true,
+            "type": "{ certification_name?: string | null, issuing_organization?: string | null, issue_date?: string | null }[] | null | null"
+          },
+          {
+            "key": "honors",
+            "optional": true,
+            "type": "{ title?: string | null, description?: string | null }[] | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.people.roleFinder",
+      "shortPath": "people.roleFinder",
+      "description": "Provide a job title and a company name, company domain, or company profile URL to find a matching person.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string",
+            "description": "Company name"
+          },
+          {
+            "key": "company_domain",
+            "optional": true,
+            "type": "string",
+            "description": "Company domain"
+          },
+          {
+            "key": "linkedin_url",
+            "optional": true,
+            "type": "string",
+            "description": "Company profile URL"
+          },
+          {
+            "key": "job_title",
+            "optional": false,
+            "type": "string",
+            "description": "Enter the job title you want to find in the company."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "profile_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null",
+            "description": "Role Found on a match or Role not found. on a miss."
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "job_title",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Current job title reported by the source."
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_website",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.people.search",
+      "shortPath": "people.search",
+      "description": "Find professional profiles by company, title, role, seniority, and recorded profile attributes. Search never returns email addresses or phone numbers; request Email Finder or Mobile Finder separately for the people you choose.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company_domain",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "linkedin_url",
+            "optional": true,
+            "type": "string",
+            "description": "B2B company profile URL or slug."
+          },
+          {
+            "key": "company_filters",
+            "optional": true,
+            "type": "{}",
+            "description": "Criteria-based company set. Supports the full Company Search filter family."
+          },
+          {
+            "key": "people_filters",
+            "optional": true,
+            "type": "{}",
+            "description": "People-level filters for names, title/function/level, geography, profile URLs, headline/about-me/industry, languages, seniority, connection count, and channel availability. Canonical keys use the contact_* prefix (e.g. contact_linkedin_about_me); bare aliases such as about_me, headline, industry, job_function, and city are accepted. contact_job_function accepts short chips (Sales, Marketing, Finance, …) or full standard labels (Sales & Business Development, …); matching is exact after chip→label expansion and response rows always return the standard label. Multiple values in one array are OR'd; different people_filters keys in one request are AND'd. Keys the search cannot honor are echoed in interpreted_search.ignored_people_filters rather than silently dropped."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "job_title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "titles",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "roles",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Free-text people/title query."
+          },
+          {
+            "key": "include_company",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "confirm_credit_charge",
+            "optional": true,
+            "type": "boolean",
+            "description": "Accepted for backwards compatibility; does not bypass RPS/unmetered unlock restrictions."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Offset requests allow up to 10000 rows; cursor-based pages are capped at 50."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Opaque signed next_cursor from the previous page. Send unchanged with the same filters, a limit no greater than 50, and offset 0."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Legacy offset pagination; prefer cursor. Unstable ordering, uncached. Restart at offset 0 to obtain a cursor."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credit_preview",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "people",
+            "optional": true,
+            "type": "{ contact_linkedin_url?: string | null | null, contact_linkedin_username?: string | null | null, contact_first_name?: string | null | null, contact_last_name?: string | null | null, contact_full_name?: string | null | null, contact_linkedin_headline?: string | null | null, contact_linkedin_industry?: string | null | null, contact_linkedin_about_me?: string | null | null, contact_city?: string | null | null, contact_state?: string | null | null, contact_state_code?: string | null | null, contact_country?: string | null | null, contact_country_code?: string | null | null, contact_region?: string | null | null, contact_continent?: string | null | null, contact_job_title?: string | null | null, contact_job_function?: string | null | null, contact_job_level?: string | null | null, contact_job_description?: string | null | null, contact_job_start_date?: string | null | null, contact_job_count?: number | null | null, contact_persona?: string | null | null, contact_job_city?: string | null | null, contact_job_country?: string | null | null, contact_job_country_code?: string | null | null, contact_job_region?: string | null | null, contact_job_continent?: string | null | null, contact_job_state?: string | null | null, contact_job_state_code?: string | null | null, contact_company_name?: string | null | null, company_domain?: string | null | null, contact_education?: string | null | null, contact_skills?: string | null | null, contact_certifications?: string | null | null, contact_languages?: string | null | null, contact_websites?: string | null | null, seniority_score?: number | null | null, has_email?: boolean | null, has_mobile_phone?: boolean | null, has_phone?: boolean | null, is_cio?: boolean | null | null, is_it_leader?: boolean | null | null, is_security?: boolean | null | null, is_revops?: boolean | null | null, is_recruiting?: boolean | null | null, is_engineering?: boolean | null | null, is_sales?: boolean | null | null, is_marketing?: boolean | null | null, is_operations?: boolean | null | null, contactability_score?: number | null | null, profile_completeness_score?: number | null | null, job_observation_count?: number | null | null, distinct_company_count?: number | null | null, followers?: number | null | null, company?: {} | null | null, domain_intel?: {} | null | null, unlock?: {} | null | null }[] | null"
+          },
+          {
+            "key": "companies",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "returned_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "limit_applied",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Opaque signed token for the next page, or null on the last page. Send back as cursor with offset 0. Cursor pagination is stable and cached."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ pagination?: string | null } | null"
+          },
+          {
+            "key": "ignored_filters",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Qualified keys of selected criteria that were not applied."
+          },
+          {
+            "key": "warnings",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Explanations of unavailable or unapplied criteria."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.people.validateEmail",
+      "shortPath": "people.validateEmail",
+      "description": "Validate an email address for deliverability and get company enrichment data.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email address to validate"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mx_record",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mx_provider",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "mx_gateway",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Security gateway vendor name"
+          },
+          {
+            "key": "mx_gateway_type",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Security gateway type"
+          },
+          {
+            "key": "mx_security_gateway",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_industry",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_size",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_founded",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "company_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_location",
+            "optional": true,
+            "type": "{ name?: string | null, locality?: string | null, region?: string | null, metro?: string | null, country?: string | null, continent?: string | null, street_address?: string | null, address_line_2?: string | null | null, postal_code?: string | null, geo?: string | null | null } | null"
+          },
+          {
+            "key": "company_linkedin_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Legacy field name for the B2B company profile."
+          },
+          {
+            "key": "company_linkedin_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company_facebook_url",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "company_twitter_url",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.providers.create",
+      "shortPath": "providers.create",
+      "description": "Create an External Batch Provider.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Display name for the provider."
+          },
+          {
+            "key": "baseUrl",
+            "optional": false,
+            "type": "string",
+            "description": "HTTPS endpoint to call. Private IP addresses are rejected."
+          },
+          {
+            "key": "authType",
+            "optional": false,
+            "type": "api_key | bearer | header",
+            "description": "How the credential is presented to the provider."
+          },
+          {
+            "key": "authCredentialName",
+            "optional": false,
+            "type": "string",
+            "description": "Header or parameter name carrying the credential."
+          },
+          {
+            "key": "authCredentialValue",
+            "optional": false,
+            "type": "string",
+            "description": "Credential value. Redacted in every response."
+          },
+          {
+            "key": "defaultMethod",
+            "optional": true,
+            "type": "GET | POST",
+            "description": "HTTP method used for provider calls."
+          },
+          {
+            "key": "defaultHeaders",
+            "optional": true,
+            "type": "{}",
+            "description": "Extra headers sent with every provider call."
+          },
+          {
+            "key": "rateLimitRpm",
+            "optional": true,
+            "type": "number",
+            "description": "Requests per minute ceiling for this provider."
+          },
+          {
+            "key": "responseMapping",
+            "optional": true,
+            "type": "{}",
+            "description": "Maps provider response fields onto LeadMagic output columns."
+          },
+          {
+            "key": "healthCheckUrl",
+            "optional": true,
+            "type": "string",
+            "description": "URL polled to determine provider health."
+          },
+          {
+            "key": "healthCheckExpectedStatus",
+            "optional": true,
+            "type": "number",
+            "description": "HTTP status treated as healthy."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Leadmagic accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.providers.list",
+      "shortPath": "providers.list",
+      "description": "List External Batch Providers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | {}[]"
+      }
+    },
+    {
+      "path": "leadmagic.api.suppressionLists.addEmails",
+      "shortPath": "suppressionLists.addEmails",
+      "description": "Add Emails to Suppression List.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the suppression list."
+          },
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Leadmagic accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.suppressionLists.create",
+      "shortPath": "suppressionLists.create",
+      "description": "Create Suppression List.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.suppressionLists.delete",
+      "shortPath": "suppressionLists.delete",
+      "description": "Delete Suppression List.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the suppression list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Leadmagic accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.suppressionLists.get",
+      "shortPath": "suppressionLists.get",
+      "description": "Get Suppression List.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the suppression list."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "leadmagic.api.suppressionLists.list",
+      "shortPath": "suppressionLists.list",
+      "description": "List Suppression Lists.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ list_id?: string | null, count?: number | null, created_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "leadmagic.api.suppressionLists.removeEmails",
+      "shortPath": "suppressionLists.removeEmails",
+      "description": "Remove Emails from Suppression List.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string",
+            "description": "Identifier of the suppression list."
+          },
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Leadmagic accepted the call; it answered with no body."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "leadmagic.webhooks.batch.completed",
+      "shortPath": "batch.completed",
+      "description": "A client batch completed",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "batch.completed | batch.failed"
+          },
+          {
+            "key": "client_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "batch_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_items",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "succeeded_items",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "failed_items",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ event: batch.completed | batch.failed, client_id: string, batch_id?: string | null, status?: string | null, total_items?: number | null, succeeded_items?: number | null, failed_items?: number | null, credits_consumed?: string | null, timestamp?: string | null }",
+      "usageExample": "leadmagic({\n    webhookHooks: {\n        batch: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "leadmagic.webhooks.batch.failed",
+      "shortPath": "batch.failed",
+      "description": "A client batch failed",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "batch.completed | batch.failed"
+          },
+          {
+            "key": "client_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "batch_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_items",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "succeeded_items",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "failed_items",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "responseType": "{ event: batch.completed | batch.failed, client_id: string, batch_id?: string | null, status?: string | null, total_items?: number | null, succeeded_items?: number | null, failed_items?: number | null, credits_consumed?: string | null, timestamp?: string | null }",
+      "usageExample": "leadmagic({\n    webhookHooks: {\n        batch: {\n            failed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": [],
+  "category": "crm"
+}

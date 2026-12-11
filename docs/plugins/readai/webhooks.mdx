@@ -1,0 +1,328 @@
+---
+title: "Read AI webhooks"
+sidebarTitle: "Webhooks"
+description: "Read AI incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Read AI plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/readai/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `meetings`
+  - `ended` (`meetings.ended`)
+  - `started` (`meetings.started`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Meetings
+
+### Ended
+
+`meetings.ended`
+
+A meeting report is ready (`trigger: meeting_end`), sent once per report to user and workspace webhooks, or again when someone pushes a report to the webhook from its page (`trigger_source: manual`). It carries the meeting id (`session_id`), title, start and end, owner, participants, the summary, action items, key questions, topics, chapter summaries, the transcript as speaker blocks, the platform and the report URL. Webhooks fire only for reports the webhook's user could open directly when the report was made, and not for reports made from uploaded files. Read AI retries a non-2xx answer up to 5 times and stops the webhook after 25 failures in a row. Webhooks need a Pro, Enterprise or Enterprise+ plan.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | The meeting id. Read it with meetings.get. |
+| `trigger_source` | `string \| null` | No | `manual` on a test call or a push from a report (seen live; not documented). |
+| `title` | `string \| null` | No | — |
+| `start_time` | `string \| null` | No | ISO 8601, UTC. |
+| `owner` | `object \| null` | No | — |
+| `platform` | `string \| null` | No | Where the meeting was recorded, such as `zoom` or `meet`. |
+| `platform_meeting_id` | `string \| null` | No | — |
+| `request_id` | `string \| null` | No | Unique per delivery: drop a delivery whose id you have seen. |
+| `trigger` | `meeting_end` | Yes | — |
+| `end_time` | `string \| null` | No | ISO 8601, UTC. |
+| `participants` | `object[] \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `action_items` | `object[] \| null` | No | — |
+| `key_questions` | `object[] \| null` | No | — |
+| `topics` | `object[] \| null` | No | — |
+| `report_url` | `string \| null` | No | The meeting report in the Read AI web app. |
+| `chapter_summaries` | `object[] \| null` | No | — |
+| `transcript` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="participants full type">
+
+```text
+{
+  name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="action_items full type">
+
+```text
+(string | {
+  text: string
+})[] | null
+```
+</Accordion>
+
+<Accordion title="key_questions full type">
+
+```text
+(string | {
+  text: string
+})[] | null
+```
+</Accordion>
+
+<Accordion title="topics full type">
+
+```text
+(string | {
+  text: string
+})[] | null
+```
+</Accordion>
+
+<Accordion title="chapter_summaries full type">
+
+```text
+{
+  title?: string | null,
+  description?: string | null,
+  topics?: (string | {
+    text: string
+  })[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transcript full type">
+
+```text
+{
+  speaker_blocks?: {
+    start_time?: string | number | null,
+    end_time?: string | number | null,
+    speaker?: {
+      name?: string | null
+    } | null,
+    words?: string | null
+  }[] | null,
+  speakers?: {
+    name?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  session_id: string,
+  trigger_source?: string | null,
+  title?: string | null,
+  start_time?: string | null,
+  owner?: {
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null
+  } | null,
+  platform?: string | null,
+  platform_meeting_id?: string | null,
+  request_id?: string | null,
+  trigger: meeting_end,
+  end_time?: string | null,
+  participants?: {
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null
+  }[] | null,
+  summary?: string | null,
+  action_items?: (string | {
+    text: string
+  })[] | null,
+  key_questions?: (string | {
+    text: string
+  })[] | null,
+  topics?: (string | {
+    text: string
+  })[] | null,
+  report_url?: string | null,
+  chapter_summaries?: {
+    title?: string | null,
+    description?: string | null,
+    topics?: (string | {
+      text: string
+    })[] | null
+  }[] | null,
+  transcript?: {
+    speaker_blocks?: {
+      start_time?: string | number | null,
+      end_time?: string | number | null,
+      speaker?: {
+        name?: string | null
+      } | null,
+      words?: string | null
+    }[] | null,
+    speakers?: {
+      name?: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+readai({
+    webhookHooks: {
+        meetings: {
+            ended: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Started
+
+`meetings.started`
+
+A meeting started (`trigger: meeting_start`), sent to workspace webhooks that chose this trigger. No report exists yet, so it carries only the meeting id (`session_id`), title, start time, owner, platform, platform meeting id and `request_id`.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string` | Yes | The meeting id. Read it with meetings.get. |
+| `trigger_source` | `string \| null` | No | `manual` on a test call or a push from a report (seen live; not documented). |
+| `title` | `string \| null` | No | — |
+| `start_time` | `string \| null` | No | ISO 8601, UTC. |
+| `owner` | `object \| null` | No | — |
+| `platform` | `string \| null` | No | Where the meeting was recorded, such as `zoom` or `meet`. |
+| `platform_meeting_id` | `string \| null` | No | — |
+| `request_id` | `string \| null` | No | Unique per delivery: drop a delivery whose id you have seen. |
+| `trigger` | `meeting_start` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  session_id: string,
+  trigger_source?: string | null,
+  title?: string | null,
+  start_time?: string | null,
+  owner?: {
+    name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null
+  } | null,
+  platform?: string | null,
+  platform_meeting_id?: string | null,
+  request_id?: string | null,
+  trigger: meeting_start
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+readai({
+    webhookHooks: {
+        meetings: {
+            started: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

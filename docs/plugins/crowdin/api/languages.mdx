@@ -1,0 +1,301 @@
+---
+title: "Crowdin API: Languages"
+sidebarTitle: "Languages"
+description: "Crowdin API reference for Languages: 5 `crowdin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Crowdin API reference](/plugins/crowdin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`languages.create`
+
+Add Custom Language (POST /languages).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.languages.create({
+	name: 'Checkout',
+	code: 'custom',
+	localeCode: 'custom-Uk',
+	textDirection: 'ltr',
+	pluralCategoryNames: ['one', 'other'],
+	threeLettersCode: 'cus',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Language name |
+| `code` | `string` | Yes | Custom language code |
+| `localeCode` | `string` | Yes | Custom language locale code |
+| `textDirection` | `ltr \| rtl` | Yes | Text direction in custom language. Available values: * 'ltr' — left-to-right * 'rtl' — right-to-left |
+| `pluralCategoryNames` | `string[]` | Yes | Array with category names |
+| `threeLettersCode` | `string` | Yes | Custom language 3 letters code __Format:__ ISO 6393 code |
+| `twoLettersCode` | `string` | No | Custom language 2 letters code __Format:__ ISO 6391 code |
+| `dialectOf` | `string` | No | Use if custom language is a dialect. Get `id` via [List Supported Languages](#operation/api.languages.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class LanguageResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  editorCode?: string | null,
+  twoLettersCode?: string | null,
+  threeLettersCode?: string | null,
+  locale?: string | null,
+  androidCode?: string | null,
+  bcp47Code?: string | null,
+  osxCode?: string | null,
+  osxLocale?: string | null,
+  pluralCategoryNames?: string[] | null,
+  pluralRules?: string | null,
+  pluralExamples?: string[] | null,
+  textDirection?: string | null,
+  dialectOf?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`languages.delete`
+
+Delete Custom Language.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.languages.delete({ languageId: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `languageId` | `string` | Yes | Language Identifier. Get via [List Supported Languages](#operation/api.languages.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`languages.get`
+
+Get Language (GET /languages/&#123;languageId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.languages.get({ languageId: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `languageId` | `string` | Yes | Language Identifier. Get via [List Supported Languages](#operation/api.languages.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class LanguageResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  editorCode?: string | null,
+  twoLettersCode?: string | null,
+  threeLettersCode?: string | null,
+  locale?: string | null,
+  androidCode?: string | null,
+  bcp47Code?: string | null,
+  osxCode?: string | null,
+  osxLocale?: string | null,
+  pluralCategoryNames?: string[] | null,
+  pluralRules?: string | null,
+  pluralExamples?: string[] | null,
+  textDirection?: string | null,
+  dialectOf?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`languages.list`
+
+List Supported Languages.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.languages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    name?: string | null,
+    editorCode?: string | null,
+    twoLettersCode?: string | null,
+    threeLettersCode?: string | null,
+    locale?: string | null,
+    androidCode?: string | null,
+    bcp47Code?: string | null,
+    osxCode?: string | null,
+    osxLocale?: string | null,
+    pluralCategoryNames?: string[] | null,
+    pluralRules?: string | null,
+    pluralExamples?: string[] | null,
+    textDirection?: string | null,
+    dialectOf?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`languages.update`
+
+Edit Custom Language.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.languages.update({ languageId: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `languageId` | `string` | Yes | Language Identifier. Get via [List Supported Languages](#operation/api.languages.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | test,
+  path: /name | /textDirection | /pluralCategoryNames | /threeLettersCode | /localeCode | /dialectOf
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class LanguageResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  editorCode?: string | null,
+  twoLettersCode?: string | null,
+  threeLettersCode?: string | null,
+  locale?: string | null,
+  androidCode?: string | null,
+  bcp47Code?: string | null,
+  osxCode?: string | null,
+  osxLocale?: string | null,
+  pluralCategoryNames?: string[] | null,
+  pluralRules?: string | null,
+  pluralExamples?: string[] | null,
+  textDirection?: string | null,
+  dialectOf?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

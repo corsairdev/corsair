@@ -1,0 +1,4858 @@
+---
+title: "Crowdin API: Users"
+sidebarTitle: "Users"
+description: "Crowdin API reference for Users: 66 `crowdin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Crowdin API reference](/plugins/crowdin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## aiFileTranslations.create
+
+`users.aiFileTranslations.create`
+
+AI File Translations.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.users.aiFileTranslations.create({ userId: 1, storageId: 1, targetLanguageId: 'uk' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `storageId` | `number` | Yes | Storage Identifier of the file to translate. Get via [List Storages](#operation/api.storages.getMany) |
+| `sourceLanguageId` | `string` | No | Source Language Identifier. Get via [List Supported Languages](#operation/api.languages.getMany). If not specified, auto-detection will be used. |
+| `targetLanguageId` | `string` | Yes | Target Language Identifier. Get via [List Supported Languages](#operation/api.languages.getMany) |
+| `type` | `auto \| android \| macosx \| resx \| properties \| gettext \| yaml \| php \| json \| xml \| ini \| rc \| resw \| resjson \| qtts \| joomla \| chrome \| dtd \| dklang \| flex \| nsh \| wxl \| xliff \| xliff_two \| html \| haml \| txt \| csv \| md \| mdx_v1 \| mdx_v2 \| flsnp \| fm_html \| fm_md \| mediawiki \| docx \| vsdx \| pdf \| xlsx \| sbv \| properties_play \| properties_xml \| maxthon \| go_json \| dita \| idml \| mif \| stringsdict \| plist \| vtt \| vdf \| srt \| stf \| toml \| contentful_rt \| svg \| js \| coffee \| ts \| i18next_json \| xaml \| arb \| adoc \| fbt \| webxml \| nestjs_i18n \| loc` | No | Values available: - empty value or 'auto' — Try to detect file type by extension or MIME type - 'android' — Android (*.xml) - 'macosx' — Mac OS X / iOS (*.strings) - 'resx' — .NET, Windows Phone (*.resx) - 'properties' — Java (*.properties) - 'gettext' — GNU GetText (*.po, *.pot) - 'yaml' — Ruby On Rails (*.yaml, *.yml) - 'php' — Hypertext Preprocessor (*.php) - 'json' — Generic JSON (*.json) - 'xml' — Generic XML (*.xml) - 'ini' — Generic INI (*.ini) - 'rc' — Windows Resources (*.rc) - 'resw' — Windows 8 Metro (*.resw) - 'resjson' — Windows 8 Metro (*.resjson) - 'qtts' — Nokia Qt (*.ts) - 'joomla' — Joomla localizable resources (*.ini) - 'chrome' — Google Chrome Extension (*.json) - 'dtd' — Mozilla DTD (*.dtd) - 'dklang' — Delphi DKLang (*.dklang) - 'flex' — Flex (*.properties) - 'nsh' — NSIS Installer Resources (*.nsh) - 'wxl' — WiX Installer (*.wxl) - 'xliff' — XLIFF (*.xliff, *.xlf) - 'xliff_two' — XLIFF 2.0 (*.xliff, *.xlf) - 'html' — HTML (*.html, *.htm, *.xhtml, *.xhtm, *.xht, *.hbs, *.liquid) - 'haml' — Haml (*.haml) - 'txt' — Plain Text (*.txt) - 'csv' — Comma Separated Values (*.csv) - 'md' — Markdown (*.md, *.text, *.markdown...) - 'flsnp' — MadCap Flare (*.flnsp, .flpgpl .fltoc) - 'fm_html' — Jekyll HTML (*.html) - 'fm_md' — Jekyll Markdown (*.md) - 'mediawiki' — MediaWiki (*.wiki, *.wikitext, *.mediawiki) - 'docx' — Microsoft Office, OpenOffice.org Documents, Adobe InDesign, Adobe FrameMaker(*.docx, *.dotx, *.docm, *.dotm, *.xlsx, *.xltx, *.xlsm, *.xltm, *.pptx, *.potx, *.ppsx, *.pptm, *.potm, *.ppsm, *.odt, *.ods, *.odg, *.odp, *.imdl, *.mif) - 'vsdx' — Microsoft Visio (*.vsdx, *.vsdm) - 'pdf' — PDF (*.pdf) - 'xlsx' — Microsoft Excel (*.xlsx) - 'sbv' — Youtube .sbv (*.sbv) - 'properties_play' — Play Framework - 'properties_xml' — Java Application (*.xml) - 'maxthon' — Maxthon Browser (*.ini) - 'go_json' — Go (*.gotext.json) - 'dita' — DITA Document (*.dita, *.ditamap) - 'mif' — Adobe FrameMaker (*.mif) - 'idml' — Adobe InDesign (*.idml) - 'stringsdict' — iOS (*.stringsdict) - 'plist' — Mac OS property list (*.plist) - 'vtt' — Video Subtitling and WebVTT (*.vtt) - 'vdf' — Steamworks Localization Valve Data File (*.vdf) - 'srt' — SubRip .srt (*.srt) - 'stf' — Salesforce (*.stf) - 'toml' — Toml (*.toml) - 'contentful_rt' — Contentful (*.json) - 'svg' — SVG (*.svg) - 'js' — JavaScript (*.js) - 'coffee' — CoffeeScript (*.coffee) - 'nestjs_i18n' - NestJS i18n - 'loc' — LOC (*.loc) __Note__: Use `docx` type to import each cell as a separate source string for XLSX file |
+| `parserVersion` | `number` | No | Using latest parser version by default. __Note:__ Must be used together with `type` |
+| `tmIds` | `number[]` | No | Array of Translation Memory IDs. Get via [List TMs](#operation/api.tms.getMany) |
+| `glossaryIds` | `number[]` | No | Array of Glossary Identifiers. Get via [List Glossaries](#operation/api.glossaries.getMany) |
+| `styleGuideIds` | `number[]` | No | Array of Style Guide Identifiers. Get via [List Style Guides](#operation/api.style-guides.getMany) |
+| `aiPromptId` | `number` | No | Pre-Translation Prompt Identifier. Get via [List Prompts](#operation/api.ai.prompts.getMany) __Note:__ Can't be used with `aiProviderId` or `aiModelId` in same request |
+| `aiProviderId` | `number` | No | AI Provider Identifier. Get via [List AI Providers](#operation/api.ai.providers.getMany) __Note:__ Must be used together with `aiModelId`. Can't be used with `aiPromptId` in same request |
+| `aiModelId` | `string` | No | AI Model ID. Get via [List AI Provider Models](#operation/api.ai.providers.models.getMany) __Note:__ Must be used together with `aiProviderId`. Can't be used with `aiPromptId` in same request |
+| `instructions` | `string[]` | No | Custom instructions for translation |
+| `attachmentIds` | `number[]` | No | Storage IDs of images to pass to AI as attachments (max 10). Get via [List Storages](#operation/api.storages.getMany) Only image files are allowed: * jpeg * jpg * png * gif * webp |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    stage?: string | null,
+    error?: {
+      stage?: string | null,
+      message?: string | null
+    } | null | null,
+    downloadName?: string | null | null,
+    sourceLanguageId?: string | null | null,
+    targetLanguageId?: string | null,
+    originalFileName?: string | null,
+    detectedType?: string | null | null,
+    parserVersion?: number | null | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiFileTranslations.delete
+
+`users.aiFileTranslations.delete`
+
+Cancel File Translations.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.users.aiFileTranslations.delete({ userId: 1, jobIdentifier: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `jobIdentifier` | `string` | Yes | AI File Translations job identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## aiFileTranslations.download
+
+`users.aiFileTranslations.download`
+
+Download Translated File.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiFileTranslations.download({ userId: 1, jobIdentifier: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `jobIdentifier` | `string` | Yes | AI File Translations job identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class DownloadLinkResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  expireIn?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiFileTranslations.get
+
+`users.aiFileTranslations.get`
+
+Get File Translations Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiFileTranslations.get({ userId: 1, jobIdentifier: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `jobIdentifier` | `string` | Yes | AI File Translations job identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    stage?: string | null,
+    error?: {
+      stage?: string | null,
+      message?: string | null
+    } | null | null,
+    downloadName?: string | null | null,
+    sourceLanguageId?: string | null | null,
+    targetLanguageId?: string | null,
+    originalFileName?: string | null,
+    detectedType?: string | null | null,
+    parserVersion?: number | null | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiFileTranslationsTranslations.get
+
+`users.aiFileTranslationsTranslations.get`
+
+Download Translated File Strings.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiFileTranslationsTranslations.get({ userId: 1, jobIdentifier: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `jobIdentifier` | `string` | Yes | AI File Translations job identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class DownloadLinkResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  expireIn?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiPrompts.create
+
+`users.aiPrompts.create`
+
+Add AI Prompt (POST /users/&#123;userId&#125;/ai/prompts).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.users.aiPrompts.create({ userId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `name` | `string` | No | AI prompt name |
+| `action` | `pre_translate \| qa_check \| advisor_context_review \| string` | No | AI prompt action, a built-in one or a custom one |
+| `aiProviderId` | `number` | No | AI Provider identifier. Get via [List AI Providers](#operation/api.ai.providers.getMany) |
+| `aiModelId` | `string` | No | Ai Model id. Get via [List AI Provider Models](#operation/api.ai.providers.models.getMany) |
+| `isEnabled` | `boolean` | No | If `aiProviderId` or `aiModelId` is not set, default value would be `false` |
+| `enabledProjectIds` | `number[] \| null` | No | Array of project ids. Get via [List Projects](#operation/api.projects.getMany) |
+| `config` | `object` | No | AI prompt configuration. `basic` mode is deprecated |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  mode: advanced,
+  generateFileSummary?: boolean,
+  glossaryTerms?: boolean,
+  tmSuggestions?: boolean,
+  screenshots?: boolean,
+  prompt: string,
+  otherLanguageTranslations?: {
+    isEnabled?: boolean & boolean,
+    languageIds?: string[]& string[]
+  },
+  retryOnQaIssues?: boolean
+} | {
+  mode: external,
+  identifier: string,
+  key: string,
+  options?: {
+  },
+  retryOnQaIssues?: boolean
+} | {
+  mode: basic,
+  companyDescription?: string,
+  projectDescription?: string,
+  audienceDescription?: string,
+  customPlaceholders?: string[],
+  snippets?: string[],
+  otherLanguageTranslations?: {
+    isEnabled?: boolean,
+    languageIds?: string[]
+  },
+  glossaryTerms?: boolean,
+  tmSuggestions?: boolean,
+  fileContent?: boolean,
+  fileContext?: boolean,
+  generateFileSummary?: boolean,
+  screenshots?: boolean,
+  projectContext?: boolean,
+  publicProjectDescription?: boolean,
+  siblingsStrings?: boolean,
+  retryOnQaIssues?: boolean
+} | {
+  mode: basic,
+  evaluationSteps: string[],
+  customPlaceholders?: string[],
+  snippets?: string[],
+  glossaryTerms?: boolean,
+  tmSuggestions?: boolean,
+  fileContext?: boolean,
+  screenshots?: boolean,
+  projectContext?: boolean,
+  publicProjectDescription?: boolean
+} | {
+  mode: basic,
+  publicProjectDescription?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  action?: string | null,
+  aiProviderId?: number | null | null,
+  aiModelId?: string | null | null,
+  isEnabled?: boolean | null,
+  enabledProjectIds?: number[] | null,
+  config?: {
+  }& (
+    {
+      mode?: string | null,
+      generateFileSummary?: boolean | null,
+      glossaryTerms?: boolean | null,
+      tmSuggestions?: boolean | null,
+      screenshots?: boolean | null,
+      prompt?: string | null,
+      otherLanguageTranslations?: {
+        isEnabled?: boolean & boolean | null,
+        languageIds?: string[]& string[] | null
+      } | null,
+      retryOnQaIssues?: boolean | null
+    } | {
+      mode?: string | null,
+      identifier?: string | null,
+      key?: string | null,
+      options?: {
+      } | null,
+      retryOnQaIssues?: boolean | null
+    } | {
+      mode?: string | null,
+      companyDescription?: string | null,
+      projectDescription?: string | null,
+      audienceDescription?: string | null,
+      customPlaceholders?: string[] | null,
+      snippets?: string[] | null,
+      otherLanguageTranslations?: {
+        isEnabled?: boolean | null,
+        languageIds?: string[] | null
+      } | null,
+      glossaryTerms?: boolean | null,
+      tmSuggestions?: boolean | null,
+      fileContent?: boolean | null,
+      fileContext?: boolean | null,
+      generateFileSummary?: boolean | null,
+      screenshots?: boolean | null,
+      projectContext?: boolean | null,
+      publicProjectDescription?: boolean | null,
+      siblingsStrings?: boolean | null,
+      retryOnQaIssues?: boolean | null
+    } | {
+      mode?: string | null,
+      evaluationSteps?: string[] | null,
+      customPlaceholders?: string[] | null,
+      snippets?: string[] | null,
+      glossaryTerms?: boolean | null,
+      tmSuggestions?: boolean | null,
+      fileContext?: boolean | null,
+      screenshots?: boolean | null,
+      projectContext?: boolean | null,
+      publicProjectDescription?: boolean | null
+    } | {
+      mode?: string | null,
+      publicProjectDescription?: boolean | null
+    }
+  ) | null,
+  promptPreview?: string | null | null,
+  isFineTuningAvailable?: boolean | null,
+  createdBy?: number | null | null,
+  updatedBy?: number | null | null,
+  lastUsedBy?: number | null | null,
+  lastUsedAt?: string | null | null,
+  usageCount?: number | null,
+  createdAt?: any | null,
+  updatedAt?: any | null,
+  webUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiPrompts.delete
+
+`users.aiPrompts.delete`
+
+Delete AI Prompt (DELETE /users/&#123;userId&#125;/ai/prompts/&#123;aiPromptId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.users.aiPrompts.delete({ userId: 1, aiPromptId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiPromptId` | `number` | Yes | AI Prompt identifier. Get via [List AI Prompts](#operation/api.ai.prompts.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## aiPrompts.get
+
+`users.aiPrompts.get`
+
+Get AI Prompt (GET /users/&#123;userId&#125;/ai/prompts/&#123;aiPromptId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiPrompts.get({ userId: 1, aiPromptId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiPromptId` | `number` | Yes | AI Prompt identifier. Get via [List AI Prompts](#operation/api.ai.prompts.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  action?: string | null,
+  aiProviderId?: number | null | null,
+  aiModelId?: string | null | null,
+  isEnabled?: boolean | null,
+  enabledProjectIds?: number[] | null,
+  config?: {
+  }& (
+    {
+      mode?: string | null,
+      generateFileSummary?: boolean | null,
+      glossaryTerms?: boolean | null,
+      tmSuggestions?: boolean | null,
+      screenshots?: boolean | null,
+      prompt?: string | null,
+      otherLanguageTranslations?: {
+        isEnabled?: boolean & boolean | null,
+        languageIds?: string[]& string[] | null
+      } | null,
+      retryOnQaIssues?: boolean | null
+    } | {
+      mode?: string | null,
+      identifier?: string | null,
+      key?: string | null,
+      options?: {
+      } | null,
+      retryOnQaIssues?: boolean | null
+    } | {
+      mode?: string | null,
+      companyDescription?: string | null,
+      projectDescription?: string | null,
+      audienceDescription?: string | null,
+      customPlaceholders?: string[] | null,
+      snippets?: string[] | null,
+      otherLanguageTranslations?: {
+        isEnabled?: boolean | null,
+        languageIds?: string[] | null
+      } | null,
+      glossaryTerms?: boolean | null,
+      tmSuggestions?: boolean | null,
+      fileContent?: boolean | null,
+      fileContext?: boolean | null,
+      generateFileSummary?: boolean | null,
+      screenshots?: boolean | null,
+      projectContext?: boolean | null,
+      publicProjectDescription?: boolean | null,
+      siblingsStrings?: boolean | null,
+      retryOnQaIssues?: boolean | null
+    } | {
+      mode?: string | null,
+      evaluationSteps?: string[] | null,
+      customPlaceholders?: string[] | null,
+      snippets?: string[] | null,
+      glossaryTerms?: boolean | null,
+      tmSuggestions?: boolean | null,
+      fileContext?: boolean | null,
+      screenshots?: boolean | null,
+      projectContext?: boolean | null,
+      publicProjectDescription?: boolean | null
+    } | {
+      mode?: string | null,
+      publicProjectDescription?: boolean | null
+    }
+  ) | null,
+  promptPreview?: string | null | null,
+  isFineTuningAvailable?: boolean | null,
+  createdBy?: number | null | null,
+  updatedBy?: number | null | null,
+  lastUsedBy?: number | null | null,
+  lastUsedAt?: string | null | null,
+  usageCount?: number | null,
+  createdAt?: any | null,
+  updatedAt?: any | null,
+  webUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiPrompts.list
+
+`users.aiPrompts.list`
+
+List AI Prompts (GET /users/&#123;userId&#125;/ai/prompts).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiPrompts.list({ userId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `projectId` | `number` | No | Allows you to filter the prompts available for the specific project. Get via [List Projects](#operation/api.projects.getMany) |
+| `action` | `pre_translate \| qa_check` | No | Allows you to filter the prompts available for the specific action |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    name?: string | null,
+    action?: string | null,
+    aiProviderId?: number | null | null,
+    aiModelId?: string | null | null,
+    isEnabled?: boolean | null,
+    enabledProjectIds?: number[] | null,
+    config?: {
+    }& (
+      {
+        mode?: string | null,
+        generateFileSummary?: boolean | null,
+        glossaryTerms?: boolean | null,
+        tmSuggestions?: boolean | null,
+        screenshots?: boolean | null,
+        prompt?: string | null,
+        otherLanguageTranslations?: {
+          isEnabled?: boolean & boolean | null,
+          languageIds?: string[]& string[] | null
+        } | null,
+        retryOnQaIssues?: boolean | null
+      } | {
+        mode?: string | null,
+        identifier?: string | null,
+        key?: string | null,
+        options?: {
+        } | null,
+        retryOnQaIssues?: boolean | null
+      } | {
+        mode?: string | null,
+        companyDescription?: string | null,
+        projectDescription?: string | null,
+        audienceDescription?: string | null,
+        customPlaceholders?: string[] | null,
+        snippets?: string[] | null,
+        otherLanguageTranslations?: {
+          isEnabled?: boolean | null,
+          languageIds?: string[] | null
+        } | null,
+        glossaryTerms?: boolean | null,
+        tmSuggestions?: boolean | null,
+        fileContent?: boolean | null,
+        fileContext?: boolean | null,
+        generateFileSummary?: boolean | null,
+        screenshots?: boolean | null,
+        projectContext?: boolean | null,
+        publicProjectDescription?: boolean | null,
+        siblingsStrings?: boolean | null,
+        retryOnQaIssues?: boolean | null
+      } | {
+        mode?: string | null,
+        evaluationSteps?: string[] | null,
+        customPlaceholders?: string[] | null,
+        snippets?: string[] | null,
+        glossaryTerms?: boolean | null,
+        tmSuggestions?: boolean | null,
+        fileContext?: boolean | null,
+        screenshots?: boolean | null,
+        projectContext?: boolean | null,
+        publicProjectDescription?: boolean | null
+      } | {
+        mode?: string | null,
+        publicProjectDescription?: boolean | null
+      }
+    ) | null,
+    promptPreview?: string | null | null,
+    isFineTuningAvailable?: boolean | null,
+    createdBy?: number | null | null,
+    updatedBy?: number | null | null,
+    lastUsedBy?: number | null | null,
+    lastUsedAt?: string | null | null,
+    usageCount?: number | null,
+    createdAt?: any | null,
+    updatedAt?: any | null,
+    webUrl?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiPrompts.update
+
+`users.aiPrompts.update`
+
+Edit AI Prompt (PATCH /users/&#123;userId&#125;/ai/prompts/&#123;aiPromptId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.users.aiPrompts.update({ userId: 1, aiPromptId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiPromptId` | `number` | Yes | AI Prompt identifier. Get via [List AI Prompts](#operation/api.ai.prompts.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | test,
+  path: /name | /action | /aiProviderId | /aiModelId | /enabledProjectIds | /config
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  action?: string | null,
+  aiProviderId?: number | null | null,
+  aiModelId?: string | null | null,
+  isEnabled?: boolean | null,
+  enabledProjectIds?: number[] | null,
+  config?: {
+  }& (
+    {
+      mode?: string | null,
+      generateFileSummary?: boolean | null,
+      glossaryTerms?: boolean | null,
+      tmSuggestions?: boolean | null,
+      screenshots?: boolean | null,
+      prompt?: string | null,
+      otherLanguageTranslations?: {
+        isEnabled?: boolean & boolean | null,
+        languageIds?: string[]& string[] | null
+      } | null,
+      retryOnQaIssues?: boolean | null
+    } | {
+      mode?: string | null,
+      identifier?: string | null,
+      key?: string | null,
+      options?: {
+      } | null,
+      retryOnQaIssues?: boolean | null
+    } | {
+      mode?: string | null,
+      companyDescription?: string | null,
+      projectDescription?: string | null,
+      audienceDescription?: string | null,
+      customPlaceholders?: string[] | null,
+      snippets?: string[] | null,
+      otherLanguageTranslations?: {
+        isEnabled?: boolean | null,
+        languageIds?: string[] | null
+      } | null,
+      glossaryTerms?: boolean | null,
+      tmSuggestions?: boolean | null,
+      fileContent?: boolean | null,
+      fileContext?: boolean | null,
+      generateFileSummary?: boolean | null,
+      screenshots?: boolean | null,
+      projectContext?: boolean | null,
+      publicProjectDescription?: boolean | null,
+      siblingsStrings?: boolean | null,
+      retryOnQaIssues?: boolean | null
+    } | {
+      mode?: string | null,
+      evaluationSteps?: string[] | null,
+      customPlaceholders?: string[] | null,
+      snippets?: string[] | null,
+      glossaryTerms?: boolean | null,
+      tmSuggestions?: boolean | null,
+      fileContext?: boolean | null,
+      screenshots?: boolean | null,
+      projectContext?: boolean | null,
+      publicProjectDescription?: boolean | null
+    } | {
+      mode?: string | null,
+      publicProjectDescription?: boolean | null
+    }
+  ) | null,
+  promptPreview?: string | null | null,
+  isFineTuningAvailable?: boolean | null,
+  createdBy?: number | null | null,
+  updatedBy?: number | null | null,
+  lastUsedBy?: number | null | null,
+  lastUsedAt?: string | null | null,
+  usageCount?: number | null,
+  createdAt?: any | null,
+  updatedAt?: any | null,
+  webUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiPromptsClones.create
+
+`users.aiPromptsClones.create`
+
+Clone AI Prompt (POST /users/&#123;userId&#125;/ai/prompts/&#123;aiPromptId&#125;/clones).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.users.aiPromptsClones.create({ userId: 1, aiPromptId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiPromptId` | `number` | Yes | AI Prompt identifier. Get via [List AI Prompts](#operation/api.ai.prompts.getMany) |
+| `name` | `string` | No | AI prompt name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  action?: string | null,
+  aiProviderId?: number | null | null,
+  aiModelId?: string | null | null,
+  isEnabled?: boolean | null,
+  enabledProjectIds?: number[] | null,
+  config?: {
+  }& (
+    {
+      mode?: string | null,
+      generateFileSummary?: boolean | null,
+      glossaryTerms?: boolean | null,
+      tmSuggestions?: boolean | null,
+      screenshots?: boolean | null,
+      prompt?: string | null,
+      otherLanguageTranslations?: {
+        isEnabled?: boolean & boolean | null,
+        languageIds?: string[]& string[] | null
+      } | null,
+      retryOnQaIssues?: boolean | null
+    } | {
+      mode?: string | null,
+      identifier?: string | null,
+      key?: string | null,
+      options?: {
+      } | null,
+      retryOnQaIssues?: boolean | null
+    } | {
+      mode?: string | null,
+      companyDescription?: string | null,
+      projectDescription?: string | null,
+      audienceDescription?: string | null,
+      customPlaceholders?: string[] | null,
+      snippets?: string[] | null,
+      otherLanguageTranslations?: {
+        isEnabled?: boolean | null,
+        languageIds?: string[] | null
+      } | null,
+      glossaryTerms?: boolean | null,
+      tmSuggestions?: boolean | null,
+      fileContent?: boolean | null,
+      fileContext?: boolean | null,
+      generateFileSummary?: boolean | null,
+      screenshots?: boolean | null,
+      projectContext?: boolean | null,
+      publicProjectDescription?: boolean | null,
+      siblingsStrings?: boolean | null,
+      retryOnQaIssues?: boolean | null
+    } | {
+      mode?: string | null,
+      evaluationSteps?: string[] | null,
+      customPlaceholders?: string[] | null,
+      snippets?: string[] | null,
+      glossaryTerms?: boolean | null,
+      tmSuggestions?: boolean | null,
+      fileContext?: boolean | null,
+      screenshots?: boolean | null,
+      projectContext?: boolean | null,
+      publicProjectDescription?: boolean | null
+    } | {
+      mode?: string | null,
+      publicProjectDescription?: boolean | null
+    }
+  ) | null,
+  promptPreview?: string | null | null,
+  isFineTuningAvailable?: boolean | null,
+  createdBy?: number | null | null,
+  updatedBy?: number | null | null,
+  lastUsedBy?: number | null | null,
+  lastUsedAt?: string | null | null,
+  usageCount?: number | null,
+  createdAt?: any | null,
+  updatedAt?: any | null,
+  webUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiPromptsCompletions.create
+
+`users.aiPromptsCompletions.create`
+
+Generate AI Prompt Completion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crowdin.api.users.aiPromptsCompletions.create({
+	userId: 1,
+	aiPromptId: 1,
+	resources: { projectId: 42 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiPromptId` | `number` | Yes | AI Prompt identifier. Get via [List AI Prompts](#operation/api.ai.prompts.getMany) |
+| `resources` | `object` | Yes | AI prompt context resources |
+| `tools` | `object[]` | No | List of AI Tools |
+| `tool_choice` | `string \| object` | No | — |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+{
+  projectId: number,
+  sourceLanguageId?: string,
+  targetLanguageId?: string,
+  stringIds?: number[],
+  overridePromptValues?: {
+    sourceLanguage?: string,
+    targetLanguage?: string,
+    strings?: string,
+    tm?: string,
+    terms?: string,
+    fileName?: string,
+    fileContext?: string,
+    siblingsStrings?: string,
+    projectName?: string,
+    projectDescription?: string,
+    projectPublicDescription?: string,
+    pluralForms?: string,
+    fileContent?: string
+  }
+} | {
+  projectId: number,
+  sourceLanguageId?: string,
+  targetLanguageId?: string,
+  stringIds?: number[],
+  overridePromptValues?: {
+    sourceLanguage?: string,
+    targetLanguage?: string,
+    translationUnits?: string,
+    tm?: string,
+    terms?: string,
+    fileName?: string,
+    fileContext?: string,
+    projectName?: string,
+    projectDescription?: string,
+    projectPublicDescription?: string
+  }
+} | {
+  projectId: number,
+  sourceLanguageId?: string,
+  targetLanguageId?: string,
+  stringIds?: number[],
+  overridePromptValues?: {
+    sourceLanguage?: string,
+    targetLanguage?: string,
+    strings?: string,
+    tm?: string,
+    terms?: string,
+    fileName?: string,
+    fileContext?: string,
+    siblingsStrings?: string,
+    projectName?: string,
+    projectDescription?: string,
+    projectPublicDescription?: string,
+    fileContent?: string,
+    filteredStrings?: string
+  },
+  customInstruction?: string
+}
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  tool?: {
+    type: function,
+    function: {
+      description?: string,
+      name: string,
+      parameters?: {
+      }
+    }
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+string | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    aiPromptId?: number | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null,
+  eta?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiPromptsCompletions.delete
+
+`users.aiPromptsCompletions.delete`
+
+Cancel AI Prompt Completion.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.users.aiPromptsCompletions.delete({ userId: 1, aiPromptId: 1, completionId: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiPromptId` | `number` | Yes | AI Prompt identifier. Get via [List AI Prompts](#operation/api.ai.prompts.getMany) |
+| `completionId` | `string` | Yes | Ai Prompt Completion Identifier. [Add AI Prompt Completions Job](#operation/api.ai.prompts.completions.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## aiPromptsCompletions.download
+
+`users.aiPromptsCompletions.download`
+
+Download AI Prompt Completion.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiPromptsCompletions.download({ userId: 1, aiPromptId: 1, completionId: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiPromptId` | `number` | Yes | AI Prompt identifier. Get via [List AI Prompts](#operation/api.ai.prompts.getMany) |
+| `completionId` | `string` | Yes | Ai Prompt Completion Identifier. [Add AI Prompt Completions Job](#operation/api.ai.prompts.completions.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class DownloadLinkResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  expireIn?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiPromptsCompletions.get
+
+`users.aiPromptsCompletions.get`
+
+Get AI Prompt Completion Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiPromptsCompletions.get({ userId: 1, aiPromptId: 1, completionId: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiPromptId` | `number` | Yes | AI Prompt identifier. Get via [List AI Prompts](#operation/api.ai.prompts.getMany) |
+| `completionId` | `string` | Yes | Ai Prompt Completion Identifier. [Add AI Prompt Completions Job](#operation/api.ai.prompts.completions.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    aiPromptId?: number | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null,
+  eta?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiPromptsFineTuningDatasets.create
+
+`users.aiPromptsFineTuningDatasets.create`
+
+Generate AI Prompt Fine-Tuning Dataset.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crowdin.api.users.aiPromptsFineTuningDatasets.create({ userId: 1, aiPromptId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiPromptId` | `number` | Yes | AI Prompt identifier. Get via [List AI Prompts](#operation/api.ai.prompts.getMany) |
+| `projectIds` | `number[]` | No | Project identifiers from which the dataset will be generated. Get via [List Projects](#operation/api.projects.getMany). __Note__: Required if `tmIds` are not specified. |
+| `tmIds` | `number[]` | No | TM identifiers from which the dataset will be generated. Get via [List TMs](#operation/api.tms.getMany). __Note__: This parameter is not supported for the prompt with the external configuration. |
+| `purpose` | `training \| validation` | No | Purpose of the dataset |
+| `dateFrom` | `string` | No | Start date for dataset generation |
+| `dateTo` | `string` | No | End date for dataset generation |
+| `maxFileSize` | `number` | No | Maximum dataset file size in bytes. __Note__: If not provided, default limits based on the model will be applied |
+| `minExamplesCount` | `number` | No | Minimum number of examples in the dataset. __Note__: If not provided, default limits based on the model will be applied |
+| `maxExamplesCount` | `number` | No | Maximum number of examples in the dataset. __Note__: If not provided, default limits based on the model will be applied |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    projectIds?: number[] | null | null,
+    tmIds?: number[] | null | null,
+    purpose?: string | null,
+    dateFrom?: string | null | null,
+    dateTo?: string | null | null,
+    maxFileSize?: number | null | null,
+    minExamplesCount?: number | null | null,
+    maxExamplesCount?: number | null | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiPromptsFineTuningDatasets.download
+
+`users.aiPromptsFineTuningDatasets.download`
+
+Download AI Prompt Fine-Tuning Dataset.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiPromptsFineTuningDatasets.download({ userId: 1, aiPromptId: 1, jobIdentifier: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiPromptId` | `number` | Yes | AI Prompt identifier. Get via [List AI Prompts](#operation/api.ai.prompts.getMany) |
+| `jobIdentifier` | `string` | Yes | AI Prompt Fine-Tuning Dataset Generation Identifier, consists of 36 characters. Get via [Generate AI Prompt Fine-Tuning Dataset](#operation/api.ai.prompts.fine-tuning.datasets.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class DownloadLinkResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  expireIn?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiPromptsFineTuningDatasets.get
+
+`users.aiPromptsFineTuningDatasets.get`
+
+Get AI Prompt Fine-Tuning Dataset Generation Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiPromptsFineTuningDatasets.get({ userId: 1, aiPromptId: 1, jobIdentifier: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiPromptId` | `number` | Yes | AI Prompt identifier. Get via [List AI Prompts](#operation/api.ai.prompts.getMany) |
+| `jobIdentifier` | `string` | Yes | AI Prompt Fine-Tuning Dataset Generation Identifier, consists of 36 characters. Get via [Generate AI Prompt Fine-Tuning Dataset](#operation/api.ai.prompts.fine-tuning.datasets.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    projectIds?: number[] | null | null,
+    tmIds?: number[] | null | null,
+    purpose?: string | null,
+    dateFrom?: string | null | null,
+    dateTo?: string | null | null,
+    maxFileSize?: number | null | null,
+    minExamplesCount?: number | null | null,
+    maxExamplesCount?: number | null | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiPromptsFineTuningJobs.create
+
+`users.aiPromptsFineTuningJobs.create`
+
+Create AI Prompt Fine-Tuning Job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crowdin.api.users.aiPromptsFineTuningJobs.create({
+	userId: 1,
+	aiPromptId: 1,
+	trainingOptions: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiPromptId` | `number` | Yes | AI Prompt identifier. Get via [List AI Prompts](#operation/api.ai.prompts.getMany) |
+| `dryRun` | `boolean` | No | Simulate the fine-tuning of job creation without actually creating them |
+| `hyperparameters` | `object` | No | The hyperparameters used for the fine-tuning job. |
+| `trainingOptions` | `object` | Yes | Options for generating the training dataset. |
+| `validationOptions` | `object` | No | Options for generating the validation dataset. |
+
+<AccordionGroup>
+<Accordion title="hyperparameters full type">
+
+```text
+{
+  batchSize?: number,
+  learningRateMultiplier?: number,
+  nEpochs?: number
+}
+```
+</Accordion>
+
+<Accordion title="trainingOptions full type">
+
+```text
+{
+  projectIds?: number[],
+  tmIds?: number[],
+  dateFrom?: string,
+  dateTo?: string,
+  maxFileSize?: number,
+  minExamplesCount?: number,
+  maxExamplesCount?: number
+}
+```
+</Accordion>
+
+<Accordion title="validationOptions full type">
+
+```text
+{
+  projectIds?: number[],
+  tmIds?: number[],
+  dateFrom?: string,
+  dateTo?: string,
+  maxFileSize?: number,
+  minExamplesCount?: number,
+  maxExamplesCount?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    dryRun?: boolean | null,
+    aiPromptId?: number | null,
+    hyperparameters?: {
+      batchSize?: number | null | null,
+      learningRateMultiplier?: number | null | null,
+      nEpochs?: number | null | null
+    } | null | null,
+    trainingOptions?: {
+      projectIds?: number[] | null | null,
+      tmIds?: number[] | null | null,
+      dateFrom?: string | null | null,
+      dateTo?: string | null | null,
+      maxFileSize?: number | null | null,
+      minExamplesCount?: number | null | null,
+      maxExamplesCount?: number | null | null
+    } | null,
+    validationOptions?: {
+      projectIds?: number[] | null | null,
+      tmIds?: number[] | null | null,
+      dateFrom?: string | null | null,
+      dateTo?: string | null | null,
+      maxFileSize?: number | null | null,
+      minExamplesCount?: number | null | null,
+      maxExamplesCount?: number | null | null
+    } | null | null,
+    baseModel?: string | null | null,
+    fineTunedModel?: string | null | null,
+    trainedTokensCount?: number | null | null,
+    trainingDatasetUrl?: string | null | null,
+    validationDatasetUrl?: string | null | null,
+    metadata?: {
+      cost?: number | null,
+      costCurrency?: string | null
+    } | null | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiPromptsFineTuningJobs.get
+
+`users.aiPromptsFineTuningJobs.get`
+
+Get AI Prompt Fine-Tuning Job Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiPromptsFineTuningJobs.get({ userId: 1, aiPromptId: 1, jobIdentifier: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiPromptId` | `number` | Yes | AI Prompt identifier. Get via [List AI Prompts](#operation/api.ai.prompts.getMany) |
+| `jobIdentifier` | `string` | Yes | AI Prompt Fine-Tuning Job Identifier, consists of 36 characters. Get via [Create AI Prompt Fine-Tuning Job](#operation/api.ai.prompts.fine-tuning.jobs.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    dryRun?: boolean | null,
+    aiPromptId?: number | null,
+    hyperparameters?: {
+      batchSize?: number | null | null,
+      learningRateMultiplier?: number | null | null,
+      nEpochs?: number | null | null
+    } | null | null,
+    trainingOptions?: {
+      projectIds?: number[] | null | null,
+      tmIds?: number[] | null | null,
+      dateFrom?: string | null | null,
+      dateTo?: string | null | null,
+      maxFileSize?: number | null | null,
+      minExamplesCount?: number | null | null,
+      maxExamplesCount?: number | null | null
+    } | null,
+    validationOptions?: {
+      projectIds?: number[] | null | null,
+      tmIds?: number[] | null | null,
+      dateFrom?: string | null | null,
+      dateTo?: string | null | null,
+      maxFileSize?: number | null | null,
+      minExamplesCount?: number | null | null,
+      maxExamplesCount?: number | null | null
+    } | null | null,
+    baseModel?: string | null | null,
+    fineTunedModel?: string | null | null,
+    trainedTokensCount?: number | null | null,
+    trainingDatasetUrl?: string | null | null,
+    validationDatasetUrl?: string | null | null,
+    metadata?: {
+      cost?: number | null,
+      costCurrency?: string | null
+    } | null | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiPromptsFineTuningJobs.list
+
+`users.aiPromptsFineTuningJobs.list`
+
+List AI Prompt Fine-Tuning Jobs.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiPromptsFineTuningJobs.list({ userId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `statuses` | `string` | No | Filter the collection by the specified status. It can be one status or a list of comma-separated ones. Possible values: `created`, `in_progress`, `canceled`, `failed`, `finished` |
+| `orderBy` | `createdAt \| updatedAt \| startedAt \| finishedAt` | No | Read more about [sorting rules](#section/Introduction/Sorting) |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    identifier?: string | null,
+    status?: string | null,
+    progress?: number | null,
+    attributes?: {
+      dryRun?: boolean | null,
+      aiPromptId?: number | null,
+      hyperparameters?: {
+        batchSize?: number | null | null,
+        learningRateMultiplier?: number | null | null,
+        nEpochs?: number | null | null
+      } | null | null,
+      trainingOptions?: {
+        projectIds?: number[] | null | null,
+        tmIds?: number[] | null | null,
+        dateFrom?: string | null | null,
+        dateTo?: string | null | null,
+        maxFileSize?: number | null | null,
+        minExamplesCount?: number | null | null,
+        maxExamplesCount?: number | null | null
+      } | null,
+      validationOptions?: {
+        projectIds?: number[] | null | null,
+        tmIds?: number[] | null | null,
+        dateFrom?: string | null | null,
+        dateTo?: string | null | null,
+        maxFileSize?: number | null | null,
+        minExamplesCount?: number | null | null,
+        maxExamplesCount?: number | null | null
+      } | null | null,
+      baseModel?: string | null | null,
+      fineTunedModel?: string | null | null,
+      trainedTokensCount?: number | null | null,
+      trainingDatasetUrl?: string | null | null,
+      validationDatasetUrl?: string | null | null,
+      metadata?: {
+        cost?: number | null,
+        costCurrency?: string | null
+      } | null | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    startedAt?: string | null | null,
+    finishedAt?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiPromptsFineTuningJobsEvents.list
+
+`users.aiPromptsFineTuningJobsEvents.list`
+
+List AI Prompt Fine-Tuning Events.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiPromptsFineTuningJobsEvents.list({ userId: 1, aiPromptId: 1, jobIdentifier: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiPromptId` | `number` | Yes | AI Prompt identifier. Get via [List AI Prompts](#operation/api.ai.prompts.getMany) |
+| `jobIdentifier` | `string` | Yes | AI Prompt Fine-Tuning Job Identifier, consists of 36 characters. Get via [Create AI Prompt Fine-Tuning Job](#operation/api.ai.prompts.fine-tuning.jobs.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null,
+    message?: string | null,
+    data?: {
+      step?: number | null,
+      totalSteps?: number | null,
+      trainingLoss?: number | null,
+      validationLoss?: number | null | null,
+      fullValidationLoss?: number | null | null
+    } | null | null,
+    createdAt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiProviders.create
+
+`users.aiProviders.create`
+
+Add AI Provider (POST /users/&#123;userId&#125;/ai/providers).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crowdin.api.users.aiProviders.create({ userId: 1, name: 'Checkout', type: 'open_ai' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `name` | `string` | Yes | AI provider name |
+| `type` | `open_ai \| azure_open_ai \| google_gemini \| google_gemini_ai_studio \| mistral_ai \| anthropic \| x_ai \| watsonx \| deepseek \| microsoft_foundry \| custom_ai` | Yes | AI provider type |
+| `credentials` | `object` | No | User’s own AI provider credentials. __Note__: Use only if `useSystemCredentials` is set to false. |
+| `config` | `object` | No | AI provider configuration |
+| `isEnabled` | `boolean` | No | Defines whether to AI provider is enabled. |
+| `useSystemCredentials` | `boolean` | No | Enables the paid service AI provider via Crowdin. __Note__: Set to true if `credentials` is not provided. Not supported for `custom_ai`, `x_ai`, `watsonx`, `deepseek`, `microsoft_foundry` and `google_gemini_ai_studio` types. |
+
+<AccordionGroup>
+<Accordion title="credentials full type">
+
+```text
+{
+  apiKey: string,
+  baseUrl?: string,
+  headers?: Record<string, string>,
+  sendCustomHeadersOnly?: boolean
+} | {
+  resourceName: string,
+  apiKey: string,
+  deploymentName: string,
+  apiVersion: string,
+  baseUrl?: string,
+  headers?: Record<string, string>,
+  sendCustomHeadersOnly?: boolean
+} | {
+  project: string,
+  region: string,
+  serviceAccountKey?: {
+  },
+  workloadIdentityFederationAudience?: string,
+  serviceAccountEmail?: string,
+  baseUrl?: string,
+  headers?: Record<string, string>,
+  sendCustomHeadersOnly?: boolean
+} | {
+  apiKey: string,
+  baseUrl?: string,
+  headers?: Record<string, string>,
+  sendCustomHeadersOnly?: boolean
+} | {
+  apiKey: string,
+  baseUrl?: string,
+  headers?: Record<string, string>,
+  sendCustomHeadersOnly?: boolean
+} | {
+  apiKey: string,
+  baseUrl?: string,
+  headers?: Record<string, string>,
+  sendCustomHeadersOnly?: boolean
+} | {
+  apiKey: string,
+  baseUrl?: string,
+  headers?: Record<string, string>,
+  sendCustomHeadersOnly?: boolean
+} | {
+  apiKey: string,
+  projectId: string,
+  region: string,
+  baseUrl?: string,
+  headers?: Record<string, string>,
+  sendCustomHeadersOnly?: boolean
+} | {
+  apiKey: string,
+  baseUrl?: string,
+  headers?: Record<string, string>,
+  sendCustomHeadersOnly?: boolean
+} | {
+  deployments: {
+    deploymentName: string,
+    targetUri: string,
+    apiKey: string
+  }[],
+  headers?: Record<string, string>,
+  sendCustomHeadersOnly?: boolean
+} | {
+  identifier: string,
+  key: string
+}
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  actionRules?: {
+    action?: string & (pre_translate | qa_check),
+    availableAiModelIds?: string[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  credentials?: {
+    apiKey?: string | null,
+    baseUrl?: string | null,
+    headers?: Record<string, string> | null,
+    sendCustomHeadersOnly?: boolean | null
+  } | {
+    resourceName?: string | null,
+    apiKey?: string | null,
+    deploymentName?: string | null,
+    apiVersion?: string | null,
+    baseUrl?: string | null,
+    headers?: Record<string, string> | null,
+    sendCustomHeadersOnly?: boolean | null
+  } | {
+    project?: string | null,
+    region?: string | null,
+    serviceAccountKey?: {
+    } | null,
+    workloadIdentityFederationAudience?: string | null,
+    serviceAccountEmail?: string | null,
+    baseUrl?: string | null,
+    headers?: Record<string, string> | null,
+    sendCustomHeadersOnly?: boolean | null
+  } | {
+    apiKey?: string | null,
+    baseUrl?: string | null,
+    headers?: Record<string, string> | null,
+    sendCustomHeadersOnly?: boolean | null
+  } | {
+    apiKey?: string | null,
+    baseUrl?: string | null,
+    headers?: Record<string, string> | null,
+    sendCustomHeadersOnly?: boolean | null
+  } | {
+    apiKey?: string | null,
+    baseUrl?: string | null,
+    headers?: Record<string, string> | null,
+    sendCustomHeadersOnly?: boolean | null
+  } | {
+    apiKey?: string | null,
+    projectId?: string | null,
+    region?: string | null,
+    baseUrl?: string | null,
+    headers?: Record<string, string> | null,
+    sendCustomHeadersOnly?: boolean | null
+  } | {
+    apiKey?: string | null,
+    baseUrl?: string | null,
+    headers?: Record<string, string> | null,
+    sendCustomHeadersOnly?: boolean | null
+  } | {
+    deployments?: {
+      deploymentName?: string | null,
+      targetUri?: string | null,
+      apiKey?: string | null
+    }[] | null,
+    headers?: Record<string, string> | null,
+    sendCustomHeadersOnly?: boolean | null
+  } | {
+    identifier?: string | null,
+    key?: string | null
+  } | null | null,
+  config?: {
+    actionRules?: {
+      action?: string & string | null,
+      availableAiModelIds?: string[] | null
+    }[] | null
+  } | null,
+  isEnabled?: boolean | null,
+  autoDisabledReason?: string | null | null,
+  autoDisabledAt?: string | null | null,
+  useSystemCredentials?: boolean | null,
+  createdAt?: any | null,
+  updatedAt?: any | null,
+  promptsCount?: number | null,
+  webUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiProviders.delete
+
+`users.aiProviders.delete`
+
+Delete AI Provider (DELETE /users/&#123;userId&#125;/ai/providers/&#123;aiProviderId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.users.aiProviders.delete({ userId: 1, aiProviderId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiProviderId` | `number` | Yes | AI Provider identifier. Get via [List AI Providers](#operation/api.ai.providers.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## aiProviders.get
+
+`users.aiProviders.get`
+
+Get AI Provider (GET /users/&#123;userId&#125;/ai/providers/&#123;aiProviderId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiProviders.get({ userId: 1, aiProviderId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiProviderId` | `number` | Yes | AI Provider identifier. Get via [List AI Providers](#operation/api.ai.providers.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  credentials?: {
+    apiKey?: string | null,
+    baseUrl?: string | null,
+    headers?: Record<string, string> | null,
+    sendCustomHeadersOnly?: boolean | null
+  } | {
+    resourceName?: string | null,
+    apiKey?: string | null,
+    deploymentName?: string | null,
+    apiVersion?: string | null,
+    baseUrl?: string | null,
+    headers?: Record<string, string> | null,
+    sendCustomHeadersOnly?: boolean | null
+  } | {
+    project?: string | null,
+    region?: string | null,
+    serviceAccountKey?: {
+    } | null,
+    workloadIdentityFederationAudience?: string | null,
+    serviceAccountEmail?: string | null,
+    baseUrl?: string | null,
+    headers?: Record<string, string> | null,
+    sendCustomHeadersOnly?: boolean | null
+  } | {
+    apiKey?: string | null,
+    baseUrl?: string | null,
+    headers?: Record<string, string> | null,
+    sendCustomHeadersOnly?: boolean | null
+  } | {
+    apiKey?: string | null,
+    baseUrl?: string | null,
+    headers?: Record<string, string> | null,
+    sendCustomHeadersOnly?: boolean | null
+  } | {
+    apiKey?: string | null,
+    baseUrl?: string | null,
+    headers?: Record<string, string> | null,
+    sendCustomHeadersOnly?: boolean | null
+  } | {
+    apiKey?: string | null,
+    projectId?: string | null,
+    region?: string | null,
+    baseUrl?: string | null,
+    headers?: Record<string, string> | null,
+    sendCustomHeadersOnly?: boolean | null
+  } | {
+    apiKey?: string | null,
+    baseUrl?: string | null,
+    headers?: Record<string, string> | null,
+    sendCustomHeadersOnly?: boolean | null
+  } | {
+    deployments?: {
+      deploymentName?: string | null,
+      targetUri?: string | null,
+      apiKey?: string | null
+    }[] | null,
+    headers?: Record<string, string> | null,
+    sendCustomHeadersOnly?: boolean | null
+  } | {
+    identifier?: string | null,
+    key?: string | null
+  } | null | null,
+  config?: {
+    actionRules?: {
+      action?: string & string | null,
+      availableAiModelIds?: string[] | null
+    }[] | null
+  } | null,
+  isEnabled?: boolean | null,
+  autoDisabledReason?: string | null | null,
+  autoDisabledAt?: string | null | null,
+  useSystemCredentials?: boolean | null,
+  createdAt?: any | null,
+  updatedAt?: any | null,
+  promptsCount?: number | null,
+  webUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiProviders.list
+
+`users.aiProviders.list`
+
+List AI Providers (GET /users/&#123;userId&#125;/ai/providers).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiProviders.list({ userId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    name?: string | null,
+    type?: string | null,
+    credentials?: {
+      apiKey?: string | null,
+      baseUrl?: string | null,
+      headers?: Record<string, string> | null,
+      sendCustomHeadersOnly?: boolean | null
+    } | {
+      resourceName?: string | null,
+      apiKey?: string | null,
+      deploymentName?: string | null,
+      apiVersion?: string | null,
+      baseUrl?: string | null,
+      headers?: Record<string, string> | null,
+      sendCustomHeadersOnly?: boolean | null
+    } | {
+      project?: string | null,
+      region?: string | null,
+      serviceAccountKey?: {
+      } | null,
+      workloadIdentityFederationAudience?: string | null,
+      serviceAccountEmail?: string | null,
+      baseUrl?: string | null,
+      headers?: Record<string, string> | null,
+      sendCustomHeadersOnly?: boolean | null
+    } | {
+      apiKey?: string | null,
+      baseUrl?: string | null,
+      headers?: Record<string, string> | null,
+      sendCustomHeadersOnly?: boolean | null
+    } | {
+      apiKey?: string | null,
+      baseUrl?: string | null,
+      headers?: Record<string, string> | null,
+      sendCustomHeadersOnly?: boolean | null
+    } | {
+      apiKey?: string | null,
+      baseUrl?: string | null,
+      headers?: Record<string, string> | null,
+      sendCustomHeadersOnly?: boolean | null
+    } | {
+      apiKey?: string | null,
+      projectId?: string | null,
+      region?: string | null,
+      baseUrl?: string | null,
+      headers?: Record<string, string> | null,
+      sendCustomHeadersOnly?: boolean | null
+    } | {
+      apiKey?: string | null,
+      baseUrl?: string | null,
+      headers?: Record<string, string> | null,
+      sendCustomHeadersOnly?: boolean | null
+    } | {
+      deployments?: {
+        deploymentName?: string | null,
+        targetUri?: string | null,
+        apiKey?: string | null
+      }[] | null,
+      headers?: Record<string, string> | null,
+      sendCustomHeadersOnly?: boolean | null
+    } | {
+      identifier?: string | null,
+      key?: string | null
+    } | null | null,
+    config?: {
+      actionRules?: {
+        action?: string & string | null,
+        availableAiModelIds?: string[] | null
+      }[] | null
+    } | null,
+    isEnabled?: boolean | null,
+    autoDisabledReason?: string | null | null,
+    autoDisabledAt?: string | null | null,
+    useSystemCredentials?: boolean | null,
+    createdAt?: any | null,
+    updatedAt?: any | null,
+    promptsCount?: number | null,
+    webUrl?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiProviders.update
+
+`users.aiProviders.update`
+
+Edit AI Provider (PATCH /users/&#123;userId&#125;/ai/providers/&#123;aiProviderId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.users.aiProviders.update({ userId: 1, aiProviderId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiProviderId` | `number` | Yes | AI Provider identifier. Get via [List AI Providers](#operation/api.ai.providers.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | test,
+  path: /name | /type | /credentials | /credentials/headers | /credentials/sendCustomHeadersOnly | /config | /isEnabled | /useSystemCredentials
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: string | null,
+  credentials?: {
+    apiKey?: string | null,
+    baseUrl?: string | null,
+    headers?: Record<string, string> | null,
+    sendCustomHeadersOnly?: boolean | null
+  } | {
+    resourceName?: string | null,
+    apiKey?: string | null,
+    deploymentName?: string | null,
+    apiVersion?: string | null,
+    baseUrl?: string | null,
+    headers?: Record<string, string> | null,
+    sendCustomHeadersOnly?: boolean | null
+  } | {
+    project?: string | null,
+    region?: string | null,
+    serviceAccountKey?: {
+    } | null,
+    workloadIdentityFederationAudience?: string | null,
+    serviceAccountEmail?: string | null,
+    baseUrl?: string | null,
+    headers?: Record<string, string> | null,
+    sendCustomHeadersOnly?: boolean | null
+  } | {
+    apiKey?: string | null,
+    baseUrl?: string | null,
+    headers?: Record<string, string> | null,
+    sendCustomHeadersOnly?: boolean | null
+  } | {
+    apiKey?: string | null,
+    baseUrl?: string | null,
+    headers?: Record<string, string> | null,
+    sendCustomHeadersOnly?: boolean | null
+  } | {
+    apiKey?: string | null,
+    baseUrl?: string | null,
+    headers?: Record<string, string> | null,
+    sendCustomHeadersOnly?: boolean | null
+  } | {
+    apiKey?: string | null,
+    projectId?: string | null,
+    region?: string | null,
+    baseUrl?: string | null,
+    headers?: Record<string, string> | null,
+    sendCustomHeadersOnly?: boolean | null
+  } | {
+    apiKey?: string | null,
+    baseUrl?: string | null,
+    headers?: Record<string, string> | null,
+    sendCustomHeadersOnly?: boolean | null
+  } | {
+    deployments?: {
+      deploymentName?: string | null,
+      targetUri?: string | null,
+      apiKey?: string | null
+    }[] | null,
+    headers?: Record<string, string> | null,
+    sendCustomHeadersOnly?: boolean | null
+  } | {
+    identifier?: string | null,
+    key?: string | null
+  } | null | null,
+  config?: {
+    actionRules?: {
+      action?: string & string | null,
+      availableAiModelIds?: string[] | null
+    }[] | null
+  } | null,
+  isEnabled?: boolean | null,
+  autoDisabledReason?: string | null | null,
+  autoDisabledAt?: string | null | null,
+  useSystemCredentials?: boolean | null,
+  createdAt?: any | null,
+  updatedAt?: any | null,
+  promptsCount?: number | null,
+  webUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiProvidersGateway.create
+
+`users.aiProvidersGateway.create`
+
+AI Gateway POST (POST /users/&#123;userId&#125;/ai/providers/&#123;aiProviderId&#125;/gateway/&#123;path&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.users.aiProvidersGateway.create({ userId: 1, aiProviderId: 1, path: 'chat/completions' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiProviderId` | `number` | Yes | AI Provider identifier. Get via [List AI Providers](#operation/api.ai.providers.getMany) |
+| `path` | `string` | Yes | Raw provider API path after `/gateway/`. This is a multi-segment path and may contain slashes (e.g. `chat/completions`, `messages`, `models/gemini-pro:generateContent`). Router pattern: `{path:.+}`. __Note:__ Only inference endpoints with AI usage tracking and free metadata endpoints of the provider type are accepted, each with its own HTTP method. Any other method and path is rejected with `pathNotAllowed`, and the error lists the supported endpoints |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## aiProvidersGateway.delete
+
+`users.aiProvidersGateway.delete`
+
+AI Gateway DELETE (DELETE /users/&#123;userId&#125;/ai/providers/&#123;aiProviderId&#125;/gateway/&#123;path&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.users.aiProvidersGateway.delete({ userId: 1, aiProviderId: 1, path: 'chat/completions' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiProviderId` | `number` | Yes | AI Provider identifier. Get via [List AI Providers](#operation/api.ai.providers.getMany) |
+| `path` | `string` | Yes | Raw provider API path after `/gateway/`. This is a multi-segment path and may contain slashes (e.g. `chat/completions`, `messages`, `models/gemini-pro:generateContent`). Router pattern: `{path:.+}`. __Note:__ Only inference endpoints with AI usage tracking and free metadata endpoints of the provider type are accepted, each with its own HTTP method. Any other method and path is rejected with `pathNotAllowed`, and the error lists the supported endpoints |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## aiProvidersGateway.get
+
+`users.aiProvidersGateway.get`
+
+AI Gateway GET (GET /users/&#123;userId&#125;/ai/providers/&#123;aiProviderId&#125;/gateway/&#123;path&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiProvidersGateway.get({ userId: 1, aiProviderId: 1, path: 'chat/completions' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiProviderId` | `number` | Yes | AI Provider identifier. Get via [List AI Providers](#operation/api.ai.providers.getMany) |
+| `path` | `string` | Yes | Raw provider API path after `/gateway/`. This is a multi-segment path and may contain slashes (e.g. `chat/completions`, `messages`, `models/gemini-pro:generateContent`). Router pattern: `{path:.+}`. __Note:__ Only inference endpoints with AI usage tracking and free metadata endpoints of the provider type are accepted, each with its own HTTP method. Any other method and path is rejected with `pathNotAllowed`, and the error lists the supported endpoints |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## aiProvidersGateway.replace
+
+`users.aiProvidersGateway.replace`
+
+AI Gateway PUT (PUT /users/&#123;userId&#125;/ai/providers/&#123;aiProviderId&#125;/gateway/&#123;path&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.users.aiProvidersGateway.replace({ userId: 1, aiProviderId: 1, path: 'chat/completions' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiProviderId` | `number` | Yes | AI Provider identifier. Get via [List AI Providers](#operation/api.ai.providers.getMany) |
+| `path` | `string` | Yes | Raw provider API path after `/gateway/`. This is a multi-segment path and may contain slashes (e.g. `chat/completions`, `messages`, `models/gemini-pro:generateContent`). Router pattern: `{path:.+}`. __Note:__ Only inference endpoints with AI usage tracking and free metadata endpoints of the provider type are accepted, each with its own HTTP method. Any other method and path is rejected with `pathNotAllowed`, and the error lists the supported endpoints |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## aiProvidersGateway.update
+
+`users.aiProvidersGateway.update`
+
+AI Gateway PATCH (PATCH /users/&#123;userId&#125;/ai/providers/&#123;aiProviderId&#125;/gateway/&#123;path&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.users.aiProvidersGateway.update({ userId: 1, aiProviderId: 1, path: 'chat/completions' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiProviderId` | `number` | Yes | AI Provider identifier. Get via [List AI Providers](#operation/api.ai.providers.getMany) |
+| `path` | `string` | Yes | Raw provider API path after `/gateway/`. This is a multi-segment path and may contain slashes (e.g. `chat/completions`, `messages`, `models/gemini-pro:generateContent`). Router pattern: `{path:.+}`. __Note:__ Only inference endpoints with AI usage tracking and free metadata endpoints of the provider type are accepted, each with its own HTTP method. Any other method and path is rejected with `pathNotAllowed`, and the error lists the supported endpoints |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## aiProvidersModels.list
+
+`users.aiProvidersModels.list`
+
+List AI Provider Models.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiProvidersModels.list({ userId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    provider?: string | null | null,
+    providerName?: string | null | null,
+    providerId?: number | null | null,
+    contextWindow?: number | null | null,
+    maxOutputTokens?: number | null | null,
+    supportsStreaming?: boolean | null | null,
+    supportsFunctionCalling?: boolean | null | null,
+    supportsJsonMode?: boolean | null | null,
+    supportsJsonSchema?: boolean | null | null,
+    supportsVision?: boolean | null | null,
+    isCompatibleWithAiLimit?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiProvidersModels.listByProvider
+
+`users.aiProvidersModels.listByProvider`
+
+List AI Provider Models.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiProvidersModels.listByProvider({ userId: 1, aiProviderId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiProviderId` | `number` | Yes | AI Provider identifier. Get via [List AI Providers](#operation/api.ai.providers.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    provider?: string | null | null,
+    providerName?: string | null | null,
+    providerId?: number | null | null,
+    contextWindow?: number | null | null,
+    maxOutputTokens?: number | null | null,
+    supportsStreaming?: boolean | null | null,
+    supportsFunctionCalling?: boolean | null | null,
+    supportsJsonMode?: boolean | null | null,
+    supportsJsonSchema?: boolean | null | null,
+    supportsVision?: boolean | null | null,
+    isCompatibleWithAiLimit?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiProvidersSupportedModels.list
+
+`users.aiProvidersSupportedModels.list`
+
+List Supported AI Provider Models.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiProvidersSupportedModels.list({ userId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+| `providerType` | `string` | No | Filter by provider type |
+| `enabled` | `boolean` | No | Filter by enabled providers |
+| `orderBy` | `knowledgeCutoff \| releaseDate` | No | Read more about [sorting rules](#section/Introduction/Sorting) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    providerId?: number | null | null,
+    providerType?: string | null,
+    providerName?: string | null,
+    id?: string | null,
+    displayName?: string | null,
+    dialect?: string | null | null,
+    supportReasoning?: boolean | null,
+    intelligence?: number | null,
+    speed?: number | null,
+    price?: {
+      input?: number | null,
+      output?: number | null
+    } | null,
+    modalities?: {
+      input?: {
+        text?: boolean | null,
+        image?: boolean | null,
+        audio?: boolean | null
+      } | null,
+      output?: {
+        text?: boolean | null,
+        image?: boolean | null,
+        audio?: boolean | null
+      } | null
+    } | null,
+    contextWindow?: number | null,
+    maxOutputTokens?: number | null,
+    knowledgeCutoff?: string | null | null,
+    releaseDate?: string | null | null,
+    features?: {
+      streaming?: boolean | null,
+      structuredOutput?: boolean | null,
+      functionCalling?: boolean | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiReports.create
+
+`users.aiReports.create`
+
+Generate AI Report (POST /users/&#123;userId&#125;/ai/reports).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.users.aiReports.create({
+	userId: 1,
+	type: 'tokens-usage-raw-data',
+	schema: { dateFrom: '2024-01-23T07:00:14+00:00', dateTo: '2024-09-27T07:00:14+00:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `type` | `tokens-usage-raw-data \| costs-by-users` | Yes | — |
+| `schema` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+  dateFrom: string,
+  dateTo: string,
+  format?: json | csv,
+  projectIds?: number[],
+  promptIds?: number[],
+  userIds?: number[],
+  languageIds?: string[]
+} | {
+  dateFrom: string,
+  dateTo: string,
+  format?: json | csv,
+  projectIds?: number[],
+  promptIds?: number[],
+  userIds?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Generate AI Report Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    format?: string | null,
+    reportType?: string | null,
+    schema?: {
+    } | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null,
+  eta?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiReports.download
+
+`users.aiReports.download`
+
+Download AI Report (GET /users/&#123;userId&#125;/ai/reports/&#123;aiReportId&#125;/download).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiReports.download({ userId: 1, aiReportId: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiReportId` | `string` | Yes | AI Report Identifier, consists of 36 characters |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class DownloadLinkResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  expireIn?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiReports.get
+
+`users.aiReports.get`
+
+Check AI Report Generation Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiReports.get({ userId: 1, aiReportId: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiReportId` | `string` | Yes | AI Report Identifier, consists of 36 characters |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Generate AI Report Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    format?: string | null,
+    reportType?: string | null,
+    schema?: {
+    } | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null,
+  eta?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiRequestLogs.list
+
+`users.aiRequestLogs.list`
+
+List AI Request Logs.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiRequestLogs.list({ ownerUserId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerUserId` | `number` | Yes | User Identifier |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+| `requestId` | `string` | No | Filter by request identifier |
+| `projectId` | `number` | No | Filter by project. Get via [List Projects](#operation/api.projects.getMany) |
+| `userId` | `number` | No | Filter by the user attributed to the AI request (not the `userId` path parameter). Get via [List Users](#operation/api.users.getMany) |
+| `aiProviderId` | `number` | No | Filter by AI provider. Get via [List AI Providers](#operation/api.ai.providers.getMany) |
+| `model` | `string` | No | Filter by model name |
+| `sourceAction` | `ai_proxy \| ai_gateway \| ai_translate_strings \| ai_file_translate \| ai_prompt_completion \| pre_translate:manual \| pre_translate:workflow \| ai_alignment \| qa_check \| ai_suggestion \| advisor` | No | The feature or channel that produced an AI request |
+| `promptAction` | `string` | No | Filter by prompt action, e.g. `pre_translate`, `qa_check`, `advisor_context_review`, or a `custom:`-prefixed value |
+| `statuses` | `(pending \| success \| error \| timeout)[]` | No | Filter by status, comma-separated |
+| `systemCredentials` | `boolean` | No | Filter by whether the request used system-provided credentials |
+| `isAutoTriggered` | `boolean` | No | Filter by whether the request was triggered automatically (e.g. by a workflow) rather than by an interactive user action |
+| `tokenName` | `string` | No | Filter by the name of the personal access token used to authenticate the request |
+| `oauthClientId` | `string` | No | Filter by the OAuth application that authenticated the request, matched on its `client_id`. Returned as `oauthClientId` on each log entry. |
+| `createdAfter` | `string` | No | Return logs created after this date (ISO 8601) |
+| `createdBefore` | `string` | No | Return logs created before this date (ISO 8601) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    requestId?: string | null,
+    createdAt?: string | null,
+    status?: string | null,
+    httpStatus?: number | null | null,
+    model?: string | null,
+    sourceAction?: string | null,
+    promptAction?: string | null | null,
+    systemCredentials?: boolean | null,
+    isAutoTriggered?: boolean | null,
+    durationMs?: number | null | null,
+    inputTokens?: number | null | null,
+    outputTokens?: number | null | null,
+    totalCost?: number | null | null,
+    userId?: number | null | null,
+    projectId?: number | null | null,
+    promptId?: number | null | null,
+    aiProviderId?: number | null,
+    tokenName?: string | null | null,
+    oauthClientId?: string | null | null,
+    oauthClientName?: string | null | null,
+    ip?: string | null | null,
+    userAgent?: string | null | null,
+    error?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiRequestLogsExports.create
+
+`users.aiRequestLogsExports.create`
+
+Export AI Request Logs.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.users.aiRequestLogsExports.create({ userId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `format` | `csv` | No | Format of the exported file. One of: `csv`. Default is `csv` |
+| `requestId` | `string` | No | Filter results to the log entry with this request identifier |
+| `projectId` | `number` | No | Filter results to requests made in this project. Get via [List Projects](#operation/api.projects.getMany) |
+| `aiProviderId` | `number` | No | Filter results to requests served by this AI provider. Get via [List AI Providers](#operation/api.ai.providers.getMany) |
+| `model` | `string` | No | Filter results to requests made with this AI model |
+| `sourceAction` | `ai_proxy \| ai_gateway \| ai_translate_strings \| ai_file_translate \| ai_prompt_completion \| pre_translate:manual \| pre_translate:workflow \| ai_alignment \| qa_check \| ai_suggestion \| advisor` | No | Filter results to requests produced by this feature or channel |
+| `promptAction` | `string` | No | Filter results to requests made for this prompt action, e.g. `pre_translate`, `qa_check`, `source_qa_check` (Crowdin Enterprise only), `advisor_context_review`, or a `custom:`-prefixed value |
+| `statuses` | `(pending \| success \| error \| timeout)[]` | No | Filter results to requests in any of these statuses |
+| `tokenName` | `string` | No | Filter results to requests authenticated with a personal access token of this name |
+| `oauthClientId` | `string` | No | Filter results to requests authenticated by the OAuth application with this `client_id` |
+| `systemCredentials` | `boolean` | No | If `true`, only requests that used system-provided credentials are exported |
+| `isAutoTriggered` | `boolean` | No | If `true`, only requests triggered automatically rather than by an interactive user action are exported |
+| `createdAfter` | `string` | No | Filter results to requests logged after this date, in ISO 8601 format |
+| `createdBefore` | `string` | No | Filter results to requests logged before this date, in ISO 8601 format |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | AI Request Logs Export |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    format?: string | null,
+    filters?: {
+    } | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null,
+  eta?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiRequestLogsExports.download
+
+`users.aiRequestLogsExports.download`
+
+Download AI Request Logs Export.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiRequestLogsExports.download({ userId: 1, exportId: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `exportId` | `string` | Yes | ID of the AI request logs export, 36 characters. Get via [Export AI Request Logs](#operation/api.ai.requestLogs.exports.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class DownloadLinkResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  expireIn?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiRequestLogsExports.get
+
+`users.aiRequestLogsExports.get`
+
+Check AI Request Logs Export Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiRequestLogsExports.get({ userId: 1, exportId: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `exportId` | `string` | Yes | ID of the AI request logs export, 36 characters. Get via [Export AI Request Logs](#operation/api.ai.requestLogs.exports.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | AI Request Logs Export |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    format?: string | null,
+    filters?: {
+    } | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null,
+  eta?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiSettings.get
+
+`users.aiSettings.get`
+
+Get AI Settings (GET /users/&#123;userId&#125;/ai/settings).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiSettings.get({ userId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  preTranslationAiPromptId?: number | null,
+  editorSuggestionAiPromptId?: number | null,
+  qaCheckActionAiPromptId?: number | null | null,
+  contextReviewAiPromptId?: number | null | null,
+  dailyCostLimit?: number | null | null,
+  monthlyCostLimit?: number | null | null,
+  userDailyCostLimit?: number | null | null,
+  userMonthlyCostLimit?: number | null | null,
+  isLimitingActive?: boolean | null,
+  perUserOverrides?: {
+    userId?: number | null,
+    costLimitMode?: string | null,
+    dailyCostLimit?: number | null | null,
+    monthlyCostLimit?: number | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiSettings.update
+
+`users.aiSettings.update`
+
+Edit AI Settings (PATCH /users/&#123;userId&#125;/ai/settings).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.users.aiSettings.update({ userId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | remove | test,
+  path: /preTranslationAiPromptId | /editorSuggestionAiPromptId | /qaCheckActionAiPromptId | /contextReviewAiPromptId | /dailyCostLimit | /monthlyCostLimit | /userDailyCostLimit | /userMonthlyCostLimit | /perUserOverrides/{
+    userId
+  } | /perUserOverrides/{
+    userId
+  }/costLimitMode | /perUserOverrides/{
+    userId
+  }/dailyCostLimit | /perUserOverrides/{
+    userId
+  }/monthlyCostLimit
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  preTranslationAiPromptId?: number | null,
+  editorSuggestionAiPromptId?: number | null,
+  qaCheckActionAiPromptId?: number | null | null,
+  contextReviewAiPromptId?: number | null | null,
+  dailyCostLimit?: number | null | null,
+  monthlyCostLimit?: number | null | null,
+  userDailyCostLimit?: number | null | null,
+  userMonthlyCostLimit?: number | null | null,
+  isLimitingActive?: boolean | null,
+  perUserOverrides?: {
+    userId?: number | null,
+    costLimitMode?: string | null,
+    dailyCostLimit?: number | null | null,
+    monthlyCostLimit?: number | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiSettingsSnippets.create
+
+`users.aiSettingsSnippets.create`
+
+Add AI Snippet (POST /users/&#123;userId&#125;/ai/settings/snippets).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.users.aiSettingsSnippets.create({
+	userId: 1,
+	description: 'Product description',
+	placeholder: '%custom:productDescription%',
+	value: 'The product is the professional consulting service that transform challenges into opportunities.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `description` | `string` | Yes | The description must be unique and must be between 3 and 255 characters. |
+| `placeholder` | `string` | Yes | The placeholder must be unique and must start with `%custom:` and end with `%`. Allowed characters: `a-z`, `A-Z`, `0-9`, `-`. The full length must not exceed 255 characters. |
+| `value` | `string` | Yes | The text that will be utilized in the prompt. The value must not exceed 4000 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  description?: string | null,
+  placeholder?: string | null,
+  value?: string | null,
+  createdAt?: any | null,
+  updatedAt?: any | null,
+  webUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiSettingsSnippets.delete
+
+`users.aiSettingsSnippets.delete`
+
+Delete AI Snippet (DELETE /users/&#123;userId&#125;/ai/settings/snippets/&#123;aiSnippetId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.users.aiSettingsSnippets.delete({ userId: 1, aiSnippetId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiSnippetId` | `number` | Yes | AI Snippet identifier. Get via [List AI Snippets](#operation/api.ai.prompts.snippets.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## aiSettingsSnippets.get
+
+`users.aiSettingsSnippets.get`
+
+Get AI Snippet (GET /users/&#123;userId&#125;/ai/settings/snippets/&#123;aiSnippetId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiSettingsSnippets.get({ userId: 1, aiSnippetId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiSnippetId` | `number` | Yes | AI Snippet identifier. Get via [List AI Snippets](#operation/api.ai.prompts.snippets.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  description?: string | null,
+  placeholder?: string | null,
+  value?: string | null,
+  createdAt?: any | null,
+  updatedAt?: any | null,
+  webUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiSettingsSnippets.list
+
+`users.aiSettingsSnippets.list`
+
+List AI Snippets (GET /users/&#123;userId&#125;/ai/settings/snippets).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiSettingsSnippets.list({ userId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    description?: string | null,
+    placeholder?: string | null,
+    value?: string | null,
+    createdAt?: any | null,
+    updatedAt?: any | null,
+    webUrl?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiSettingsSnippets.update
+
+`users.aiSettingsSnippets.update`
+
+Edit AI Snippet (PATCH /users/&#123;userId&#125;/ai/settings/snippets/&#123;aiSnippetId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.users.aiSettingsSnippets.update({ userId: 1, aiSnippetId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `aiSnippetId` | `number` | Yes | AI Snippet identifier. Get via [List AI Snippets](#operation/api.ai.prompts.snippets.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | test,
+  path: /description | /placeholder | /value
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  description?: string | null,
+  placeholder?: string | null,
+  value?: string | null,
+  createdAt?: any | null,
+  updatedAt?: any | null,
+  webUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiTranslate.create
+
+`users.aiTranslate.create`
+
+AI Translate Strings.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.users.aiTranslate.create({
+	userId: 1,
+	strings: ['{"strings":[{"id":5515318,"text":"About...","key":"about","context":"about","maxLength":null},{"id":5515319,"text":"About Me","key":"about_me","context":"about_me","maxLength":null},{"id":5515320,"text":"Current Password","key":"current_password","context":"current_password","maxLength":null}]}'],
+	targetLanguageId: 'uk',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `strings` | `string[]` | Yes | Array of strings to translate (max 500 strings, each max 10000 characters) |
+| `sourceLanguageId` | `string` | No | Source Language Identifier. Get via [List Supported Languages](#operation/api.languages.getMany). If not specified, auto-detection will be used. |
+| `targetLanguageId` | `string` | Yes | Target Language Identifier. Get via [List Supported Languages](#operation/api.languages.getMany) |
+| `tmIds` | `number[]` | No | Array of Translation Memory Identifiers. Get via [List TMs](#operation/api.tms.getMany) |
+| `glossaryIds` | `number[]` | No | Array of Glossary Identifiers. Get via [List Glossaries](#operation/api.glossaries.getMany) |
+| `styleGuideIds` | `number[]` | No | Array of Style Guide Identifiers. Get via [List Style Guides](#operation/api.style-guides.getMany) |
+| `instructions` | `string[]` | No | Custom instructions for translation |
+| `attachmentIds` | `number[]` | No | Storage IDs of images to pass to AI as attachments (max 10). Get via [List Storages](#operation/api.storages.getMany) Only image files are allowed: * jpeg * jpg * png * gif * webp |
+| `aiPromptId` | `number` | No | Pre-Translation Prompt Identifier. Get via [List Prompts](#operation/api.ai.prompts.getMany) __Note:__ Can't be used with `aiProviderId` or `aiModelId` in same request |
+| `aiProviderId` | `number` | No | AI Provider Identifier. Get via [List AI Providers](#operation/api.ai.providers.getMany) __Note:__ Must be used together with `aiModelId`. Can't be used with `aiPromptId` in same request |
+| `aiModelId` | `string` | No | AI Model ID. Get via [List AI Provider Models](#operation/api.ai.providers.models.getMany) __Note:__ Must be used together with `aiProviderId`. Can't be used with `aiPromptId` in same request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sourceLanguageId?: string | null,
+  targetLanguageId?: string | null,
+  translations?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiUsageMembers.get
+
+`users.aiUsageMembers.get`
+
+Get AI Usage Member (GET /users/&#123;userId&#125;/ai/usage/members/&#123;memberId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiUsageMembers.get({ userId: 1, memberId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `memberId` | `number` | Yes | User Identifier. Get via [List Project Members](#operation/api.projects.members.getMany) or via [Get Authenticated User](#operation/api.user.get) for own usage |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user?: {
+    id?: number | null,
+    username?: string | null,
+    fullName?: string | null,
+    avatarUrl?: string | null
+  } | null,
+  dailyCostLimit?: number | null | null,
+  dailyCostSpent?: number | null,
+  dailyResetAt?: string | null,
+  monthlyCostLimit?: number | null | null,
+  monthlyCostSpent?: number | null,
+  monthlyResetAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## aiUsageMembers.list
+
+`users.aiUsageMembers.list`
+
+List AI Usage Members.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.aiUsageMembers.list({ userId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+| `userIds` | `number[]` | No | Filter by user identifier, comma-separated. Get via [List Project Members](#operation/api.projects.members.getMany) |
+| `orderBy` | `username \| dailyCostLimit \| dailyCostSpent \| monthlyCostLimit \| monthlyCostSpent` | No | Read more about [sorting rules](#section/Introduction/Sorting) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    user?: {
+      id?: number | null,
+      username?: string | null,
+      fullName?: string | null,
+      avatarUrl?: string | null
+    } | null,
+    dailyCostLimit?: number | null | null,
+    dailyCostSpent?: number | null,
+    dailyResetAt?: string | null,
+    monthlyCostLimit?: number | null | null,
+    monthlyCostSpent?: number | null,
+    monthlyResetAt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reportsArchives.delete
+
+`users.reportsArchives.delete`
+
+Delete Report Archive.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.users.reportsArchives.delete({ userId: 1, archiveId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `archiveId` | `number` | Yes | Report archive identifier. Get via [List Report Archives](#operation/api.reports.archives.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## reportsArchives.get
+
+`users.reportsArchives.get`
+
+Get Report Archive (GET /users/&#123;userId&#125;/reports/archives/&#123;archiveId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.reportsArchives.get({ userId: 1, archiveId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `archiveId` | `number` | Yes | Report archive identifier. Get via [List Report Archives](#operation/api.reports.archives.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  scopeType?: string | null,
+  scopeId?: number | null,
+  userId?: number | null,
+  name?: string | null,
+  scheme?: {
+  } | null,
+  status?: string | null,
+  progress?: number | null,
+  createdAt?: string | null,
+  webUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reportsArchives.list
+
+`users.reportsArchives.list`
+
+List Report Archives.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.reportsArchives.list({ ownerUserId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerUserId` | `number` | Yes | User Identifier |
+| `scopeType` | `project` | No | Filter only project report archives |
+| `scopeId` | `number` | No | Filter archives by specific scope id |
+| `userId` | `number` | No | User Identifier |
+| `taskId` | `number` | No | Task Identifier. Get via [List Tasks](#operation/api.projects.tasks.getMany) |
+| `name` | `costs-estimation-pe \| translation-costs-pe \| pre-translate-accuracy \| translator-accuracy` | No | — |
+| `dateFrom` | `string` | No | Archive date from in UTC, ISO 8601 |
+| `dateTo` | `string` | No | Archive date to in UTC, ISO 8601 |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    scopeType?: string | null,
+    scopeId?: number | null,
+    userId?: number | null,
+    name?: string | null,
+    scheme?: {
+    } | null,
+    status?: string | null,
+    progress?: number | null,
+    createdAt?: string | null,
+    webUrl?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reportsArchivesExports.create
+
+`users.reportsArchivesExports.create`
+
+Export Report Archive.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.users.reportsArchivesExports.create({ userId: 1, archiveId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `archiveId` | `number` | Yes | Report archive identifier. Get via [List Report Archives](#operation/api.reports.archives.getMany) |
+| `format` | `xlsx \| csv \| json` | No | Defines export file format |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Generate Report Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    format?: string | null,
+    reportName?: string | null,
+    schema?: {
+    } | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reportsArchivesExports.download
+
+`users.reportsArchivesExports.download`
+
+Download Report Archive.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.reportsArchivesExports.download({ userId: 1, archiveId: 1, exportId: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `archiveId` | `number` | Yes | Report archive identifier. Get via [List Report Archives](#operation/api.reports.archives.getMany) |
+| `exportId` | `string` | Yes | Export Identifier, consists of 36 characters. Get via [Export Report Archive](#operation/api.reports.archives.exports.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Class DownloadLinkResponseModel |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  expireIn?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reportsArchivesExports.get
+
+`users.reportsArchivesExports.get`
+
+Check Report Archive Export Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.reportsArchivesExports.get({ userId: 1, archiveId: 1, exportId: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `archiveId` | `number` | Yes | Report archive identifier. Get via [List Report Archives](#operation/api.reports.archives.getMany) |
+| `exportId` | `string` | Yes | Export Identifier, consists of 36 characters. Get via [Export Report Archive](#operation/api.reports.archives.exports.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Generate Report Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    format?: string | null,
+    reportName?: string | null,
+    schema?: {
+    } | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null,
+  finishedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reportsSettingsTemplates.create
+
+`users.reportsSettingsTemplates.create`
+
+Add User Report Settings Template.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.users.reportsSettingsTemplates.create({
+	userId: 1,
+	name: 'Checkout',
+	currency: 'USD',
+	unit: 'strings',
+	config: {
+		baseRates: { fullTranslation: 1, proofread: 1 },
+		individualRates: [{
+			languageIds: ['uk', 'de'],
+			fullTranslation: 1,
+			proofread: 1,
+		}],
+		netRateSchemes: {
+			tmMatch: [{ matchType: '100-82', price: 1 }],
+			mtMatch: [{ matchType: '100-82', price: 1 }],
+			suggestionMatch: [{ matchType: '100-82', price: 1 }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier. Get via [Get Authenticated User](#operation/api.user.get) |
+| `name` | `string \| string` | Yes | — |
+| `currency` | `USD \| EUR \| JPY \| GBP \| AUD \| CAD \| CHF \| CNY \| SEK \| NZD \| MXN \| SGD \| HKD \| NOK \| KRW \| TRY \| RUB \| INR \| BRL \| ZAR \| GEL \| UAH \| DDK \| PLN` | Yes | Defines report currency |
+| `unit` | `strings \| words \| chars \| chars_with_spaces \| hours` | Yes | Defines report unit |
+| `config` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  baseRates: {
+    fullTranslation: number,
+    proofread: number
+  },
+  individualRates: {
+    languageIds: string[],
+    fullTranslation: number,
+    proofread: number
+  }[],
+  netRateSchemes: {
+    tmMatch: {
+      matchType: string,
+      price: number
+    }[],
+    mtMatch: {
+      matchType: string,
+      price: number
+    }[],
+    aiMatch?: {
+      matchType: string,
+      price: number
+    }[],
+    suggestionMatch: {
+      matchType: string,
+      price: number
+    }[]
+  },
+  calculateInternalMatches?: boolean,
+  includePreTranslatedStrings?: boolean,
+  excludeApprovalsForEditedTranslations?: boolean,
+  preTranslatedStringsCategorizationAdjustment?: boolean,
+  useCategoryBasedProofreadRates?: boolean,
+  useTmEditDistance?: boolean
+} | {
+  baseRates: {
+    hourly: number
+  },
+  individualRates: {
+    languageIds: string[],
+    hourly: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  currency?: string | null,
+  unit?: string | null,
+  config?: {
+    baseRates?: {
+      fullTranslation?: number | null,
+      proofread?: number | null
+    } | null,
+    individualRates?: {
+      languageIds?: string[] | null,
+      userIds?: number[] | null,
+      fullTranslation?: number | null,
+      proofread?: number | null
+    }[] | null,
+    netRateSchemes?: {
+      tmMatch?: {
+        matchType?: string | null,
+        price?: number | null
+      }[] | null,
+      mtMatch?: {
+        matchType?: string | null,
+        price?: number | null
+      }[] | null | null,
+      aiMatch?: {
+        matchType?: string | null,
+        price?: number | null
+      }[] | null | null,
+      suggestionMatch?: {
+        matchType?: string | null,
+        price?: number | null
+      }[] | null | null
+    } | null,
+    calculateInternalMatches?: boolean | null,
+    includePreTranslatedStrings?: boolean | null,
+    excludeApprovalsForEditedTranslations?: boolean | null,
+    preTranslatedStringsCategorizationAdjustment?: boolean | null,
+    useCategoryBasedProofreadRates?: boolean | null,
+    useTmEditDistance?: boolean | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reportsSettingsTemplates.delete
+
+`users.reportsSettingsTemplates.delete`
+
+Delete User Report Settings Template.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.users.reportsSettingsTemplates.delete({ userId: 1, reportSettingsTemplateId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier. Get via [Get Authenticated User](#operation/api.user.get) |
+| `reportSettingsTemplateId` | `number` | Yes | Report Settings Template Identifier. Get via [List User Report Settings Template](#operation/api.users.reports.settings-templates.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## reportsSettingsTemplates.get
+
+`users.reportsSettingsTemplates.get`
+
+Get User Report Settings Template.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.reportsSettingsTemplates.get({ userId: 1, reportSettingsTemplateId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier. Get via [Get Authenticated User](#operation/api.user.get) |
+| `reportSettingsTemplateId` | `number` | Yes | Report Settings Template Identifier. Get via [List User Report Settings Template](#operation/api.users.reports.settings-templates.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  currency?: string | null,
+  unit?: string | null,
+  config?: {
+    baseRates?: {
+      fullTranslation?: number | null,
+      proofread?: number | null
+    } | null,
+    individualRates?: {
+      languageIds?: string[] | null,
+      userIds?: number[] | null,
+      fullTranslation?: number | null,
+      proofread?: number | null
+    }[] | null,
+    netRateSchemes?: {
+      tmMatch?: {
+        matchType?: string | null,
+        price?: number | null
+      }[] | null,
+      mtMatch?: {
+        matchType?: string | null,
+        price?: number | null
+      }[] | null | null,
+      aiMatch?: {
+        matchType?: string | null,
+        price?: number | null
+      }[] | null | null,
+      suggestionMatch?: {
+        matchType?: string | null,
+        price?: number | null
+      }[] | null | null
+    } | null,
+    calculateInternalMatches?: boolean | null,
+    includePreTranslatedStrings?: boolean | null,
+    excludeApprovalsForEditedTranslations?: boolean | null,
+    preTranslatedStringsCategorizationAdjustment?: boolean | null,
+    useCategoryBasedProofreadRates?: boolean | null,
+    useTmEditDistance?: boolean | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reportsSettingsTemplates.list
+
+`users.reportsSettingsTemplates.list`
+
+List User Report Settings Templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.reportsSettingsTemplates.list({ userId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier. Get via [Get Authenticated User](#operation/api.user.get) |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    name?: string | null,
+    currency?: string | null,
+    unit?: string | null,
+    config?: {
+      baseRates?: {
+        fullTranslation?: number | null,
+        proofread?: number | null
+      } | null,
+      individualRates?: {
+        languageIds?: string[] | null,
+        userIds?: number[] | null,
+        fullTranslation?: number | null,
+        proofread?: number | null
+      }[] | null,
+      netRateSchemes?: {
+        tmMatch?: {
+          matchType?: string | null,
+          price?: number | null
+        }[] | null,
+        mtMatch?: {
+          matchType?: string | null,
+          price?: number | null
+        }[] | null | null,
+        aiMatch?: {
+          matchType?: string | null,
+          price?: number | null
+        }[] | null | null,
+        suggestionMatch?: {
+          matchType?: string | null,
+          price?: number | null
+        }[] | null | null
+      } | null,
+      calculateInternalMatches?: boolean | null,
+      includePreTranslatedStrings?: boolean | null,
+      excludeApprovalsForEditedTranslations?: boolean | null,
+      preTranslatedStringsCategorizationAdjustment?: boolean | null,
+      useCategoryBasedProofreadRates?: boolean | null,
+      useTmEditDistance?: boolean | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reportsSettingsTemplates.update
+
+`users.reportsSettingsTemplates.update`
+
+Edit User Report Settings Template.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.users.reportsSettingsTemplates.update({ userId: 1, reportSettingsTemplateId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier. Get via [Get Authenticated User](#operation/api.user.get) |
+| `reportSettingsTemplateId` | `number` | Yes | Report Settings Template Identifier. Get via [List User Report Settings Template](#operation/api.users.reports.settings-templates.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | test,
+  path: /name | /currency | /unit | /config
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  currency?: string | null,
+  unit?: string | null,
+  config?: {
+    baseRates?: {
+      fullTranslation?: number | null,
+      proofread?: number | null
+    } | null,
+    individualRates?: {
+      languageIds?: string[] | null,
+      userIds?: number[] | null,
+      fullTranslation?: number | null,
+      proofread?: number | null
+    }[] | null,
+    netRateSchemes?: {
+      tmMatch?: {
+        matchType?: string | null,
+        price?: number | null
+      }[] | null,
+      mtMatch?: {
+        matchType?: string | null,
+        price?: number | null
+      }[] | null | null,
+      aiMatch?: {
+        matchType?: string | null,
+        price?: number | null
+      }[] | null | null,
+      suggestionMatch?: {
+        matchType?: string | null,
+        price?: number | null
+      }[] | null | null
+    } | null,
+    calculateInternalMatches?: boolean | null,
+    includePreTranslatedStrings?: boolean | null,
+    excludeApprovalsForEditedTranslations?: boolean | null,
+    preTranslatedStringsCategorizationAdjustment?: boolean | null,
+    useCategoryBasedProofreadRates?: boolean | null,
+    useTmEditDistance?: boolean | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## securityLogs.get
+
+`users.securityLogs.get`
+
+Get User Security Log.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.securityLogs.get({ userId: 1, securityLogId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier. Get via [Get Authenticated User](#operation/api.user.get) for own security logs |
+| `securityLogId` | `number` | Yes | User Security Log Id. Get via [List User Security Logs](#operation/api.users.security-logs.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  event?: string | null,
+  info?: string | null,
+  userId?: number | null,
+  location?: string | null,
+  ipAddress?: string | null,
+  deviceName?: string | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## securityLogs.list
+
+`users.securityLogs.list`
+
+List User Security Logs.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.securityLogs.list({ userId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier. Get via [Get Authenticated User](#operation/api.user.get) for own security logs |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+| `event` | `login \| password.set \| password.change \| email.change \| login.change \| personal_token.issued \| personal_token.revoked \| mfa.enabled \| mfa.disabled \| session.revoke \| session.revoke_all \| sso.connect \| sso.disconnect \| user.registered \| user.remove \| application.connected \| application.disconnected \| webauthn.created \| webauthn.deleted \| trusted_device.remove \| trusted_device.remove_all \| device_verification.enabled \| device_verification.disabled` | No | — |
+| `createdAfter` | `string` | No | Date in UTC, ISO 8601 |
+| `createdBefore` | `string` | No | Date in UTC, ISO 8601 |
+| `ipAddress` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    event?: string | null,
+    info?: string | null,
+    userId?: number | null,
+    location?: string | null,
+    ipAddress?: string | null,
+    deviceName?: string | null,
+    createdAt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tasks.list
+
+`users.tasks.list`
+
+List Tasks (GET /users/&#123;userId&#125;/tasks).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.users.tasks.list({ userId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | User Identifier |
+| `orderBy` | `id \| type \| title \| status \| description \| createdAt \| updatedAt \| deadline \| startedAt \| resolvedAt` | No | Read more about [sorting rules](#section/Introduction/Sorting) |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+| `status` | `todo \| in_progress \| done \| closed` | No | List tasks with specified statuses. It can be one status or a list of comma-separated status values |
+| `type` | `string` | No | Filter by task type. It can be one type or a list of comma-separated type values - 0 - translate by own translators - 1 - proofread by own proofreaders - 2 - translate by vendor - 3 - proofread by vendor |
+| `projectIds` | `string` | No | Filter by project IDs. It can be one ID or a list of comma-separated ID values |
+| `assigneeIds` | `string` | No | Filter by assignee user IDs. It can be one ID or a list of comma-separated ID values |
+| `creatorIds` | `string` | No | Filter by creator user IDs. It can be one ID or a list of comma-separated ID values |
+| `targetLanguageIds` | `string` | No | Filter by target language IDs. It can be one ID or a list of comma-separated ID values |
+| `sourceLanguageIds` | `string` | No | Filter by source language IDs. It can be one ID or a list of comma-separated ID values |
+| `createdAtFrom` | `string` | No | Filter tasks created from this date (ISO 8601) |
+| `createdAtTo` | `string` | No | Filter tasks created until this date (ISO 8601) |
+| `deadlineFrom` | `string` | No | Filter tasks with deadline from this date (ISO 8601) |
+| `deadlineTo` | `string` | No | Filter tasks with deadline until this date (ISO 8601) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number & number | null,
+    projectId?: number & number | null,
+    creatorId?: number & number | null,
+    type?: number & number | null,
+    status?: string & string | null,
+    title?: string & string | null,
+    batchId?: number & number | null,
+    assignees?: {
+      id?: number | null,
+      username?: string | null,
+      fullName?: string | null,
+      avatarUrl?: string | null,
+      wordsCount?: number | null,
+      wordsLeft?: number | null,
+      timeSpent?: number | null
+    }[]& {
+      id?: number | null,
+      username?: string | null,
+      fullName?: string | null,
+      avatarUrl?: string | null,
+      wordsCount?: number | null,
+      wordsLeft?: number | null,
+      timeSpent?: number | null
+    }[] | null,
+    assignedTeams?: {
+      id?: number | null,
+      wordsCount?: number | null,
+      timeSpent?: number | null
+    }[]& {
+      id?: number | null,
+      wordsCount?: number | null,
+      timeSpent?: number | null
+    }[] | null,
+    progress?: {
+      total?: number & number | null,
+      done?: number & number | null,
+      percent?: number & number | null
+    } | null,
+    translateProgress?: {
+      total?: number & number | null,
+      done?: number & number | null,
+      percent?: number & number | null
+    } | null,
+    sourceLanguageId?: string & string | null,
+    targetLanguageId?: string & string | null,
+    description?: any & any | null,
+    translationUrl?: string & string | null,
+    wordsCount?: number & number | null,
+    originalWordsCount?: number & number | null,
+    commentsCount?: number & number | null,
+    deadline?: string & string | null,
+    startedAt?: string & string | null,
+    resolvedAt?: string & string | null,
+    timeRange?: string & string | null,
+    translationsUpdatedTimeRange?: string & string | null,
+    workflowStepId?: number & number | null,
+    buyUrl?: string & string | null,
+    createdAt?: string & string | null,
+    updatedAt?: string & string | null,
+    sourceLanguage?: {
+      id?: string & string | null,
+      name?: string & string | null,
+      editorCode?: string & string | null,
+      twoLettersCode?: string & string | null,
+      threeLettersCode?: string & string | null,
+      locale?: string & string | null,
+      androidCode?: string & string | null,
+      bcp47Code?: string & string | null,
+      osxCode?: string & string | null,
+      osxLocale?: string & string | null,
+      pluralCategoryNames?: string[]& string[] | null,
+      pluralRules?: string & string | null,
+      pluralExamples?: string[]& string[] | null,
+      textDirection?: string & string | null,
+      dialectOf?: (string | null)& (string | null) | null
+    } | null,
+    targetLanguages?: {
+      id?: string | null,
+      name?: string | null,
+      editorCode?: string | null,
+      twoLettersCode?: string | null,
+      threeLettersCode?: string | null,
+      locale?: string | null,
+      androidCode?: string | null,
+      bcp47Code?: string | null,
+      osxCode?: string | null,
+      osxLocale?: string | null,
+      pluralCategoryNames?: string[] | null,
+      pluralRules?: string | null,
+      pluralExamples?: string[] | null,
+      textDirection?: string | null,
+      dialectOf?: string | null | null
+    }[]& {
+      id?: string | null,
+      name?: string | null,
+      editorCode?: string | null,
+      twoLettersCode?: string | null,
+      threeLettersCode?: string | null,
+      locale?: string | null,
+      androidCode?: string | null,
+      bcp47Code?: string | null,
+      osxCode?: string | null,
+      osxLocale?: string | null,
+      pluralCategoryNames?: string[] | null,
+      pluralRules?: string | null,
+      pluralExamples?: string[] | null,
+      textDirection?: string | null,
+      dialectOf?: string | null | null
+    }[] | null,
+    labelIds?: number[]& number[] | null,
+    labelMatchRule?: (string | null)& (string | null) | null,
+    excludeLabelIds?: number[]& number[] | null,
+    excludeLabelMatchRule?: (string | null)& (string | null) | null,
+    precedingTaskId?: number & number | null,
+    estimatedCost?: {
+      cost?: number & number | null,
+      date?: string & string | null,
+      currency?: string & string | null
+    } | null,
+    actualCost?: {
+      cost?: number & number | null,
+      date?: string & string | null,
+      currency?: string & string | null
+    } | null,
+    generateCostEstimate?: (boolean | null)& (boolean | null) | null,
+    generateTranslationCost?: (boolean | null)& (boolean | null) | null,
+    reportSettingsTemplateId?: (number | null)& (number | null) | null,
+    webUrl?: string & string | null,
+    vendor?: string | null,
+    filesCount?: number | null,
+    fileIds?: number[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

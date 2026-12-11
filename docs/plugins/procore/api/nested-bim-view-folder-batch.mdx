@@ -1,0 +1,93 @@
+---
+title: "Procore API: Nested Bim View Folder Batch"
+sidebarTitle: "Nested Bim View Folder Batch"
+description: "Procore API reference for Nested Bim View Folder Batch: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createByPath
+
+`nestedBimViewFolderBatch.createByPath`
+
+Create a batch of BIM View Folder by path. Creates a batch of nested BIM View Folders from the paths provided. For each path, any missing folders are created and the folder at the lowest level is returned; items that fail validation are returned in `errors`.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.nestedBimViewFolderBatch.createByPath({
+	project_id: 126,
+	bim_view_folders: [{
+		path: ['Mechanical'],
+		bim_file_id: 196,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `view` | `compact \| normal \| extended` | No | Response view for the returned folders. Defaults to `normal`; `compact` returns only IDs. |
+| `bim_view_folders` | `object[]` | Yes | Nested BIM View Folder paths to find or create. |
+
+<AccordionGroup>
+<Accordion title="bim_view_folders full type">
+
+```text
+{
+  path: string[],
+  bim_file_id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bim_view_folders` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="bim_view_folders full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  parent_id?: number | string | null | null,
+  bim_file_id?: number | string | null,
+  project_id?: number | string | null,
+  created_by_id?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  path?: (string | number)[] | null,
+  bim_file_id?: number | string | null,
+  errors?: {
+    field_name?: (string | number)[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

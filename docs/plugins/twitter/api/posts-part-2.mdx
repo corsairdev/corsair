@@ -1,0 +1,4266 @@
+---
+title: "X (Twitter) API: Posts, part 2 of 2"
+sidebarTitle: "Posts (2/2)"
+description: "X (Twitter) API reference for Posts, part 2 of 2: 8 `twitter.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `posts.search.all` to `posts.streamRules.update`. Part of the [X (Twitter) API reference](/plugins/twitter/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## search.all
+
+`posts.search.all`
+
+Retrieves Posts from the full archive matching a search query. At most one of `start_time`, `since_id` may be provided. At most one of `end_time`, `until_id` may be provided. At most one of `pagination_token`, `next_token` may be provided. Billed by X per post returned ($0.005 each); keep max_results low.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitter.api.posts.search.all({ query: 'from:XDevelopers -is:retweet' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `start_time` | `string` | No | — |
+| `end_time` | `string` | No | — |
+| `since_id` | `string` | No | — |
+| `until_id` | `string` | No | — |
+| `max_results` | `number` | No | — |
+| `next_token` | `string` | No | A base32hex-encoded pagination token. |
+| `pagination_token` | `string` | No | A base32hex-encoded pagination token. |
+| `sort_order` | `recency \| relevancy` | No | — |
+| `post.fields` | `(article \| article_title \| attachments \| card_uri \| community_id \| context_annotations \| conversation_id \| created_at \| display_text_range \| edit_controls \| entities \| geo \| id \| lang \| matched_media_notes \| media_metadata \| non_public_metrics \| note_post \| note_request_suggestions \| organic_metrics \| paid_partnership \| possibly_sensitive \| promoted_metrics \| public_metrics \| reply_settings \| scopes \| source \| suggested_source_links \| suggested_source_links_with_counts \| text \| withheld)[]` | No | A comma separated list of Post fields to display. |
+| `expansions` | `(article.cover_media \| article.media_entities \| attachments.media_keys \| attachments.media_source_tweet \| attachments.poll_ids \| author_id \| edit_history_post_ids \| entities.mentions.username \| geo.place_id \| in_reply_to_user_id \| referenced_posts \| username)[]` | No | A comma separated list of fields to expand. |
+| `user.fields` | `(active_follower_count \| confirmed_email \| connection_status \| created_at \| description \| entities \| id \| is_identity_verified \| location \| name \| org_only \| parody \| profile_banner_url \| profile_image_url \| protected \| public_metrics \| receives_your_chat \| receives_your_dm \| subscriber_count \| subscribes_to_you \| subscription \| subscription_type \| url \| username \| verified \| verified_followers_count \| verified_type \| withheld)[]` | No | A comma separated list of User fields to display. |
+| `media.fields` | `(alt_text \| duration_ms \| height \| media_key \| non_public_metrics \| organic_metrics \| preview_image_url \| promoted_metrics \| public_metrics \| revenue \| type \| url \| variants \| width)[]` | No | A comma separated list of Media fields to display. |
+| `poll.fields` | `(duration_minutes \| end_datetime \| id \| options \| voting_status)[]` | No | A comma separated list of Poll fields to display. |
+| `place.fields` | `(contained_within \| country \| country_code \| full_name \| geo \| id \| name \| place_type)[]` | No | A comma separated list of Place fields to display. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `includes` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  article?: {
+  } | null,
+  article_title?: {
+  } | null,
+  attachments?: {
+    media_keys?: string[] | null | null,
+    media_source_tweet_id?: string[] | null | null,
+    poll_ids?: string[] | null | null
+  } | null,
+  author_id?: string | null,
+  card_uri?: string | null,
+  community_id?: string | null,
+  context_annotations?: {
+    domain?: {
+      description?: string | null | null,
+      id?: string | null | null,
+      name?: string | null | null
+    } | null,
+    entity?: {
+      description?: string | null | null,
+      id?: string | null | null,
+      name?: string | null | null
+    } | null
+  }[] | null,
+  conversation_id?: string | null,
+  created_at?: string | null,
+  display_text_range?: number[] | null,
+  edit_controls?: {
+    editable_until?: string | null | null,
+    edits_remaining?: number | null | null,
+    is_edit_eligible?: boolean | null | null
+  } | null,
+  edit_history_post_ids?: string[] | null,
+  entities?: {
+    cashtags?: {
+      end?: number | null,
+      start?: number | null,
+      tag?: string | null
+    }[] | null | null,
+    hashtags?: {
+      end?: number | null,
+      start?: number | null,
+      tag?: string | null
+    }[] | null | null,
+    mentions?: {
+      end?: number | null,
+      id?: string | null | null,
+      start?: number | null,
+      username?: string | null | null
+    }[] | null | null,
+    urls?: {
+      description?: string | null | null,
+      display_url?: string | null | null,
+      end?: number | null,
+      expanded_url?: string | null | null,
+      images?: {
+        height?: number | null | null,
+        url?: string | null | null,
+        width?: number | null | null
+      }[] | null | null,
+      media_key?: string | null | null,
+      start?: number | null,
+      status?: number | null | null,
+      title?: string | null | null,
+      unwound_url?: string | null | null,
+      url?: string | null | null
+    }[] | null | null
+  } | null,
+  geo?: {
+    coordinates?: {
+      coordinates?: number[] | null,
+      type?: string | null
+    } | null | null,
+    place_id?: string | null | null
+  } | null,
+  id?: string | null,
+  in_reply_to_user_id?: string | null,
+  lang?: string | null,
+  matched_media_notes?: {
+    match_status?: string | null | null,
+    note_id?: string | null | null
+  }[] | null,
+  media_metadata?: {
+    alt_text?: string | null | null,
+    description?: string | null | null,
+    media_key?: string | null | null,
+    title?: string | null | null
+  }[] | null,
+  non_public_metrics?: {
+  } | null,
+  note_post?: {
+    entities?: {
+      cashtags?: {
+        end?: number | null,
+        start?: number | null,
+        tag?: string | null
+      }[] | null | null,
+      hashtags?: {
+        end?: number | null,
+        start?: number | null,
+        tag?: string | null
+      }[] | null | null,
+      mentions?: {
+        end?: number | null,
+        id?: string | null | null,
+        start?: number | null,
+        username?: string | null | null
+      }[] | null | null,
+      urls?: {
+        display_url?: string | null | null,
+        end?: number | null,
+        expanded_url?: string | null | null,
+        start?: number | null,
+        url?: string | null | null
+      }[] | null | null
+    } | null | null,
+    text?: string | null
+  } | null,
+  note_request_suggestions?: {
+    source_link?: string | null | null,
+    suggestion?: string | null | null,
+    suggestion_id?: string | null | null
+  }[] | null,
+  organic_metrics?: {
+  } | null,
+  paid_partnership?: boolean | null,
+  possibly_sensitive?: boolean | null,
+  promoted_metrics?: {
+  } | null,
+  public_metrics?: {
+    bookmark_count?: number | null,
+    impression_count?: number | null,
+    like_count?: number | null,
+    quote_count?: number | null,
+    reply_count?: number | null,
+    repost_count?: number | null
+  } | null,
+  referenced_posts?: {
+    id?: string | null,
+    type?: string | null
+  }[] | null,
+  reply_settings?: string | null,
+  scopes?: {
+    followers?: boolean | null
+  } | null,
+  source?: string | null,
+  suggested_source_links?: string[] | null,
+  suggested_source_links_with_counts?: {
+    count?: number | null | null,
+    url?: string | null | null
+  }[] | null,
+  text?: string | null,
+  username?: string | null,
+  withheld?: {
+    copyright?: boolean | null,
+    country_codes?: string[] | null,
+    scope?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+(
+  {
+    detail?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    parameter?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    id?: string | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    details?: string[] | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="includes full type">
+
+```text
+{
+  calls?: {
+    conversation_id?: string | null,
+    created_at?: string | null,
+    host_id?: string | null,
+    id?: string | null,
+    join_policy?: string | null,
+    join_url?: string | null,
+    participant_count?: number | null,
+    title?: string | null,
+    viewer_may_join?: boolean | null
+  }[] | null,
+  media?: {
+    alt_text?: string | null,
+    duration_ms?: number | null,
+    height?: number | null,
+    media_key?: string | null,
+    non_public_metrics?: {
+      playback_0_count?: number | null | null,
+      playback_100_count?: number | null | null,
+      playback_25_count?: number | null | null,
+      playback_50_count?: number | null | null,
+      playback_75_count?: number | null | null
+    } | null,
+    organic_metrics?: {
+      cta_url_click_count?: number | null | null,
+      cta_watch_click_count?: number | null | null,
+      playback_0_count?: number | null | null,
+      playback_100_count?: number | null | null,
+      playback_25_count?: number | null | null,
+      playback_50_count?: number | null | null,
+      playback_75_count?: number | null | null,
+      view_count?: number | null | null,
+      watch_time_ms?: number | null | null
+    } | null,
+    preview_image_url?: string | null,
+    promoted_metrics?: {
+      playback_0_count?: number | null | null,
+      playback_100_count?: number | null | null,
+      playback_25_count?: number | null | null,
+      playback_50_count?: number | null | null,
+      playback_75_count?: number | null | null,
+      view_count?: number | null | null
+    } | null,
+    public_metrics?: {
+      view_count?: number | null
+    } | null,
+    revenue?: {
+      amount_micros?: number | null,
+      currency_code?: string | null
+    } | null,
+    type?: string | null,
+    url?: string | null,
+    variants?: {
+      bit_rate?: number | null | null,
+      content_type?: string | null | null,
+      url?: string | null | null
+    }[] | null,
+    width?: number | null
+  }[] | null,
+  places?: {
+    contained_within?: string[] | null,
+    country?: string | null,
+    country_code?: string | null,
+    full_name?: string | null,
+    geo?: {
+      bbox?: number[] | null,
+      properties?: {
+      } | null,
+      type?: string | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    place_type?: string | null
+  }[] | null,
+  polls?: {
+    duration_minutes?: number | null,
+    end_datetime?: string | null,
+    id?: string | null,
+    options?: {
+      label?: string | null,
+      position?: number | null,
+      votes?: number | null
+    }[] | null,
+    voting_status?: string | null
+  }[] | null,
+  posts?: {
+    article?: {
+    } | null,
+    article_title?: {
+    } | null,
+    attachments?: {
+      media_keys?: string[] | null | null,
+      media_source_tweet_id?: string[] | null | null,
+      poll_ids?: string[] | null | null
+    } | null,
+    author_id?: string | null,
+    card_uri?: string | null,
+    community_id?: string | null,
+    context_annotations?: {
+      domain?: {
+        description?: string | null | null,
+        id?: string | null | null,
+        name?: string | null | null
+      } | null,
+      entity?: {
+        description?: string | null | null,
+        id?: string | null | null,
+        name?: string | null | null
+      } | null
+    }[] | null,
+    conversation_id?: string | null,
+    created_at?: string | null,
+    display_text_range?: number[] | null,
+    edit_controls?: {
+      editable_until?: string | null | null,
+      edits_remaining?: number | null | null,
+      is_edit_eligible?: boolean | null | null
+    } | null,
+    edit_history_post_ids?: string[] | null,
+    entities?: {
+      cashtags?: {
+        end?: number | null,
+        start?: number | null,
+        tag?: string | null
+      }[] | null | null,
+      hashtags?: {
+        end?: number | null,
+        start?: number | null,
+        tag?: string | null
+      }[] | null | null,
+      mentions?: {
+        end?: number | null,
+        id?: string | null | null,
+        start?: number | null,
+        username?: string | null | null
+      }[] | null | null,
+      urls?: {
+        description?: string | null | null,
+        display_url?: string | null | null,
+        end?: number | null,
+        expanded_url?: string | null | null,
+        images?: {
+          height?: number | null | null,
+          url?: string | null | null,
+          width?: number | null | null
+        }[] | null | null,
+        media_key?: string | null | null,
+        start?: number | null,
+        status?: number | null | null,
+        title?: string | null | null,
+        unwound_url?: string | null | null,
+        url?: string | null | null
+      }[] | null | null
+    } | null,
+    geo?: {
+      coordinates?: {
+        coordinates?: number[] | null,
+        type?: string | null
+      } | null | null,
+      place_id?: string | null | null
+    } | null,
+    id?: string | null,
+    in_reply_to_user_id?: string | null,
+    lang?: string | null,
+    matched_media_notes?: {
+      match_status?: string | null | null,
+      note_id?: string | null | null
+    }[] | null,
+    media_metadata?: {
+      alt_text?: string | null | null,
+      description?: string | null | null,
+      media_key?: string | null | null,
+      title?: string | null | null
+    }[] | null,
+    non_public_metrics?: {
+    } | null,
+    note_post?: {
+      entities?: {
+        cashtags?: {
+          end?: number | null,
+          start?: number | null,
+          tag?: string | null
+        }[] | null | null,
+        hashtags?: {
+          end?: number | null,
+          start?: number | null,
+          tag?: string | null
+        }[] | null | null,
+        mentions?: {
+          end?: number | null,
+          id?: string | null | null,
+          start?: number | null,
+          username?: string | null | null
+        }[] | null | null,
+        urls?: {
+          display_url?: string | null | null,
+          end?: number | null,
+          expanded_url?: string | null | null,
+          start?: number | null,
+          url?: string | null | null
+        }[] | null | null
+      } | null | null,
+      text?: string | null
+    } | null,
+    note_request_suggestions?: {
+      source_link?: string | null | null,
+      suggestion?: string | null | null,
+      suggestion_id?: string | null | null
+    }[] | null,
+    organic_metrics?: {
+    } | null,
+    paid_partnership?: boolean | null,
+    possibly_sensitive?: boolean | null,
+    promoted_metrics?: {
+    } | null,
+    public_metrics?: {
+      bookmark_count?: number | null,
+      impression_count?: number | null,
+      like_count?: number | null,
+      quote_count?: number | null,
+      reply_count?: number | null,
+      repost_count?: number | null
+    } | null,
+    referenced_posts?: {
+      id?: string | null,
+      type?: string | null
+    }[] | null,
+    reply_settings?: string | null,
+    scopes?: {
+      followers?: boolean | null
+    } | null,
+    source?: string | null,
+    suggested_source_links?: string[] | null,
+    suggested_source_links_with_counts?: {
+      count?: number | null | null,
+      url?: string | null | null
+    }[] | null,
+    text?: string | null,
+    username?: string | null,
+    withheld?: {
+      copyright?: boolean | null,
+      country_codes?: string[] | null,
+      scope?: string | null | null
+    } | null
+  }[] | null,
+  topics?: {
+    description?: string | null,
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  users?: {
+    active_follower_count?: number | null,
+    affiliation?: {
+      badge_url?: string | null | null,
+      description?: string | null | null,
+      url?: string | null | null,
+      user_id?: string[] | null | null
+    } | null,
+    confirmed_email?: string | null,
+    connection_status?: string[] | null,
+    created_at?: string | null,
+    description?: string | null,
+    entities?: {
+      description?: {
+        cashtags?: {
+          end?: number | null,
+          start?: number | null,
+          tag?: string | null
+        }[] | null | null,
+        hashtags?: {
+          end?: number | null,
+          start?: number | null,
+          tag?: string | null
+        }[] | null | null,
+        mentions?: {
+          end?: number | null,
+          id?: string | null | null,
+          start?: number | null,
+          username?: string | null
+        }[] | null | null,
+        urls?: {
+          description?: string | null | null,
+          display_url?: string | null | null,
+          end?: number | null,
+          expanded_url?: string | null | null,
+          images?: {
+            height?: number | null | null,
+            url?: string | null | null,
+            width?: number | null | null
+          }[] | null | null,
+          media_key?: string | null | null,
+          start?: number | null,
+          status?: number | null | null,
+          title?: string | null | null,
+          unwound_url?: string | null | null,
+          url?: string | null
+        }[] | null | null
+      } | null | null,
+      url?: {
+        urls?: {
+          description?: string | null | null,
+          display_url?: string | null | null,
+          end?: number | null,
+          expanded_url?: string | null | null,
+          images?: {
+            height?: number | null | null,
+            url?: string | null | null,
+            width?: number | null | null
+          }[] | null | null,
+          media_key?: string | null | null,
+          start?: number | null,
+          status?: number | null | null,
+          title?: string | null | null,
+          unwound_url?: string | null | null,
+          url?: string | null
+        }[] | null | null
+      } | null | null
+    } | null,
+    id?: string | null,
+    is_identity_verified?: boolean | null,
+    location?: string | null,
+    most_recent_post_id?: string | null,
+    name?: string | null,
+    org_only?: boolean | null,
+    parody?: boolean | null,
+    pinned_post_id?: string | null,
+    profile_banner_url?: string | null,
+    profile_image_url?: string | null,
+    protected?: boolean | null,
+    public_metrics?: {
+      followers_count?: number | null,
+      following_count?: number | null,
+      like_count?: number | null | null,
+      listed_count?: number | null,
+      media_count?: number | null | null,
+      post_count?: number | null
+    } | null,
+    receives_your_chat?: string | null,
+    receives_your_dm?: boolean | null,
+    subscriber_count?: number | null,
+    subscribes_to_you?: boolean | null,
+    subscription?: {
+      subscribes_to_you?: boolean | null
+    } | null,
+    subscription_type?: string | null,
+    url?: string | null,
+    username?: string | null,
+    verified?: boolean | null,
+    verified_followers_count?: number | null,
+    verified_type?: string | null,
+    withheld?: {
+      country_codes?: string[] | null | null,
+      scope?: string | null | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  newest_id?: string | null,
+  next_token?: string | null,
+  oldest_id?: string | null,
+  previous_token?: string | null,
+  result_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search.recent
+
+`posts.search.recent`
+
+Retrieves Posts from the last 7 days matching a search query. At most one of `start_time`, `since_id` may be provided. At most one of `end_time`, `until_id` may be provided. At most one of `pagination_token`, `next_token` may be provided. Billed by X per post returned ($0.005 each); keep max_results low.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitter.api.posts.search.recent({
+	query: 'from:XDevelopers -is:retweet',
+	max_results: 10,
+	'post.fields': ['created_at', 'public_metrics'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | — |
+| `max_results` | `number` | No | — |
+| `next_token` | `string` | No | A base32hex-encoded pagination token. |
+| `pagination_token` | `string` | No | A base32hex-encoded pagination token. |
+| `start_time` | `string` | No | Must be within the last 7 days. |
+| `end_time` | `string` | No | — |
+| `since_id` | `string` | No | — |
+| `until_id` | `string` | No | — |
+| `sort_order` | `recency \| relevancy` | No | — |
+| `post.fields` | `(article \| article_title \| attachments \| card_uri \| community_id \| context_annotations \| conversation_id \| created_at \| display_text_range \| edit_controls \| entities \| geo \| id \| lang \| matched_media_notes \| media_metadata \| non_public_metrics \| note_post \| note_request_suggestions \| organic_metrics \| paid_partnership \| possibly_sensitive \| promoted_metrics \| public_metrics \| reply_settings \| scopes \| source \| suggested_source_links \| suggested_source_links_with_counts \| text \| withheld)[]` | No | A comma separated list of Post fields to display. |
+| `expansions` | `(article.cover_media \| article.media_entities \| attachments.media_keys \| attachments.media_source_tweet \| attachments.poll_ids \| author_id \| edit_history_post_ids \| entities.mentions.username \| geo.place_id \| in_reply_to_user_id \| referenced_posts \| username)[]` | No | A comma separated list of fields to expand. |
+| `user.fields` | `(active_follower_count \| confirmed_email \| connection_status \| created_at \| description \| entities \| id \| is_identity_verified \| location \| name \| org_only \| parody \| profile_banner_url \| profile_image_url \| protected \| public_metrics \| receives_your_chat \| receives_your_dm \| subscriber_count \| subscribes_to_you \| subscription \| subscription_type \| url \| username \| verified \| verified_followers_count \| verified_type \| withheld)[]` | No | A comma separated list of User fields to display. |
+| `media.fields` | `(alt_text \| duration_ms \| height \| media_key \| non_public_metrics \| organic_metrics \| preview_image_url \| promoted_metrics \| public_metrics \| revenue \| type \| url \| variants \| width)[]` | No | A comma separated list of Media fields to display. |
+| `poll.fields` | `(duration_minutes \| end_datetime \| id \| options \| voting_status)[]` | No | A comma separated list of Poll fields to display. |
+| `place.fields` | `(contained_within \| country \| country_code \| full_name \| geo \| id \| name \| place_type)[]` | No | A comma separated list of Place fields to display. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `includes` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  article?: {
+  } | null,
+  article_title?: {
+  } | null,
+  attachments?: {
+    media_keys?: string[] | null | null,
+    media_source_tweet_id?: string[] | null | null,
+    poll_ids?: string[] | null | null
+  } | null,
+  author_id?: string | null,
+  card_uri?: string | null,
+  community_id?: string | null,
+  context_annotations?: {
+    domain?: {
+      description?: string | null | null,
+      id?: string | null | null,
+      name?: string | null | null
+    } | null,
+    entity?: {
+      description?: string | null | null,
+      id?: string | null | null,
+      name?: string | null | null
+    } | null
+  }[] | null,
+  conversation_id?: string | null,
+  created_at?: string | null,
+  display_text_range?: number[] | null,
+  edit_controls?: {
+    editable_until?: string | null | null,
+    edits_remaining?: number | null | null,
+    is_edit_eligible?: boolean | null | null
+  } | null,
+  edit_history_post_ids?: string[] | null,
+  entities?: {
+    cashtags?: {
+      end?: number | null,
+      start?: number | null,
+      tag?: string | null
+    }[] | null | null,
+    hashtags?: {
+      end?: number | null,
+      start?: number | null,
+      tag?: string | null
+    }[] | null | null,
+    mentions?: {
+      end?: number | null,
+      id?: string | null | null,
+      start?: number | null,
+      username?: string | null | null
+    }[] | null | null,
+    urls?: {
+      description?: string | null | null,
+      display_url?: string | null | null,
+      end?: number | null,
+      expanded_url?: string | null | null,
+      images?: {
+        height?: number | null | null,
+        url?: string | null | null,
+        width?: number | null | null
+      }[] | null | null,
+      media_key?: string | null | null,
+      start?: number | null,
+      status?: number | null | null,
+      title?: string | null | null,
+      unwound_url?: string | null | null,
+      url?: string | null | null
+    }[] | null | null
+  } | null,
+  geo?: {
+    coordinates?: {
+      coordinates?: number[] | null,
+      type?: string | null
+    } | null | null,
+    place_id?: string | null | null
+  } | null,
+  id?: string | null,
+  in_reply_to_user_id?: string | null,
+  lang?: string | null,
+  matched_media_notes?: {
+    match_status?: string | null | null,
+    note_id?: string | null | null
+  }[] | null,
+  media_metadata?: {
+    alt_text?: string | null | null,
+    description?: string | null | null,
+    media_key?: string | null | null,
+    title?: string | null | null
+  }[] | null,
+  non_public_metrics?: {
+  } | null,
+  note_post?: {
+    entities?: {
+      cashtags?: {
+        end?: number | null,
+        start?: number | null,
+        tag?: string | null
+      }[] | null | null,
+      hashtags?: {
+        end?: number | null,
+        start?: number | null,
+        tag?: string | null
+      }[] | null | null,
+      mentions?: {
+        end?: number | null,
+        id?: string | null | null,
+        start?: number | null,
+        username?: string | null | null
+      }[] | null | null,
+      urls?: {
+        display_url?: string | null | null,
+        end?: number | null,
+        expanded_url?: string | null | null,
+        start?: number | null,
+        url?: string | null | null
+      }[] | null | null
+    } | null | null,
+    text?: string | null
+  } | null,
+  note_request_suggestions?: {
+    source_link?: string | null | null,
+    suggestion?: string | null | null,
+    suggestion_id?: string | null | null
+  }[] | null,
+  organic_metrics?: {
+  } | null,
+  paid_partnership?: boolean | null,
+  possibly_sensitive?: boolean | null,
+  promoted_metrics?: {
+  } | null,
+  public_metrics?: {
+    bookmark_count?: number | null,
+    impression_count?: number | null,
+    like_count?: number | null,
+    quote_count?: number | null,
+    reply_count?: number | null,
+    repost_count?: number | null
+  } | null,
+  referenced_posts?: {
+    id?: string | null,
+    type?: string | null
+  }[] | null,
+  reply_settings?: string | null,
+  scopes?: {
+    followers?: boolean | null
+  } | null,
+  source?: string | null,
+  suggested_source_links?: string[] | null,
+  suggested_source_links_with_counts?: {
+    count?: number | null | null,
+    url?: string | null | null
+  }[] | null,
+  text?: string | null,
+  username?: string | null,
+  withheld?: {
+    copyright?: boolean | null,
+    country_codes?: string[] | null,
+    scope?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+(
+  {
+    detail?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    parameter?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    id?: string | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    details?: string[] | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="includes full type">
+
+```text
+{
+  calls?: {
+    conversation_id?: string | null,
+    created_at?: string | null,
+    host_id?: string | null,
+    id?: string | null,
+    join_policy?: string | null,
+    join_url?: string | null,
+    participant_count?: number | null,
+    title?: string | null,
+    viewer_may_join?: boolean | null
+  }[] | null,
+  media?: {
+    alt_text?: string | null,
+    duration_ms?: number | null,
+    height?: number | null,
+    media_key?: string | null,
+    non_public_metrics?: {
+      playback_0_count?: number | null | null,
+      playback_100_count?: number | null | null,
+      playback_25_count?: number | null | null,
+      playback_50_count?: number | null | null,
+      playback_75_count?: number | null | null
+    } | null,
+    organic_metrics?: {
+      cta_url_click_count?: number | null | null,
+      cta_watch_click_count?: number | null | null,
+      playback_0_count?: number | null | null,
+      playback_100_count?: number | null | null,
+      playback_25_count?: number | null | null,
+      playback_50_count?: number | null | null,
+      playback_75_count?: number | null | null,
+      view_count?: number | null | null,
+      watch_time_ms?: number | null | null
+    } | null,
+    preview_image_url?: string | null,
+    promoted_metrics?: {
+      playback_0_count?: number | null | null,
+      playback_100_count?: number | null | null,
+      playback_25_count?: number | null | null,
+      playback_50_count?: number | null | null,
+      playback_75_count?: number | null | null,
+      view_count?: number | null | null
+    } | null,
+    public_metrics?: {
+      view_count?: number | null
+    } | null,
+    revenue?: {
+      amount_micros?: number | null,
+      currency_code?: string | null
+    } | null,
+    type?: string | null,
+    url?: string | null,
+    variants?: {
+      bit_rate?: number | null | null,
+      content_type?: string | null | null,
+      url?: string | null | null
+    }[] | null,
+    width?: number | null
+  }[] | null,
+  places?: {
+    contained_within?: string[] | null,
+    country?: string | null,
+    country_code?: string | null,
+    full_name?: string | null,
+    geo?: {
+      bbox?: number[] | null,
+      properties?: {
+      } | null,
+      type?: string | null
+    } | null,
+    id?: string | null,
+    name?: string | null,
+    place_type?: string | null
+  }[] | null,
+  polls?: {
+    duration_minutes?: number | null,
+    end_datetime?: string | null,
+    id?: string | null,
+    options?: {
+      label?: string | null,
+      position?: number | null,
+      votes?: number | null
+    }[] | null,
+    voting_status?: string | null
+  }[] | null,
+  posts?: {
+    article?: {
+    } | null,
+    article_title?: {
+    } | null,
+    attachments?: {
+      media_keys?: string[] | null | null,
+      media_source_tweet_id?: string[] | null | null,
+      poll_ids?: string[] | null | null
+    } | null,
+    author_id?: string | null,
+    card_uri?: string | null,
+    community_id?: string | null,
+    context_annotations?: {
+      domain?: {
+        description?: string | null | null,
+        id?: string | null | null,
+        name?: string | null | null
+      } | null,
+      entity?: {
+        description?: string | null | null,
+        id?: string | null | null,
+        name?: string | null | null
+      } | null
+    }[] | null,
+    conversation_id?: string | null,
+    created_at?: string | null,
+    display_text_range?: number[] | null,
+    edit_controls?: {
+      editable_until?: string | null | null,
+      edits_remaining?: number | null | null,
+      is_edit_eligible?: boolean | null | null
+    } | null,
+    edit_history_post_ids?: string[] | null,
+    entities?: {
+      cashtags?: {
+        end?: number | null,
+        start?: number | null,
+        tag?: string | null
+      }[] | null | null,
+      hashtags?: {
+        end?: number | null,
+        start?: number | null,
+        tag?: string | null
+      }[] | null | null,
+      mentions?: {
+        end?: number | null,
+        id?: string | null | null,
+        start?: number | null,
+        username?: string | null | null
+      }[] | null | null,
+      urls?: {
+        description?: string | null | null,
+        display_url?: string | null | null,
+        end?: number | null,
+        expanded_url?: string | null | null,
+        images?: {
+          height?: number | null | null,
+          url?: string | null | null,
+          width?: number | null | null
+        }[] | null | null,
+        media_key?: string | null | null,
+        start?: number | null,
+        status?: number | null | null,
+        title?: string | null | null,
+        unwound_url?: string | null | null,
+        url?: string | null | null
+      }[] | null | null
+    } | null,
+    geo?: {
+      coordinates?: {
+        coordinates?: number[] | null,
+        type?: string | null
+      } | null | null,
+      place_id?: string | null | null
+    } | null,
+    id?: string | null,
+    in_reply_to_user_id?: string | null,
+    lang?: string | null,
+    matched_media_notes?: {
+      match_status?: string | null | null,
+      note_id?: string | null | null
+    }[] | null,
+    media_metadata?: {
+      alt_text?: string | null | null,
+      description?: string | null | null,
+      media_key?: string | null | null,
+      title?: string | null | null
+    }[] | null,
+    non_public_metrics?: {
+    } | null,
+    note_post?: {
+      entities?: {
+        cashtags?: {
+          end?: number | null,
+          start?: number | null,
+          tag?: string | null
+        }[] | null | null,
+        hashtags?: {
+          end?: number | null,
+          start?: number | null,
+          tag?: string | null
+        }[] | null | null,
+        mentions?: {
+          end?: number | null,
+          id?: string | null | null,
+          start?: number | null,
+          username?: string | null | null
+        }[] | null | null,
+        urls?: {
+          display_url?: string | null | null,
+          end?: number | null,
+          expanded_url?: string | null | null,
+          start?: number | null,
+          url?: string | null | null
+        }[] | null | null
+      } | null | null,
+      text?: string | null
+    } | null,
+    note_request_suggestions?: {
+      source_link?: string | null | null,
+      suggestion?: string | null | null,
+      suggestion_id?: string | null | null
+    }[] | null,
+    organic_metrics?: {
+    } | null,
+    paid_partnership?: boolean | null,
+    possibly_sensitive?: boolean | null,
+    promoted_metrics?: {
+    } | null,
+    public_metrics?: {
+      bookmark_count?: number | null,
+      impression_count?: number | null,
+      like_count?: number | null,
+      quote_count?: number | null,
+      reply_count?: number | null,
+      repost_count?: number | null
+    } | null,
+    referenced_posts?: {
+      id?: string | null,
+      type?: string | null
+    }[] | null,
+    reply_settings?: string | null,
+    scopes?: {
+      followers?: boolean | null
+    } | null,
+    source?: string | null,
+    suggested_source_links?: string[] | null,
+    suggested_source_links_with_counts?: {
+      count?: number | null | null,
+      url?: string | null | null
+    }[] | null,
+    text?: string | null,
+    username?: string | null,
+    withheld?: {
+      copyright?: boolean | null,
+      country_codes?: string[] | null,
+      scope?: string | null | null
+    } | null
+  }[] | null,
+  topics?: {
+    description?: string | null,
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  users?: {
+    active_follower_count?: number | null,
+    affiliation?: {
+      badge_url?: string | null | null,
+      description?: string | null | null,
+      url?: string | null | null,
+      user_id?: string[] | null | null
+    } | null,
+    confirmed_email?: string | null,
+    connection_status?: string[] | null,
+    created_at?: string | null,
+    description?: string | null,
+    entities?: {
+      description?: {
+        cashtags?: {
+          end?: number | null,
+          start?: number | null,
+          tag?: string | null
+        }[] | null | null,
+        hashtags?: {
+          end?: number | null,
+          start?: number | null,
+          tag?: string | null
+        }[] | null | null,
+        mentions?: {
+          end?: number | null,
+          id?: string | null | null,
+          start?: number | null,
+          username?: string | null
+        }[] | null | null,
+        urls?: {
+          description?: string | null | null,
+          display_url?: string | null | null,
+          end?: number | null,
+          expanded_url?: string | null | null,
+          images?: {
+            height?: number | null | null,
+            url?: string | null | null,
+            width?: number | null | null
+          }[] | null | null,
+          media_key?: string | null | null,
+          start?: number | null,
+          status?: number | null | null,
+          title?: string | null | null,
+          unwound_url?: string | null | null,
+          url?: string | null
+        }[] | null | null
+      } | null | null,
+      url?: {
+        urls?: {
+          description?: string | null | null,
+          display_url?: string | null | null,
+          end?: number | null,
+          expanded_url?: string | null | null,
+          images?: {
+            height?: number | null | null,
+            url?: string | null | null,
+            width?: number | null | null
+          }[] | null | null,
+          media_key?: string | null | null,
+          start?: number | null,
+          status?: number | null | null,
+          title?: string | null | null,
+          unwound_url?: string | null | null,
+          url?: string | null
+        }[] | null | null
+      } | null | null
+    } | null,
+    id?: string | null,
+    is_identity_verified?: boolean | null,
+    location?: string | null,
+    most_recent_post_id?: string | null,
+    name?: string | null,
+    org_only?: boolean | null,
+    parody?: boolean | null,
+    pinned_post_id?: string | null,
+    profile_banner_url?: string | null,
+    profile_image_url?: string | null,
+    protected?: boolean | null,
+    public_metrics?: {
+      followers_count?: number | null,
+      following_count?: number | null,
+      like_count?: number | null | null,
+      listed_count?: number | null,
+      media_count?: number | null | null,
+      post_count?: number | null
+    } | null,
+    receives_your_chat?: string | null,
+    receives_your_dm?: boolean | null,
+    subscriber_count?: number | null,
+    subscribes_to_you?: boolean | null,
+    subscription?: {
+      subscribes_to_you?: boolean | null
+    } | null,
+    subscription_type?: string | null,
+    url?: string | null,
+    username?: string | null,
+    verified?: boolean | null,
+    verified_followers_count?: number | null,
+    verified_type?: string | null,
+    withheld?: {
+      country_codes?: string[] | null | null,
+      scope?: string | null | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  newest_id?: string | null,
+  next_token?: string | null,
+  oldest_id?: string | null,
+  previous_token?: string | null,
+  result_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## streamLinks.create
+
+`posts.streamLinks.create`
+
+Creates a link to deliver FilteredStream events to the given webhook. Needs app-only auth: X accepts only the app's Bearer token here (connect with authType 'api_key').
+
+**Risk:** `write`
+
+```ts
+await corsair.twitter.api.posts.streamLinks.create({ webhook_id: '1460323737035677698' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  provisioned?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+(
+  {
+    detail?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    parameter?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    id?: string | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    details?: string[] | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## streamLinks.delete
+
+`posts.streamLinks.delete`
+
+Deletes the link delivering FilteredStream events to the given webhook. Needs app-only auth: X accepts only the app's Bearer token here (connect with authType 'api_key').
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.twitter.api.posts.streamLinks.delete({ webhook_id: '1460323737035677698' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+(
+  {
+    detail?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    parameter?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    id?: string | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    details?: string[] | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## streamLinks.list
+
+`posts.streamLinks.list`
+
+Get a list of webhook links associated with a filtered stream ruleset. Needs app-only auth: X accepts only the app's Bearer token here (connect with authType 'api_key').
+
+**Risk:** `read`
+
+```ts
+await corsair.twitter.api.posts.streamLinks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  application_id?: string | null,
+  business_user_id?: string | null,
+  created_at?: string | null,
+  fields?: string[] | null,
+  instance_id?: string | null,
+  webhook_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+(
+  {
+    detail?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    parameter?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    id?: string | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    details?: string[] | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## streamRules.counts
+
+`posts.streamRules.counts`
+
+Retrieves the count of rules in the active rule set for the filtered stream. Needs app-only auth: X accepts only the app's Bearer token here (connect with authType 'api_key').
+
+**Risk:** `read`
+
+```ts
+await corsair.twitter.api.posts.streamRules.counts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rules_count.fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  all_project_client_apps?: {
+    client_app_id?: string | null,
+    rule_count?: number | null
+  }[] | null,
+  cap_per_client_app?: string | null,
+  cap_per_project?: string | null,
+  client_app_rules_count?: {
+    client_app_id?: string | null,
+    rule_count?: number | null
+  } | null,
+  project_rules_count?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+(
+  {
+    detail?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    parameter?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    id?: string | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    details?: string[] | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## streamRules.list
+
+`posts.streamRules.list`
+
+Returns the active filtered-stream rules for the authenticated app. Provide `ids` to fetch specific rules; omit it to list all rules. Needs app-only auth: X accepts only the app's Bearer token here (connect with authType 'api_key').
+
+**Risk:** `read`
+
+```ts
+await corsair.twitter.api.posts.streamRules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | — |
+| `max_results` | `number` | No | — |
+| `pagination_token` | `string` | No | A base32hex-encoded pagination token that decodes to 8 bytes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  tag?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+(
+  {
+    detail?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    parameter?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    id?: string | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    details?: string[] | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  next_token?: string | null,
+  result_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## streamRules.update
+
+`posts.streamRules.update`
+
+Adds or deletes rules from the active rule set for the filtered stream. Exactly one of `add`, `delete`, or `?delete_all=true` must be specified. Use `?dry_run=true` to validate without committing. Send exactly one of add, delete or delete_all: true; dry_run checks the change without applying it. Needs app-only auth: X accepts only the app's Bearer token here (connect with authType 'api_key').
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twitter.api.posts.streamRules.update({
+	add: [{ value: 'from:XDevelopers -is:retweet', tag: 'x-devs' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dry_run` | `boolean` | No | — |
+| `delete_all` | `boolean` | No | — |
+| `add` | `object[]` | No | Rules to add. |
+| `delete` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="add full type">
+
+```text
+{
+  tag?: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="delete full type">
+
+```text
+{
+  ids?: (string | number)[],
+  values?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  tag?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+(
+  {
+    detail?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    parameter?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    parameter?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    field?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    resource_id?: string | null,
+    resource_type?: string | null,
+    section?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    status?: number | null,
+    title?: string | null,
+    type?: string | null
+  } | {
+    detail?: string | null,
+    id?: string | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  } | {
+    detail?: string | null,
+    details?: string[] | null,
+    title?: string | null,
+    type?: string | null,
+    value?: string | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  sent?: string | null,
+  summary?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

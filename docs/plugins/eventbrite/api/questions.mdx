@@ -1,0 +1,395 @@
+---
+title: "Eventbrite API: Questions"
+sidebarTitle: "Questions"
+description: "Eventbrite API reference for Questions: 5 `eventbrite.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Eventbrite API reference](/plugins/eventbrite/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`questions.create`
+
+Add a custom registration question: text, paragraph, checkbox, dropdown, radio or waiver, asked of the buyer or each attendee
+
+**Risk:** `write`
+
+```ts
+await corsair.eventbrite.api.questions.create({ event_id: '2000937221092', question: { question: { html: 'Which session?' }, type: 'dropdown', choices: [{ answer: { html: 'Morning' } }, { answer: { html: 'Evening' } }] } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | The event the question belongs to. |
+| `question` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="question full type">
+
+```text
+{
+  question: {
+    html: string
+  },
+  type: checkbox | dropdown | text | paragraph | radio | waiver,
+  required?: boolean,
+  display_answer_on_order?: boolean,
+  respondent?: ticket_buyer | attendee,
+  waiver?: string,
+  choices?: {
+    answer: {
+      html: string
+    }
+  }[],
+  ticket_classes?: {
+    id: string | number
+  }[],
+  parent_id?: string | number,
+  parent_choice_id?: string | number,
+  sorting?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `resource_uri` | `string \| null` | No | — |
+| `question` | `object \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `required` | `boolean \| null` | No | — |
+| `display_answer_on_order` | `boolean \| null` | No | — |
+| `respondent` | `string \| null` | No | — |
+| `waiver` | `string \| null` | No | — |
+| `sorting` | `number \| null` | No | — |
+| `parent_id` | `string \| null` | No | — |
+| `parent_choice_id` | `string \| null` | No | — |
+| `include` | `boolean \| null` | No | — |
+| `choices` | `object[] \| null` | No | — |
+| `ticket_classes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="question full type">
+
+```text
+{
+  text?: string | null,
+  html?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="choices full type">
+
+```text
+{
+  id?: string | null,
+  answer?: {
+    text?: string | null,
+    html?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ticket_classes full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`questions.delete`
+
+Delete a custom registration question and the answers already collected with it
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.eventbrite.api.questions.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | The event that owns the question. |
+| `question_id` | `string \| number` | Yes | The custom question to read. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`questions.get`
+
+Read one custom registration question
+
+**Risk:** `read`
+
+```ts
+await corsair.eventbrite.api.questions.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | The event that owns the question. |
+| `question_id` | `string \| number` | Yes | The custom question to read. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `resource_uri` | `string \| null` | No | — |
+| `question` | `object \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `required` | `boolean \| null` | No | — |
+| `display_answer_on_order` | `boolean \| null` | No | — |
+| `respondent` | `string \| null` | No | — |
+| `waiver` | `string \| null` | No | — |
+| `sorting` | `number \| null` | No | — |
+| `parent_id` | `string \| null` | No | — |
+| `parent_choice_id` | `string \| null` | No | — |
+| `include` | `boolean \| null` | No | — |
+| `choices` | `object[] \| null` | No | — |
+| `ticket_classes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="question full type">
+
+```text
+{
+  text?: string | null,
+  html?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="choices full type">
+
+```text
+{
+  id?: string | null,
+  answer?: {
+    text?: string | null,
+    html?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ticket_classes full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`questions.list`
+
+List the custom registration questions of an event
+
+**Risk:** `read`
+
+```ts
+await corsair.eventbrite.api.questions.list({ event_id: '2000937221092' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | The event whose custom questions to list. |
+| `as_owner` | `boolean` | No | Return private events and fields. |
+| `page_size` | `number` | No | Results per page. Eventbrite defaults to 50 and caps the value at 300. |
+| `continuation` | `string` | No | Cursor from the previous response’s `pagination.continuation`. Pass it instead of `page` to walk the list. |
+| `page` | `number` | No | Page number, starting at 1. Ignored when `continuation` is set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `questions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  object_count?: number | null,
+  page_number?: number | null,
+  page_size?: number | null,
+  page_count?: number | null,
+  has_more_items?: boolean | null,
+  continuation?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="questions full type">
+
+```text
+{
+  id?: string | null,
+  resource_uri?: string | null,
+  question?: {
+    text?: string | null,
+    html?: string | null
+  } | null,
+  type?: string | null,
+  required?: boolean | null,
+  display_answer_on_order?: boolean | null,
+  respondent?: string | null,
+  waiver?: string | null,
+  sorting?: number | null,
+  parent_id?: string | null,
+  parent_choice_id?: string | null,
+  include?: boolean | null,
+  choices?: {
+    id?: string | null,
+    answer?: {
+      text?: string | null,
+      html?: string | null
+    } | null
+  }[] | null,
+  ticket_classes?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCanned
+
+`questions.listCanned`
+
+List the default questions Eventbrite adds to every event, with whether each is currently included
+
+**Risk:** `read`
+
+```ts
+await corsair.eventbrite.api.questions.listCanned({ event_id: '2000937221092', include_all: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string \| number` | Yes | The event whose default questions to list. |
+| `include_all` | `boolean` | No | Return every default question, included or not. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `questions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  object_count?: number | null,
+  page_number?: number | null,
+  page_size?: number | null,
+  page_count?: number | null,
+  has_more_items?: boolean | null,
+  continuation?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="questions full type">
+
+```text
+{
+  id?: string | null,
+  resource_uri?: string | null,
+  question?: {
+    text?: string | null,
+    html?: string | null
+  } | null,
+  type?: string | null,
+  required?: boolean | null,
+  display_answer_on_order?: boolean | null,
+  respondent?: string | null,
+  waiver?: string | null,
+  sorting?: number | null,
+  parent_id?: string | null,
+  parent_choice_id?: string | null,
+  include?: boolean | null,
+  choices?: {
+    id?: string | null,
+    answer?: {
+      text?: string | null,
+      html?: string | null
+    } | null
+  }[] | null,
+  ticket_classes?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

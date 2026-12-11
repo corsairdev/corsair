@@ -1,0 +1,329 @@
+---
+title: "MailerSend API: Users"
+sidebarTitle: "Users"
+description: "MailerSend API reference for Users: 5 `mailersend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MailerSend API reference](/plugins/mailersend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Add a new user to your account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailersend.api.users.create({ email: 'test@example.com', role: 'Designer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Limits: `Max` 320 characters, unique |
+| `role` | `string` | Yes | View roles. When the account has as many users as its plan allows, only `Accountant` is accepted, and only while the free Accountant seat is unused. Limits: Must be the name of a role, case-sensitive |
+| `permissions` | `string[]` | No | *Only required if role is a `Custom User`. Ignored for other roles. View permissions Limits: Must be list of permission names |
+| `templates` | `string[]` | No | Requires `read-own-templates` in `permissions`. Ignored unless role is a `Custom User`. Limits: Must be list of template IDs |
+| `domains` | `string[]` | No | Limits: Must be list of domain IDs |
+| `requires_periodic_password_change` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `permissions` | `string[] \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `requires_periodic_password_change` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  domains?: any[] | null,
+  templates?: any[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Delete a user from account. Answers 204 with no body.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailersend.api.users.delete({ user_id: '1jrx7xm4v24pd6m0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MailerSend accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Retrieve a single account user. Returns the record: `id`, `avatar`, `email`, `last_name`, `name`, `2fa` and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.users.get({ user_id: '1jrx7xm4v24pd6m0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  avatar?: any | null,
+  email?: string | null,
+  last_name?: string | null,
+  name?: string | null,
+  2fa?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  role?: string | null,
+  permissions?: string[] | null,
+  domains?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  templates?: {
+    id?: string | null,
+    name?: string | null,
+    description?: any | null,
+    type?: string | null,
+    created_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`users.list`
+
+Retrieve information about account users.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Default: `25` Limits: Min: `10`, Max: `100` |
+| `page` | `number` | No | Limits: Min: `1` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  avatar?: any | null,
+  email?: string | null,
+  last_name?: string | null,
+  name?: string | null,
+  2fa?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  role?: string | null,
+  permissions?: string[] | null,
+  domains?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  templates?: {
+    id?: string | null,
+    name?: string | null,
+    description?: any | null,
+    type?: string | null,
+    created_at?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: any | null,
+  next?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  from?: number | null,
+  last_page?: number | null,
+  links?: {
+    url?: string | null,
+    label?: string | null,
+    page?: number | null,
+    active?: boolean | null
+  }[] | null,
+  path?: string | null,
+  per_page?: number | null,
+  to?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`users.update`
+
+Update the information of an existing account user. Requires `role` in the body; returns `id`, `avatar`, `email`, `last_name`, `name`, `2fa` and more.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailersend.api.users.update({ user_id: '1jrx7xm4v24pd6m0', role: 'Accountant' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `role` | `string` | Yes | View roles Limits: Must be the name of a role, case-sensitive |
+| `permissions` | `string[]` | No | *Only required if role is a `Custom User`. Ignored for other roles. View permissions Limits: Must be list of permission names |
+| `templates` | `string[]` | No | Requires `read-own-templates` in `permissions`. Reset unless role is a `Custom User`. Limits: Must be list of template IDs |
+| `domains` | `string[]` | No | Limits: Must be list of domain IDs |
+| `requires_periodic_password_change` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `avatar` | `any \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `2fa` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `permissions` | `any[] \| null` | No | — |
+| `domains` | `object[] \| null` | No | — |
+| `templates` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="domains full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="templates full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: any | null,
+  type?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,246 @@
+---
+title: "Affinity API: Person Merges"
+sidebarTitle: "Person Merges"
+description: "Affinity API reference for Person Merges: 5 `affinity.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Affinity API reference](/plugins/affinity/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`personMerges.create`
+
+Initiate a person merge to combine a duplicate person profile into a primary person profile. This is an asynchronous process that will merge all data from the duplicate person into the primary person. Once the merge is initiated, you can track its progress using the returned task URL. Requires the "Manage duplicates" permission and organization admin role.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.affinity.api.personMerges.create({ primaryPersonId: 12345, duplicatePersonId: 67890 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `primaryPersonId` | `number` | Yes | The ID of the person profile that will be kept after the merge. All data from the duplicate person will be merged into this person. |
+| `duplicatePersonId` | `number` | Yes | The ID of the person profile that will be merged and then deleted. All data from this person will be transferred to the primary person. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskUrl` | `string \| null` | No | URL to check the status of the merge task |
+
+
+
+---
+
+## get
+
+`personMerges.get`
+
+Retrieve the status and details of a specific person merge. Returns information about the person merge including its current status, the persons involved, timestamps, and any error information if the merge failed. The `mergeId` can be obtained from the response of the Get All Person Merges endpoint, or by filtering person merges by task ID using `/v2/person-merges?filter=taskId={taskId}` after initiating a merge. Requires the "Manage duplicates" permission and organization admin role.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.personMerges.get({ mergeId: 12345 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mergeId` | `number` | Yes | Person merge ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The unique identifier for the merge |
+| `status` | `string \| null` | No | Current status of the merge |
+| `taskId` | `string \| null` | No | Identifier for the task this merge belongs to |
+| `startedAt` | `string \| null` | No | Timestamp when the merge started |
+| `primaryPersonId` | `number \| null` | No | ID of the primary person that other profiles were merged into |
+| `duplicatePersonId` | `number \| null` | No | ID of the duplicate person that was merged into the primary person |
+| `completedAt` | `string \| null \| null` | No | Timestamp when the merge completed (success or failure) |
+| `errorMessage` | `string \| null \| null` | No | Error message if the merge failed |
+
+
+
+---
+
+## getTask
+
+`personMerges.getTask`
+
+Retrieve the status and details of a specific task for person merges. Returns information about the person merges for a specific task including its overall status, number of merges in-progress, completed, and failed. Detailed information about individual merges for this task can be found by querying: `/v2/person-merges?filter=taskId={taskId}` See Person Merges for more details. Task statuses: - `in-progress`: The merge task is currently being processed. - `success`: The merge task completed successfully. - `failed`: The merge task failed.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.personMerges.getTask({ taskId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Person merge task ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for this merge task |
+| `status` | `string \| null` | No | The current status of the batch operation |
+| `resultsSummary` | `object \| null` | No | Summary of merges in this batch task |
+
+<AccordionGroup>
+<Accordion title="resultsSummary full type">
+
+```text
+{
+  total?: number | null,
+  inProgress?: number | null,
+  success?: number | null,
+  failed?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`personMerges.list`
+
+Retrieve paginated person merges for the organization. Returns all person merges initiated by users in your organization, including their current status, the persons involved, and merge details. You can filter person merges using the `filter` query parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.personMerges.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+| `filter` | `string` | No | Filter person merges using Affinity Filtering Language |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of person merge states |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  status?: string | null,
+  taskId?: string | null,
+  startedAt?: string | null,
+  primaryPersonId?: number | null,
+  duplicatePersonId?: number | null,
+  completedAt?: string | null | null,
+  errorMessage?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTasks
+
+`personMerges.listTasks`
+
+Retrieve paginated person merge tasks for the organization. Returns all merge tasks initiated by users in your organization, including their current status, the persons involved, and task details. You can filter tasks using the `filter` query parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.affinity.api.personMerges.listTasks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor for the next or previous page |
+| `limit` | `number` | No | Number of items to include in the page |
+| `filter` | `string` | No | Filter tasks using Affinity Filtering Language |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of person merge tasks |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  resultsSummary?: {
+    total?: number | null,
+    inProgress?: number | null,
+    success?: number | null,
+    failed?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  prevUrl?: string | null | null,
+  nextUrl?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

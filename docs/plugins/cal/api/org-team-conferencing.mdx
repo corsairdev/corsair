@@ -1,0 +1,247 @@
+---
+title: "Cal.com API: Org Team Conferencing"
+sidebarTitle: "Org Team Conferencing"
+description: "Cal.com API reference for Org Team Conferencing: 6 `cal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cal.com API reference](/plugins/cal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## connect
+
+`orgTeamConferencing.connect`
+
+Connect your conferencing application to a team. Only `google-meet` can be connected this way, and only for a team that already has a valid Google Calendar connection.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.orgTeamConferencing.connect({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `number` | Yes | — |
+| `app` | `google-meet` | Yes | Conferencing application type |
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  userId?: number | null,
+  invalid?: boolean | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disconnect
+
+`orgTeamConferencing.disconnect`
+
+Disconnect team conferencing application.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.orgTeamConferencing.disconnect({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `google-meet \| zoom \| msteams` | Yes | Conferencing application type |
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `orgId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+
+
+
+---
+
+## getAuthUrl
+
+`orgTeamConferencing.getAuthUrl`
+
+Get OAuth conferencing app's auth URL for a team. Returns the URL to send a team admin to so they can authorize Zoom or Microsoft Teams for the team.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.orgTeamConferencing.getAuthUrl({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `number` | Yes | — |
+| `app` | `zoom \| msteams` | Yes | Conferencing application type |
+| `returnTo` | `string` | Yes | — |
+| `onErrorReturnTo` | `string` | Yes | — |
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+
+
+
+---
+
+## getDefault
+
+`orgTeamConferencing.getDefault`
+
+Get team default conferencing application.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.orgTeamConferencing.getDefault({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `orgId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  appSlug?: string | null,
+  appLink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orgTeamConferencing.list`
+
+List team conferencing applications.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.orgTeamConferencing.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `orgId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    type?: string | null,
+    userId?: number | null,
+    invalid?: boolean | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setDefault
+
+`orgTeamConferencing.setDefault`
+
+Set team default conferencing application.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.orgTeamConferencing.setDefault({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app` | `google-meet \| zoom \| msteams \| daily-video` | Yes | Conferencing application type |
+| `teamId` | `string \| number` | Yes | The team's uuid (preferred), its short-uuid (Flickr Base58) form, or its numeric id. |
+| `orgId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+
+
+
+---
+

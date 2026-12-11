@@ -1,0 +1,287 @@
+---
+title: "Firebase API: Storage Buckets"
+sidebarTitle: "Storage Buckets"
+description: "Firebase API reference for Storage Buckets: 7 `firebase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Firebase API reference](/plugins/firebase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## buckets.addFirebase
+
+`storageBuckets.buckets.addFirebase`
+
+Links a Google Cloud Storage bucket to a Firebase project
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.storageBuckets.buckets.addFirebase({ bucket: 'projects/demo-project/buckets/demo-project.appspot.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucket` | `string` | Yes | Required. Resource name of the bucket, mirrors the ID of the underlying Google Cloud Storage bucket, `projects/{project_id_or_number}/buckets/{bucket_id}`. Format: `projects/<id>/buckets/<id>`. |
+| `body` | `object` | No | The request used to link a Google Cloud Storage bucket to a Firebase project. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Output only. Resource name of the bucket. |
+
+
+
+---
+
+## buckets.get
+
+`storageBuckets.buckets.get`
+
+Gets a single linked storage bucket
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.storageBuckets.buckets.get({ name: 'projects/demo-project/buckets/demo-project.appspot.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. Resource name of the bucket, mirrors the ID of the underlying Google Cloud Storage bucket, `projects/{project_id_or_number}/buckets/{bucket_id}`. Format: `projects/<id>/buckets/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Output only. Resource name of the bucket. |
+
+
+
+---
+
+## buckets.list
+
+`storageBuckets.buckets.list`
+
+Lists the linked storage buckets for a project (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.storageBuckets.buckets.list({ parent: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. Resource name of the parent Firebase project, `projects/{project_id_or_number}`. Format: `projects/<id>`. |
+| `pageToken` | `string` | No | A page token, received from a previous `ListBuckets` call. Provide this to retrieve the subsequent page. When paginating, all other parameters provided to `ListBuckets` must match the call that provided the page token. |
+| `pageSize` | `number` | No | The maximum number of buckets to return. If not set, the server will use a reasonable default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | A token that can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages. |
+| `buckets` | `object[] \| null` | No | The list of linked buckets. |
+
+<AccordionGroup>
+<Accordion title="buckets full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## buckets.removeFirebase
+
+`storageBuckets.buckets.removeFirebase`
+
+Unlinks a linked Google Cloud Storage bucket from a Firebase project
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.storageBuckets.buckets.removeFirebase({ bucket: 'projects/demo-project/buckets/demo-project.appspot.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucket` | `string` | Yes | Required. Resource name of the bucket, mirrors the ID of the underlying Google Cloud Storage bucket, `projects/{project_id_or_number}/buckets/{bucket_id}`. Format: `projects/<id>/buckets/<id>`. |
+| `body` | `object` | No | The request used to unlink a Google Cloud Storage bucket from a Firebase project. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Firebase accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## defaultBucket.create
+
+`storageBuckets.defaultBucket.create`
+
+Creates a Spark tier-eligible Cloud Storage bucket and links it to your Firebase project. If the default bucket already exists, this method will re-link it to your Firebase project
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.storageBuckets.defaultBucket.create({ parent: 'projects/demo-project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. The parent resource where the default bucket will be created, `projects/{project_id_or_number}`. Format: `projects/<id>`. |
+| `location` | `string` | No | Required. Immutable. Location of the default bucket. |
+| `name` | `string` | No | Identifier. Resource name of the default bucket. |
+| `storageClass` | `string` | No | Immutable. Storage class of the default bucket. Supported values are available at https://cloud.google.com/storage/docs/storage-classes#classes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucket` | `object \| null` | No | A storage bucket and its relation to a parent Firebase project. |
+| `location` | `string \| null` | No | Required. Immutable. Location of the default bucket. |
+| `name` | `string \| null` | No | Identifier. Resource name of the default bucket. |
+| `storageClass` | `string \| null` | No | Immutable. Storage class of the default bucket. Supported values are available at https://cloud.google.com/storage/docs/storage-classes#classes. |
+
+<AccordionGroup>
+<Accordion title="bucket full type">
+
+```text
+{
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## projects.deleteDefaultBucket
+
+`storageBuckets.projects.deleteDefaultBucket`
+
+Unlinks and deletes the default bucket
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.storageBuckets.projects.deleteDefaultBucket({ name: 'projects/demo-project/defaultBucket' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The name of the default bucket to delete, `projects/{project_id_or_number}/defaultBucket`. Format: `projects/<id>/defaultBucket`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Firebase accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## projects.getDefaultBucket
+
+`storageBuckets.projects.getDefaultBucket`
+
+Gets the default bucket
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.storageBuckets.projects.getDefaultBucket({ name: 'projects/demo-project/defaultBucket' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The name of the default bucket to retrieve, `projects/{project_id_or_number}/defaultBucket`. Format: `projects/<id>/defaultBucket`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bucket` | `object \| null` | No | A storage bucket and its relation to a parent Firebase project. |
+| `location` | `string \| null` | No | Required. Immutable. Location of the default bucket. |
+| `name` | `string \| null` | No | Identifier. Resource name of the default bucket. |
+| `storageClass` | `string \| null` | No | Immutable. Storage class of the default bucket. Supported values are available at https://cloud.google.com/storage/docs/storage-classes#classes. |
+
+<AccordionGroup>
+<Accordion title="bucket full type">
+
+```text
+{
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

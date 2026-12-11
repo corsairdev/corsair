@@ -1,0 +1,2480 @@
+---
+title: "Jobber API reference"
+sidebarTitle: "API"
+description: "API reference for the Jobber plugin in Corsair: every `jobber.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Accounts
+
+### get
+
+`accounts.get`
+
+The account the authenticated user belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobber.api.accounts.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+
+
+---
+
+## Clients
+
+### archive
+
+`clients.archive`
+
+Archives a client in the Jobber GraphQL API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobber.api.clients.archive({ clientId: 'Z2lkOi8vSm9iYmVyL0NsaWVudC8xMTkxOTUzNDA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string` | Yes | The unique identifier of the client |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client` | `object \| null` | No | — |
+| `userErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="client full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  companyName?: string | null,
+  isCompany?: boolean | null,
+  isArchived?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userErrors full type">
+
+```text
+{
+  message?: string | null,
+  path?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`clients.create`
+
+Create a client in the Jobber GraphQL API.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobber.api.clients.create({
+	input: { firstName: 'Sarah', lastName: 'Smith' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  title?: MR | MS | MRS | MISS | DR,
+  firstName?: string,
+  lastName?: string,
+  companyName?: string,
+  isCompany?: boolean,
+  phones?: {
+    description?: MAIN | WORK | MOBILE | HOME | FAX | OTHER,
+    number?: string,
+    smsAllowed?: boolean,
+    primary?: boolean
+  }[],
+  emails?: {
+    description?: MAIN | WORK | PERSONAL | OTHER,
+    address?: string,
+    primary?: boolean
+  }[],
+  properties?: {
+    address?: {
+      street1?: string,
+      street2?: string,
+      city?: string,
+      country?: string,
+      province?: string,
+      postalCode?: string
+    }
+  }[],
+  billingAddress?: {
+    street1?: string,
+    street2?: string,
+    city?: string,
+    country?: string,
+    province?: string,
+    postalCode?: string
+  },
+  customFields?: {
+    id?: string,
+    valueBoolean?: boolean,
+    valueNumber?: number,
+    valueSelect?: string,
+    valueText?: string,
+    valueUrl?: string,
+    valueAreaLength?: number,
+    valueAreaWidth?: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client` | `object \| null` | No | — |
+| `userErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="client full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  companyName?: string | null,
+  isCompany?: boolean | null,
+  isArchived?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userErrors full type">
+
+```text
+{
+  message?: string | null,
+  path?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`clients.get`
+
+Single client by unique identifier belonging to the account of the authenticated in Service Provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobber.api.clients.get({ id: 'Z2lkOi8vSm9iYmVyL0NsaWVudC8xMTkxOTUzNDA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the client |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `companyName` | `string \| null` | No | — |
+| `isCompany` | `boolean \| null` | No | — |
+| `isArchived` | `boolean \| null` | No | — |
+
+
+
+---
+
+### list
+
+`clients.list`
+
+List of 100 recently updated clients satisfying a filter, belonging to the account of the authenticated in Service Provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobber.api.clients.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchTerm` | `string` | No | Text to match on clients search |
+| `after` | `string` | No | Returns the elements in the list that come after the specified cursor. |
+| `before` | `string` | No | Returns the elements in the list that come before the specified cursor. |
+| `first` | `number` | No | Returns the first _n_ elements from the list. |
+| `last` | `number` | No | Returns the last _n_ elements from the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  companyName?: string | null,
+  isCompany?: boolean | null,
+  isArchived?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  startCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`clients.update`
+
+Update a client based on the provided ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobber.api.clients.update({
+	clientId: 'Z2lkOi8vSm9iYmVyL0NsaWVudC8xMTkxOTUzNDA',
+	input: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string` | Yes | The unique identifier of the client |
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  title?: MR | MS | MRS | MISS | DR,
+  firstName?: string,
+  lastName?: string,
+  companyName?: string,
+  isCompany?: boolean,
+  phonesToAdd?: {
+    description?: MAIN | WORK | MOBILE | HOME | FAX | OTHER,
+    number?: string,
+    smsAllowed?: boolean,
+    primary?: boolean
+  }[],
+  phonesToEdit?: {
+    description?: MAIN | WORK | MOBILE | HOME | FAX | OTHER,
+    number?: string,
+    smsAllowed?: boolean,
+    primary?: boolean,
+    id: string
+  }[],
+  phonesToDelete?: string[],
+  emailsToAdd?: {
+    description?: MAIN | WORK | PERSONAL | OTHER,
+    address?: string,
+    primary?: boolean
+  }[],
+  emailsToEdit?: {
+    description?: MAIN | WORK | PERSONAL | OTHER,
+    address?: string,
+    primary?: boolean,
+    id: string
+  }[],
+  emailsToDelete?: string[],
+  billingAddress?: {
+    street1?: string,
+    street2?: string,
+    city?: string,
+    country?: string,
+    province?: string,
+    postalCode?: string
+  },
+  customFields?: {
+    id?: string,
+    valueBoolean?: boolean,
+    valueNumber?: number,
+    valueSelect?: string,
+    valueText?: string,
+    valueUrl?: string,
+    valueAreaLength?: number,
+    valueAreaWidth?: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client` | `object \| null` | No | — |
+| `userErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="client full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  companyName?: string | null,
+  isCompany?: boolean | null,
+  isArchived?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userErrors full type">
+
+```text
+{
+  message?: string | null,
+  path?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Invoices
+
+### create
+
+`invoices.create`
+
+Create a new invoice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobber.api.invoices.create({
+	input: {
+		origin: 'NEW_MOBILE',
+		dueDetails: {},
+		clientId: 'Z2lkOi8vSm9iYmVyL0NsaWVudC8xMTkxOTUzNDA',
+		tax: { taxCalculationMethod: 'EXCLUSIVE' },
+		lineItems: [{ name: 'Quarterly planning' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  message?: string,
+  subject?: string,
+  allowClientHubCreditCardPayments?: boolean,
+  allowClientHubAchPayments?: boolean,
+  issuedDate?: string,
+  discount?: {
+    discountRate?: number,
+    discountType?: Percent | Unit
+  },
+  origin: NEW_MOBILE | NEW_JOBBER_ONLINE | JOB_CLOSE_MOBILE | JOB_CLOSE_JOBBER_ONLINE | VISIT_CLOSE_MOBILE | VISIT_CLOSE_JOBBER_ONLINE | BATCH_INVOICE | AUTOMATIC_PAYMENT | WISETACK | QUOTE_CONVERT_MOBILE,
+  dueDetails: {
+    dueDate?: string,
+    invoiceNet?: number
+  },
+  jobId?: string,
+  visitIds?: string[],
+  clientId: string,
+  tax: {
+    taxRateId?: string,
+    taxCalculationMethod: EXCLUSIVE | INCLUSIVE
+  },
+  depositIds?: string[],
+  lineItems: {
+    name: string,
+    category?: Product | Service | Package,
+    cost?: number,
+    description?: string,
+    quantity?: number,
+    date?: string,
+    taxable?: boolean,
+    jobLineItemId?: string
+  }[],
+  customFields?: {
+    customFieldTemplateId: string,
+    value?: string,
+    dimension1?: string,
+    dimension2?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object \| null` | No | — |
+| `userErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  id?: string | null,
+  invoiceNumber?: string | null,
+  invoiceStatus?: string | null,
+  subject?: string | null,
+  dueDate?: string | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userErrors full type">
+
+```text
+{
+  message?: string | null,
+  path?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`invoices.delete`
+
+Delete an Invoice in the Jobber GraphQL API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jobber.api.invoices.delete({ invoiceId: 'Z2lkOi8vSm9iYmVyL0ludm9pY2UvMTE5MTk1MzQw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | The invoice to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deletedInvoice` | `object \| null` | No | — |
+| `userErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deletedInvoice full type">
+
+```text
+{
+  id?: string | null,
+  invoiceNumber?: string | null,
+  invoiceStatus?: string | null,
+  subject?: string | null,
+  dueDate?: string | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userErrors full type">
+
+```text
+{
+  message?: string | null,
+  path?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`invoices.get`
+
+Single invoice by unique identifier belonging to the account of the authenticated in Service Provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobber.api.invoices.get({ id: 'Z2lkOi8vSm9iYmVyL0ludm9pY2UvMTE5MTk1MzQw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the invoice to find |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `invoiceNumber` | `string \| null` | No | — |
+| `invoiceStatus` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `dueDate` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`invoices.list`
+
+List of 100 recently updated invoices satisfying a filter, belonging to the account of the authenticated in Service Provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobber.api.invoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchTerm` | `string` | No | Text to match on invoice search |
+| `after` | `string` | No | Returns the elements in the list that come after the specified cursor. |
+| `before` | `string` | No | Returns the elements in the list that come before the specified cursor. |
+| `first` | `number` | No | Returns the first _n_ elements from the list. |
+| `last` | `number` | No | Returns the last _n_ elements from the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  invoiceNumber?: string | null,
+  invoiceStatus?: string | null,
+  subject?: string | null,
+  dueDate?: string | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  startCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`invoices.update`
+
+Edit an invoice in the Jobber GraphQL API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobber.api.invoices.update({
+	invoiceId: 'Z2lkOi8vSm9iYmVyL0ludm9pY2UvMTE5MTk1MzQw',
+	input: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string` | Yes | The unique identifier of the invoice |
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  message?: string,
+  taxRateId?: string,
+  discount?: {
+    discountRate?: number,
+    discountType?: Percent | Unit
+  },
+  allowClientHubCreditCardPayments?: boolean,
+  allowClientHubAchPayments?: boolean,
+  invoiceNumber?: string,
+  issuedDate?: string,
+  dueDetails?: {
+    dueDate?: string,
+    invoiceNet?: number
+  },
+  subject?: string,
+  customFields?: {
+    id?: string,
+    customFieldTemplateId?: string,
+    value?: string,
+    dimension1?: string,
+    dimension2?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object \| null` | No | — |
+| `userErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  id?: string | null,
+  invoiceNumber?: string | null,
+  invoiceStatus?: string | null,
+  subject?: string | null,
+  dueDate?: string | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userErrors full type">
+
+```text
+{
+  message?: string | null,
+  path?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Jobs
+
+### create
+
+`jobs.create`
+
+Create a job in the Jobber GraphQL API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobber.api.jobs.create({
+	input: {
+		propertyId: 'Z2lkOi8vSm9iYmVyL1Byb3BlcnR5LzExOTE5NTM0MA',
+		scheduling: { createVisits: true, notifyTeam: true },
+		invoicing: { invoicingType: 'FIXED_PRICE', invoicingSchedule: 'ON_COMPLETION' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  propertyId: string,
+  quoteId?: string,
+  requestId?: string,
+  jobFormIds?: string[],
+  title?: string,
+  jobNumber?: number,
+  instructions?: string,
+  timeframe?: {
+    startAt?: string,
+    durationUnits?: DAYS | WEEKS | MONTHS | YEARS,
+    durationValue?: number
+  },
+  scheduling: {
+    createVisits: boolean,
+    notifyTeam: boolean,
+    assignedTo?: string[],
+    startTime?: string,
+    endTime?: string,
+    recurrence?: string
+  },
+  invoicing: {
+    invoicingType: FIXED_PRICE | VISIT_BASED,
+    invoicingSchedule: ON_COMPLETION | PERIODIC | PER_VISIT | NEVER,
+    recurrence?: string
+  },
+  lineItems?: {
+    name: string,
+    description?: string,
+    category?: Product | Service | Package,
+    unitPrice: number,
+    quantity: number,
+    taxable?: boolean,
+    saveToProductsAndServices: boolean,
+    quoteLineItemId?: string
+  }[],
+  customFields?: {
+    customFieldTemplateId: string,
+    value?: string,
+    dimension1?: string,
+    dimension2?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `object \| null` | No | — |
+| `userErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  jobNumber?: number | null,
+  jobStatus?: string | null,
+  title?: string | null,
+  startAt?: string | null,
+  endAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userErrors full type">
+
+```text
+{
+  message?: string | null,
+  path?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### deleteMany
+
+`jobs.deleteMany`
+
+Delete a Job in the Jobber GraphQL API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jobber.api.jobs.deleteMany({
+	jobIds: ['Z2lkOi8vSm9iYmVyL0pvYi8xMTkxOTUzNDA'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobIds` | `string[]` | Yes | IDs of the jobs being deleted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deletedJobs` | `object[] \| null` | No | — |
+| `userErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deletedJobs full type">
+
+```text
+{
+  id?: string | null,
+  jobNumber?: number | null,
+  jobStatus?: string | null,
+  title?: string | null,
+  startAt?: string | null,
+  endAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="userErrors full type">
+
+```text
+{
+  message?: string | null,
+  path?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`jobs.get`
+
+Single job by unique identifier belonging to the account of the authenticated in Service Provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobber.api.jobs.get({ id: 'Z2lkOi8vSm9iYmVyL0pvYi8xMTkxOTUzNDA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the job to find |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `jobNumber` | `number \| null` | No | — |
+| `jobStatus` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `startAt` | `string \| null` | No | — |
+| `endAt` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`jobs.list`
+
+100 recently updated jobs of the logged in account.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobber.api.jobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchTerm` | `string` | No | Text to match on job search |
+| `after` | `string` | No | Returns the elements in the list that come after the specified cursor. |
+| `before` | `string` | No | Returns the elements in the list that come before the specified cursor. |
+| `first` | `number` | No | Returns the first _n_ elements from the list. |
+| `last` | `number` | No | Returns the last _n_ elements from the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  jobNumber?: number | null,
+  jobStatus?: string | null,
+  title?: string | null,
+  startAt?: string | null,
+  endAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  startCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`jobs.update`
+
+Update a job based on the provided ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobber.api.jobs.update({
+	jobId: 'Z2lkOi8vSm9iYmVyL0pvYi8xMTkxOTUzNDA',
+	input: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | The unique identifier of the job |
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  jobNumber?: number,
+  title?: string,
+  instructions?: string,
+  signature?: {
+    rawImage: string
+  },
+  timeframe?: {
+    startAt?: string,
+    durationUnits?: DAYS | WEEKS | MONTHS | YEARS,
+    durationValue?: number
+  },
+  scheduling?: {
+    createVisits: boolean,
+    notifyTeam: boolean,
+    assignedTo?: string[],
+    startTime?: string,
+    endTime?: string,
+    recurrence?: string
+  },
+  invoicing?: {
+    invoicingType: FIXED_PRICE | VISIT_BASED,
+    invoicingSchedule: ON_COMPLETION | PERIODIC | PER_VISIT | NEVER,
+    recurrence?: string
+  },
+  customFields?: {
+    id?: string,
+    customFieldTemplateId?: string,
+    value?: string,
+    dimension1?: string,
+    dimension2?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `object \| null` | No | — |
+| `userErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  jobNumber?: number | null,
+  jobStatus?: string | null,
+  title?: string | null,
+  startAt?: string | null,
+  endAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userErrors full type">
+
+```text
+{
+  message?: string | null,
+  path?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Products And Services
+
+### get
+
+`productsAndServices.get`
+
+Retrieve one product or service by its Jobber ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobber.api.productsAndServices.get({ id: 'Z2lkOi8vSm9iYmVyL1Byb2R1Y3RPclNlcnZpY2UvMTE5MTk1MzQw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the product or service |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+---
+
+## Properties
+
+### create
+
+`properties.create`
+
+Creates a new Property for an existing client.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobber.api.properties.create({
+	clientId: 'Z2lkOi8vSm9iYmVyL0NsaWVudC8xMTkxOTUzNDA',
+	input: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientId` | `string` | Yes | The unique identifier of the client |
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  properties?: {
+    address?: {
+      street1?: string,
+      street2?: string,
+      city?: string,
+      country?: string,
+      province?: string,
+      postalCode?: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `object[] \| null` | No | — |
+| `userErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  id?: string | null,
+  street?: string | null,
+  city?: string | null,
+  province?: string | null,
+  postalCode?: string | null,
+  country?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="userErrors full type">
+
+```text
+{
+  message?: string | null,
+  path?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`properties.delete`
+
+Delete a property in the Jobber GraphQL API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jobber.api.properties.delete({ propertyId: 'Z2lkOi8vSm9iYmVyL1Byb3BlcnR5LzExOTE5NTM0MA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | The property to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deletedProperty` | `object \| null` | No | — |
+| `userErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deletedProperty full type">
+
+```text
+{
+  id?: string | null,
+  street?: string | null,
+  city?: string | null,
+  province?: string | null,
+  postalCode?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userErrors full type">
+
+```text
+{
+  message?: string | null,
+  path?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`properties.get`
+
+Single property by unique identifier belonging to the account of the authenticated Service Provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobber.api.properties.get({ id: 'Z2lkOi8vSm9iYmVyL1Byb3BlcnR5LzExOTE5NTM0MA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the property to find |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `street` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `province` | `string \| null` | No | — |
+| `postalCode` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`properties.list`
+
+List of 100 recently updated properties, belonging to the account of the authenticated Service Provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobber.api.properties.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchTerm` | `string` | No | Text to match properties against |
+| `after` | `string` | No | Returns the elements in the list that come after the specified cursor. |
+| `before` | `string` | No | Returns the elements in the list that come before the specified cursor. |
+| `first` | `number` | No | Returns the first _n_ elements from the list. |
+| `last` | `number` | No | Returns the last _n_ elements from the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  street?: string | null,
+  city?: string | null,
+  province?: string | null,
+  postalCode?: string | null,
+  country?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  startCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`properties.update`
+
+Modify an existing property.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobber.api.properties.update({
+	propertyId: 'Z2lkOi8vSm9iYmVyL1Byb3BlcnR5LzExOTE5NTM0MA',
+	input: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | The unique identifier of the property |
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  address?: {
+    street1?: string,
+    street2?: string,
+    city?: string,
+    country?: string,
+    province?: string,
+    postalCode?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `property` | `object \| null` | No | — |
+| `userErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="property full type">
+
+```text
+{
+  id?: string | null,
+  street?: string | null,
+  city?: string | null,
+  province?: string | null,
+  postalCode?: string | null,
+  country?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userErrors full type">
+
+```text
+{
+  message?: string | null,
+  path?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Quotes
+
+### archive
+
+`quotes.archive`
+
+Archive a Quote in the Jobber GraphQL API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobber.api.quotes.archive({ id: 'Z2lkOi8vSm9iYmVyL1F1b3RlLzExOTE5NTM0MA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the quote |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quote` | `object \| null` | No | — |
+| `userErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="quote full type">
+
+```text
+{
+  id?: string | null,
+  quoteNumber?: string | null,
+  quoteStatus?: string | null,
+  title?: string | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userErrors full type">
+
+```text
+{
+  message?: string | null,
+  path?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`quotes.create`
+
+Create a new Quote in the Jobber GraphQL API.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobber.api.quotes.create({
+	attributes: {
+		clientId: 'Z2lkOi8vSm9iYmVyL0NsaWVudC8xMTkxOTUzNDA',
+		propertyId: 'Z2lkOi8vSm9iYmVyL1Byb3BlcnR5LzExOTE5NTM0MA',
+		lineItems: [{
+			name: 'Quarterly planning',
+			unitPrice: 1,
+			quantity: 1,
+			saveToProductsAndServices: true,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  title?: string,
+  message?: string,
+  quoteNumber?: number,
+  allowClientHubCreditCardPayments?: boolean,
+  allowClientHubAchPayments?: boolean,
+  deposit?: {
+    rate: number,
+    type: Percent | Unit
+  },
+  discount?: {
+    rate: number,
+    type: Percent | Unit
+  },
+  clientId: string,
+  propertyId: string,
+  requestId?: string,
+  taxRateId?: string,
+  lineItems: {
+    name: string,
+    description?: string,
+    category?: Product | Service | Package,
+    unitPrice: number,
+    quantity: number,
+    taxable?: boolean,
+    saveToProductsAndServices: boolean,
+    unitCost?: number,
+    optional?: boolean,
+    recommended?: boolean,
+    image?: {
+      id?: string,
+      fileName: string,
+      contentType: string,
+      fileSize: number,
+      fileableType: string,
+      fileableId?: string,
+      s3Key: string
+    }
+  }[],
+  customFields?: {
+    customFieldTemplateId: string,
+    value?: string,
+    dimension1?: string,
+    dimension2?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quote` | `object \| null` | No | — |
+| `userErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="quote full type">
+
+```text
+{
+  id?: string | null,
+  quoteNumber?: string | null,
+  quoteStatus?: string | null,
+  title?: string | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userErrors full type">
+
+```text
+{
+  message?: string | null,
+  path?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`quotes.delete`
+
+Delete a Quote in the Jobber GraphQL API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jobber.api.quotes.delete({ quoteId: 'Z2lkOi8vSm9iYmVyL1F1b3RlLzExOTE5NTM0MA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quoteId` | `string` | Yes | The quote to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deletedQuote` | `object \| null` | No | — |
+| `userErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deletedQuote full type">
+
+```text
+{
+  id?: string | null,
+  quoteNumber?: string | null,
+  quoteStatus?: string | null,
+  title?: string | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userErrors full type">
+
+```text
+{
+  message?: string | null,
+  path?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`quotes.get`
+
+Single quote by unique identifier belonging to the account of the authenticated in Service Provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobber.api.quotes.get({ id: 'Z2lkOi8vSm9iYmVyL1F1b3RlLzExOTE5NTM0MA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the quote to find |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `quoteNumber` | `string \| null` | No | — |
+| `quoteStatus` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`quotes.list`
+
+List of 100 recently updated quotes satisfying a filter, belonging to the account of the authenticated in Service Provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobber.api.quotes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchTerm` | `string` | No | Text to match on quotes search |
+| `after` | `string` | No | Returns the elements in the list that come after the specified cursor. |
+| `before` | `string` | No | Returns the elements in the list that come before the specified cursor. |
+| `first` | `number` | No | Returns the first _n_ elements from the list. |
+| `last` | `number` | No | Returns the last _n_ elements from the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  quoteNumber?: string | null,
+  quoteStatus?: string | null,
+  title?: string | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  startCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`quotes.update`
+
+Edit a quote in the Jobber GraphQL API.
+
+**Risk:** `write`
+
+```ts
+await corsair.jobber.api.quotes.update({
+	quoteId: 'Z2lkOi8vSm9iYmVyL1F1b3RlLzExOTE5NTM0MA',
+	attributes: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quoteId` | `string` | Yes | The unique identifier of the quote |
+| `attributes` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  title?: string,
+  message?: string,
+  quoteNumber?: string,
+  discount?: {
+    rate: number,
+    type: Percent | Unit
+  },
+  deposit?: {
+    rate: number,
+    type: Percent | Unit
+  },
+  taxRateId?: string,
+  customFields?: {
+    id?: string,
+    customFieldTemplateId?: string,
+    value?: string,
+    dimension1?: string,
+    dimension2?: string
+  }[],
+  allowClientHubCreditCardPayments?: boolean,
+  allowClientHubAchPayments?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quote` | `object \| null` | No | — |
+| `userErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="quote full type">
+
+```text
+{
+  id?: string | null,
+  quoteNumber?: string | null,
+  quoteStatus?: string | null,
+  title?: string | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userErrors full type">
+
+```text
+{
+  message?: string | null,
+  path?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Requests
+
+### create
+
+`requests.create`
+
+Create a request in the Jobber GraphQL API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobber.api.requests.create({
+	input: {
+		clientId: 'Z2lkOi8vSm9iYmVyL0NsaWVudC8xMTkxOTUzNDA',
+		customFormInput: { formId: '328caaff-08d6-4461-bd52-bb2fbd556420' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientId: string,
+  propertyId?: string,
+  customFormInput: {
+    formId: string,
+    items?: {
+      answer?: {
+        textAnswer?: string,
+        dateAnswer?: string,
+        checkboxAnswer?: boolean,
+        dropdownAnswer?: string,
+        checkboxGroupAnswer?: string[]
+      },
+      id?: string
+    }[]
+  },
+  assessment?: {
+    instructions?: string,
+    schedule?: {
+      notifyTeam?: boolean,
+      startAt?: {
+        date: string,
+        time?: string,
+        timezone: string
+      },
+      endAt?: {
+        date: string,
+        time?: string,
+        timezone: string
+      },
+      teamMemberIdsToAssign?: string[]
+    }
+  },
+  title?: string,
+  source?: SOCIAL_MEDIA | INTERNAL | EXTERNAL
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request` | `object \| null` | No | — |
+| `userErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+  id?: string | null,
+  requestStatus?: string | null,
+  title?: string | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userErrors full type">
+
+```text
+{
+  message?: string | null,
+  path?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`requests.delete`
+
+Delete a Request in the Jobber GraphQL API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jobber.api.requests.delete({ requestId: 'Z2lkOi8vSm9iYmVyL1JlcXVlc3QvMTE5MTk1MzQw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | The identifier of request to be deleted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deletedRequest` | `object \| null` | No | — |
+| `userErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deletedRequest full type">
+
+```text
+{
+  id?: string | null,
+  requestStatus?: string | null,
+  title?: string | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userErrors full type">
+
+```text
+{
+  message?: string | null,
+  path?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`requests.get`
+
+Single request by unique identifier belonging to the account of the authenticated in Service Provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobber.api.requests.get({ id: 'Z2lkOi8vSm9iYmVyL1JlcXVlc3QvMTE5MTk1MzQw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the request to find |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `requestStatus` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`requests.list`
+
+100 recently updated work requests of the logged in account.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobber.api.requests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchTerm` | `string` | No | Text to match on request search |
+| `after` | `string` | No | Returns the elements in the list that come after the specified cursor. |
+| `before` | `string` | No | Returns the elements in the list that come before the specified cursor. |
+| `first` | `number` | No | Returns the first _n_ elements from the list. |
+| `last` | `number` | No | Returns the last _n_ elements from the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  requestStatus?: string | null,
+  title?: string | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  startCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`requests.update`
+
+Edit a request in the Jobber GraphQL API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jobber.api.requests.update({
+	requestId: 'Z2lkOi8vSm9iYmVyL1JlcXVlc3QvMTE5MTk1MzQw',
+	input: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | Yes | The unique identifier of the request |
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request` | `object \| null` | No | — |
+| `userErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="request full type">
+
+```text
+{
+  id?: string | null,
+  requestStatus?: string | null,
+  title?: string | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userErrors full type">
+
+```text
+{
+  message?: string | null,
+  path?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Users
+
+### get
+
+`users.get`
+
+Single user by unique identifier belonging to the account of the authenticated Service Provider. When a unique identifier is not supplied, the current user is returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobber.api.users.get({ id: 'Z2lkOi8vSm9iYmVyL1VzZXIvMTE5MTk1MzQw' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | The unique identifier of the user to find |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="name full type">
+
+```text
+{
+  full?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`users.list`
+
+List of 10,000 users satisfying a filter, belonging to the account of the authenticated Service Provider, with admin users being sorted first.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobber.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Returns the elements in the list that come after the specified cursor. |
+| `before` | `string` | No | Returns the elements in the list that come before the specified cursor. |
+| `first` | `number` | No | Returns the first _n_ elements from the list. |
+| `last` | `number` | No | Returns the last _n_ elements from the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  name?: {
+    full?: string | null
+  } | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  startCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Visits
+
+### get
+
+`visits.get`
+
+Single visit by unique identifier associated with a Job, belonging to the account of the authenticated Service Provider.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobber.api.visits.get({ id: 'Z2lkOi8vSm9iYmVyL1Zpc2l0LzExOTE5NTM0MA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique identifier of the visit to find |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `startAt` | `string \| null` | No | — |
+| `endAt` | `string \| null` | No | — |
+| `isComplete` | `boolean \| null` | No | — |
+
+
+
+---
+
+### list
+
+`visits.list`
+
+A collection of sortable visits. Default sorting order is on `START_AT`, by `ASCENDING`.
+
+**Risk:** `read`
+
+```ts
+await corsair.jobber.api.visits.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Returns the elements in the list that come after the specified cursor. |
+| `before` | `string` | No | Returns the elements in the list that come before the specified cursor. |
+| `first` | `number` | No | Returns the first _n_ elements from the list. |
+| `last` | `number` | No | Returns the last _n_ elements from the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[] \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `totalCount` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  startAt?: string | null,
+  endAt?: string | null,
+  isComplete?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | null,
+  startCursor?: string | null,
+  hasNextPage?: boolean | null,
+  hasPreviousPage?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

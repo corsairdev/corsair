@@ -1,0 +1,516 @@
+---
+title: "dbt Cloud API: Ip Restrictions"
+sidebarTitle: "Ip Restrictions"
+description: "dbt Cloud API reference for Ip Restrictions: 8 `dbtcloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [dbt Cloud API reference](/plugins/dbtcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`ipRestrictions.create`
+
+Save net-new ip restriction rule Note: As long as at least one cidr was successfully saved a 2XX will be returned. Check the `extra` key within the response for a list of cidrs that failed to save. Needs approval: Changes which IP addresses can reach the account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.ipRestrictions.create({ account_id: 43786, name: 'Analytics', type: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `type` | `1 \| 2` | Yes | 1 allows the ranges, 2 denies them. |
+| `description` | `string` | No | — |
+| `rule_set_enabled` | `boolean` | No | — |
+| `cidrs` | `object[]` | No | — |
+| `ip_restriction_rule_set_id` | `number` | No | Read-only, ignored. |
+| `created_by_id` | `number` | No | Read-only, ignored. |
+| `enabled_for_service_tokens` | `boolean` | No | Read-only, ignored. |
+
+<AccordionGroup>
+<Accordion title="cidrs full type">
+
+```text
+{
+  id?: number,
+  cidr: string,
+  enabled?: boolean,
+  state?: number,
+  ip_restriction_rule_id?: number,
+  cidr_ipv6?: string,
+  created_at?: string,
+  updated_at?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: number | null,
+  state?: number | null,
+  ip_restriction_rule_set_id?: number | null,
+  rule_set_enabled?: boolean | null,
+  account_id?: number | null,
+  cidrs?: {
+    state?: number | null,
+    ip_restriction_rule_id?: number | null,
+    enabled?: boolean | null,
+    cidr?: string | null,
+    cidr_ipv6?: string | null
+  }[] | null,
+  created_by_id?: number | null,
+  created_by_service_token_id?: number | null,
+  enabled_for_service_tokens?: boolean | null,
+  description?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`ipRestrictions.delete`
+
+Delete an IP restriction rule. Needs approval: Removes the IP rule: addresses it covered may lose or gain access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.ipRestrictions.delete({ account_id: 43786, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | dbt Cloud accepted the call; it answered with no body. |
+
+
+
+---
+
+## enable
+
+`ipRestrictions.enable`
+
+Toggle the enablement of the IP restriction feature. Needs approval: Turns IP restrictions on or off for the account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.ipRestrictions.enable({ account_id: 43786, enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `enabled` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  account_id?: number | null,
+  enabled?: boolean | null,
+  state?: number | null,
+  enabled_for_service_tokens?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`ipRestrictions.get`
+
+Get one IP restriction rule with its CIDR ranges.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.ipRestrictions.get({ account_id: 43786, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: number | null,
+  state?: number | null,
+  ip_restriction_rule_set_id?: number | null,
+  rule_set_enabled?: boolean | null,
+  account_id?: number | null,
+  cidrs?: {
+    state?: number | null,
+    ip_restriction_rule_id?: number | null,
+    enabled?: boolean | null,
+    cidr?: string | null,
+    cidr_ipv6?: string | null
+  }[] | null,
+  created_by_id?: number | null,
+  created_by_service_token_id?: number | null,
+  enabled_for_service_tokens?: boolean | null,
+  description?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`ipRestrictions.list`
+
+List the IP restriction rules of the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.ipRestrictions.list({ account_id: 43786 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  type?: number | null,
+  state?: number | null,
+  ip_restriction_rule_set_id?: number | null,
+  rule_set_enabled?: boolean | null,
+  account_id?: number | null,
+  cidrs?: {
+    state?: number | null,
+    ip_restriction_rule_id?: number | null,
+    enabled?: boolean | null,
+    cidr?: string | null,
+    cidr_ipv6?: string | null
+  }[] | null,
+  created_by_id?: number | null,
+  created_by_service_token_id?: number | null,
+  enabled_for_service_tokens?: boolean | null,
+  description?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+  filters?: Record<string, any> | null,
+  order_by?: string | null,
+  pagination?: {
+    count?: number | null,
+    total_count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`ipRestrictions.update`
+
+Update an existing ip restriction rule Note: As long as at least one cidr was successfully saved a 2XX will be returned. Check the `extra` key within the response for a list of cidrs that failed to save. Needs approval: Changes which IP addresses can reach the account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dbtcloud.api.ipRestrictions.update({
+	account_id: 43786,
+	id: 1,
+	name: 'Analytics',
+	type: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `type` | `1 \| 2` | Yes | 1 allows the ranges, 2 denies them. |
+| `description` | `string` | No | — |
+| `rule_set_enabled` | `boolean` | No | — |
+| `cidrs` | `object[]` | No | — |
+| `ip_restriction_rule_set_id` | `number` | No | Read-only, ignored. |
+| `created_by_id` | `number` | No | Read-only, ignored. |
+| `enabled_for_service_tokens` | `boolean` | No | Read-only, ignored. |
+
+<AccordionGroup>
+<Accordion title="cidrs full type">
+
+```text
+{
+  id?: number,
+  cidr: string,
+  enabled?: boolean,
+  state?: number,
+  ip_restriction_rule_id?: number,
+  cidr_ipv6?: string,
+  created_at?: string,
+  updated_at?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `type` | `number \| null` | No | — |
+| `state` | `number \| null` | No | A value of 1 means this entity is active and a value of 2 means this entity is deleted |
+| `ip_restriction_rule_set_id` | `number \| null` | No | — |
+| `rule_set_enabled` | `boolean \| null` | No | — |
+| `account_id` | `number \| null` | No | — |
+| `cidrs` | `object[] \| null` | No | — |
+| `created_by_id` | `number \| null` | No | — |
+| `created_by_service_token_id` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cidrs full type">
+
+```text
+{
+  state?: number | null,
+  ip_restriction_rule_id?: number | null,
+  enabled?: boolean | null,
+  cidr?: string | null,
+  cidr_ipv6?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## validateClientIp
+
+`ipRestrictions.validateClientIp`
+
+This endpoint returns whether the client ip is acceptable based on the configured ip restriction rules associated to the rule set.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.ipRestrictions.validateClientIp({ account_id: 43786, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_valid_for_admin` | `boolean \| null` | No | — |
+
+
+
+---
+
+## validateClientIpWithout
+
+`ipRestrictions.validateClientIpWithout`
+
+This endpoint returns whether the client ip is acceptable based on the configured ip restriction rules associated to the rule set - excluding the ip rule id passed into the url.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.ipRestrictions.validateClientIpWithout({ account_id: 43786, id: 1, rule_id: 77 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+| `rule_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_valid_for_admin` | `boolean \| null` | No | — |
+
+
+
+---
+

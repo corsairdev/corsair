@@ -1,0 +1,159 @@
+---
+title: "Smartsheet API: Cross Sheet References"
+sidebarTitle: "Cross Sheet References"
+description: "Smartsheet API reference for Cross Sheet References: 3 `smartsheet.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Smartsheet API reference](/plugins/smartsheet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`crossSheetReferences.create`
+
+Create cross-sheet references. Adds a cross-sheet reference between two sheets and defines the data range for formulas. Each distinct data range requires a new cross-sheet reference.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartsheet.api.crossSheetReferences.create({ sheetId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `sourceSheetId` | `number` | No | Sheet ID of source sheet. |
+| `name` | `string` | No | Friendly name of reference. Auto-generated unless specified in Create Cross-sheet References. |
+| `endColumnId` | `number \| number` | No | — |
+| `startColumnId` | `number \| number` | No | — |
+| `endRowId` | `number \| number` | No | — |
+| `startRowId` | `number \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | Message that indicates the outcome of the request. (One of `SUCCESS` or `PARTIAL_SUCCESS`.) |
+| `resultCode` | `number \| null` | No | * '0' Success * '3' Partial Success of Bulk Operation |
+| `result` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  endColumnId?: number | null,
+  endRowId?: number | null,
+  id?: number | null,
+  name?: string | null,
+  startColumnId?: number | null,
+  startRowId?: number | null,
+  status?: string | null,
+  sourceSheetId?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`crossSheetReferences.get`
+
+Get cross-sheet reference. Gets the cross-sheet reference specified in the URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.crossSheetReferences.get({ sheetId: 4583173393803140, crossSheetReferenceId: 6530408486594436 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `crossSheetReferenceId` | `number \| string` | Yes | ID of the cross-sheet reference being accessed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endColumnId` | `number \| null` | No | Defines ending edge of range when specifying one or more columns. To specify an entire column, omit the startRowId and endRowId parameters. |
+| `endRowId` | `number \| null` | No | Defines ending edge of range when specifying one or more rows. To specify an entire row, omit the startColumnId and endColumnId parameters. |
+| `id` | `number \| null` | No | Cross-sheet reference ID, guaranteed unique within referencing sheet. |
+| `name` | `string \| null` | No | Friendly name of reference. Auto-generated unless specified in Create Cross-sheet References. |
+| `startColumnId` | `number \| null` | No | Defines beginning edge of range when specifying one or more columns. To specify an entire column, omit the startRowId and endRowId parameters. |
+| `startRowId` | `number \| null` | No | Defines beginning edge of range when specifying one or more rows. To specify an entire row, omit the startColumnId and endColumnId parameters. |
+| `status` | `string \| null` | No | Status of request: * 'BLOCKED' - A reference is downstream of a circular issue. * 'BROKEN' - The data source location (column, row or sheet) was deleted. * 'CIRCULAR' - The formula reference is self referencing and cannot be resolved. * 'DISABLED' - Updating the reference is temporarily disabled due to maintenance. * 'INVALID/UNKNOWN' - The reference is new and had not been validated. * 'NOT_SHARED' - No common shared users. * 'OK' - The reference is in a good state. |
+| `sourceSheetId` | `number \| null` | No | Sheet ID of source sheet. |
+
+
+
+---
+
+## list
+
+`crossSheetReferences.list`
+
+List cross-sheet references. Lists all cross-sheet references for the sheet. &gt; **Note:** For pagination guidance, refer to Pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartsheet.api.crossSheetReferences.list({ sheetId: 4583173393803140 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sheetId` | `number \| string` | Yes | ID of the sheet being accessed. |
+| `includeAll` | `boolean` | No | If true, include all results, that is, do not paginate. Mutually exclusive with page and pageSize (they are ignored if includeAll=true is specified). |
+| `page` | `number` | No | Which page to return. Defaults to 1 if not specified. If you specify a value greater than the total number of pages, the last page of results is returned. |
+| `pageSize` | `number` | No | The maximum number of items to return per page. Unless otherwise stated for a specific endpoint, defaults to 100. If only page is specified, defaults to a page size of 100. For reports, the default is 100 rows. If you need larger sets of data from your report, returns a maximum of 10,000 rows per request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageNumber` | `number \| null` | No | The current page in the full result set that the data array represents. NOTE when a page number greater than totalPages is requested, the last page is instead returned. |
+| `pageSize` | `number \| null \| null` | No | The number of items in a page. Omitted if there is no limit to page size (and hence, all results are included). Unless otherwise specified, this defaults to 100 for most endpoints. |
+| `totalPages` | `number \| null` | No | The total number of pages in the full result set. |
+| `totalCount` | `number \| null` | No | The total number of items in the full result set. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  endColumnId?: number | null,
+  endRowId?: number | null,
+  id?: number | null,
+  name?: string | null,
+  startColumnId?: number | null,
+  startRowId?: number | null,
+  status?: string | null,
+  sourceSheetId?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,629 @@
+---
+title: "HiBob API: Employment"
+sidebarTitle: "Employment"
+description: "HiBob API reference for Employment: 5 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`employment.create`
+
+Creates a new employment entry for a given employee
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.employment.create({ id: '1001', effectiveDate: '2025-01-06' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | employee id |
+| `reason` | `string` | No | The reason for this change. |
+| `effectiveDate` | `string` | Yes | The date this entry becomes effective. |
+| `personalWorkingPatternType` | `string` | No | indicates whether the working pattern personal (adjusted). Can be null (no personal defined), "custom", "library" or "flexible". |
+| `actualWorkingPattern` | `object` | No | The active working pattern for this entry. It will hold the pattern that is selected, no matter which type it is. |
+| `standardWorkingPattern` | `object` | No | The working pattern that was selected from the library as standard. If null this means the standard is using the site default. |
+| `standardWorkingPatternId` | `number` | No | The working pattern ID that was selected from the library as standard. |
+| `workingPattern` | `object` | No | The personalized (adjusted) working pattern. |
+| `siteWorkingPattern` | `object` | No | The site's default working pattern (always a weekly pattern). |
+| `hoursInDayNotWorked` | `number` | No | Based on the actual working pattern |
+| `weeklyHours` | `number` | No | Based on the actual working pattern |
+| `fte` | `number` | No | the FTE percentage for this entry as calculated based on the working pattern |
+| `calendarName` | `string` | No | The selected Holiday calendar |
+| `calendarId` | `number` | No | The selected Holiday calendar |
+| `contract` | `string` | No | Contract, can be Full-Time, Part-Time, Shifts |
+| `type` | `string` | No | Type as appears in the Employment Type list. Can be Permanent, Temporary, Apprentice, Contractor or any custom value. |
+| `salaryPayType` | `string` | No | Salary pay type, can be Salaries or Hourly. |
+| `endEffectiveDate` | `string` | No | For entries that are not active - this is the date this entry became not effective. |
+| `activeEffectiveDate` | `string` | No | The effective date of the active working pattern. |
+| `isCurrent` | `boolean` | No | Is 'true' when this is the effective entry which is currently active. |
+| `canBeDeleted` | `boolean` | No | — |
+| `modificationDate` | `string` | No | The date this entry was modified. |
+| `CreationDate` | `string` | No | The date this entry was created. |
+| `flsaCode` | `string` | No | FLSA code, can be Exempt or Non-Exempt. |
+| `change` | `object` | No | Details of the last change and the ID of the user who updated this entry |
+
+<AccordionGroup>
+<Accordion title="actualWorkingPattern full type">
+
+```text
+{
+  workingPatternType?: string,
+  days?: {
+    sunday?: number,
+    monday?: number,
+    tuesday?: number,
+    wednesday?: number,
+    thursday?: number,
+    friday?: number,
+    saturday?: number
+  },
+  hoursPerDay?: number,
+  workingPatternId?: number
+} | {
+  workingPatternType?: string,
+  firstWeek?: {
+    sunday?: number,
+    monday?: number,
+    tuesday?: number,
+    wednesday?: number,
+    thursday?: number,
+    friday?: number,
+    saturday?: number
+  },
+  secondWeek?: {
+    sunday?: number,
+    monday?: number,
+    tuesday?: number,
+    wednesday?: number,
+    thursday?: number,
+    friday?: number,
+    saturday?: number
+  },
+  hoursPerDay?: number,
+  workingPatternId?: number
+} | {
+  workingPatternType?: string,
+  weeklyWorkPercentage?: number
+}
+```
+</Accordion>
+
+<Accordion title="standardWorkingPattern full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="workingPattern full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="siteWorkingPattern full type">
+
+```text
+{
+  workingPatternType?: string,
+  days?: {
+    sunday?: number,
+    monday?: number,
+    tuesday?: number,
+    wednesday?: number,
+    thursday?: number,
+    friday?: number,
+    saturday?: number
+  },
+  hoursPerDay?: number,
+  workingPatternId?: number
+}
+```
+</Accordion>
+
+<Accordion title="change full type">
+
+```text
+{
+  reason?: string,
+  changedBy?: string,
+  changedById?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`employment.delete`
+
+Deletes an employment entry from a given employee's employment history
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hibob.api.employment.delete({ id: '1001', entry_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Employee ID. |
+| `entry_id` | `number` | Yes | The entry ID to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`employment.list`
+
+&lt;p&gt;Returns a list of employment history entries for a given employee.&lt;/p&gt; &lt;p&gt;Each employment entry includes the working pattern assigned to this employee. To learn more about working patterns, see &lt;a href="https://apidocs.hibob.com/docs/how-to-work-with-working-patterns" target="_blank"&gt;How to work with Working patterns&lt;/a&gt;.&lt;/p&gt; &lt;p&gt;&lt;b&gt;Required permissions&lt;/b&gt; &lt;/p&gt; &lt;p&gt;&lt;li&gt;For all the employment table entries: &lt;b&gt;People's Data &gt; People's fields &gt; Employment &gt; View history&lt;/b&gt;, and &lt;b&gt;View&lt;/b&gt; on the category or required fields.&lt;/li&gt; &lt;p&gt;&lt;li&gt;For the current effective employment entry only: &lt;b&gt;People's Data &gt; People's fields &gt; Employment &gt; View&lt;/b&gt;.&lt;/li&gt; &lt;li&gt;For the employees: &lt;b&gt;People's Data &gt; Access data for&lt;/b&gt;: Make sure the employees are in the list. Employees that are not listed and were specifically requested will be listed under `errors` in the response. &lt;/li&gt;&lt;/p&gt;
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.employment.list({ id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | employee id |
+| `includeArchived` | `boolean` | No | By default (false), archived columns are excluded from the response. When set to true, archived columns are included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object[] \| null` | No | — |
+| `restricted_columns` | `object \| null` | No | Indicates which columns were filtered from the response due to field-level permissions. This object is only present when the service user has partial column permissions. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/employee-data-api-field-level-permissions#detecting-restricted-columns-in-api-responses" target="_blank"&gt;Field level permissions&lt;/a&gt;. |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  id?: number | null,
+  reason?: string | null,
+  effectiveDate?: string & string | null,
+  personalWorkingPatternType?: string | null,
+  actualWorkingPattern?: {
+    workingPatternType?: string | null,
+    days?: {
+      sunday?: number | null,
+      monday?: number | null,
+      tuesday?: number | null,
+      wednesday?: number | null,
+      thursday?: number | null,
+      friday?: number | null,
+      saturday?: number | null
+    } | null,
+    hoursPerDay?: number | null,
+    workingPatternId?: number | null
+  } | {
+    workingPatternType?: string | null,
+    firstWeek?: {
+      sunday?: number | null,
+      monday?: number | null,
+      tuesday?: number | null,
+      wednesday?: number | null,
+      thursday?: number | null,
+      friday?: number | null,
+      saturday?: number | null
+    } | null,
+    secondWeek?: {
+      sunday?: number | null,
+      monday?: number | null,
+      tuesday?: number | null,
+      wednesday?: number | null,
+      thursday?: number | null,
+      friday?: number | null,
+      saturday?: number | null
+    } | null,
+    hoursPerDay?: number | null,
+    workingPatternId?: number | null
+  } | {
+    workingPatternType?: string | null,
+    weeklyWorkPercentage?: number | null
+  } | null,
+  standardWorkingPattern?: {
+  } | null,
+  standardWorkingPatternId?: number | null,
+  workingPattern?: {
+  } | null,
+  siteWorkingPattern?: {
+    workingPatternType?: string | null,
+    days?: {
+      sunday?: number | null,
+      monday?: number | null,
+      tuesday?: number | null,
+      wednesday?: number | null,
+      thursday?: number | null,
+      friday?: number | null,
+      saturday?: number | null
+    } | null,
+    hoursPerDay?: number | null,
+    workingPatternId?: number | null
+  } | null,
+  hoursInDayNotWorked?: number | null,
+  weeklyHours?: number | null,
+  fte?: number | null,
+  calendarName?: string | null,
+  calendarId?: number | null,
+  contract?: string | null,
+  type?: string | null,
+  salaryPayType?: string | null,
+  endEffectiveDate?: string | null,
+  activeEffectiveDate?: string | null,
+  isCurrent?: boolean | null,
+  canBeDeleted?: boolean | null,
+  modificationDate?: string | null,
+  CreationDate?: string | null,
+  flsaCode?: string | null,
+  change?: {
+    reason?: string | null,
+    changedBy?: string | null,
+    changedById?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="restricted_columns full type">
+
+```text
+{
+  no_view_permission?: string[] | null,
+  no_view_history_permission?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForEmployees
+
+`employment.listForEmployees`
+
+&lt;p&gt;Returns a list of historical employment entries from the employment table for all employees or a specific list of employees.&lt;/p&gt; &lt;p&gt;Each employment entry includes the working pattern assigned to this employee. To learn more about working patterns, see &lt;a href="https://apidocs.hibob.com/docs/how-to-work-with-working-patterns" target="_blank"&gt;How to work with Working patterns&lt;/a&gt;.&lt;/p&gt; &lt;p&gt;&lt;b&gt;Required permissions&lt;/b&gt;&lt;/p&gt; &lt;p&gt;In order to access the employment history of each requested employee, the service user making the call must have the following permissions: &lt;/p&gt; &lt;p&gt;&lt;li&gt;For all the employment table entries: &lt;b&gt;People's Data &gt; People's fields &gt; Employment &gt; View history&lt;/b&gt;, and &lt;b&gt;View&lt;/b&gt; on the category or required fields.&lt;/li&gt; &lt;p&gt;&lt;li&gt;For the current effective employment entry only: &lt;b&gt;People's Data &gt; People's fields &gt; Employment &gt; View&lt;/b&gt;.&lt;/li&gt; &lt;li&gt;For the employees: &lt;b&gt;People's Data &gt; Access data for&lt;/b&gt;: Make sure the employees are in the list. Employees that are not listed and
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.employment.listForEmployees({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Specifies the number of table entries to include on each page of the results. |
+| `cursor` | `string` | No | A marker representing the first item on the next page to read. Make sure to URL encode this value before you send it as a query parameter. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/pagination" target=”_blank”&gt;Pagination in Bob's API&lt;/a&gt;. |
+| `employeeIds` | `string` | No | Comma separated list of employee ids. Maximum employees per request: 200. If this parameter is not passed, the API will return history records for all the employees for which the service user has the permission for. |
+| `includeArchived` | `boolean` | No | By default (false), archived columns are excluded from the response. When set to true, archived columns are included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `response_metadata` | `object \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  employeeId?: string | null,
+  values?: {
+    values?: {
+      id?: number | null,
+      reason?: string | null,
+      effectiveDate?: string & string | null,
+      personalWorkingPatternType?: string | null,
+      actualWorkingPattern?: {
+        workingPatternType?: string | null,
+        days?: {
+          sunday?: number | null,
+          monday?: number | null,
+          tuesday?: number | null,
+          wednesday?: number | null,
+          thursday?: number | null,
+          friday?: number | null,
+          saturday?: number | null
+        } | null,
+        hoursPerDay?: number | null,
+        workingPatternId?: number | null
+      } | {
+        workingPatternType?: string | null,
+        firstWeek?: {
+          sunday?: number | null,
+          monday?: number | null,
+          tuesday?: number | null,
+          wednesday?: number | null,
+          thursday?: number | null,
+          friday?: number | null,
+          saturday?: number | null
+        } | null,
+        secondWeek?: {
+          sunday?: number | null,
+          monday?: number | null,
+          tuesday?: number | null,
+          wednesday?: number | null,
+          thursday?: number | null,
+          friday?: number | null,
+          saturday?: number | null
+        } | null,
+        hoursPerDay?: number | null,
+        workingPatternId?: number | null
+      } | {
+        workingPatternType?: string | null,
+        weeklyWorkPercentage?: number | null
+      } | null,
+      standardWorkingPattern?: {
+      } | null,
+      standardWorkingPatternId?: number | null,
+      workingPattern?: {
+      } | null,
+      siteWorkingPattern?: {
+        workingPatternType?: string | null,
+        days?: {
+          sunday?: number | null,
+          monday?: number | null,
+          tuesday?: number | null,
+          wednesday?: number | null,
+          thursday?: number | null,
+          friday?: number | null,
+          saturday?: number | null
+        } | null,
+        hoursPerDay?: number | null,
+        workingPatternId?: number | null
+      } | null,
+      hoursInDayNotWorked?: number | null,
+      weeklyHours?: number | null,
+      fte?: number | null,
+      calendarName?: string | null,
+      calendarId?: number | null,
+      contract?: string | null,
+      type?: string | null,
+      salaryPayType?: string | null,
+      endEffectiveDate?: string | null,
+      activeEffectiveDate?: string | null,
+      isCurrent?: boolean | null,
+      canBeDeleted?: boolean | null,
+      modificationDate?: string | null,
+      CreationDate?: string | null,
+      flsaCode?: string | null,
+      change?: {
+        reason?: string | null,
+        changedBy?: string | null,
+        changedById?: string | null
+      } | null
+    }[] | null,
+    restricted_columns?: {
+      no_view_permission?: string[] | null,
+      no_view_history_permission?: string[] | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  employeeId?: {
+    error?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`employment.update`
+
+This endpoint updates an entry in the employee’s employment history table.&lt;br&gt; &lt;p&gt;Note that the entire employnebt entry will be overwritten with the data provided in your payload. Any columns not included in the payload will be cleared (set to empty values).&lt;/p&gt;
+
+**Risk:** `write`
+
+```ts
+await corsair.hibob.api.employment.update({ id: '1001', entry_id: 1, effectiveDate: '2025-01-06' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Employee ID. |
+| `entry_id` | `number` | Yes | The entry ID to update. |
+| `reason` | `string` | No | The reason for this change. |
+| `effectiveDate` | `string` | Yes | The date this entry becomes effective. |
+| `personalWorkingPatternType` | `string` | No | indicates whether the working pattern personal (adjusted). Can be null (no personal defined), "custom", "library" or "flexible". |
+| `actualWorkingPattern` | `object` | No | The active working pattern for this entry. It will hold the pattern that is selected, no matter which type it is. |
+| `standardWorkingPattern` | `object` | No | The working pattern that was selected from the library as standard. If null this means the standard is using the site default. |
+| `standardWorkingPatternId` | `number` | No | The working pattern ID that was selected from the library as standard. |
+| `workingPattern` | `object` | No | The personalized (adjusted) working pattern. |
+| `siteWorkingPattern` | `object` | No | The site's default working pattern (always a weekly pattern). |
+| `hoursInDayNotWorked` | `number` | No | Based on the actual working pattern |
+| `weeklyHours` | `number` | No | Based on the actual working pattern |
+| `fte` | `number` | No | the FTE percentage for this entry as calculated based on the working pattern |
+| `calendarName` | `string` | No | The selected Holiday calendar |
+| `calendarId` | `number` | No | The selected Holiday calendar |
+| `contract` | `string` | No | Contract, can be Full-Time, Part-Time, Shifts |
+| `type` | `string` | No | Type as appears in the Employment Type list. Can be Permanent, Temporary, Apprentice, Contractor or any custom value. |
+| `salaryPayType` | `string` | No | Salary pay type, can be Salaries or Hourly. |
+| `endEffectiveDate` | `string` | No | For entries that are not active - this is the date this entry became not effective. |
+| `activeEffectiveDate` | `string` | No | The effective date of the active working pattern. |
+| `isCurrent` | `boolean` | No | Is 'true' when this is the effective entry which is currently active. |
+| `canBeDeleted` | `boolean` | No | — |
+| `modificationDate` | `string` | No | The date this entry was modified. |
+| `CreationDate` | `string` | No | The date this entry was created. |
+| `flsaCode` | `string` | No | FLSA code, can be Exempt or Non-Exempt. |
+| `change` | `object` | No | Details of the last change and the ID of the user who updated this entry |
+
+<AccordionGroup>
+<Accordion title="actualWorkingPattern full type">
+
+```text
+{
+  workingPatternType?: string,
+  days?: {
+    sunday?: number,
+    monday?: number,
+    tuesday?: number,
+    wednesday?: number,
+    thursday?: number,
+    friday?: number,
+    saturday?: number
+  },
+  hoursPerDay?: number,
+  workingPatternId?: number
+} | {
+  workingPatternType?: string,
+  firstWeek?: {
+    sunday?: number,
+    monday?: number,
+    tuesday?: number,
+    wednesday?: number,
+    thursday?: number,
+    friday?: number,
+    saturday?: number
+  },
+  secondWeek?: {
+    sunday?: number,
+    monday?: number,
+    tuesday?: number,
+    wednesday?: number,
+    thursday?: number,
+    friday?: number,
+    saturday?: number
+  },
+  hoursPerDay?: number,
+  workingPatternId?: number
+} | {
+  workingPatternType?: string,
+  weeklyWorkPercentage?: number
+}
+```
+</Accordion>
+
+<Accordion title="standardWorkingPattern full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="workingPattern full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="siteWorkingPattern full type">
+
+```text
+{
+  workingPatternType?: string,
+  days?: {
+    sunday?: number,
+    monday?: number,
+    tuesday?: number,
+    wednesday?: number,
+    thursday?: number,
+    friday?: number,
+    saturday?: number
+  },
+  hoursPerDay?: number,
+  workingPatternId?: number
+}
+```
+</Accordion>
+
+<Accordion title="change full type">
+
+```text
+{
+  reason?: string,
+  changedBy?: string,
+  changedById?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,105 @@
+---
+title: "Samsara API: Messages"
+sidebarTitle: "Messages"
+description: "Samsara API reference for Messages: 2 `samsara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Samsara API reference](/plugins/samsara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`messages.create`
+
+Send a message to a list of driver ids. Token scope: Write Messages (Driver Workflow). Needs approval: it can message or notify people (text).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samsara.api.messages.create({
+	driverIds: [111, 222, 333],
+	text: 'This is a message.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `driverIds` | `number[]` | Yes | IDs of the drivers for whom the messages are sent to. |
+| `text` | `string` | Yes | The text sent in the message. Max 2500 characters allowed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  driverId?: number | string | null,
+  text?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`messages.get`
+
+Get all messages. Rate limit: 100 requests/min. Token scope: Read Messages (Driver Workflow).
+
+**Risk:** `read`
+
+```ts
+await corsair.samsara.api.messages.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endMs` | `number` | No | Time in unix milliseconds that represents the end of time range of messages to return. Used in combination with durationMs. Defaults to now. |
+| `durationMs` | `number` | No | Time in milliseconds that represents the duration before endMs to query. Defaults to 24 hours. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  driverId?: number | string | null,
+  isRead?: boolean | null,
+  sender?: {
+    name?: string | number | null,
+    type?: string | number | null
+  } | null,
+  sentAtMs?: number | string | null,
+  text?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

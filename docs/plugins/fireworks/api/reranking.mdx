@@ -1,0 +1,74 @@
+---
+title: "Fireworks AI API: Reranking"
+sidebarTitle: "Reranking"
+description: "Fireworks AI API reference for Reranking: 1 `fireworks.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Fireworks AI API reference](/plugins/fireworks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## run
+
+`reranking.run`
+
+Rerank documents through the Fireworks API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireworks.api.reranking.run({
+	query: 'What is the capital of France?',
+	documents: ['Paris is the capital of France.', 'Berlin is the capital of Germany.'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string \| null` | No | The name of the reranker model to use. |
+| `query` | `string` | Yes | The search query to use for reranking documents. |
+| `documents` | `string[]` | Yes | A list of documents to rerank. Each document is a string. |
+| `top_n` | `number \| null` | No | The number of most relevant documents to return. If not specified, all documents are returned. |
+| `return_documents` | `boolean` | No | Whether to return the document text in the response. Defaults to true. |
+| `task` | `string \| null` | No | Optional task description to guide the reranking process. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The object type, which is always "list". |
+| `model` | `string \| null` | No | The name of the model used for reranking. |
+| `data` | `object[] \| null` | No | The list of reranked documents, ordered by relevance score (highest first). |
+| `usage` | `object \| null` | No | The usage information for the request. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  index?: number | null,
+  relevance_score?: number | null,
+  document?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  prompt_tokens?: number | null,
+  total_tokens?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

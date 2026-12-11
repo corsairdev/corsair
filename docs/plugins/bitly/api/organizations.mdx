@@ -1,0 +1,246 @@
+---
+title: "Bitly API: Organizations"
+sidebarTitle: "Organizations"
+description: "Bitly API reference for Organizations: 5 `bitly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bitly API reference](/plugins/bitly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`organizations.get`
+
+Retrive details for the specified organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.organizations.get({ organization_guid: 'Oa1bcd234eF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_guid` | `string` | Yes | A GUID for a Bitly organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `references` | `Record<string, string> \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `is_active` | `boolean \| null` | No | — |
+| `guid` | `string \| null` | No | — |
+| `tier` | `string \| null` | No | — |
+| `tier_family` | `string \| null` | No | — |
+| `tier_display_name` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `modified` | `string \| null` | No | — |
+| `bsds` | `string[] \| null` | No | — |
+| `require_sso` | `string \| null` | No | SSO authentication requirement for this organization. Possible values: "none", "any". Omitted when no auth requirements are configured. |
+| `require_2fa` | `string \| null` | No | Two-factor authentication requirement for this organization. Possible values: "none", "sms". Omitted when no auth requirements are configured. |
+
+
+
+---
+
+## getPlanLimits
+
+`organizations.getPlanLimits`
+
+Returns all plan limits and counts available for an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.organizations.getPlanLimits({ organization_guid: 'Oa1bcd234eF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_guid` | `string` | Yes | A GUID for a Bitly organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `references` | `Record<string, string> \| null` | No | — |
+| `organization_guid` | `string \| null` | No | — |
+| `plan_limits` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plan_limits full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  limit?: number | null,
+  count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShortenCounts
+
+`organizations.getShortenCounts`
+
+Returns the shorten counts for a specific organization over a specified time period. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.organizations.getShortenCounts({ organization_guid: 'Oa1bcd234eF', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_guid` | `string` | Yes | A GUID for a Bitly organization |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `facet` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `metrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  key?: string | null,
+  value?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getShortenCountsByGroup
+
+`organizations.getShortenCountsByGroup`
+
+Returns the shorten counts for a specific organization by group for the current month.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.organizations.getShortenCountsByGroup({ organization_guid: 'Oa1bcd234eF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_guid` | `string` | Yes | A GUID for a Bitly organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `facet` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `metrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  key?: string | null,
+  value?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`organizations.list`
+
+Retrieve a list of organizations for the authenticated user. By default, only organizations permitted by the token's allowed_orgs are returned. Use include_all=true to return all organizations regardless of token restrictions. Each organization is annotated with its authentication requirements (require_sso, require_2fa) when configured.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.organizations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_all` | `boolean` | No | When set to true, returns all of the user's organizations regardless of the token's allowed_orgs restrictions. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organizations full type">
+
+```text
+{
+  references?: Record<string, string> | null,
+  name?: string | null,
+  is_active?: boolean | null,
+  guid?: string | null,
+  tier?: string | null,
+  tier_family?: string | null,
+  tier_display_name?: string | null,
+  role?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  bsds?: string[] | null,
+  require_sso?: string | null,
+  require_2fa?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

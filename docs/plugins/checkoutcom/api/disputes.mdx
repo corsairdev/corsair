@@ -1,0 +1,490 @@
+---
+title: "Checkout.com API: Disputes"
+sidebarTitle: "Disputes"
+description: "Checkout.com API reference for Disputes: 7 `checkoutcom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Checkout.com API reference](/plugins/checkoutcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accept
+
+`disputes.accept`
+
+If a dispute is legitimate, you can choose to accept it. This will close it for you and remove it from your list of open disputes. There are no further financial implications. Accepts a dispute: the disputed amount goes back to the cardholder and can't be contested again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.checkoutcom.api.disputes.accept({ dispute_id: 'dsp_rbhwd2qrg13uhrp2newf4ayvz1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispute_id` | `string` | Yes | The dispute identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Checkout.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`disputes.get`
+
+Returns all the details of a dispute using the dispute identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.disputes.get({ dispute_id: 'dsp_rbhwd2qrg13uhrp2newf4ayvz1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispute_id` | `string` | Yes | The dispute identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The dispute identifier. This is the same as the payment action ID. |
+| `entity_id` | `string \| null` | No | The client entity linked to this dispute. |
+| `sub_entity_id` | `string \| null` | No | The sub-entity linked to this dispute. |
+| `reference` | `string \| null` | No | An optional reference to identify the dispute. |
+| `category` | `string \| null` | No | The reason for the dispute. [Find out more](https://www.checkout.com/docs/risk-management/disputes/responding-to-disputes/dispute-reasons-and-recommended-evidence) |
+| `amount` | `number \| null` | No | The amount that is being disputed, in the processing currency. This amount can be positive or negative depending on the type of transaction the dispute is received against. |
+| `currency` | `string \| null` | No | The processing currency. |
+| `reason_code` | `string \| null` | No | The reason code provided by the card scheme. |
+| `status` | `string \| null` | No | The current status of the dispute. |
+| `resolved_reason` | `string \| null` | No | If the dispute is automatically resolved, `resolved_reason` will contain the reason why it was resolved. |
+| `relevant_evidence` | `string[][] \| null` | No | This list and the dispute categories will change over time. Your evidence logic should be informed by this field, not hard coded. |
+| `evidence_required_by` | `string \| null` | No | The deadline by which you must respond to the dispute. This is equal to the `received_on` date + `n` calendar days, where `n` is the number of days set by the scheme or acquirer. |
+| `received_on` | `string \| null` | No | The date and time at which the dispute was issued. |
+| `last_update` | `string \| null` | No | The date and time at which the dispute was last updated. |
+| `is_ce_candidate` | `boolean \| null` | No | Indicates whether the dispute is eligible for compelling evidence. |
+| `payment` | `object \| null` | No | Provides details for the payment linked to the dispute. |
+| `evidence_list` | `object[] \| null` | No | List of evidence files provided for the dispute. |
+| `evidence_bundle` | `object[] \| null` | No | The bundled evidence file sent to the scheme. |
+| `segment_id` | `string \| null` | No | The unique identifier of the business segment that the payment belongs to. |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payment full type">
+
+```text
+{
+  id?: string | null,
+  action_id?: string | null,
+  processing_channel_id?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  reference?: string | null,
+  method?: string | null,
+  acquirer_reference_number?: string | null,
+  mcc?: string | null,
+  3ds?: {
+    version?: string | null,
+    enrolled?: string | null
+  } | null,
+  eci?: string | null,
+  has_refund?: boolean | null,
+  processed_on?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="evidence_list full type">
+
+```text
+{
+  file?: string | null,
+  text?: string | null,
+  type?: string | null,
+  dispute_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="evidence_bundle full type">
+
+```text
+{
+  dispute_id?: string | null,
+  filename?: string | null,
+  file_size?: number | null,
+  is_file_oversized?: boolean | null,
+  created_at?: string | null,
+  modified_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: any | null
+  } | null,
+  evidence?: {
+    href?: any | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSchemeFiles
+
+`disputes.getSchemeFiles`
+
+Returns all of the scheme files of a dispute using the dispute identifier. Currently available only for VISA disputes.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.disputes.getSchemeFiles({ dispute_id: 'dsp_rbhwd2qrg13uhrp2newf4ayvz1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispute_id` | `string` | Yes | The dispute identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The dispute identifier |
+| `files` | `object[] \| null` | No | The scheme files of a dispute |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  dispute_status?: string | null,
+  file?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSubmittedArbitrationEvidence
+
+`disputes.getSubmittedArbitrationEvidence`
+
+Retrieves the unique identifier of the PDF file containing all of the evidence submitted to escalate the dispute to arbitration. To retrieve the file's download link, call the `GET /files/{file_id}` [endpoint](https://api-reference.checkout.com/#operation/getFileInformation) with the returned file ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.disputes.getSubmittedArbitrationEvidence({ dispute_id: 'dsp_rbhwd2qrg13uhrp2newf4ayvz1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispute_id` | `string` | Yes | The dispute identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string \| null` | No | The unique identifier for the PDF file containing all of the submitted evidence. |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSubmittedEvidence
+
+`disputes.getSubmittedEvidence`
+
+Retrieves the unique identifier of the PDF file containing all the evidence submitted to represent the dispute case. To retrieve the file's download link, call the `GET /files/{file_id}` [endpoint](https://api-reference.checkout.com/#operation/getFileInformation) with the returned file ID. Evidence submitted before February 2024 cannot be retrieved using this endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.disputes.getSubmittedEvidence({ dispute_id: 'dsp_rbhwd2qrg13uhrp2newf4ayvz1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispute_id` | `string` | Yes | The dispute identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string \| null` | No | The unique identifier for the PDF file containing all of the submitted evidence. |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`disputes.list`
+
+Returns a list of all disputes against your business. The results will be returned in reverse chronological order, showing the last modified dispute (for example, where you've recently added a piece of evidence) first. You can use the optional parameters below to skip or limit results.
+
+**Risk:** `read`
+
+```ts
+await corsair.checkoutcom.api.disputes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The numbers of results to return |
+| `skip` | `number` | No | The number of results to skip |
+| `from` | `string` | No | The date and time from which to filter disputes, based on the dispute's `last_update` field |
+| `to` | `string` | No | The date and time until which to filter disputes, based on the dispute's `last_update` field |
+| `id` | `string` | No | The unique identifier of the dispute |
+| `entity_ids` | `string` | No | One or more comma-separated client entities. This works like a logical *OR* operator |
+| `sub_entity_ids` | `string` | No | One or more comma-separated sub-entities. This works like a logical *OR* operator |
+| `processing_channel_ids` | `string` | No | One or more comma-separated processing channels. This works like a logical *OR* operator. |
+| `segment_ids` | `string` | No | One or more comma-separated segments. This works like a logical *OR* operator. |
+| `statuses` | `string` | No | One or more comma-separated statuses. This works like a logical *OR* operator |
+| `payment_id` | `string` | No | The unique identifier of the payment |
+| `payment_reference` | `string` | No | An optional reference (such as an order ID) that you can use later to identify the payment. Previously known as `TrackId` |
+| `payment_arn` | `string` | No | The acquirer reference number (ARN) that you can use to query the issuing bank |
+| `payment_mcc` | `string` | No | The merchant category code (MCC) of the payment (ISO 18245) |
+| `this_channel_only` | `boolean` | No | If `true`, only returns disputes of the specific channel that the secret key is associated with. Otherwise, returns all disputes for that business |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number \| null` | No | The numbers of items to return. |
+| `skip` | `number \| null` | No | The number of results to skip. |
+| `from` | `string \| null` | No | The date and time from which to filter disputes, based on the dispute's `last_update` field. |
+| `to` | `string \| null` | No | The date and time until which to filter disputes, based on the dispute's `last_update` field. |
+| `id` | `string \| null` | No | The unique identifier of the dispute. |
+| `entity_ids` | `string \| null` | No | One or more comma-separated client entities. This works like a logical *OR* operator. |
+| `sub_entity_ids` | `string \| null` | No | One or more comma-separated sub-entities. This works like a logical *OR* operator. |
+| `processing_channel_ids` | `string \| null` | No | One or more comma-separated processing channels. This works like a logical *OR* operator. |
+| `segment_ids` | `string \| null` | No | One or more comma-separated segments. This works like a logical *OR* operator. |
+| `statuses` | `string \| null` | No | One or more comma-separated statuses. This works like a logical *OR* operator. |
+| `payment_id` | `string \| null` | No | The unique identifier of the payment. |
+| `payment_reference` | `string \| null` | No | An optional reference (such as an order ID) that you can use later to identify the payment. Previously known as `TrackId`. |
+| `payment_arn` | `string \| null` | No | The acquirer reference number (ARN) that you can use to query the issuing bank. |
+| `payment_mcc` | `string \| null` | No | The merchant category code (MCC) of the payment (ISO 18245). |
+| `this_channel_only` | `boolean \| null` | No | If `true`, only returns disputes of the specific channel that the secret key is associated with. Otherwise, returns all disputes for that business. |
+| `total_count` | `number \| null` | No | The total number of disputes retrieved (without taking into consideration skip and limit parameters). |
+| `data` | `object[] \| null` | No | The list of disputes. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  entity_id?: string | null,
+  sub_entity_id?: string | null,
+  processing_channel?: string | null,
+  segment_id?: string | null,
+  category?: string | null,
+  status?: string | null,
+  amount?: number | null,
+  currency?: string | null,
+  reason_code?: string | null,
+  payment_id?: string | null,
+  payment_action_id?: string | null,
+  payment_reference?: string | null,
+  payment_arn?: string | null,
+  payment_mcc?: string | null,
+  payment_method?: string | null,
+  evidence_required_by?: string | null,
+  received_on?: string | null,
+  last_update?: string | null,
+  resolved_reason?: string | null,
+  is_ce_candidate?: boolean | null,
+  _links?: {
+    self?: {
+      href?: any | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## provideEvidence
+
+`disputes.provideEvidence`
+
+Adds supporting evidence to a dispute. Before using this endpoint, you first need to upload your files using the file uploader. You will receive a file id (prefixed by `file_`) which you can then use in your request. Note that this only attaches the evidence to the dispute, it does not send it to us. Once ready, you will need to submit it. You must provide at least one evidence type in the body of your request. Saves evidence on a dispute; it is not sent to the scheme until the dispute is submitted.
+
+**Risk:** `write`
+
+```ts
+await corsair.checkoutcom.api.disputes.provideEvidence({ dispute_id: 'dsp_rbhwd2qrg13uhrp2newf4ayvz1', proof_of_delivery_or_service_file: 'file_jmbfgkjromvcrn9t4qu4', proof_of_delivery_or_service_text: 'Delivered to the billing address on 2026-11-03, signed for.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispute_id` | `string` | Yes | The dispute identifier. |
+| `proof_of_delivery_or_service_file` | `string` | No | A file containing proof of delivery of goods or services. |
+| `proof_of_delivery_or_service_text` | `string` | No | A brief description of the file provided in `proof_of_delivery_or_service_file`. Alternatively, you can provide a link to an externally-hosted file containing the description. |
+| `proof_of_delivery_or_service_date_file` | `string` | No | A file showing the delivery date of the provided service or merchandise. |
+| `proof_of_delivery_or_service_date_text` | `string` | No | A brief description of the file provided in `proof_of_delivery_or_service_date_file`. Alternatively, you can provide a link to an externally-hosted file containing the description. |
+| `invoice_or_receipt_file` | `string` | No | A file containing an invoice or receipt. |
+| `invoice_or_receipt_text` | `string` | No | A brief description of the file provided in `invoice_or_receipt_file`. Alternatively, you can provide a link to an externally-hosted file containing the description. |
+| `invoice_showing_distinct_transactions_file` | `string` | No | A file containing invoice showing two distinct transactions. |
+| `invoice_showing_distinct_transactions_text` | `string` | No | A brief description of the file provided in `invoice_showing_distinct_transactions_file`. Alternatively, you can provide a link to an externally-hosted file containing the description. |
+| `customer_communication_file` | `string` | No | A file containing customer communication. |
+| `customer_communication_text` | `string` | No | A brief description of the file provided in `customer_communication_file`. Alternatively, you can provide a link to an externally-hosted file containing the description. |
+| `refund_or_cancellation_policy_file` | `string` | No | A file containing refund/cancellation policy |
+| `refund_or_cancellation_policy_text` | `string` | No | A brief description of the file provided in `refund_or_cancellation_policy_file`. Alternatively, you can provide a link to an externally-hosted file containing the description. |
+| `recurring_transaction_agreement_file` | `string` | No | A file containing the recurring transaction agreement |
+| `recurring_transaction_agreement_text` | `string` | No | A brief description of the file provided in `recurring_transaction_agreement_file`. Alternatively, you can provide a link to an externally-hosted file containing the description. |
+| `additional_evidence_file` | `string` | No | A file containing additional supporting documents. |
+| `additional_evidence_text` | `string` | No | A brief description of the file provided in `additional_evidence_file`. Alternatively, you can provide a link to an externally-hosted file containing the description. |
+| `arbitration_no_review_files` | `string[]` | No | The evidence to submit directly to the scheme when you escalate the dispute to arbitration. Evidence you provide with this field is submitted directly to the scheme. |
+| `arbitration_no_review_text` | `string` | No | A brief description of the file provided in `arbitration_no_review_files`. Alternatively, you can provide a link to an externally-hosted file containing the description. |
+| `arbitration_review_required_files` | `string[]` | No | The evidence to submit to the Checkout.com Dispute Resolution team for review. You'll be advised on the likelihood of success if you choose to escalate the dispute to arbitration. |
+| `arbitration_review_required_text` | `string` | No | A brief description of the file provided in `arbitration_review_required_files`. Alternatively, you can provide a link to an externally-hosted file containing the description. |
+| `compelling_evidence` | `object` | No | Used to resolve friendly fraud with merchant historical transactions. |
+| `_links` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="compelling_evidence full type">
+
+```text
+{
+  merchandise_or_service: string,
+  merchandise_or_service_desc: string,
+  merchandise_or_service_provided_date: string,
+  shipping_delivery_status?: string,
+  tracking_information?: string,
+  user_id?: string,
+  ip_address?: string,
+  device_id?: string,
+  shipping_address?: {
+    address: string,
+    address2?: string,
+    city: string,
+    state_region?: string,
+    postal_code: string,
+    country: string
+  },
+  historical_transactions: {
+    historical_arn: string,
+    merchandise_or_service_desc: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: any
+  },
+  parent?: {
+    href?: any
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Checkout.com accepted the call; it answered with no body. |
+
+
+
+---
+

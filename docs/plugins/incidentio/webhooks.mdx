@@ -1,0 +1,1449 @@
+---
+title: "incident.io webhooks"
+sidebarTitle: "Webhooks"
+description: "incident.io incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The incident.io plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/incidentio/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `privateAlert`
+  - `alertCreated` (`privateAlert.alertCreated`)
+  - `alertResolved` (`privateAlert.alertResolved`)
+- `privateEscalation`
+  - `escalationCreated` (`privateEscalation.escalationCreated`)
+  - `escalationStatusUpdated` (`privateEscalation.escalationStatusUpdated`)
+- `privateIncident`
+  - `actionCreated` (`privateIncident.actionCreated`)
+  - `actionUpdated` (`privateIncident.actionUpdated`)
+  - `followUpCreated` (`privateIncident.followUpCreated`)
+  - `followUpUpdated` (`privateIncident.followUpUpdated`)
+  - `incidentCreated` (`privateIncident.incidentCreated`)
+  - `incidentUpdated` (`privateIncident.incidentUpdated`)
+  - `membershipGranted` (`privateIncident.membershipGranted`)
+  - `membershipRevoked` (`privateIncident.membershipRevoked`)
+  - `postmortemDocumentStatusUpdated` (`privateIncident.postmortemDocumentStatusUpdated`)
+- `publicAlert`
+  - `alertCreated` (`publicAlert.alertCreated`)
+  - `alertResolved` (`publicAlert.alertResolved`)
+- `publicEscalation`
+  - `escalationCreated` (`publicEscalation.escalationCreated`)
+  - `escalationStatusUpdated` (`publicEscalation.escalationStatusUpdated`)
+- `publicIncident`
+  - `actionCreated` (`publicIncident.actionCreated`)
+  - `actionUpdated` (`publicIncident.actionUpdated`)
+  - `followUpCreated` (`publicIncident.followUpCreated`)
+  - `followUpUpdated` (`publicIncident.followUpUpdated`)
+  - `incidentCreated` (`publicIncident.incidentCreated`)
+  - `incidentStatusUpdated` (`publicIncident.incidentStatusUpdated`)
+  - `incidentUpdated` (`publicIncident.incidentUpdated`)
+  - `postmortemDocumentStatusUpdated` (`publicIncident.postmortemDocumentStatusUpdated`)
+- `schedule`
+  - `created` (`schedule.created`)
+  - `deleted` (`schedule.deleted`)
+  - `shiftChange` (`schedule.shiftChange`)
+  - `updated` (`schedule.updated`)
+- `statusPageIncident`
+  - `updateShared` (`statusPageIncident.updateShared`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Private Alert
+
+### Alert Created
+
+`privateAlert.alertCreated`
+
+incident.io private_alert.alert_created_v1 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        privateAlert: {
+            alertCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Alert Resolved
+
+`privateAlert.alertResolved`
+
+incident.io private_alert.alert_resolved_v1 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        privateAlert: {
+            alertResolved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Private Escalation
+
+### Escalation Created
+
+`privateEscalation.escalationCreated`
+
+incident.io private_escalation.escalation_created_v1 and private_escalation.escalation_created_v2 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        privateEscalation: {
+            escalationCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Escalation Status Updated
+
+`privateEscalation.escalationStatusUpdated`
+
+incident.io private_escalation.escalation_status_updated_v1 and private_escalation.escalation_status_updated_v2 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        privateEscalation: {
+            escalationStatusUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Private Incident
+
+### Action Created
+
+`privateIncident.actionCreated`
+
+incident.io private_incident.action_created_v1 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        privateIncident: {
+            actionCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Action Updated
+
+`privateIncident.actionUpdated`
+
+incident.io private_incident.action_updated_v1 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        privateIncident: {
+            actionUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Follow Up Created
+
+`privateIncident.followUpCreated`
+
+incident.io private_incident.follow_up_created_v1 and private_incident.follow_up_created_v2 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        privateIncident: {
+            followUpCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Follow Up Updated
+
+`privateIncident.followUpUpdated`
+
+incident.io private_incident.follow_up_updated_v1 and private_incident.follow_up_updated_v2 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        privateIncident: {
+            followUpUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Incident Created
+
+`privateIncident.incidentCreated`
+
+incident.io private_incident.incident_created_v2 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        privateIncident: {
+            incidentCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Incident Updated
+
+`privateIncident.incidentUpdated`
+
+incident.io private_incident.incident_updated_v2 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        privateIncident: {
+            incidentUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Membership Granted
+
+`privateIncident.membershipGranted`
+
+incident.io private_incident.membership_granted_v1 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        privateIncident: {
+            membershipGranted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Membership Revoked
+
+`privateIncident.membershipRevoked`
+
+incident.io private_incident.membership_revoked_v1 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        privateIncident: {
+            membershipRevoked: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Postmortem Document Status Updated
+
+`privateIncident.postmortemDocumentStatusUpdated`
+
+incident.io private_incident.postmortem_document_status_updated_v1 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        privateIncident: {
+            postmortemDocumentStatusUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Public Alert
+
+### Alert Created
+
+`publicAlert.alertCreated`
+
+incident.io public_alert.alert_created_v1 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        publicAlert: {
+            alertCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Alert Resolved
+
+`publicAlert.alertResolved`
+
+incident.io public_alert.alert_resolved_v1 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        publicAlert: {
+            alertResolved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Public Escalation
+
+### Escalation Created
+
+`publicEscalation.escalationCreated`
+
+incident.io public_escalation.escalation_created_v1 and public_escalation.escalation_created_v2 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        publicEscalation: {
+            escalationCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Escalation Status Updated
+
+`publicEscalation.escalationStatusUpdated`
+
+incident.io public_escalation.escalation_status_updated_v1 and public_escalation.escalation_status_updated_v2 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        publicEscalation: {
+            escalationStatusUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Public Incident
+
+### Action Created
+
+`publicIncident.actionCreated`
+
+incident.io public_incident.action_created_v1 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        publicIncident: {
+            actionCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Action Updated
+
+`publicIncident.actionUpdated`
+
+incident.io public_incident.action_updated_v1 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        publicIncident: {
+            actionUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Follow Up Created
+
+`publicIncident.followUpCreated`
+
+incident.io public_incident.follow_up_created_v1 and public_incident.follow_up_created_v2 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        publicIncident: {
+            followUpCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Follow Up Updated
+
+`publicIncident.followUpUpdated`
+
+incident.io public_incident.follow_up_updated_v1 and public_incident.follow_up_updated_v2 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        publicIncident: {
+            followUpUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Incident Created
+
+`publicIncident.incidentCreated`
+
+incident.io public_incident.incident_created_v2 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        publicIncident: {
+            incidentCreated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Incident Status Updated
+
+`publicIncident.incidentStatusUpdated`
+
+incident.io public_incident.incident_status_updated_v2 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        publicIncident: {
+            incidentStatusUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Incident Updated
+
+`publicIncident.incidentUpdated`
+
+incident.io public_incident.incident_updated_v2 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        publicIncident: {
+            incidentUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Postmortem Document Status Updated
+
+`publicIncident.postmortemDocumentStatusUpdated`
+
+incident.io public_incident.postmortem_document_status_updated_v1 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        publicIncident: {
+            postmortemDocumentStatusUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Schedule
+
+### Created
+
+`schedule.created`
+
+incident.io schedule.created_v1 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        schedule: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`schedule.deleted`
+
+incident.io schedule.deleted_v1 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        schedule: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Shift Change
+
+`schedule.shiftChange`
+
+incident.io schedule.shift_change_v1 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        schedule: {
+            shiftChange: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`schedule.updated`
+
+incident.io schedule.updated_v1 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        schedule: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Status Page Incident
+
+### Update Shared
+
+`statusPageIncident.updateShared`
+
+incident.io status_page_incident.update_shared_v1 notifications.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+incidentio({
+    webhookHooks: {
+        statusPageIncident: {
+            updateShared: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

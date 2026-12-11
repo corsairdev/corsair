@@ -1,0 +1,291 @@
+---
+title: "TikTok Ads API: Audience Insights"
+sidebarTitle: "Audience Insights"
+description: "TikTok Ads API reference for Audience Insights: 2 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getInsight
+
+`audienceInsights.getInsight`
+
+Use this endpoint to get the details of your potential audiences. &gt; Note This endpoint uses the POST method. Permission scope: Audience Management &gt; Read Custom Audiences.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.audienceInsights.getInsight({
+	advertiser_id: '7012345678901234567',
+	dimensions: ['age'],
+	locations: [{
+		country_code: 'US',
+		location_ids: [],
+	}, {
+		country_code: 'AU',
+		location_ids: ['7012345678901230000'],
+	}],
+	selected_audience: {
+		gender: ['GENDER_MALE'],
+		age_groups: ['AGE_25_34', 'AGE_35_44', 'AGE_45_54', 'AGE_55_100'],
+		languages: ['fr', 'en'],
+		operating_systems: ['IOS'],
+		device_price_ranges: [100, 950],
+		interest_category_ids: ['7012345678901230000', '7012345678901230000'],
+		video_action_category_ids: ['7012345678901230000', '7012345678901230000'],
+		creator_action_category_ids: ['7012345678901230000', '7012345678901230000'],
+		hashtag_action_category_ids: ['7012345678901230000'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `custom_audience_id` | `string` | No | You need pass in either `locations`or `custom_audience_id` in the request. Custom audience ID. Note : - When `custom_audience_id` is specified, either `selected_audience` or `locations` cannot be used. Otherwise, an error will occur. |
+| `locations` | `object[]` | No | You need pass in either `locations`or `custom_audience_id` in the request. Locations. Max size : 5 Note : When `locations` is specified, `custom_audience_id` cannot be used. Otherwise, an error will occur. |
+| `dimensions` | `string[]` | Yes | Use this field to control which API response dimensions are returned. Enum values: `age`, `gender`, `country`, `top_regions`, `operating_system`, `operating_system_version`, `device_price`, `top_interests`, `bottom_interests`, `engagement`, `ad_interest_categories`, and `top_hashtags`. |
+| `selected_audience` | `object` | No | The audience you want to filter for. |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+{
+  country_code: string,
+  location_ids?: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="selected_audience full type">
+
+```text
+{
+  top_regions_country_code?: string,
+  languages?: string[],
+  age_groups?: string[],
+  gender?: string[],
+  device_price_ranges?: number[],
+  min_ios_version?: string,
+  min_android_version?: string,
+  operating_systems?: string[],
+  interest_category_ids?: string[],
+  video_action_category_ids?: string[],
+  creator_action_category_ids?: string[],
+  hashtag_action_category_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  age?: {
+    all?: (
+      {
+      } | null
+    )[] | null | null,
+    selected?: (
+      {
+      } | null
+    )[] | null | null
+  } | null | null,
+  gender?: {
+    all?: (
+      {
+      } | null
+    )[] | null | null,
+    selected?: (
+      {
+      } | null
+    )[] | null | null
+  } | null | null,
+  country?: {
+    all?: (
+      {
+      } | null
+    )[] | null | null,
+    selected?: (
+      {
+      } | null
+    )[] | null | null
+  } | null | null,
+  top_regions?: {
+    all?: (
+      {
+      } | null
+    )[] | null | null,
+    selected?: (
+      {
+      } | null
+    )[] | null | null
+  } | null | null,
+  operating_system?: {
+    all?: (
+      {
+      } | null
+    )[] | null | null,
+    selected?: (
+      {
+      } | null
+    )[] | null | null
+  } | null | null,
+  operating_system_version?: {
+    all?: (
+      {
+      } | null
+    )[] | null | null,
+    selected?: (
+      {
+      } | null
+    )[] | null | null
+  } | null | null,
+  device_price?: {
+    all?: (
+      {
+      } | null
+    )[] | null | null,
+    selected?: (
+      {
+      } | null
+    )[] | null | null
+  } | null | null,
+  top_interests?: {
+    all?: (
+      {
+      } | null
+    )[] | null | null,
+    selected?: (
+      {
+      } | null
+    )[] | null | null
+  } | null | null,
+  bottom_interests?: {
+    all?: (
+      {
+      } | null
+    )[] | null | null,
+    selected?: (
+      {
+      } | null
+    )[] | null | null
+  } | null | null,
+  ad_interest_categories?: {
+    all?: (
+      {
+      } | null
+    )[] | null | null,
+    selected?: (
+      {
+      } | null
+    )[] | null | null
+  } | null | null,
+  top_hashtags?: {
+    hashtag_id?: any | null,
+    hashtag_name?: any | null,
+    count?: any | null
+  } | null | null,
+  engagement?: {
+    all?: (
+      {
+      } | null
+    )[] | null | null,
+    selected?: (
+      {
+      } | null
+    )[] | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInsightOverlap
+
+`audienceInsights.getInsightOverlap`
+
+Use this endpoint to get the details of the audience overlap between the benchmark audience and up to four other TikTok Custom Audience segments. Permission scope: Audience Management &gt; Read Custom Audiences.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.audienceInsights.getInsightOverlap({
+	advertiser_id: '7012345678901234567',
+	benchmark_custom_audience_id: '7012345678901230000',
+	comparison_custom_audience_ids: ['7012345678901230000', '7012345678901230000', '7012345678901230000', '7012345678901230000'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `benchmark_custom_audience_id` | `string` | Yes | The ID of the custom audience that you select as the benchmark audience. Note : The audience ID that you input here must be accessible by your advertiser ID. Otherwise, an error will occur. |
+| `comparison_custom_audience_ids` | `string[]` | No | The IDs of the custom audience that you select as the comparison audience. Max size: 4. Note : The audience IDs that you input here must be accessible by your advertiser ID. Otherwise, an error will occur. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  benchmark_audience?: {
+    audience_id?: any | null,
+    audience_name?: any | null,
+    audience_size?: any | null,
+    targetable_users_count_range?: any | null
+  } | null | null,
+  comparison_audiences?: (
+    {
+      audience_id?: any | null,
+      audience_name?: any | null,
+      audience_size?: any | null,
+      targetable_users_count_range?: any | null,
+      benchmark_overlap_rate?: any | null,
+      benchmark_overlap_rate_range?: any | null,
+      benchmark_overlap_count_range?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

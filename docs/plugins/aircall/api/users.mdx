@@ -1,0 +1,451 @@
+---
+title: "Aircall API: Users"
+sidebarTitle: "Users"
+description: "Aircall API reference for Users: 8 `aircall.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aircall API reference](/plugins/aircall/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Users can be created one at a time. After creation, a unique user ID will be included in the response's payload. An invitation email will be sent to the User V2 , they will have to confirm their account before being able to use Aircall.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aircall.api.users.create({ email: 'ada@example.com', first_name: 'Taylor', last_name: 'Jordan' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Must be a valid and unique email. Mandatory field. |
+| `first_name` | `string` | Yes | Can't be blank if defined. Mandatory field. |
+| `last_name` | `string` | Yes | Can't be blank if defined. Mandatory field. |
+| `availability_status` | `string` | No | available , custom or unavailable . Default value is available |
+| `role_ids` | `any[]` | No | owner , supervisor , admin or agent . Default value is agent |
+| `wrap_up_time` | `number` | No | Optional number of seconds as wrap-up time after a call. It applies only to a user that includes the role agent Default value is 0 seconds |
+| `inviter_user_id` | `number` | No | Optional id of the user who invited the user to create The value will be ignored if the inviter is not an admin |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | null,
+  direct_link?: string | null,
+  name?: string | null,
+  email?: string | null,
+  available?: boolean | null,
+  availability_status?: string | null,
+  created_at?: string | null,
+  time_zone?: string | null,
+  language?: string | null,
+  wrap_up_time?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+When deleting a User , all data associated to them will also be destroyed and won't be recoverable.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aircall.api.users.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Aircall accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Retrieve details of a specific User V2 .
+
+**Risk:** `read`
+
+```ts
+await corsair.aircall.api.users.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | null,
+  direct_link?: string | null,
+  name?: string | null,
+  email?: string | null,
+  available?: boolean | null,
+  availability_status?: string | null,
+  created_at?: string | null,
+  time_zone?: string | null,
+  language?: string | null,
+  substatus?: string | null,
+  wrap_up_time?: number | null,
+  extension?: string | null,
+  default_number_id?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAvailability
+
+`users.getAvailability`
+
+Retrieve the detailed availability of a specific User, displayed in the Dashboard's Activity Feed.
+
+**Risk:** `read`
+
+```ts
+await corsair.aircall.api.users.getAvailability({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `availability` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`users.list`
+
+Fetch all Users V2 associated to a Company and their information.
+
+**Risk:** `read`
+
+```ts
+await corsair.aircall.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Set a minimal creation date for Users (UNIX timestamp). |
+| `to` | `string` | No | Set a maximal creation date for Users (UNIX timestamp). |
+| `order` | `string` | No | Reorder entries by created_at . Can be asc or desc . Default value is asc |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null,
+  total?: number | null,
+  current_page?: number | null,
+  per_page?: number | null,
+  next_page_link?: any | null | null,
+  previous_page_link?: any | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+  id?: number | null,
+  direct_link?: string | null,
+  name?: string | null,
+  email?: string | null,
+  available?: boolean | null,
+  availability_status?: string | null,
+  created_at?: string | null,
+  time_zone?: string | null,
+  language?: string | null,
+  substatus?: string | null,
+  wrap_up_time?: number | null,
+  extension?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailability
+
+`users.listAvailability`
+
+List the detailed availability of all Users, displayed in the Dashboard's Activity Feed.
+
+**Risk:** `read`
+
+```ts
+await corsair.aircall.api.users.listAvailability({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Set a minimal creation date for Users (UNIX timestamp). |
+| `to` | `string` | No | Set a maximal creation date for Users (UNIX timestamp). |
+| `order` | `string` | No | Reorder entries by created_at . Can be asc or desc . Default value is asc |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null,
+  total?: number | null,
+  current_page?: number | null,
+  per_page?: number | null,
+  next_page_link?: string | null | null,
+  previous_page_link?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+  id?: number | null,
+  availability?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNumbers
+
+`users.listNumbers`
+
+Fetch all Numbers associated to a specific User V2 .
+
+**Risk:** `read`
+
+```ts
+await corsair.aircall.api.users.listNumbers({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `order` | `string` | No | Reorder entries by created_at . Can be asc or desc . Default value is asc |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `numbers` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="numbers full type">
+
+```text
+{
+  id?: number | null,
+  direct_link?: string | null,
+  name?: string | null,
+  digits?: string | null,
+  country?: string | null,
+  time_zone?: string | null,
+  open?: boolean | null,
+  availability_status?: string | null,
+  is_ivr?: boolean | null,
+  live_recording_activated?: boolean | null,
+  priority?: number | null,
+  messages?: {
+    welcome?: string | null,
+    waiting?: string | null,
+    ivr?: string | null,
+    voicemail?: string | null,
+    closed?: string | null,
+    callback_later?: string | null,
+    unanswered_call?: string | null,
+    after_hours?: string | null,
+    ringing_tone?: string | null
+  } | null,
+  created_at?: string | null,
+  flow_editor_enabled?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null,
+  total?: number | null,
+  current_page?: number | null,
+  per_page?: number | null,
+  next_page_link?: string | null,
+  previous_page_link?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`users.update`
+
+Some fields can be updated via the Public API. For instance, a User V2's availability status could be automatically updated based on information from their calendar or a workforce management tool.
+
+**Risk:** `write`
+
+```ts
+await corsair.aircall.api.users.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `first_name` | `string` | No | Can't be blank if defined. |
+| `last_name` | `string` | No | Can't be blank if defined. |
+| `availability_status` | `string` | No | available , custom or unavailable . |
+| `substatus` | `string` | No | Possible values of substatus when availability_status is unavailable : out_for_lunch , on_a_break , in_training , doing_back_office , other |
+| `role_ids` | `any[]` | No | owner , supervisor , admin or agent . |
+| `wrap_up_time` | `number` | No | Number of seconds as wrap-up time after a call. It applies only to a user that has the role agent . |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: number | null,
+  direct_link?: string | null,
+  name?: string | null,
+  email?: string | null,
+  available?: boolean | null,
+  availability_status?: string | null,
+  created_at?: string | null,
+  time_zone?: string | null,
+  language?: string | null,
+  wrap_up_time?: number | null,
+  extension?: string | null,
+  substatus?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,177 @@
+---
+title: "Lark plugin"
+sidebarTitle: "Overview"
+description: "Send and manage Lark messages and group chats, read and edit docs, drive files, sheets, bases and wiki pages, and work with calendars, contacts, approvals and tasks (438 operations)."
+---
+
+Use **Lark** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Lark apps are created in the Lark Developer Console (open.larksuite.com/app; Feishu: open.feishu.cn/app). The plugin supports both of Lark's server-side tokens:
+
+- **App (tenant) token** (`api_key`, the default): create a **custom app** in your organization, store its **App Secret** as `api_key` and its **App ID** as `app_id`. The plugin exchanges them for a `tenant_access_token` at `/open-apis/auth/v3/tenant_access_token/internal` and keeps it until a few minutes before it expires (two hours). Calls act as the app (the bot).
+- **User token** (`oauth_2`): users sign in on Lark's page (`accounts.larksuite.com/open-apis/authen/v1/authorize`) and the plugin refreshes the `user_access_token` (two hours) with the refresh token. Request `offline_access` to get a refresh token. Calls act as the user.
+
+Each operation's description names the scopes it needs (any one of them) and, when only one token type works, which sign-in to use. Store apps (ISV apps, `app_ticket`) are not supported.
+
+**Region.** Lark (international, `open.larksuite.com`) and Feishu (mainland China, `open.feishu.cn`) are separate platforms. Set `region: "feishu"` (plugin option, or the account's `region` for `api_key`) for a Feishu organization; the default is `lark`.
+
+Lark answers `{code, msg, data}`; the plugin returns `data` and turns a non-zero `code` into an error that keeps Lark's code, message and the scopes or fields it names. Rate limits are per app and organization (for example 1000 per minute and 50 per second); above them Lark answers 429 with `x-ogw-ratelimit-reset`, and the plugin waits that long and retries up to three times, as long as the waits of one call add up to a minute at most. After a server error only reads are sent again (every GET and the POST searches), never a write.
+
+A refused App ID or App Secret (Lark codes 10003, 10005, 10015 and 99991543) asks the account to connect again, with Lark's code and reason in the message.
+
+**Events.** Set the app's Request URL (Developer Console, Events & Callbacks) to your webhook endpoint and store the app's Verification Token, plus its Encrypt Key when encryption is on (one per line). The `webhookSecret` option covers the default tenant only; an `api_key` account stores its own app's secret as its webhook signature, and `oauth_2` tenants share the integration's `webhook_secret` (one app for all of them). A plain event goes to the `api_key` account whose `app_id` sent it. An event that names one user (`user_id_list` or `subscriber_id_list`, from calendar watches and Drive subscriptions made with a user token) goes to the `oauth_2` account that stored that user's `open_id` at sign-in. Everything else (an `oauth_2` app-level event, an encrypted body, an event naming several users) goes to the tenant the URL names (`?tenantId=`), else the default tenant, where core runs every delivery it can't match; the handlers then keep only that tenant's own user's events and acknowledge the rest without passing them on. Users who signed in before this lookup existed must connect again for their events to reach them.
+
+Calls that reach people or change who can see something need approval: sending, forwarding, editing and recalling messages, group membership, settings, menus and tabs, document sharing, copies and moves into shared folders and spaces, sheet protection and deletes, calendar visibility and invitations, tasklist members and ownership, approval decisions, user accounts and event subscriptions.
+
+**What you get:**
+
+- 438 typed API operations
+- 47 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/lark better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/lark better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/lark better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/lark better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { lark } from '@corsair-dev/lark';
+
+export const corsair = createCorsair({
+	plugins: [
+		lark(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Lark API key before the first call: `pnpm corsair setup --plugin=lark --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+lark()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Lark OAuth app.
+
+```ts
+lark({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'lark',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the newest messages in a chat**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.lark.api.messages.list({
+	container_id_type: 'chat',
+	container_id: 'oc_234jsi43d3ssi993d43545f',
+	sort_type: 'ByCreateTimeDesc',
+	page_size: 20,
+});
+```
+
+
+**Send a text message to a chat**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.lark.api.messages.create({
+	receive_id_type: 'chat_id',
+	receive_id: 'oc_234jsi43d3ssi993d43545f',
+	msg_type: 'text',
+	content: '{"text":"Deploy finished: all checks passed."}',
+});
+```
+
+
+See the full list on the [API](/plugins/lark/api) page.
+
+## Webhooks
+
+This plugin registers **47** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/lark/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/lark/api">
+    Every `lark.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/lark/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

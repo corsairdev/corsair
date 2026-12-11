@@ -1,0 +1,5155 @@
+---
+title: "PayPal API: Invoices"
+sidebarTitle: "Invoices"
+description: "PayPal API reference for Invoices: 22 `paypal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PayPal API reference](/plugins/paypal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accountingConnections
+
+`invoices.accountingConnections`
+
+List Connections
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.invoices.accountingConnections({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connections` | `object[] \| null` | No | An array of connection-level details. |
+
+<AccordionGroup>
+<Accordion title="connections full type">
+
+```text
+{
+  platform_name?: string | null,
+  last_sync_time?: string | null,
+  last_sync_status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## accountingSync
+
+`invoices.accountingSync`
+
+List Connection Status for an Invoice
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.invoices.accountingSync({ id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The invoice id of the account. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the invoice. This property supports Unicode. |
+| `connection_status` | `object[] \| null` | No | An array of connection-level details. |
+
+<AccordionGroup>
+<Accordion title="connection_status full type">
+
+```text
+{
+  connections?: {
+    platform_name?: string | null,
+    last_sync_time?: string | null,
+    last_sync_status?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`invoices.cancel`
+
+Cancel sent invoice
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paypal.api.invoices.cancel({ invoice_id: 'INV2-Z56S-5LLA-Q52L-CPZ5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | The ID of the draft invoice to delete. |
+| `subject` | `string` | No | The subject of the email that is sent as a notification to the recipient.Note: User-provided values for this field will not be honored and the subject will always be defaulted to a system-defined value. |
+| `note` | `string` | No | A note to the payer.Note: User-provided values for this field will not be honored and the note will always be defaulted to a system-defined value. |
+| `send_to_invoicer` | `boolean` | No | Indicates whether to send a copy of the email to the merchant. |
+| `send_to_recipient` | `boolean` | No | Indicates whether to send a copy of the email to the recipient. |
+| `additional_recipients` | `string[]` | No | An array of one or more CC: emails to which notifications are sent. If you omit this parameter, a notification is sent to all CC: email addresses that are part of the invoice.Note: Valid values are email addresses in the `additional_recipients` value associated with the invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PayPal accepted the call; it answered with no body (204). |
+
+
+
+---
+
+## create
+
+`invoices.create`
+
+Create draft invoice
+
+**Risk:** `write`
+
+```ts
+await corsair.paypal.api.invoices.create({
+	detail: { currency_code: 'USD', invoice_number: 'CORS-1001' },
+	primary_recipients: [{
+		billing_info: { email_address: 'ada@example.com' },
+	}],
+	items: [{
+		name: 'Consulting',
+		quantity: '2',
+		unit_amount: { currency_code: 'USD', value: '100.00' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `detail` | `object` | Yes | The details of the invoice. Includes invoice number, date, payment terms, and audit metadata. |
+| `invoicer` | `object` | No | The invoicer business information that appears on the invoice. |
+| `primary_recipients` | `object[]` | No | The billing and shipping information. Includes name, email, address, phone and language. |
+| `additional_recipients` | `string[]` | No | An array of one or more CC: emails to which notifications are sent. If you omit this parameter, a notification is sent to all CC: email addresses that are part of the invoice.Note: Valid values are email addresses in the `additional_recipients` value associated with the invoice. |
+| `items` | `object[]` | No | An array of invoice line item information. |
+| `configuration` | `object` | No | The invoice configuration details. Includes partial payment, tip, and tax calculated after discount. |
+| `amount` | `object` | No | The invoice amount summary of item total, discount, tax total, and shipping. |
+| `payments` | `object` | No | An array of payments registered against the invoice. |
+| `refunds` | `object` | No | The invoicing refund details. Includes the refund type, date, amount, and method. |
+| `links` | `object[]` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="detail full type">
+
+```text
+{
+  reference?: string,
+  currency_code: string,
+  note?: string,
+  terms_and_conditions?: string,
+  memo?: string,
+  attachments?: {
+    id?: string,
+    reference_url?: string,
+    content_type?: string,
+    create_time?: string,
+    size?: string
+  }[],
+  invoice_number?: string,
+  invoice_date?: string,
+  payment_term?: {
+    term_type?: DUE_ON_RECEIPT | DUE_ON_DATE_SPECIFIED | NET_10 | NET_15 | NET_30 | NET_45 | NET_60 | NET_90 | NO_DUE_DATE,
+    due_date?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="invoicer full type">
+
+```text
+{
+  business_name?: string,
+  name?: {
+    prefix?: string,
+    given_name?: string,
+    surname?: string,
+    middle_name?: string,
+    suffix?: string,
+    alternate_full_name?: string,
+    full_name?: string
+  },
+  address?: {
+    address_line_1?: string,
+    address_line_2?: string,
+    address_line_3?: string,
+    admin_area_4?: string,
+    admin_area_3?: string,
+    admin_area_2?: string,
+    admin_area_1?: string,
+    postal_code?: string,
+    country_code: string,
+    address_details?: {
+      street_number?: string,
+      street_name?: string,
+      street_type?: string,
+      delivery_service?: string,
+      building_name?: string,
+      sub_building?: string
+    }
+  },
+  email_address?: string,
+  phones?: {
+    country_code: string,
+    national_number: string,
+    extension_number?: string,
+    phone_type?: FAX | HOME | MOBILE | OTHER | PAGER
+  }[],
+  website?: string,
+  tax_id?: string,
+  additional_notes?: string,
+  logo_url?: string
+}
+```
+</Accordion>
+
+<Accordion title="primary_recipients full type">
+
+```text
+{
+  billing_info?: {
+    business_name?: string,
+    name?: {
+      prefix?: string,
+      given_name?: string,
+      surname?: string,
+      middle_name?: string,
+      suffix?: string,
+      alternate_full_name?: string,
+      full_name?: string
+    },
+    address?: {
+      address_line_1?: string,
+      address_line_2?: string,
+      address_line_3?: string,
+      admin_area_4?: string,
+      admin_area_3?: string,
+      admin_area_2?: string,
+      admin_area_1?: string,
+      postal_code?: string,
+      country_code: string,
+      address_details?: {
+        street_number?: string,
+        street_name?: string,
+        street_type?: string,
+        delivery_service?: string,
+        building_name?: string,
+        sub_building?: string
+      }
+    },
+    email_address?: string,
+    phones?: {
+      country_code: string,
+      national_number: string,
+      extension_number?: string,
+      phone_type?: FAX | HOME | MOBILE | OTHER | PAGER
+    }[],
+    additional_info?: string,
+    language?: string
+  },
+  shipping_info?: {
+    business_name?: string,
+    name?: {
+      prefix?: string,
+      given_name?: string,
+      surname?: string,
+      middle_name?: string,
+      suffix?: string,
+      alternate_full_name?: string,
+      full_name?: string
+    },
+    address?: {
+      address_line_1?: string,
+      address_line_2?: string,
+      address_line_3?: string,
+      admin_area_4?: string,
+      admin_area_3?: string,
+      admin_area_2?: string,
+      admin_area_1?: string,
+      postal_code?: string,
+      country_code: string,
+      address_details?: {
+        street_number?: string,
+        street_name?: string,
+        street_type?: string,
+        delivery_service?: string,
+        building_name?: string,
+        sub_building?: string
+      }
+    }
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  quantity: string,
+  unit_amount: {
+    currency_code: string,
+    value: string
+  },
+  tax?: {
+    name: string,
+    percent: string,
+    tax_note?: string
+  },
+  item_date?: string,
+  discount?: {
+    percent?: string,
+    amount?: {
+      currency_code: string,
+      value: string
+    }
+  },
+  unit_of_measure?: QUANTITY | HOURS | AMOUNT
+}[]
+```
+</Accordion>
+
+<Accordion title="configuration full type">
+
+```text
+{
+  tax_calculated_after_discount?: boolean,
+  tax_inclusive?: boolean,
+  allow_tip?: boolean,
+  partial_payment?: {
+    allow_partial_payment?: boolean,
+    minimum_amount_due?: {
+      currency_code: string,
+      value: string
+    }
+  },
+  has_conditional_rule?: boolean,
+  template_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  currency_code?: string,
+  value?: string,
+  breakdown?: {
+    item_total?: {
+      currency_code: string,
+      value: string
+    },
+    discount?: {
+      invoice_discount?: {
+        percent?: string,
+        amount?: {
+          currency_code: string,
+          value: string
+        }
+      },
+      item_discount?: {
+        currency_code: string,
+        value: string
+      }
+    },
+    tax_total?: {
+      currency_code: string,
+      value: string
+    },
+    shipping?: {
+      amount?: {
+        currency_code: string,
+        value: string
+      },
+      tax?: {
+        name: string,
+        percent: string,
+        tax_note?: string
+      }
+    },
+    custom?: {
+      label: string,
+      amount?: {
+        currency_code: string,
+        value: string
+      }
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  transactions?: {
+    payment_id?: string,
+    payment_date?: string,
+    method: BANK_TRANSFER | CASH | CHECK | CREDIT_CARD | DEBIT_CARD | PAYPAL | WIRE_TRANSFER | OTHER,
+    note?: string,
+    amount?: {
+      currency_code: string,
+      value: string
+    },
+    shipping_info?: {
+      business_name?: string,
+      name?: {
+        prefix?: string,
+        given_name?: string,
+        surname?: string,
+        middle_name?: string,
+        suffix?: string,
+        alternate_full_name?: string,
+        full_name?: string
+      },
+      address?: {
+        address_line_1?: string,
+        address_line_2?: string,
+        address_line_3?: string,
+        admin_area_4?: string,
+        admin_area_3?: string,
+        admin_area_2?: string,
+        admin_area_1?: string,
+        postal_code?: string,
+        country_code: string,
+        address_details?: {
+          street_number?: string,
+          street_name?: string,
+          street_type?: string,
+          delivery_service?: string,
+          building_name?: string,
+          sub_building?: string
+        }
+      }
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="refunds full type">
+
+```text
+{
+  transactions?: {
+    refund_date?: string,
+    amount?: {
+      currency_code: string,
+      value: string
+    },
+    method: BANK_TRANSFER | CASH | CHECK | CREDIT_CARD | DEBIT_CARD | PAYPAL | WIRE_TRANSFER | OTHER
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href: string,
+  rel: string,
+  method?: GET | POST | PUT | DELETE | HEAD | CONNECT | OPTIONS | PATCH
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the invoice. |
+| `parent_id` | `string \| null` | No | The parent ID to an invoice that defines the group invoice to which the invoice is related. |
+| `status` | `string \| null` | No | The status of the invoice. |
+| `detail` | `object \| null` | No | The details of the invoice. Includes invoice number, date, payment terms, and audit metadata. |
+| `invoicer` | `object \| null` | No | The invoicer business information that appears on the invoice. |
+| `primary_recipients` | `object[] \| null` | No | The billing and shipping information. Includes name, email, address, phone and language. |
+| `additional_recipients` | `string[] \| null` | No | An array of one or more CC: emails to which notifications are sent. If you omit this parameter, a notification is sent to all CC: email addresses that are part of the invoice.Note: Valid values are email addresses in the `additional_recipients` value associated with the invoice. |
+| `items` | `object[] \| null` | No | An array of invoice line item information. |
+| `configuration` | `object \| null` | No | The invoice configuration details. Includes partial payment, tip, and tax calculated after discount. |
+| `amount` | `object \| null` | No | The invoice amount summary of item total, discount, tax total, and shipping. |
+| `due_amount` | `object \| null` | No | The currency and amount for a financial transaction, such as a balance or payment due. |
+| `gratuity` | `object \| null` | No | The currency and amount for a financial transaction, such as a balance or payment due. |
+| `payments` | `object \| null` | No | An array of payments registered against the invoice. |
+| `refunds` | `object \| null` | No | The invoicing refund details. Includes the refund type, date, amount, and method. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="detail full type">
+
+```text
+{
+  reference?: string | null,
+  currency_code?: string | null,
+  note?: string | null,
+  terms_and_conditions?: string | null,
+  memo?: string | null,
+  attachments?: {
+    id?: string | null,
+    reference_url?: string | null,
+    content_type?: string | null,
+    create_time?: string | null,
+    size?: string | null
+  }[] | null,
+  invoice_number?: string | null,
+  invoice_date?: string | null,
+  payment_term?: {
+    term_type?: string | null,
+    due_date?: string | null
+  } | null,
+  metadata?: {
+    create_time?: string | null,
+    created_by?: string | null,
+    last_update_time?: string | null,
+    last_updated_by?: string | null,
+    cancel_time?: string | null,
+    cancelled_by?: string | null,
+    first_sent_time?: string | null,
+    last_sent_time?: string | null,
+    last_sent_by?: string | null,
+    created_by_flow?: string | null,
+    recipient_view_url?: string | null,
+    invoicer_view_url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invoicer full type">
+
+```text
+{
+  business_name?: string | null,
+  name?: {
+    prefix?: string | null,
+    given_name?: string | null,
+    surname?: string | null,
+    middle_name?: string | null,
+    suffix?: string | null,
+    alternate_full_name?: string | null,
+    full_name?: string | null
+  } | null,
+  address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    address_line_3?: string | null,
+    admin_area_4?: string | null,
+    admin_area_3?: string | null,
+    admin_area_2?: string | null,
+    admin_area_1?: string | null,
+    postal_code?: string | null,
+    country_code?: string | null,
+    address_details?: {
+      street_number?: string | null,
+      street_name?: string | null,
+      street_type?: string | null,
+      delivery_service?: string | null,
+      building_name?: string | null,
+      sub_building?: string | null
+    } | null
+  } | null,
+  email_address?: string | null,
+  phones?: {
+    country_code?: string | null,
+    national_number?: string | null,
+    extension_number?: string | null,
+    phone_type?: string | null
+  }[] | null,
+  website?: string | null,
+  tax_id?: string | null,
+  additional_notes?: string | null,
+  logo_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="primary_recipients full type">
+
+```text
+{
+  billing_info?: {
+    business_name?: string | null,
+    name?: {
+      prefix?: string | null,
+      given_name?: string | null,
+      surname?: string | null,
+      middle_name?: string | null,
+      suffix?: string | null,
+      alternate_full_name?: string | null,
+      full_name?: string | null
+    } | null,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      address_line_3?: string | null,
+      admin_area_4?: string | null,
+      admin_area_3?: string | null,
+      admin_area_2?: string | null,
+      admin_area_1?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null,
+      address_details?: {
+        street_number?: string | null,
+        street_name?: string | null,
+        street_type?: string | null,
+        delivery_service?: string | null,
+        building_name?: string | null,
+        sub_building?: string | null
+      } | null
+    } | null,
+    email_address?: string | null,
+    phones?: {
+      country_code?: string | null,
+      national_number?: string | null,
+      extension_number?: string | null,
+      phone_type?: string | null
+    }[] | null,
+    additional_info?: string | null,
+    language?: string | null
+  } | null,
+  shipping_info?: {
+    business_name?: string | null,
+    name?: {
+      prefix?: string | null,
+      given_name?: string | null,
+      surname?: string | null,
+      middle_name?: string | null,
+      suffix?: string | null,
+      alternate_full_name?: string | null,
+      full_name?: string | null
+    } | null,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      address_line_3?: string | null,
+      admin_area_4?: string | null,
+      admin_area_3?: string | null,
+      admin_area_2?: string | null,
+      admin_area_1?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null,
+      address_details?: {
+        street_number?: string | null,
+        street_name?: string | null,
+        street_type?: string | null,
+        delivery_service?: string | null,
+        building_name?: string | null,
+        sub_building?: string | null
+      } | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  quantity?: string | null,
+  unit_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  } | null,
+  tax?: {
+    name?: string | null,
+    percent?: string | null,
+    amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    tax_note?: string | null
+  } | null,
+  item_date?: string | null,
+  discount?: {
+    percent?: string | null,
+    amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null
+  } | null,
+  unit_of_measure?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="configuration full type">
+
+```text
+{
+  tax_calculated_after_discount?: boolean | null,
+  tax_inclusive?: boolean | null,
+  allow_tip?: boolean | null,
+  partial_payment?: {
+    allow_partial_payment?: boolean | null,
+    minimum_amount_due?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null
+  } | null,
+  has_conditional_rule?: boolean | null,
+  template_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  currency_code?: string | null,
+  value?: string | null,
+  breakdown?: {
+    item_total?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    discount?: {
+      invoice_discount?: {
+        percent?: string | null,
+        amount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null
+      } | null,
+      item_discount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null
+    } | null,
+    tax_total?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    shipping?: {
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      tax?: {
+        name?: string | null,
+        percent?: string | null,
+        amount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null,
+        tax_note?: string | null
+      } | null
+    } | null,
+    custom?: {
+      label?: string | null,
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="due_amount full type">
+
+```text
+{
+  currency_code?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gratuity full type">
+
+```text
+{
+  currency_code?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  paid_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  } | null,
+  transactions?: {
+    type?: string | null,
+    payment_id?: string | null,
+    payment_date?: string | null,
+    method?: string | null,
+    note?: string | null,
+    amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    shipping_info?: {
+      business_name?: string | null,
+      name?: {
+        prefix?: string | null,
+        given_name?: string | null,
+        surname?: string | null,
+        middle_name?: string | null,
+        suffix?: string | null,
+        alternate_full_name?: string | null,
+        full_name?: string | null
+      } | null,
+      address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        address_line_3?: string | null,
+        admin_area_4?: string | null,
+        admin_area_3?: string | null,
+        admin_area_2?: string | null,
+        admin_area_1?: string | null,
+        postal_code?: string | null,
+        country_code?: string | null,
+        address_details?: {
+          street_number?: string | null,
+          street_name?: string | null,
+          street_type?: string | null,
+          delivery_service?: string | null,
+          building_name?: string | null,
+          sub_building?: string | null
+        } | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="refunds full type">
+
+```text
+{
+  refund_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  } | null,
+  transactions?: {
+    type?: string | null,
+    refund_id?: string | null,
+    refund_date?: string | null,
+    amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    method?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`invoices.delete`
+
+Delete invoice
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paypal.api.invoices.delete({ invoice_id: 'INV2-Z56S-5LLA-Q52L-CPZ5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | The ID of the draft invoice to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PayPal accepted the call; it answered with no body (204). |
+
+
+
+---
+
+## deletePayment
+
+`invoices.deletePayment`
+
+Delete external payment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paypal.api.invoices.deletePayment({ invoice_id: 'INV2-Z56S-5LLA-Q52L-CPZ5', transaction_id: 'EXTR-86F38350LX4353815' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | The ID of the draft invoice to delete. |
+| `transaction_id` | `string` | Yes | The ID of the external refund transaction to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PayPal accepted the call; it answered with no body (204). |
+
+
+
+---
+
+## deleteRefund
+
+`invoices.deleteRefund`
+
+Delete external refund
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paypal.api.invoices.deleteRefund({ invoice_id: 'INV2-Z56S-5LLA-Q52L-CPZ5', transaction_id: 'EXTR-86F38350LX4353815' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | The ID of the draft invoice to delete. |
+| `transaction_id` | `string` | Yes | The ID of the external refund transaction to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PayPal accepted the call; it answered with no body (204). |
+
+
+
+---
+
+## generateQrCode
+
+`invoices.generateQrCode`
+
+Generate QR code
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.invoices.generateQrCode({ invoice_id: 'INV2-Z56S-5LLA-Q52L-CPZ5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | The ID of the draft invoice to delete. |
+| `width` | `number` | No | The width, in pixels, of the QR code image. Value is from `150` to `500`. |
+| `height` | `number` | No | The height, in pixels, of the QR code image. Value is from `150` to `500`. |
+| `action` | `string` | No | The type of URL for which to generate a QR code. Valid values are `pay` and `details`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`invoices.get`
+
+Show invoice details
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.invoices.get({ invoice_id: 'INV2-Z56S-5LLA-Q52L-CPZ5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | The ID of the draft invoice to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the invoice. |
+| `parent_id` | `string \| null` | No | The parent ID to an invoice that defines the group invoice to which the invoice is related. |
+| `status` | `string \| null` | No | The status of the invoice. |
+| `detail` | `object \| null` | No | The details of the invoice. Includes invoice number, date, payment terms, and audit metadata. |
+| `invoicer` | `object \| null` | No | The invoicer business information that appears on the invoice. |
+| `primary_recipients` | `object[] \| null` | No | The billing and shipping information. Includes name, email, address, phone and language. |
+| `additional_recipients` | `string[] \| null` | No | An array of one or more CC: emails to which notifications are sent. If you omit this parameter, a notification is sent to all CC: email addresses that are part of the invoice.Note: Valid values are email addresses in the `additional_recipients` value associated with the invoice. |
+| `items` | `object[] \| null` | No | An array of invoice line item information. |
+| `configuration` | `object \| null` | No | The invoice configuration details. Includes partial payment, tip, and tax calculated after discount. |
+| `amount` | `object \| null` | No | The invoice amount summary of item total, discount, tax total, and shipping. |
+| `due_amount` | `object \| null` | No | The currency and amount for a financial transaction, such as a balance or payment due. |
+| `gratuity` | `object \| null` | No | The currency and amount for a financial transaction, such as a balance or payment due. |
+| `payments` | `object \| null` | No | An array of payments registered against the invoice. |
+| `refunds` | `object \| null` | No | The invoicing refund details. Includes the refund type, date, amount, and method. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="detail full type">
+
+```text
+{
+  reference?: string | null,
+  currency_code?: string | null,
+  note?: string | null,
+  terms_and_conditions?: string | null,
+  memo?: string | null,
+  attachments?: {
+    id?: string | null,
+    reference_url?: string | null,
+    content_type?: string | null,
+    create_time?: string | null,
+    size?: string | null
+  }[] | null,
+  invoice_number?: string | null,
+  invoice_date?: string | null,
+  payment_term?: {
+    term_type?: string | null,
+    due_date?: string | null
+  } | null,
+  metadata?: {
+    create_time?: string | null,
+    created_by?: string | null,
+    last_update_time?: string | null,
+    last_updated_by?: string | null,
+    cancel_time?: string | null,
+    cancelled_by?: string | null,
+    first_sent_time?: string | null,
+    last_sent_time?: string | null,
+    last_sent_by?: string | null,
+    created_by_flow?: string | null,
+    recipient_view_url?: string | null,
+    invoicer_view_url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invoicer full type">
+
+```text
+{
+  business_name?: string | null,
+  name?: {
+    prefix?: string | null,
+    given_name?: string | null,
+    surname?: string | null,
+    middle_name?: string | null,
+    suffix?: string | null,
+    alternate_full_name?: string | null,
+    full_name?: string | null
+  } | null,
+  address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    address_line_3?: string | null,
+    admin_area_4?: string | null,
+    admin_area_3?: string | null,
+    admin_area_2?: string | null,
+    admin_area_1?: string | null,
+    postal_code?: string | null,
+    country_code?: string | null,
+    address_details?: {
+      street_number?: string | null,
+      street_name?: string | null,
+      street_type?: string | null,
+      delivery_service?: string | null,
+      building_name?: string | null,
+      sub_building?: string | null
+    } | null
+  } | null,
+  email_address?: string | null,
+  phones?: {
+    country_code?: string | null,
+    national_number?: string | null,
+    extension_number?: string | null,
+    phone_type?: string | null
+  }[] | null,
+  website?: string | null,
+  tax_id?: string | null,
+  additional_notes?: string | null,
+  logo_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="primary_recipients full type">
+
+```text
+{
+  billing_info?: {
+    business_name?: string | null,
+    name?: {
+      prefix?: string | null,
+      given_name?: string | null,
+      surname?: string | null,
+      middle_name?: string | null,
+      suffix?: string | null,
+      alternate_full_name?: string | null,
+      full_name?: string | null
+    } | null,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      address_line_3?: string | null,
+      admin_area_4?: string | null,
+      admin_area_3?: string | null,
+      admin_area_2?: string | null,
+      admin_area_1?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null,
+      address_details?: {
+        street_number?: string | null,
+        street_name?: string | null,
+        street_type?: string | null,
+        delivery_service?: string | null,
+        building_name?: string | null,
+        sub_building?: string | null
+      } | null
+    } | null,
+    email_address?: string | null,
+    phones?: {
+      country_code?: string | null,
+      national_number?: string | null,
+      extension_number?: string | null,
+      phone_type?: string | null
+    }[] | null,
+    additional_info?: string | null,
+    language?: string | null
+  } | null,
+  shipping_info?: {
+    business_name?: string | null,
+    name?: {
+      prefix?: string | null,
+      given_name?: string | null,
+      surname?: string | null,
+      middle_name?: string | null,
+      suffix?: string | null,
+      alternate_full_name?: string | null,
+      full_name?: string | null
+    } | null,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      address_line_3?: string | null,
+      admin_area_4?: string | null,
+      admin_area_3?: string | null,
+      admin_area_2?: string | null,
+      admin_area_1?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null,
+      address_details?: {
+        street_number?: string | null,
+        street_name?: string | null,
+        street_type?: string | null,
+        delivery_service?: string | null,
+        building_name?: string | null,
+        sub_building?: string | null
+      } | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  quantity?: string | null,
+  unit_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  } | null,
+  tax?: {
+    name?: string | null,
+    percent?: string | null,
+    amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    tax_note?: string | null
+  } | null,
+  item_date?: string | null,
+  discount?: {
+    percent?: string | null,
+    amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null
+  } | null,
+  unit_of_measure?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="configuration full type">
+
+```text
+{
+  tax_calculated_after_discount?: boolean | null,
+  tax_inclusive?: boolean | null,
+  allow_tip?: boolean | null,
+  partial_payment?: {
+    allow_partial_payment?: boolean | null,
+    minimum_amount_due?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null
+  } | null,
+  has_conditional_rule?: boolean | null,
+  template_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  currency_code?: string | null,
+  value?: string | null,
+  breakdown?: {
+    item_total?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    discount?: {
+      invoice_discount?: {
+        percent?: string | null,
+        amount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null
+      } | null,
+      item_discount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null
+    } | null,
+    tax_total?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    shipping?: {
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      tax?: {
+        name?: string | null,
+        percent?: string | null,
+        amount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null,
+        tax_note?: string | null
+      } | null
+    } | null,
+    custom?: {
+      label?: string | null,
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="due_amount full type">
+
+```text
+{
+  currency_code?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gratuity full type">
+
+```text
+{
+  currency_code?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  paid_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  } | null,
+  transactions?: {
+    type?: string | null,
+    payment_id?: string | null,
+    payment_date?: string | null,
+    method?: string | null,
+    note?: string | null,
+    amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    shipping_info?: {
+      business_name?: string | null,
+      name?: {
+        prefix?: string | null,
+        given_name?: string | null,
+        surname?: string | null,
+        middle_name?: string | null,
+        suffix?: string | null,
+        alternate_full_name?: string | null,
+        full_name?: string | null
+      } | null,
+      address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        address_line_3?: string | null,
+        admin_area_4?: string | null,
+        admin_area_3?: string | null,
+        admin_area_2?: string | null,
+        admin_area_1?: string | null,
+        postal_code?: string | null,
+        country_code?: string | null,
+        address_details?: {
+          street_number?: string | null,
+          street_name?: string | null,
+          street_type?: string | null,
+          delivery_service?: string | null,
+          building_name?: string | null,
+          sub_building?: string | null
+        } | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="refunds full type">
+
+```text
+{
+  refund_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  } | null,
+  transactions?: {
+    type?: string | null,
+    refund_id?: string | null,
+    refund_date?: string | null,
+    amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    method?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+List invoices
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.invoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page number to be retrieved, for the list of templates. So, a combination of `page=1` and `page_size=20` returns the first 20 templates. A combination of `page=2` and `page_size=20` returns the next 20 templates. |
+| `page_size` | `number` | No | The maximum number of templates to return in the response. |
+| `total_required` | `boolean` | No | Indicates whether the to show total_pages and total_items in the response. |
+| `fields` | `string` | No | The fields to return in the response. Value is `all` or `none`. To return only the template name, ID, and default attributes, specify `none`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_pages` | `number \| null` | No | The total number of pages that are available for the search criteria. Note: Clients MUST NOT assume that the value of total_pages is constant. The value MAY change from one request to the next |
+| `total_items` | `number \| null` | No | The total number of invoices that match the search criteria.Note: Clients MUST NOT assume that the value of total_items is constant. The value MAY change from one request to the next. |
+| `items` | `object[] \| null` | No | The list of invoices that match the search criteria. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  parent_id?: string | null,
+  status?: string | null,
+  detail?: {
+    reference?: string | null,
+    currency_code?: string | null,
+    note?: string | null,
+    terms_and_conditions?: string | null,
+    memo?: string | null,
+    attachments?: {
+      id?: string | null,
+      reference_url?: string | null,
+      content_type?: string | null,
+      create_time?: string | null,
+      size?: string | null
+    }[] | null,
+    invoice_number?: string | null,
+    invoice_date?: string | null,
+    payment_term?: {
+      term_type?: string | null,
+      due_date?: string | null
+    } | null,
+    metadata?: {
+      create_time?: string | null,
+      created_by?: string | null,
+      last_update_time?: string | null,
+      last_updated_by?: string | null,
+      cancel_time?: string | null,
+      cancelled_by?: string | null,
+      first_sent_time?: string | null,
+      last_sent_time?: string | null,
+      last_sent_by?: string | null,
+      created_by_flow?: string | null,
+      recipient_view_url?: string | null,
+      invoicer_view_url?: string | null
+    } | null
+  } | null,
+  invoicer?: {
+    business_name?: string | null,
+    name?: {
+      prefix?: string | null,
+      given_name?: string | null,
+      surname?: string | null,
+      middle_name?: string | null,
+      suffix?: string | null,
+      alternate_full_name?: string | null,
+      full_name?: string | null
+    } | null,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      address_line_3?: string | null,
+      admin_area_4?: string | null,
+      admin_area_3?: string | null,
+      admin_area_2?: string | null,
+      admin_area_1?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null,
+      address_details?: {
+        street_number?: string | null,
+        street_name?: string | null,
+        street_type?: string | null,
+        delivery_service?: string | null,
+        building_name?: string | null,
+        sub_building?: string | null
+      } | null
+    } | null,
+    email_address?: string | null,
+    phones?: {
+      country_code?: string | null,
+      national_number?: string | null,
+      extension_number?: string | null,
+      phone_type?: string | null
+    }[] | null,
+    website?: string | null,
+    tax_id?: string | null,
+    additional_notes?: string | null,
+    logo_url?: string | null
+  } | null,
+  primary_recipients?: {
+    billing_info?: {
+      business_name?: string | null,
+      name?: {
+        prefix?: string | null,
+        given_name?: string | null,
+        surname?: string | null,
+        middle_name?: string | null,
+        suffix?: string | null,
+        alternate_full_name?: string | null,
+        full_name?: string | null
+      } | null,
+      address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        address_line_3?: string | null,
+        admin_area_4?: string | null,
+        admin_area_3?: string | null,
+        admin_area_2?: string | null,
+        admin_area_1?: string | null,
+        postal_code?: string | null,
+        country_code?: string | null,
+        address_details?: {
+          street_number?: string | null,
+          street_name?: string | null,
+          street_type?: string | null,
+          delivery_service?: string | null,
+          building_name?: string | null,
+          sub_building?: string | null
+        } | null
+      } | null,
+      email_address?: string | null,
+      phones?: {
+        country_code?: string | null,
+        national_number?: string | null,
+        extension_number?: string | null,
+        phone_type?: string | null
+      }[] | null,
+      additional_info?: string | null,
+      language?: string | null
+    } | null,
+    shipping_info?: {
+      business_name?: string | null,
+      name?: {
+        prefix?: string | null,
+        given_name?: string | null,
+        surname?: string | null,
+        middle_name?: string | null,
+        suffix?: string | null,
+        alternate_full_name?: string | null,
+        full_name?: string | null
+      } | null,
+      address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        address_line_3?: string | null,
+        admin_area_4?: string | null,
+        admin_area_3?: string | null,
+        admin_area_2?: string | null,
+        admin_area_1?: string | null,
+        postal_code?: string | null,
+        country_code?: string | null,
+        address_details?: {
+          street_number?: string | null,
+          street_name?: string | null,
+          street_type?: string | null,
+          delivery_service?: string | null,
+          building_name?: string | null,
+          sub_building?: string | null
+        } | null
+      } | null
+    } | null
+  }[] | null,
+  additional_recipients?: string[] | null,
+  items?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    quantity?: string | null,
+    unit_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    tax?: {
+      name?: string | null,
+      percent?: string | null,
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      tax_note?: string | null
+    } | null,
+    item_date?: string | null,
+    discount?: {
+      percent?: string | null,
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null
+    } | null,
+    unit_of_measure?: string | null
+  }[] | null,
+  configuration?: {
+    tax_calculated_after_discount?: boolean | null,
+    tax_inclusive?: boolean | null,
+    allow_tip?: boolean | null,
+    partial_payment?: {
+      allow_partial_payment?: boolean | null,
+      minimum_amount_due?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null
+    } | null,
+    has_conditional_rule?: boolean | null,
+    template_id?: string | null
+  } | null,
+  amount?: {
+    currency_code?: string | null,
+    value?: string | null,
+    breakdown?: {
+      item_total?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      discount?: {
+        invoice_discount?: {
+          percent?: string | null,
+          amount?: {
+            currency_code?: string | null,
+            value?: string | null
+          } | null
+        } | null,
+        item_discount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null
+      } | null,
+      tax_total?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      shipping?: {
+        amount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null,
+        tax?: {
+          name?: string | null,
+          percent?: string | null,
+          amount?: {
+            currency_code?: string | null,
+            value?: string | null
+          } | null,
+          tax_note?: string | null
+        } | null
+      } | null,
+      custom?: {
+        label?: string | null,
+        amount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  due_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  } | null,
+  gratuity?: {
+    currency_code?: string | null,
+    value?: string | null
+  } | null,
+  payments?: {
+    paid_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    transactions?: {
+      type?: string | null,
+      payment_id?: string | null,
+      payment_date?: string | null,
+      method?: string | null,
+      note?: string | null,
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      shipping_info?: {
+        business_name?: string | null,
+        name?: {
+          prefix?: string | null,
+          given_name?: string | null,
+          surname?: string | null,
+          middle_name?: string | null,
+          suffix?: string | null,
+          alternate_full_name?: string | null,
+          full_name?: string | null
+        } | null,
+        address?: {
+          address_line_1?: string | null,
+          address_line_2?: string | null,
+          address_line_3?: string | null,
+          admin_area_4?: string | null,
+          admin_area_3?: string | null,
+          admin_area_2?: string | null,
+          admin_area_1?: string | null,
+          postal_code?: string | null,
+          country_code?: string | null,
+          address_details?: {
+            street_number?: string | null,
+            street_name?: string | null,
+            street_type?: string | null,
+            delivery_service?: string | null,
+            building_name?: string | null,
+            sub_building?: string | null
+          } | null
+        } | null
+      } | null
+    }[] | null
+  } | null,
+  refunds?: {
+    refund_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    transactions?: {
+      type?: string | null,
+      refund_id?: string | null,
+      refund_date?: string | null,
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      method?: string | null
+    }[] | null
+  } | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null,
+    method?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## nextNumber
+
+`invoices.nextNumber`
+
+Generate invoice number
+
+**Risk:** `write`
+
+```ts
+await corsair.paypal.api.invoices.nextNumber({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fetch_id` | `boolean` | No | Optional to decide the number or ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_number` | `string \| null` | No | The invoice number. If you omit this value, the default is the auto-incremented number from the last number. |
+| `invoice_id` | `string \| null` | No | Resource Id. |
+
+
+
+---
+
+## recordPayment
+
+`invoices.recordPayment`
+
+Record a payment received outside PayPal (cash, check, bank transfer) against an invoice
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paypal.api.invoices.recordPayment({ invoice_id: 'INV2-Z56S-5LLA-Q52L-CPZ5', method: 'BANK_TRANSFER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | The ID of the draft invoice to delete. |
+| `payment_id` | `string` | No | The ID for a PayPal payment transaction. Required for the `PAYPAL` payment type. |
+| `payment_date` | `string` | No | The stand-alone date, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6). To represent special legal values, such as a date of birth, you should use dates with no associated time or time-zone data. Whenever possible, use the standard `date_time` type. This regular expression does not validate all dates. For example, February 31 is valid and nothing is known about leap years. |
+| `method` | `BANK_TRANSFER \| CASH \| CHECK \| CREDIT_CARD \| DEBIT_CARD \| PAYPAL \| WIRE_TRANSFER \| OTHER` | Yes | The payment mode or method through which the invoicer can accept the payments. |
+| `note` | `string` | No | A note associated with an external cash or check payment. |
+| `amount` | `object` | No | The currency and amount for a financial transaction, such as a balance or payment due. |
+| `shipping_info` | `object` | No | The contact information of the user. Includes name and address. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency_code: string,
+  value: string
+}
+```
+</Accordion>
+
+<Accordion title="shipping_info full type">
+
+```text
+{
+  business_name?: string,
+  name?: {
+    prefix?: string,
+    given_name?: string,
+    surname?: string,
+    middle_name?: string,
+    suffix?: string,
+    alternate_full_name?: string,
+    full_name?: string
+  },
+  address?: {
+    address_line_1?: string,
+    address_line_2?: string,
+    address_line_3?: string,
+    admin_area_4?: string,
+    admin_area_3?: string,
+    admin_area_2?: string,
+    admin_area_1?: string,
+    postal_code?: string,
+    country_code: string,
+    address_details?: {
+      street_number?: string,
+      street_name?: string,
+      street_type?: string,
+      delivery_service?: string,
+      building_name?: string,
+      sub_building?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment_id` | `string \| null` | No | The ID for the invoice payment. |
+
+
+
+---
+
+## recordRefund
+
+`invoices.recordRefund`
+
+Record a refund made outside PayPal against an invoice
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paypal.api.invoices.recordRefund({ invoice_id: 'INV2-Z56S-5LLA-Q52L-CPZ5', method: 'BANK_TRANSFER' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | The ID of the draft invoice to delete. |
+| `refund_date` | `string` | No | The stand-alone date, in [Internet date and time format](https://tools.ietf.org/html/rfc3339#section-5.6). To represent special legal values, such as a date of birth, you should use dates with no associated time or time-zone data. Whenever possible, use the standard `date_time` type. This regular expression does not validate all dates. For example, February 31 is valid and nothing is known about leap years. |
+| `amount` | `object` | No | The currency and amount for a financial transaction, such as a balance or payment due. |
+| `method` | `BANK_TRANSFER \| CASH \| CHECK \| CREDIT_CARD \| DEBIT_CARD \| PAYPAL \| WIRE_TRANSFER \| OTHER` | Yes | The payment mode or method through which the invoicer can accept the payments. |
+
+<AccordionGroup>
+<Accordion title="amount full type">
+
+```text
+{
+  currency_code: string,
+  value: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refund_id` | `string \| null` | No | The ID of the refund of an invoice payment. |
+
+
+
+---
+
+## remind
+
+`invoices.remind`
+
+Send a payment reminder for an invoice by email
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paypal.api.invoices.remind({ invoice_id: 'INV2-Z56S-5LLA-Q52L-CPZ5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | The ID of the draft invoice to delete. |
+| `subject` | `string` | No | The subject of the email that is sent as a notification to the recipient.Note: User-provided values for this field will not be honored and the subject will always be defaulted to a system-defined value. |
+| `note` | `string` | No | A note to the payer.Note: User-provided values for this field will not be honored and the note will always be defaulted to a system-defined value. |
+| `send_to_invoicer` | `boolean` | No | Indicates whether to send a copy of the email to the merchant. |
+| `send_to_recipient` | `boolean` | No | Indicates whether to send a copy of the email to the recipient. |
+| `additional_recipients` | `string[]` | No | An array of one or more CC: emails to which notifications are sent. If you omit this parameter, a notification is sent to all CC: email addresses that are part of the invoice.Note: Valid values are email addresses in the `additional_recipients` value associated with the invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PayPal accepted the call; it answered with no body (204). |
+
+
+
+---
+
+## search
+
+`invoices.search`
+
+Search for invoices
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.invoices.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page number to be retrieved, for the list of templates. So, a combination of `page=1` and `page_size=20` returns the first 20 templates. A combination of `page=2` and `page_size=20` returns the next 20 templates. |
+| `page_size` | `number` | No | The maximum number of templates to return in the response. |
+| `total_required` | `boolean` | No | Indicates whether the to show total_pages and total_items in the response. |
+| `recipient_email` | `string` | No | Filters the search by the email address. |
+| `recipient_first_name` | `string` | No | Filters the search by the recipient first name. |
+| `recipient_last_name` | `string` | No | Filters the search by the recipient last name. |
+| `recipient_business_name` | `string` | No | Filters the search by the recipient business name. |
+| `invoice_number` | `string` | No | Filters the search by the invoice number. |
+| `status` | `(DRAFT \| SENT \| SCHEDULED \| PAID \| MARKED_AS_PAID \| CANCELLED \| REFUNDED \| PARTIALLY_PAID \| PARTIALLY_REFUNDED \| MARKED_AS_REFUNDED \| UNPAID \| PAYMENT_PENDING \| AUTO_CANCELLED \| PAID_EXTERNAL \| REFUNDED_EXTERNAL \| SHARED)[]` | No | An array of status values. |
+| `reference` | `string` | No | The reference data. Includes a Purchase Order (PO) number. |
+| `currency_code` | `string` | No | The [three-character ISO-4217 currency code](/api/rest/reference/currency-codes/) that identifies the currency. |
+| `memo` | `string` | No | A private bookkeeping memo for the user. |
+| `total_amount_range` | `object` | No | The amount range. |
+| `invoice_date_range` | `object` | No | The date range. Filters invoices by creation date, invoice date, due date, and payment date. |
+| `due_date_range` | `object` | No | The date range. Filters invoices by creation date, invoice date, due date, and payment date. |
+| `payment_date_range` | `object` | No | The date and time range. Filters invoices by creation date, invoice date, due date, and payment date. |
+| `creation_date_range` | `object` | No | The date and time range. Filters invoices by creation date, invoice date, due date, and payment date. |
+| `archived` | `boolean` | No | Indicates whether to list merchant-archived invoices in the response. Value is:true. Response lists only merchant-archived invoices.false. Response lists only unarchived invoices.null. Response lists all invoices. |
+| `fields` | `string[]` | No | A CSV file of fields to return for the user, if available. Because the invoice object can be very large, field filtering is required. Valid collection fields are items, payments, refunds, additional_recipients_info, and attachments. |
+
+<AccordionGroup>
+<Accordion title="total_amount_range full type">
+
+```text
+{
+  lower_amount: {
+    currency_code: string,
+    value: string
+  },
+  upper_amount: {
+    currency_code: string,
+    value: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="invoice_date_range full type">
+
+```text
+{
+  start: string,
+  end: string
+}
+```
+</Accordion>
+
+<Accordion title="due_date_range full type">
+
+```text
+{
+  start: string,
+  end: string
+}
+```
+</Accordion>
+
+<Accordion title="payment_date_range full type">
+
+```text
+{
+  start: string,
+  end: string
+}
+```
+</Accordion>
+
+<Accordion title="creation_date_range full type">
+
+```text
+{
+  start: string,
+  end: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_pages` | `number \| null` | No | The total number of pages that are available for the search criteria. Note: Clients MUST NOT assume that the value of total_pages is constant. The value MAY change from one request to the next |
+| `total_items` | `number \| null` | No | The total number of invoices that match the search criteria.Note: Clients MUST NOT assume that the value of total_items is constant. The value MAY change from one request to the next. |
+| `items` | `object[] \| null` | No | The list of invoices that match the search criteria. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  parent_id?: string | null,
+  status?: string | null,
+  detail?: {
+    reference?: string | null,
+    currency_code?: string | null,
+    note?: string | null,
+    terms_and_conditions?: string | null,
+    memo?: string | null,
+    attachments?: {
+      id?: string | null,
+      reference_url?: string | null,
+      content_type?: string | null,
+      create_time?: string | null,
+      size?: string | null
+    }[] | null,
+    invoice_number?: string | null,
+    invoice_date?: string | null,
+    payment_term?: {
+      term_type?: string | null,
+      due_date?: string | null
+    } | null,
+    metadata?: {
+      create_time?: string | null,
+      created_by?: string | null,
+      last_update_time?: string | null,
+      last_updated_by?: string | null,
+      cancel_time?: string | null,
+      cancelled_by?: string | null,
+      first_sent_time?: string | null,
+      last_sent_time?: string | null,
+      last_sent_by?: string | null,
+      created_by_flow?: string | null,
+      recipient_view_url?: string | null,
+      invoicer_view_url?: string | null
+    } | null
+  } | null,
+  invoicer?: {
+    business_name?: string | null,
+    name?: {
+      prefix?: string | null,
+      given_name?: string | null,
+      surname?: string | null,
+      middle_name?: string | null,
+      suffix?: string | null,
+      alternate_full_name?: string | null,
+      full_name?: string | null
+    } | null,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      address_line_3?: string | null,
+      admin_area_4?: string | null,
+      admin_area_3?: string | null,
+      admin_area_2?: string | null,
+      admin_area_1?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null,
+      address_details?: {
+        street_number?: string | null,
+        street_name?: string | null,
+        street_type?: string | null,
+        delivery_service?: string | null,
+        building_name?: string | null,
+        sub_building?: string | null
+      } | null
+    } | null,
+    email_address?: string | null,
+    phones?: {
+      country_code?: string | null,
+      national_number?: string | null,
+      extension_number?: string | null,
+      phone_type?: string | null
+    }[] | null,
+    website?: string | null,
+    tax_id?: string | null,
+    additional_notes?: string | null,
+    logo_url?: string | null
+  } | null,
+  primary_recipients?: {
+    billing_info?: {
+      business_name?: string | null,
+      name?: {
+        prefix?: string | null,
+        given_name?: string | null,
+        surname?: string | null,
+        middle_name?: string | null,
+        suffix?: string | null,
+        alternate_full_name?: string | null,
+        full_name?: string | null
+      } | null,
+      address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        address_line_3?: string | null,
+        admin_area_4?: string | null,
+        admin_area_3?: string | null,
+        admin_area_2?: string | null,
+        admin_area_1?: string | null,
+        postal_code?: string | null,
+        country_code?: string | null,
+        address_details?: {
+          street_number?: string | null,
+          street_name?: string | null,
+          street_type?: string | null,
+          delivery_service?: string | null,
+          building_name?: string | null,
+          sub_building?: string | null
+        } | null
+      } | null,
+      email_address?: string | null,
+      phones?: {
+        country_code?: string | null,
+        national_number?: string | null,
+        extension_number?: string | null,
+        phone_type?: string | null
+      }[] | null,
+      additional_info?: string | null,
+      language?: string | null
+    } | null,
+    shipping_info?: {
+      business_name?: string | null,
+      name?: {
+        prefix?: string | null,
+        given_name?: string | null,
+        surname?: string | null,
+        middle_name?: string | null,
+        suffix?: string | null,
+        alternate_full_name?: string | null,
+        full_name?: string | null
+      } | null,
+      address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        address_line_3?: string | null,
+        admin_area_4?: string | null,
+        admin_area_3?: string | null,
+        admin_area_2?: string | null,
+        admin_area_1?: string | null,
+        postal_code?: string | null,
+        country_code?: string | null,
+        address_details?: {
+          street_number?: string | null,
+          street_name?: string | null,
+          street_type?: string | null,
+          delivery_service?: string | null,
+          building_name?: string | null,
+          sub_building?: string | null
+        } | null
+      } | null
+    } | null
+  }[] | null,
+  additional_recipients?: string[] | null,
+  items?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    quantity?: string | null,
+    unit_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    tax?: {
+      name?: string | null,
+      percent?: string | null,
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      tax_note?: string | null
+    } | null,
+    item_date?: string | null,
+    discount?: {
+      percent?: string | null,
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null
+    } | null,
+    unit_of_measure?: string | null
+  }[] | null,
+  configuration?: {
+    tax_calculated_after_discount?: boolean | null,
+    tax_inclusive?: boolean | null,
+    allow_tip?: boolean | null,
+    partial_payment?: {
+      allow_partial_payment?: boolean | null,
+      minimum_amount_due?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null
+    } | null,
+    has_conditional_rule?: boolean | null,
+    template_id?: string | null
+  } | null,
+  amount?: {
+    currency_code?: string | null,
+    value?: string | null,
+    breakdown?: {
+      item_total?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      discount?: {
+        invoice_discount?: {
+          percent?: string | null,
+          amount?: {
+            currency_code?: string | null,
+            value?: string | null
+          } | null
+        } | null,
+        item_discount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null
+      } | null,
+      tax_total?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      shipping?: {
+        amount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null,
+        tax?: {
+          name?: string | null,
+          percent?: string | null,
+          amount?: {
+            currency_code?: string | null,
+            value?: string | null
+          } | null,
+          tax_note?: string | null
+        } | null
+      } | null,
+      custom?: {
+        label?: string | null,
+        amount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  due_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  } | null,
+  gratuity?: {
+    currency_code?: string | null,
+    value?: string | null
+  } | null,
+  payments?: {
+    paid_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    transactions?: {
+      type?: string | null,
+      payment_id?: string | null,
+      payment_date?: string | null,
+      method?: string | null,
+      note?: string | null,
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      shipping_info?: {
+        business_name?: string | null,
+        name?: {
+          prefix?: string | null,
+          given_name?: string | null,
+          surname?: string | null,
+          middle_name?: string | null,
+          suffix?: string | null,
+          alternate_full_name?: string | null,
+          full_name?: string | null
+        } | null,
+        address?: {
+          address_line_1?: string | null,
+          address_line_2?: string | null,
+          address_line_3?: string | null,
+          admin_area_4?: string | null,
+          admin_area_3?: string | null,
+          admin_area_2?: string | null,
+          admin_area_1?: string | null,
+          postal_code?: string | null,
+          country_code?: string | null,
+          address_details?: {
+            street_number?: string | null,
+            street_name?: string | null,
+            street_type?: string | null,
+            delivery_service?: string | null,
+            building_name?: string | null,
+            sub_building?: string | null
+          } | null
+        } | null
+      } | null
+    }[] | null
+  } | null,
+  refunds?: {
+    refund_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    transactions?: {
+      type?: string | null,
+      refund_id?: string | null,
+      refund_date?: string | null,
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      method?: string | null
+    }[] | null
+  } | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null,
+    method?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`invoices.send`
+
+Send an invoice to its recipients by email (or mark it sent without emailing with send_to_recipient false)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paypal.api.invoices.send({ invoice_id: 'INV2-Z56S-5LLA-Q52L-CPZ5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | The ID of the draft invoice to delete. |
+| `subject` | `string` | No | The subject of the email that is sent as a notification to the recipient.Note: User-provided values for this field will not be honored and the subject will always be defaulted to a system-defined value. |
+| `note` | `string` | No | A note to the payer.Note: User-provided values for this field will not be honored and the note will always be defaulted to a system-defined value. |
+| `send_to_invoicer` | `boolean` | No | Indicates whether to send a copy of the email to the merchant. |
+| `send_to_recipient` | `boolean` | No | Indicates whether to send a copy of the email to the recipient. |
+| `additional_recipients` | `string[]` | No | An array of one or more CC: emails to which notifications are sent. If you omit this parameter, a notification is sent to all CC: email addresses that are part of the invoice.Note: Valid values are email addresses in the `additional_recipients` value associated with the invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `href` | `string \| null` | No | The complete target URL. To make the related call, combine the method with this [URI Template-formatted](https://tools.ietf.org/html/rfc6570) link. For pre-processing, include the `$`, `(`, and `)` characters. The `href` is the key HATEOAS component that links a completed call with a subsequent call. |
+| `rel` | `string \| null` | No | The [link relation type](https://tools.ietf.org/html/rfc5988#section-4), which serves as an ID for a link that unambiguously describes the semantics of the link. See [Link Relations](https://www.iana.org/assignments/link-relations/link-relations.xhtml). |
+| `method` | `string \| null` | No | The HTTP method required to make the related call. |
+
+
+
+---
+
+## templates.create
+
+`invoices.templates.create`
+
+Create template
+
+**Risk:** `write`
+
+```ts
+await corsair.paypal.api.invoices.templates.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | The template name.Note: The template name must be unique. |
+| `default_template` | `boolean` | No | Indicates whether this template is the default template. A invoicer can have one default template. |
+| `template_info` | `object` | No | The template details. Includes invoicer business information, invoice recipients, items, and configuration. |
+| `settings` | `object` | No | The template settings. Sets a template as the default template or edit template. |
+| `unit_of_measure` | `QUANTITY \| HOURS \| AMOUNT` | No | The unit of measure for the invoiced item. |
+| `links` | `object[]` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="template_info full type">
+
+```text
+{
+  detail?: {
+    reference?: string,
+    currency_code: string,
+    note?: string,
+    terms_and_conditions?: string,
+    memo?: string,
+    attachments?: {
+      id?: string,
+      reference_url?: string,
+      content_type?: string,
+      create_time?: string,
+      size?: string
+    }[],
+    payment_term?: {
+      term_type?: DUE_ON_RECEIPT | DUE_ON_DATE_SPECIFIED | NET_10 | NET_15 | NET_30 | NET_45 | NET_60 | NET_90 | NO_DUE_DATE
+    },
+    metadata?: {
+    }
+  },
+  invoicer?: {
+    business_name?: string,
+    name?: {
+      prefix?: string,
+      given_name?: string,
+      surname?: string,
+      middle_name?: string,
+      suffix?: string,
+      alternate_full_name?: string,
+      full_name?: string
+    },
+    address?: {
+      address_line_1?: string,
+      address_line_2?: string,
+      address_line_3?: string,
+      admin_area_4?: string,
+      admin_area_3?: string,
+      admin_area_2?: string,
+      admin_area_1?: string,
+      postal_code?: string,
+      country_code: string,
+      address_details?: {
+        street_number?: string,
+        street_name?: string,
+        street_type?: string,
+        delivery_service?: string,
+        building_name?: string,
+        sub_building?: string
+      }
+    },
+    email_address?: string,
+    phones?: {
+      country_code: string,
+      national_number: string,
+      extension_number?: string,
+      phone_type?: FAX | HOME | MOBILE | OTHER | PAGER
+    }[],
+    website?: string,
+    tax_id?: string,
+    additional_notes?: string,
+    logo_url?: string
+  },
+  primary_recipients?: {
+    billing_info?: {
+      business_name?: string,
+      name?: {
+        prefix?: string,
+        given_name?: string,
+        surname?: string,
+        middle_name?: string,
+        suffix?: string,
+        alternate_full_name?: string,
+        full_name?: string
+      },
+      address?: {
+        address_line_1?: string,
+        address_line_2?: string,
+        address_line_3?: string,
+        admin_area_4?: string,
+        admin_area_3?: string,
+        admin_area_2?: string,
+        admin_area_1?: string,
+        postal_code?: string,
+        country_code: string,
+        address_details?: {
+          street_number?: string,
+          street_name?: string,
+          street_type?: string,
+          delivery_service?: string,
+          building_name?: string,
+          sub_building?: string
+        }
+      },
+      email_address?: string,
+      phones?: {
+        country_code: string,
+        national_number: string,
+        extension_number?: string,
+        phone_type?: FAX | HOME | MOBILE | OTHER | PAGER
+      }[],
+      additional_info?: string,
+      language?: string
+    },
+    shipping_info?: {
+      business_name?: string,
+      name?: {
+        prefix?: string,
+        given_name?: string,
+        surname?: string,
+        middle_name?: string,
+        suffix?: string,
+        alternate_full_name?: string,
+        full_name?: string
+      },
+      address?: {
+        address_line_1?: string,
+        address_line_2?: string,
+        address_line_3?: string,
+        admin_area_4?: string,
+        admin_area_3?: string,
+        admin_area_2?: string,
+        admin_area_1?: string,
+        postal_code?: string,
+        country_code: string,
+        address_details?: {
+          street_number?: string,
+          street_name?: string,
+          street_type?: string,
+          delivery_service?: string,
+          building_name?: string,
+          sub_building?: string
+        }
+      }
+    }
+  }[],
+  additional_recipients?: string[],
+  items?: {
+    name: string,
+    description?: string,
+    quantity: string,
+    unit_amount: {
+      currency_code: string,
+      value: string
+    },
+    tax?: {
+      name: string,
+      percent: string,
+      tax_note?: string
+    },
+    item_date?: string,
+    discount?: {
+      percent?: string,
+      amount?: {
+        currency_code: string,
+        value: string
+      }
+    },
+    unit_of_measure?: QUANTITY | HOURS | AMOUNT
+  }[],
+  configuration?: {
+    tax_calculated_after_discount?: boolean,
+    tax_inclusive?: boolean,
+    allow_tip?: boolean,
+    partial_payment?: {
+      allow_partial_payment?: boolean,
+      minimum_amount_due?: {
+        currency_code: string,
+        value: string
+      }
+    },
+    has_conditional_rule?: boolean
+  },
+  amount?: {
+    currency_code?: string,
+    value?: string,
+    breakdown?: {
+      item_total?: {
+        currency_code: string,
+        value: string
+      },
+      discount?: {
+        invoice_discount?: {
+          percent?: string,
+          amount?: {
+            currency_code: string,
+            value: string
+          }
+        },
+        item_discount?: {
+          currency_code: string,
+          value: string
+        }
+      },
+      tax_total?: {
+        currency_code: string,
+        value: string
+      },
+      shipping?: {
+        amount?: {
+          currency_code: string,
+          value: string
+        },
+        tax?: {
+          name: string,
+          percent: string,
+          tax_note?: string
+        }
+      },
+      custom?: {
+        label: string,
+        amount?: {
+          currency_code: string,
+          value: string
+        }
+      }
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  template_item_settings?: {
+    field_name?: ITEMS_QUANTITY | ITEMS_DESCRIPTION | ITEMS_DATE | ITEMS_DISCOUNT | ITEMS_TAX,
+    display_preference?: {
+      hidden?: boolean
+    }
+  }[],
+  template_subtotal_settings?: {
+    field_name?: DISCOUNT | SHIPPING | CUSTOM,
+    display_preference?: {
+      hidden?: boolean
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href: string,
+  rel: string,
+  method?: GET | POST | PUT | DELETE | HEAD | CONNECT | OPTIONS | PATCH
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the template. |
+| `name` | `string \| null` | No | The template name.Note: The template name must be unique. |
+| `default_template` | `boolean \| null` | No | Indicates whether this template is the default template. A invoicer can have one default template. |
+| `template_info` | `object \| null` | No | The template details. Includes invoicer business information, invoice recipients, items, and configuration. |
+| `settings` | `object \| null` | No | The template settings. Sets a template as the default template or edit template. |
+| `unit_of_measure` | `string \| null` | No | The unit of measure for the invoiced item. |
+| `standard_template` | `boolean \| null` | No | Indicates whether this template is a invoicer-created custom template. The system generates non-custom templates. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="template_info full type">
+
+```text
+{
+  detail?: {
+    reference?: string | null,
+    currency_code?: string | null,
+    note?: string | null,
+    terms_and_conditions?: string | null,
+    memo?: string | null,
+    attachments?: {
+      id?: string | null,
+      reference_url?: string | null,
+      content_type?: string | null,
+      create_time?: string | null,
+      size?: string | null
+    }[] | null,
+    payment_term?: {
+      term_type?: string | null
+    } | null,
+    metadata?: {
+      create_time?: string | null,
+      created_by?: string | null,
+      last_update_time?: string | null,
+      last_updated_by?: string | null
+    } | null
+  } | null,
+  invoicer?: {
+    business_name?: string | null,
+    name?: {
+      prefix?: string | null,
+      given_name?: string | null,
+      surname?: string | null,
+      middle_name?: string | null,
+      suffix?: string | null,
+      alternate_full_name?: string | null,
+      full_name?: string | null
+    } | null,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      address_line_3?: string | null,
+      admin_area_4?: string | null,
+      admin_area_3?: string | null,
+      admin_area_2?: string | null,
+      admin_area_1?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null,
+      address_details?: {
+        street_number?: string | null,
+        street_name?: string | null,
+        street_type?: string | null,
+        delivery_service?: string | null,
+        building_name?: string | null,
+        sub_building?: string | null
+      } | null
+    } | null,
+    email_address?: string | null,
+    phones?: {
+      country_code?: string | null,
+      national_number?: string | null,
+      extension_number?: string | null,
+      phone_type?: string | null
+    }[] | null,
+    website?: string | null,
+    tax_id?: string | null,
+    additional_notes?: string | null,
+    logo_url?: string | null
+  } | null,
+  primary_recipients?: {
+    billing_info?: {
+      business_name?: string | null,
+      name?: {
+        prefix?: string | null,
+        given_name?: string | null,
+        surname?: string | null,
+        middle_name?: string | null,
+        suffix?: string | null,
+        alternate_full_name?: string | null,
+        full_name?: string | null
+      } | null,
+      address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        address_line_3?: string | null,
+        admin_area_4?: string | null,
+        admin_area_3?: string | null,
+        admin_area_2?: string | null,
+        admin_area_1?: string | null,
+        postal_code?: string | null,
+        country_code?: string | null,
+        address_details?: {
+          street_number?: string | null,
+          street_name?: string | null,
+          street_type?: string | null,
+          delivery_service?: string | null,
+          building_name?: string | null,
+          sub_building?: string | null
+        } | null
+      } | null,
+      email_address?: string | null,
+      phones?: {
+        country_code?: string | null,
+        national_number?: string | null,
+        extension_number?: string | null,
+        phone_type?: string | null
+      }[] | null,
+      additional_info?: string | null,
+      language?: string | null
+    } | null,
+    shipping_info?: {
+      business_name?: string | null,
+      name?: {
+        prefix?: string | null,
+        given_name?: string | null,
+        surname?: string | null,
+        middle_name?: string | null,
+        suffix?: string | null,
+        alternate_full_name?: string | null,
+        full_name?: string | null
+      } | null,
+      address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        address_line_3?: string | null,
+        admin_area_4?: string | null,
+        admin_area_3?: string | null,
+        admin_area_2?: string | null,
+        admin_area_1?: string | null,
+        postal_code?: string | null,
+        country_code?: string | null,
+        address_details?: {
+          street_number?: string | null,
+          street_name?: string | null,
+          street_type?: string | null,
+          delivery_service?: string | null,
+          building_name?: string | null,
+          sub_building?: string | null
+        } | null
+      } | null
+    } | null
+  }[] | null,
+  additional_recipients?: string[] | null,
+  items?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    quantity?: string | null,
+    unit_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    tax?: {
+      name?: string | null,
+      percent?: string | null,
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      tax_note?: string | null
+    } | null,
+    item_date?: string | null,
+    discount?: {
+      percent?: string | null,
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null
+    } | null,
+    unit_of_measure?: string | null
+  }[] | null,
+  configuration?: {
+    tax_calculated_after_discount?: boolean | null,
+    tax_inclusive?: boolean | null,
+    allow_tip?: boolean | null,
+    partial_payment?: {
+      allow_partial_payment?: boolean | null,
+      minimum_amount_due?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null
+    } | null,
+    has_conditional_rule?: boolean | null
+  } | null,
+  amount?: {
+    currency_code?: string | null,
+    value?: string | null,
+    breakdown?: {
+      item_total?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      discount?: {
+        invoice_discount?: {
+          percent?: string | null,
+          amount?: {
+            currency_code?: string | null,
+            value?: string | null
+          } | null
+        } | null,
+        item_discount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null
+      } | null,
+      tax_total?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      shipping?: {
+        amount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null,
+        tax?: {
+          name?: string | null,
+          percent?: string | null,
+          amount?: {
+            currency_code?: string | null,
+            value?: string | null
+          } | null,
+          tax_note?: string | null
+        } | null
+      } | null,
+      custom?: {
+        label?: string | null,
+        amount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  due_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  template_item_settings?: {
+    field_name?: string | null,
+    display_preference?: {
+      hidden?: boolean | null
+    } | null
+  }[] | null,
+  template_subtotal_settings?: {
+    field_name?: string | null,
+    display_preference?: {
+      hidden?: boolean | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templates.delete
+
+`invoices.templates.delete`
+
+Delete template
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paypal.api.invoices.templates.delete({ template_id: 'TEMP-19V05281TU309413B' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | The ID of the template to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PayPal accepted the call; it answered with no body (204). |
+
+
+
+---
+
+## templates.get
+
+`invoices.templates.get`
+
+Show template details
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.invoices.templates.get({ template_id: 'TEMP-19V05281TU309413B' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | The ID of the template to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the template. |
+| `name` | `string \| null` | No | The template name.Note: The template name must be unique. |
+| `default_template` | `boolean \| null` | No | Indicates whether this template is the default template. A invoicer can have one default template. |
+| `template_info` | `object \| null` | No | The template details. Includes invoicer business information, invoice recipients, items, and configuration. |
+| `settings` | `object \| null` | No | The template settings. Sets a template as the default template or edit template. |
+| `unit_of_measure` | `string \| null` | No | The unit of measure for the invoiced item. |
+| `standard_template` | `boolean \| null` | No | Indicates whether this template is a invoicer-created custom template. The system generates non-custom templates. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="template_info full type">
+
+```text
+{
+  detail?: {
+    reference?: string | null,
+    currency_code?: string | null,
+    note?: string | null,
+    terms_and_conditions?: string | null,
+    memo?: string | null,
+    attachments?: {
+      id?: string | null,
+      reference_url?: string | null,
+      content_type?: string | null,
+      create_time?: string | null,
+      size?: string | null
+    }[] | null,
+    payment_term?: {
+      term_type?: string | null
+    } | null,
+    metadata?: {
+      create_time?: string | null,
+      created_by?: string | null,
+      last_update_time?: string | null,
+      last_updated_by?: string | null
+    } | null
+  } | null,
+  invoicer?: {
+    business_name?: string | null,
+    name?: {
+      prefix?: string | null,
+      given_name?: string | null,
+      surname?: string | null,
+      middle_name?: string | null,
+      suffix?: string | null,
+      alternate_full_name?: string | null,
+      full_name?: string | null
+    } | null,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      address_line_3?: string | null,
+      admin_area_4?: string | null,
+      admin_area_3?: string | null,
+      admin_area_2?: string | null,
+      admin_area_1?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null,
+      address_details?: {
+        street_number?: string | null,
+        street_name?: string | null,
+        street_type?: string | null,
+        delivery_service?: string | null,
+        building_name?: string | null,
+        sub_building?: string | null
+      } | null
+    } | null,
+    email_address?: string | null,
+    phones?: {
+      country_code?: string | null,
+      national_number?: string | null,
+      extension_number?: string | null,
+      phone_type?: string | null
+    }[] | null,
+    website?: string | null,
+    tax_id?: string | null,
+    additional_notes?: string | null,
+    logo_url?: string | null
+  } | null,
+  primary_recipients?: {
+    billing_info?: {
+      business_name?: string | null,
+      name?: {
+        prefix?: string | null,
+        given_name?: string | null,
+        surname?: string | null,
+        middle_name?: string | null,
+        suffix?: string | null,
+        alternate_full_name?: string | null,
+        full_name?: string | null
+      } | null,
+      address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        address_line_3?: string | null,
+        admin_area_4?: string | null,
+        admin_area_3?: string | null,
+        admin_area_2?: string | null,
+        admin_area_1?: string | null,
+        postal_code?: string | null,
+        country_code?: string | null,
+        address_details?: {
+          street_number?: string | null,
+          street_name?: string | null,
+          street_type?: string | null,
+          delivery_service?: string | null,
+          building_name?: string | null,
+          sub_building?: string | null
+        } | null
+      } | null,
+      email_address?: string | null,
+      phones?: {
+        country_code?: string | null,
+        national_number?: string | null,
+        extension_number?: string | null,
+        phone_type?: string | null
+      }[] | null,
+      additional_info?: string | null,
+      language?: string | null
+    } | null,
+    shipping_info?: {
+      business_name?: string | null,
+      name?: {
+        prefix?: string | null,
+        given_name?: string | null,
+        surname?: string | null,
+        middle_name?: string | null,
+        suffix?: string | null,
+        alternate_full_name?: string | null,
+        full_name?: string | null
+      } | null,
+      address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        address_line_3?: string | null,
+        admin_area_4?: string | null,
+        admin_area_3?: string | null,
+        admin_area_2?: string | null,
+        admin_area_1?: string | null,
+        postal_code?: string | null,
+        country_code?: string | null,
+        address_details?: {
+          street_number?: string | null,
+          street_name?: string | null,
+          street_type?: string | null,
+          delivery_service?: string | null,
+          building_name?: string | null,
+          sub_building?: string | null
+        } | null
+      } | null
+    } | null
+  }[] | null,
+  additional_recipients?: string[] | null,
+  items?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    quantity?: string | null,
+    unit_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    tax?: {
+      name?: string | null,
+      percent?: string | null,
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      tax_note?: string | null
+    } | null,
+    item_date?: string | null,
+    discount?: {
+      percent?: string | null,
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null
+    } | null,
+    unit_of_measure?: string | null
+  }[] | null,
+  configuration?: {
+    tax_calculated_after_discount?: boolean | null,
+    tax_inclusive?: boolean | null,
+    allow_tip?: boolean | null,
+    partial_payment?: {
+      allow_partial_payment?: boolean | null,
+      minimum_amount_due?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null
+    } | null,
+    has_conditional_rule?: boolean | null
+  } | null,
+  amount?: {
+    currency_code?: string | null,
+    value?: string | null,
+    breakdown?: {
+      item_total?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      discount?: {
+        invoice_discount?: {
+          percent?: string | null,
+          amount?: {
+            currency_code?: string | null,
+            value?: string | null
+          } | null
+        } | null,
+        item_discount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null
+      } | null,
+      tax_total?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      shipping?: {
+        amount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null,
+        tax?: {
+          name?: string | null,
+          percent?: string | null,
+          amount?: {
+            currency_code?: string | null,
+            value?: string | null
+          } | null,
+          tax_note?: string | null
+        } | null
+      } | null,
+      custom?: {
+        label?: string | null,
+        amount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  due_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  template_item_settings?: {
+    field_name?: string | null,
+    display_preference?: {
+      hidden?: boolean | null
+    } | null
+  }[] | null,
+  template_subtotal_settings?: {
+    field_name?: string | null,
+    display_preference?: {
+      hidden?: boolean | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templates.list
+
+`invoices.templates.list`
+
+List templates
+
+**Risk:** `read`
+
+```ts
+await corsair.paypal.api.invoices.templates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | The fields to return in the response. Value is `all` or `none`. To return only the template name, ID, and default attributes, specify `none`. |
+| `page` | `number` | No | The page number to be retrieved, for the list of templates. So, a combination of `page=1` and `page_size=20` returns the first 20 templates. A combination of `page=2` and `page_size=20` returns the next 20 templates. |
+| `page_size` | `number` | No | The maximum number of templates to return in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addresses` | `object[] \| null` | No | An array of addresses in the user's PayPal profile. |
+| `emails` | `string \| null` | No | The internationalized email address.Note: Up to 64 characters are allowed before and 255 characters are allowed after the @ sign. However, the generally accepted maximum length for an email address is 254 characters. The pattern verifies that an unquoted @ sign exists. |
+| `phones` | `object[] \| null` | No | An array of phone numbers in the user's PayPal profile. |
+| `templates` | `object[] \| null` | No | An array of details for each template. If `fields` is `none`, returns only the template name, ID, and default status. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  address_line_1?: string | null,
+  address_line_2?: string | null,
+  address_line_3?: string | null,
+  admin_area_4?: string | null,
+  admin_area_3?: string | null,
+  admin_area_2?: string | null,
+  admin_area_1?: string | null,
+  postal_code?: string | null,
+  country_code?: string | null,
+  address_details?: {
+    street_number?: string | null,
+    street_name?: string | null,
+    street_type?: string | null,
+    delivery_service?: string | null,
+    building_name?: string | null,
+    sub_building?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phones full type">
+
+```text
+{
+  country_code?: string | null,
+  national_number?: string | null,
+  extension_number?: string | null,
+  phone_type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="templates full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  default_template?: boolean | null,
+  template_info?: {
+    detail?: {
+      reference?: string | null,
+      currency_code?: string | null,
+      note?: string | null,
+      terms_and_conditions?: string | null,
+      memo?: string | null,
+      attachments?: {
+        id?: string | null,
+        reference_url?: string | null,
+        content_type?: string | null,
+        create_time?: string | null,
+        size?: string | null
+      }[] | null,
+      payment_term?: {
+        term_type?: string | null
+      } | null,
+      metadata?: {
+        create_time?: string | null,
+        created_by?: string | null,
+        last_update_time?: string | null,
+        last_updated_by?: string | null
+      } | null
+    } | null,
+    invoicer?: {
+      business_name?: string | null,
+      name?: {
+        prefix?: string | null,
+        given_name?: string | null,
+        surname?: string | null,
+        middle_name?: string | null,
+        suffix?: string | null,
+        alternate_full_name?: string | null,
+        full_name?: string | null
+      } | null,
+      address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        address_line_3?: string | null,
+        admin_area_4?: string | null,
+        admin_area_3?: string | null,
+        admin_area_2?: string | null,
+        admin_area_1?: string | null,
+        postal_code?: string | null,
+        country_code?: string | null,
+        address_details?: {
+          street_number?: string | null,
+          street_name?: string | null,
+          street_type?: string | null,
+          delivery_service?: string | null,
+          building_name?: string | null,
+          sub_building?: string | null
+        } | null
+      } | null,
+      email_address?: string | null,
+      phones?: {
+        country_code?: string | null,
+        national_number?: string | null,
+        extension_number?: string | null,
+        phone_type?: string | null
+      }[] | null,
+      website?: string | null,
+      tax_id?: string | null,
+      additional_notes?: string | null,
+      logo_url?: string | null
+    } | null,
+    primary_recipients?: {
+      billing_info?: {
+        business_name?: string | null,
+        name?: {
+          prefix?: string | null,
+          given_name?: string | null,
+          surname?: string | null,
+          middle_name?: string | null,
+          suffix?: string | null,
+          alternate_full_name?: string | null,
+          full_name?: string | null
+        } | null,
+        address?: {
+          address_line_1?: string | null,
+          address_line_2?: string | null,
+          address_line_3?: string | null,
+          admin_area_4?: string | null,
+          admin_area_3?: string | null,
+          admin_area_2?: string | null,
+          admin_area_1?: string | null,
+          postal_code?: string | null,
+          country_code?: string | null,
+          address_details?: {
+            street_number?: string | null,
+            street_name?: string | null,
+            street_type?: string | null,
+            delivery_service?: string | null,
+            building_name?: string | null,
+            sub_building?: string | null
+          } | null
+        } | null,
+        email_address?: string | null,
+        phones?: {
+          country_code?: string | null,
+          national_number?: string | null,
+          extension_number?: string | null,
+          phone_type?: string | null
+        }[] | null,
+        additional_info?: string | null,
+        language?: string | null
+      } | null,
+      shipping_info?: {
+        business_name?: string | null,
+        name?: {
+          prefix?: string | null,
+          given_name?: string | null,
+          surname?: string | null,
+          middle_name?: string | null,
+          suffix?: string | null,
+          alternate_full_name?: string | null,
+          full_name?: string | null
+        } | null,
+        address?: {
+          address_line_1?: string | null,
+          address_line_2?: string | null,
+          address_line_3?: string | null,
+          admin_area_4?: string | null,
+          admin_area_3?: string | null,
+          admin_area_2?: string | null,
+          admin_area_1?: string | null,
+          postal_code?: string | null,
+          country_code?: string | null,
+          address_details?: {
+            street_number?: string | null,
+            street_name?: string | null,
+            street_type?: string | null,
+            delivery_service?: string | null,
+            building_name?: string | null,
+            sub_building?: string | null
+          } | null
+        } | null
+      } | null
+    }[] | null,
+    additional_recipients?: string[] | null,
+    items?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null,
+      quantity?: string | null,
+      unit_amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      tax?: {
+        name?: string | null,
+        percent?: string | null,
+        amount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null,
+        tax_note?: string | null
+      } | null,
+      item_date?: string | null,
+      discount?: {
+        percent?: string | null,
+        amount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null
+      } | null,
+      unit_of_measure?: string | null
+    }[] | null,
+    configuration?: {
+      tax_calculated_after_discount?: boolean | null,
+      tax_inclusive?: boolean | null,
+      allow_tip?: boolean | null,
+      partial_payment?: {
+        allow_partial_payment?: boolean | null,
+        minimum_amount_due?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null
+      } | null,
+      has_conditional_rule?: boolean | null
+    } | null,
+    amount?: {
+      currency_code?: string | null,
+      value?: string | null,
+      breakdown?: {
+        item_total?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null,
+        discount?: {
+          invoice_discount?: {
+            percent?: string | null,
+            amount?: {
+              currency_code?: string | null,
+              value?: string | null
+            } | null
+          } | null,
+          item_discount?: {
+            currency_code?: string | null,
+            value?: string | null
+          } | null
+        } | null,
+        tax_total?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null,
+        shipping?: {
+          amount?: {
+            currency_code?: string | null,
+            value?: string | null
+          } | null,
+          tax?: {
+            name?: string | null,
+            percent?: string | null,
+            amount?: {
+              currency_code?: string | null,
+              value?: string | null
+            } | null,
+            tax_note?: string | null
+          } | null
+        } | null,
+        custom?: {
+          label?: string | null,
+          amount?: {
+            currency_code?: string | null,
+            value?: string | null
+          } | null
+        } | null
+      } | null
+    } | null,
+    due_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null
+  } | null,
+  settings?: {
+    template_item_settings?: {
+      field_name?: string | null,
+      display_preference?: {
+        hidden?: boolean | null
+      } | null
+    }[] | null,
+    template_subtotal_settings?: {
+      field_name?: string | null,
+      display_preference?: {
+        hidden?: boolean | null
+      } | null
+    }[] | null
+  } | null,
+  unit_of_measure?: string | null,
+  standard_template?: boolean | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null,
+    method?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## templates.update
+
+`invoices.templates.update`
+
+Fully update template
+
+**Risk:** `write`
+
+```ts
+await corsair.paypal.api.invoices.templates.update({ template_id: 'TEMP-19V05281TU309413B' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | The ID of the template to delete. |
+| `name` | `string` | No | The template name.Note: The template name must be unique. |
+| `default_template` | `boolean` | No | Indicates whether this template is the default template. A invoicer can have one default template. |
+| `template_info` | `object` | No | The template details. Includes invoicer business information, invoice recipients, items, and configuration. |
+| `settings` | `object` | No | The template settings. Sets a template as the default template or edit template. |
+| `unit_of_measure` | `QUANTITY \| HOURS \| AMOUNT` | No | The unit of measure for the invoiced item. |
+| `links` | `object[]` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="template_info full type">
+
+```text
+{
+  detail?: {
+    reference?: string,
+    currency_code: string,
+    note?: string,
+    terms_and_conditions?: string,
+    memo?: string,
+    attachments?: {
+      id?: string,
+      reference_url?: string,
+      content_type?: string,
+      create_time?: string,
+      size?: string
+    }[],
+    payment_term?: {
+      term_type?: DUE_ON_RECEIPT | DUE_ON_DATE_SPECIFIED | NET_10 | NET_15 | NET_30 | NET_45 | NET_60 | NET_90 | NO_DUE_DATE
+    },
+    metadata?: {
+    }
+  },
+  invoicer?: {
+    business_name?: string,
+    name?: {
+      prefix?: string,
+      given_name?: string,
+      surname?: string,
+      middle_name?: string,
+      suffix?: string,
+      alternate_full_name?: string,
+      full_name?: string
+    },
+    address?: {
+      address_line_1?: string,
+      address_line_2?: string,
+      address_line_3?: string,
+      admin_area_4?: string,
+      admin_area_3?: string,
+      admin_area_2?: string,
+      admin_area_1?: string,
+      postal_code?: string,
+      country_code: string,
+      address_details?: {
+        street_number?: string,
+        street_name?: string,
+        street_type?: string,
+        delivery_service?: string,
+        building_name?: string,
+        sub_building?: string
+      }
+    },
+    email_address?: string,
+    phones?: {
+      country_code: string,
+      national_number: string,
+      extension_number?: string,
+      phone_type?: FAX | HOME | MOBILE | OTHER | PAGER
+    }[],
+    website?: string,
+    tax_id?: string,
+    additional_notes?: string,
+    logo_url?: string
+  },
+  primary_recipients?: {
+    billing_info?: {
+      business_name?: string,
+      name?: {
+        prefix?: string,
+        given_name?: string,
+        surname?: string,
+        middle_name?: string,
+        suffix?: string,
+        alternate_full_name?: string,
+        full_name?: string
+      },
+      address?: {
+        address_line_1?: string,
+        address_line_2?: string,
+        address_line_3?: string,
+        admin_area_4?: string,
+        admin_area_3?: string,
+        admin_area_2?: string,
+        admin_area_1?: string,
+        postal_code?: string,
+        country_code: string,
+        address_details?: {
+          street_number?: string,
+          street_name?: string,
+          street_type?: string,
+          delivery_service?: string,
+          building_name?: string,
+          sub_building?: string
+        }
+      },
+      email_address?: string,
+      phones?: {
+        country_code: string,
+        national_number: string,
+        extension_number?: string,
+        phone_type?: FAX | HOME | MOBILE | OTHER | PAGER
+      }[],
+      additional_info?: string,
+      language?: string
+    },
+    shipping_info?: {
+      business_name?: string,
+      name?: {
+        prefix?: string,
+        given_name?: string,
+        surname?: string,
+        middle_name?: string,
+        suffix?: string,
+        alternate_full_name?: string,
+        full_name?: string
+      },
+      address?: {
+        address_line_1?: string,
+        address_line_2?: string,
+        address_line_3?: string,
+        admin_area_4?: string,
+        admin_area_3?: string,
+        admin_area_2?: string,
+        admin_area_1?: string,
+        postal_code?: string,
+        country_code: string,
+        address_details?: {
+          street_number?: string,
+          street_name?: string,
+          street_type?: string,
+          delivery_service?: string,
+          building_name?: string,
+          sub_building?: string
+        }
+      }
+    }
+  }[],
+  additional_recipients?: string[],
+  items?: {
+    name: string,
+    description?: string,
+    quantity: string,
+    unit_amount: {
+      currency_code: string,
+      value: string
+    },
+    tax?: {
+      name: string,
+      percent: string,
+      tax_note?: string
+    },
+    item_date?: string,
+    discount?: {
+      percent?: string,
+      amount?: {
+        currency_code: string,
+        value: string
+      }
+    },
+    unit_of_measure?: QUANTITY | HOURS | AMOUNT
+  }[],
+  configuration?: {
+    tax_calculated_after_discount?: boolean,
+    tax_inclusive?: boolean,
+    allow_tip?: boolean,
+    partial_payment?: {
+      allow_partial_payment?: boolean,
+      minimum_amount_due?: {
+        currency_code: string,
+        value: string
+      }
+    },
+    has_conditional_rule?: boolean
+  },
+  amount?: {
+    currency_code?: string,
+    value?: string,
+    breakdown?: {
+      item_total?: {
+        currency_code: string,
+        value: string
+      },
+      discount?: {
+        invoice_discount?: {
+          percent?: string,
+          amount?: {
+            currency_code: string,
+            value: string
+          }
+        },
+        item_discount?: {
+          currency_code: string,
+          value: string
+        }
+      },
+      tax_total?: {
+        currency_code: string,
+        value: string
+      },
+      shipping?: {
+        amount?: {
+          currency_code: string,
+          value: string
+        },
+        tax?: {
+          name: string,
+          percent: string,
+          tax_note?: string
+        }
+      },
+      custom?: {
+        label: string,
+        amount?: {
+          currency_code: string,
+          value: string
+        }
+      }
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  template_item_settings?: {
+    field_name?: ITEMS_QUANTITY | ITEMS_DESCRIPTION | ITEMS_DATE | ITEMS_DISCOUNT | ITEMS_TAX,
+    display_preference?: {
+      hidden?: boolean
+    }
+  }[],
+  template_subtotal_settings?: {
+    field_name?: DISCOUNT | SHIPPING | CUSTOM,
+    display_preference?: {
+      hidden?: boolean
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href: string,
+  rel: string,
+  method?: GET | POST | PUT | DELETE | HEAD | CONNECT | OPTIONS | PATCH
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the template. |
+| `name` | `string \| null` | No | The template name.Note: The template name must be unique. |
+| `default_template` | `boolean \| null` | No | Indicates whether this template is the default template. A invoicer can have one default template. |
+| `template_info` | `object \| null` | No | The template details. Includes invoicer business information, invoice recipients, items, and configuration. |
+| `settings` | `object \| null` | No | The template settings. Sets a template as the default template or edit template. |
+| `unit_of_measure` | `string \| null` | No | The unit of measure for the invoiced item. |
+| `standard_template` | `boolean \| null` | No | Indicates whether this template is a invoicer-created custom template. The system generates non-custom templates. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="template_info full type">
+
+```text
+{
+  detail?: {
+    reference?: string | null,
+    currency_code?: string | null,
+    note?: string | null,
+    terms_and_conditions?: string | null,
+    memo?: string | null,
+    attachments?: {
+      id?: string | null,
+      reference_url?: string | null,
+      content_type?: string | null,
+      create_time?: string | null,
+      size?: string | null
+    }[] | null,
+    payment_term?: {
+      term_type?: string | null
+    } | null,
+    metadata?: {
+      create_time?: string | null,
+      created_by?: string | null,
+      last_update_time?: string | null,
+      last_updated_by?: string | null
+    } | null
+  } | null,
+  invoicer?: {
+    business_name?: string | null,
+    name?: {
+      prefix?: string | null,
+      given_name?: string | null,
+      surname?: string | null,
+      middle_name?: string | null,
+      suffix?: string | null,
+      alternate_full_name?: string | null,
+      full_name?: string | null
+    } | null,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      address_line_3?: string | null,
+      admin_area_4?: string | null,
+      admin_area_3?: string | null,
+      admin_area_2?: string | null,
+      admin_area_1?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null,
+      address_details?: {
+        street_number?: string | null,
+        street_name?: string | null,
+        street_type?: string | null,
+        delivery_service?: string | null,
+        building_name?: string | null,
+        sub_building?: string | null
+      } | null
+    } | null,
+    email_address?: string | null,
+    phones?: {
+      country_code?: string | null,
+      national_number?: string | null,
+      extension_number?: string | null,
+      phone_type?: string | null
+    }[] | null,
+    website?: string | null,
+    tax_id?: string | null,
+    additional_notes?: string | null,
+    logo_url?: string | null
+  } | null,
+  primary_recipients?: {
+    billing_info?: {
+      business_name?: string | null,
+      name?: {
+        prefix?: string | null,
+        given_name?: string | null,
+        surname?: string | null,
+        middle_name?: string | null,
+        suffix?: string | null,
+        alternate_full_name?: string | null,
+        full_name?: string | null
+      } | null,
+      address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        address_line_3?: string | null,
+        admin_area_4?: string | null,
+        admin_area_3?: string | null,
+        admin_area_2?: string | null,
+        admin_area_1?: string | null,
+        postal_code?: string | null,
+        country_code?: string | null,
+        address_details?: {
+          street_number?: string | null,
+          street_name?: string | null,
+          street_type?: string | null,
+          delivery_service?: string | null,
+          building_name?: string | null,
+          sub_building?: string | null
+        } | null
+      } | null,
+      email_address?: string | null,
+      phones?: {
+        country_code?: string | null,
+        national_number?: string | null,
+        extension_number?: string | null,
+        phone_type?: string | null
+      }[] | null,
+      additional_info?: string | null,
+      language?: string | null
+    } | null,
+    shipping_info?: {
+      business_name?: string | null,
+      name?: {
+        prefix?: string | null,
+        given_name?: string | null,
+        surname?: string | null,
+        middle_name?: string | null,
+        suffix?: string | null,
+        alternate_full_name?: string | null,
+        full_name?: string | null
+      } | null,
+      address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        address_line_3?: string | null,
+        admin_area_4?: string | null,
+        admin_area_3?: string | null,
+        admin_area_2?: string | null,
+        admin_area_1?: string | null,
+        postal_code?: string | null,
+        country_code?: string | null,
+        address_details?: {
+          street_number?: string | null,
+          street_name?: string | null,
+          street_type?: string | null,
+          delivery_service?: string | null,
+          building_name?: string | null,
+          sub_building?: string | null
+        } | null
+      } | null
+    } | null
+  }[] | null,
+  additional_recipients?: string[] | null,
+  items?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    quantity?: string | null,
+    unit_amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    tax?: {
+      name?: string | null,
+      percent?: string | null,
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      tax_note?: string | null
+    } | null,
+    item_date?: string | null,
+    discount?: {
+      percent?: string | null,
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null
+    } | null,
+    unit_of_measure?: string | null
+  }[] | null,
+  configuration?: {
+    tax_calculated_after_discount?: boolean | null,
+    tax_inclusive?: boolean | null,
+    allow_tip?: boolean | null,
+    partial_payment?: {
+      allow_partial_payment?: boolean | null,
+      minimum_amount_due?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null
+    } | null,
+    has_conditional_rule?: boolean | null
+  } | null,
+  amount?: {
+    currency_code?: string | null,
+    value?: string | null,
+    breakdown?: {
+      item_total?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      discount?: {
+        invoice_discount?: {
+          percent?: string | null,
+          amount?: {
+            currency_code?: string | null,
+            value?: string | null
+          } | null
+        } | null,
+        item_discount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null
+      } | null,
+      tax_total?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      shipping?: {
+        amount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null,
+        tax?: {
+          name?: string | null,
+          percent?: string | null,
+          amount?: {
+            currency_code?: string | null,
+            value?: string | null
+          } | null,
+          tax_note?: string | null
+        } | null
+      } | null,
+      custom?: {
+        label?: string | null,
+        amount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  due_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  template_item_settings?: {
+    field_name?: string | null,
+    display_preference?: {
+      hidden?: boolean | null
+    } | null
+  }[] | null,
+  template_subtotal_settings?: {
+    field_name?: string | null,
+    display_preference?: {
+      hidden?: boolean | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`invoices.update`
+
+Fully update invoice
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paypal.api.invoices.update({
+	invoice_id: 'INV2-Z56S-5LLA-Q52L-CPZ5',
+	send_to_recipient: false,
+	detail: { currency_code: 'USD', invoice_number: 'CORS-1001', note: 'Thanks for your business.' },
+	primary_recipients: [{
+		billing_info: { email_address: 'ada@example.com' },
+	}],
+	items: [{
+		name: 'Consulting',
+		quantity: '3',
+		unit_amount: { currency_code: 'USD', value: '100.00' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice_id` | `string` | Yes | The ID of the draft invoice to delete. |
+| `send_to_recipient` | `boolean` | No | Indicates whether to send the invoice update notification to the recipient. |
+| `send_to_invoicer` | `boolean` | No | Indicates whether to send the invoice update notification to the merchant. |
+| `detail` | `object` | Yes | The details of the invoice. Includes invoice number, date, payment terms, and audit metadata. |
+| `invoicer` | `object` | No | The invoicer business information that appears on the invoice. |
+| `primary_recipients` | `object[]` | No | The billing and shipping information. Includes name, email, address, phone and language. |
+| `additional_recipients` | `string[]` | No | An array of one or more CC: emails to which notifications are sent. If you omit this parameter, a notification is sent to all CC: email addresses that are part of the invoice.Note: Valid values are email addresses in the `additional_recipients` value associated with the invoice. |
+| `items` | `object[]` | No | An array of invoice line item information. |
+| `configuration` | `object` | No | The invoice configuration details. Includes partial payment, tip, and tax calculated after discount. |
+| `amount` | `object` | No | The invoice amount summary of item total, discount, tax total, and shipping. |
+| `payments` | `object` | No | An array of payments registered against the invoice. |
+| `refunds` | `object` | No | The invoicing refund details. Includes the refund type, date, amount, and method. |
+| `links` | `object[]` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="detail full type">
+
+```text
+{
+  reference?: string,
+  currency_code: string,
+  note?: string,
+  terms_and_conditions?: string,
+  memo?: string,
+  attachments?: {
+    id?: string,
+    reference_url?: string,
+    content_type?: string,
+    create_time?: string,
+    size?: string
+  }[],
+  invoice_number?: string,
+  invoice_date?: string,
+  payment_term?: {
+    term_type?: DUE_ON_RECEIPT | DUE_ON_DATE_SPECIFIED | NET_10 | NET_15 | NET_30 | NET_45 | NET_60 | NET_90 | NO_DUE_DATE,
+    due_date?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="invoicer full type">
+
+```text
+{
+  business_name?: string,
+  name?: {
+    prefix?: string,
+    given_name?: string,
+    surname?: string,
+    middle_name?: string,
+    suffix?: string,
+    alternate_full_name?: string,
+    full_name?: string
+  },
+  address?: {
+    address_line_1?: string,
+    address_line_2?: string,
+    address_line_3?: string,
+    admin_area_4?: string,
+    admin_area_3?: string,
+    admin_area_2?: string,
+    admin_area_1?: string,
+    postal_code?: string,
+    country_code: string,
+    address_details?: {
+      street_number?: string,
+      street_name?: string,
+      street_type?: string,
+      delivery_service?: string,
+      building_name?: string,
+      sub_building?: string
+    }
+  },
+  email_address?: string,
+  phones?: {
+    country_code: string,
+    national_number: string,
+    extension_number?: string,
+    phone_type?: FAX | HOME | MOBILE | OTHER | PAGER
+  }[],
+  website?: string,
+  tax_id?: string,
+  additional_notes?: string,
+  logo_url?: string
+}
+```
+</Accordion>
+
+<Accordion title="primary_recipients full type">
+
+```text
+{
+  billing_info?: {
+    business_name?: string,
+    name?: {
+      prefix?: string,
+      given_name?: string,
+      surname?: string,
+      middle_name?: string,
+      suffix?: string,
+      alternate_full_name?: string,
+      full_name?: string
+    },
+    address?: {
+      address_line_1?: string,
+      address_line_2?: string,
+      address_line_3?: string,
+      admin_area_4?: string,
+      admin_area_3?: string,
+      admin_area_2?: string,
+      admin_area_1?: string,
+      postal_code?: string,
+      country_code: string,
+      address_details?: {
+        street_number?: string,
+        street_name?: string,
+        street_type?: string,
+        delivery_service?: string,
+        building_name?: string,
+        sub_building?: string
+      }
+    },
+    email_address?: string,
+    phones?: {
+      country_code: string,
+      national_number: string,
+      extension_number?: string,
+      phone_type?: FAX | HOME | MOBILE | OTHER | PAGER
+    }[],
+    additional_info?: string,
+    language?: string
+  },
+  shipping_info?: {
+    business_name?: string,
+    name?: {
+      prefix?: string,
+      given_name?: string,
+      surname?: string,
+      middle_name?: string,
+      suffix?: string,
+      alternate_full_name?: string,
+      full_name?: string
+    },
+    address?: {
+      address_line_1?: string,
+      address_line_2?: string,
+      address_line_3?: string,
+      admin_area_4?: string,
+      admin_area_3?: string,
+      admin_area_2?: string,
+      admin_area_1?: string,
+      postal_code?: string,
+      country_code: string,
+      address_details?: {
+        street_number?: string,
+        street_name?: string,
+        street_type?: string,
+        delivery_service?: string,
+        building_name?: string,
+        sub_building?: string
+      }
+    }
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  quantity: string,
+  unit_amount: {
+    currency_code: string,
+    value: string
+  },
+  tax?: {
+    name: string,
+    percent: string,
+    tax_note?: string
+  },
+  item_date?: string,
+  discount?: {
+    percent?: string,
+    amount?: {
+      currency_code: string,
+      value: string
+    }
+  },
+  unit_of_measure?: QUANTITY | HOURS | AMOUNT
+}[]
+```
+</Accordion>
+
+<Accordion title="configuration full type">
+
+```text
+{
+  tax_calculated_after_discount?: boolean,
+  tax_inclusive?: boolean,
+  allow_tip?: boolean,
+  partial_payment?: {
+    allow_partial_payment?: boolean,
+    minimum_amount_due?: {
+      currency_code: string,
+      value: string
+    }
+  },
+  has_conditional_rule?: boolean,
+  template_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  currency_code?: string,
+  value?: string,
+  breakdown?: {
+    item_total?: {
+      currency_code: string,
+      value: string
+    },
+    discount?: {
+      invoice_discount?: {
+        percent?: string,
+        amount?: {
+          currency_code: string,
+          value: string
+        }
+      },
+      item_discount?: {
+        currency_code: string,
+        value: string
+      }
+    },
+    tax_total?: {
+      currency_code: string,
+      value: string
+    },
+    shipping?: {
+      amount?: {
+        currency_code: string,
+        value: string
+      },
+      tax?: {
+        name: string,
+        percent: string,
+        tax_note?: string
+      }
+    },
+    custom?: {
+      label: string,
+      amount?: {
+        currency_code: string,
+        value: string
+      }
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  transactions?: {
+    payment_id?: string,
+    payment_date?: string,
+    method: BANK_TRANSFER | CASH | CHECK | CREDIT_CARD | DEBIT_CARD | PAYPAL | WIRE_TRANSFER | OTHER,
+    note?: string,
+    amount?: {
+      currency_code: string,
+      value: string
+    },
+    shipping_info?: {
+      business_name?: string,
+      name?: {
+        prefix?: string,
+        given_name?: string,
+        surname?: string,
+        middle_name?: string,
+        suffix?: string,
+        alternate_full_name?: string,
+        full_name?: string
+      },
+      address?: {
+        address_line_1?: string,
+        address_line_2?: string,
+        address_line_3?: string,
+        admin_area_4?: string,
+        admin_area_3?: string,
+        admin_area_2?: string,
+        admin_area_1?: string,
+        postal_code?: string,
+        country_code: string,
+        address_details?: {
+          street_number?: string,
+          street_name?: string,
+          street_type?: string,
+          delivery_service?: string,
+          building_name?: string,
+          sub_building?: string
+        }
+      }
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="refunds full type">
+
+```text
+{
+  transactions?: {
+    refund_date?: string,
+    amount?: {
+      currency_code: string,
+      value: string
+    },
+    method: BANK_TRANSFER | CASH | CHECK | CREDIT_CARD | DEBIT_CARD | PAYPAL | WIRE_TRANSFER | OTHER
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href: string,
+  rel: string,
+  method?: GET | POST | PUT | DELETE | HEAD | CONNECT | OPTIONS | PATCH
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the invoice. |
+| `parent_id` | `string \| null` | No | The parent ID to an invoice that defines the group invoice to which the invoice is related. |
+| `status` | `string \| null` | No | The status of the invoice. |
+| `detail` | `object \| null` | No | The details of the invoice. Includes invoice number, date, payment terms, and audit metadata. |
+| `invoicer` | `object \| null` | No | The invoicer business information that appears on the invoice. |
+| `primary_recipients` | `object[] \| null` | No | The billing and shipping information. Includes name, email, address, phone and language. |
+| `additional_recipients` | `string[] \| null` | No | An array of one or more CC: emails to which notifications are sent. If you omit this parameter, a notification is sent to all CC: email addresses that are part of the invoice.Note: Valid values are email addresses in the `additional_recipients` value associated with the invoice. |
+| `items` | `object[] \| null` | No | An array of invoice line item information. |
+| `configuration` | `object \| null` | No | The invoice configuration details. Includes partial payment, tip, and tax calculated after discount. |
+| `amount` | `object \| null` | No | The invoice amount summary of item total, discount, tax total, and shipping. |
+| `due_amount` | `object \| null` | No | The currency and amount for a financial transaction, such as a balance or payment due. |
+| `gratuity` | `object \| null` | No | The currency and amount for a financial transaction, such as a balance or payment due. |
+| `payments` | `object \| null` | No | An array of payments registered against the invoice. |
+| `refunds` | `object \| null` | No | The invoicing refund details. Includes the refund type, date, amount, and method. |
+| `links` | `object[] \| null` | No | An array of request-related [HATEOAS links](/docs/api/reference/api-responses/#hateoas-links). |
+
+<AccordionGroup>
+<Accordion title="detail full type">
+
+```text
+{
+  reference?: string | null,
+  currency_code?: string | null,
+  note?: string | null,
+  terms_and_conditions?: string | null,
+  memo?: string | null,
+  attachments?: {
+    id?: string | null,
+    reference_url?: string | null,
+    content_type?: string | null,
+    create_time?: string | null,
+    size?: string | null
+  }[] | null,
+  invoice_number?: string | null,
+  invoice_date?: string | null,
+  payment_term?: {
+    term_type?: string | null,
+    due_date?: string | null
+  } | null,
+  metadata?: {
+    create_time?: string | null,
+    created_by?: string | null,
+    last_update_time?: string | null,
+    last_updated_by?: string | null,
+    cancel_time?: string | null,
+    cancelled_by?: string | null,
+    first_sent_time?: string | null,
+    last_sent_time?: string | null,
+    last_sent_by?: string | null,
+    created_by_flow?: string | null,
+    recipient_view_url?: string | null,
+    invoicer_view_url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invoicer full type">
+
+```text
+{
+  business_name?: string | null,
+  name?: {
+    prefix?: string | null,
+    given_name?: string | null,
+    surname?: string | null,
+    middle_name?: string | null,
+    suffix?: string | null,
+    alternate_full_name?: string | null,
+    full_name?: string | null
+  } | null,
+  address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    address_line_3?: string | null,
+    admin_area_4?: string | null,
+    admin_area_3?: string | null,
+    admin_area_2?: string | null,
+    admin_area_1?: string | null,
+    postal_code?: string | null,
+    country_code?: string | null,
+    address_details?: {
+      street_number?: string | null,
+      street_name?: string | null,
+      street_type?: string | null,
+      delivery_service?: string | null,
+      building_name?: string | null,
+      sub_building?: string | null
+    } | null
+  } | null,
+  email_address?: string | null,
+  phones?: {
+    country_code?: string | null,
+    national_number?: string | null,
+    extension_number?: string | null,
+    phone_type?: string | null
+  }[] | null,
+  website?: string | null,
+  tax_id?: string | null,
+  additional_notes?: string | null,
+  logo_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="primary_recipients full type">
+
+```text
+{
+  billing_info?: {
+    business_name?: string | null,
+    name?: {
+      prefix?: string | null,
+      given_name?: string | null,
+      surname?: string | null,
+      middle_name?: string | null,
+      suffix?: string | null,
+      alternate_full_name?: string | null,
+      full_name?: string | null
+    } | null,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      address_line_3?: string | null,
+      admin_area_4?: string | null,
+      admin_area_3?: string | null,
+      admin_area_2?: string | null,
+      admin_area_1?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null,
+      address_details?: {
+        street_number?: string | null,
+        street_name?: string | null,
+        street_type?: string | null,
+        delivery_service?: string | null,
+        building_name?: string | null,
+        sub_building?: string | null
+      } | null
+    } | null,
+    email_address?: string | null,
+    phones?: {
+      country_code?: string | null,
+      national_number?: string | null,
+      extension_number?: string | null,
+      phone_type?: string | null
+    }[] | null,
+    additional_info?: string | null,
+    language?: string | null
+  } | null,
+  shipping_info?: {
+    business_name?: string | null,
+    name?: {
+      prefix?: string | null,
+      given_name?: string | null,
+      surname?: string | null,
+      middle_name?: string | null,
+      suffix?: string | null,
+      alternate_full_name?: string | null,
+      full_name?: string | null
+    } | null,
+    address?: {
+      address_line_1?: string | null,
+      address_line_2?: string | null,
+      address_line_3?: string | null,
+      admin_area_4?: string | null,
+      admin_area_3?: string | null,
+      admin_area_2?: string | null,
+      admin_area_1?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null,
+      address_details?: {
+        street_number?: string | null,
+        street_name?: string | null,
+        street_type?: string | null,
+        delivery_service?: string | null,
+        building_name?: string | null,
+        sub_building?: string | null
+      } | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  quantity?: string | null,
+  unit_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  } | null,
+  tax?: {
+    name?: string | null,
+    percent?: string | null,
+    amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    tax_note?: string | null
+  } | null,
+  item_date?: string | null,
+  discount?: {
+    percent?: string | null,
+    amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null
+  } | null,
+  unit_of_measure?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="configuration full type">
+
+```text
+{
+  tax_calculated_after_discount?: boolean | null,
+  tax_inclusive?: boolean | null,
+  allow_tip?: boolean | null,
+  partial_payment?: {
+    allow_partial_payment?: boolean | null,
+    minimum_amount_due?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null
+  } | null,
+  has_conditional_rule?: boolean | null,
+  template_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  currency_code?: string | null,
+  value?: string | null,
+  breakdown?: {
+    item_total?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    discount?: {
+      invoice_discount?: {
+        percent?: string | null,
+        amount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null
+      } | null,
+      item_discount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null
+    } | null,
+    tax_total?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    shipping?: {
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null,
+      tax?: {
+        name?: string | null,
+        percent?: string | null,
+        amount?: {
+          currency_code?: string | null,
+          value?: string | null
+        } | null,
+        tax_note?: string | null
+      } | null
+    } | null,
+    custom?: {
+      label?: string | null,
+      amount?: {
+        currency_code?: string | null,
+        value?: string | null
+      } | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="due_amount full type">
+
+```text
+{
+  currency_code?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gratuity full type">
+
+```text
+{
+  currency_code?: string | null,
+  value?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="payments full type">
+
+```text
+{
+  paid_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  } | null,
+  transactions?: {
+    type?: string | null,
+    payment_id?: string | null,
+    payment_date?: string | null,
+    method?: string | null,
+    note?: string | null,
+    amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    shipping_info?: {
+      business_name?: string | null,
+      name?: {
+        prefix?: string | null,
+        given_name?: string | null,
+        surname?: string | null,
+        middle_name?: string | null,
+        suffix?: string | null,
+        alternate_full_name?: string | null,
+        full_name?: string | null
+      } | null,
+      address?: {
+        address_line_1?: string | null,
+        address_line_2?: string | null,
+        address_line_3?: string | null,
+        admin_area_4?: string | null,
+        admin_area_3?: string | null,
+        admin_area_2?: string | null,
+        admin_area_1?: string | null,
+        postal_code?: string | null,
+        country_code?: string | null,
+        address_details?: {
+          street_number?: string | null,
+          street_name?: string | null,
+          street_type?: string | null,
+          delivery_service?: string | null,
+          building_name?: string | null,
+          sub_building?: string | null
+        } | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="refunds full type">
+
+```text
+{
+  refund_amount?: {
+    currency_code?: string | null,
+    value?: string | null
+  } | null,
+  transactions?: {
+    type?: string | null,
+    refund_id?: string | null,
+    refund_date?: string | null,
+    amount?: {
+      currency_code?: string | null,
+      value?: string | null
+    } | null,
+    method?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null,
+  method?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

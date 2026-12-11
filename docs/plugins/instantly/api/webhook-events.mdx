@@ -1,0 +1,199 @@
+---
+title: "Instantly API: Webhook Events"
+sidebarTitle: "Webhook Events"
+description: "Instantly API reference for Webhook Events: 4 `instantly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Instantly API reference](/plugins/instantly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`webhookEvents.get`
+
+Get one webhook delivery with its payload and response
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.webhookEvents.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the requested item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the webhook event (UUID) |
+| `timestamp_created` | `string \| null` | No | Timestamp when the webhook event was created |
+| `timestamp_created_date` | `string \| null` | No | Date when the webhook event was created (for partitioning) |
+| `organization_id` | `string \| null` | No | Organization (workspace) UUID that owns this webhook event |
+| `payload` | `Record<string, any> \| null` | No | JSON payload that was sent/attempted to be sent |
+| `success` | `boolean \| null` | No | Whether the webhook call was successful |
+| `retry_count` | `number \| null` | No | Number of retry attempts made |
+| `will_retry` | `boolean \| null` | No | Whether the webhook will be retried |
+| `webhook_url` | `string \| null` | No | Target URL where the webhook was sent |
+| `status_code` | `number \| null` | No | HTTP status code received from the webhook endpoint (if any) |
+| `error_message` | `string \| null` | No | Error message if the webhook failed |
+| `timestamp_next_retry` | `string \| null` | No | Timestamp for the next retry attempt (if applicable) |
+| `retry_group_id` | `string \| null` | No | UUID for grouping retry attempts |
+| `retry_successful` | `boolean \| null` | No | Whether the retry was successful (for retry events) |
+| `lead_email` | `string \| null` | No | Email address of the lead associated with this webhook event |
+| `response_time_ms` | `number \| null` | No | Response time in milliseconds for the webhook call |
+
+
+
+---
+
+## getSummary
+
+`webhookEvents.getSummary`
+
+Totals and success rate of webhook deliveries, optionally in a date range
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.webhookEvents.getSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Inclusive start of the window (YYYY-MM-DD). |
+| `to` | `string` | No | Inclusive end of the window (YYYY-MM-DD). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_events` | `number \| null` | No | Total number of webhook events |
+| `successful_events` | `number \| null` | No | Total number of successful webhook events |
+| `failed_events` | `number \| null` | No | Total number of failed webhook events |
+| `success_rate` | `number \| null` | No | Percentage (0-100) of successful webhook calls |
+| `failure_rate` | `number \| null` | No | Percentage (0-100) of failed webhook calls |
+
+
+
+---
+
+## getSummaryByDate
+
+`webhookEvents.getSummaryByDate`
+
+Webhook delivery totals and success rate per day
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.webhookEvents.getSummaryByDate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Inclusive start of the window (YYYY-MM-DD). |
+| `to` | `string` | No | Inclusive end of the window (YYYY-MM-DD). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_starting_after` | `string \| null` | No | Pass as starting_after to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  date?: string | null,
+  total_events?: number | null,
+  successful_events?: number | null,
+  failed_events?: number | null,
+  success_rate?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhookEvents.list`
+
+List webhook deliveries with their payload, status code and retries; filter by success, date or search
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.webhookEvents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The number of items to return |
+| `starting_after` | `string` | No | The ID of the last item in the previous page - used for pagination. You can use the value of the `next_starting_after` field from the previous response. |
+| `success` | `boolean` | No | Filter by success status |
+| `from` | `string` | No | Inclusive start of the window (YYYY-MM-DD). |
+| `to` | `string` | No | Inclusive end of the window (YYYY-MM-DD). |
+| `search` | `string` | No | Search by exact webhook URL or lead email match |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_starting_after` | `string \| null` | No | Pass as starting_after to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  timestamp_created?: string | null,
+  timestamp_created_date?: string | null,
+  organization_id?: string | null,
+  payload?: Record<string, any> | null,
+  success?: boolean | null,
+  retry_count?: number | null,
+  will_retry?: boolean | null,
+  webhook_url?: string | null,
+  status_code?: number | null,
+  error_message?: string | null,
+  timestamp_next_retry?: string | null,
+  retry_group_id?: string | null,
+  retry_successful?: boolean | null,
+  lead_email?: string | null,
+  response_time_ms?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

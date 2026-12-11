@@ -1,0 +1,429 @@
+---
+title: "Teamleader Focus API: Calls"
+sidebarTitle: "Calls"
+description: "Teamleader Focus API reference for Calls: 6 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## complete
+
+`calls.complete`
+
+Mark a call as complete. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.calls.complete({ id: '6fac0bf0-e803-424e-af67-76863a3d7d16', call_outcome_id: '2b43633b-22d1-41b6-b87b-e1fd742325d4', outcome_summary: 'Called, but was not available' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `call_outcome_id` | `string` | No | — |
+| `outcome_summary` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`calls.create`
+
+Add a new call. Needs `participant`, `due_at`, `assignee`. Answers with the new record's `id` and `type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.calls.create({
+	participant: {
+		customer: { type: 'company', id: '2659dc4d-444b-4ced-b51c-b87591f604d7' },
+	},
+	due_at: '2016-02-04T16:00:00+00:00',
+	assignee: { type: 'user', id: '98b2863e-7b01-4232-82f5-ede1f0b9db22' },
+	description: 'Description of the call',
+	deal_id: 'f29abf48-337d-44b4-aad4-585f5277a456',
+	custom_fields: [{ id: 'bf6765de-56eb-40ec-ad14-9096c5dc5fe1', value: '092980616' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | — |
+| `participant` | `object` | Yes | — |
+| `due_at` | `string` | Yes | — |
+| `assignee` | `object` | Yes | — |
+| `deal_id` | `string` | No | — |
+| `custom_fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="participant full type">
+
+```text
+{
+  customer: {
+    type: contact | company,
+    id: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  type: string & user,
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  value?: string | number | string[] | boolean | {
+    id?: string,
+    type?: string & (company | contact | product | user)
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`calls.delete`
+
+Deletes a call. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.teamleader.api.calls.delete({ id: '6fac0bf0-e803-424e-af67-76863a3d7d16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`calls.get`
+
+Get information about a call. Needs `id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.calls.get({ id: '6fac0bf0-e803-424e-af67-76863a3d7d16' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    added_at?: string | null | null,
+    completed_at?: string | null | null,
+    participant?: {
+      customer?: {
+        id?: string | null,
+        type?: string | null
+      } | null | null,
+      contact?: {
+        id?: string | null,
+        type?: string | null
+      } | null | null
+    } | null | null,
+    description?: string | null | null,
+    outcome?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    outcome_summary?: string | null | null,
+    assignee?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    scheduled_at?: string | null,
+    status?: string | null,
+    deal?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    custom_fields?: {
+      definition?: {
+        type?: string | null,
+        id?: string | null
+      } | null,
+      value?: string | number | string[] | boolean | {
+        id?: string | null,
+        type?: string & string | null
+      } | null
+    }[] | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`calls.list`
+
+Get a list of calls. Takes `filter`, `page`. Filters: `scheduled_after`, `scheduled_before`, `relates_to`, `call_outcome_id`. Paged with `page.size` and `page.number`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.calls.list({
+	filter: {
+		scheduled_after: '2021-11-21',
+		scheduled_before: '2022-05-13',
+		relates_to: { id: '415fa7e0-e319-0952-b973-f067f2b49d56', type: 'company' },
+		call_outcome_id: '6bd20dd8-dc3f-0e68-8919-dee0be6efe55',
+	},
+	page: { size: 20, number: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `page` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  scheduled_after?: string,
+  scheduled_before?: string,
+  relates_to?: {
+    id?: string,
+    type?: string & string
+  },
+  call_outcome_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number & any,
+  number?: number & any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    added_at?: string | null | null,
+    participant?: {
+      customer?: {
+        id?: string | null,
+        type?: string | null
+      } | null | null,
+      contact?: {
+        id?: string | null,
+        type?: string | null
+      } | null | null
+    } | null | null,
+    description?: string | null | null,
+    outcome?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    outcome_summary?: string | null | null,
+    assignee?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null,
+    scheduled_at?: string | null,
+    status?: string | null,
+    deal?: {
+      id?: string | null,
+      type?: string | null
+    } | null | null
+  }[] | null,
+  meta?: {
+    page?: {
+      size?: number | null,
+      number?: number | null
+    } | null,
+    matches?: number | null
+  }& any | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`calls.update`
+
+Update a new call. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.calls.update({
+	id: '32665afd-1818-0ed3-9e18-a603a3a21b95',
+	description: 'Description of the call',
+	participant: {
+		customer: { type: 'company', id: '2659dc4d-444b-4ced-b51c-b87591f604d7' },
+	},
+	due_at: '2016-02-04T16:00:00+00:00',
+	assignee: { type: 'user', id: '98b2863e-7b01-4232-82f5-ede1f0b9db22' },
+	deal_id: 'f29abf48-337d-44b4-aad4-585f5277a456',
+	custom_fields: [{ id: 'bf6765de-56eb-40ec-ad14-9096c5dc5fe1', value: '092980616' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `participant` | `object` | No | — |
+| `due_at` | `string` | No | — |
+| `assignee` | `object` | No | — |
+| `deal_id` | `string \| null` | No | — |
+| `custom_fields` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="participant full type">
+
+```text
+{
+  customer?: {
+    type: contact | company,
+    id: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  type: string & user,
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id?: string,
+  value?: string | number | string[] | boolean | {
+    id?: string,
+    type?: string & (company | contact | product | user)
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+

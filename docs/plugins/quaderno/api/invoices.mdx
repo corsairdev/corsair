@@ -1,0 +1,737 @@
+---
+title: "Quaderno API: Invoices"
+sidebarTitle: "Invoices"
+description: "Quaderno API reference for Invoices: 8 `quaderno.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Quaderno API reference](/plugins/quaderno/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`invoices.create`
+
+Issues an invoice and **allocates a document number**, which is not recoverable: invoices cannot be deleted, only voided. Passing `payment_method` records a full payment immediately and marks it paid. Needs a `contact` id and at least one line item.
+
+**Risk:** `write`
+
+```ts
+await corsair.quaderno.api.invoices.create({ contact: { id: 78395726 }, items: [{ description: "Consulting hour", unit_price: 150 }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object` | Yes | The contact being billed, by id. Create one with contacts.create first. |
+| `items` | `object[]` | Yes | Line items. Quaderno caps a document at 200 lines. |
+| `currency` | `string` | No | — |
+| `issue_date` | `string` | No | ISO date, such as `2026-11-10`. Defaults to today. |
+| `due_date` | `string` | No | ISO date. |
+| `notes` | `string` | No | — |
+| `subject` | `string` | No | — |
+| `po_number` | `string` | No | — |
+| `payment_details` | `string` | No | — |
+| `tag_list` | `string[]` | No | — |
+| `payment_method` | `credit_card \| cash \| wire_transfer \| direct_debit \| check \| iou \| paypal \| offset \| other` | No | If set, a payment for the full amount is recorded on creation, marking the invoice paid immediately. |
+
+Consumes a document number, which cannot be freed. Pass `payment_method` to record a full payment at the same time.
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  description: string,
+  quantity?: number,
+  unit_price: string | number,
+  discount_rate?: string | number,
+  product_code?: string,
+  tax_1_name?: string,
+  tax_1_rate?: number,
+  tax_1_country?: string,
+  tax_1_region?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  id: number,
+  number?: string | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  currency?: string | null,
+  state?: string | null,
+  blocked?: boolean | null,
+  delivery_state?: string | null,
+  contact?: Record<string, any> | null,
+  items?: {
+    id?: number | null,
+    description?: string | null,
+    quantity?: number | null,
+    unit_price?: string | number | null,
+    discount_rate?: string | number | null,
+    product_code?: string | null,
+    total_amount?: string | number | null,
+    subtotal_cents?: number | null,
+    discount_cents?: number | null,
+    tax_1_name?: string | null,
+    tax_1_rate?: number | null,
+    tax_1_country?: string | null,
+    tax_1_region?: string | null
+  }[] | null,
+  payments?: {
+    id?: number | null,
+    date?: string | null,
+    amount?: string | number | null,
+    amount_cents?: number | null,
+    payment_method?: string | null,
+    processor?: string | null,
+    processor_id?: string | null,
+    created_at?: number | null
+  }[] | null,
+  taxes?: Record<string, any>[] | null,
+  subtotal_cents?: number | null,
+  discount_cents?: number | null,
+  total_cents?: number | null,
+  processor_fee_cents?: number | null,
+  notes?: string | null,
+  payment_details?: string | null,
+  subject?: string | null,
+  po_number?: string | null,
+  tag_list?: string[] | null,
+  secure_id?: string | null,
+  verification_code?: string | null,
+  verification_permalink?: string | null,
+  permalink?: string | null,
+  pdf?: string | null,
+  url?: string | null,
+  created_at?: number | null,
+  custom_metadata?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deliver
+
+`invoices.deliver`
+
+Sends the invoice by email to the address on file for its contact, using the account template. A **GET that mutates**, so it is a write here and never replayed: delivering twice emails twice. The contact needs a valid email. Answers no document, only `delivered: true`.
+
+**Risk:** `write`
+
+```ts
+await corsair.quaderno.api.invoices.deliver({ id: 181235103 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The invoice to email to its contact. |
+
+Sends to the address on file for the contact. Answers `delivered: true`; read the invoice again to see its delivery history.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delivered` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`invoices.get`
+
+One invoice with its lines, taxes and payments. An unknown id answers 401 rather than 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.quaderno.api.invoices.get({ id: 181235103 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  id: number,
+  number?: string | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  currency?: string | null,
+  state?: string | null,
+  blocked?: boolean | null,
+  delivery_state?: string | null,
+  contact?: Record<string, any> | null,
+  items?: {
+    id?: number | null,
+    description?: string | null,
+    quantity?: number | null,
+    unit_price?: string | number | null,
+    discount_rate?: string | number | null,
+    product_code?: string | null,
+    total_amount?: string | number | null,
+    subtotal_cents?: number | null,
+    discount_cents?: number | null,
+    tax_1_name?: string | null,
+    tax_1_rate?: number | null,
+    tax_1_country?: string | null,
+    tax_1_region?: string | null
+  }[] | null,
+  payments?: {
+    id?: number | null,
+    date?: string | null,
+    amount?: string | number | null,
+    amount_cents?: number | null,
+    payment_method?: string | null,
+    processor?: string | null,
+    processor_id?: string | null,
+    created_at?: number | null
+  }[] | null,
+  taxes?: Record<string, any>[] | null,
+  subtotal_cents?: number | null,
+  discount_cents?: number | null,
+  total_cents?: number | null,
+  processor_fee_cents?: number | null,
+  notes?: string | null,
+  payment_details?: string | null,
+  subject?: string | null,
+  po_number?: string | null,
+  tag_list?: string[] | null,
+  secure_id?: string | null,
+  verification_code?: string | null,
+  verification_permalink?: string | null,
+  permalink?: string | null,
+  pdf?: string | null,
+  url?: string | null,
+  created_at?: number | null,
+  custom_metadata?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+Invoices, newest first, as a bare array. Filter by date, state, contact or processor id, search with `q`, and page with `created_before`.
+
+**Risk:** `read`
+
+```ts
+await corsair.quaderno.api.invoices.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Search by invoice number, customer name or PO number. |
+| `date` | `string` | No | Issue-date range as two ISO dates joined by a comma, such as `2026-01-01,2026-12-31`. A range is required; a single date is not accepted. |
+| `state` | `string` | No | Only this state. Quaderno documents `outstanding`, `late`, `uncollectible` and `paid`. |
+| `contact` | `number` | No | Only this contact. |
+| `processor_id` | `string` | No | — |
+| `limit` | `number` | No | Records to return. Defaults to 25, maximum 100. |
+| `created_before` | `number` | No | Return records created before this object id, newest first. Pass the previous page’s last `id`; the response’s `next_created_before` carries it. |
+
+`date` takes a range, two ISO dates joined by a comma (`2026-01-01,2026-12-31`), not a single date.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoices` | `object[]` | Yes | — |
+| `next_created_before` | `number \| null` | Yes | The id to pass as `created_before` for the next page, or null when this is the last page. |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  id: number,
+  number?: string | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  currency?: string | null,
+  state?: string | null,
+  blocked?: boolean | null,
+  delivery_state?: string | null,
+  contact?: Record<string, any> | null,
+  items?: {
+    id?: number | null,
+    description?: string | null,
+    quantity?: number | null,
+    unit_price?: string | number | null,
+    discount_rate?: string | number | null,
+    product_code?: string | null,
+    total_amount?: string | number | null,
+    subtotal_cents?: number | null,
+    discount_cents?: number | null,
+    tax_1_name?: string | null,
+    tax_1_rate?: number | null,
+    tax_1_country?: string | null,
+    tax_1_region?: string | null
+  }[] | null,
+  payments?: {
+    id?: number | null,
+    date?: string | null,
+    amount?: string | number | null,
+    amount_cents?: number | null,
+    payment_method?: string | null,
+    processor?: string | null,
+    processor_id?: string | null,
+    created_at?: number | null
+  }[] | null,
+  taxes?: Record<string, any>[] | null,
+  subtotal_cents?: number | null,
+  discount_cents?: number | null,
+  total_cents?: number | null,
+  processor_fee_cents?: number | null,
+  notes?: string | null,
+  payment_details?: string | null,
+  subject?: string | null,
+  po_number?: string | null,
+  tag_list?: string[] | null,
+  secure_id?: string | null,
+  verification_code?: string | null,
+  verification_permalink?: string | null,
+  permalink?: string | null,
+  pdf?: string | null,
+  url?: string | null,
+  created_at?: number | null,
+  custom_metadata?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markUncollectible
+
+`invoices.markUncollectible`
+
+Marks an unpaid invoice as bad debt. Reversible by recording a payment later, unlike a void.
+
+**Risk:** `write`
+
+```ts
+await corsair.quaderno.api.invoices.markUncollectible({ id: 181235103 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  id: number,
+  number?: string | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  currency?: string | null,
+  state?: string | null,
+  blocked?: boolean | null,
+  delivery_state?: string | null,
+  contact?: Record<string, any> | null,
+  items?: {
+    id?: number | null,
+    description?: string | null,
+    quantity?: number | null,
+    unit_price?: string | number | null,
+    discount_rate?: string | number | null,
+    product_code?: string | null,
+    total_amount?: string | number | null,
+    subtotal_cents?: number | null,
+    discount_cents?: number | null,
+    tax_1_name?: string | null,
+    tax_1_rate?: number | null,
+    tax_1_country?: string | null,
+    tax_1_region?: string | null
+  }[] | null,
+  payments?: {
+    id?: number | null,
+    date?: string | null,
+    amount?: string | number | null,
+    amount_cents?: number | null,
+    payment_method?: string | null,
+    processor?: string | null,
+    processor_id?: string | null,
+    created_at?: number | null
+  }[] | null,
+  taxes?: Record<string, any>[] | null,
+  subtotal_cents?: number | null,
+  discount_cents?: number | null,
+  total_cents?: number | null,
+  processor_fee_cents?: number | null,
+  notes?: string | null,
+  payment_details?: string | null,
+  subject?: string | null,
+  po_number?: string | null,
+  tag_list?: string[] | null,
+  secure_id?: string | null,
+  verification_code?: string | null,
+  verification_permalink?: string | null,
+  permalink?: string | null,
+  pdf?: string | null,
+  url?: string | null,
+  created_at?: number | null,
+  custom_metadata?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recordPayment
+
+`invoices.recordPayment`
+
+Records a payment against an invoice; reaching the total marks it paid. This creates a real financial record, not a note.
+
+**Risk:** `write`
+
+```ts
+await corsair.quaderno.api.invoices.recordPayment({ id: 181235103, date: "2026-11-10", amount: 150, payment_method: "cash" });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `date` | `string` | Yes | ISO payment date, such as `2026-11-10`. |
+| `amount` | `string \| number` | Yes | Amount in major units. Reaching the total marks the invoice paid. |
+| `payment_method` | `credit_card \| cash \| wire_transfer \| direct_debit \| check \| iou \| paypal \| offset \| other` | Yes | — |
+| `reference` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payment` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payment full type">
+
+```text
+{
+  id?: number | null,
+  date?: string | null,
+  amount?: string | number | null,
+  amount_cents?: number | null,
+  payment_method?: string | null,
+  processor?: string | null,
+  processor_id?: string | null,
+  created_at?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`invoices.update`
+
+Changes an invoice. Only the fields you send are changed. An issued invoice is legally immutable: Quaderno then accepts only `notes`, `payment_details` and `tag_list`, so correct anything else by voiding it and issuing a new one.
+
+**Risk:** `write`
+
+```ts
+await corsair.quaderno.api.invoices.update({ id: 181235103, notes: "Paid by wire transfer" });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `contact` | `object` | No | The contact being billed, by id. Create one with contacts.create first. |
+| `items` | `object[]` | No | Line items. Quaderno caps a document at 200 lines. |
+| `currency` | `string` | No | — |
+| `issue_date` | `string` | No | ISO date, such as `2026-11-10`. Defaults to today. |
+| `due_date` | `string` | No | ISO date. |
+| `notes` | `string` | No | — |
+| `subject` | `string` | No | — |
+| `po_number` | `string` | No | — |
+| `payment_details` | `string` | No | — |
+| `tag_list` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="items full type">
+
+```text
+{
+  description: string,
+  quantity?: number,
+  unit_price: string | number,
+  discount_rate?: string | number,
+  product_code?: string,
+  tax_1_name?: string,
+  tax_1_rate?: number,
+  tax_1_country?: string,
+  tax_1_region?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  id: number,
+  number?: string | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  currency?: string | null,
+  state?: string | null,
+  blocked?: boolean | null,
+  delivery_state?: string | null,
+  contact?: Record<string, any> | null,
+  items?: {
+    id?: number | null,
+    description?: string | null,
+    quantity?: number | null,
+    unit_price?: string | number | null,
+    discount_rate?: string | number | null,
+    product_code?: string | null,
+    total_amount?: string | number | null,
+    subtotal_cents?: number | null,
+    discount_cents?: number | null,
+    tax_1_name?: string | null,
+    tax_1_rate?: number | null,
+    tax_1_country?: string | null,
+    tax_1_region?: string | null
+  }[] | null,
+  payments?: {
+    id?: number | null,
+    date?: string | null,
+    amount?: string | number | null,
+    amount_cents?: number | null,
+    payment_method?: string | null,
+    processor?: string | null,
+    processor_id?: string | null,
+    created_at?: number | null
+  }[] | null,
+  taxes?: Record<string, any>[] | null,
+  subtotal_cents?: number | null,
+  discount_cents?: number | null,
+  total_cents?: number | null,
+  processor_fee_cents?: number | null,
+  notes?: string | null,
+  payment_details?: string | null,
+  subject?: string | null,
+  po_number?: string | null,
+  tag_list?: string[] | null,
+  secure_id?: string | null,
+  verification_code?: string | null,
+  verification_permalink?: string | null,
+  permalink?: string | null,
+  pdf?: string | null,
+  url?: string | null,
+  created_at?: number | null,
+  custom_metadata?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## void
+
+`invoices.void`
+
+Reverses an invoice the way tax law requires. It cannot be deleted: voiding records an `offset` payment for the full amount and issues a credit note beside it. `void_reason` is required and the API answers 422 without it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.quaderno.api.invoices.void({ id: 181235103, void_reason: "Issued in error" });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `void_reason` | `string` | Yes | Why the invoice is being voided. Required: the API answers 422 `void_reason is required` without it. |
+| `void_description` | `string` | No | — |
+
+Voiding requires `void_reason`. It does not delete: the invoice stays and a credit note is issued beside it.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  id: number,
+  number?: string | null,
+  issue_date?: string | null,
+  due_date?: string | null,
+  currency?: string | null,
+  state?: string | null,
+  blocked?: boolean | null,
+  delivery_state?: string | null,
+  contact?: Record<string, any> | null,
+  items?: {
+    id?: number | null,
+    description?: string | null,
+    quantity?: number | null,
+    unit_price?: string | number | null,
+    discount_rate?: string | number | null,
+    product_code?: string | null,
+    total_amount?: string | number | null,
+    subtotal_cents?: number | null,
+    discount_cents?: number | null,
+    tax_1_name?: string | null,
+    tax_1_rate?: number | null,
+    tax_1_country?: string | null,
+    tax_1_region?: string | null
+  }[] | null,
+  payments?: {
+    id?: number | null,
+    date?: string | null,
+    amount?: string | number | null,
+    amount_cents?: number | null,
+    payment_method?: string | null,
+    processor?: string | null,
+    processor_id?: string | null,
+    created_at?: number | null
+  }[] | null,
+  taxes?: Record<string, any>[] | null,
+  subtotal_cents?: number | null,
+  discount_cents?: number | null,
+  total_cents?: number | null,
+  processor_fee_cents?: number | null,
+  notes?: string | null,
+  payment_details?: string | null,
+  subject?: string | null,
+  po_number?: string | null,
+  tag_list?: string[] | null,
+  secure_id?: string | null,
+  verification_code?: string | null,
+  verification_permalink?: string | null,
+  permalink?: string | null,
+  pdf?: string | null,
+  url?: string | null,
+  created_at?: number | null,
+  custom_metadata?: Record<string, any> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

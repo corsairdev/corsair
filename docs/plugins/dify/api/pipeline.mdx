@@ -1,0 +1,191 @@
+---
+title: "Dify API: Pipeline"
+sidebarTitle: "Pipeline"
+description: "Dify API reference for Pipeline: 3 `dify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dify API reference](/plugins/dify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listDatasourcePlugins
+
+`pipeline.listDatasourcePlugins`
+
+Returns the datasource nodes configured in the knowledge pipeline, each with the plugin it uses and the metadata needed to run it. Works only on a knowledge base built from a knowledge pipeline: a classic knowledge base gets 400 "Pipeline not found".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.pipeline.listDatasourcePlugins({ dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `is_published` | `boolean` | No | Whether to read nodes from the published pipeline version rather than the draft. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  credentials?: {
+    id?: string | null,
+    is_default?: boolean | null,
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  datasource_type?: string | null,
+  node_id?: string | null,
+  plugin_id?: string | null,
+  provider_name?: string | null,
+  title?: string | null,
+  user_input_variables?: {
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## run
+
+`pipeline.run`
+
+Runs the full knowledge pipeline over one or more datasources and returns once it finishes. Only `blocking` mode is available here; Dify also has a streaming (Server-Sent Events) mode, which this plugin does not read.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.pipeline.run({
+	dataset_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47',
+	inputs: {},
+	datasource_type: 'local_file',
+	datasource_info_list: [{ reference: '72fa9618-8f89-4a37-9b33-7e1178a24a67' }],
+	start_node_id: '1751336942081',
+	is_published: true,
+	response_mode: 'blocking',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string` | Yes | Knowledge base ID, from [List Knowledge Bases](https://docs.dify.ai/en/api-reference/knowledge-bases/list-knowledge-bases). For a scoped key, [copy the ID from the Dify URL](https://docs.dify.ai/en/api-reference/guides/knowledge#knowledge-base-id). |
+| `datasource_info_list` | `object[]` | Yes | List of datasource objects to process. The expected item structure depends on `datasource_type`. |
+| `datasource_type` | `local_file \| online_document \| website_crawl \| online_drive` | Yes | Type of the datasource. Determines which fields are expected in `datasource_info_list` items. |
+| `inputs` | `object` | Yes | Key-value pairs for pipeline input variables defined in the workflow. Pass `{}` if the pipeline has no input variables. |
+| `is_published` | `boolean` | Yes | Whether to run the published version of the pipeline instead of the current draft. Run the draft to test unpublished changes. |
+| `response_mode` | `blocking` | Yes | Response mode. Only `blocking` is available here: the call returns once generation finishes. On Dify Cloud a response that takes longer than about 100 seconds can be cut off by the edge proxy. |
+| `start_node_id` | `string` | Yes | ID of the node to start execution from, from [List Datasource Plugins](https://docs.dify.ai/en/api-reference/knowledge-pipeline/list-datasource-plugins). |
+
+<AccordionGroup>
+<Accordion title="datasource_info_list full type">
+
+```text
+(
+  {
+    name?: string,
+    reference: string
+  } | {
+    credential_id?: string,
+    page: {
+      page_id: string,
+      page_name?: string,
+      type: string
+    },
+    workspace_id: string
+  } | {
+    title?: string,
+    url: string
+  } | {
+    bucket?: string,
+    id: string,
+    name?: string,
+    type: file | folder
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="inputs full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## uploadFile
+
+`pipeline.uploadFile`
+
+Uploads a file for use in a knowledge pipeline. Use the returned `id` as the `reference` of a `local_file` item in Run Pipeline.
+
+**Risk:** `write`
+
+```ts
+await corsair.dify.api.pipeline.uploadFile({
+	file: { base64: 'IyBQcmljaW5nIEZBUQoKQW5udWFsIHBsYW5zIGFyZSBiaWxsZWQgb25jZSBhIHllYXIgYW5kIGNhbiBiZSBjYW5jZWxsZWQgYXQgYW55IHRpbWUuCg==', filename: 'pricing-faq.md', contentType: 'text/markdown' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | The file to upload, as one `multipart/form-data` part. Document files are capped at 15 MB by default. Self-hosted deployments adjust the limit with the `UPLOAD_FILE_SIZE_LIMIT` [environment variable](https://docs.dify.ai/en/self-host/deploy/configuration/environments). On Dify Cloud, Professional and Team plans raise the document cap to 50 MB. Images, audio, and video follow their own limits: 10 MB, 50 MB, and 100 MB by default. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null \| null` | No | Upload timestamp in ISO 8601 format. May be `null` while the record is being created. |
+| `created_by` | `string \| null` | No | ID of the user who uploaded the file. |
+| `extension` | `string \| null` | No | File extension. |
+| `id` | `string \| null` | No | Unique identifier of the uploaded file. |
+| `mime_type` | `string \| null \| null` | No | MIME type of the file. May be `null` if the upload did not include one. |
+| `name` | `string \| null` | No | Original file name. |
+| `size` | `number \| null` | No | File size in bytes. |
+
+
+
+---
+

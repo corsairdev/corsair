@@ -1,0 +1,250 @@
+---
+title: "Constant Contact API: Tags"
+sidebarTitle: "Tags"
+description: "Constant Contact API reference for Tags: 5 `constantcontact.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Constant Contact API reference](/plugins/constantcontact/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tags.create`
+
+Use this method to create a new tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.constantcontact.api.tags.create({ name: 'Facebook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Specify a unique name to use to identify the tag. Tag names must be at least one character in length and not more than 255 characters. |
+| `tag_source` | `string` | No | The source used to identify the contacts to tag. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_id` | `string \| null` | No | The ID that uniquely identifies a tag (UUID format) |
+| `name` | `string \| null` | No | The unique tag name. |
+| `contacts_count` | `number \| null` | No | The total number of contacts who are assigned this tag. |
+| `created_at` | `string \| null` | No | The system generated date and time when the tag was created (ISO-8601 format). |
+| `updated_at` | `string \| null` | No | The system generated date and time when the tag was last updated (ISO-8601 format). |
+| `tag_source` | `string \| null` | No | The source used to tag contacts. |
+
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Use this method to create an activity used to un-assign a tag from all assigned contacts and delete the tag.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.constantcontact.api.tags.delete({ tag_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_id` | `string` | Yes | The ID that uniquely identifies a tag in UUID format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activity_id` | `string \| null` | No | The ID that uniquely identifies the activity. |
+| `state` | `string \| null` | No | The processing state for the activity. |
+| `created_at` | `string \| null` | No | The system generated date and time that the resource was created, in ISO-8601 format. |
+| `updated_at` | `string \| null` | No | The system generated date and time that the resource was last updated, in ISO-8601 format. |
+| `percent_done` | `number \| null` | No | The percentage complete for the specified activity. |
+| `activity_errors` | `object[] \| null` | No | An array of error messages if errors occurred for a specified activity. The system returns an empty array if no errors occur. |
+| `status` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="activity_errors full type">
+
+```text
+{
+  message?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  items_total_count?: number | null,
+  items_completed_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`tags.get`
+
+Use this method to get tag details for a specified `tag_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.constantcontact.api.tags.get({ tag_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_id` | `string` | Yes | The ID that uniquely identifies a tag (UUID format). |
+| `include_count` | `boolean` | No | Use to include (`true`) or exclude (`false`) the total number of tagged contacts (`contacts_count`) from the results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_id` | `string \| null` | No | The ID that uniquely identifies a tag (UUID format) |
+| `name` | `string \| null` | No | The unique tag name. |
+| `contacts_count` | `number \| null` | No | The total number of contacts who are assigned this tag. |
+| `created_at` | `string \| null` | No | The system generated date and time when the tag was created (ISO-8601 format). |
+| `updated_at` | `string \| null` | No | The system generated date and time when the tag was last updated (ISO-8601 format). |
+| `tag_source` | `string \| null` | No | The source used to tag contacts. |
+
+
+
+---
+
+## list
+
+`tags.list`
+
+GET Details for All Tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.constantcontact.api.tags.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Use to specify the number of tag results (up to `500`) to display per page of output. The default is `50`. |
+| `include_count` | `boolean` | No | Returns the total number of contacts (`contacts_count`) to which a tag applies. |
+| `cursor` | `string` | No | Opaque cursor from the response's next link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[] \| null` | No | Lists all tags and provides tag details. |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  tag_id?: string | null,
+  name?: string | null,
+  contacts_count?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  tag_source?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  next?: {
+    href?: string | null,
+    next?: {
+      href?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tags.update`
+
+Use this method to rename an existing tag to a new unique tag name (`name`).
+
+**Risk:** `write`
+
+```ts
+await corsair.constantcontact.api.tags.update({ tag_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6', name: 'Facebook' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_id` | `string` | Yes | The system generated ID used to uniquely identify the tag that you want to rename (UUID format). |
+| `name` | `string` | Yes | The new tag name to use. The tag name must be unique. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_id` | `string \| null` | No | The ID that uniquely identifies a tag (UUID format) |
+| `name` | `string \| null` | No | The unique tag name. |
+| `contacts_count` | `number \| null` | No | The total number of contacts who are assigned this tag. |
+| `created_at` | `string \| null` | No | The system generated date and time when the tag was created (ISO-8601 format). |
+| `updated_at` | `string \| null` | No | The system generated date and time when the tag was last updated (ISO-8601 format). |
+| `tag_source` | `string \| null` | No | The source used to tag contacts. |
+
+
+
+---
+

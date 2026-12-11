@@ -1,0 +1,173 @@
+---
+title: "Serpstat API: Volume Checker"
+sidebarTitle: "Volume Checker"
+description: "Serpstat API reference for Volume Checker: 3 `serpstat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Serpstat API reference](/plugins/serpstat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTask
+
+`volumeChecker.addTask`
+
+The `SerpstatTaskProcedure.addKeywordListFreq` method sends keywords to volume parsing and returns a unique task key to be used for `SerpstatTaskProcedure.getTaskResult` to get parsing results. Keywords must be transferred as an array. &gt; **NOTE**: This API has separate billing, and credits for this API are not included in any available subscription plan and must be purchased separately. See [details](https://api-docs.serpstat.com/docs/serpstat-public-api/139902435d58c-serp-scraper-api) &gt; **Credits**: this method corresponds to specific limits. You will find conditions and price details [here](https://data.serpstat.com/api-keyword-volume-checker/).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.serpstat.api.volumeChecker.addTask({
+	keywords: ['iphone', 'iphone X', 'iphone 10', 'iphone 11', 'iphone 12', 'iphone 13'],
+	typeId: 1,
+	seId: 1,
+	regionId: 2840,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keywords` | `string[]` | Yes | Keywords to get metrics (max 50000) |
+| `regionId` | `number` | Yes | Region or city identifier. Refer to the full list of region ids: google-regions.csv (CSV, ~5.8 MB), also as a [Google Sheet](https://docs.google.com/spreadsheets/d/1g9dm3n55eE6ozR3qT7m4cDyGey6oO-PsjtHGMrWVeIs/edit?gid=75443986#gid=75443986) Country IDs can also be fetched with [`RtApiProcedure.getCountries`](https://api-docs.serpstat.com/api/ranktracker/getCountries) (free): its `location_id` is the `regionId` (Ukraine — `2804`, United States — `2840`). Example: `21176`(Texas) |
+| `typeId` | `number` | No | Device type identifier * **1** — Desktop * **2** — Mobile |
+| `seId` | `1` | No | Search engine identifier * **1** — Google |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `any \| null` | No | Query id to get parsing results with `SerpstatTaskProcedure.getTaskResult` |
+| `accepted` | `any \| null` | No | Total number of keywords set for parsing excluding blocked |
+| `duplicates_cleaned` | `any \| null` | No | The number of duplicated keywords that have been cleared, the credits for them will not be charged. |
+| `blocked` | `object[] \| null` | No | Array with blocked keywords. Credits are not charged. |
+
+<AccordionGroup>
+<Accordion title="blocked full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTaskResult
+
+`volumeChecker.getTaskResult`
+
+The `SerpstatTaskProcedure.getTaskResult` method brings in volume parsing results using `taskId` which was obtained with `SerpstatTaskProcedure.addKeywordListFreq`. &gt; **Credits**: This method doesn't spend API credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.volumeChecker.getTaskResult({ taskId: 'aa28e2a5-a81c-43c9-b441-50d82e8e182e', page: 1, pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Query id to get parsing results with `SerpstatTaskProcedure.getTaskResult` |
+| `page` | `number` | No | Page number |
+| `pageSize` | `number` | No | Number of results per a page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `any \| null` | No | Total number of keywords for a task excluding blocked and duplicates |
+| `page` | `any \| null` | No | Ordinal number of results page |
+| `pageSize` | `any \| null` | No | Number of results found on a page |
+| `taskMeta` | `object \| null` | No | — |
+| `keywords` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="taskMeta full type">
+
+```text
+{
+  typeId?: any | null,
+  seId?: any | null,
+  regionId?: any | null,
+  match?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="keywords full type">
+
+```text
+{
+  keyword?: any | null,
+  keyword.raw?: any | null,
+  status?: any | null,
+  cost?: any | null,
+  searchVolume?: any | null,
+  competition?: any | null,
+  searchVolumeHistory?: {
+    date?: any | null,
+    value?: any | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTaskStatus
+
+`volumeChecker.getTaskStatus`
+
+The `SerpstatTaskProcedure.getTaskStatus` method helps to obtain a position's check status with `taskId` by `SerpstatTaskProcedure.addKeywordListFreq`. &gt; **Credits**: This method doesn't spend API credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.volumeChecker.getTaskStatus({ taskId: 'aa28e2a5-a81c-43c9-b441-50d82e8e182e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string` | Yes | Query id to get parsing results with `SerpstatTaskProcedure.getTaskResult` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalKeywords` | `any \| null` | No | Total number of keywords in a task flagged for position checking |
+| `keywordsStatusCount` | `object[] \| null` | No | Array with statuses |
+| `progress` | `any \| null` | No | Task progress. Total keywords ratio in a task to the number of keywords with 2-4 status (percentage) |
+
+<AccordionGroup>
+<Accordion title="keywordsStatusCount full type">
+
+```text
+{
+  status?: any | null,
+  count?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

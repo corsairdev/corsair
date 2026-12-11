@@ -1,0 +1,140 @@
+---
+title: "PredictLeads API: Account"
+sidebarTitle: "Account"
+description: "PredictLeads API reference for Account: 2 `predictleads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PredictLeads API reference](/plugins/predictleads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getUsage
+
+`account.getUsage`
+
+Get API access information.
+
+**Risk:** `read`
+
+```ts
+await corsair.predictleads.api.account.getUsage({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Meta information about `ApiAccess` object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    status?: string | null,
+    display_name?: string | null | null,
+    dataset_names?: string[] | null,
+    expires_on?: string | null | null,
+    meter?: {
+      monthly_credits_user_induced_limit?: number | null | null,
+      monthly_credits_used?: number | null
+    } | null,
+    subscription?: {
+      plan?: string | null,
+      monthly_credits_quota?: number | null,
+      monthly_credits_used?: number | null,
+      credit_balance?: number | null | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  schema_version?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsageLogs
+
+`account.listUsageLogs`
+
+Returns a paginated list of API access log entries for the current subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.predictleads.api.account.listUsageLogs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requested_at_from` | `string` | No | Only return `ApiAccessLogs` requested after the given date (ISO 8601). |
+| `requested_at_until` | `string` | No | Only return `ApiAccessLogs` requested before the given date (ISO 8601). |
+| `page` | `number` | No | Page number of shown items. &lt;br&gt; **NOTE**: If the parameter is not provided, the meta property `count` will be omitted from response for performance reasons. |
+| `limit` | `number` | No | Limit the number of shown items per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | Meta information about `ApiAccessLogs` object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    requested_at?: string | null,
+    request_params?: {
+    } | null,
+    request_path?: string | null,
+    response_code?: number | null,
+    credits_used?: number | null | null,
+    duration?: number | null | null,
+    source?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  schema_version?: string | null,
+  record_state?: string | null,
+  count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,397 @@
+---
+title: "PlanetScale API: Bouncers"
+sidebarTitle: "Bouncers"
+description: "PlanetScale API reference for Bouncers: 4 `planetscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PlanetScale API reference](/plugins/planetscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`bouncers.create`
+
+Create a bouncer (POST /organizations/&#123;organization&#125;/databases/&#123;database&#125;/branches/&#123;branch&#125;/bouncers).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planetscale.api.bouncers.create({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `name` | `string` | No | The bouncer name |
+| `target` | `string` | No | The type of server the bouncer targets |
+| `bouncer_size` | `string` | No | The size SKU for the bouncer |
+| `replicas_per_cell` | `number` | No | The number of replica servers per cell |
+| `dedicated_read_replica_id` | `string` | No | The ID of the dedicated read replica where the bouncer should run |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the bouncer |
+| `name` | `string \| null` | No | The name of the bouncer |
+| `sku` | `object \| null` | No | — |
+| `target` | `string \| null` | No | The instance type the bouncer targets |
+| `replicas_per_cell` | `number \| null` | No | The count of replicas in each cell |
+| `created_at` | `string \| null` | No | When the bouncer was created |
+| `updated_at` | `string \| null` | No | When the bouncer was updated |
+| `deleted_at` | `string \| null \| null` | No | When the bouncer was deleted |
+| `actor` | `object \| null` | No | — |
+| `branch` | `object \| null` | No | — |
+| `parameters` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sku full type">
+
+```text
+{
+  name?: string | null,
+  display_name?: string | null,
+  cpu?: string | null,
+  ram?: number | null,
+  sort_order?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+  id?: string | null,
+  display_name?: string | null,
+  avatar_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  id?: string | null | null,
+  name?: string | null,
+  display_name?: string | null,
+  namespace?: string | null,
+  advanced?: boolean | null,
+  internal?: boolean | null,
+  category?: string | null | null,
+  description?: string | null,
+  parameter_type?: string | null,
+  default_value?: string | null | null,
+  disabled?: boolean | null,
+  requires_update?: string | null | null,
+  value?: string | null | null,
+  required?: boolean | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  restart?: boolean | null,
+  max?: string | null | null,
+  min?: string | null | null,
+  options?: string[] | null | null,
+  units?: string[] | null | null,
+  url?: string | null,
+  actor?: {
+    id?: string | null,
+    display_name?: string | null,
+    avatar_url?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`bouncers.delete`
+
+Delete a bouncer (DELETE /organizations/&#123;organization&#125;/databases/&#123;database&#125;/branches/&#123;branch&#125;/bouncers/&#123;bouncer&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.planetscale.api.bouncers.delete({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	bouncer: 'orders-pool',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `bouncer` | `string` | Yes | The name of the bouncer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PlanetScale accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`bouncers.get`
+
+Get a bouncer (GET /organizations/&#123;organization&#125;/databases/&#123;database&#125;/branches/&#123;branch&#125;/bouncers/&#123;bouncer&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.bouncers.get({
+	organization: 'myorg',
+	database: 'bookstore',
+	branch: 'main',
+	bouncer: 'orders-pool',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `bouncer` | `string` | Yes | The name of the bouncer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the bouncer |
+| `name` | `string \| null` | No | The name of the bouncer |
+| `sku` | `object \| null` | No | — |
+| `target` | `string \| null` | No | The instance type the bouncer targets |
+| `replicas_per_cell` | `number \| null` | No | The count of replicas in each cell |
+| `created_at` | `string \| null` | No | When the bouncer was created |
+| `updated_at` | `string \| null` | No | When the bouncer was updated |
+| `deleted_at` | `string \| null \| null` | No | When the bouncer was deleted |
+| `actor` | `object \| null` | No | — |
+| `branch` | `object \| null` | No | — |
+| `parameters` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sku full type">
+
+```text
+{
+  name?: string | null,
+  display_name?: string | null,
+  cpu?: string | null,
+  ram?: number | null,
+  sort_order?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+  id?: string | null,
+  display_name?: string | null,
+  avatar_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parameters full type">
+
+```text
+{
+  id?: string | null | null,
+  name?: string | null,
+  display_name?: string | null,
+  namespace?: string | null,
+  advanced?: boolean | null,
+  internal?: boolean | null,
+  category?: string | null | null,
+  description?: string | null,
+  parameter_type?: string | null,
+  default_value?: string | null | null,
+  disabled?: boolean | null,
+  requires_update?: string | null | null,
+  value?: string | null | null,
+  required?: boolean | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  restart?: boolean | null,
+  max?: string | null | null,
+  min?: string | null | null,
+  options?: string[] | null | null,
+  units?: string[] | null | null,
+  url?: string | null,
+  actor?: {
+    id?: string | null,
+    display_name?: string | null,
+    avatar_url?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`bouncers.list`
+
+List bouncers (GET /organizations/&#123;organization&#125;/databases/&#123;database&#125;/branches/&#123;branch&#125;/bouncers).
+
+**Risk:** `read`
+
+```ts
+await corsair.planetscale.api.bouncers.list({ organization: 'myorg', database: 'bookstore', branch: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization` | `string` | Yes | Organization name slug from `list_organizations`. Example: `acme`. |
+| `database` | `string` | Yes | Database name slug from `list_databases`. Example: `app-db`. |
+| `branch` | `string` | Yes | Branch name from `list_branches`. Example: `main`. |
+| `page` | `number` | No | If provided, specifies the page offset of returned results |
+| `per_page` | `number` | No | If provided, specifies the number of returned results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The response type. Always "list" for paginated responses. |
+| `current_page` | `number \| null` | No | The current page number |
+| `per_page` | `number \| null` | No | The maximum number of results per page |
+| `next_page` | `number \| null \| null` | No | The next page number, or null when this is the last page |
+| `next_page_url` | `string \| null \| null` | No | The next page of results, or null when this is the last page |
+| `prev_page` | `number \| null \| null` | No | The previous page number, or null when this is the first page |
+| `prev_page_url` | `string \| null \| null` | No | The previous page of results, or null when this is the first page |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  sku?: {
+    name?: string | null,
+    display_name?: string | null,
+    cpu?: string | null,
+    ram?: number | null,
+    sort_order?: number | null
+  } | null,
+  target?: string | null,
+  replicas_per_cell?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null | null,
+  actor?: {
+    id?: string | null,
+    display_name?: string | null,
+    avatar_url?: string | null
+  } | null,
+  branch?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    deleted_at?: string | null | null
+  } | null,
+  parameters?: {
+    id?: string | null | null,
+    name?: string | null,
+    display_name?: string | null,
+    namespace?: string | null,
+    advanced?: boolean | null,
+    internal?: boolean | null,
+    category?: string | null | null,
+    description?: string | null,
+    parameter_type?: string | null,
+    default_value?: string | null | null,
+    disabled?: boolean | null,
+    requires_update?: string | null | null,
+    value?: string | null | null,
+    required?: boolean | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    restart?: boolean | null,
+    max?: string | null | null,
+    min?: string | null | null,
+    options?: string[] | null | null,
+    units?: string[] | null | null,
+    url?: string | null,
+    actor?: {
+      id?: string | null,
+      display_name?: string | null,
+      avatar_url?: string | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

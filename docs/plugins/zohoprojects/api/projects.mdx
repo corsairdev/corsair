@@ -1,0 +1,779 @@
+---
+title: "Zoho Projects API: Projects"
+sidebarTitle: "Projects"
+description: "Zoho Projects API reference for Projects: 8 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Create a new project in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.projects.create({ portal_id: '123456789', name: 'Website launch' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `name` | `string` | Yes | Enter the project name. |
+| `description` | `string` | No | Enter the project description. |
+| `project_type` | `active \| template` | No | Enter the project type. Accepted values : &lt;code&gt;active&lt;/code&gt;,&lt;code&gt;template&lt;/code&gt; |
+| `owner` | `object` | No | Enter the project owner. |
+| `is_public_project` | `boolean` | No | Specify whether the project is public. Accepted values : true or false |
+| `start_date` | `string` | No | Enter the start date of the project (YYYY-MM-DD). |
+| `end_date` | `string` | No | Enter the end date of the project (YYYY-MM-DD). |
+| `status` | `object` | No | Enter the status of the project. |
+| `layout` | `object` | No | Enter the project layout details. |
+| `added_via` | `web \| api` | No | Enter the source from which the project is added. Accepted values : &lt;code&gt;web&lt;/code&gt;,&lt;code&gt;api&lt;/code&gt; |
+| `is_rollup_project` | `boolean` | No | Specify whether the project is roll-up project. Accepted values : true or false |
+| `budget_info` | `object` | No | Enter the project budget details. |
+| `project_group` | `object` | No | Enter the project group details. |
+| `sub_module_settings` | `object` | No | Specify the sub-module settings, to declare sub-module related configurations. |
+| `tags` | `object[]` | No | Enter the tags for the project. |
+| `copy_from` | `number` | No | Enter the template ID or existing project ID that this new project should be copied from. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `business_hours_id` | `string` | No | Enter the business hours ID. You can obtain it from the [Get Business Hours API](setup/business_hours#setup-business_hours-get_business_hours) (the "id" field in the response). |
+| `<field_name>` | `string` | No | Enter the value for a project custom field. Replace `<field_name>` with the custom field's API name in snake_case, as listed in the [Custom Fields Guide](/guides/custom-fields). Note: The type is shown as `String` by default since most basic custom fields accept string values. The actual expected value format and input structure depend on the custom field type. Refer to the [Custom Fields Guide](/guides/custom-fields) for details. |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  zpuid: string
+}
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="layout full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="budget_info full type">
+
+```text
+{
+  billing_method?: project_hours | staff_hours | fixed_cost | issue_hours | task_or_issue_hours,
+  budget_type?: none | based_on_project | based_on_milestone | based_on_task | based_on_user,
+  tracking_method?: project_hours | staff_hours | issue_hours | task_or_issue_hours,
+  currency?: string,
+  cost_budget?: {
+    amount?: number
+  },
+  hourly_budget?: string,
+  rate_per_hour?: {
+    amount?: number
+  },
+  cost_budget_threshold?: {
+    amount?: number
+  },
+  hourly_budget_threshold?: string,
+  fixed_cost?: {
+    amount?: number
+  },
+  cost_per_hour?: {
+    amount?: number
+  },
+  revenue_budget?: {
+    amount?: number
+  },
+  budget_threshold?: {
+    amount?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="project_group full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="sub_module_settings full type">
+
+```text
+{
+  sub_module_layouts_configuration?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  add?: {
+    id?: string
+  }[],
+  remove?: {
+    id?: string
+  }[],
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Remove a project from the trash permanently.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.projects.delete({ portal_id: '123456789', project_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`projects.get`
+
+Retrieve details of a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.projects.get({ portal_id: '123456789', project_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getAssociatedModules
+
+`projects.getAssociatedModules`
+
+Get Project Associated Modules Details.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.projects.getAssociatedModules({ portal_id: '123456789', project_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="modules full type">
+
+```text
+{
+  module_id?: string | null,
+  module_name?: string | null,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projects.list`
+
+Retrieve a list of all projects from the Zoho Projects portal.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.projects.list({
+	portal_id: '123456789',
+	page: 1,
+	per_page: 25,
+	filter: {
+		criteria: [{
+			field_name: 'name',
+			criteria_condition: 'contains',
+			value: ['launch'],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+| `filter` | `object` | No | Enter the filter criteria to retrieve specific projects. The filter is a JSON object containing a list of conditions (criteria) and a logical pattern that defines how those conditions are combined. |
+| `sort_by` | `string` | No | Specify the sort order for the results. Use the field API name wrapped in ASC() for ascending or DESC() for descending order. For example: ASC(start_date) to sort by start date ascending, DESC(created_time) to sort by creation time descending. |
+| `view_id` | `string` | No | The ID of a saved custom view to apply. When provided, the saved view's filter criteria, columns, and sort order are applied. If a filter is also provided, the filter conditions are combined (AND) with the custom view's criteria. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  criteria?: {
+    cfid?: number,
+    field_name?: string,
+    criteria_condition?: string,
+    value?: string[],
+    relative_columns?: {
+      cfid?: number,
+      field_name?: string,
+      offset?: number,
+      unit?: string,
+      prior?: string
+    }[]
+  }[],
+  pattern?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## restoreAProject
+
+`projects.restoreAProject`
+
+Restore a project from the trash.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.projects.restoreAProject({ portal_id: '123456789', project_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## trashAProject
+
+`projects.trashAProject`
+
+Move a project to the trash.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.projects.trashAProject({ portal_id: '123456789', project_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Modify details of an existing project.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.projects.update({ portal_id: '123456789', project_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `name` | `string` | No | Enter the Project name. |
+| `description` | `string` | No | Enter the project description. |
+| `project_type` | `active \| template \| archived` | No | Enter the project type. Accepted values : &lt;code&gt;active&lt;/code&gt;,&lt;code&gt;template&lt;/code&gt;,&lt;code&gt;archived&lt;/code&gt; |
+| `owner` | `object` | No | Enter the project owner. |
+| `is_public_project` | `boolean` | No | Specify whether the project is public. Accepted values : true or false |
+| `start_date` | `string` | No | Enter the start date of the project (YYYY-MM-DD). |
+| `end_date` | `string` | No | Enter the end date of the project (YYYY-MM-DD). |
+| `completed_time` | `string` | No | Enter the completed time of the project |
+| `status` | `object` | No | Enter the status of the project. |
+| `layout` | `object` | No | Enter the project layout details. |
+| `added_via` | `web \| api` | No | Enter the source from which the project is added. Accepted values : &lt;code&gt;web&lt;/code&gt;,&lt;code&gt;api&lt;/code&gt; |
+| `is_rollup_project` | `boolean` | No | Specify whether the project is rollup project. Accepted values : true or false |
+| `budget_info` | `object` | No | Enter the project budget details. |
+| `project_group` | `object` | No | Enter the project group details |
+| `tags` | `object[]` | No | Enter the tags for the project. |
+| `color` | `string` | No | Enter the color of the project. |
+| `business_hours_id` | `string` | No | Enter the business hours ID. You can obtain it from the [Get Business Hours API](setup/business_hours#setup-business_hours-get_business_hours) (the "id" field in the response). |
+| `<field_name>` | `string` | No | Enter the value for a project custom field. Replace `<field_name>` with the custom field's API name in snake_case, as listed in the [Custom Fields Guide](/guides/custom-fields). Note: The type is shown as `String` by default since most basic custom fields accept string values. The actual expected value format and input structure depend on the custom field type. Refer to the [Custom Fields Guide](/guides/custom-fields) for details. |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  zpuid: string
+}
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="layout full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="budget_info full type">
+
+```text
+{
+  billing_method?: project_hours | staff_hours | fixed_cost | issue_hours | task_or_issue_hours,
+  budget_type?: none | based_on_project | based_on_milestone | based_on_task | based_on_user,
+  tracking_method?: project_hours | staff_hours | issue_hours | task_or_issue_hours,
+  currency?: string,
+  cost_budget?: {
+    amount?: number
+  },
+  hourly_budget?: string,
+  rate_per_hour?: {
+    amount?: number
+  },
+  cost_budget_threshold?: {
+    amount?: number
+  },
+  hourly_budget_threshold?: string,
+  fixed_cost?: {
+    amount?: number
+  },
+  cost_per_hour?: {
+    amount?: number
+  },
+  revenue_budget?: {
+    amount?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="project_group full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  add?: {
+    id?: string
+  }[],
+  remove?: {
+    id?: string
+  }[],
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `key` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `project_type` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `is_public_project` | `boolean \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `completed_time` | `string \| null` | No | — |
+| `is_strict_project` | `boolean \| null` | No | — |
+| `created_time` | `string \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `modified_time` | `string \| null` | No | — |
+| `updated_by` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `layout` | `object \| null` | No | — |
+| `business_hours_id` | `string \| null` | No | — |
+| `is_rollup_project` | `boolean \| null` | No | — |
+| `budget_info` | `object \| null` | No | — |
+| `project_group` | `object \| null` | No | — |
+| `percent_complete` | `number \| null` | No | — |
+| `tasks` | `object \| null` | No | — |
+| `issues` | `object \| null` | No | — |
+| `milestones` | `object \| null` | No | — |
+| `is_completed` | `boolean \| null` | No | — |
+| `date_std_lay_proj` | `string \| null` | No | — |
+| `single_line_test_1446` | `string \| null` | No | — |
+| `check_box_sample_11sep` | `boolean \| null` | No | — |
+| `is_equal_no_of_unit_and_cost_formula` | `boolean \| null` | No | — |
+| `check_box_19sep_cview_lay` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  zuid?: number | null,
+  zpuid?: string | null,
+  name?: string | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  full_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  zuid?: number | null,
+  zpuid?: string | null,
+  name?: string | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  full_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updated_by full type">
+
+```text
+{
+  zuid?: number | null,
+  zpuid?: string | null,
+  name?: string | null,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  full_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  color?: string | null,
+  color_hexcode?: string | null,
+  is_closed_type?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="layout full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  is_default?: boolean | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="budget_info full type">
+
+```text
+{
+  billing_method?: string | null,
+  budget_type?: string | null,
+  currency?: string | null,
+  cost_budget?: {
+    currency_code?: string | null,
+    formatted_amount?: string | null,
+    amount?: number | null
+  } | null,
+  hourly_budget?: string | null,
+  rate_per_hour?: {
+    currency_code?: string | null,
+    formatted_amount?: string | null,
+    amount?: number | null
+  } | null,
+  cost_budget_threshold?: {
+    currency_code?: string | null,
+    formatted_amount?: string | null,
+    amount?: number | null
+  } | null,
+  hourly_budget_threshold?: string | null,
+  fixed_cost?: {
+    currency_code?: string | null,
+    formatted_amount?: string | null,
+    amount?: number | null
+  } | null,
+  tracking_method?: string | null,
+  cost_per_hour?: {
+    currency_code?: string | null,
+    formatted_amount?: string | null,
+    amount?: number | null
+  } | null,
+  revenue_budget?: {
+    currency_code?: string | null,
+    formatted_amount?: string | null,
+    amount?: number | null
+  } | null,
+  planned_cost?: {
+    currency_code?: string | null,
+    formatted_amount?: string | null,
+    amount?: number | null
+  } | null,
+  actual_cost?: {
+    currency_code?: string | null,
+    formatted_amount?: string | null,
+    amount?: number | null
+  } | null,
+  forecasted_cost?: {
+    currency_code?: string | null,
+    formatted_amount?: string | null,
+    amount?: number | null
+  } | null,
+  planned_hours?: string | null,
+  actual_hours?: string | null,
+  remaining_hours?: string | null,
+  forecasted_hours?: string | null,
+  planned_value?: {
+    currency_code?: string | null,
+    formatted_amount?: string | null,
+    amount?: number | null
+  } | null,
+  earned_value?: {
+    currency_code?: string | null,
+    formatted_amount?: string | null,
+    amount?: number | null
+  } | null,
+  schedule_variance?: {
+    currency_code?: string | null,
+    formatted_amount?: string | null,
+    amount?: number | null
+  } | null,
+  cost_variance?: {
+    currency_code?: string | null,
+    formatted_amount?: string | null,
+    amount?: number | null
+  } | null,
+  bcy_planned_cost?: {
+    currency_code?: string | null,
+    formatted_amount?: string | null,
+    amount?: number | null
+  } | null,
+  bcy_actual_cost?: {
+    currency_code?: string | null,
+    formatted_amount?: string | null,
+    amount?: number | null
+  } | null,
+  bcy_forecasted_cost?: {
+    currency_code?: string | null,
+    formatted_amount?: string | null,
+    amount?: number | null
+  } | null,
+  bcy_planned_value?: {
+    currency_code?: string | null,
+    formatted_amount?: string | null,
+    amount?: number | null
+  } | null,
+  bcy_earned_value?: {
+    currency_code?: string | null,
+    formatted_amount?: string | null,
+    amount?: number | null
+  } | null,
+  planned_revenue?: {
+    currency_code?: string | null,
+    formatted_amount?: string | null,
+    amount?: number | null
+  } | null,
+  actual_revenue?: {
+    currency_code?: string | null,
+    formatted_amount?: string | null,
+    amount?: number | null
+  } | null,
+  forecasted_revenue?: {
+    currency_code?: string | null,
+    formatted_amount?: string | null,
+    amount?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="project_group full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  open_count?: number | null,
+  closed_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="issues full type">
+
+```text
+{
+  open_count?: number | null,
+  closed_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="milestones full type">
+
+```text
+{
+  open_count?: number | null,
+  closed_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

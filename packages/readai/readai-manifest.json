@@ -1,0 +1,473 @@
+{
+  "source": "https://support.read.ai/hc/en-us/articles/49381161088659-API-Reference",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "meetings.get",
+      "method": "GET",
+      "path": "/meetings/{id}",
+      "tag": "Other",
+      "summary": "Retrieve a Meeting",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 26,
+            "maxLength": 26,
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "The meeting's ULID.",
+            "x-corsair-in": "path"
+          },
+          "expand": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "summary",
+                "chapter_summaries",
+                "action_items",
+                "key_questions",
+                "topics",
+                "transcript",
+                "metrics"
+              ]
+            },
+            "description": "Fields to add to the answer (`expand[]`), any of `summary`, `chapter_summaries`, `action_items`, `key_questions`, `topics`, `transcript`, `metrics`.",
+            "x-corsair-in": "query",
+            "x-corsair-name": "expand[]"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Meeting"
+      }
+    },
+    {
+      "id": "meetings.getLive",
+      "method": "GET",
+      "path": "/meetings/{id}/live",
+      "tag": "Other",
+      "summary": "Retrieve a Live Meeting",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 26,
+            "maxLength": 26,
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "The meeting's ULID.",
+            "x-corsair-in": "path"
+          },
+          "start_time_ms_gt": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Return live data where start_time_ms is greater than this value.",
+            "x-corsair-in": "query",
+            "x-corsair-name": "start_time_ms.gt"
+          },
+          "start_time_ms_gte": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Return live data where start_time_ms is greater than or equal to this value.",
+            "x-corsair-in": "query",
+            "x-corsair-name": "start_time_ms.gte"
+          },
+          "expand": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": ["transcript", "chapter_summaries"]
+            },
+            "description": "Fields to add to the answer (`expand[]`), any of `transcript`, `chapter_summaries`. Only these two are available for live meetings.",
+            "x-corsair-in": "query",
+            "x-corsair-name": "expand[]"
+          }
+        },
+        "required": ["id"]
+      },
+      "output": {
+        "$ref": "Meeting"
+      }
+    },
+    {
+      "id": "meetings.list",
+      "method": "GET",
+      "path": "/meetings",
+      "tag": "Other",
+      "summary": "List Meetings",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Number of results to return. Default 10, max 10.",
+            "x-corsair-in": "query"
+          },
+          "start_time_ms_gt": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Return meetings where start_time_ms is greater than this value.",
+            "x-corsair-in": "query",
+            "x-corsair-name": "start_time_ms.gt"
+          },
+          "start_time_ms_gte": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Return meetings where start_time_ms is greater than or equal to this value.",
+            "x-corsair-in": "query",
+            "x-corsair-name": "start_time_ms.gte"
+          },
+          "start_time_ms_lt": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Return meetings where start_time_ms is less than this value.",
+            "x-corsair-in": "query",
+            "x-corsair-name": "start_time_ms.lt"
+          },
+          "start_time_ms_lte": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Return meetings where start_time_ms is less than or equal to this value.",
+            "x-corsair-in": "query",
+            "x-corsair-name": "start_time_ms.lte"
+          },
+          "cursor": {
+            "type": "string",
+            "minLength": 26,
+            "maxLength": 26,
+            "pattern": "^[0-9A-HJKMNP-TV-Z]{26}$",
+            "description": "Cursor for pagination; use the ID of the last object from the previous page.",
+            "x-corsair-in": "query"
+          },
+          "expand": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "summary",
+                "chapter_summaries",
+                "action_items",
+                "key_questions",
+                "topics",
+                "transcript",
+                "metrics"
+              ]
+            },
+            "description": "Fields to add to the answer (`expand[]`), any of `summary`, `chapter_summaries`, `action_items`, `key_questions`, `topics`, `transcript`, `metrics`. Expanding several fields, or expanding on a list, makes the answer noticeably slower.",
+            "x-corsair-in": "query",
+            "x-corsair-name": "expand[]"
+          }
+        }
+      },
+      "output": {
+        "$ref": "MeetingList"
+      }
+    }
+  ],
+  "definitions": {
+    "ChapterSummary": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "description": "A string (live answers) or `{ text }` (the webhook payload's shape).",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": ["text"]
+              }
+            ]
+          }
+        }
+      }
+    },
+    "Meeting": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "The meeting's ULID."
+        },
+        "start_time_ms": {
+          "type": ["integer", "null"],
+          "description": "Start, in Unix milliseconds."
+        },
+        "end_time_ms": {
+          "type": ["integer", "null"],
+          "description": "End, in Unix milliseconds; missing or null while the meeting is in progress."
+        },
+        "scheduled_start_time_ms": {
+          "type": ["integer", "null"]
+        },
+        "scheduled_end_time_ms": {
+          "type": ["integer", "null"]
+        },
+        "participants": {
+          "type": "array",
+          "items": {
+            "$ref": "Participant"
+          }
+        },
+        "owner": {
+          "$ref": "Person"
+        },
+        "title": {
+          "type": ["string", "null"]
+        },
+        "report_url": {
+          "type": ["string", "null"],
+          "description": "The meeting report in the Read AI web app."
+        },
+        "platform": {
+          "type": ["string", "null"],
+          "description": "Where it was recorded, such as `zoom`, `meet` or `teams`."
+        },
+        "platform_id": {
+          "type": ["string", "null"],
+          "description": "The meeting's id on that platform."
+        },
+        "folders": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Names of the folders the meeting is in."
+        },
+        "live_enabled": {
+          "type": "boolean",
+          "description": "Live data (transcript, chapter summaries) is captured while the meeting runs."
+        },
+        "access_level": {
+          "type": "string",
+          "description": "Your access to the report, such as `viewer_full` (seen live on single meetings; not in the article)."
+        },
+        "summary": {
+          "type": ["string", "null"],
+          "description": "Expandable: the meeting summary."
+        },
+        "chapter_summaries": {
+          "type": "array",
+          "items": {
+            "$ref": "ChapterSummary"
+          },
+          "description": "Expandable."
+        },
+        "action_items": {
+          "type": "array",
+          "items": {
+            "description": "A string (live answers) or `{ text }` (the webhook payload's shape).",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": ["text"]
+              }
+            ]
+          },
+          "description": "Expandable."
+        },
+        "key_questions": {
+          "type": "array",
+          "items": {
+            "description": "A string (live answers) or `{ text }` (the webhook payload's shape).",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": ["text"]
+              }
+            ]
+          },
+          "description": "Expandable."
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "description": "A string (live answers) or `{ text }` (the webhook payload's shape).",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": ["text"]
+              }
+            ]
+          },
+          "description": "Expandable."
+        },
+        "transcript": {
+          "$ref": "Transcript"
+        },
+        "metrics": {
+          "$ref": "Metrics"
+        }
+      }
+    },
+    "MeetingList": {
+      "type": "object",
+      "required": ["data"],
+      "properties": {
+        "object": {
+          "type": "string",
+          "description": "Typically `list`."
+        },
+        "url": {
+          "type": "string",
+          "description": "The request path."
+        },
+        "has_more": {
+          "type": "boolean",
+          "description": "More pages exist."
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "Meeting"
+          }
+        }
+      }
+    },
+    "Metrics": {
+      "type": "object",
+      "properties": {
+        "read_score": {
+          "type": ["number", "null"]
+        },
+        "sentiment": {
+          "type": ["number", "null"]
+        },
+        "engagement": {
+          "type": ["number", "null"]
+        }
+      },
+      "description": "Read Score, sentiment and engagement. The article's example shows fractions (0.9); live answers are on a 0-100 scale (88.77)."
+    },
+    "Participant": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": ["string", "null"]
+        },
+        "email": {
+          "type": ["string", "null"],
+          "description": "Left out or null when Read AI has no email for the participant."
+        },
+        "invited": {
+          "type": "boolean",
+          "description": "On the calendar invite."
+        },
+        "attended": {
+          "type": "boolean",
+          "description": "Joined the meeting."
+        }
+      }
+    },
+    "Person": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": ["string", "null"]
+        },
+        "email": {
+          "type": ["string", "null"],
+          "description": "Left out or null when Read AI has no email for the person."
+        }
+      }
+    },
+    "Transcript": {
+      "type": "object",
+      "properties": {
+        "speakers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": ["string", "null"]
+              }
+            }
+          }
+        },
+        "turns": {
+          "type": "array",
+          "items": {
+            "$ref": "TranscriptTurn"
+          }
+        },
+        "text": {
+          "type": "string",
+          "description": "The whole transcript as `[Speaker]: words` lines."
+        }
+      }
+    },
+    "TranscriptTurn": {
+      "type": "object",
+      "properties": {
+        "speaker": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": ["string", "null"]
+            }
+          }
+        },
+        "text": {
+          "type": "string"
+        },
+        "start_time_ms": {
+          "type": "integer"
+        },
+        "end_time_ms": {
+          "type": ["integer", "null"]
+        }
+      }
+    }
+  }
+}

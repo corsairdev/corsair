@@ -1,0 +1,154 @@
+---
+title: "Daily API: Meetings"
+sidebarTitle: "Meetings"
+description: "Daily API reference for Meetings: 3 `daily.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Daily API reference](/plugins/daily/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`meetings.get`
+
+/meetings/:meeting through the Daily API.
+
+**Risk:** `read`
+
+```ts
+await corsair.daily.api.meetings.get({ meeting: 'f2aa1ade-ff80-464c-b46e-50ffa577d48d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting` | `string` | Yes | the ID of the meeting session |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `room` | `string \| null` | No | — |
+| `start_time` | `number \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `ongoing` | `boolean \| null` | No | — |
+| `max_participants` | `number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`meetings.list`
+
+/meetings through the Daily API.
+
+**Risk:** `read`
+
+```ts
+await corsair.daily.api.meetings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `string[]` | No | A room name to filter meetings by. May be repeated (e.g. ?room=a&room=b) to filter by multiple rooms, up to a maximum of 100. |
+| `timeframe_start` | `number` | No | — |
+| `timeframe_end` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `starting_after` | `string` | No | — |
+| `ending_before` | `string` | No | — |
+| `ongoing` | `boolean` | No | — |
+| `no_participants` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| null` | No | Total number of meetings matching the query. |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  room?: string | null,
+  start_time?: number | null,
+  duration?: number | null,
+  ongoing?: boolean | null,
+  max_participants?: number | null,
+  participants?: {
+    user_id?: string | null | null,
+    participant_id?: string | null,
+    user_name?: string | null | null,
+    join_time?: number | null,
+    duration?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listParticipants
+
+`meetings.listParticipants`
+
+/meetings/:meeting/participants.
+
+**Risk:** `read`
+
+```ts
+await corsair.daily.api.meetings.listParticipants({ meeting: 'f2aa1ade-ff80-464c-b46e-50ffa577d48d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting` | `string` | Yes | the ID of the meeting session |
+| `limit` | `number` | No | the largest number of participant records to return |
+| `joined_after` | `string` | No | limit to participants who joined after the given participant, identified by `participant_id` |
+| `joined_before` | `string` | No | limit to participants who joined before the given participant, identified by `participant_id` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  participant_id?: string | null,
+  user_id?: string | null,
+  user_name?: string | null,
+  join_time?: number | null,
+  duration?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

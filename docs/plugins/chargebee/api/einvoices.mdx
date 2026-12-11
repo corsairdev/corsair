@@ -1,0 +1,194 @@
+---
+title: "Chargebee API: Einvoices"
+sidebarTitle: "Einvoices"
+description: "Chargebee API reference for Einvoices: 2 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`einvoices.get`
+
+Retrieve an e-invoice. Retrieve the e-invoice for the specified e-invoice id (einvoice_id).
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.einvoices.get({ einvoiceId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `einvoiceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `einvoice` | `object \| null` | No | An e-invoice record associated with an invoice or credit note. It includes processing status, provider references, nested artifacts (for example application responses), and related status messages. |
+
+<AccordionGroup>
+<Accordion title="einvoice full type">
+
+```text
+{
+  id?: string | null,
+  entity_type?: string | null,
+  entity_id?: string | null,
+  reference_id?: string | null,
+  reference_number?: string | null,
+  status?: string | null,
+  message?: string | null,
+  created_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  deleted?: boolean | null,
+  provider_references?: any[] | null,
+  business_entity_id?: string | null,
+  artifacts?: {
+    artifact_type?: string | null,
+    direction?: string | null,
+    status?: string | null,
+    code?: string | null,
+    external_artifact_id?: string | null,
+    created_at?: number | null,
+    resource_version?: number | null,
+    updated_at?: number | null,
+    deleted?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`einvoices.list`
+
+List e-invoices. Returns a list of e-invoices. You can filter by id, reference id, updated at, invoice id, or credit note id.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.einvoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `id` | `object` | No | optional, string filter The unique id for the e-invoice. **Supported operators :** is, in **Example →** *id\\[is\\] = "HmaT0avT2mtbTL3mR"* |
+| `reference_id` | `object` | No | optional, string filter Identifier returned by the connected e-invoicing provider for this submission. **Supported operators :** is, in **Example →** *reference_id\\[is\\] = "einvoice_ref_123"* |
+| `updated_at` | `object` | No | optional, timestamp(UTC) in seconds filter Filter e-invoices based on `updated_at`. Useful for downstream delta sync. It is advisable when using this filter, to pass the `sort_by` input parameter as `updated_at` for a faster response. **Supported operators :** after, before, on, between **Example →** *updated_at\\[after\\] = "1243545465"* |
+| `sort_by` | `object` | No | optional, string filter Sorts based on the specified attribute. **Supported attributes :** updated_at **Supported sort-orders :** asc, desc **Example →** *sort_by\\[desc\\] = "updated_at"* This will sort the result based on the 'updated_at' attribute in descending (latest first) order. When omitted, the list defaults to `updated_at` descending (with `id` as tiebreaker). |
+| `invoice_id` | `string` | No | Filter e-invoices belonging to the invoice with this id. **Constraints** * Query parameter (`invoice_id={invoice_id}`), not an operator filter (`invoice_id[is]`). * Cannot be sent together with `credit_note_id`; the API returns an error if both are passed. |
+| `credit_note_id` | `string` | No | Filter e-invoices belonging to the credit note with this id. **Constraints** * Query parameter (`credit_note_id={credit_note_id}`), not an operator filter (`credit_note_id[is]`). * Cannot be sent together with `invoice_id`; the API returns an error if both are passed. |
+
+<AccordionGroup>
+<Accordion title="id full type">
+
+```text
+{
+  is?: string,
+  in?: string
+}
+```
+</Accordion>
+
+<Accordion title="reference_id full type">
+
+```text
+{
+  is?: string,
+  in?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  after?: string,
+  before?: string,
+  on?: string,
+  between?: string
+}
+```
+</Accordion>
+
+<Accordion title="sort_by full type">
+
+```text
+{
+  asc?: updated_at,
+  desc?: updated_at
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  einvoice?: {
+    id?: string | null,
+    entity_type?: string | null,
+    entity_id?: string | null,
+    reference_id?: string | null,
+    reference_number?: string | null,
+    status?: string | null,
+    message?: string | null,
+    created_at?: number | null,
+    resource_version?: number | null,
+    updated_at?: number | null,
+    deleted?: boolean | null,
+    provider_references?: any[] | null,
+    business_entity_id?: string | null,
+    artifacts?: {
+      artifact_type?: string | null,
+      direction?: string | null,
+      status?: string | null,
+      code?: string | null,
+      external_artifact_id?: string | null,
+      created_at?: number | null,
+      resource_version?: number | null,
+      updated_at?: number | null,
+      deleted?: boolean | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

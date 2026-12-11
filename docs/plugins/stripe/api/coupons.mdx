@@ -1,0 +1,321 @@
+---
+title: "Stripe API: Coupons"
+sidebarTitle: "Coupons"
+description: "Stripe API reference for Coupons: 5 `stripe.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Stripe API reference](/plugins/stripe/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`coupons.create`
+
+Create a new Stripe coupon
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.coupons.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `name` | `string` | No | — |
+| `amount_off` | `number` | No | — |
+| `percent_off` | `number` | No | — |
+| `currency` | `string` | No | — |
+| `duration` | `forever \| once \| repeating` | No | — |
+| `duration_in_months` | `number` | No | — |
+| `max_redemptions` | `number` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `coupon` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `amount_off` | `number \| null` | No | — |
+| `percent_off` | `number \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `duration` | `string` | No | — |
+| `duration_in_months` | `number \| null` | No | — |
+| `max_redemptions` | `number \| null` | No | — |
+| `times_redeemed` | `number` | No | — |
+| `valid` | `boolean` | No | — |
+| `created` | `number` | No | — |
+| `livemode` | `boolean` | No | — |
+| `metadata` | `Record<string, string>` | No | — |
+
+
+
+---
+
+## delete
+
+`coupons.delete`
+
+Delete a coupon. You can delete coupons via the coupon management page of the Stripe dashboard. However, deleting a coupon does not affect any customers who have already applied the coupon; it means that new customers can’t redeem the coupon. You can also delete coupons via the API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.stripe.api.coupons.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon` | `string` | Yes | Unique identifier for the object. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true \| null` | No | Always true for a deleted object |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `object` | `coupon \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+
+
+
+---
+
+## get
+
+`coupons.get`
+
+Retrieve a coupon. Retrieves the coupon with the given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.coupons.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon` | `string` | Yes | Unique identifier for the object. |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount_off` | `number \| null \| null` | No | Amount (in the `currency` specified) that will be taken off the subtotal of any invoices for this customer. |
+| `applies_to` | `object \| null` | No | — |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null \| null` | No | If `amount_off` has been set, the three-letter [ISO code for the currency](https://stripe.com/docs/currencies) of the amount to take off. |
+| `currency_options` | `object \| null` | No | Coupons defined in each available currency option. Each key must be a three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html) and a [supported currency](https://stripe.com/docs/currencies). |
+| `duration` | `forever \| once \| repeating \| string \| null` | No | One of `forever`, `once`, or `repeating`. Describes how long a customer who applies this coupon will get the discount. |
+| `duration_in_months` | `number \| null \| null` | No | If `duration` is `repeating`, the number of months the coupon applies. Null if coupon `duration` is `forever` or `once`. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `max_redemptions` | `number \| null \| null` | No | Maximum number of times this coupon can be redeemed, in total, across all customers, before it is no longer valid. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `name` | `string \| null \| null` | No | Name of the coupon displayed to customers on for instance invoices or receipts. |
+| `object` | `coupon \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `percent_off` | `number \| null \| null` | No | Percent that will be taken off the subtotal of any invoices for this customer for the duration of the coupon. For example, a coupon with percent_off of 50 will make a $ (or local equivalent)100 invoice $ (or local equivalent)50 instead. |
+| `redeem_by` | `number \| null \| null` | No | Date after which the coupon can no longer be redeemed. |
+| `times_redeemed` | `number \| null` | No | Number of times this coupon has been applied to a customer. |
+| `valid` | `boolean \| null` | No | Taking account of the above properties, whether this coupon can still be applied to a customer. |
+
+<AccordionGroup>
+<Accordion title="applies_to full type">
+
+```text
+{
+  products?: (string | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_options full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`coupons.list`
+
+List Stripe coupons
+
+**Risk:** `read`
+
+```ts
+await corsair.stripe.api.coupons.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `starting_after` | `string` | No | — |
+| `ending_before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `list` | Yes | — |
+| `url` | `string` | No | — |
+| `has_more` | `boolean` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  object: coupon,
+  name?: string | null,
+  amount_off?: number | null,
+  percent_off?: number | null,
+  currency?: string | null,
+  duration?: string,
+  duration_in_months?: number | null,
+  max_redemptions?: number | null,
+  times_redeemed?: number,
+  valid?: boolean,
+  created?: number,
+  livemode?: boolean,
+  metadata?: Record<string, string>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`coupons.update`
+
+Update a coupon. Updates the metadata of a coupon. Other coupon details (currency, duration, amount_off) are, by design, not editable.
+
+**Risk:** `write`
+
+```ts
+await corsair.stripe.api.coupons.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `coupon` | `string` | Yes | Unique identifier for the object. |
+| `currency_options` | `object` | No | Coupons defined in each available currency option (only supported if the coupon is amount-based). Each key must be a three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html) and a [supported currency](https://stripe.com/docs/currencies). |
+| `expand` | `string[]` | No | Specifies which fields in the response should be expanded. |
+| `metadata` | `object \| ""` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. Individual keys can be unset by posting an empty value to them. All keys can be unset by posting an empty value to `metadata`. |
+| `name` | `string` | No | Name of the coupon displayed to customers on, for instance invoices, or receipts. By default the `id` is shown if `name` is not set. |
+
+<AccordionGroup>
+<Accordion title="currency_options full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | ""
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount_off` | `number \| null \| null` | No | Amount (in the `currency` specified) that will be taken off the subtotal of any invoices for this customer. |
+| `applies_to` | `object \| null` | No | — |
+| `created` | `number \| null` | No | Time at which the object was created. Measured in seconds since the Unix epoch. |
+| `currency` | `string \| null \| null` | No | If `amount_off` has been set, the three-letter [ISO code for the currency](https://stripe.com/docs/currencies) of the amount to take off. |
+| `currency_options` | `object \| null` | No | Coupons defined in each available currency option. Each key must be a three-letter [ISO currency code](https://www.iso.org/iso-4217-currency-codes.html) and a [supported currency](https://stripe.com/docs/currencies). |
+| `duration` | `forever \| once \| repeating \| string \| null` | No | One of `forever`, `once`, or `repeating`. Describes how long a customer who applies this coupon will get the discount. |
+| `duration_in_months` | `number \| null \| null` | No | If `duration` is `repeating`, the number of months the coupon applies. Null if coupon `duration` is `forever` or `once`. |
+| `id` | `string \| null` | No | Unique identifier for the object. |
+| `livemode` | `boolean \| null` | No | If the object exists in live mode, the value is `true`. If the object exists in test mode, the value is `false`. |
+| `max_redemptions` | `number \| null \| null` | No | Maximum number of times this coupon can be redeemed, in total, across all customers, before it is no longer valid. |
+| `metadata` | `object \| null` | No | Set of [key-value pairs](https://docs.stripe.com/api/metadata) that you can attach to an object. This can be useful for storing additional information about the object in a structured format. |
+| `name` | `string \| null \| null` | No | Name of the coupon displayed to customers on for instance invoices or receipts. |
+| `object` | `coupon \| string \| null` | No | String representing the object's type. Objects of the same type share the same value. |
+| `percent_off` | `number \| null \| null` | No | Percent that will be taken off the subtotal of any invoices for this customer for the duration of the coupon. For example, a coupon with percent_off of 50 will make a $ (or local equivalent)100 invoice $ (or local equivalent)50 instead. |
+| `redeem_by` | `number \| null \| null` | No | Date after which the coupon can no longer be redeemed. |
+| `times_redeemed` | `number \| null` | No | Number of times this coupon has been applied to a customer. |
+| `valid` | `boolean \| null` | No | Taking account of the above properties, whether this coupon can still be applied to a customer. |
+
+<AccordionGroup>
+<Accordion title="applies_to full type">
+
+```text
+{
+  products?: (string | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency_options full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

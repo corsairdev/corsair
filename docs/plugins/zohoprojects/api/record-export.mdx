@@ -1,0 +1,345 @@
+---
+title: "Zoho Projects API: Record Export"
+sidebarTitle: "Record Export"
+description: "Zoho Projects API reference for Record Export: 6 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPortalExport
+
+`recordExport.createPortalExport`
+
+Create a Custom Module export in the Zoho Projects portal.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.recordExport.createPortalExport({ portal_id: '123456789', module_id: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `export_id` | `string` | No | Enter the export ID. Pass it to reuse the configuration of an existing export instead of defining one from scratch. |
+| `file_format` | `csv \| xlsx \| pdf` | No | Enter the export file format. Accepted values: csv, xlsx, or pdf |
+| `selected_fields` | `string[]` | No | Specify the fields to include in the export. Pass the API name of each field. |
+| `all_project_items_in_single_sheet` | `boolean` | No | Specify whether to export all project items in a single sheet. Accepted values : true or false |
+| `filter` | `object` | No | Enter the filter criteria for the export. |
+| `schedule_info` | `object` | No | Enter the schedule details for the export. Pass this to create a recurring export instead of a one-time one. |
+| `access_code` | `string` | No | Enter the access code. It protects the exported file and must be at least 6 characters. |
+| `scheduler_status` | `boolean` | No | Specify whether the scheduled export is active or inactive. Accepted values : true or false |
+| `project_type` | `active \| archived \| both` | No | Enter the project type. Accepted values : active, archived, or both |
+| `view` | `object` | No | Enter the custom view details. |
+| `project_id` | `number` | No | Enter the project ID to scope the export to a single project. Omit it to export across the portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `is_file_info_needed` | `boolean` | No | Specify whether to include export details. Accepted values : true or false |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  pattern: string,
+  criteria: {
+    module?: string,
+    field_name?: string,
+    condition?: string,
+    value?: string[],
+    relative_columns?: {
+      module?: string,
+      field_name?: string,
+      prior?: before | after | add | subtract,
+      unit?: days | hours,
+      offset?: number,
+      is_this_today?: boolean
+    }[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="schedule_info full type">
+
+```text
+{
+  name?: string,
+  schedule_datetime?: string,
+  repetative_type?: number,
+  time_span?: number,
+  days_of_week?: string[],
+  repeat_on_type?: number,
+  repeat_on_value?: string,
+  ends_after_type?: number,
+  ends_after_value?: string,
+  skip_type?: number,
+  mail_to_user?: {
+    zpuid?: string[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="view full type">
+
+```text
+{
+  id: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## delete
+
+`recordExport.delete`
+
+Remove a portal-level Custom Module export.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.recordExport.delete({ portal_id: '123456789', module_id: '3888833000000114027', export_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `export_id` | `string` | Yes | Identifier of a record export. Obtained from the [Get Portal Exports API](custom_module_records/record_export#custom_module_records-record_export-get_portal_exports) - the "id" field in the response corresponds to export_id. |
+| `project_id` | `number` | No | Enter the project ID to retrieve its export form metadata. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`recordExport.get`
+
+Retrieve the details of a specific portal-level Custom Module export, including its file format, selected fields, filter criteria, schedule and notified users.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.recordExport.get({ portal_id: '123456789', module_id: '3888833000000114027', export_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `export_id` | `string` | Yes | Identifier of a record export. Obtained from the [Get Portal Exports API](custom_module_records/record_export#custom_module_records-record_export-get_portal_exports) - the "id" field in the response corresponds to export_id. |
+| `project_id` | `number` | No | Enter the project ID to retrieve its export form metadata. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getPortalExports
+
+`recordExport.getPortalExports`
+
+Retrieve scheduled and completed exports for a portal-level Custom Module.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.recordExport.getPortalExports({ portal_id: '123456789', module_id: '3888833000000114027', is_completed: 'true' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `project_id` | `number` | No | Enter the project ID to retrieve its export form metadata. |
+| `view` | `portal \| all` | No | Enter the view type. Accepted values: portal or all |
+| `filter` | `object` | No | Enter the filter criteria. |
+| `is_completed` | `true \| false` | Yes | Specify whether to retrieve completed export details. Accepted values: true or false |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  criteria?: {
+    api_name?: string,
+    field_name?: string,
+    criteria_condition?: string,
+    value?: string[]
+  }[],
+  pattern?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## update
+
+`recordExport.update`
+
+Modify a portal-level Custom Module export.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.recordExport.update({
+	portal_id: '123456789',
+	module_id: '3888833000000114027',
+	export_id: '123456789',
+	file_format: 'csv',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `export_id` | `string` | Yes | Identifier of a record export. Obtained from the [Get Portal Exports API](custom_module_records/record_export#custom_module_records-record_export-get_portal_exports) - the "id" field in the response corresponds to export_id. |
+| `file_format` | `csv \| xlsx \| pdf` | Yes | Enter the export file format. Accepted values: csv, xlsx, or pdf |
+| `selected_fields` | `string[]` | No | Specify the fields to include in the export. Pass the API name of each field. |
+| `all_project_items_in_single_sheet` | `boolean` | No | Specify whether to export all project items in a single sheet. Accepted values : true or false |
+| `filter` | `object` | No | Enter the filter criteria for the export. |
+| `schedule_info` | `object` | No | Enter the schedule details for the export. Pass this to create a recurring export instead of a one-time one. |
+| `access_code` | `string` | No | Enter the access code. It protects the exported file and must be at least 6 characters. |
+| `scheduler_status` | `boolean` | No | Specify whether the scheduled export is active or inactive. Accepted values : true or false |
+| `project_type` | `active \| archived \| both` | No | Enter the project type. Accepted values : active, archived, or both |
+| `view` | `object` | No | Enter the custom view details. |
+| `project_id` | `number` | No | Enter the project ID to scope the export to a single project. Omit it to export across the portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `is_file_info_needed` | `boolean` | No | Specify whether to include export details. Accepted values : true or false |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  pattern: string,
+  criteria: {
+    module?: string,
+    field_name?: string,
+    condition?: string,
+    value?: string[],
+    relative_columns?: {
+      module?: string,
+      field_name?: string,
+      prior?: before | after | add | subtract,
+      unit?: days | hours,
+      offset?: number,
+      is_this_today?: boolean
+    }[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="schedule_info full type">
+
+```text
+{
+  name?: string,
+  schedule_datetime?: string,
+  repetative_type?: number,
+  time_span?: number,
+  days_of_week?: string[],
+  repeat_on_type?: number,
+  repeat_on_value?: string,
+  ends_after_type?: number,
+  ends_after_value?: string,
+  skip_type?: number,
+  mail_to_user?: {
+    zpuid?: string[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="view full type">
+
+```text
+{
+  id: string,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## updatePortalExportStatus
+
+`recordExport.updatePortalExportStatus`
+
+Toggle a portal-level Custom Module scheduled export on or off.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.recordExport.updatePortalExportStatus({
+	portal_id: '123456789',
+	module_id: '3888833000000114027',
+	export_id: '123456789',
+	status: 'on',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `module_id` | `string` | Yes | Identifier of the module. You can obtain it from the [Get Modules API](module_meta/modules#module_meta-modules-get_modules) (the "id" field in the response). |
+| `export_id` | `string` | Yes | Identifier of a record export. Obtained from the [Get Portal Exports API](custom_module_records/record_export#custom_module_records-record_export-get_portal_exports) - the "id" field in the response corresponds to export_id. |
+| `status` | `on \| off` | Yes | Enter the status. Accepted values : on or off |
+| `project_id` | `number` | No | Enter the project ID to retrieve its export form metadata. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+
+
+
+**Output:** `any`
+
+
+---
+

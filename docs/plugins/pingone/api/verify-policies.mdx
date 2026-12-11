@@ -1,0 +1,1287 @@
+---
+title: "PingOne API: Verify Policies"
+sidebarTitle: "Verify Policies"
+description: "PingOne API reference for Verify Policies: 5 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`verifyPolicies.create`
+
+Creates a PingOne Verify policy in the environment. Needs the PingOne permission `idverifications:create:verifyPolicy`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.verifyPolicies.create({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	name: 'Verify everything',
+	description: 'All types required',
+	default: false,
+	governmentId: {
+		verify: 'REQUIRED',
+		inspectionType: 'AUTOMATIC',
+		failExpiredId: true,
+		retry: { attempts: 3 },
+		provider: { auto: 'VERIFF', manual: 'MITEK' },
+		verifyAamva: true,
+	},
+	facialComparison: { verify: 'REQUIRED', threshold: 'HIGH' },
+	liveness: {
+		verify: 'REQUIRED',
+		threshold: 'HIGH',
+		retry: { attempts: 3 },
+	},
+	identityRecordMatching: {
+		address: { fieldRequired: true, threshold: 'MEDIUM' },
+		birth_date: { fieldRequired: true, threshold: 'MEDIUM' },
+		family_name: { fieldRequired: true, threshold: 'MEDIUM' },
+		given_name: { fieldRequired: true, threshold: 'MEDIUM' },
+		name: { fieldRequired: false, threshold: 'MEDIUM' },
+	},
+	email: {
+		verify: 'REQUIRED',
+		createMfaDevice: true,
+		otp: {
+			attempts: { count: 5 },
+			lifeTime: { duration: 10, timeUnit: 'MINUTES' },
+			deliveries: {
+				count: 3,
+				cooldown: { duration: 30, timeUnit: 'SECONDS' },
+			},
+			notification: { templateName: 'email_phone_verification' },
+		},
+	},
+	phone: {
+		verify: 'REQUIRED',
+		createMfaDevice: true,
+		otp: {
+			attempts: { count: 5 },
+			lifeTime: { duration: 10, timeUnit: 'MINUTES' },
+			deliveries: {
+				count: 3,
+				cooldown: { duration: 30, timeUnit: 'SECONDS' },
+			},
+			notification: { templateName: 'email_phone_verification' },
+		},
+	},
+	transaction: {
+		timeout: { duration: 30, timeUnit: 'MINUTES' },
+		dataCollection: {
+			timeout: { duration: 15, timeUnit: 'MINUTES' },
+		},
+		dataCollectionOnly: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `environment` | `object` | No | — |
+| `name` | `string` | No | Name displayed in PingOne Admin UI. |
+| `description` | `string` | No | Description displayed in PingOne Admin UI, 1-1024 characters. |
+| `default` | `boolean` | No | Required as true to set this verify policy as the default policy for the environment; otherwise optional and defaults to false. |
+| `governmentId` | `object` | No | — |
+| `facialComparison` | `object` | No | — |
+| `identityRecordMatching` | `object` | No | — |
+| `liveness` | `object` | No | — |
+| `email` | `object` | No | — |
+| `phone` | `object` | No | — |
+| `transaction` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="governmentId full type">
+
+```text
+{
+  aadhaar?: {
+    enabled?: boolean
+  },
+  failExpiredId?: boolean,
+  inspectionType?: AUTOMATIC | MANUAL | STEP_UP,
+  provider?: {
+    auto?: MITEK | VERIFF,
+    manual?: MITEK
+  },
+  retry?: {
+    attempts?: number
+  },
+  verify: REQUIRED | OPTIONAL | DISABLED,
+  verifyAamva?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="facialComparison full type">
+
+```text
+{
+  verify: REQUIRED | OPTIONAL | DISABLED,
+  threshold: LOW | MEDIUM | HIGH
+}
+```
+</Accordion>
+
+<Accordion title="identityRecordMatching full type">
+
+```text
+{
+  address?: {
+    fieldRequired: boolean,
+    threshold: LOW | MEDIUM | HIGH
+  },
+  birth_date?: {
+    fieldRequired: boolean,
+    threshold: LOW | MEDIUM | HIGH
+  },
+  family_name?: {
+    fieldRequired: boolean,
+    threshold: LOW | MEDIUM | HIGH
+  },
+  given_name?: {
+    fieldRequired: boolean,
+    threshold: LOW | MEDIUM | HIGH
+  },
+  name?: {
+    fieldRequired: boolean,
+    threshold: LOW | MEDIUM | HIGH
+  }
+}
+```
+</Accordion>
+
+<Accordion title="liveness full type">
+
+```text
+{
+  retry?: {
+    attempts?: number
+  },
+  threshold: LOW | MEDIUM | HIGH,
+  verify: REQUIRED | OPTIONAL | DISABLED
+}
+```
+</Accordion>
+
+<Accordion title="email full type">
+
+```text
+{
+  verify: REQUIRED | OPTIONAL | DISABLED,
+  createMfaDevice?: boolean,
+  otp?: {
+    attempts: {
+      count: number
+    },
+    deliveries: {
+      count: number,
+      cooldown: {
+        duration: number,
+        timeUnit: SECONDS | MINUTES
+      }
+    },
+    lifeTime: {
+      duration: number,
+      timeUnit: SECONDS | MINUTES
+    },
+    notification: {
+      templateName: string,
+      variantName?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="phone full type">
+
+```text
+{
+  verify: REQUIRED | OPTIONAL | DISABLED,
+  createMfaDevice?: boolean,
+  otp?: {
+    attempts: {
+      count: number
+    },
+    deliveries: {
+      count: number,
+      cooldown: {
+        duration: number,
+        timeUnit: SECONDS | MINUTES
+      }
+    },
+    lifeTime: {
+      duration: number,
+      timeUnit: SECONDS | MINUTES
+    },
+    notification: {
+      templateName: string,
+      variantName?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="transaction full type">
+
+```text
+{
+  timeout?: {
+    duration: number,
+    timeUnit: SECONDS | MINUTES
+  },
+  dataCollection?: {
+    timeout: {
+      duration: number,
+      timeUnit: SECONDS | MINUTES
+    }
+  },
+  dataCollectionOnly?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `name` | `string \| null` | No | Name displayed in PingOne Admin UI. |
+| `description` | `string \| null` | No | Description displayed in PingOne Admin UI, 1-1024 characters. |
+| `default` | `boolean \| null` | No | Required as true to set this verify policy as the default policy for the environment; otherwise optional and defaults to false. |
+| `governmentId` | `object \| null` | No | — |
+| `facialComparison` | `object \| null` | No | — |
+| `identityRecordMatching` | `object \| null` | No | — |
+| `liveness` | `object \| null` | No | — |
+| `email` | `object \| null` | No | — |
+| `phone` | `object \| null` | No | — |
+| `transaction` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="governmentId full type">
+
+```text
+{
+  aadhaar?: {
+    enabled?: boolean | null
+  } | null,
+  failExpiredId?: boolean | null,
+  inspectionType?: string | null,
+  provider?: {
+    auto?: string | null,
+    manual?: string | null
+  } | null,
+  retry?: {
+    attempts?: number | null
+  } | null,
+  verify?: string | null,
+  verifyAamva?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="facialComparison full type">
+
+```text
+{
+  verify?: string | null,
+  threshold?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="identityRecordMatching full type">
+
+```text
+{
+  address?: {
+    fieldRequired?: boolean | null,
+    threshold?: string | null
+  } | null,
+  birth_date?: {
+    fieldRequired?: boolean | null,
+    threshold?: string | null
+  } | null,
+  family_name?: {
+    fieldRequired?: boolean | null,
+    threshold?: string | null
+  } | null,
+  given_name?: {
+    fieldRequired?: boolean | null,
+    threshold?: string | null
+  } | null,
+  name?: {
+    fieldRequired?: boolean | null,
+    threshold?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="liveness full type">
+
+```text
+{
+  retry?: {
+    attempts?: number | null
+  } | null,
+  threshold?: string | null,
+  verify?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="email full type">
+
+```text
+{
+  verify?: string | null,
+  createMfaDevice?: boolean | null,
+  otp?: {
+    attempts?: {
+      count?: number | null
+    } | null,
+    deliveries?: {
+      count?: number | null,
+      cooldown?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null
+    } | null,
+    lifeTime?: {
+      duration?: number | null,
+      timeUnit?: string | null
+    } | null,
+    notification?: {
+      templateName?: string | null,
+      variantName?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phone full type">
+
+```text
+{
+  verify?: string | null,
+  createMfaDevice?: boolean | null,
+  otp?: {
+    attempts?: {
+      count?: number | null
+    } | null,
+    deliveries?: {
+      count?: number | null,
+      cooldown?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null
+    } | null,
+    lifeTime?: {
+      duration?: number | null,
+      timeUnit?: string | null
+    } | null,
+    notification?: {
+      templateName?: string | null,
+      variantName?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transaction full type">
+
+```text
+{
+  timeout?: {
+    duration?: number | null,
+    timeUnit?: string | null
+  } | null,
+  dataCollection?: {
+    timeout?: {
+      duration?: number | null,
+      timeUnit?: string | null
+    } | null
+  } | null,
+  dataCollectionOnly?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`verifyPolicies.delete`
+
+Delete a verify policy from the specified environment with this call. Note: You cannot delete the default verify policy. If `{verifyPolicyID}` is the environment's default verify policy, you must make another verify policy the default with the Update verify policy request with `default` set to `true`. Then you can delete `{verifyPolicyID}`. Needs the PingOne permission `idverifications:delete:verifyPolicy`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.verifyPolicies.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', verifyPolicyID: '7ccef940-9d52-5e2d-8d49-c8ad97cdb70e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `verifyPolicyID` | `string` | Yes | The ID of the verify policy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`verifyPolicies.get`
+
+Returns one verify policy with the specified identifier in the environment. Needs the PingOne permission `idverifications:read:verifyPolicy`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.verifyPolicies.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', verifyPolicyID: '7ccef940-9d52-5e2d-8d49-c8ad97cdb70e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `verifyPolicyID` | `string` | Yes | The ID of the verify policy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `name` | `string \| null` | No | Name displayed in PingOne Admin UI. |
+| `description` | `string \| null` | No | Description displayed in PingOne Admin UI, 1-1024 characters. |
+| `default` | `boolean \| null` | No | Required as true to set this verify policy as the default policy for the environment; otherwise optional and defaults to false. |
+| `governmentId` | `object \| null` | No | — |
+| `facialComparison` | `object \| null` | No | — |
+| `identityRecordMatching` | `object \| null` | No | — |
+| `liveness` | `object \| null` | No | — |
+| `email` | `object \| null` | No | — |
+| `phone` | `object \| null` | No | — |
+| `transaction` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="governmentId full type">
+
+```text
+{
+  aadhaar?: {
+    enabled?: boolean | null
+  } | null,
+  failExpiredId?: boolean | null,
+  inspectionType?: string | null,
+  provider?: {
+    auto?: string | null,
+    manual?: string | null
+  } | null,
+  retry?: {
+    attempts?: number | null
+  } | null,
+  verify?: string | null,
+  verifyAamva?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="facialComparison full type">
+
+```text
+{
+  verify?: string | null,
+  threshold?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="identityRecordMatching full type">
+
+```text
+{
+  address?: {
+    fieldRequired?: boolean | null,
+    threshold?: string | null
+  } | null,
+  birth_date?: {
+    fieldRequired?: boolean | null,
+    threshold?: string | null
+  } | null,
+  family_name?: {
+    fieldRequired?: boolean | null,
+    threshold?: string | null
+  } | null,
+  given_name?: {
+    fieldRequired?: boolean | null,
+    threshold?: string | null
+  } | null,
+  name?: {
+    fieldRequired?: boolean | null,
+    threshold?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="liveness full type">
+
+```text
+{
+  retry?: {
+    attempts?: number | null
+  } | null,
+  threshold?: string | null,
+  verify?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="email full type">
+
+```text
+{
+  verify?: string | null,
+  createMfaDevice?: boolean | null,
+  otp?: {
+    attempts?: {
+      count?: number | null
+    } | null,
+    deliveries?: {
+      count?: number | null,
+      cooldown?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null
+    } | null,
+    lifeTime?: {
+      duration?: number | null,
+      timeUnit?: string | null
+    } | null,
+    notification?: {
+      templateName?: string | null,
+      variantName?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phone full type">
+
+```text
+{
+  verify?: string | null,
+  createMfaDevice?: boolean | null,
+  otp?: {
+    attempts?: {
+      count?: number | null
+    } | null,
+    deliveries?: {
+      count?: number | null,
+      cooldown?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null
+    } | null,
+    lifeTime?: {
+      duration?: number | null,
+      timeUnit?: string | null
+    } | null,
+    notification?: {
+      templateName?: string | null,
+      variantName?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transaction full type">
+
+```text
+{
+  timeout?: {
+    duration?: number | null,
+    timeUnit?: string | null
+  } | null,
+  dataCollection?: {
+    timeout?: {
+      duration?: number | null,
+      timeUnit?: string | null
+    } | null
+  } | null,
+  dataCollectionOnly?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`verifyPolicies.list`
+
+Returns all of the verify policies in the environment. The request accepts a SCIM filter expression for the `name` property to retrieve a subset of all policies. Comparisons are case insensitive. The filter supports the SCIM attribute operators: `eq` (equal), `ne` (not equal), `co` (contains), `sw` (starts with), `ew` (ends with), and `pr` (present; not null or empty). Other attribute operators and logical operators are not supported. Needs the PingOne permission `idverifications:read:verifyPolicy`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.verifyPolicies.list({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  verifyPolicies?: {
+    _links?: Record<string, {
+      href?: string | null
+    }> | null,
+    id?: string | null,
+    environment?: {
+      id?: string | null
+    } | null,
+    name?: string | null,
+    description?: string | null,
+    default?: boolean | null,
+    governmentId?: {
+      aadhaar?: {
+        enabled?: boolean | null
+      } | null,
+      failExpiredId?: boolean | null,
+      inspectionType?: string | null,
+      provider?: {
+        auto?: string | null,
+        manual?: string | null
+      } | null,
+      retry?: {
+        attempts?: number | null
+      } | null,
+      verify?: string | null,
+      verifyAamva?: boolean | null
+    } | null,
+    facialComparison?: {
+      verify?: string | null,
+      threshold?: string | null
+    } | null,
+    identityRecordMatching?: {
+      address?: {
+        fieldRequired?: boolean | null,
+        threshold?: string | null
+      } | null,
+      birth_date?: {
+        fieldRequired?: boolean | null,
+        threshold?: string | null
+      } | null,
+      family_name?: {
+        fieldRequired?: boolean | null,
+        threshold?: string | null
+      } | null,
+      given_name?: {
+        fieldRequired?: boolean | null,
+        threshold?: string | null
+      } | null,
+      name?: {
+        fieldRequired?: boolean | null,
+        threshold?: string | null
+      } | null
+    } | null,
+    liveness?: {
+      retry?: {
+        attempts?: number | null
+      } | null,
+      threshold?: string | null,
+      verify?: string | null
+    } | null,
+    email?: {
+      verify?: string | null,
+      createMfaDevice?: boolean | null,
+      otp?: {
+        attempts?: {
+          count?: number | null
+        } | null,
+        deliveries?: {
+          count?: number | null,
+          cooldown?: {
+            duration?: number | null,
+            timeUnit?: string | null
+          } | null
+        } | null,
+        lifeTime?: {
+          duration?: number | null,
+          timeUnit?: string | null
+        } | null,
+        notification?: {
+          templateName?: string | null,
+          variantName?: string | null
+        } | null
+      } | null
+    } | null,
+    phone?: {
+      verify?: string | null,
+      createMfaDevice?: boolean | null,
+      otp?: {
+        attempts?: {
+          count?: number | null
+        } | null,
+        deliveries?: {
+          count?: number | null,
+          cooldown?: {
+            duration?: number | null,
+            timeUnit?: string | null
+          } | null
+        } | null,
+        lifeTime?: {
+          duration?: number | null,
+          timeUnit?: string | null
+        } | null,
+        notification?: {
+          templateName?: string | null,
+          variantName?: string | null
+        } | null
+      } | null
+    } | null,
+    transaction?: {
+      timeout?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null,
+      dataCollection?: {
+        timeout?: {
+          duration?: number | null,
+          timeUnit?: string | null
+        } | null
+      } | null,
+      dataCollectionOnly?: boolean | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`verifyPolicies.update`
+
+Updates a PingOne Verify policy of the environment. Setting `default` to `true` makes it the environment's default verify policy and clears `default` on the previous one; `default` cannot be set to `false` (make another policy the default instead). Needs the PingOne permission `idverifications:update:verifyPolicy`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.verifyPolicies.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	verifyPolicyID: '7ccef940-9d52-5e2d-8d49-c8ad97cdb70e',
+	name: 'Identity Verification',
+	description: 'Verify Government ID and compare Selfie',
+	default: false,
+	governmentId: {
+		verify: 'REQUIRED',
+		inspectionType: 'AUTOMATIC',
+		failExpiredId: true,
+		retry: { attempts: 3 },
+		provider: { auto: 'VERIFF', manual: 'MITEK' },
+		verifyAamva: true,
+	},
+	facialComparison: { verify: 'REQUIRED', threshold: 'HIGH' },
+	liveness: { verify: 'REQUIRED', threshold: 'HIGH' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `verifyPolicyID` | `string` | Yes | The ID of the verify policy. |
+| `environment` | `object` | No | — |
+| `name` | `string` | No | Name displayed in PingOne Admin UI. |
+| `description` | `string` | No | Description displayed in PingOne Admin UI, 1-1024 characters. |
+| `default` | `boolean` | No | Required as true to set this verify policy as the default policy for the environment; otherwise optional and defaults to false. |
+| `governmentId` | `object` | No | — |
+| `facialComparison` | `object` | No | — |
+| `identityRecordMatching` | `object` | No | — |
+| `liveness` | `object` | No | — |
+| `email` | `object` | No | — |
+| `phone` | `object` | No | — |
+| `transaction` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="governmentId full type">
+
+```text
+{
+  aadhaar?: {
+    enabled?: boolean
+  },
+  failExpiredId?: boolean,
+  inspectionType?: AUTOMATIC | MANUAL | STEP_UP,
+  provider?: {
+    auto?: MITEK | VERIFF,
+    manual?: MITEK
+  },
+  retry?: {
+    attempts?: number
+  },
+  verify: REQUIRED | OPTIONAL | DISABLED,
+  verifyAamva?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="facialComparison full type">
+
+```text
+{
+  verify: REQUIRED | OPTIONAL | DISABLED,
+  threshold: LOW | MEDIUM | HIGH
+}
+```
+</Accordion>
+
+<Accordion title="identityRecordMatching full type">
+
+```text
+{
+  address?: {
+    fieldRequired: boolean,
+    threshold: LOW | MEDIUM | HIGH
+  },
+  birth_date?: {
+    fieldRequired: boolean,
+    threshold: LOW | MEDIUM | HIGH
+  },
+  family_name?: {
+    fieldRequired: boolean,
+    threshold: LOW | MEDIUM | HIGH
+  },
+  given_name?: {
+    fieldRequired: boolean,
+    threshold: LOW | MEDIUM | HIGH
+  },
+  name?: {
+    fieldRequired: boolean,
+    threshold: LOW | MEDIUM | HIGH
+  }
+}
+```
+</Accordion>
+
+<Accordion title="liveness full type">
+
+```text
+{
+  retry?: {
+    attempts?: number
+  },
+  threshold: LOW | MEDIUM | HIGH,
+  verify: REQUIRED | OPTIONAL | DISABLED
+}
+```
+</Accordion>
+
+<Accordion title="email full type">
+
+```text
+{
+  verify: REQUIRED | OPTIONAL | DISABLED,
+  createMfaDevice?: boolean,
+  otp?: {
+    attempts: {
+      count: number
+    },
+    deliveries: {
+      count: number,
+      cooldown: {
+        duration: number,
+        timeUnit: SECONDS | MINUTES
+      }
+    },
+    lifeTime: {
+      duration: number,
+      timeUnit: SECONDS | MINUTES
+    },
+    notification: {
+      templateName: string,
+      variantName?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="phone full type">
+
+```text
+{
+  verify: REQUIRED | OPTIONAL | DISABLED,
+  createMfaDevice?: boolean,
+  otp?: {
+    attempts: {
+      count: number
+    },
+    deliveries: {
+      count: number,
+      cooldown: {
+        duration: number,
+        timeUnit: SECONDS | MINUTES
+      }
+    },
+    lifeTime: {
+      duration: number,
+      timeUnit: SECONDS | MINUTES
+    },
+    notification: {
+      templateName: string,
+      variantName?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="transaction full type">
+
+```text
+{
+  timeout?: {
+    duration: number,
+    timeUnit: SECONDS | MINUTES
+  },
+  dataCollection?: {
+    timeout: {
+      duration: number,
+      timeUnit: SECONDS | MINUTES
+    }
+  },
+  dataCollectionOnly?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `environment` | `object \| null` | No | — |
+| `name` | `string \| null` | No | Name displayed in PingOne Admin UI. |
+| `description` | `string \| null` | No | Description displayed in PingOne Admin UI, 1-1024 characters. |
+| `default` | `boolean \| null` | No | Required as true to set this verify policy as the default policy for the environment; otherwise optional and defaults to false. |
+| `governmentId` | `object \| null` | No | — |
+| `facialComparison` | `object \| null` | No | — |
+| `identityRecordMatching` | `object \| null` | No | — |
+| `liveness` | `object \| null` | No | — |
+| `email` | `object \| null` | No | — |
+| `phone` | `object \| null` | No | — |
+| `transaction` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="environment full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="governmentId full type">
+
+```text
+{
+  aadhaar?: {
+    enabled?: boolean | null
+  } | null,
+  failExpiredId?: boolean | null,
+  inspectionType?: string | null,
+  provider?: {
+    auto?: string | null,
+    manual?: string | null
+  } | null,
+  retry?: {
+    attempts?: number | null
+  } | null,
+  verify?: string | null,
+  verifyAamva?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="facialComparison full type">
+
+```text
+{
+  verify?: string | null,
+  threshold?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="identityRecordMatching full type">
+
+```text
+{
+  address?: {
+    fieldRequired?: boolean | null,
+    threshold?: string | null
+  } | null,
+  birth_date?: {
+    fieldRequired?: boolean | null,
+    threshold?: string | null
+  } | null,
+  family_name?: {
+    fieldRequired?: boolean | null,
+    threshold?: string | null
+  } | null,
+  given_name?: {
+    fieldRequired?: boolean | null,
+    threshold?: string | null
+  } | null,
+  name?: {
+    fieldRequired?: boolean | null,
+    threshold?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="liveness full type">
+
+```text
+{
+  retry?: {
+    attempts?: number | null
+  } | null,
+  threshold?: string | null,
+  verify?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="email full type">
+
+```text
+{
+  verify?: string | null,
+  createMfaDevice?: boolean | null,
+  otp?: {
+    attempts?: {
+      count?: number | null
+    } | null,
+    deliveries?: {
+      count?: number | null,
+      cooldown?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null
+    } | null,
+    lifeTime?: {
+      duration?: number | null,
+      timeUnit?: string | null
+    } | null,
+    notification?: {
+      templateName?: string | null,
+      variantName?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phone full type">
+
+```text
+{
+  verify?: string | null,
+  createMfaDevice?: boolean | null,
+  otp?: {
+    attempts?: {
+      count?: number | null
+    } | null,
+    deliveries?: {
+      count?: number | null,
+      cooldown?: {
+        duration?: number | null,
+        timeUnit?: string | null
+      } | null
+    } | null,
+    lifeTime?: {
+      duration?: number | null,
+      timeUnit?: string | null
+    } | null,
+    notification?: {
+      templateName?: string | null,
+      variantName?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transaction full type">
+
+```text
+{
+  timeout?: {
+    duration?: number | null,
+    timeUnit?: string | null
+  } | null,
+  dataCollection?: {
+    timeout?: {
+      duration?: number | null,
+      timeUnit?: string | null
+    } | null
+  } | null,
+  dataCollectionOnly?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

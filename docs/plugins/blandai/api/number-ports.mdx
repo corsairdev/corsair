@@ -1,0 +1,273 @@
+---
+title: "Bland AI API: Number Ports"
+sidebarTitle: "Number Ports"
+description: "Bland AI API reference for Number Ports: 5 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`numberPorts.cancel`
+
+Cancel an in-progress number porting request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.numberPorts.cancel({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The port request ID to cancel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canceled` | `boolean \| null` | No | `true` if the port request was successfully canceled. |
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  canceled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkPortability
+
+`numberPorts.checkPortability`
+
+Check whether phone numbers are eligible for porting to Bland.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.numberPorts.checkPortability({
+	phone_numbers: ['+14155550103'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_numbers` | `string[]` | Yes | Array of phone numbers to check. Must be in E.164 format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `any[] \| null` | No | Array of portability check results. Each includes: - `phone_number` (string) — The phone number checked - `portable` (boolean) — Whether the number can be ported - `number_type` (string) — Type of number: `"mobile"`, `"landline"`, `"toll-free"`, etc. - `pin_required` (boolean) — Whether a PIN from the losing carrier is required |
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    phone_number?: string | null,
+    portable?: boolean | null,
+    number_type?: string | null,
+    pin_required?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## initiate
+
+`numberPorts.initiate`
+
+Submit a number porting request to transfer phone numbers from another carrier to Bland.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.numberPorts.initiate({
+	phone_numbers: ['+14155550103'],
+	losing_carrier_information: {},
+	target_port_in_date: '2026-03-20',
+	documents: ['doc_abc123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_numbers` | `any[]` | Yes | Array of phone numbers to port. Each must be in E.164 format. You should verify portability first using `GET /v1/sip/port/check`. |
+| `losing_carrier_information` | `Record<string, any>` | Yes | Information about the account with the current carrier. It must match the carrier's records exactly. - `customer_type` (string, required): `"Business"` or `"Individual"`. Values are case-sensitive. - `customer_name` (string, required): Name on the carrier account. - `account_number` (string): Account number with the losing carrier. - `account_telephone_number` (string, required): Billing telephone number on the carrier account. - `authorized_representative` (string, required): Full name of the person authorized to port the numbers. - `authorized_representative_email` (string, required): Email that receives the Letter of Authorization to sign. - `address` (object, required): Service address with `street`, `street_2` (optional), `city`, `state`, `zip`, and `country`. |
+| `target_port_in_date` | `string` | Yes | Requested port date in `YYYY-MM-DD` format. Must be at least 4 days from today. |
+| `documents` | `any[]` | Yes | Array of document SIDs returned from `POST /v1/sip/port/document`. At least one is required. |
+| `phone_number_pins` | `Record<string, any>` | No | Map of phone number to its account PIN with the losing carrier, for example `{"+14150000000": "1234"}`. Required for numbers where the portability check returns `pin_required`. |
+| `notification_emails` | `any[]` | No | Emails that receive port status updates. Defaults to `authorized_representative_email`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `port_request_id` | `string \| null` | No | Unique identifier for the port request. |
+| `status` | `string \| null` | No | Initial status: `"waiting_for_signature"`. |
+| `signature_url` | `string \| null` | No | URL for electronically signing the Letter of Authorization. |
+| `phone_numbers` | `any[] \| null` | No | Array of phone numbers included in the port request. |
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  port_request_id?: string | null,
+  status?: string | null,
+  signature_url?: string | null,
+  phone_numbers?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`numberPorts.list`
+
+List all number porting requests for your organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.numberPorts.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `port_requests` | `any[] \| null` | No | Array of port request objects. Each includes: - `id` (string) — Port request ID - `status` (string) — Current status: `"waiting_for_signature"`, `"submitted"`, `"in_progress"`, `"completed"`, `"canceled"`, `"failed"` - `phone_numbers` (array) — Numbers included in the port, each with individual status - `authorized_rep_email` (string) — Email of the authorized representative - `notification_emails` (array) — Notification email addresses - `created_at` (string) — ISO 8601 timestamp - `updated_at` (string) — ISO 8601 timestamp |
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  port_requests?: {
+    id?: string | null,
+    status?: string | null,
+    phone_numbers?: {
+      number?: string | null,
+      status?: string | null
+    }[] | null,
+    authorized_rep_email?: string | null,
+    notification_emails?: string[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadDocument
+
+`numberPorts.uploadDocument`
+
+Upload a Letter of Authorization (LOA) or proof of ownership document for number porting.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.numberPorts.uploadDocument({
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | The document file to upload. Accepted formats: PDF, JPEG, PNG, GIF, WebP. Maximum file size: 10MB. This should be a utility bill or carrier invoice dated within the last 30 days that shows the account name, owner/authorized user name, and service address. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document_sid` | `string \| null` | No | A unique document identifier to reference when initiating the port request. |
+| `data` | `object \| null` | No | — |
+| `errors` | `any \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  document_sid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

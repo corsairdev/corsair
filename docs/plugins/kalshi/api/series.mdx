@@ -1,0 +1,181 @@
+---
+title: "Kalshi API: Series"
+sidebarTitle: "Series"
+description: "Kalshi API reference for Series: 3 `kalshi.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kalshi API reference](/plugins/kalshi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## feeChanges
+
+`series.feeChanges`
+
+Get Series Fee Changes
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.series.feeChanges({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `series_ticker` | `string` | No | — |
+| `show_historical` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `series_fee_change_arr` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="series_fee_change_arr full type">
+
+```text
+{
+  id?: string | null,
+  series_ticker?: string | null,
+  fee_type?: string | null,
+  fee_multiplier?: number | null,
+  scheduled_ts?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`series.get`
+
+Get a series by ticker
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.series.get({ series_ticker: 'KXNBAGAME' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `series_ticker` | `string` | Yes | The ticker of the series to retrieve |
+| `include_volume` | `boolean` | No | If true, includes the total volume traded across all events in this series. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `series` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="series full type">
+
+```text
+{
+  ticker?: string | null,
+  frequency?: string | null,
+  title?: string | null,
+  category?: string | null,
+  categories?: string[] | null,
+  tags?: string[] | null | null,
+  settlement_sources?: {
+    name?: string | null,
+    url?: string | null
+  }[] | null | null,
+  contract_url?: string | null,
+  contract_terms_url?: string | null,
+  product_metadata?: {
+  } | null | null,
+  fee_type?: string | null,
+  fee_multiplier?: number | null,
+  additional_prohibitions?: string[] | null | null,
+  volume_fp?: string | null,
+  last_updated_ts?: string | null,
+  exchange_index?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`series.list`
+
+List event series, optionally by category or tags
+
+**Risk:** `read`
+
+```ts
+await corsair.kalshi.api.series.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `string` | No | Return series whose `categories` list contains this value. A series can have more than one discovery category, so the `category` field of a returned series (its primary category) may differ from the filter value. Matching is exact and case-sensitive. |
+| `tags` | `string` | No | — |
+| `include_product_metadata` | `boolean` | No | — |
+| `include_volume` | `boolean` | No | If true, includes the total volume traded across all events in each series. |
+| `min_updated_ts` | `number` | No | Filter series with metadata updated after this Unix timestamp (in seconds). Use this to efficiently poll for changes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `series` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="series full type">
+
+```text
+{
+  ticker?: string | null,
+  frequency?: string | null,
+  title?: string | null,
+  category?: string | null,
+  categories?: string[] | null,
+  tags?: string[] | null | null,
+  settlement_sources?: {
+    name?: string | null,
+    url?: string | null
+  }[] | null | null,
+  contract_url?: string | null,
+  contract_terms_url?: string | null,
+  product_metadata?: {
+  } | null | null,
+  fee_type?: string | null,
+  fee_multiplier?: number | null,
+  additional_prohibitions?: string[] | null | null,
+  volume_fp?: string | null,
+  last_updated_ts?: string | null,
+  exchange_index?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1141 @@
+---
+title: "Dialpad API: Offices"
+sidebarTitle: "Offices"
+description: "Dialpad API reference for Offices: 11 `dialpad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dialpad API reference](/plugins/dialpad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`offices.create`
+
+Office -- Create. Creates a secondary office. This provisions a billed entity: currency, plan period and a billing address are all required, and the new office counts against the company's office limit. There is no corresponding delete endpoint, so an office created here can only be removed by support. Rate limit: 1200 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.offices.create({ body: {"annual_commit_monthly_billing":false,"billing_address":{"address_line_1":"sample-value","city":"sample-value","country":"sample-value","postal_code":"sample-value","region":"sample-value"},"country":"AE","currency":"AUD","invoiced":false,"name":"sample-value","plan_period":"monthly","unified_billing":false} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  annual_commit_monthly_billing: boolean,
+  auto_call_recording?: boolean | null,
+  billing_address: {
+    address_line_1: string,
+    address_line_2?: string | null,
+    city: string,
+    country: string,
+    postal_code: string,
+    region: string
+  },
+  billing_contact?: {
+    email: string,
+    name: string,
+    phone?: string | null
+  },
+  country: AE | AM | AR | AT | AU | BD | BE | BG | BH | BO | BR | CA | CH | CI | CL | CN | CO | CR | CY | CZ | DE | DK | DO | DP | EC | EE | EG | ES | FI | FR | GB | GH | GR | GT | HK | HR | HU | ID | IE | IL | IN | IS | IT | JP | KE | KH | KR | KZ | LI | LK | LT | LU | LV | MA | MD | MM | MT | MX | MY | NG | NL | NO | NZ | PA | PE | PH | PK | PL | PR | PT | PY | RO | RS | RU | SA | SE | SG | SI | SK | SV | TH | TR | TW | UA | US | UY | VE | VI | VN | ZA,
+  currency: AUD | CAD | EUR | GBP | JPY | NZD | USD,
+  e911_address?: {
+    address: string,
+    address2?: string | null,
+    city: string,
+    country: string,
+    state: string,
+    zip: string
+  },
+  first_action?: menu | operators | null,
+  friday_hours?: string[] | null,
+  group_description?: string | null,
+  hours_on?: boolean | null,
+  international_enabled?: boolean | null,
+  invoiced: boolean,
+  mainline_number?: string | null,
+  monday_hours?: string[] | null,
+  name: string,
+  no_operators_action?: ai_agent | bridge_target | call_service_target | company_directory | department | directory | disabled | extension | google_dialogflow | last_name_company_directory | last_name_directory | menu | message | operator | person | recursive_transfer | scripted_ivr | voicemail | null,
+  plan_period: monthly | yearly,
+  ring_seconds?: number | string | null,
+  routing_options?: {
+    closed: {
+      action: ai_agent | bridge_target | call_service_target | company_directory | department | directory | disabled | extension | google_dialogflow | last_name_company_directory | last_name_directory | menu | message | operator | person | recursive_transfer | scripted_ivr | voicemail,
+      action_target_id?: number | string,
+      action_target_type?: callcenter | callrouter | channel | coachinggroup | contact | contactgroup | department | office | room | staffgroup | unknown | user,
+      dtmf?: {
+        input?: string | null,
+        options?: {
+          action?: any,
+          action_target_id?: any,
+          action_target_type?: any
+        }
+      }[],
+      operator_routing?: autopark | fixedorder | longestidle | mostskilled | pinned_leg | plivo_address | random | roundrobin | simultaneous | skills_based,
+      try_dial_operators: boolean
+    },
+    open: {
+      action: ai_agent | bridge_target | call_service_target | company_directory | department | directory | disabled | extension | google_dialogflow | last_name_company_directory | last_name_directory | menu | message | operator | person | recursive_transfer | scripted_ivr | voicemail,
+      action_target_id?: number | string,
+      action_target_type?: callcenter | callrouter | channel | coachinggroup | contact | contactgroup | department | office | room | staffgroup | unknown | user,
+      dtmf?: {
+        input?: string | null,
+        options?: {
+          action?: any,
+          action_target_id?: any,
+          action_target_type?: any
+        }
+      }[],
+      operator_routing?: autopark | fixedorder | longestidle | mostskilled | pinned_leg | plivo_address | random | roundrobin | simultaneous | skills_based,
+      try_dial_operators: boolean
+    }
+  },
+  saturday_hours?: string[] | null,
+  sunday_hours?: string[] | null,
+  thursday_hours?: string[] | null,
+  timezone?: string | null,
+  tuesday_hours?: string[] | null,
+  unified_billing: boolean,
+  use_same_address?: boolean | null,
+  voice_intelligence?: {
+    allow_pause?: boolean | null,
+    auto_start?: boolean | null
+  },
+  wednesday_hours?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `office` | `object` | No | — |
+| `plan` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="office full type">
+
+```text
+{
+  availability_status?: closed | holiday_closed | holiday_open | open | string | null,
+  country?: string | null,
+  e911_address?: {
+    address?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    country?: string | null,
+    state?: string | null,
+    zip?: string | null
+  },
+  first_action?: menu | operators | string | null,
+  friday_hours?: string[] | null,
+  id?: number | string | null,
+  is_primary_office?: boolean | null,
+  monday_hours?: string[] | null,
+  name?: string | null,
+  no_operators_action?: ai_agent | bridge_target | call_service_target | company_directory | department | directory | disabled | extension | google_dialogflow | last_name_company_directory | last_name_directory | menu | message | operator | person | recursive_transfer | scripted_ivr | voicemail | string | null,
+  office_id?: number | string | null,
+  office_settings?: {
+    allow_device_guest_login?: boolean | null,
+    block_caller_id_disabled?: boolean | null,
+    bridged_target_recording_allowed?: boolean | null,
+    disable_desk_phone_self_provision?: boolean | null,
+    disable_ivr_voicemail?: boolean | null,
+    no_recording_message_on_user_calls?: boolean | null,
+    set_caller_id_disabled?: boolean | null
+  },
+  phone_numbers?: string[] | null,
+  ring_seconds?: number | string | null,
+  routing_options?: {
+    closed: {
+      action: ai_agent | bridge_target | call_service_target | company_directory | department | directory | disabled | extension | google_dialogflow | last_name_company_directory | last_name_directory | menu | message | operator | person | recursive_transfer | scripted_ivr | voicemail | string,
+      action_target_id?: number | string,
+      action_target_type?: callcenter | callrouter | channel | coachinggroup | contact | contactgroup | department | office | room | staffgroup | unknown | user | string,
+      dtmf?: {
+        input?: any,
+        options?: any
+      }[],
+      operator_routing?: autopark | fixedorder | longestidle | mostskilled | pinned_leg | plivo_address | random | roundrobin | simultaneous | skills_based | string,
+      try_dial_operators: boolean
+    },
+    open: {
+      action: ai_agent | bridge_target | call_service_target | company_directory | department | directory | disabled | extension | google_dialogflow | last_name_company_directory | last_name_directory | menu | message | operator | person | recursive_transfer | scripted_ivr | voicemail | string,
+      action_target_id?: number | string,
+      action_target_type?: callcenter | callrouter | channel | coachinggroup | contact | contactgroup | department | office | room | staffgroup | unknown | user | string,
+      dtmf?: {
+        input?: any,
+        options?: any
+      }[],
+      operator_routing?: autopark | fixedorder | longestidle | mostskilled | pinned_leg | plivo_address | random | roundrobin | simultaneous | skills_based | string,
+      try_dial_operators: boolean
+    }
+  },
+  saturday_hours?: string[] | null,
+  state?: active | cancelled | deleted | pending | suspended | string | null,
+  sunday_hours?: string[] | null,
+  thursday_hours?: string[] | null,
+  timezone?: string | null,
+  tuesday_hours?: string[] | null,
+  voicemail_notification_emails?: string[] | null,
+  wednesday_hours?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="plan full type">
+
+```text
+{
+  additional_number_lines?: number | string | null,
+  balance?: string | null,
+  contact_center_lines?: number | string | null,
+  fax_lines?: number | string | null,
+  next_billing_date?: number | string | null,
+  ppu_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    city?: string | null,
+    country?: string | null,
+    postal_code?: string | null,
+    region?: string | null
+  },
+  room_lines?: number | string | null,
+  sell_lines?: number | string | null,
+  state?: archived | disputed | free | hold | paid | trial | string | null,
+  talk_lines?: number | string | null,
+  tollfree_additional_number_lines?: number | string | null,
+  tollfree_room_lines?: number | string | null,
+  tollfree_uberconference_lines?: number | string | null,
+  uberconference_lines?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## e911.get
+
+`offices.e911.get`
+
+E911 Address -- Get. Gets E911 address of the office by office id. Rate limit: 1200 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.offices.e911.get({ path: {"id":1} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null` | No | — |
+| `address2` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | — |
+
+
+
+---
+
+## e911.update
+
+`offices.e911.update`
+
+E911 Address -- Update. Update E911 address of the given office. Rate limit: 1200 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.offices.e911.update({ path: {"id":1}, body: {"address":"sample-value","city":"sample-value","country":"sample-value","state":"sample-value","zip":"sample-value"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number | string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  address: string,
+  address2?: string | null,
+  city: string,
+  country: string,
+  state: string,
+  update_all?: boolean | null,
+  use_validated_option?: boolean | null,
+  zip: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| null` | No | — |
+| `address2` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`offices.get`
+
+Office -- Get. Gets an office by id. Rate limit: 1200 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.offices.get({ path: {"id":1} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `availability_status` | `closed \| holiday_closed \| holiday_open \| open \| string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `e911_address` | `object` | No | — |
+| `first_action` | `menu \| operators \| string \| null` | No | — |
+| `friday_hours` | `string[] \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `is_primary_office` | `boolean \| null` | No | — |
+| `monday_hours` | `string[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `no_operators_action` | `ai_agent \| bridge_target \| call_service_target \| company_directory \| department \| directory \| disabled \| extension \| google_dialogflow \| last_name_company_directory \| last_name_directory \| menu \| message \| operator \| person \| recursive_transfer \| scripted_ivr \| voicemail \| string \| null` | No | — |
+| `office_id` | `number \| string \| null` | No | — |
+| `office_settings` | `object` | No | — |
+| `phone_numbers` | `string[] \| null` | No | — |
+| `ring_seconds` | `number \| string \| null` | No | — |
+| `routing_options` | `object` | No | — |
+| `saturday_hours` | `string[] \| null` | No | — |
+| `state` | `active \| cancelled \| deleted \| pending \| suspended \| string \| null` | No | — |
+| `sunday_hours` | `string[] \| null` | No | — |
+| `thursday_hours` | `string[] \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `tuesday_hours` | `string[] \| null` | No | — |
+| `voicemail_notification_emails` | `string[] \| null` | No | — |
+| `wednesday_hours` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="e911_address full type">
+
+```text
+{
+  address?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  country?: string | null,
+  state?: string | null,
+  zip?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="office_settings full type">
+
+```text
+{
+  allow_device_guest_login?: boolean | null,
+  block_caller_id_disabled?: boolean | null,
+  bridged_target_recording_allowed?: boolean | null,
+  disable_desk_phone_self_provision?: boolean | null,
+  disable_ivr_voicemail?: boolean | null,
+  no_recording_message_on_user_calls?: boolean | null,
+  set_caller_id_disabled?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="routing_options full type">
+
+```text
+{
+  closed: {
+    action: ai_agent | bridge_target | call_service_target | company_directory | department | directory | disabled | extension | google_dialogflow | last_name_company_directory | last_name_directory | menu | message | operator | person | recursive_transfer | scripted_ivr | voicemail | string,
+    action_target_id?: number | string,
+    action_target_type?: callcenter | callrouter | channel | coachinggroup | contact | contactgroup | department | office | room | staffgroup | unknown | user | string,
+    dtmf?: {
+      input?: string | null,
+      options?: {
+        action?: any,
+        action_target_id?: any,
+        action_target_type?: any
+      }
+    }[],
+    operator_routing?: autopark | fixedorder | longestidle | mostskilled | pinned_leg | plivo_address | random | roundrobin | simultaneous | skills_based | string,
+    try_dial_operators: boolean
+  },
+  open: {
+    action: ai_agent | bridge_target | call_service_target | company_directory | department | directory | disabled | extension | google_dialogflow | last_name_company_directory | last_name_directory | menu | message | operator | person | recursive_transfer | scripted_ivr | voicemail | string,
+    action_target_id?: number | string,
+    action_target_type?: callcenter | callrouter | channel | coachinggroup | contact | contactgroup | department | office | room | staffgroup | unknown | user | string,
+    dtmf?: {
+      input?: string | null,
+      options?: {
+        action?: any,
+        action_target_id?: any,
+        action_target_type?: any
+      }
+    }[],
+    operator_routing?: autopark | fixedorder | longestidle | mostskilled | pinned_leg | plivo_address | random | roundrobin | simultaneous | skills_based | string,
+    try_dial_operators: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`offices.list`
+
+Office -- List. Gets the offices in the company. The result set depends on the caller: company admins get every office, while a user-level key gets only the offices that user belongs to. Rate limit: 1200 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.offices.list({ query: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  cursor?: string,
+  name_search?: string,
+  active_only?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  availability_status?: closed | holiday_closed | holiday_open | open | string | null,
+  country?: string | null,
+  e911_address?: {
+    address?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    country?: string | null,
+    state?: string | null,
+    zip?: string | null
+  },
+  first_action?: menu | operators | string | null,
+  friday_hours?: string[] | null,
+  id?: number | string | null,
+  is_primary_office?: boolean | null,
+  monday_hours?: string[] | null,
+  name?: string | null,
+  no_operators_action?: ai_agent | bridge_target | call_service_target | company_directory | department | directory | disabled | extension | google_dialogflow | last_name_company_directory | last_name_directory | menu | message | operator | person | recursive_transfer | scripted_ivr | voicemail | string | null,
+  office_id?: number | string | null,
+  office_settings?: {
+    allow_device_guest_login?: boolean | null,
+    block_caller_id_disabled?: boolean | null,
+    bridged_target_recording_allowed?: boolean | null,
+    disable_desk_phone_self_provision?: boolean | null,
+    disable_ivr_voicemail?: boolean | null,
+    no_recording_message_on_user_calls?: boolean | null,
+    set_caller_id_disabled?: boolean | null
+  },
+  phone_numbers?: string[] | null,
+  ring_seconds?: number | string | null,
+  routing_options?: {
+    closed: {
+      action: ai_agent | bridge_target | call_service_target | company_directory | department | directory | disabled | extension | google_dialogflow | last_name_company_directory | last_name_directory | menu | message | operator | person | recursive_transfer | scripted_ivr | voicemail | string,
+      action_target_id?: number | string,
+      action_target_type?: callcenter | callrouter | channel | coachinggroup | contact | contactgroup | department | office | room | staffgroup | unknown | user | string,
+      dtmf?: any[],
+      operator_routing?: autopark | fixedorder | longestidle | mostskilled | pinned_leg | plivo_address | random | roundrobin | simultaneous | skills_based | string,
+      try_dial_operators: boolean
+    },
+    open: {
+      action: ai_agent | bridge_target | call_service_target | company_directory | department | directory | disabled | extension | google_dialogflow | last_name_company_directory | last_name_directory | menu | message | operator | person | recursive_transfer | scripted_ivr | voicemail | string,
+      action_target_id?: number | string,
+      action_target_type?: callcenter | callrouter | channel | coachinggroup | contact | contactgroup | department | office | room | staffgroup | unknown | user | string,
+      dtmf?: any[],
+      operator_routing?: autopark | fixedorder | longestidle | mostskilled | pinned_leg | plivo_address | random | roundrobin | simultaneous | skills_based | string,
+      try_dial_operators: boolean
+    }
+  },
+  saturday_hours?: string[] | null,
+  state?: active | cancelled | deleted | pending | suspended | string | null,
+  sunday_hours?: string[] | null,
+  thursday_hours?: string[] | null,
+  timezone?: string | null,
+  tuesday_hours?: string[] | null,
+  voicemail_notification_emails?: string[] | null,
+  wednesday_hours?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## offdutystatuses.get
+
+`offices.offdutystatuses.get`
+
+Off-Duty Status -- List. Lists Off-Duty status values. Rate limit: 1200 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.offices.offdutystatuses.get({ path: {"id":1} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `off_duty_statuses` | `string[] \| null` | No | — |
+
+
+
+---
+
+## operators.delete
+
+`offices.operators.delete`
+
+Operator -- Remove. Removes an operator from office's mainline. Rate limit: 1200 per minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dialpad.api.offices.operators.delete({ path: {"id":1}, body: {"operator_id":1,"operator_type":"room"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number | string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  operator_id: number | string,
+  operator_type: room | user
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `image_url` | `string \| null` | No | — |
+| `is_on_duty` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `office_id` | `number \| string \| null` | No | — |
+| `phone_numbers` | `string[] \| null` | No | — |
+| `state` | `active \| cancelled \| deleted \| pending \| suspended \| string \| null` | No | — |
+
+
+
+---
+
+## operators.get
+
+`offices.operators.get`
+
+Operator -- List. Gets mainline operators for an office. Rate limit: 1200 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.offices.operators.get({ path: {"id":1} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rooms` | `object[] \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rooms full type">
+
+```text
+{
+  company_id?: number | string | null,
+  country?: string | null,
+  id?: number | string | null,
+  image_url?: string | null,
+  is_free?: boolean | null,
+  is_on_duty?: boolean | null,
+  name?: string | null,
+  office_id?: number | string | null,
+  phone_numbers?: string[] | null,
+  state?: active | cancelled | deleted | pending | suspended | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+  admin_office_ids?: (number | string)[] | null,
+  company_id?: number | string | null,
+  country?: string | null,
+  date_active?: string | null,
+  date_added?: string | null,
+  date_first_login?: string | null,
+  date_last_login?: string,
+  display_name?: string | null,
+  do_not_disturb?: boolean | null,
+  duty_status_reason?: string | null,
+  duty_status_started?: string | null,
+  emails?: string[] | null,
+  extension?: string | null,
+  first_name?: string | null,
+  forwarding_numbers?: string[] | null,
+  group_details?: {
+    do_not_disturb?: boolean | null,
+    group_id?: number | string | null,
+    group_type?: callcenter | callrouter | channel | coachinggroup | coachingteam | department | office | room | staffgroup | unknown | user | string | null,
+    role?: admin | operator | supervisor | string | null
+  }[] | null,
+  id?: number | string | null,
+  image_url?: string | null,
+  international_dialing_enabled?: boolean | null,
+  is_admin?: boolean | null,
+  is_available?: boolean | null,
+  is_company_admin?: boolean | null,
+  is_on_duty?: boolean | null,
+  is_online?: boolean | null,
+  is_super_admin?: boolean | null,
+  job_title?: string | null,
+  language?: string | null,
+  last_name?: string | null,
+  license?: admins | agents | dpde_all | dpde_one | lite_lines | lite_support_agents | magenta_lines | talk | user | string | null,
+  location?: string | null,
+  muted?: boolean | null,
+  office_id?: number | string | null,
+  on_duty_started?: string | null,
+  on_duty_status?: available | busy | occupied | occupied-end | unavailable | wrapup | wrapup-end | string | null,
+  onboarding_completed: boolean,
+  phone_numbers?: string[] | null,
+  remote_service?: string | null,
+  session_type?: call | digital | string | null,
+  state?: active | cancelled | deleted | pending | suspended | string | null,
+  status_message?: string | null,
+  timezone?: string | null,
+  voicemail: {
+    is_default_voicemail?: boolean,
+    name?: string | null,
+    voicemail_notifications_enabled?: boolean
+  }
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## operators.post
+
+`offices.operators.post`
+
+Operator -- Add. Adds an operator into office's mainline. Rate limit: 1200 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.offices.operators.post({ path: {"id":1}, body: {"operator_id":1,"operator_type":"room"} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number | string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  operator_id: number | string,
+  operator_type: room | user,
+  role?: admin | operator | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `image_url` | `string \| null` | No | — |
+| `is_on_duty` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `office_id` | `number \| string \| null` | No | — |
+| `phone_numbers` | `string[] \| null` | No | — |
+| `state` | `active \| cancelled \| deleted \| pending \| suspended \| string \| null` | No | — |
+
+
+
+---
+
+## primary.get
+
+`offices.primary.get`
+
+Office -- Get Primary. Gets the primary office for the company. Rate limit: 1200 per minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.dialpad.api.offices.primary.get({  });
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `availability_status` | `closed \| holiday_closed \| holiday_open \| open \| string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `e911_address` | `object` | No | — |
+| `first_action` | `menu \| operators \| string \| null` | No | — |
+| `friday_hours` | `string[] \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `is_primary_office` | `boolean \| null` | No | — |
+| `monday_hours` | `string[] \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `no_operators_action` | `ai_agent \| bridge_target \| call_service_target \| company_directory \| department \| directory \| disabled \| extension \| google_dialogflow \| last_name_company_directory \| last_name_directory \| menu \| message \| operator \| person \| recursive_transfer \| scripted_ivr \| voicemail \| string \| null` | No | — |
+| `office_id` | `number \| string \| null` | No | — |
+| `office_settings` | `object` | No | — |
+| `phone_numbers` | `string[] \| null` | No | — |
+| `ring_seconds` | `number \| string \| null` | No | — |
+| `routing_options` | `object` | No | — |
+| `saturday_hours` | `string[] \| null` | No | — |
+| `state` | `active \| cancelled \| deleted \| pending \| suspended \| string \| null` | No | — |
+| `sunday_hours` | `string[] \| null` | No | — |
+| `thursday_hours` | `string[] \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `tuesday_hours` | `string[] \| null` | No | — |
+| `voicemail_notification_emails` | `string[] \| null` | No | — |
+| `wednesday_hours` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="e911_address full type">
+
+```text
+{
+  address?: string | null,
+  address2?: string | null,
+  city?: string | null,
+  country?: string | null,
+  state?: string | null,
+  zip?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="office_settings full type">
+
+```text
+{
+  allow_device_guest_login?: boolean | null,
+  block_caller_id_disabled?: boolean | null,
+  bridged_target_recording_allowed?: boolean | null,
+  disable_desk_phone_self_provision?: boolean | null,
+  disable_ivr_voicemail?: boolean | null,
+  no_recording_message_on_user_calls?: boolean | null,
+  set_caller_id_disabled?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="routing_options full type">
+
+```text
+{
+  closed: {
+    action: ai_agent | bridge_target | call_service_target | company_directory | department | directory | disabled | extension | google_dialogflow | last_name_company_directory | last_name_directory | menu | message | operator | person | recursive_transfer | scripted_ivr | voicemail | string,
+    action_target_id?: number | string,
+    action_target_type?: callcenter | callrouter | channel | coachinggroup | contact | contactgroup | department | office | room | staffgroup | unknown | user | string,
+    dtmf?: {
+      input?: string | null,
+      options?: {
+        action?: any,
+        action_target_id?: any,
+        action_target_type?: any
+      }
+    }[],
+    operator_routing?: autopark | fixedorder | longestidle | mostskilled | pinned_leg | plivo_address | random | roundrobin | simultaneous | skills_based | string,
+    try_dial_operators: boolean
+  },
+  open: {
+    action: ai_agent | bridge_target | call_service_target | company_directory | department | directory | disabled | extension | google_dialogflow | last_name_company_directory | last_name_directory | menu | message | operator | person | recursive_transfer | scripted_ivr | voicemail | string,
+    action_target_id?: number | string,
+    action_target_type?: callcenter | callrouter | channel | coachinggroup | contact | contactgroup | department | office | room | staffgroup | unknown | user | string,
+    dtmf?: {
+      input?: string | null,
+      options?: {
+        action?: any,
+        action_target_id?: any,
+        action_target_type?: any
+      }
+    }[],
+    operator_routing?: autopark | fixedorder | longestidle | mostskilled | pinned_leg | plivo_address | random | roundrobin | simultaneous | skills_based | string,
+    try_dial_operators: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`offices.update`
+
+Office -- Update. Updates an office's business hours. Only the hours-of-operation fields listed below can be changed here -- name, billing and routing settings are not editable through this endpoint. Rate limit: 1200 per minute.
+
+**Risk:** `write`
+
+```ts
+await corsair.dialpad.api.offices.update({ path: {"id":1}, body: {} });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number | string
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  friday_hours?: string[] | null,
+  hours_on?: boolean | null,
+  monday_hours?: string[] | null,
+  saturday_hours?: string[] | null,
+  sunday_hours?: string[] | null,
+  thursday_hours?: string[] | null,
+  tuesday_hours?: string[] | null,
+  wednesday_hours?: string[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `office` | `object` | No | — |
+| `plan` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="office full type">
+
+```text
+{
+  availability_status?: closed | holiday_closed | holiday_open | open | string | null,
+  country?: string | null,
+  e911_address?: {
+    address?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    country?: string | null,
+    state?: string | null,
+    zip?: string | null
+  },
+  first_action?: menu | operators | string | null,
+  friday_hours?: string[] | null,
+  id?: number | string | null,
+  is_primary_office?: boolean | null,
+  monday_hours?: string[] | null,
+  name?: string | null,
+  no_operators_action?: ai_agent | bridge_target | call_service_target | company_directory | department | directory | disabled | extension | google_dialogflow | last_name_company_directory | last_name_directory | menu | message | operator | person | recursive_transfer | scripted_ivr | voicemail | string | null,
+  office_id?: number | string | null,
+  office_settings?: {
+    allow_device_guest_login?: boolean | null,
+    block_caller_id_disabled?: boolean | null,
+    bridged_target_recording_allowed?: boolean | null,
+    disable_desk_phone_self_provision?: boolean | null,
+    disable_ivr_voicemail?: boolean | null,
+    no_recording_message_on_user_calls?: boolean | null,
+    set_caller_id_disabled?: boolean | null
+  },
+  phone_numbers?: string[] | null,
+  ring_seconds?: number | string | null,
+  routing_options?: {
+    closed: {
+      action: ai_agent | bridge_target | call_service_target | company_directory | department | directory | disabled | extension | google_dialogflow | last_name_company_directory | last_name_directory | menu | message | operator | person | recursive_transfer | scripted_ivr | voicemail | string,
+      action_target_id?: number | string,
+      action_target_type?: callcenter | callrouter | channel | coachinggroup | contact | contactgroup | department | office | room | staffgroup | unknown | user | string,
+      dtmf?: {
+        input?: any,
+        options?: any
+      }[],
+      operator_routing?: autopark | fixedorder | longestidle | mostskilled | pinned_leg | plivo_address | random | roundrobin | simultaneous | skills_based | string,
+      try_dial_operators: boolean
+    },
+    open: {
+      action: ai_agent | bridge_target | call_service_target | company_directory | department | directory | disabled | extension | google_dialogflow | last_name_company_directory | last_name_directory | menu | message | operator | person | recursive_transfer | scripted_ivr | voicemail | string,
+      action_target_id?: number | string,
+      action_target_type?: callcenter | callrouter | channel | coachinggroup | contact | contactgroup | department | office | room | staffgroup | unknown | user | string,
+      dtmf?: {
+        input?: any,
+        options?: any
+      }[],
+      operator_routing?: autopark | fixedorder | longestidle | mostskilled | pinned_leg | plivo_address | random | roundrobin | simultaneous | skills_based | string,
+      try_dial_operators: boolean
+    }
+  },
+  saturday_hours?: string[] | null,
+  state?: active | cancelled | deleted | pending | suspended | string | null,
+  sunday_hours?: string[] | null,
+  thursday_hours?: string[] | null,
+  timezone?: string | null,
+  tuesday_hours?: string[] | null,
+  voicemail_notification_emails?: string[] | null,
+  wednesday_hours?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="plan full type">
+
+```text
+{
+  additional_number_lines?: number | string | null,
+  balance?: string | null,
+  contact_center_lines?: number | string | null,
+  fax_lines?: number | string | null,
+  next_billing_date?: number | string | null,
+  ppu_address?: {
+    address_line_1?: string | null,
+    address_line_2?: string | null,
+    city?: string | null,
+    country?: string | null,
+    postal_code?: string | null,
+    region?: string | null
+  },
+  room_lines?: number | string | null,
+  sell_lines?: number | string | null,
+  state?: archived | disputed | free | hold | paid | trial | string | null,
+  talk_lines?: number | string | null,
+  tollfree_additional_number_lines?: number | string | null,
+  tollfree_room_lines?: number | string | null,
+  tollfree_uberconference_lines?: number | string | null,
+  uberconference_lines?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1529 @@
+---
+title: "WorkOS API: Users"
+sidebarTitle: "Users"
+description: "WorkOS API reference for Users: 25 `workos.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [WorkOS API reference](/plugins/workos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## apiKeys.create
+
+`users.apiKeys.create`
+
+Create an API key for a user.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.users.apiKeys.create({ userId: 'user_01EHZNVPK3SFK441A1RGBFSHRT', name: 'Foo Corporation', organization_id: 'org_01EHZNVPK3SFK441A1RGBFSHRT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | Unique identifier of the user. |
+| `name` | `string` | Yes | A descriptive name for the API key. |
+| `organization_id` | `string` | Yes | The ID of the organization the user API key is associated with. The user must have an active membership in this organization. |
+| `permissions` | `string[]` | No | The permission slugs to assign to the API key. Each permission must be enabled for user API keys. |
+| `expires_at` | `string` | No | The timestamp when the API key should expire. Must be a future timestamp. If omitted, the key does not expire. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the API Key object. |
+| `id` | `string \| null` | No | Unique identifier of the API Key. |
+| `owner` | `object \| null` | No | The entity that owns the API Key. |
+| `name` | `string \| null` | No | A descriptive name for the API Key. |
+| `obfuscated_value` | `string \| null` | No | An obfuscated representation of the API Key value. |
+| `last_used_at` | `string \| null \| null` | No | Timestamp of when the API Key was last used. |
+| `expires_at` | `string \| null \| null` | No | Timestamp when the API Key expires. Null means the key does not expire. |
+| `permissions` | `string[] \| null` | No | The permission slugs assigned to the API Key. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `value` | `string \| null` | No | The full API Key value. Only returned once at creation time. |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  type?: string | null,
+  id?: string | null,
+  organization_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## apiKeys.list
+
+`users.apiKeys.list`
+
+List API keys for a user.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.users.apiKeys.list({ userId: 'user_01EHZNVPK3SFK441A1RGBFSHRT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | Unique identifier of the user. |
+| `before` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. |
+| `after` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. |
+| `limit` | `number` | No | Upper limit on the number of objects to return, between `1` and `100`. |
+| `order` | `normal \| desc \| asc` | No | — |
+| `organization_id` | `string` | No | The ID of the organization to filter user API keys by. When provided, only API keys created against that organization membership are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Indicates this is a list response. |
+| `data` | `object[] \| null` | No | The list of records for the current page. |
+| `list_metadata` | `object \| null` | No | Pagination cursors for navigating between pages of results. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  owner?: {
+    type?: string | null,
+    id?: string | null,
+    organization_id?: string | null
+  } | null,
+  name?: string | null,
+  obfuscated_value?: string | null,
+  last_used_at?: string | null | null,
+  expires_at?: string | null | null,
+  permissions?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="list_metadata full type">
+
+```text
+{
+  before?: string | null | null,
+  after?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## authFactors.create
+
+`users.authFactors.create`
+
+Enroll an authentication factor.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.users.authFactors.create({ userlandUserId: 'user_01E4ZCR3C56J083X43JQXF3JK5', type: 'totp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userlandUserId` | `string` | Yes | The ID of the [user](/reference/authkit/user). |
+| `type` | `totp` | Yes | The type of the factor to enroll. |
+| `totp_issuer` | `string` | No | Your application or company name displayed in the user's authenticator app. |
+| `totp_user` | `string` | No | The user's account name displayed in their authenticator app. |
+| `totp_secret` | `string` | No | The Base32-encoded shared secret for TOTP factors. This can be provided when creating the auth factor, otherwise it will be generated. The algorithm used to derive TOTP codes is SHA-1, the code length is 6 digits, and the timestep is 30 seconds – the secret must be compatible with these parameters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authentication_factor` | `object \| null` | No | — |
+| `authentication_challenge` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authentication_factor full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  type?: string | null,
+  user_id?: string | null,
+  sms?: {
+    phone_number?: string | null
+  } | null,
+  totp?: {
+    issuer?: string | null,
+    user?: string | null,
+    secret?: string | null,
+    qr_code?: string | null,
+    uri?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="authentication_challenge full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  expires_at?: string | null,
+  code?: string | null,
+  authentication_factor_id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## authFactors.list
+
+`users.authFactors.list`
+
+List authentication factors.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.users.authFactors.list({ userlandUserId: 'user_01E4ZCR3C56J083X43JQXF3JK5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userlandUserId` | `string` | Yes | The ID of the [user](/reference/authkit/user). |
+| `before` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. |
+| `after` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. |
+| `limit` | `number` | No | Upper limit on the number of objects to return, between `1` and `100`. |
+| `order` | `normal \| desc \| asc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Indicates this is a list response. |
+| `data` | `object[] \| null` | No | The list of records for the current page. |
+| `list_metadata` | `object \| null` | No | Pagination cursors for navigating between pages of results. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  type?: string | null,
+  user_id?: string | null,
+  sms?: {
+    phone_number?: string | null
+  } | null,
+  totp?: {
+    issuer?: string | null,
+    user?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="list_metadata full type">
+
+```text
+{
+  before?: string | null | null,
+  after?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## authorizedApplications.delete
+
+`users.authorizedApplications.delete`
+
+Delete an authorized application.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.workos.api.users.authorizedApplications.delete({ application_id: 'conn_app_01HXYZ123456789ABCDEFGHIJ', user_id: 'user_01E4ZCR3C56J083X43JQXF3JK5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `application_id` | `string` | Yes | The ID or client ID of the application. |
+| `user_id` | `string` | Yes | The ID of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
+
+
+
+---
+
+## authorizedApplications.list
+
+`users.authorizedApplications.list`
+
+List authorized applications.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.users.authorizedApplications.list({ user_id: 'user_01E4ZCR3C56J083X43JQXF3JK5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | The ID of the user. |
+| `before` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before `"obj_123"`. |
+| `after` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `after="obj_123"` to fetch a new batch of objects after `"obj_123"`. |
+| `limit` | `number` | No | Upper limit on the number of objects to return, between `1` and `100`. |
+| `order` | `normal \| desc \| asc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Indicates this is a list response. |
+| `data` | `object[] \| null` | No | The list of records for the current page. |
+| `list_metadata` | `object \| null` | No | Pagination cursors for navigating between pages of results. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  granted_scopes?: string[] | null,
+  oauth_resource?: string | null,
+  application?: {
+    object?: string | null,
+    id?: string | null,
+    client_id?: string | null,
+    description?: string | null | null,
+    name?: string | null,
+    scopes?: string[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }& (
+    {
+      application_type?: string | null,
+      redirect_uris?: {
+        uri?: string | null,
+        default?: boolean | null
+      }[] | null,
+      cors_origins?: string[] | null,
+      uses_pkce?: boolean | null
+    }& (
+      {
+        is_first_party?: boolean | null
+      } | {
+        is_first_party?: boolean | null,
+        was_dynamically_registered?: boolean | null,
+        organization_id?: string | null
+      } | {
+        is_first_party?: boolean | null,
+        was_dynamically_registered?: boolean | null
+      }
+    ) | {
+      application_type?: string | null,
+      organization_id?: string | null
+    }
+  ) | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="list_metadata full type">
+
+```text
+{
+  before?: string | null | null,
+  after?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connectedAccounts.create
+
+`users.connectedAccounts.create`
+
+Import a connected account.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.users.connectedAccounts.create({ user_id: 'user_01EHZNVPK3SFK441A1RGBFSHRT', slug: 'github' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | A [User](/reference/authkit/user) identifier. |
+| `slug` | `string` | Yes | The slug identifier of the provider (e.g., `github`, `slack`, `notion`). |
+| `organization_id` | `string` | No | An [Organization](/reference/organization) identifier. Optional parameter if the connection is scoped to an organization. |
+| `idempotencyKey` | `string` | No | Makes retries of this explicit add return the connection the first attempt created instead of creating another. Reuse the same key for every retry of one request. A matching retry within 24 hours returns the existing connection; reusing the key for a different owner, integration, or authentication method, or after 24 hours while that connection exists, returns 409 `idempotency_key_conflict`. If that connection was deleted, the key creates a new one. Requests without a key are not retry-safe. |
+| `account_display_name` | `string \| null` | No | A mutable, non-unique connection label; null clears it. Not an account identifier. |
+| `account_identifier` | `string \| null` | No | A developer-attested account identifier; null clears it. |
+| `config` | `Record<string, string>` | No | Installation-scoped provider configuration for this connection, such as Salesforce salesforce_host. Imports apply supplied values over installation-scoped integration pins and inherit other config from the credential source. Credential-bearing imports must satisfy required configuration even when config is omitted or &#123;&#125;. On update, a supplied object replaces installation-scoped values; omitted config preserves the stored snapshot. Stored integration-scoped values remain bound to the OAuth client and cannot be overridden or replaced with current integration pins. Replacements must satisfy required configuration; &#123;&#125; and empty-string values clear installation-scoped values only when the result is valid. Provider defaults count toward completeness but are resolved at read time, not stored. Only tokenless needs_reauthorization placeholders may remain incomplete; attaching their first tokens validates configuration even when config is omitted. Unrelated updates do not revalidate unchanged configuration. Clearing salesforce_host falls back to login.salesforce.com, which may not work for sandbox or My Domain-only connections. |
+| `access_token` | `string` | No | The OAuth access token for the connected account. |
+| `refresh_token` | `string` | No | The OAuth refresh token for the connected account. |
+| `expires_at` | `string` | No | The ISO-8601 timestamp when the access token expires. Required when `access_token` is provided for tokens that expire. |
+| `scopes` | `string[]` | No | The OAuth scopes granted for this connection. |
+| `state` | `connected \| needs_reauthorization` | No | Explicitly set the state of the connected account. When omitted, the state is derived from the token combination provided. |
+| `metadata` | `object` | No | Provider token-response metadata to preserve during import, such as Salesforce instance_url. Only allowlisted, non-sensitive scalar fields from this provider are accepted, including nested fields. Provider refresh responses can update these values. Not accepted on update. |
+| `connection_intent` | `add` | No | Set to `add` to create another connected account. Omit this field for permanent compatibility behavior. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the connected account object. |
+| `id` | `string \| null` | No | The unique identifier of the connected account. |
+| `connection_role` | `string \| null` | No | Whether this row is the compatibility connection visible to undeclared clients or a standard peer for plural-aware clients. The role does not indicate preference or creation order. |
+| `account_identifier` | `string \| null \| null` | No | A best-effort identifier for the provider account this connection points at. It is correlation metadata, not the connection identifier or a selector. |
+| `account_display_name` | `string \| null \| null` | No | A mutable, non-unique display name for the provider account connection. |
+| `user_id` | `string \| null \| null` | No | The [User](/reference/authkit/user) identifier associated with this connection. |
+| `organization_id` | `string \| null \| null` | No | The [Organization](/reference/organization) identifier associated with this connection, or `null` if not scoped to an organization. |
+| `scopes` | `string[] \| null` | No | The OAuth scopes granted for this connection. |
+| `auth_method` | `string \| null` | No | The authentication method used for this connection (`oauth`, `api_key`, or `client_credentials`). Defaults to `oauth` if absent. |
+| `api_key_last_4` | `string \| null \| null` | No | The last four characters of the API key, or `null` for OAuth connections. |
+| `client_id` | `string \| null \| null` | No | The client ID supplied for this connection. Only present when `auth_method` is `client_credentials`. |
+| `client_secret_last_4` | `string \| null \| null` | No | The last four characters of the client secret supplied for this connection, or `null` when it can't be read. Only present when `auth_method` is `client_credentials`. |
+| `config` | `Record<string, string> \| null` | No | The connection-level configuration values stored for this connection — the fields the provider declares at `installation` scope, excluding secret and undeclared fields. Returned for every authentication method; empty when no stored values can be disclosed. |
+| `state` | `string \| null` | No | The state of the connected account: - `connected`: The connection is active and tokens are valid. - `needs_reauthorization`: The user needs to reauthorize the connection, typically because required scopes have changed. `state_reason` explains why when WorkOS invalidated the connection itself. - `disconnected`: The connection has been disconnected. |
+| `established_by_user_id` | `string \| null \| null` | No | The [User](/reference/authkit/user) whose authorization established this connection. `null` when the connection is developer-managed or its establisher is unknown, and when the establishing member lost access to the organization — in which case `state_reason` is `establishing_member_membership_ended`. |
+| `state_reason` | `string \| null \| null` | No | Why WorkOS put the connection in its current `state`, or `null` when there is no WorkOS-recorded reason: - `establishing_member_membership_ended`: The member who established this organization-owned connection is no longer an active member of the organization, so its credentials were cleared. An organization admin must provide new credentials. Additional values may be added; treat an unrecognized value as an unknown reason. |
+| `created_at` | `string \| null` | No | The timestamp when the connection was created. |
+| `updated_at` | `string \| null` | No | The timestamp when the connection was last updated. |
+| `warnings` | `object[] \| null` | No | Non-blocking warnings about an explicitly supplied label. Only writes return it, and only when another connection already uses the label; reads omit it. |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connectedAccounts.delete
+
+`users.connectedAccounts.delete`
+
+Delete a connected account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.workos.api.users.connectedAccounts.delete({ user_id: 'user_01EHZNVPK3SFK441A1RGBFSHRT', slug: 'github' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | A [User](/reference/authkit/user) identifier. |
+| `slug` | `string` | Yes | The slug identifier of the provider (e.g., `github`, `slack`, `notion`). |
+| `organization_id` | `string` | No | An [Organization](/reference/organization) identifier. Optional parameter if the connection is scoped to an organization. |
+| `supports_multiple_connections` | `boolean` | No | Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered. |
+| `connected_account_id` | `string` | No | A [connected account](/reference/pipes/connected-account) identifier. Use this to select the connection to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
+
+
+
+---
+
+## connectedAccounts.get
+
+`users.connectedAccounts.get`
+
+Get a connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.users.connectedAccounts.get({ user_id: 'user_01EHZNVPK3SFK441A1RGBFSHRT', slug: 'github' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | A [User](/reference/authkit/user) identifier. |
+| `slug` | `string` | Yes | The slug identifier of the provider (e.g., `github`, `slack`, `notion`). |
+| `organization_id` | `string` | No | An [Organization](/reference/organization) identifier. Optional parameter if the connection is scoped to an organization. |
+| `supports_multiple_connections` | `boolean` | No | Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered. |
+| `connected_account_id` | `string` | No | A [connected account](/reference/pipes/connected-account) identifier. Use this to select a specific connection when the user has several for this provider. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the connected account object. |
+| `id` | `string \| null` | No | The unique identifier of the connected account. |
+| `connection_role` | `string \| null` | No | Whether this row is the compatibility connection visible to undeclared clients or a standard peer for plural-aware clients. The role does not indicate preference or creation order. |
+| `account_identifier` | `string \| null \| null` | No | A best-effort identifier for the provider account this connection points at. It is correlation metadata, not the connection identifier or a selector. |
+| `account_display_name` | `string \| null \| null` | No | A mutable, non-unique display name for the provider account connection. |
+| `user_id` | `string \| null \| null` | No | The [User](/reference/authkit/user) identifier associated with this connection. |
+| `organization_id` | `string \| null \| null` | No | The [Organization](/reference/organization) identifier associated with this connection, or `null` if not scoped to an organization. |
+| `scopes` | `string[] \| null` | No | The OAuth scopes granted for this connection. |
+| `auth_method` | `string \| null` | No | The authentication method used for this connection (`oauth`, `api_key`, or `client_credentials`). Defaults to `oauth` if absent. |
+| `api_key_last_4` | `string \| null \| null` | No | The last four characters of the API key, or `null` for OAuth connections. |
+| `client_id` | `string \| null \| null` | No | The client ID supplied for this connection. Only present when `auth_method` is `client_credentials`. |
+| `client_secret_last_4` | `string \| null \| null` | No | The last four characters of the client secret supplied for this connection, or `null` when it can't be read. Only present when `auth_method` is `client_credentials`. |
+| `config` | `Record<string, string> \| null` | No | The connection-level configuration values stored for this connection — the fields the provider declares at `installation` scope, excluding secret and undeclared fields. Returned for every authentication method; empty when no stored values can be disclosed. |
+| `state` | `string \| null` | No | The state of the connected account: - `connected`: The connection is active and tokens are valid. - `needs_reauthorization`: The user needs to reauthorize the connection, typically because required scopes have changed. `state_reason` explains why when WorkOS invalidated the connection itself. - `disconnected`: The connection has been disconnected. |
+| `established_by_user_id` | `string \| null \| null` | No | The [User](/reference/authkit/user) whose authorization established this connection. `null` when the connection is developer-managed or its establisher is unknown, and when the establishing member lost access to the organization — in which case `state_reason` is `establishing_member_membership_ended`. |
+| `state_reason` | `string \| null \| null` | No | Why WorkOS put the connection in its current `state`, or `null` when there is no WorkOS-recorded reason: - `establishing_member_membership_ended`: The member who established this organization-owned connection is no longer an active member of the organization, so its credentials were cleared. An organization admin must provide new credentials. Additional values may be added; treat an unrecognized value as an unknown reason. |
+| `created_at` | `string \| null` | No | The timestamp when the connection was created. |
+| `updated_at` | `string \| null` | No | The timestamp when the connection was last updated. |
+| `warnings` | `object[] \| null` | No | Non-blocking warnings about an explicitly supplied label. Only writes return it, and only when another connection already uses the label; reads omit it. |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## connectedAccounts.replace
+
+`users.connectedAccounts.replace`
+
+Update a connected account.
+
+**Risk:** `write`
+
+```ts
+await corsair.workos.api.users.connectedAccounts.replace({ user_id: 'user_01EHZNVPK3SFK441A1RGBFSHRT', slug: 'github' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | A [User](/reference/authkit/user) identifier. |
+| `slug` | `string` | Yes | The slug identifier of the provider (e.g., `github`, `slack`, `notion`). |
+| `organization_id` | `string` | No | An [Organization](/reference/organization) identifier. Optional parameter if the connection is scoped to an organization. |
+| `supports_multiple_connections` | `boolean` | No | Accepted for compatibility; does not change update targeting. Omit intent and selector to update the compatibility connection, or supply `connected_account_id` to update an exact connection. |
+| `connected_account_id` | `string` | No | A [connected account](/reference/pipes/connected-account) identifier. Use this to select the connection to update. |
+| `connection_intent` | `reauthorize` | No | Set to `reauthorize` with `connected_account_id` to update one exact connection. The intent may be omitted when supplying an ID. Omit both for permanent compatibility behavior. |
+| `account_display_name` | `string \| null` | No | A mutable, non-unique connection label; null clears it. Not an account identifier. |
+| `account_identifier` | `string \| null` | No | A developer-attested account identifier; null clears it. |
+| `config` | `Record<string, string>` | No | Installation-scoped provider configuration for this connection, such as Salesforce salesforce_host. Imports apply supplied values over installation-scoped integration pins and inherit other config from the credential source. Credential-bearing imports must satisfy required configuration even when config is omitted or &#123;&#125;. On update, a supplied object replaces installation-scoped values; omitted config preserves the stored snapshot. Stored integration-scoped values remain bound to the OAuth client and cannot be overridden or replaced with current integration pins. Replacements must satisfy required configuration; &#123;&#125; and empty-string values clear installation-scoped values only when the result is valid. Provider defaults count toward completeness but are resolved at read time, not stored. Only tokenless needs_reauthorization placeholders may remain incomplete; attaching their first tokens validates configuration even when config is omitted. Unrelated updates do not revalidate unchanged configuration. Clearing salesforce_host falls back to login.salesforce.com, which may not work for sandbox or My Domain-only connections. |
+| `access_token` | `string` | No | The OAuth access token for the connected account. |
+| `refresh_token` | `string` | No | The OAuth refresh token for the connected account. |
+| `expires_at` | `string` | No | The ISO-8601 timestamp when the access token expires. Required when `access_token` is provided for tokens that expire. |
+| `scopes` | `string[]` | No | The OAuth scopes granted for this connection. |
+| `state` | `connected \| needs_reauthorization` | No | Explicitly set the state of the connected account. When omitted, the state is derived from the token combination provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the connected account object. |
+| `id` | `string \| null` | No | The unique identifier of the connected account. |
+| `connection_role` | `string \| null` | No | Whether this row is the compatibility connection visible to undeclared clients or a standard peer for plural-aware clients. The role does not indicate preference or creation order. |
+| `account_identifier` | `string \| null \| null` | No | A best-effort identifier for the provider account this connection points at. It is correlation metadata, not the connection identifier or a selector. |
+| `account_display_name` | `string \| null \| null` | No | A mutable, non-unique display name for the provider account connection. |
+| `user_id` | `string \| null \| null` | No | The [User](/reference/authkit/user) identifier associated with this connection. |
+| `organization_id` | `string \| null \| null` | No | The [Organization](/reference/organization) identifier associated with this connection, or `null` if not scoped to an organization. |
+| `scopes` | `string[] \| null` | No | The OAuth scopes granted for this connection. |
+| `auth_method` | `string \| null` | No | The authentication method used for this connection (`oauth`, `api_key`, or `client_credentials`). Defaults to `oauth` if absent. |
+| `api_key_last_4` | `string \| null \| null` | No | The last four characters of the API key, or `null` for OAuth connections. |
+| `client_id` | `string \| null \| null` | No | The client ID supplied for this connection. Only present when `auth_method` is `client_credentials`. |
+| `client_secret_last_4` | `string \| null \| null` | No | The last four characters of the client secret supplied for this connection, or `null` when it can't be read. Only present when `auth_method` is `client_credentials`. |
+| `config` | `Record<string, string> \| null` | No | The connection-level configuration values stored for this connection — the fields the provider declares at `installation` scope, excluding secret and undeclared fields. Returned for every authentication method; empty when no stored values can be disclosed. |
+| `state` | `string \| null` | No | The state of the connected account: - `connected`: The connection is active and tokens are valid. - `needs_reauthorization`: The user needs to reauthorize the connection, typically because required scopes have changed. `state_reason` explains why when WorkOS invalidated the connection itself. - `disconnected`: The connection has been disconnected. |
+| `established_by_user_id` | `string \| null \| null` | No | The [User](/reference/authkit/user) whose authorization established this connection. `null` when the connection is developer-managed or its establisher is unknown, and when the establishing member lost access to the organization — in which case `state_reason` is `establishing_member_membership_ended`. |
+| `state_reason` | `string \| null \| null` | No | Why WorkOS put the connection in its current `state`, or `null` when there is no WorkOS-recorded reason: - `establishing_member_membership_ended`: The member who established this organization-owned connection is no longer an active member of the organization, so its credentials were cleared. An organization admin must provide new credentials. Additional values may be added; treat an unrecognized value as an unknown reason. |
+| `created_at` | `string \| null` | No | The timestamp when the connection was created. |
+| `updated_at` | `string \| null` | No | The timestamp when the connection was last updated. |
+| `warnings` | `object[] \| null` | No | Non-blocking warnings about an explicitly supplied label. Only writes return it, and only when another connection already uses the label; reads omit it. |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`users.create`
+
+Create a user (POST /user_management/users).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workos.api.users.create({ email: 'ada@checkout.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email address of the user. WorkOS trims whitespace and converts the address to lowercase before storing it. |
+| `first_name` | `string \| null` | No | The first name of the user. |
+| `last_name` | `string \| null` | No | The last name of the user. |
+| `name` | `string \| null` | No | The user's full name. |
+| `email_verified` | `boolean \| null` | No | Whether the user's email has been verified. |
+| `metadata` | `Record<string, string> \| null` | No | Object containing metadata key/value pairs associated with the user. |
+| `external_id` | `string \| null` | No | The external ID of the user. |
+| `ip_address` | `string \| null` | No | The IP address of the user's request. Required when Radar is in Decision mode. |
+| `user_agent` | `string \| null` | No | The user agent string from the user's request. |
+| `signals_id` | `string` | No | An optional Radar signals ID to correlate client-side signals with this request. |
+| `password` | `string \| null` | No | The password to set for the user. Mutually exclusive with `password_hash`, `password_hash_type`, and `password_salt_position`. |
+| `password_hash` | `string` | No | The hashed password to set for the user. Required with `password_hash_type`. Mutually exclusive with `password`. |
+| `password_hash_type` | `bcrypt \| firebase-scrypt \| ssha \| ssha256 \| scrypt \| pbkdf2 \| argon2` | No | The algorithm originally used to hash the password, used when providing a `password_hash`. Required with `password_hash`. Mutually exclusive with `password`. |
+| `password_salt_position` | `prefix \| suffix` | No | The position of the salt relative to the password when the `password_hash` digest was computed: `prefix` for `hash(salt + password)` or `suffix` for `hash(password + salt)`. Only supported with the `ssha256` hash type and only valid when a `password_hash` is provided. Defaults to `suffix`. Mutually exclusive with `password`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the user object. |
+| `id` | `string \| null` | No | The unique ID of the user. |
+| `first_name` | `string \| null \| null` | No | The first name of the user. |
+| `last_name` | `string \| null \| null` | No | The last name of the user. |
+| `name` | `string \| null \| null` | No | The user's full name. |
+| `profile_picture_url` | `string \| null \| null` | No | A URL reference to an image representing the user. |
+| `email` | `string \| null` | No | The email address of the user. |
+| `email_verified` | `boolean \| null` | No | Whether the user's email has been verified. |
+| `external_id` | `string \| null \| null` | No | The external ID of the user. |
+| `metadata` | `Record<string, string> \| null` | No | Object containing metadata key/value pairs associated with the user. |
+| `last_sign_in_at` | `string \| null \| null` | No | The timestamp when the user last signed in. |
+| `locale` | `string \| null \| null` | No | The user's preferred locale. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `radar_auth_attempt_id` | `string \| null` | No | The ID of the Radar authentication attempt created for this request when Radar is enabled. Pass this value to the authenticate endpoint to associate the subsequent authentication with this Radar attempt. |
+
+
+
+---
+
+## dataProviders.list
+
+`users.dataProviders.list`
+
+List providers for a user.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.users.dataProviders.list({ user_id: 'user_01EHZNVPK3SFK441A1RGBFSHRT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | A [User](/reference/authkit/user) identifier to list providers and connected accounts for. |
+| `organization_id` | `string` | No | An [Organization](/reference/organization) identifier. Optional parameter to filter connections for a specific organization. |
+| `supports_multiple_connections` | `boolean` | No | Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Indicates this is a list response. |
+| `data` | `object[] \| null` | No | A list of [providers](/reference/pipes/provider), each including the legacy `connected_account` field and the additive `connected_accounts` collection. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  slug?: string | null,
+  integration_type?: string | null,
+  credentials_type?: string | null,
+  scopes?: string[] | null | null,
+  auth_methods?: string[] | null,
+  connection_owner?: string | null,
+  ownership?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  integrationType?: string | null,
+  credentialsType?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  connected_account?: {
+    object?: string | null,
+    id?: string | null,
+    connection_role?: string | null,
+    account_identifier?: string | null | null,
+    account_display_name?: string | null | null,
+    user_id?: string | null | null,
+    organization_id?: string | null | null,
+    scopes?: string[] | null,
+    auth_method?: string | null,
+    api_key_last_4?: string | null | null,
+    client_id?: string | null | null,
+    client_secret_last_4?: string | null | null,
+    config?: Record<string, string> | null,
+    state?: string | null,
+    established_by_user_id?: string | null | null,
+    state_reason?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    warnings?: {
+      code?: string | null,
+      message?: string | null
+    }[] | null,
+    userlandUserId?: string | null | null,
+    organizationId?: string | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null | null,
+  connected_accounts?: {
+    object?: string | null,
+    id?: string | null,
+    connection_role?: string | null,
+    account_identifier?: string | null | null,
+    account_display_name?: string | null | null,
+    user_id?: string | null | null,
+    organization_id?: string | null | null,
+    scopes?: string[] | null,
+    auth_method?: string | null,
+    api_key_last_4?: string | null | null,
+    client_id?: string | null | null,
+    client_secret_last_4?: string | null | null,
+    config?: Record<string, string> | null,
+    state?: string | null,
+    established_by_user_id?: string | null | null,
+    state_reason?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    warnings?: {
+      code?: string | null,
+      message?: string | null
+    }[] | null,
+    userlandUserId?: string | null | null,
+    organizationId?: string | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Delete a user (DELETE /user_management/users/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.workos.api.users.delete({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | WorkOS accepted the call; it answered with no body. |
+
+
+
+---
+
+## emailChange.send
+
+`users.emailChange.send`
+
+Send email change code.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workos.api.users.emailChange.send({ id: 'doc_8f2k1x9q', new_email: 'ada@checkout.test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the user. |
+| `new_email` | `string` | Yes | The new email address to change to. |
+| `locale` | `af \| am \| ar \| bg \| bn \| bs \| ca \| cs \| da \| de \| de-DE \| el \| en \| en-AU \| en-CA \| en-GB \| en-US \| es \| es-419 \| es-ES \| es-US \| et \| fa \| fi \| fil \| fr \| fr-BE \| fr-CA \| fr-FR \| fy \| gl \| gu \| ha \| he \| hi \| hr \| hu \| hy \| id \| is \| it \| it-IT \| ja \| jv \| ka \| kk \| km \| kn \| ko \| lt \| lv \| mk \| ml \| mn \| mr \| ms \| my \| nb \| ne \| nl \| nl-BE \| nl-NL \| nn \| no \| pa \| pl \| pt \| pt-BR \| pt-PT \| ro \| ru \| sk \| sl \| sq \| sr \| sv \| sw \| ta \| te \| th \| tr \| uk \| ur \| uz \| vi \| zh \| zh-CN \| zh-HK \| zh-TW \| zu` | No | The locale to use when rendering the email change email. Defaults to the environment's default locale. See [supported locales](/authkit/hosted-ui#localization). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the email change object. |
+| `user` | `object \| null` | No | The user object. |
+| `new_email` | `string \| null` | No | The new email address the user is changing to. |
+| `expires_at` | `string \| null` | No | The timestamp when the email change code expires. |
+| `created_at` | `string \| null` | No | The timestamp when the email change challenge was created. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  name?: string | null | null,
+  profile_picture_url?: string | null | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  external_id?: string | null | null,
+  metadata?: Record<string, string> | null,
+  last_sign_in_at?: string | null | null,
+  locale?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## emailChangeConfirm.create
+
+`users.emailChangeConfirm.create`
+
+Confirm email change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workos.api.users.emailChangeConfirm.create({ id: 'doc_8f2k1x9q', code: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the user. |
+| `code` | `string` | Yes | The one-time code used to confirm the email change. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the email change confirmation object. |
+| `user` | `object \| null` | No | The user object. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  name?: string | null | null,
+  profile_picture_url?: string | null | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  external_id?: string | null | null,
+  metadata?: Record<string, string> | null,
+  last_sign_in_at?: string | null | null,
+  locale?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## emailVerification.send
+
+`users.emailVerification.send`
+
+Send verification email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workos.api.users.emailVerification.send({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the user. |
+| `locale` | `af \| am \| ar \| bg \| bn \| bs \| ca \| cs \| da \| de \| de-DE \| el \| en \| en-AU \| en-CA \| en-GB \| en-US \| es \| es-419 \| es-ES \| es-US \| et \| fa \| fi \| fil \| fr \| fr-BE \| fr-CA \| fr-FR \| fy \| gl \| gu \| ha \| he \| hi \| hr \| hu \| hy \| id \| is \| it \| it-IT \| ja \| jv \| ka \| kk \| km \| kn \| ko \| lt \| lv \| mk \| ml \| mn \| mr \| ms \| my \| nb \| ne \| nl \| nl-BE \| nl-NL \| nn \| no \| pa \| pl \| pt \| pt-BR \| pt-PT \| ro \| ru \| sk \| sl \| sq \| sr \| sv \| sw \| ta \| te \| th \| tr \| uk \| ur \| uz \| vi \| zh \| zh-CN \| zh-HK \| zh-TW \| zu` | No | The locale to use when rendering the verification email. Defaults to the environment's default locale. See [supported locales](/authkit/hosted-ui#localization). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | The user object. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  name?: string | null | null,
+  profile_picture_url?: string | null | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  external_id?: string | null | null,
+  metadata?: Record<string, string> | null,
+  last_sign_in_at?: string | null | null,
+  locale?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## emailVerificationConfirm.create
+
+`users.emailVerificationConfirm.create`
+
+Verify email (POST /user_management/users/&#123;id&#125;/email_verification/confirm).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workos.api.users.emailVerificationConfirm.create({ id: 'doc_8f2k1x9q', code: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the user. |
+| `code` | `string` | Yes | The one-time email verification code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | The user object. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  name?: string | null | null,
+  profile_picture_url?: string | null | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  external_id?: string | null | null,
+  metadata?: Record<string, string> | null,
+  last_sign_in_at?: string | null | null,
+  locale?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## externalId.get
+
+`users.externalId.get`
+
+Get a user by external ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.users.externalId.get({ external_id: 'f1ffa2b2-c20b-4d39-be5c-212726e11222' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_id` | `string` | Yes | The external ID of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the user object. |
+| `id` | `string \| null` | No | The unique ID of the user. |
+| `first_name` | `string \| null \| null` | No | The first name of the user. |
+| `last_name` | `string \| null \| null` | No | The last name of the user. |
+| `name` | `string \| null \| null` | No | The user's full name. |
+| `profile_picture_url` | `string \| null \| null` | No | A URL reference to an image representing the user. |
+| `email` | `string \| null` | No | The email address of the user. |
+| `email_verified` | `boolean \| null` | No | Whether the user's email has been verified. |
+| `external_id` | `string \| null \| null` | No | The external ID of the user. |
+| `metadata` | `Record<string, string> \| null` | No | Object containing metadata key/value pairs associated with the user. |
+| `last_sign_in_at` | `string \| null \| null` | No | The timestamp when the user last signed in. |
+| `locale` | `string \| null \| null` | No | The user's preferred locale. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+
+
+---
+
+## featureFlags.list
+
+`users.featureFlags.list`
+
+List enabled feature flags for a user.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.users.featureFlags.list({ userId: 'user_01E4ZCR3C56J083X43JQXF3JK5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | The ID of the user. |
+| `before` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. |
+| `after` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. |
+| `limit` | `number` | No | Upper limit on the number of objects to return, between `1` and `100`. |
+| `order` | `normal \| desc \| asc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Indicates this is a list response. |
+| `data` | `object[] \| null` | No | The list of records for the current page. |
+| `list_metadata` | `object \| null` | No | Pagination cursors for navigating between pages of results. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  slug?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  owner?: {
+    email?: string | null,
+    first_name?: string | null | null,
+    last_name?: string | null | null
+  } | null | null,
+  tags?: string[] | null,
+  enabled?: boolean | null,
+  default_value?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="list_metadata full type">
+
+```text
+{
+  before?: string | null | null,
+  after?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`users.get`
+
+Get a user (GET /user_management/users/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.users.get({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the user. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the user object. |
+| `id` | `string \| null` | No | The unique ID of the user. |
+| `first_name` | `string \| null \| null` | No | The first name of the user. |
+| `last_name` | `string \| null \| null` | No | The last name of the user. |
+| `name` | `string \| null \| null` | No | The user's full name. |
+| `profile_picture_url` | `string \| null \| null` | No | A URL reference to an image representing the user. |
+| `email` | `string \| null` | No | The email address of the user. |
+| `email_verified` | `boolean \| null` | No | Whether the user's email has been verified. |
+| `external_id` | `string \| null \| null` | No | The external ID of the user. |
+| `metadata` | `Record<string, string> \| null` | No | Object containing metadata key/value pairs associated with the user. |
+| `last_sign_in_at` | `string \| null \| null` | No | The timestamp when the user last signed in. |
+| `locale` | `string \| null \| null` | No | The user's preferred locale. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+
+
+---
+
+## identities.getByProvider
+
+`users.identities.getByProvider`
+
+Get a user by identity.
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.users.identities.getByProvider({ provider: 'GitHubOAuth', idp_id: '4F42ABDE-1E44-4B66-824A-5F733C037A6D' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string` | Yes | The OAuth provider of the identity, the same value you pass as `provider` to [Get authorization URL](/reference/authkit/authentication/get-authorization-url) (case-insensitive). |
+| `idp_id` | `string` | Yes | The unique ID of the user in the external identity provider. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the user object. |
+| `id` | `string \| null` | No | The unique ID of the user. |
+| `first_name` | `string \| null \| null` | No | The first name of the user. |
+| `last_name` | `string \| null \| null` | No | The last name of the user. |
+| `name` | `string \| null \| null` | No | The user's full name. |
+| `profile_picture_url` | `string \| null \| null` | No | A URL reference to an image representing the user. |
+| `email` | `string \| null` | No | The email address of the user. |
+| `email_verified` | `boolean \| null` | No | Whether the user's email has been verified. |
+| `external_id` | `string \| null \| null` | No | The external ID of the user. |
+| `metadata` | `Record<string, string> \| null` | No | Object containing metadata key/value pairs associated with the user. |
+| `last_sign_in_at` | `string \| null \| null` | No | The timestamp when the user last signed in. |
+| `locale` | `string \| null \| null` | No | The user's preferred locale. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+
+
+---
+
+## identities.list
+
+`users.identities.list`
+
+Get user identities (GET /user_management/users/&#123;id&#125;/identities).
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.users.identities.list({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the user. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  idp_id?: string | null,
+  type?: string | null,
+  provider?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`users.list`
+
+List users (GET /user_management/users).
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `before` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before `"obj_123"`. |
+| `after` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `after="obj_123"` to fetch a new batch of objects after `"obj_123"`. |
+| `limit` | `number` | No | Upper limit on the number of objects to return, between `1` and `100`. |
+| `order` | `normal \| desc \| asc` | No | — |
+| `organization` | `string` | No | Filter users by the organization they are a member of. Deprecated in favor of `organization_id`. |
+| `organization_id` | `string` | No | Filter users by the organization they are a member of. |
+| `email` | `string` | No | Filter users by their email address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Indicates this is a list response. |
+| `data` | `object[] \| null` | No | The list of records for the current page. |
+| `list_metadata` | `object \| null` | No | Pagination cursors for navigating between pages of results. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  first_name?: string | null | null,
+  last_name?: string | null | null,
+  name?: string | null | null,
+  profile_picture_url?: string | null | null,
+  email?: string | null,
+  email_verified?: boolean | null,
+  external_id?: string | null | null,
+  metadata?: Record<string, string> | null,
+  last_sign_in_at?: string | null | null,
+  locale?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="list_metadata full type">
+
+```text
+{
+  before?: string | null | null,
+  after?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sessions.list
+
+`users.sessions.list`
+
+List sessions (GET /user_management/users/&#123;id&#125;/sessions).
+
+**Risk:** `read`
+
+```ts
+await corsair.workos.api.users.sessions.list({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the user. |
+| `before` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before `"obj_123"`. |
+| `after` | `string` | No | An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `after="obj_123"` to fetch a new batch of objects after `"obj_123"`. |
+| `limit` | `number` | No | Upper limit on the number of objects to return, between `1` and `100`. |
+| `order` | `normal \| desc \| asc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Indicates this is a list response. |
+| `list_metadata` | `object \| null` | No | Pagination cursors for navigating between pages of results. |
+| `data` | `object[] \| null` | No | The list of records for the current page. |
+
+<AccordionGroup>
+<Accordion title="list_metadata full type">
+
+```text
+{
+  before?: string | null | null,
+  after?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  impersonator?: {
+    email?: string | null,
+    reason?: string | null | null
+  } | null,
+  ip_address?: string | null | null,
+  organization_id?: string | null,
+  user_agent?: string | null | null,
+  user_id?: string | null,
+  auth_method?: string | null,
+  status?: string | null,
+  expires_at?: string | null,
+  ended_at?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`users.update`
+
+Update a user (PUT /user_management/users/&#123;id&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workos.api.users.update({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the user. |
+| `email` | `string` | No | The email address of the user. |
+| `first_name` | `string` | No | The first name of the user. |
+| `last_name` | `string` | No | The last name of the user. |
+| `name` | `string` | No | The user's full name. |
+| `email_verified` | `boolean` | No | Whether the user's email has been verified. |
+| `metadata` | `Record<string, string> \| null` | No | Object containing metadata key/value pairs associated with the user. |
+| `external_id` | `string \| null` | No | The external ID of the user. |
+| `locale` | `string \| null` | No | The user's preferred locale. |
+| `password` | `string` | No | The password to set for the user. Mutually exclusive with `password_hash`, `password_hash_type`, and `password_salt_position`. |
+| `password_hash` | `string` | No | The hashed password to set for the user. Required with `password_hash_type`. Mutually exclusive with `password`. |
+| `password_hash_type` | `bcrypt \| firebase-scrypt \| ssha \| ssha256 \| scrypt \| pbkdf2 \| argon2` | No | The algorithm originally used to hash the password, used when providing a `password_hash`. Required with `password_hash`. Mutually exclusive with `password`. |
+| `password_salt_position` | `prefix \| suffix` | No | The position of the salt relative to the password when the `password_hash` digest was computed: `prefix` for `hash(salt + password)` or `suffix` for `hash(password + salt)`. Only supported with the `ssha256` hash type and only valid when a `password_hash` is provided. Defaults to `suffix`. Mutually exclusive with `password`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Distinguishes the user object. |
+| `id` | `string \| null` | No | The unique ID of the user. |
+| `first_name` | `string \| null \| null` | No | The first name of the user. |
+| `last_name` | `string \| null \| null` | No | The last name of the user. |
+| `name` | `string \| null \| null` | No | The user's full name. |
+| `profile_picture_url` | `string \| null \| null` | No | A URL reference to an image representing the user. |
+| `email` | `string \| null` | No | The email address of the user. |
+| `email_verified` | `boolean \| null` | No | Whether the user's email has been verified. |
+| `external_id` | `string \| null \| null` | No | The external ID of the user. |
+| `metadata` | `Record<string, string> \| null` | No | Object containing metadata key/value pairs associated with the user. |
+| `last_sign_in_at` | `string \| null \| null` | No | The timestamp when the user last signed in. |
+| `locale` | `string \| null \| null` | No | The user's preferred locale. |
+| `created_at` | `string \| null` | No | An ISO 8601 timestamp. |
+| `updated_at` | `string \| null` | No | An ISO 8601 timestamp. |
+
+
+
+---
+

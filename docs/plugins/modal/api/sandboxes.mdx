@@ -1,0 +1,1046 @@
+---
+title: "Modal API: Sandboxes"
+sidebarTitle: "Sandboxes"
+description: "Modal API reference for Sandboxes: 26 `modal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Modal API reference](/plugins/modal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sandboxes.create`
+
+Start a Modal Sandbox (a container billed per second for CPU, memory and any GPU) from a registry image, a built image or a published one. Returns its id, plus tunnel URLs when ports are exposed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.modal.api.sandboxes.create({
+	image: {
+		registry: 'alpine:3.21',
+		dockerfileCommands: ['RUN apk add curl'],
+	},
+	command: ['sleep', '60'],
+	cpu: 0.25,
+	memoryMiB: 256,
+	timeoutMs: 60000,
+	secrets: ['openai'],
+	volumes: {
+		'/data': { name: 'data', readOnly: true },
+	},
+	encryptedPorts: [8080],
+	readinessProbe: { tcpPort: 8080 },
+	tags: { run: 'test' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `appName` | `string` | No | App the sandbox belongs to; created if missing (default "corsair-sandboxes"). |
+| `image` | `object` | No | Image to run. Defaults to the registry image "python:3.13-slim". |
+| `name` | `string` | No | Name, unique within the App; lets sandboxes.getByName find it. |
+| `command` | `string[]` | No | Entrypoint program and arguments. By default the sandbox sleeps until its timeout. |
+| `workdir` | `string` | No | — |
+| `env` | `Record<string, string>` | No | Environment variables to set. |
+| `secrets` | `string[]` | No | Names of Modal Secrets to inject as environment variables. |
+| `volumes` | `object` | No | Volumes to mount, keyed by mount path (e.g. "/data"). |
+| `cloudBucketMounts` | `object` | No | S3/R2/GCS buckets to mount, keyed by mount path. |
+| `cpu` | `number` | No | Reserved CPU cores (can be fractional). |
+| `cpuLimit` | `number` | No | — |
+| `memoryMiB` | `number` | No | — |
+| `memoryLimitMiB` | `number` | No | — |
+| `gpu` | `string` | No | GPU type and count, e.g. "T4", "A100-80GB:2". GPUs cost more. |
+| `timeoutMs` | `number` | No | Maximum lifetime in ms (Modal default 5 minutes). |
+| `idleTimeoutMs` | `number` | No | Terminate after this long without activity. |
+| `encryptedPorts` | `number[]` | No | Ports to expose through TLS tunnels. |
+| `h2Ports` | `number[]` | No | Ports to expose through HTTP/2 TLS tunnels. |
+| `unencryptedPorts` | `number[]` | No | Ports to expose through plain TCP tunnels. |
+| `blockNetwork` | `boolean` | No | Block all network access. |
+| `outboundCidrAllowlist` | `string[]` | No | — |
+| `outboundDomainAllowlist` | `string[]` | No | Domains the sandbox may reach; wildcards like *.example.com. |
+| `inboundCidrAllowlist` | `string[]` | No | — |
+| `cloud` | `string` | No | Cloud provider, e.g. "aws", "gcp". |
+| `regions` | `string[]` | No | — |
+| `runtime` | `gvisor \| vm` | No | — |
+| `pty` | `boolean` | No | — |
+| `tags` | `Record<string, string>` | No | Tags, filterable with sandboxes.list. |
+| `proxyName` | `string` | No | Name of a Modal Proxy (static outbound IP) to route through. |
+| `readinessProbe` | `object` | No | — |
+| `includeOidcIdentityToken` | `boolean` | No | — |
+| `enableMemorySnapshot` | `boolean` | No | Allow sandboxes.snapshotMemory on this sandbox (no GPUs or Volumes; not with enableExitSnapshot). |
+| `enableExitSnapshot` | `boolean` | No | Capture the filesystem when the sandbox exits (read it with sandboxes.getExitSnapshot). Not with enableMemorySnapshot. |
+| `persistent` | `boolean` | No | Experimental: allow sandboxes.pause and sandboxes.resume. Not enabled on every workspace (Modal answers 403); takes no timeoutMs or idleTimeoutMs. |
+| `backend` | `default \| v2` | No | "v2" uses the experimental V2 backend (no GPUs; not returned by sandboxes.list). |
+| `tunnelTimeoutMs` | `number` | No | When ports are exposed, how long to wait for their tunnels. Defaults to 30000. |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  imageId?: string,
+  registry?: string,
+  registryType?: public | aws_ecr | gcp_artifact_registry,
+  registrySecret?: string,
+  publishedName?: string,
+  dockerfileCommands?: string[],
+  dockerfileEnv?: Record<string, string>,
+  dockerfileSecrets?: string[],
+  forceBuild?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="volumes full type">
+
+```text
+Record<string, {
+  name: string,
+  readOnly?: boolean,
+  subPath?: string
+}>
+```
+</Accordion>
+
+<Accordion title="cloudBucketMounts full type">
+
+```text
+Record<string, {
+  bucketName: string,
+  secretName?: string,
+  readOnly?: boolean,
+  requesterPays?: boolean,
+  bucketEndpointUrl?: string,
+  keyPrefix?: string,
+  oidcAuthRoleArn?: string
+}>
+```
+</Accordion>
+
+<Accordion title="readinessProbe full type">
+
+```text
+{
+  tcpPort?: number,
+  execCommand?: string[],
+  intervalMs?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | — |
+| `appId` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `tunnels` | `object[]` | No | — |
+| `tunnelsError` | `string` | No | Set when the sandbox started but its tunnels failed or were not ready within tunnelTimeoutMs. The sandbox keeps running. |
+
+<AccordionGroup>
+<Accordion title="tunnels full type">
+
+```text
+{
+  port: number,
+  host: string,
+  url: string,
+  tlsPort: number,
+  unencryptedHost?: string,
+  unencryptedPort?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createConnectToken
+
+`sandboxes.createConnectToken`
+
+Create a URL and bearer token for HTTP requests into a sandbox port (default 8080). Treat the token as a secret.
+
+**Risk:** `write`
+
+```ts
+await corsair.modal.api.sandboxes.createConnectToken({ sandboxId: 'sb-1', port: 3000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+| `port` | `number` | No | — |
+| `userMetadata` | `string` | No | Added to forwarded requests as a header by the proxy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `token` | `string` | Yes | — |
+
+
+
+---
+
+## exec
+
+`sandboxes.exec`
+
+Run a command in a running sandbox and wait for it: returns exit code, stdout and stderr. For a shell line pass ["sh", "-c", "..."].
+
+**Risk:** `destructive`
+
+```ts
+await corsair.modal.api.sandboxes.exec({
+	sandboxId: 'sb-1',
+	command: ['cat'],
+	stdin: 'hi',
+	timeoutMs: 5000,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+| `command` | `string[]` | Yes | Program and arguments, e.g. ["python", "-c", "print(1)"]. |
+| `stdin` | `string` | No | Text written to the command's stdin, which is then closed. |
+| `workdir` | `string` | No | — |
+| `env` | `Record<string, string>` | No | Environment variables to set. |
+| `secrets` | `string[]` | No | Names of Modal Secrets to inject as environment variables. |
+| `timeoutMs` | `number` | No | Kill the command after this long (default: no limit). |
+| `pty` | `boolean` | No | — |
+| `maxOutputBytes` | `number` | No | Keep at most this many bytes of stdout and of stderr. Defaults to 1000000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exitCode` | `number` | Yes | — |
+| `stdout` | `string` | Yes | — |
+| `stderr` | `string` | Yes | — |
+| `stdoutTruncated` | `boolean` | Yes | — |
+| `stderrTruncated` | `boolean` | Yes | — |
+
+
+
+---
+
+## fetchLogs
+
+`sandboxes.fetchLogs`
+
+A sandbox's entrypoint logs over a time range, with optional text search.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.sandboxes.fetchLogs({ sandboxId: 'sb-1', since: '2026-11-27T09:00:00Z', searchText: 'x' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+| `since` | `string` | Yes | Range start (ISO 8601). |
+| `until` | `string` | No | — |
+| `source` | `system \| stdout \| stderr` | No | Only entries from this stream. |
+| `searchText` | `string` | No | — |
+| `limit` | `number` | No | Most items to return (1-5000, default 500). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  message: string,
+  source: string,
+  timestamp: string,
+  objectId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`sandboxes.get`
+
+Whether a sandbox is still running, and its exit code once it has finished.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.sandboxes.get({ sandboxId: 'sb-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | — |
+| `running` | `boolean` | Yes | — |
+| `exitCode` | `number \| null` | Yes | Exit code once the sandbox has finished, else null. |
+
+
+
+---
+
+## getByName
+
+`sandboxes.getByName`
+
+Find a running sandbox by the name it was created with, inside a deployed App.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.sandboxes.getByName({ appName: 'my-app', name: 'worker', backend: 'v2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `appName` | `string` | Yes | Name of a Modal App (as deployed or as created by apps.create). |
+| `name` | `string` | Yes | — |
+| `includeTerminated` | `boolean` | No | If none is running, return the most recent terminated one instead. |
+| `backend` | `default \| v2` | No | "v2" for sandboxes created with backend "v2". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | — |
+| `running` | `boolean` | Yes | — |
+| `exitCode` | `number \| null` | Yes | Exit code once the sandbox has finished, else null. |
+
+
+
+---
+
+## getExitSnapshot
+
+`sandboxes.getExitSnapshot`
+
+The filesystem Image captured when a sandbox created with enableExitSnapshot exited.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.sandboxes.getExitSnapshot({ sandboxId: 'sb-1', timeoutMs: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+| `timeoutMs` | `number` | No | How long to wait for the snapshot (0 = check once). Defaults to 60000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageId` | `string` | Yes | — |
+
+
+
+---
+
+## getTags
+
+`sandboxes.getTags`
+
+The tags on a sandbox.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.sandboxes.getTags({ sandboxId: 'sb-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `Record<string, string>` | Yes | — |
+
+
+
+---
+
+## list
+
+`sandboxes.list`
+
+List running sandboxes in the environment, or in one App, optionally filtered by tags.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.sandboxes.list({
+	appName: 'my-app',
+	tags: { run: 'test' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `appName` | `string` | No | Only sandboxes of this App. |
+| `tags` | `Record<string, string>` | No | Only sandboxes that have all of these tags. |
+| `includeV2` | `boolean` | No | Also list sandboxes created with backend "v2". |
+| `limit` | `number` | No | Most items to return (1-1000, default 100). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxes` | `object[]` | Yes | — |
+| `truncated` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="sandboxes full type">
+
+```text
+{
+  sandboxId: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## logs
+
+`sandboxes.logs`
+
+The most recent entrypoint log lines of a sandbox (not the output of sandboxes.exec commands).
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.sandboxes.logs({ sandboxId: 'sb-1', entries: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+| `entries` | `number` | No | Defaults to 100. |
+| `source` | `system \| stdout \| stderr` | No | Only entries from this stream. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entries` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  message: string,
+  source: string,
+  timestamp: string,
+  objectId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mountImage
+
+`sandboxes.mountImage`
+
+Mount an Image (e.g. from sandboxes.snapshotDirectory) at a path in a running sandbox; without imageId an empty directory is mounted.
+
+**Risk:** `write`
+
+```ts
+await corsair.modal.api.sandboxes.mountImage({ sandboxId: 'sb-1', path: '/mnt', imageId: 'im-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+| `path` | `string` | Yes | — |
+| `imageId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+## pause
+
+`sandboxes.pause`
+
+Stop the container of a persistent sandbox, keeping its state for sandboxes.resume. Persistent sandboxes are not enabled on every workspace yet.
+
+**Risk:** `write`
+
+```ts
+await corsair.modal.api.sandboxes.pause({ sandboxId: 'sb-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+## reloadVolumes
+
+`sandboxes.reloadVolumes`
+
+Reload the Volumes mounted in a sandbox to see changes committed elsewhere.
+
+**Risk:** `write`
+
+```ts
+await corsair.modal.api.sandboxes.reloadVolumes({ sandboxId: 'sb-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+| `timeoutMs` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+## restoreSnapshot
+
+`sandboxes.restoreSnapshot`
+
+Start a new sandbox from a memory snapshot (billed like any sandbox).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.modal.api.sandboxes.restoreSnapshot({ snapshotId: 'sn-1', name: null });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `string` | No | Modal environment to run in. Defaults to the account environment, else the workspace default. |
+| `snapshotId` | `string` | Yes | — |
+| `name` | `string \| null` | No | Name for the new sandbox; omit to reuse the original's, null for none. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | — |
+
+
+
+---
+
+## resume
+
+`sandboxes.resume`
+
+Start a paused persistent sandbox again from its saved state (billed while running).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.modal.api.sandboxes.resume({ sandboxId: 'sb-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+## setName
+
+`sandboxes.setName`
+
+Name a running V2 sandbox that has none (once only), so sandboxes.getByName can find it.
+
+**Risk:** `write`
+
+```ts
+await corsair.modal.api.sandboxes.setName({ sandboxId: 'sb-1', name: 'worker' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+## setTags
+
+`sandboxes.setTags`
+
+Replace all tags on a sandbox (an empty object clears them).
+
+**Risk:** `write`
+
+```ts
+await corsair.modal.api.sandboxes.setTags({
+	sandboxId: 'sb-1',
+	tags: { a: 'b' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+| `tags` | `Record<string, string>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+## snapshotDirectory
+
+`sandboxes.snapshotDirectory`
+
+Save one directory of a running sandbox as an Image (mount it elsewhere with sandboxes.mountImage).
+
+**Risk:** `write`
+
+```ts
+await corsair.modal.api.sandboxes.snapshotDirectory({ sandboxId: 'sb-1', path: '/work' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+| `path` | `string` | Yes | — |
+| `timeoutMs` | `number` | No | — |
+| `ttlMs` | `number \| null` | No | Keep the image this long in ms (default 30 days); null keeps it until deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageId` | `string` | Yes | — |
+
+
+
+---
+
+## snapshotFilesystem
+
+`sandboxes.snapshotFilesystem`
+
+Save a sandbox's filesystem as an Image; pass its id to sandboxes.create to start a copy.
+
+**Risk:** `write`
+
+```ts
+await corsair.modal.api.sandboxes.snapshotFilesystem({ sandboxId: 'sb-1', ttlMs: null });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+| `timeoutMs` | `number` | No | — |
+| `ttlMs` | `number \| null` | No | Keep the image this long in ms (default 30 days); null keeps it until deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imageId` | `string` | Yes | — |
+
+
+
+---
+
+## snapshotMemory
+
+`sandboxes.snapshotMemory`
+
+Snapshot filesystem and memory of a sandbox created with enableMemorySnapshot (and no Volumes). The sandbox stops once the snapshot is taken; sandboxes.restoreSnapshot starts a copy.
+
+**Risk:** `write`
+
+```ts
+await corsair.modal.api.sandboxes.snapshotMemory({ sandboxId: 'sb-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshotId` | `string` | Yes | — |
+
+
+
+---
+
+## terminate
+
+`sandboxes.terminate`
+
+Stop a sandbox and end its billing. Its filesystem is lost unless it was snapshotted.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.modal.api.sandboxes.terminate({ sandboxId: 'sb-1', wait: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+| `wait` | `boolean` | No | Wait for it to finish and return the exit code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `terminated` | `true` | Yes | — |
+| `exitCode` | `number` | No | — |
+
+
+
+---
+
+## tunnels
+
+`sandboxes.tunnels`
+
+Public URLs and TCP endpoints for the ports a sandbox exposes (encryptedPorts, h2Ports, unencryptedPorts).
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.sandboxes.tunnels({ sandboxId: 'sb-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+| `timeoutMs` | `number` | No | Defaults to 30000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tunnels` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tunnels full type">
+
+```text
+{
+  port: number,
+  host: string,
+  url: string,
+  tlsPort: number,
+  unencryptedHost?: string,
+  unencryptedPort?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unmountImage
+
+`sandboxes.unmountImage`
+
+Unmount an Image mounted with sandboxes.mountImage.
+
+**Risk:** `write`
+
+```ts
+await corsair.modal.api.sandboxes.unmountImage({ sandboxId: 'sb-1', path: '/mnt' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+| `path` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+## updateNetworkPolicy
+
+`sandboxes.updateNetworkPolicy`
+
+Replace the outbound allowlists of a running sandbox. Pass both lists; [] blocks that dimension, ["0.0.0.0/0"] or ["*"] allows all. Only works on a sandbox created with outboundCidrAllowlist/outboundDomainAllowlist (to start open, create it with ["0.0.0.0/0"] and ["*"]); Modal answers 409 otherwise.
+
+**Risk:** `write`
+
+```ts
+await corsair.modal.api.sandboxes.updateNetworkPolicy({
+	sandboxId: 'sb-1',
+	outboundCidrAllowlist: [],
+	outboundDomainAllowlist: ['pypi.org'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+| `outboundCidrAllowlist` | `string[]` | Yes | — |
+| `outboundDomainAllowlist` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+## wait
+
+`sandboxes.wait`
+
+Wait for a sandbox to finish (up to timeoutMs) and return its exit code.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.sandboxes.wait({ sandboxId: 'sb-1', timeoutMs: 1000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+| `timeoutMs` | `number` | No | Stop waiting after this long (max 10 minutes). Defaults to 60000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | — |
+| `running` | `boolean` | Yes | — |
+| `exitCode` | `number \| null` | Yes | Exit code once the sandbox has finished, else null. |
+
+
+
+---
+
+## waitUntilReady
+
+`sandboxes.waitUntilReady`
+
+Wait until a sandbox is ready: its readiness probe passes, or it has started when it has none.
+
+**Risk:** `read`
+
+```ts
+await corsair.modal.api.sandboxes.waitUntilReady({ sandboxId: 'sb-1', timeoutMs: 2000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sandboxId` | `string` | Yes | Sandbox id (sb-...), as returned by sandboxes.create. |
+| `timeoutMs` | `number` | No | Defaults to 60000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ready` | `true` | Yes | — |
+
+
+
+---
+

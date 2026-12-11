@@ -1,0 +1,512 @@
+---
+title: "Deepline API: Notifications"
+sidebarTitle: "Notifications"
+description: "Deepline API reference for Notifications: 11 `deepline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deepline API reference](/plugins/deepline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## channels
+
+`notifications.channels`
+
+List Slack channels visible to the connected Deepline Slack app
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.notifications.channels({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Words to match against channel names. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity` | `object` | Yes | — |
+| `channels` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="identity full type">
+
+```text
+{
+  teamId: string,
+  teamName?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="channels full type">
+
+```text
+{
+  id: string,
+  name: string,
+  isPrivate: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## configuration.change
+
+`notifications.configuration.change`
+
+Save or delete one notification group atomically against the expected workspace version
+
+**Risk:** `write`
+
+```ts
+await corsair.deepline.api.notifications.configuration.change({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expectedWorkspaceVersion` | `number` | Yes | configuration.workspaceVersion from notifications.configuration.get. A stale version is refused instead of overwriting newer changes. |
+| `change` | `object` | Yes | save_group sends the complete desired group with all of its destinations and rules (start from the objects configuration.get returns, keeping their version fields); delete_group removes one group. |
+
+<AccordionGroup>
+<Accordion title="change full type">
+
+```text
+{
+  kind: save_group,
+  draft: {
+    group: {
+      groupKey: string,
+      name: string,
+      enabled: boolean,
+      deliveryTiming: {
+        mode: immediate
+      } | {
+        mode: immediate_first | digest_only | rolling_limit,
+        windowMs: number
+      },
+      version: number
+    },
+    destinations: {
+      destinationKey: string,
+      groupKey: string,
+      name: string,
+      enabled: boolean,
+      settings: {
+        kind: slack,
+        targetKind: channel | member,
+        targetId: string,
+        targetName: string,
+        oauthConnectionId: string
+      } | {
+        kind: email_addresses,
+        to: string[],
+        cc?: string[],
+        bcc?: string[]
+      } | {
+        kind: email_roles,
+        roles: string[]
+      },
+      version: number
+    }[],
+    rules: {
+      ruleKey: string,
+      groupKey: string,
+      enabled: boolean,
+      notificationType: string,
+      eventName: string,
+      eventFilter: Record<string, string | number | boolean>,
+      trigger: {
+        kind: string
+      },
+      version: number
+    }[]
+  }
+} | {
+  kind: delete_group,
+  groupKey: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configuration` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  workspaceVersion: number,
+  groups: Record<string, any>[],
+  destinations: Record<string, any>[],
+  rules: Record<string, any>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## configuration.get
+
+`notifications.configuration.get`
+
+Read notification groups, destinations, rules and the workspace version
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.notifications.configuration.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configuration` | `object` | Yes | — |
+| `catalog` | `Record<string, any>[]` | Yes | — |
+| `slackConnection` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="configuration full type">
+
+```text
+{
+  workspaceVersion: number,
+  groups: Record<string, any>[],
+  destinations: Record<string, any>[],
+  rules: Record<string, any>[]
+}
+```
+</Accordion>
+
+<Accordion title="slackConnection full type">
+
+```text
+{
+  connected: boolean,
+  status: string,
+  connectionId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`notifications.create`
+
+Create a named Slack notification for chosen Play events
+
+**Risk:** `write`
+
+```ts
+await corsair.deepline.api.notifications.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the notification. |
+| `provider` | `slack` | No | Delivery provider. Only slack is supported. Defaults to "slack". |
+| `eventTypes` | `string[]` | Yes | Event ids from the catalog notifications.list returns. |
+| `channel` | `string` | No | Slack channel id or #name from notifications.channels. Give channel or memberId, not both. |
+| `memberId` | `string` | No | Slack member id to message directly. Give channel or memberId. |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## delete
+
+`notifications.delete`
+
+Archive a named notification without touching its Slack integration
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.notifications.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notificationId` | `string` | Yes | Notification id from notifications.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `boolean` | Yes | — |
+| `id` | `string` | Yes | — |
+
+
+
+---
+
+## dlq.get
+
+`notifications.dlq.get`
+
+Get one dead-lettered notification delivery
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.notifications.dlq.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string` | Yes | Dead-lettered delivery id from notifications.dlq.list. |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## dlq.list
+
+`notifications.dlq.list`
+
+List notification deliveries that exhausted their retries
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.notifications.dlq.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum dead-lettered deliveries to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | Yes | — |
+| `deliveries` | `Record<string, any>[]` | Yes | — |
+| `hasMore` | `boolean` | Yes | — |
+
+
+
+---
+
+## dlq.update
+
+`notifications.dlq.update`
+
+Retry (send again) or archive one dead-lettered notification delivery
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.notifications.dlq.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryId` | `string` | Yes | Dead-lettered delivery id from notifications.dlq.list. |
+| `action` | `retry \| archive` | Yes | retry sends the delivery again now; archive drops it from the queue. Dead-lettered deliveries never replay on their own. |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## list
+
+`notifications.list`
+
+List named notifications, the event catalog, destinations and dead-letter count
+
+**Risk:** `read`
+
+```ts
+await corsair.deepline.api.notifications.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contractVersion` | `number` | Yes | — |
+| `catalog` | `object[]` | Yes | — |
+| `notifications` | `object[]` | No | — |
+| `destinations` | `Record<string, any>[]` | Yes | — |
+| `subscriptions` | `Record<string, any>[]` | Yes | — |
+| `dlq` | `object` | Yes | — |
+| `slackConnection` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="catalog full type">
+
+```text
+{
+  id: string,
+  label: string,
+  description?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="notifications full type">
+
+```text
+{
+  id: string,
+  name: string,
+  provider: string,
+  target: {
+    id: string,
+    name: string,
+    kind?: string | null
+  },
+  enabled: boolean,
+  status: string,
+  eventTypes: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="dlq full type">
+
+```text
+{
+  count: number,
+  capped: boolean
+}
+```
+</Accordion>
+
+<Accordion title="slackConnection full type">
+
+```text
+{
+  connected: boolean,
+  status: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## test
+
+`notifications.test`
+
+Send a test message to the Slack target of a notification
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deepline.api.notifications.test({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notificationId` | `string` | Yes | Notification id from notifications.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+## update
+
+`notifications.update`
+
+Pause or resume a notification, or change its name, events and Slack target
+
+**Risk:** `write`
+
+```ts
+await corsair.deepline.api.notifications.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notificationId` | `string` | Yes | Notification id from notifications.list. |
+| `enabled` | `boolean` | No | Pause (false) or resume (true). Send alone. |
+| `name` | `string` | No | New name. Send with eventTypes and one target. |
+| `eventTypes` | `string[]` | No | Event ids from the catalog notifications.list returns. |
+| `channel` | `string` | No | Slack channel id or #name from notifications.channels. Give channel or memberId, not both. |
+| `memberId` | `string` | No | Slack member id to message directly. Give channel or memberId. |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+

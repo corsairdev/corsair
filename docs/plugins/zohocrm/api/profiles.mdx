@@ -1,0 +1,422 @@
+---
+title: "Zoho CRM API: Profiles"
+sidebarTitle: "Profiles"
+description: "Zoho CRM API reference for Profiles: 6 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clone
+
+`profiles.clone`
+
+Clone a CRM profile. Creates a new profile by cloning the existing profile identified by &#123;id&#125;. The request body must include the new profile's name, which must be unique within the organization and must not exceed 50 characters. See Create a Profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.profiles.clone({
+	id: '4876876000000333001',
+	profiles: [{ name: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique record identifier - a 64-bit integer encoded as a string of 1 to 19 decimal digits. |
+| `profiles` | `object[]` | Yes | Single-item JSON array containing the new profile definition for the clone operation. |
+
+<AccordionGroup>
+<Accordion title="profiles full type">
+
+```text
+{
+  name: string,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profiles` | `object[] \| null` | No | Array containing the clone action result (contains at most one entry). |
+
+<AccordionGroup>
+<Accordion title="profiles full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`profiles.delete`
+
+Profile. Transfers all users of the profile identified by &#123;id&#125; to the profile specified by the transfer_to query parameter, then permanently deletes the source profile. System profiles (Administrator, Standard) cannot be deleted. See Transfer Users and Delete a Profile. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.profiles.delete({ id: '4876876000000333001', transfer_to: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique record identifier - a 64-bit integer encoded as a string of 1 to 19 decimal digits. |
+| `transfer_to` | `string` | Yes | Unique record identifier - a 64-bit integer encoded as a string of 1 to 19 decimal digits. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the operation result. Possible values: `success`. Example: "success". |
+| `code` | `string \| null` | No | The status code of the result. **Possible values:** **SUCCESS** Example: "SUCCESS". |
+| `message` | `string \| null` | No | Human-readable message confirming the delete result. |
+| `details` | `object \| null` | No | Additional details returned with the delete operation result. |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`profiles.get`
+
+Profile. Retrieves the full details of the CRM profile identified by &#123;id&#125;, including its complete permission tree organized by sections and categories. See Get Profiles.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.profiles.get({ id: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique record identifier - a 64-bit integer encoded as a string of 1 to 19 decimal digits. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  profiles?: {
+    api_name?: string | null,
+    id?: string | null,
+    created_time?: string | null | null,
+    modified_time?: string | null | null,
+    name?: string | null,
+    display_label?: string | null,
+    modified_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    description?: string | null | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    custom?: boolean | null,
+    type?: string | null,
+    permissions_details?: {
+      display_label?: string | null,
+      module?: string | null | null,
+      name?: string | null,
+      customizable?: boolean | null,
+      id?: string | null,
+      enabled?: boolean | null,
+      tooltip_msg?: string | null,
+      api_name?: string | null,
+      active?: boolean | null,
+      description?: string | null | null,
+      custom_permission?: boolean | null,
+      parent_permissions?: string[] | null | null
+    }[] | null,
+    $has_more?: boolean | null,
+    sections?: {
+      name?: string | null,
+      categories?: {
+        display_label?: string | null,
+        permissions_details?: string[] | null,
+        name?: string | null,
+        module?: string | null | null
+      }[] | null
+    }[] | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`profiles.list`
+
+Profiles. Retrieves the paginated list of all profiles in the organization, including each profile's name, type, permission details, and section groupings. Use the type query parameter to filter by profile type, and include_types to include Lite or Support profiles alongside the default set.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.profiles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `private_profile \| normal_profile \| portal_profile` | No | Filters the returned profiles by profile type. Use `private_profile` to retrieve profiles used exclusively with team modules - private profiles are not allowed for normal custom modules, and non-private profiles are not allowed for team modules. **Possible values:** **`private_profile`**, **`normal_profile`**, **`portal_profile`**. |
+| `include_types` | `string` | No | Comma-separated list of additional profile types to include alongside the default Administrator, Standard, and custom profiles. Accepted pattern: `(Lite\|Support)(,(Lite\|Support))*`. |
+| `filters` | `any` | No | JSON-encoded filter criteria to narrow the profiles returned. Accepts a `Filters` object with `group` conditions and a `group_operator`. |
+| `page` | `number \| string` | No | Page number for paginated results. Defaults to 1. |
+| `per_page` | `number \| string` | No | Maximum number of profiles to return per page. Minimum 1, maximum 200. Defaults to 200. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  profiles?: {
+    api_name?: string | null,
+    id?: string | null,
+    created_time?: string | null | null,
+    modified_time?: string | null | null,
+    name?: string | null,
+    display_label?: string | null,
+    modified_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    description?: string | null | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null | null,
+    custom?: boolean | null,
+    type?: string | null,
+    permissions_details?: {
+      display_label?: string | null,
+      module?: string | null | null,
+      name?: string | null,
+      customizable?: boolean | null,
+      id?: string | null,
+      enabled?: boolean | null,
+      tooltip_msg?: string | null,
+      api_name?: string | null,
+      active?: boolean | null,
+      description?: string | null | null,
+      custom_permission?: boolean | null,
+      parent_permissions?: string[] | null | null
+    }[] | null,
+    $has_more?: boolean | null,
+    sections?: {
+      name?: string | null,
+      categories?: {
+        display_label?: string | null,
+        permissions_details?: string[] | null,
+        name?: string | null,
+        module?: string | null | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  info?: {
+    per_page?: number | null,
+    page?: number | null,
+    count?: number | null,
+    more_records?: boolean | null,
+    license_limit?: number | null
+  } | {
+    license_limit?: number | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## patch
+
+`profiles.patch`
+
+Profile. Partially updates the name, description, and permission enablement for the profile identified by &#123;id&#125;. System profiles (Administrator, Standard) cannot be updated. See Update Profile Permission.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.profiles.patch({
+	id: '4876876000000333001',
+	profiles: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique record identifier - a 64-bit integer encoded as a string of 1 to 19 decimal digits. |
+| `profiles` | `object[]` | Yes | Specify a single-item JSON array containing the profile update payload. |
+
+<AccordionGroup>
+<Accordion title="profiles full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  permissions_details?: {
+    id: string,
+    enabled: boolean
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profiles` | `object[] \| null` | No | Update results for the profile (up to 50 entries). |
+
+<AccordionGroup>
+<Accordion title="profiles full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  status?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`profiles.update`
+
+Specific Profile. Replaces the name, description, and permission enablement for the profile identified by &#123;id&#125;. System profiles (Administrator, Standard) cannot be updated. See Update Profile Permission.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.profiles.update({
+	id: '4876876000000333001',
+	profiles: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique record identifier - a 64-bit integer encoded as a string of 1 to 19 decimal digits. |
+| `profiles` | `object[]` | Yes | Specify a single-item JSON array containing the profile update payload. |
+
+<AccordionGroup>
+<Accordion title="profiles full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  permissions_details?: {
+    id: string,
+    enabled: boolean
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profiles` | `object[] \| null` | No | Update results for the profile (up to 50 entries). |
+
+<AccordionGroup>
+<Accordion title="profiles full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  status?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

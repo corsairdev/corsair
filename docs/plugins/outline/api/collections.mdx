@@ -1,0 +1,1405 @@
+---
+title: "Outline API: Collections"
+sidebarTitle: "Collections"
+description: "Outline API reference for Collections: 19 `outline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Outline API reference](/plugins/outline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add_group
+
+`collections.add_group`
+
+Add a group to a collection
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.collections.add_group({ id: '00000000-0000-4000-8000-000000000001', groupId: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `groupId` | `string` | Yes | — |
+| `permission` | `read \| read_write` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  collectionGroupMemberships?: {
+    id?: string,
+    groupId?: string,
+    documentId?: string | null,
+    collectionId?: string | null,
+    permission?: read | read_write,
+    sourceId?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## add_user
+
+`collections.add_user`
+
+Add a collection user
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.collections.add_user({ id: '00000000-0000-4000-8000-000000000001', userId: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+| `permission` | `read \| read_write` | No | — |
+| `owner` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  users?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  }[],
+  memberships?: {
+    id?: string,
+    userId?: string,
+    documentId?: string | null,
+    collectionId?: string | null,
+    permission?: read | read_write,
+    createdById?: string,
+    sourceId?: string | null,
+    index?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## archive
+
+`collections.archive`
+
+Archive a collection
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.collections.archive({ id: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reason` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  url?: string,
+  urlId?: string,
+  name?: string,
+  description?: string | null,
+  data?: Record<string, JsonValue> | null,
+  sort?: {
+    field?: string,
+    direction?: asc | desc
+  },
+  index?: string | null,
+  color?: string | null,
+  icon?: string | null,
+  ownerId?: string | null,
+  ownerIds?: string[],
+  permission?: read | read_write | null,
+  templateManagement?: read | read_write,
+  sharing?: boolean,
+  commenting?: boolean | null,
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null,
+  archivedAt?: string | null,
+  archivedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  deprecatedReason?: string | null,
+  sourceMetadata?: {
+    externalId?: string,
+    externalName?: string,
+    createdByName?: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`collections.create`
+
+Create a collection
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.collections.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `data` | `Record<string, JsonValue>` | No | — |
+| `permission` | `read \| read_write` | No | — |
+| `icon` | `string` | No | — |
+| `color` | `string` | No | — |
+| `sharing` | `boolean` | No | — |
+| `ownerIds` | `string[]` | No | — |
+
+Only one of `description` or ProseMirror `data` may be provided.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  url?: string,
+  urlId?: string,
+  name?: string,
+  description?: string | null,
+  data?: Record<string, JsonValue> | null,
+  sort?: {
+    field?: string,
+    direction?: asc | desc
+  },
+  index?: string | null,
+  color?: string | null,
+  icon?: string | null,
+  ownerId?: string | null,
+  ownerIds?: string[],
+  permission?: read | read_write | null,
+  templateManagement?: read | read_write,
+  sharing?: boolean,
+  commenting?: boolean | null,
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null,
+  archivedAt?: string | null,
+  archivedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  deprecatedReason?: string | null,
+  sourceMetadata?: {
+    externalId?: string,
+    externalName?: string,
+    createdByName?: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`collections.delete`
+
+Delete a collection
+
+**Risk:** `destructive`
+
+```ts
+await corsair.outline.api.collections.delete({ id: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `reason` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## documents
+
+`collections.documents`
+
+Retrieve a collections document structure
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.collections.documents({ id: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  title?: string,
+  url?: string,
+  children?: (recursive)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## duplicate
+
+`collections.duplicate`
+
+Duplicate a collection
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.collections.duplicate({ id: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+
+The collection is returned before its published document copy necessarily finishes.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  url?: string,
+  urlId?: string,
+  name?: string,
+  description?: string | null,
+  data?: Record<string, JsonValue> | null,
+  sort?: {
+    field?: string,
+    direction?: asc | desc
+  },
+  index?: string | null,
+  color?: string | null,
+  icon?: string | null,
+  ownerId?: string | null,
+  ownerIds?: string[],
+  permission?: read | read_write | null,
+  templateManagement?: read | read_write,
+  sharing?: boolean,
+  commenting?: boolean | null,
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null,
+  archivedAt?: string | null,
+  archivedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  deprecatedReason?: string | null,
+  sourceMetadata?: {
+    externalId?: string,
+    externalName?: string,
+    createdByName?: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## export
+
+`collections.export`
+
+Export a collection
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.collections.export({ id: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `outline-markdown \| json \| html \| okf` | No | — |
+| `id` | `string` | Yes | — |
+
+Returns a background FileOperation; poll `fileOperations.info` or `fileOperations.list` for status.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  fileOperation?: {
+    id?: string,
+    type?: import | export,
+    format?: string,
+    name?: string,
+    state?: creating | uploading | complete | error | expired,
+    error?: string | null,
+    size?: string,
+    collectionId?: string | null,
+    documentId?: string | null,
+    user?: {
+      id?: string,
+      name?: string,
+      avatarUrl?: string | string | null,
+      color?: string,
+      email?: string,
+      role?: admin | member | viewer | guest,
+      isSuspended?: boolean,
+      lastActiveAt?: string | null,
+      timezone?: string | null,
+      createdAt?: string,
+      updatedAt?: string,
+      deletedAt?: string | null,
+      invitedBy?: (recursive) | null
+    },
+    createdAt?: string,
+    updatedAt?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## export_all
+
+`collections.export_all`
+
+Export all collections
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.collections.export_all({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `outline-markdown \| json \| html \| okf` | No | — |
+| `includeAttachments` | `boolean` | No | — |
+| `includePrivate` | `boolean` | No | — |
+
+Returns a background FileOperation; poll `fileOperations.info` or `fileOperations.list` for status.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  fileOperation?: {
+    id?: string,
+    type?: import | export,
+    format?: string,
+    name?: string,
+    state?: creating | uploading | complete | error | expired,
+    error?: string | null,
+    size?: string,
+    collectionId?: string | null,
+    documentId?: string | null,
+    user?: {
+      id?: string,
+      name?: string,
+      avatarUrl?: string | string | null,
+      color?: string,
+      email?: string,
+      role?: admin | member | viewer | guest,
+      isSuspended?: boolean,
+      lastActiveAt?: string | null,
+      timezone?: string | null,
+      createdAt?: string,
+      updatedAt?: string,
+      deletedAt?: string | null,
+      invitedBy?: (recursive) | null
+    },
+    createdAt?: string,
+    updatedAt?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## group_memberships
+
+`collections.group_memberships`
+
+List all collection group members
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.collections.group_memberships({ id: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `id` | `string` | Yes | — |
+| `query` | `string` | No | — |
+| `permission` | `read \| read_write` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  groups?: {
+    id?: string,
+    name?: string,
+    description?: string | null,
+    icon?: string | null,
+    color?: string | null,
+    externalId?: string | null,
+    disableMentions?: boolean,
+    externalGroup?: Record<string, JsonValue> | null,
+    memberCount?: number,
+    createdAt?: string,
+    updatedAt?: string
+  }[],
+  collectionGroupMemberships?: {
+    id?: string,
+    groupId?: string,
+    documentId?: string | null,
+    collectionId?: string | null,
+    permission?: read | read_write,
+    sourceId?: string | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## import
+
+`collections.import`
+
+Import documents into a new collection
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.collections.import({ attachmentId: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachmentId` | `string` | Yes | — |
+| `format` | `outline-markdown \| json` | No | — |
+| `permission` | `read \| read_write` | No | — |
+
+Returns a background FileOperation; poll `fileOperations.info` or `fileOperations.list` for status.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  fileOperation?: {
+    id?: string,
+    type?: import | export,
+    format?: string,
+    name?: string,
+    state?: creating | uploading | complete | error | expired,
+    error?: string | null,
+    size?: string,
+    collectionId?: string | null,
+    documentId?: string | null,
+    user?: {
+      id?: string,
+      name?: string,
+      avatarUrl?: string | string | null,
+      color?: string,
+      email?: string,
+      role?: admin | member | viewer | guest,
+      isSuspended?: boolean,
+      lastActiveAt?: string | null,
+      timezone?: string | null,
+      createdAt?: string,
+      updatedAt?: string,
+      deletedAt?: string | null,
+      invitedBy?: (recursive) | null
+    },
+    createdAt?: string,
+    updatedAt?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## info
+
+`collections.info`
+
+Retrieve a collection
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.collections.info({ id: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  url?: string,
+  urlId?: string,
+  name?: string,
+  description?: string | null,
+  data?: Record<string, JsonValue> | null,
+  sort?: {
+    field?: string,
+    direction?: asc | desc
+  },
+  index?: string | null,
+  color?: string | null,
+  icon?: string | null,
+  ownerId?: string | null,
+  ownerIds?: string[],
+  permission?: read | read_write | null,
+  templateManagement?: read | read_write,
+  sharing?: boolean,
+  commenting?: boolean | null,
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null,
+  archivedAt?: string | null,
+  archivedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  deprecatedReason?: string | null,
+  sourceMetadata?: {
+    externalId?: string,
+    externalName?: string,
+    createdByName?: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`collections.list`
+
+List all collections
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.collections.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `direction` | `ASC \| DESC` | No | — |
+| `filters` | `object[]` | No | — |
+| `query` | `string` | No | — |
+| `statusFilter` | `archived[]` | No | — |
+
+Structured `filters` cannot be combined with the deprecated `query` or `statusFilter` fields.
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+(
+  {
+    field: name | createdAt | updatedAt | archivedAt | createdById | permission,
+    operator: eq | neq | lt | lte | gt | gte | contains | startsWith | endsWith | containsStrict | startsWithStrict | endsWithStrict | in | notIn | isNull | isNotNull,
+    value?: string | boolean | (string | boolean)[]
+  } | {
+    operator: AND | OR,
+    filters: (recursive)[]
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | No | — |
+| `pagination` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  url?: string,
+  urlId?: string,
+  name?: string,
+  description?: string | null,
+  data?: Record<string, JsonValue> | null,
+  sort?: {
+    field?: string,
+    direction?: asc | desc
+  },
+  index?: string | null,
+  color?: string | null,
+  icon?: string | null,
+  ownerId?: string | null,
+  ownerIds?: string[],
+  permission?: read | read_write | null,
+  templateManagement?: read | read_write,
+  sharing?: boolean,
+  commenting?: boolean | null,
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null,
+  archivedAt?: string | null,
+  archivedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  deprecatedReason?: string | null,
+  sourceMetadata?: {
+    externalId?: string,
+    externalName?: string,
+    createdByName?: string
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## memberships
+
+`collections.memberships`
+
+List all collection memberships
+
+**Risk:** `read`
+
+```ts
+await corsair.outline.api.collections.memberships({ id: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `id` | `string` | Yes | — |
+| `query` | `string` | No | — |
+| `permission` | `read \| read_write` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  users?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  }[],
+  memberships?: {
+    id?: string,
+    userId?: string,
+    documentId?: string | null,
+    collectionId?: string | null,
+    permission?: read | read_write,
+    createdById?: string,
+    sourceId?: string | null,
+    index?: string | null
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`collections.move`
+
+Move a collection
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.collections.move({ id: '00000000-0000-4000-8000-000000000001', index: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `index` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  index?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove_group
+
+`collections.remove_group`
+
+Remove a collection group
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.collections.remove_group({ id: '00000000-0000-4000-8000-000000000001', groupId: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `groupId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## remove_user
+
+`collections.remove_user`
+
+Remove a collection user
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.collections.remove_user({ id: '00000000-0000-4000-8000-000000000001', userId: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+
+
+
+---
+
+## restore
+
+`collections.restore`
+
+Restore an archived collection
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.collections.restore({ id: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  url?: string,
+  urlId?: string,
+  name?: string,
+  description?: string | null,
+  data?: Record<string, JsonValue> | null,
+  sort?: {
+    field?: string,
+    direction?: asc | desc
+  },
+  index?: string | null,
+  color?: string | null,
+  icon?: string | null,
+  ownerId?: string | null,
+  ownerIds?: string[],
+  permission?: read | read_write | null,
+  templateManagement?: read | read_write,
+  sharing?: boolean,
+  commenting?: boolean | null,
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null,
+  archivedAt?: string | null,
+  archivedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  deprecatedReason?: string | null,
+  sourceMetadata?: {
+    externalId?: string,
+    externalName?: string,
+    createdByName?: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`collections.update`
+
+Update a collection
+
+**Risk:** `write`
+
+```ts
+await corsair.outline.api.collections.update({ id: '00000000-0000-4000-8000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `data` | `Record<string, JsonValue>` | No | — |
+| `permission` | `read \| read_write` | No | — |
+| `icon` | `string` | No | — |
+| `color` | `string` | No | — |
+| `sharing` | `boolean` | No | — |
+| `deprecatedReason` | `string \| null` | No | — |
+| `ownerIds` | `string[]` | No | — |
+
+Only one of `description` or ProseMirror `data` may be provided.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | No | — |
+| `policies` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string,
+  url?: string,
+  urlId?: string,
+  name?: string,
+  description?: string | null,
+  data?: Record<string, JsonValue> | null,
+  sort?: {
+    field?: string,
+    direction?: asc | desc
+  },
+  index?: string | null,
+  color?: string | null,
+  icon?: string | null,
+  ownerId?: string | null,
+  ownerIds?: string[],
+  permission?: read | read_write | null,
+  templateManagement?: read | read_write,
+  sharing?: boolean,
+  commenting?: boolean | null,
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null,
+  archivedAt?: string | null,
+  archivedBy?: {
+    id?: string,
+    name?: string,
+    avatarUrl?: string | string | null,
+    color?: string,
+    email?: string,
+    role?: admin | member | viewer | guest,
+    isSuspended?: boolean,
+    lastActiveAt?: string | null,
+    timezone?: string | null,
+    createdAt?: string,
+    updatedAt?: string,
+    deletedAt?: string | null,
+    invitedBy?: (recursive) | null
+  },
+  deprecatedReason?: string | null,
+  sourceMetadata?: {
+    externalId?: string,
+    externalName?: string,
+    createdByName?: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="policies full type">
+
+```text
+{
+  id?: string,
+  abilities?: Record<string, string[] | boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

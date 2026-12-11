@@ -1,0 +1,369 @@
+---
+title: "Mercury API: Budgets"
+sidebarTitle: "Budgets"
+description: "Mercury API reference for Budgets: 8 `mercury.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mercury API reference](/plugins/mercury/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`budgets.archive`
+
+Archive a budget. Mercury POST /api/v1/spend/budgets/&#123;budgetId&#125;/archive.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.budgets.archive({ budgetId: '20438693-4b55-59eb-b45e-e300cf1054d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budgetId` | `string` | Yes | ID for the budget |
+| `idempotency-key` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mercury accepted the call; it answered with no body. |
+
+
+
+---
+
+## assignTransaction
+
+`budgets.assignTransaction`
+
+Assign a transaction to a budget. Mercury POST /api/v1/spend/budgets/&#123;budgetId&#125;/assign-transaction.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.budgets.assignTransaction({ budgetId: '20438693-4b55-59eb-b45e-e300cf1054d4', transactionId: 'd02e1bbb-b659-5464-820c-bd1ad9043cd6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budgetId` | `string` | Yes | ID for the budget |
+| `idempotency-key` | `string` | No | — |
+| `allowOverspend` | `boolean \| null` | No | Whether to allow this assignment to exceed the budget. Defaults to false. |
+| `transactionId` | `string` | Yes | ID for this transaction |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mercury accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`budgets.create`
+
+Create a budget. Mercury POST /api/v1/spend/budgets.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.budgets.create({ frequency: 'oneTime' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency-key` | `string` | No | — |
+| `amountPerUserPerPeriod` | `number \| null` | No | A non-negative dollar amount |
+| `description` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `frequency` | `oneTime \| daily \| weekly \| monthly \| yearly` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID for the budget |
+
+
+
+---
+
+## get
+
+`budgets.get`
+
+Get a budget. Mercury GET /api/v1/spend/budgets/&#123;budgetId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.budgets.get({ budgetId: '20438693-4b55-59eb-b45e-e300cf1054d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budgetId` | `string` | Yes | ID for the budget |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amountPerUserPerPeriod` | `number \| null \| null` | No | A non-negative dollar amount |
+| `description` | `string \| null \| null` | No | — |
+| `endDate` | `string \| null \| null` | No | — |
+| `frequency` | `string \| null` | No | — |
+| `id` | `string \| null` | No | ID for the budget |
+| `name` | `string \| null \| null` | No | — |
+| `startDate` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`budgets.list`
+
+List budgets. Mercury GET /api/v1/spend/budgets.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.budgets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `start_at` | `string` | No | The ID of the budget to start the page at (inclusive). Cannot be combined with start_after or end_before. |
+| `start_after` | `string` | No | The ID of the budget to start the page after (exclusive). When provided, results will begin with the budget immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the budget to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budgets` | `object[] \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="budgets full type">
+
+```text
+{
+  amountPerUserPerPeriod?: number | null | null,
+  description?: string | null | null,
+  endDate?: string | null | null,
+  frequency?: string | null,
+  id?: string | null,
+  name?: string | null | null,
+  startDate?: string | null | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listExpenditures
+
+`budgets.listExpenditures`
+
+List a budget's expenditures. Mercury GET /api/v1/spend/budgets/&#123;budgetId&#125;/expenditures.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.budgets.listExpenditures({ budgetId: '20438693-4b55-59eb-b45e-e300cf1054d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budgetId` | `string` | Yes | ID for the budget |
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `start_at` | `string` | No | The ID of the budget expenditure to start the page at (inclusive). Cannot be combined with start_after or end_before. |
+| `start_after` | `string` | No | The ID of the budget expenditure to start the page after (exclusive). When provided, results will begin with the budget expenditure immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the budget expenditure to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expenditures` | `object[] \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expenditures full type">
+
+```text
+{
+  assignedAmount?: number | null | null,
+  expenseId?: string | null | null,
+  id?: string | null,
+  transactionId?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`budgets.listMembers`
+
+List a budget's members. Mercury GET /api/v1/spend/budgets/&#123;budgetId&#125;/members.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.budgets.listMembers({ budgetId: '20438693-4b55-59eb-b45e-e300cf1054d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budgetId` | `string` | Yes | ID for the budget |
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 1000 |
+| `start_at` | `string` | No | The ID of the organization user to start the page at (inclusive). Cannot be combined with start_after or end_before. |
+| `start_after` | `string` | No | The ID of the organization user to start the page after (exclusive). When provided, results will begin with the organization user immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the organization user to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[] \| null` | No | — |
+| `page` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  cycleRemaining?: number | null,
+  cycleSpent?: number | null,
+  email?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  orgUserId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`budgets.update`
+
+Update a budget. Mercury POST /api/v1/spend/budgets/&#123;budgetId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.budgets.update({ budgetId: '20438693-4b55-59eb-b45e-e300cf1054d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budgetId` | `string` | Yes | ID for the budget |
+| `idempotency-key` | `string` | No | — |
+| `amountPerUserPerPeriod` | `number \| null` | No | A non-negative dollar amount |
+| `description` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `frequency` | `oneTime \| daily \| weekly \| monthly \| yearly \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID for the budget |
+
+
+
+---
+

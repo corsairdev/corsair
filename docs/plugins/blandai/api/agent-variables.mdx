@@ -1,0 +1,154 @@
+---
+title: "Bland AI API: Agent Variables"
+sidebarTitle: "Agent Variables"
+description: "Bland AI API reference for Agent Variables: 3 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`agentVariables.delete`
+
+Delete an environment variable from an agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.agentVariables.delete({ agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890', env: 'production', key: 'clinic_name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `env` | `string` | Yes | One of `dev`, `staging`, `production`. Any other value returns `400 INVALID_ENV`. |
+| `key` | `string` | Yes | The variable key to remove, matched exactly after trimming surrounding whitespace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`agentVariables.list`
+
+List an environment's variables for an agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.agentVariables.list({ agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890', env: 'production' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `env` | `string` | Yes | One of `dev`, `staging`, `production`. Any other value returns `400 INVALID_ENV`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of variable objects ordered by `variable_key` ascending. Empty when the environment has no variables. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  variable_key?: string | null,
+  value?: string | {
+    open?: string | null,
+    close?: string | null,
+    timezone?: string | null
+  } | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## set
+
+`agentVariables.set`
+
+Set an environment variable on an agent. Marked destructive (X45): with `is_secret` it replaces a stored secret.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.agentVariables.set({
+	agent_id: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890',
+	env: 'production',
+	key: 'clinic_name',
+	value: 'Northwind Dental',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_id` | `string` | Yes | The agent's unique identifier. |
+| `env` | `string` | Yes | One of `dev`, `staging`, `production`. Any other value returns `400 INVALID_ENV`. |
+| `key` | `string` | Yes | The variable key. Letters, numbers, and underscores only (`A-Z`, `a-z`, `0-9`, `_`); anything else, including dots and dashes, returns `400 INVALID_KEY`. Surrounding whitespace is trimmed. Keys are case-sensitive as stored, so `Api_Host` and `api_host` are separate variables. |
+| `value` | `any` | Yes | The value to store. Any JSON value is accepted, including objects, arrays, and `null`; the field itself must be present or the request returns `400 MISSING_VALUE`. A string that is exactly `{{SECRET.NAME}}` references an existing secret in your organization's secret store and is expanded at call time, for example `{{SECRET.CRM_API_KEY}}`. |
+| `is_secret` | `boolean` | No | When `true`, `value` is converted to a string, stored in your organization's secret store under a name derived from the agent, environment, and key, and the variable holds only the resulting `{{SECRET.NAME}}` reference. Reads return that reference, never the raw value. Saving the same key again with `is_secret: true` rotates the stored secret; saving it with `is_secret: false` removes the stored secret and keeps the plain value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  variable_key?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

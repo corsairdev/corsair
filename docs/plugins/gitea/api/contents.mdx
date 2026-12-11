@@ -1,0 +1,1274 @@
+---
+title: "Gitea API: Contents"
+sidebarTitle: "Contents"
+description: "Gitea API reference for Contents: 13 `gitea.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gitea API reference](/plugins/gitea/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## applyPatch
+
+`contents.applyPatch`
+
+Apply a unified diff to the repository as a new commit on a branch
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gitea.api.contents.applyPatch({ owner: 'ada', repo: 'website', content: 'Looks good to me.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `author` | `object` | No | Identity for a person's identity like an author or committer |
+| `branch` | `string` | No | branch (optional) is the base branch for the changes. If not supplied, the default branch is used |
+| `committer` | `object` | No | Identity for a person's identity like an author or committer |
+| `content` | `string` | Yes | — |
+| `dates` | `object` | No | CommitDateOptions store dates for GIT_AUTHOR_DATE and GIT_COMMITTER_DATE |
+| `force_push` | `boolean` | No | force_push (optional) will do a force-push if the new branch already exists |
+| `message` | `string` | No | message (optional) is the commit message of the changes. If not supplied, a default message will be used |
+| `new_branch` | `string` | No | new_branch (optional) will make a new branch from base branch for the changes. If not supplied, the changes will be committed to the base branch |
+| `signoff` | `boolean` | No | Add a Signed-off-by trailer by the committer at the end of the commit log message. |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  email?: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="committer full type">
+
+```text
+{
+  email?: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="dates full type">
+
+```text
+{
+  author?: string,
+  committer?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commit` | `object \| null` | No | — |
+| `content` | `object \| null` | No | ContentsResponse contains information about a repo's entry's (dir, file, symlink, submodule) metadata and content |
+| `verification` | `object \| null` | No | PayloadCommitVerification represents the GPG verification of a commit |
+
+<AccordionGroup>
+<Accordion title="commit full type">
+
+```text
+{
+  author?: {
+    date?: string | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  committer?: {
+    date?: string | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  created?: string | null,
+  html_url?: string | null,
+  message?: string | null,
+  parents?: {
+    created?: string | null,
+    sha?: string | null,
+    url?: string | null
+  }[] | null,
+  sha?: string | null,
+  tree?: {
+    created?: string | null,
+    sha?: string | null,
+    url?: string | null
+  } | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  _links?: {
+    git?: string | null,
+    html?: string | null,
+    self?: string | null
+  } | null,
+  content?: string | null,
+  download_url?: string | null,
+  encoding?: string | null,
+  git_url?: string | null,
+  html_url?: string | null,
+  last_author_date?: string | null,
+  last_commit_message?: string | null,
+  last_commit_sha?: string | null,
+  last_committer_date?: string | null,
+  lfs_oid?: string | null,
+  lfs_size?: number | null,
+  mode?: string | null,
+  name?: string | null,
+  path?: string | null,
+  sha?: string | null,
+  size?: number | null,
+  submodule_git_url?: string | null,
+  target?: string | null,
+  type?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="verification full type">
+
+```text
+{
+  payload?: string | null,
+  reason?: string | null,
+  signature?: string | null,
+  signer?: {
+    email?: string | null,
+    name?: string | null,
+    username?: string | null
+  } | null,
+  verified?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## changeFiles
+
+`contents.changeFiles`
+
+Modify multiple files in a repository
+
+**Risk:** `write`
+
+```ts
+await corsair.gitea.api.contents.changeFiles({
+	owner: 'ada',
+	repo: 'website',
+	files: [{ operation: 'create', path: 'docs/notes.md' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `author` | `object` | No | Identity for a person's identity like an author or committer |
+| `branch` | `string` | No | branch (optional) is the base branch for the changes. If not supplied, the default branch is used |
+| `committer` | `object` | No | Identity for a person's identity like an author or committer |
+| `dates` | `object` | No | CommitDateOptions store dates for GIT_AUTHOR_DATE and GIT_COMMITTER_DATE |
+| `files` | `object[]` | Yes | list of file operations |
+| `force_push` | `boolean` | No | force_push (optional) will do a force-push if the new branch already exists |
+| `message` | `string` | No | message (optional) is the commit message of the changes. If not supplied, a default message will be used |
+| `new_branch` | `string` | No | new_branch (optional) will make a new branch from base branch for the changes. If not supplied, the changes will be committed to the base branch |
+| `signoff` | `boolean` | No | Add a Signed-off-by trailer by the committer at the end of the commit log message. |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  email?: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="committer full type">
+
+```text
+{
+  email?: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="dates full type">
+
+```text
+{
+  author?: string,
+  committer?: string
+}
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  content?: string,
+  from_path?: string,
+  operation: create | update | upload | rename | delete,
+  path: string,
+  sha?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commit` | `object \| null` | No | — |
+| `files` | `object[] \| null` | No | Files contains the list of file contents and metadata |
+| `verification` | `object \| null` | No | PayloadCommitVerification represents the GPG verification of a commit |
+
+<AccordionGroup>
+<Accordion title="commit full type">
+
+```text
+{
+  author?: {
+    date?: string | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  committer?: {
+    date?: string | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  created?: string | null,
+  html_url?: string | null,
+  message?: string | null,
+  parents?: {
+    created?: string | null,
+    sha?: string | null,
+    url?: string | null
+  }[] | null,
+  sha?: string | null,
+  tree?: {
+    created?: string | null,
+    sha?: string | null,
+    url?: string | null
+  } | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  _links?: {
+    git?: string | null,
+    html?: string | null,
+    self?: string | null
+  } | null,
+  content?: string | null,
+  download_url?: string | null,
+  encoding?: string | null,
+  git_url?: string | null,
+  html_url?: string | null,
+  last_author_date?: string | null,
+  last_commit_message?: string | null,
+  last_commit_sha?: string | null,
+  last_committer_date?: string | null,
+  lfs_oid?: string | null,
+  lfs_size?: number | null,
+  mode?: string | null,
+  name?: string | null,
+  path?: string | null,
+  sha?: string | null,
+  size?: number | null,
+  submodule_git_url?: string | null,
+  target?: string | null,
+  type?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="verification full type">
+
+```text
+{
+  payload?: string | null,
+  reason?: string | null,
+  signature?: string | null,
+  signer?: {
+    email?: string | null,
+    name?: string | null,
+    username?: string | null
+  } | null,
+  verified?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`contents.create`
+
+Create a file in a repository
+
+**Risk:** `write`
+
+```ts
+await corsair.gitea.api.contents.create({
+	owner: 'ada',
+	repo: 'website',
+	filepath: 'docs/notes.md',
+	content: 'SGVsbG8gZnJvbSBDb3JzYWly',
+	message: 'Add notes',
+	branch: 'main',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `filepath` | `string` | Yes | path of the file to create |
+| `author` | `object` | No | Identity for a person's identity like an author or committer |
+| `branch` | `string` | No | branch (optional) is the base branch for the changes. If not supplied, the default branch is used |
+| `committer` | `object` | No | Identity for a person's identity like an author or committer |
+| `content` | `string` | Yes | content must be base64 encoded |
+| `dates` | `object` | No | CommitDateOptions store dates for GIT_AUTHOR_DATE and GIT_COMMITTER_DATE |
+| `force_push` | `boolean` | No | force_push (optional) will do a force-push if the new branch already exists |
+| `message` | `string` | No | message (optional) is the commit message of the changes. If not supplied, a default message will be used |
+| `new_branch` | `string` | No | new_branch (optional) will make a new branch from base branch for the changes. If not supplied, the changes will be committed to the base branch |
+| `signoff` | `boolean` | No | Add a Signed-off-by trailer by the committer at the end of the commit log message. |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  email?: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="committer full type">
+
+```text
+{
+  email?: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="dates full type">
+
+```text
+{
+  author?: string,
+  committer?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commit` | `object \| null` | No | — |
+| `content` | `object \| null` | No | ContentsResponse contains information about a repo's entry's (dir, file, symlink, submodule) metadata and content |
+| `verification` | `object \| null` | No | PayloadCommitVerification represents the GPG verification of a commit |
+
+<AccordionGroup>
+<Accordion title="commit full type">
+
+```text
+{
+  author?: {
+    date?: string | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  committer?: {
+    date?: string | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  created?: string | null,
+  html_url?: string | null,
+  message?: string | null,
+  parents?: {
+    created?: string | null,
+    sha?: string | null,
+    url?: string | null
+  }[] | null,
+  sha?: string | null,
+  tree?: {
+    created?: string | null,
+    sha?: string | null,
+    url?: string | null
+  } | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  _links?: {
+    git?: string | null,
+    html?: string | null,
+    self?: string | null
+  } | null,
+  content?: string | null,
+  download_url?: string | null,
+  encoding?: string | null,
+  git_url?: string | null,
+  html_url?: string | null,
+  last_author_date?: string | null,
+  last_commit_message?: string | null,
+  last_commit_sha?: string | null,
+  last_committer_date?: string | null,
+  lfs_oid?: string | null,
+  lfs_size?: number | null,
+  mode?: string | null,
+  name?: string | null,
+  path?: string | null,
+  sha?: string | null,
+  size?: number | null,
+  submodule_git_url?: string | null,
+  target?: string | null,
+  type?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="verification full type">
+
+```text
+{
+  payload?: string | null,
+  reason?: string | null,
+  signature?: string | null,
+  signer?: {
+    email?: string | null,
+    name?: string | null,
+    username?: string | null
+  } | null,
+  verified?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`contents.delete`
+
+Delete a file in a repository
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gitea.api.contents.delete({
+	owner: 'ada',
+	repo: 'website',
+	filepath: 'docs/README.md',
+	sha: '6e4269bf64d3ce786c4ca996916a43555eeddba4',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `filepath` | `string` | Yes | path of the file to delete |
+| `author` | `object` | No | Identity for a person's identity like an author or committer |
+| `branch` | `string` | No | branch (optional) is the base branch for the changes. If not supplied, the default branch is used |
+| `committer` | `object` | No | Identity for a person's identity like an author or committer |
+| `dates` | `object` | No | CommitDateOptions store dates for GIT_AUTHOR_DATE and GIT_COMMITTER_DATE |
+| `force_push` | `boolean` | No | force_push (optional) will do a force-push if the new branch already exists |
+| `message` | `string` | No | message (optional) is the commit message of the changes. If not supplied, a default message will be used |
+| `new_branch` | `string` | No | new_branch (optional) will make a new branch from base branch for the changes. If not supplied, the changes will be committed to the base branch |
+| `sha` | `string` | Yes | the blob ID (SHA) for the file to delete |
+| `signoff` | `boolean` | No | Add a Signed-off-by trailer by the committer at the end of the commit log message. |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  email?: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="committer full type">
+
+```text
+{
+  email?: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="dates full type">
+
+```text
+{
+  author?: string,
+  committer?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commit` | `object \| null` | No | — |
+| `content` | `any \| null` | No | Content is always null for delete operations |
+| `verification` | `object \| null` | No | PayloadCommitVerification represents the GPG verification of a commit |
+
+<AccordionGroup>
+<Accordion title="commit full type">
+
+```text
+{
+  author?: {
+    date?: string | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  committer?: {
+    date?: string | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  created?: string | null,
+  html_url?: string | null,
+  message?: string | null,
+  parents?: {
+    created?: string | null,
+    sha?: string | null,
+    url?: string | null
+  }[] | null,
+  sha?: string | null,
+  tree?: {
+    created?: string | null,
+    sha?: string | null,
+    url?: string | null
+  } | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="verification full type">
+
+```text
+{
+  payload?: string | null,
+  reason?: string | null,
+  signature?: string | null,
+  signer?: {
+    email?: string | null,
+    name?: string | null,
+    username?: string | null
+  } | null,
+  verified?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## editorConfig
+
+`contents.editorConfig`
+
+Get the EditorConfig definitions of a file in a repository
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.contents.editorConfig({ owner: 'ada', repo: 'website', filepath: 'docs/README.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `filepath` | `string` | Yes | filepath of file to get |
+| `ref` | `string` | No | The name of the commit/branch/tag. Default to the repository’s default branch. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## get
+
+`contents.get`
+
+Gets the metadata and contents (if a file) of an entry in a repository, or a list of entries if a dir
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.contents.get({ owner: 'ada', repo: 'website', filepath: 'docs/README.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `filepath` | `string` | Yes | path of the dir, file, symlink or submodule in the repo |
+| `ref` | `string` | No | The name of the commit/branch/tag. Default to the repository’s default branch. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | FileLinksResponse contains the links for a repo's file |
+| `content` | `string \| null` | No | `content` is populated when `type` is `file`, otherwise null |
+| `download_url` | `string \| null` | No | DownloadURL is the direct download URL for this file |
+| `encoding` | `string \| null` | No | `encoding` is populated when `type` is `file`, otherwise null |
+| `git_url` | `string \| null` | No | GitURL is the Git API URL for this blob or tree |
+| `html_url` | `string \| null` | No | HTMLURL is the web URL for this file or directory |
+| `last_author_date` | `string \| null` | No | — |
+| `last_commit_message` | `string \| null` | No | LastCommitMessage is the message of the last commit that affected this file |
+| `last_commit_sha` | `string \| null` | No | LastCommitSHA is the SHA of the last commit that affected this file |
+| `last_committer_date` | `string \| null` | No | — |
+| `lfs_oid` | `string \| null` | No | LfsOid is the Git LFS object ID if this file is stored in LFS |
+| `lfs_size` | `number \| null` | No | LfsSize is the file size if this file is stored in LFS |
+| `mode` | `string \| null` | No | `mode` is the Git file mode as an octal string, e.g. `100644` (regular), `100755` (executable), `120000` (symlink), `160000` (submodule) |
+| `name` | `string \| null` | No | Name is the file or directory name |
+| `path` | `string \| null` | No | Path is the full path to the file or directory |
+| `sha` | `string \| null` | No | SHA is the Git blob or tree SHA |
+| `size` | `number \| null` | No | Size is the file size in bytes |
+| `submodule_git_url` | `string \| null` | No | `submodule_git_url` is populated when `type` is `submodule`, otherwise null |
+| `target` | `string \| null` | No | `target` is populated when `type` is `symlink`, otherwise null |
+| `type` | `string \| null` | No | `type` will be `file`, `dir`, `symlink`, or `submodule` |
+| `url` | `string \| null` | No | URL is the API URL for this file or directory |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  git?: string | null,
+  html?: string | null,
+  self?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExt
+
+`contents.getExt`
+
+The extended "contents" API, to get file metadata and/or content, or list a directory
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.contents.getExt({ owner: 'ada', repo: 'website', filepath: 'docs/README.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `filepath` | `string` | Yes | path of the dir, file, symlink or submodule in the repo. Swagger requires path parameter to be "required", you can leave it empty or pass a single dot (".") to get the root directory. |
+| `ref` | `string` | No | the name of the commit/branch/tag, default to the repository’s default branch. |
+| `includes` | `string` | No | By default this API's response only contains file's metadata. Use comma-separated "includes" options to retrieve more fields. Option "file_content" will try to retrieve the file content, "lfs_metadata" will try to retrieve LFS metadata, "commit_metadata" will try to retrieve commit metadata, and "commit_message" will try to retrieve commit message. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dir_contents` | `object[] \| null` | No | DirContents contains directory listing when the path represents a directory |
+| `file_contents` | `object \| null` | No | ContentsResponse contains information about a repo's entry's (dir, file, symlink, submodule) metadata and content |
+
+<AccordionGroup>
+<Accordion title="dir_contents full type">
+
+```text
+{
+  _links?: {
+    git?: string | null,
+    html?: string | null,
+    self?: string | null
+  } | null,
+  content?: string | null,
+  download_url?: string | null,
+  encoding?: string | null,
+  git_url?: string | null,
+  html_url?: string | null,
+  last_author_date?: string | null,
+  last_commit_message?: string | null,
+  last_commit_sha?: string | null,
+  last_committer_date?: string | null,
+  lfs_oid?: string | null,
+  lfs_size?: number | null,
+  mode?: string | null,
+  name?: string | null,
+  path?: string | null,
+  sha?: string | null,
+  size?: number | null,
+  submodule_git_url?: string | null,
+  target?: string | null,
+  type?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="file_contents full type">
+
+```text
+{
+  _links?: {
+    git?: string | null,
+    html?: string | null,
+    self?: string | null
+  } | null,
+  content?: string | null,
+  download_url?: string | null,
+  encoding?: string | null,
+  git_url?: string | null,
+  html_url?: string | null,
+  last_author_date?: string | null,
+  last_commit_message?: string | null,
+  last_commit_sha?: string | null,
+  last_committer_date?: string | null,
+  lfs_oid?: string | null,
+  lfs_size?: number | null,
+  mode?: string | null,
+  name?: string | null,
+  path?: string | null,
+  sha?: string | null,
+  size?: number | null,
+  submodule_git_url?: string | null,
+  target?: string | null,
+  type?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMany
+
+`contents.getMany`
+
+Get the metadata and contents of requested files
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.contents.getMany({ owner: 'ada', repo: 'website', body: 'Steps to reproduce: open /login in Safari 17.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `ref` | `string` | No | The name of the commit/branch/tag. Default to the repository’s default branch. |
+| `body` | `string` | Yes | The JSON encoded body (see the POST request): &#123;"files": ["filename1", "filename2"]&#125; |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _links?: {
+    git?: string | null,
+    html?: string | null,
+    self?: string | null
+  } | null,
+  content?: string | null,
+  download_url?: string | null,
+  encoding?: string | null,
+  git_url?: string | null,
+  html_url?: string | null,
+  last_author_date?: string | null,
+  last_commit_message?: string | null,
+  last_commit_sha?: string | null,
+  last_committer_date?: string | null,
+  lfs_oid?: string | null,
+  lfs_size?: number | null,
+  mode?: string | null,
+  name?: string | null,
+  path?: string | null,
+  sha?: string | null,
+  size?: number | null,
+  submodule_git_url?: string | null,
+  target?: string | null,
+  type?: string | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getManyByPost
+
+`contents.getManyByPost`
+
+Get the metadata and contents of requested files
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.contents.getManyByPost({ owner: 'ada', repo: 'website' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `ref` | `string` | No | The name of the commit/branch/tag. Default to the repository’s default branch. |
+| `files` | `string[]` | No | Files is the list of file paths to retrieve |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _links?: {
+    git?: string | null,
+    html?: string | null,
+    self?: string | null
+  } | null,
+  content?: string | null,
+  download_url?: string | null,
+  encoding?: string | null,
+  git_url?: string | null,
+  html_url?: string | null,
+  last_author_date?: string | null,
+  last_commit_message?: string | null,
+  last_commit_sha?: string | null,
+  last_committer_date?: string | null,
+  lfs_oid?: string | null,
+  lfs_size?: number | null,
+  mode?: string | null,
+  name?: string | null,
+  path?: string | null,
+  sha?: string | null,
+  size?: number | null,
+  submodule_git_url?: string | null,
+  target?: string | null,
+  type?: string | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`contents.list`
+
+Gets the metadata of all the entries of the root dir
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.contents.list({ owner: 'ada', repo: 'website' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `ref` | `string` | No | The name of the commit/branch/tag. Default to the repository’s default branch. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _links?: {
+    git?: string | null,
+    html?: string | null,
+    self?: string | null
+  } | null,
+  content?: string | null,
+  download_url?: string | null,
+  encoding?: string | null,
+  git_url?: string | null,
+  html_url?: string | null,
+  last_author_date?: string | null,
+  last_commit_message?: string | null,
+  last_commit_sha?: string | null,
+  last_committer_date?: string | null,
+  lfs_oid?: string | null,
+  lfs_size?: number | null,
+  mode?: string | null,
+  name?: string | null,
+  path?: string | null,
+  sha?: string | null,
+  size?: number | null,
+  submodule_git_url?: string | null,
+  target?: string | null,
+  type?: string | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## media
+
+`contents.media`
+
+Get a file or it's LFS object from a repository (returned as a file)
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.contents.media({ owner: 'ada', repo: 'website', filepath: 'docs/README.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `filepath` | `string` | Yes | path of the file to get, it should be "&#123;ref&#125;/&#123;filepath&#125;". If there is no ref could be inferred, it will be treated as the default branch |
+| `ref` | `string` | No | The name of the commit/branch/tag. Default to the repository’s default branch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## raw
+
+`contents.raw`
+
+Get a file from a repository (returned as a file)
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.contents.raw({ owner: 'ada', repo: 'website', filepath: 'docs/README.md' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `filepath` | `string` | Yes | path of the file to get, it should be "&#123;ref&#125;/&#123;filepath&#125;". If there is no ref could be inferred, it will be treated as the default branch |
+| `ref` | `string` | No | The name of the commit/branch/tag. Default to the repository’s default branch |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## update
+
+`contents.update`
+
+Update a file in a repository if SHA is set, or create the file if SHA is not set
+
+**Risk:** `write`
+
+```ts
+await corsair.gitea.api.contents.update({
+	owner: 'ada',
+	repo: 'website',
+	filepath: 'docs/README.md',
+	content: 'Looks good to me.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `filepath` | `string` | Yes | path of the file to update |
+| `author` | `object` | No | Identity for a person's identity like an author or committer |
+| `branch` | `string` | No | branch (optional) is the base branch for the changes. If not supplied, the default branch is used |
+| `committer` | `object` | No | Identity for a person's identity like an author or committer |
+| `content` | `string` | Yes | content must be base64 encoded |
+| `dates` | `object` | No | CommitDateOptions store dates for GIT_AUTHOR_DATE and GIT_COMMITTER_DATE |
+| `force_push` | `boolean` | No | force_push (optional) will do a force-push if the new branch already exists |
+| `from_path` | `string` | No | from_path (optional) is the path of the original file which will be moved/renamed to the path in the URL |
+| `message` | `string` | No | message (optional) is the commit message of the changes. If not supplied, a default message will be used |
+| `new_branch` | `string` | No | new_branch (optional) will make a new branch from base branch for the changes. If not supplied, the changes will be committed to the base branch |
+| `sha` | `string` | No | the blob ID (SHA) for the file that already exists to update, or leave it empty to create a new file |
+| `signoff` | `boolean` | No | Add a Signed-off-by trailer by the committer at the end of the commit log message. |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  email?: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="committer full type">
+
+```text
+{
+  email?: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="dates full type">
+
+```text
+{
+  author?: string,
+  committer?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commit` | `object \| null` | No | — |
+| `content` | `object \| null` | No | ContentsResponse contains information about a repo's entry's (dir, file, symlink, submodule) metadata and content |
+| `verification` | `object \| null` | No | PayloadCommitVerification represents the GPG verification of a commit |
+
+<AccordionGroup>
+<Accordion title="commit full type">
+
+```text
+{
+  author?: {
+    date?: string | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  committer?: {
+    date?: string | null,
+    email?: string | null,
+    name?: string | null
+  } | null,
+  created?: string | null,
+  html_url?: string | null,
+  message?: string | null,
+  parents?: {
+    created?: string | null,
+    sha?: string | null,
+    url?: string | null
+  }[] | null,
+  sha?: string | null,
+  tree?: {
+    created?: string | null,
+    sha?: string | null,
+    url?: string | null
+  } | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  _links?: {
+    git?: string | null,
+    html?: string | null,
+    self?: string | null
+  } | null,
+  content?: string | null,
+  download_url?: string | null,
+  encoding?: string | null,
+  git_url?: string | null,
+  html_url?: string | null,
+  last_author_date?: string | null,
+  last_commit_message?: string | null,
+  last_commit_sha?: string | null,
+  last_committer_date?: string | null,
+  lfs_oid?: string | null,
+  lfs_size?: number | null,
+  mode?: string | null,
+  name?: string | null,
+  path?: string | null,
+  sha?: string | null,
+  size?: number | null,
+  submodule_git_url?: string | null,
+  target?: string | null,
+  type?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="verification full type">
+
+```text
+{
+  payload?: string | null,
+  reason?: string | null,
+  signature?: string | null,
+  signer?: {
+    email?: string | null,
+    name?: string | null,
+    username?: string | null
+  } | null,
+  verified?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

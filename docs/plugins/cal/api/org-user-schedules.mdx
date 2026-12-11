@@ -1,0 +1,348 @@
+---
+title: "Cal.com API: Org User Schedules"
+sidebarTitle: "Org User Schedules"
+description: "Cal.com API reference for Org User Schedules: 5 `cal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Cal.com API reference](/plugins/cal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`orgUserSchedules.create`
+
+Create a schedule of an organization member.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.orgUserSchedules.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | — |
+| `orgId` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `timeZone` | `string` | Yes | Timezone is used to calculate available times when an event using the schedule is booked. |
+| `availability` | `object[]` | No | Each object contains days and times when the user is available. If not passed, the default availability is Monday to Friday from 09:00 to 17:00. |
+| `isDefault` | `boolean` | Yes | Each user should have 1 default schedule. If you specified `timeZone` when creating managed user, then the default schedule will be created with that timezone. Default schedule means that if an event type is not tied to a specific schedule then the default schedule is used. |
+| `overrides` | `object[]` | No | Need to change availability for a specific date? Add an override. |
+
+<AccordionGroup>
+<Accordion title="availability full type">
+
+```text
+{
+  days: (Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday)[],
+  startTime: string,
+  endTime: string
+}[]
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```text
+{
+  date: string,
+  startTime: string,
+  endTime: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  ownerId?: number | null,
+  name?: string | null,
+  timeZone?: string | null,
+  availability?: (
+    {
+      days?: (Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday | string | null)[] | null,
+      startTime?: string | null,
+      endTime?: string | null
+    } | null
+  )[] | null,
+  isDefault?: boolean | null,
+  overrides?: (
+    {
+      date?: string | null,
+      startTime?: string | null,
+      endTime?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`orgUserSchedules.delete`
+
+Delete a schedule of an organization member.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.cal.api.orgUserSchedules.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | — |
+| `scheduleId` | `number` | Yes | — |
+| `orgId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`orgUserSchedules.get`
+
+Get a schedule of an organization member.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.orgUserSchedules.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | — |
+| `scheduleId` | `number` | Yes | — |
+| `orgId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  ownerId?: number | null,
+  name?: string | null,
+  timeZone?: string | null,
+  availability?: (
+    {
+      days?: (Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday | string | null)[] | null,
+      startTime?: string | null,
+      endTime?: string | null
+    } | null
+  )[] | null,
+  isDefault?: boolean | null,
+  overrides?: (
+    {
+      date?: string | null,
+      startTime?: string | null,
+      endTime?: string | null
+    } | null
+  )[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orgUserSchedules.list`
+
+Get all schedules of an organization member.
+
+**Risk:** `read`
+
+```ts
+await corsair.cal.api.orgUserSchedules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | — |
+| `orgId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: number | null,
+    ownerId?: number | null,
+    name?: string | null,
+    timeZone?: string | null,
+    availability?: (
+      {
+        days?: (Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday | string | null)[] | null,
+        startTime?: string | null,
+        endTime?: string | null
+      } | null
+    )[] | null,
+    isDefault?: boolean | null,
+    overrides?: (
+      {
+        date?: string | null,
+        startTime?: string | null,
+        endTime?: string | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`orgUserSchedules.update`
+
+Update a schedule of an organization member.
+
+**Risk:** `write`
+
+```ts
+await corsair.cal.api.orgUserSchedules.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `number` | Yes | — |
+| `scheduleId` | `number` | Yes | — |
+| `orgId` | `number` | Yes | — |
+| `name` | `string` | No | — |
+| `timeZone` | `string` | No | — |
+| `availability` | `object[]` | No | — |
+| `isDefault` | `boolean` | No | — |
+| `overrides` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="availability full type">
+
+```text
+{
+  days: (Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday)[],
+  startTime: string,
+  endTime: string
+}[]
+```
+</Accordion>
+
+<Accordion title="overrides full type">
+
+```text
+{
+  date: string,
+  startTime: string,
+  endTime: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success \| error \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  ownerId?: number | null,
+  name?: string | null,
+  timeZone?: string | null,
+  availability?: (
+    {
+      days?: (Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday | string | null)[] | null,
+      startTime?: string | null,
+      endTime?: string | null
+    } | null
+  )[] | null,
+  isDefault?: boolean | null,
+  overrides?: (
+    {
+      date?: string | null,
+      startTime?: string | null,
+      endTime?: string | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

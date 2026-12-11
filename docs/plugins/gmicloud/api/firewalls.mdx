@@ -1,0 +1,401 @@
+---
+title: "GMI Cloud API: Firewalls"
+sidebarTitle: "Firewalls"
+description: "GMI Cloud API reference for Firewalls: 7 `gmicloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GMI Cloud API reference](/plugins/gmicloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## associate
+
+`firewalls.associate`
+
+Apply a firewall to bare-metal servers or containers
+
+**Risk:** `write`
+
+```ts
+await corsair.gmicloud.api.firewalls.associate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `instances` | `string[]` | Yes | — |
+| `instanceType` | `baremetal \| container` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string` | Yes | — |
+
+
+
+---
+
+## create
+
+`firewalls.create`
+
+Create a firewall with inbound rules in a data center
+
+**Risk:** `write`
+
+```ts
+await corsair.gmicloud.api.firewalls.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | — |
+| `inboundRules` | `object[]` | Yes | — |
+| `name` | `string` | Yes | — |
+| `idc` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="inboundRules full type">
+
+```text
+(
+  {
+    description?: string,
+    portRange: {
+      max: number,
+      min: number
+    },
+    protocol: tcp | udp,
+    remoteIpPrefix: string
+  } | {
+    description?: string,
+    protocol: icmp | any,
+    remoteIpPrefix: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | — |
+| `inboundRules` | `object[]` | Yes | — |
+| `name` | `string` | Yes | — |
+| `idc` | `string` | Yes | — |
+| `assoInstances` | `string[]` | No | — |
+| `assoContainers` | `string[]` | No | Associated container instance IDs |
+| `id` | `string` | No | — |
+| `isPreset` | `boolean` | No | Whether this is a preset firewall (cannot be deleted or have rules modified) |
+| `orgId` | `string` | No | — |
+| `status` | `active \| building \| error` | No | — |
+
+<AccordionGroup>
+<Accordion title="inboundRules full type">
+
+```text
+(
+  {
+    description?: string,
+    portRange: {
+      max: number,
+      min: number
+    },
+    protocol: tcp | udp,
+    remoteIpPrefix: string
+  } | {
+    description?: string,
+    protocol: icmp | any,
+    remoteIpPrefix: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`firewalls.delete`
+
+Delete a firewall
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gmicloud.api.firewalls.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string` | Yes | — |
+
+
+
+---
+
+## disassociate
+
+`firewalls.disassociate`
+
+Remove a firewall from bare-metal servers or containers
+
+**Risk:** `write`
+
+```ts
+await corsair.gmicloud.api.firewalls.disassociate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `instances` | `string[]` | Yes | — |
+| `instanceType` | `baremetal \| container` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`firewalls.get`
+
+Get a firewall and its rules by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.gmicloud.api.firewalls.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | — |
+| `inboundRules` | `object[]` | Yes | — |
+| `name` | `string` | Yes | — |
+| `idc` | `string` | Yes | — |
+| `assoInstances` | `string[]` | No | — |
+| `assoContainers` | `string[]` | No | Associated container instance IDs |
+| `id` | `string` | No | — |
+| `isPreset` | `boolean` | No | Whether this is a preset firewall (cannot be deleted or have rules modified) |
+| `orgId` | `string` | No | — |
+| `status` | `active \| building \| error` | No | — |
+
+<AccordionGroup>
+<Accordion title="inboundRules full type">
+
+```text
+(
+  {
+    description?: string,
+    portRange: {
+      max: number,
+      min: number
+    },
+    protocol: tcp | udp,
+    remoteIpPrefix: string
+  } | {
+    description?: string,
+    protocol: icmp | any,
+    remoteIpPrefix: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`firewalls.list`
+
+List firewalls, optionally filtered by data center
+
+**Risk:** `read`
+
+```ts
+await corsair.gmicloud.api.firewalls.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idc` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  description?: string,
+  inboundRules: (
+    {
+      description?: string,
+      portRange: {
+        max: number,
+        min: number
+      },
+      protocol: tcp | udp,
+      remoteIpPrefix: string
+    } | {
+      description?: string,
+      protocol: icmp | any,
+      remoteIpPrefix: string
+    }
+  )[],
+  name: string,
+  idc: string,
+  assoInstances?: string[],
+  assoContainers?: string[],
+  id?: string,
+  isPreset?: boolean,
+  orgId?: string,
+  status?: active | building | error
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`firewalls.update`
+
+Replace a firewall's name, description, and inbound rules
+
+**Risk:** `write`
+
+```ts
+await corsair.gmicloud.api.firewalls.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `inboundRules` | `object[]` | Yes | — |
+| `name` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="inboundRules full type">
+
+```text
+(
+  {
+    description?: string,
+    portRange: {
+      max: number,
+      min: number
+    },
+    protocol: tcp | udp,
+    remoteIpPrefix: string
+  } | {
+    description?: string,
+    protocol: icmp | any,
+    remoteIpPrefix: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | — |
+| `inboundRules` | `object[]` | Yes | — |
+| `name` | `string` | Yes | — |
+| `idc` | `string` | Yes | — |
+| `assoInstances` | `string[]` | No | — |
+| `assoContainers` | `string[]` | No | Associated container instance IDs |
+| `id` | `string` | No | — |
+| `isPreset` | `boolean` | No | Whether this is a preset firewall (cannot be deleted or have rules modified) |
+| `orgId` | `string` | No | — |
+| `status` | `active \| building \| error` | No | — |
+
+<AccordionGroup>
+<Accordion title="inboundRules full type">
+
+```text
+(
+  {
+    description?: string,
+    portRange: {
+      max: number,
+      min: number
+    },
+    protocol: tcp | udp,
+    remoteIpPrefix: string
+  } | {
+    description?: string,
+    protocol: icmp | any,
+    remoteIpPrefix: string
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,2040 @@
+---
+title: "Baseten API: Environments"
+sidebarTitle: "Environments"
+description: "Baseten API reference for Environments: 20 `baseten.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baseten API reference](/plugins/baseten/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`environments.activate`
+
+Activates a deployment associated with an environment. Activates a deployment associated with an environment if not already activated. Starts replicas, which bill while they run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.environments.activate({ model_id: 'abcd1234', env_name: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `env_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the deployment was successfully activated |
+| `no_op` | `boolean \| null` | No | Whether the request did nothing because the deployment was already active or on its way to becoming active |
+
+
+
+---
+
+## cancelPromotion
+
+`environments.cancelPromotion`
+
+Cancels a promotion to an environment. Cancels an ongoing promotion to an environment and returns the cancellation status.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.environments.cancelPromotion({ model_id: 'abcd1234', env_name: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `env_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | The status of a request to cancel a promotion. |
+| `message` | `string \| null` | No | A message describing the status of the request to cancel a promotion |
+
+
+
+---
+
+## create
+
+`environments.create`
+
+Creates an environment. Creates an environment for the specified model and returns the environment.
+
+**Risk:** `write`
+
+```ts
+await corsair.baseten.api.environments.create({ model_id: 'abcd1234', name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `name` | `string` | Yes | Name of the environment |
+| `autoscaling_settings` | `object \| null` | No | Autoscaling settings for the environment |
+| `promotion_settings` | `object \| null` | No | Promotion settings for the environment. New Model environments use rolling promotions by default. Set `rolling_deploy` to `false` to opt out. |
+| `request_backpressure_settings` | `object \| null` | No | Request backpressure settings for the environment. |
+
+<AccordionGroup>
+<Accordion title="autoscaling_settings full type">
+
+```text
+{
+  min_replica?: number | null,
+  max_replica?: number | null,
+  autoscaling_window?: number | null,
+  scale_down_delay?: number | null,
+  concurrency_target?: number | null,
+  target_utilization_percentage?: number | null,
+  target_in_flight_tokens?: number | null,
+  max_scale_down_rate?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="promotion_settings full type">
+
+```text
+{
+  redeploy_on_promotion?: boolean | null,
+  rolling_deploy?: boolean | null,
+  promotion_cleanup_strategy?: KEEP | SCALE_TO_ZERO | DEACTIVATE | null,
+  rolling_deploy_config?: {
+    rolling_deploy_strategy?: REPLICA | null,
+    max_surge_percent?: number | null,
+    max_unavailable_percent?: number | null,
+    stabilization_time_seconds?: number | null,
+    replica_overhead_percent?: number | null
+  } | null,
+  ramp_up_while_promoting?: boolean | null,
+  ramp_up_duration_seconds?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="request_backpressure_settings full type">
+
+```text
+{
+  policy?: QUEUE_ON_FULL | REJECT_ON_FULL | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Name of the environment |
+| `created_at` | `string \| null` | No | Time the environment was created in ISO 8601 format |
+| `model_id` | `string \| null` | No | Unique identifier of the model |
+| `current_deployment` | `object \| null` | No | Current deployment of the environment |
+| `candidate_deployment` | `object \| null` | No | Candidate deployment being promoted to the environment, if a promotion is in progress |
+| `in_progress_promotion` | `object \| null` | No | Details of the in-progress promotion, if any |
+| `autoscaling_settings` | `object \| null` | No | Autoscaling settings for a deployment. |
+| `promotion_settings` | `object \| null` | No | Promotion settings for promoting models |
+| `instance_type` | `object \| null` | No | An instance type. |
+| `request_backpressure_settings` | `object \| null` | No | Request backpressure settings for a deployment or environment. |
+| `autoscaling_schedules` | `object \| null` | No | Autoscaling schedules and their evaluated state |
+| `traffic_routing` | `object \| null` | No | The environment's traffic routing rules. In development. |
+
+<AccordionGroup>
+<Accordion title="current_deployment full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  name?: string | null,
+  model_id?: string | null,
+  is_production?: boolean | null,
+  is_development?: boolean | null,
+  status?: string | null,
+  active_replica_count?: number | null,
+  autoscaling_settings?: {
+    min_replica?: number | null,
+    max_replica?: number | null,
+    autoscaling_window?: number | null | null,
+    scale_down_delay?: number | null | null,
+    concurrency_target?: number | null,
+    target_utilization_percentage?: number | null | null,
+    target_in_flight_tokens?: number | null | null,
+    max_scale_down_rate?: number | null | null
+  } | null | null,
+  instance_type_name?: string | null | null,
+  environment?: string | null | null,
+  labels?: {
+  } | null | null,
+  region?: {
+    slug?: string | null,
+    display_name?: string | null
+  } | null | null,
+  request_backpressure_settings?: {
+    policy?: string | null | null
+  } | null,
+  failure_reason?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="candidate_deployment full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  name?: string | null,
+  model_id?: string | null,
+  is_production?: boolean | null,
+  is_development?: boolean | null,
+  status?: string | null,
+  active_replica_count?: number | null,
+  autoscaling_settings?: {
+    min_replica?: number | null,
+    max_replica?: number | null,
+    autoscaling_window?: number | null | null,
+    scale_down_delay?: number | null | null,
+    concurrency_target?: number | null,
+    target_utilization_percentage?: number | null | null,
+    target_in_flight_tokens?: number | null | null,
+    max_scale_down_rate?: number | null | null
+  } | null | null,
+  instance_type_name?: string | null | null,
+  environment?: string | null | null,
+  labels?: {
+  } | null | null,
+  region?: {
+    slug?: string | null,
+    display_name?: string | null
+  } | null | null,
+  request_backpressure_settings?: {
+    policy?: string | null | null
+  } | null,
+  failure_reason?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="in_progress_promotion full type">
+
+```text
+{
+  status?: string | null,
+  percent_traffic_to_new_version?: number | null,
+  error_message?: string | null | null,
+  rolling_deploy?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="autoscaling_settings full type">
+
+```text
+{
+  min_replica?: number | null,
+  max_replica?: number | null,
+  autoscaling_window?: number | null | null,
+  scale_down_delay?: number | null | null,
+  concurrency_target?: number | null,
+  target_utilization_percentage?: number | null | null,
+  target_in_flight_tokens?: number | null | null,
+  max_scale_down_rate?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="promotion_settings full type">
+
+```text
+{
+  redeploy_on_promotion?: boolean | null | null,
+  rolling_deploy?: boolean | null | null,
+  promotion_cleanup_strategy?: string | null | null,
+  rolling_deploy_config?: {
+    rolling_deploy_strategy?: string | null,
+    max_surge_percent?: number | null,
+    max_unavailable_percent?: number | null,
+    stabilization_time_seconds?: number | null,
+    replica_overhead_percent?: number | null
+  } | null | null,
+  ramp_up_while_promoting?: boolean | null | null,
+  ramp_up_duration_seconds?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="instance_type full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  memory_limit_mib?: number | null,
+  millicpu_limit?: number | null,
+  gpu_count?: number | null,
+  gpu_type?: string | null | null,
+  gpu_memory_limit_mib?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="request_backpressure_settings full type">
+
+```text
+{
+  policy?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="autoscaling_schedules full type">
+
+```text
+{
+  timezone?: string | null | null,
+  schedules?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      enabled?: boolean | null,
+      autoscaling_settings?: {
+        min_replica?: number | null,
+        max_replica?: number | null,
+        autoscaling_window?: number | null | null,
+        scale_down_delay?: number | null | null,
+        concurrency_target?: number | null | null,
+        target_utilization_percentage?: number | null | null,
+        target_in_flight_tokens?: number | null | null,
+        max_scale_down_rate?: number | null | null
+      } | null,
+      cadence?: string | null,
+      weekdays?: string[] | null,
+      start_hour?: number | null | null,
+      start_minute?: number | null,
+      end_hour?: number | null | null,
+      end_minute?: number | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      enabled?: boolean | null,
+      autoscaling_settings?: {
+        min_replica?: number | null,
+        max_replica?: number | null,
+        autoscaling_window?: number | null | null,
+        scale_down_delay?: number | null | null,
+        concurrency_target?: number | null | null,
+        target_utilization_percentage?: number | null | null,
+        target_in_flight_tokens?: number | null | null,
+        max_scale_down_rate?: number | null | null
+      } | null,
+      cadence?: string | null,
+      start_at?: string | null,
+      end_at?: string | null
+    }
+  )[] | null,
+  applied_state?: {
+    schedule_id?: string | null | null,
+    autoscaling_settings?: {
+      min_replica?: number | null,
+      max_replica?: number | null,
+      autoscaling_window?: number | null | null,
+      scale_down_delay?: number | null | null,
+      concurrency_target?: number | null,
+      target_utilization_percentage?: number | null | null,
+      target_in_flight_tokens?: number | null | null,
+      max_scale_down_rate?: number | null | null
+    } | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="traffic_routing full type">
+
+```text
+{
+  rules?: {
+    id?: string | null,
+    type?: string | null,
+    targets?: {
+      model_id?: string | null,
+      deployment_id?: string | null | null,
+      environment?: string | null | null
+    }[] | null,
+    percent_traffic?: number | null,
+    expires_at?: string | null,
+    sampling_mode?: string | null,
+    propagate_client_cancellation?: boolean | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`environments.deactivate`
+
+Deactivates a deployment associated with an environment. Deactivates a deployment associated with an environment if not already deactivated. Scales the environment's deployment to zero: it stops serving until activated again.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.environments.deactivate({ model_id: 'abcd1234', env_name: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `env_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the deployment was successfully deactivated |
+| `no_op` | `boolean \| null` | No | Whether the request did nothing because the deployment was already inactive |
+
+
+
+---
+
+## delete
+
+`environments.delete`
+
+Deletes an environment. Deletes an environment and returns its tombstone. Any in-progress promotion to the environment is canceled, and the deployment currently serving the environment is scaled down to zero replicas rather than deleted. The production environment cannot be deleted. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.environments.delete({ model_id: 'abcd1234', env_name: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `env_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Name of the environment |
+| `model_id` | `string \| null` | No | Unique identifier of the model |
+| `deleted` | `boolean \| null` | No | Whether the environment was deleted |
+
+
+
+---
+
+## forceCancelPromotion
+
+`environments.forceCancelPromotion`
+
+Force cancels a rolling promotion. Immediately cancels an in-progress rolling promotion and triggers rollback to the previous version.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.environments.forceCancelPromotion({ model_id: 'abcd1234', env_name: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `env_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the signal was successfully sent |
+
+
+
+---
+
+## forceRollForwardPromotion
+
+`environments.forceRollForwardPromotion`
+
+Force rolls forward a rolling promotion. Immediately completes the rolling promotion, shifting all traffic to the new version. This works even if the promotion is in the process of rolling back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.environments.forceRollForwardPromotion({ model_id: 'abcd1234', env_name: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `env_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the signal was successfully sent |
+
+
+
+---
+
+## get
+
+`environments.get`
+
+Gets an environment's details. Gets an environment's details and returns the environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.environments.get({ model_id: 'abcd1234', env_name: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `env_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Name of the environment |
+| `created_at` | `string \| null` | No | Time the environment was created in ISO 8601 format |
+| `model_id` | `string \| null` | No | Unique identifier of the model |
+| `current_deployment` | `object \| null` | No | Current deployment of the environment |
+| `candidate_deployment` | `object \| null` | No | Candidate deployment being promoted to the environment, if a promotion is in progress |
+| `in_progress_promotion` | `object \| null` | No | Details of the in-progress promotion, if any |
+| `autoscaling_settings` | `object \| null` | No | Autoscaling settings for a deployment. |
+| `promotion_settings` | `object \| null` | No | Promotion settings for promoting models |
+| `instance_type` | `object \| null` | No | An instance type. |
+| `request_backpressure_settings` | `object \| null` | No | Request backpressure settings for a deployment or environment. |
+| `autoscaling_schedules` | `object \| null` | No | Autoscaling schedules and their evaluated state |
+| `traffic_routing` | `object \| null` | No | The environment's traffic routing rules. In development. |
+
+<AccordionGroup>
+<Accordion title="current_deployment full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  name?: string | null,
+  model_id?: string | null,
+  is_production?: boolean | null,
+  is_development?: boolean | null,
+  status?: string | null,
+  active_replica_count?: number | null,
+  autoscaling_settings?: {
+    min_replica?: number | null,
+    max_replica?: number | null,
+    autoscaling_window?: number | null | null,
+    scale_down_delay?: number | null | null,
+    concurrency_target?: number | null,
+    target_utilization_percentage?: number | null | null,
+    target_in_flight_tokens?: number | null | null,
+    max_scale_down_rate?: number | null | null
+  } | null | null,
+  instance_type_name?: string | null | null,
+  environment?: string | null | null,
+  labels?: {
+  } | null | null,
+  region?: {
+    slug?: string | null,
+    display_name?: string | null
+  } | null | null,
+  request_backpressure_settings?: {
+    policy?: string | null | null
+  } | null,
+  failure_reason?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="candidate_deployment full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  name?: string | null,
+  model_id?: string | null,
+  is_production?: boolean | null,
+  is_development?: boolean | null,
+  status?: string | null,
+  active_replica_count?: number | null,
+  autoscaling_settings?: {
+    min_replica?: number | null,
+    max_replica?: number | null,
+    autoscaling_window?: number | null | null,
+    scale_down_delay?: number | null | null,
+    concurrency_target?: number | null,
+    target_utilization_percentage?: number | null | null,
+    target_in_flight_tokens?: number | null | null,
+    max_scale_down_rate?: number | null | null
+  } | null | null,
+  instance_type_name?: string | null | null,
+  environment?: string | null | null,
+  labels?: {
+  } | null | null,
+  region?: {
+    slug?: string | null,
+    display_name?: string | null
+  } | null | null,
+  request_backpressure_settings?: {
+    policy?: string | null | null
+  } | null,
+  failure_reason?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="in_progress_promotion full type">
+
+```text
+{
+  status?: string | null,
+  percent_traffic_to_new_version?: number | null,
+  error_message?: string | null | null,
+  rolling_deploy?: boolean | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="autoscaling_settings full type">
+
+```text
+{
+  min_replica?: number | null,
+  max_replica?: number | null,
+  autoscaling_window?: number | null | null,
+  scale_down_delay?: number | null | null,
+  concurrency_target?: number | null,
+  target_utilization_percentage?: number | null | null,
+  target_in_flight_tokens?: number | null | null,
+  max_scale_down_rate?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="promotion_settings full type">
+
+```text
+{
+  redeploy_on_promotion?: boolean | null | null,
+  rolling_deploy?: boolean | null | null,
+  promotion_cleanup_strategy?: string | null | null,
+  rolling_deploy_config?: {
+    rolling_deploy_strategy?: string | null,
+    max_surge_percent?: number | null,
+    max_unavailable_percent?: number | null,
+    stabilization_time_seconds?: number | null,
+    replica_overhead_percent?: number | null
+  } | null | null,
+  ramp_up_while_promoting?: boolean | null | null,
+  ramp_up_duration_seconds?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="instance_type full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  memory_limit_mib?: number | null,
+  millicpu_limit?: number | null,
+  gpu_count?: number | null,
+  gpu_type?: string | null | null,
+  gpu_memory_limit_mib?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="request_backpressure_settings full type">
+
+```text
+{
+  policy?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="autoscaling_schedules full type">
+
+```text
+{
+  timezone?: string | null | null,
+  schedules?: (
+    {
+      id?: string | null,
+      name?: string | null,
+      enabled?: boolean | null,
+      autoscaling_settings?: {
+        min_replica?: number | null,
+        max_replica?: number | null,
+        autoscaling_window?: number | null | null,
+        scale_down_delay?: number | null | null,
+        concurrency_target?: number | null | null,
+        target_utilization_percentage?: number | null | null,
+        target_in_flight_tokens?: number | null | null,
+        max_scale_down_rate?: number | null | null
+      } | null,
+      cadence?: string | null,
+      weekdays?: string[] | null,
+      start_hour?: number | null | null,
+      start_minute?: number | null,
+      end_hour?: number | null | null,
+      end_minute?: number | null
+    } | {
+      id?: string | null,
+      name?: string | null,
+      enabled?: boolean | null,
+      autoscaling_settings?: {
+        min_replica?: number | null,
+        max_replica?: number | null,
+        autoscaling_window?: number | null | null,
+        scale_down_delay?: number | null | null,
+        concurrency_target?: number | null | null,
+        target_utilization_percentage?: number | null | null,
+        target_in_flight_tokens?: number | null | null,
+        max_scale_down_rate?: number | null | null
+      } | null,
+      cadence?: string | null,
+      start_at?: string | null,
+      end_at?: string | null
+    }
+  )[] | null,
+  applied_state?: {
+    schedule_id?: string | null | null,
+    autoscaling_settings?: {
+      min_replica?: number | null,
+      max_replica?: number | null,
+      autoscaling_window?: number | null | null,
+      scale_down_delay?: number | null | null,
+      concurrency_target?: number | null,
+      target_utilization_percentage?: number | null | null,
+      target_in_flight_tokens?: number | null | null,
+      max_scale_down_rate?: number | null | null
+    } | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="traffic_routing full type">
+
+```text
+{
+  rules?: {
+    id?: string | null,
+    type?: string | null,
+    targets?: {
+      model_id?: string | null,
+      deployment_id?: string | null | null,
+      environment?: string | null | null
+    }[] | null,
+    percent_traffic?: number | null,
+    expires_at?: string | null,
+    sampling_mode?: string | null,
+    propagate_client_cancellation?: boolean | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLogs
+
+`environments.getLogs`
+
+Gets the logs for a model environment. Gets logs across all deployments that were active on the environment in the given time range, which defaults to the last 30 minutes. Pass start_epoch_millis to widen the window back to an earlier deployment's build/deploy time.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.environments.getLogs({ model_id: 'abcd1234', env_name: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `env_name` | `string` | Yes | — |
+| `start_epoch_millis` | `number \| null` | No | Epoch milliseconds at which to start fetching logs. Defaults to 30 minutes before the end. The window from start to end must not exceed 7 days. |
+| `end_epoch_millis` | `number \| null` | No | Epoch milliseconds at which to stop fetching logs. Defaults to the current time. |
+| `direction` | `asc \| desc \| null` | No | Sort order for logs |
+| `limit` | `number \| null` | No | Limit of logs to fetch in a single request |
+| `min_level` | `DEBUG \| INFO \| WARNING \| ERROR \| null` | No | Minimum log severity to include. Omit to return all log lines, including lines that have no level. Any explicit value returns lines at or above that severity and drops lines without a level. |
+| `replica` | `string \| null` | No | Only return logs emitted by this replica (5-char short ID). |
+| `request_id` | `string \| null` | No | Only return logs tagged with this inference request ID. |
+| `component` | `string \| null` | No | Only return logs from this component. |
+| `search_pattern` | `string \| null` | No | RE2 regular expression matched against the log message. Prefer `includes` and `excludes` for plain substring matches. |
+| `includes` | `string[]` | No | Case-sensitive substrings that must all appear in the log message. |
+| `excludes` | `string[]` | No | Case-sensitive substrings; lines containing any of these are dropped. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logs` | `object[] \| null` | No | Logs for a specific entity. |
+
+<AccordionGroup>
+<Accordion title="logs full type">
+
+```text
+{
+  timestamp?: string | null,
+  message?: string | null,
+  replica?: string | null | null,
+  request_id?: string | null | null,
+  level?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetrics
+
+`environments.getMetrics`
+
+Gets the metrics for a model environment. Gets metrics aggregated across every deployment that was active on the environment in the given time range. In series mode the window is split at each promotion so that every point reflects the deployment(s) serving the environment at that time.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.environments.getMetrics({ model_id: 'abcd1234', env_name: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `env_name` | `string` | Yes | — |
+| `mode` | `CURRENT \| SUMMARY \| SERIES` | No | How metric values are aggregated over the request. |
+| `start_epoch_millis` | `number \| null` | No | Epoch millis timestamp to start fetching metrics. Defaults to one hour before the end. |
+| `end_epoch_millis` | `number \| null` | No | Epoch millis timestamp to end fetching metrics. Defaults to the current time. The window between start and end must not exceed 7 days. |
+| `metrics` | `string[]` | No | Names of the metrics to return; see https://docs.baseten.co/observability/export-metrics/supported-metrics for the available names. When omitted, a default set is returned: baseten_replicas_active, baseten_inference_requests_total, and baseten_end_to_end_response_time_seconds. Unknown names are rejected; valid names that do not apply are omitted from the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_epoch_millis` | `number \| null` | No | Start of the returned window. |
+| `end_epoch_millis` | `number \| null` | No | End of the returned window. |
+| `mode` | `string \| null` | No | How metric values are aggregated over the request. |
+| `step_seconds` | `number \| null \| null` | No | Seconds per step; populated only in SERIES mode, null otherwise. |
+| `metric_descriptors` | `object[] \| null` | No | Descriptors for each metric; position defines the values index. |
+| `metric_values` | `object[] \| null` | No | Metric values per time step covering the window. In summary mode this always contains exactly one value set spanning the whole window. |
+
+<AccordionGroup>
+<Accordion title="metric_descriptors full type">
+
+```text
+{
+  name?: string | null,
+  unit_hint?: string | null,
+  kind?: string | null,
+  label_sets?: Record<string, string>[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metric_values full type">
+
+```text
+{
+  start_epoch_millis?: number | null,
+  values?: (number | null)[][] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`environments.list`
+
+Gets all environments. Gets all environments for a given model.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.environments.list({ model_id: 'abcd1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environments full type">
+
+```text
+{
+  name?: string | null,
+  created_at?: string | null,
+  model_id?: string | null,
+  current_deployment?: {
+    id?: string | null,
+    created_at?: string | null,
+    name?: string | null,
+    model_id?: string | null,
+    is_production?: boolean | null,
+    is_development?: boolean | null,
+    status?: string | null,
+    active_replica_count?: number | null,
+    autoscaling_settings?: {
+      min_replica?: number | null,
+      max_replica?: number | null,
+      autoscaling_window?: number | null | null,
+      scale_down_delay?: number | null | null,
+      concurrency_target?: number | null,
+      target_utilization_percentage?: number | null | null,
+      target_in_flight_tokens?: number | null | null,
+      max_scale_down_rate?: number | null | null
+    } | null | null,
+    instance_type_name?: string | null | null,
+    environment?: string | null | null,
+    labels?: {
+    } | null | null,
+    region?: {
+      slug?: string | null,
+      display_name?: string | null
+    } | null | null,
+    request_backpressure_settings?: {
+      policy?: string | null | null
+    } | null,
+    failure_reason?: string | null | null
+  } | null | null,
+  candidate_deployment?: {
+    id?: string | null,
+    created_at?: string | null,
+    name?: string | null,
+    model_id?: string | null,
+    is_production?: boolean | null,
+    is_development?: boolean | null,
+    status?: string | null,
+    active_replica_count?: number | null,
+    autoscaling_settings?: {
+      min_replica?: number | null,
+      max_replica?: number | null,
+      autoscaling_window?: number | null | null,
+      scale_down_delay?: number | null | null,
+      concurrency_target?: number | null,
+      target_utilization_percentage?: number | null | null,
+      target_in_flight_tokens?: number | null | null,
+      max_scale_down_rate?: number | null | null
+    } | null | null,
+    instance_type_name?: string | null | null,
+    environment?: string | null | null,
+    labels?: {
+    } | null | null,
+    region?: {
+      slug?: string | null,
+      display_name?: string | null
+    } | null | null,
+    request_backpressure_settings?: {
+      policy?: string | null | null
+    } | null,
+    failure_reason?: string | null | null
+  } | null | null,
+  in_progress_promotion?: {
+    status?: string | null,
+    percent_traffic_to_new_version?: number | null,
+    error_message?: string | null | null,
+    rolling_deploy?: boolean | null | null
+  } | null | null,
+  autoscaling_settings?: {
+    min_replica?: number | null,
+    max_replica?: number | null,
+    autoscaling_window?: number | null | null,
+    scale_down_delay?: number | null | null,
+    concurrency_target?: number | null,
+    target_utilization_percentage?: number | null | null,
+    target_in_flight_tokens?: number | null | null,
+    max_scale_down_rate?: number | null | null
+  } | null,
+  promotion_settings?: {
+    redeploy_on_promotion?: boolean | null | null,
+    rolling_deploy?: boolean | null | null,
+    promotion_cleanup_strategy?: string | null | null,
+    rolling_deploy_config?: {
+      rolling_deploy_strategy?: string | null,
+      max_surge_percent?: number | null,
+      max_unavailable_percent?: number | null,
+      stabilization_time_seconds?: number | null,
+      replica_overhead_percent?: number | null
+    } | null | null,
+    ramp_up_while_promoting?: boolean | null | null,
+    ramp_up_duration_seconds?: number | null | null
+  } | null,
+  instance_type?: {
+    id?: string | null,
+    name?: string | null,
+    memory_limit_mib?: number | null,
+    millicpu_limit?: number | null,
+    gpu_count?: number | null,
+    gpu_type?: string | null | null,
+    gpu_memory_limit_mib?: number | null | null
+  } | null,
+  request_backpressure_settings?: {
+    policy?: string | null | null
+  } | null,
+  autoscaling_schedules?: {
+    timezone?: string | null | null,
+    schedules?: (
+      {
+        id?: string | null,
+        name?: string | null,
+        enabled?: boolean | null,
+        autoscaling_settings?: {
+          min_replica?: number | null,
+          max_replica?: number | null,
+          autoscaling_window?: number | null | null,
+          scale_down_delay?: number | null | null,
+          concurrency_target?: number | null | null,
+          target_utilization_percentage?: number | null | null,
+          target_in_flight_tokens?: number | null | null,
+          max_scale_down_rate?: number | null | null
+        } | null,
+        cadence?: string | null,
+        weekdays?: string[] | null,
+        start_hour?: number | null | null,
+        start_minute?: number | null,
+        end_hour?: number | null | null,
+        end_minute?: number | null
+      } | {
+        id?: string | null,
+        name?: string | null,
+        enabled?: boolean | null,
+        autoscaling_settings?: {
+          min_replica?: number | null,
+          max_replica?: number | null,
+          autoscaling_window?: number | null | null,
+          scale_down_delay?: number | null | null,
+          concurrency_target?: number | null | null,
+          target_utilization_percentage?: number | null | null,
+          target_in_flight_tokens?: number | null | null,
+          max_scale_down_rate?: number | null | null
+        } | null,
+        cadence?: string | null,
+        start_at?: string | null,
+        end_at?: string | null
+      }
+    )[] | null,
+    applied_state?: {
+      schedule_id?: string | null | null,
+      autoscaling_settings?: {
+        min_replica?: number | null,
+        max_replica?: number | null,
+        autoscaling_window?: number | null | null,
+        scale_down_delay?: number | null | null,
+        concurrency_target?: number | null,
+        target_utilization_percentage?: number | null | null,
+        target_in_flight_tokens?: number | null | null,
+        max_scale_down_rate?: number | null | null
+      } | null
+    } | null | null
+  } | null | null,
+  traffic_routing?: {
+    rules?: {
+      id?: string | null,
+      type?: string | null,
+      targets?: {
+        model_id?: string | null,
+        deployment_id?: string | null | null,
+        environment?: string | null | null
+      }[] | null,
+      percent_traffic?: number | null,
+      expires_at?: string | null,
+      sampling_mode?: string | null,
+      propagate_client_cancellation?: boolean | null
+    }[] | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pausePromotion
+
+`environments.pausePromotion`
+
+Pauses a rolling promotion. Pauses an in-progress rolling promotion after the current step completes. No further scaling changes are made until resumed.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.environments.pausePromotion({ model_id: 'abcd1234', env_name: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `env_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the signal was successfully sent |
+
+
+
+---
+
+## promote
+
+`environments.promote`
+
+Promotes a deployment to an environment. Promotes an existing deployment to an environment and returns the promoted deployment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.environments.promote({ model_id: 'abcd1234', env_name: 'staging', deployment_id: 'wxyz5678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `env_name` | `string` | Yes | — |
+| `scale_down_previous_deployment` | `boolean` | No | Whether to scale down the previous deployment after promoting |
+| `deployment_id` | `string` | Yes | The id of the deployment to promote |
+| `preserve_env_instance_type` | `boolean` | No | Whether to use the promoting deployment's instance type or preserve target environment's instance type |
+| `environment_settings_update` | `object \| null` | No | Changes to the environment's settings. Omitted fields are unchanged. The promoted deployment uses the environment's current settings with these changes applied, and the environment keeps the result when the promotion completes. |
+| `promotion_settings_override` | `object \| null` | No | Promotion settings for this promotion only. Omitted fields keep the environment's values, and the environment's promotion settings are unchanged. |
+
+<AccordionGroup>
+<Accordion title="environment_settings_update full type">
+
+```text
+{
+  region?: string | null,
+  instance_type_id?: string | null,
+  autoscaling_settings?: {
+    min_replica?: number | null,
+    max_replica?: number | null,
+    autoscaling_window?: number | null,
+    scale_down_delay?: number | null,
+    concurrency_target?: number | null,
+    target_utilization_percentage?: number | null,
+    target_in_flight_tokens?: number | null,
+    max_scale_down_rate?: number | null
+  } | null,
+  request_backpressure_settings?: {
+    policy?: QUEUE_ON_FULL | REJECT_ON_FULL | null
+  } | null,
+  autoscaling_schedule_settings?: {
+    timezone?: string | null,
+    schedules?: (
+      {
+        id?: string | null,
+        name: string,
+        enabled: boolean,
+        autoscaling_settings: {
+          min_replica: number,
+          max_replica: number,
+          autoscaling_window: number | null,
+          scale_down_delay: number | null,
+          concurrency_target: number | null,
+          target_utilization_percentage: number | null,
+          target_in_flight_tokens: number | null,
+          max_scale_down_rate: number | null
+        },
+        cadence: DAILY | HOURLY,
+        weekdays: (SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY)[],
+        start_hour?: number | null,
+        start_minute: number,
+        end_hour?: number | null,
+        end_minute: number
+      } | {
+        id?: string | null,
+        name: string,
+        enabled: boolean,
+        autoscaling_settings: {
+          min_replica: number,
+          max_replica: number,
+          autoscaling_window: number | null,
+          scale_down_delay: number | null,
+          concurrency_target: number | null,
+          target_utilization_percentage: number | null,
+          target_in_flight_tokens: number | null,
+          max_scale_down_rate: number | null
+        },
+        cadence: ONE_TIME,
+        start_at: string,
+        end_at: string
+      }
+    )[],
+    delete_schedules?: string[]
+  } | null,
+  promotion_settings?: {
+    redeploy_on_promotion?: boolean | null,
+    rolling_deploy?: boolean | null,
+    promotion_cleanup_strategy?: KEEP | SCALE_TO_ZERO | DEACTIVATE | null,
+    rolling_deploy_config?: {
+      rolling_deploy_strategy?: REPLICA | null,
+      max_surge_percent?: number | null,
+      max_unavailable_percent?: number | null,
+      stabilization_time_seconds?: number | null,
+      replica_overhead_percent?: number | null
+    } | null,
+    ramp_up_while_promoting?: boolean | null,
+    ramp_up_duration_seconds?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="promotion_settings_override full type">
+
+```text
+{
+  redeploy_on_promotion?: boolean | null,
+  rolling_deploy?: boolean | null,
+  promotion_cleanup_strategy?: KEEP | SCALE_TO_ZERO | DEACTIVATE | null,
+  rolling_deploy_config?: {
+    rolling_deploy_strategy?: REPLICA | null,
+    max_surge_percent?: number | null,
+    max_unavailable_percent?: number | null,
+    stabilization_time_seconds?: number | null,
+    replica_overhead_percent?: number | null
+  } | null,
+  ramp_up_while_promoting?: boolean | null,
+  ramp_up_duration_seconds?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the deployment |
+| `created_at` | `string \| null` | No | Time the deployment was created in ISO 8601 format |
+| `name` | `string \| null` | No | Name of the deployment |
+| `model_id` | `string \| null` | No | Unique identifier of the model |
+| `is_production` | `boolean \| null` | No | Whether the deployment is the production deployment of the model |
+| `is_development` | `boolean \| null` | No | Whether the deployment is the development deployment of the model |
+| `status` | `string \| null` | No | The status of a deployment. |
+| `active_replica_count` | `number \| null` | No | Number of active replicas |
+| `autoscaling_settings` | `object \| null` | No | Autoscaling settings for the deployment. If null, the model has not finished deploying |
+| `instance_type_name` | `string \| null \| null` | No | Name of the instance type the model deployment is running on |
+| `environment` | `string \| null \| null` | No | The environment associated with the deployment |
+| `labels` | `object \| null` | No | User-provided key-value labels for the deployment |
+| `region` | `object \| null` | No | The selected region for the deployment, if any |
+| `request_backpressure_settings` | `object \| null` | No | Request backpressure settings for a deployment or environment. |
+| `failure_reason` | `string \| null \| null` | No | Why the deployment failed. Set only when the status is DEPLOY_FAILED; null otherwise. |
+
+<AccordionGroup>
+<Accordion title="autoscaling_settings full type">
+
+```text
+{
+  min_replica?: number | null,
+  max_replica?: number | null,
+  autoscaling_window?: number | null | null,
+  scale_down_delay?: number | null | null,
+  concurrency_target?: number | null,
+  target_utilization_percentage?: number | null | null,
+  target_in_flight_tokens?: number | null | null,
+  max_scale_down_rate?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="region full type">
+
+```text
+{
+  slug?: string | null,
+  display_name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="request_backpressure_settings full type">
+
+```text
+{
+  policy?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replicas.get
+
+`environments.replicas.get`
+
+Gets a replica in an environment. Searches deployments active in the environment during the preceding hour. Includes retained terminated replicas. Returns 404 if the replica is outside this scope. Returns 400 if multiple replicas match the replica ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.environments.replicas.get({ model_id: 'abcd1234', env_name: 'staging', replica_id: 'rep12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `env_name` | `string` | Yes | — |
+| `replica_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Pod-name suffix used for replica lookup and termination, usually five characters. |
+| `deployment_id` | `string \| null` | No | ID of the replica's deployment. |
+| `deployment_name` | `string \| null` | No | Name of the replica's deployment. |
+| `status` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | Replica creation time in ISO 8601 format. |
+| `terminated_at` | `string \| null \| null` | No | Observed termination completion time in ISO 8601 format, or null if unavailable. |
+| `age_seconds` | `number \| null` | No | Age in seconds since creation, frozen at termination. |
+| `restart_count` | `number \| null \| null` | No | Model container lifetime restart count, or null if unavailable. |
+
+
+
+---
+
+## replicas.list
+
+`environments.replicas.list`
+
+Lists replicas for an environment. Includes retained terminated replicas from deployments active in the preceding hour. Orders replicas oldest first, with replica ID breaking ties. Pass pagination.cursor with unchanged filters for subsequent pages. Cursors pin deployment membership and expire after one hour.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.environments.replicas.list({ model_id: 'abcd1234', env_name: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `env_name` | `string` | Yes | — |
+| `cursor` | `string \| null` | No | Opaque cursor returned by a previous page. Omit to fetch the first page. |
+| `limit` | `number` | No | Maximum number of items to return. |
+| `statuses` | `(STARTING \| ACTIVE \| UNHEALTHY \| TERMINATING \| TERMINATED \| UNKNOWN)[]` | No | Replica statuses to include. Repeat the statuses query parameter to filter by multiple statuses. Omit to include all statuses, including terminated replicas. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Items in this page. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  deployment_id?: string | null,
+  deployment_name?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  terminated_at?: string | null | null,
+  age_seconds?: number | null,
+  restart_count?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replicas.terminate
+
+`environments.replicas.terminate`
+
+Terminates a replica in an environment. Requests replica termination in the environment's current deployment. Returns 404 if the environment has no current deployment or no replica matches the replica ID. Returns 400 without requesting termination if multiple replicas in the current deployment match the replica ID. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.environments.replicas.terminate({ model_id: 'abcd1234', env_name: 'staging', replica_id: 'rep12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `env_name` | `string` | Yes | — |
+| `replica_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the replica was successfully terminated |
+
+
+
+---
+
+## resumePromotion
+
+`environments.resumePromotion`
+
+Resumes a paused rolling promotion. Resumes a paused rolling promotion, continuing from where it was paused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.baseten.api.environments.resumePromotion({ model_id: 'abcd1234', env_name: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `env_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | Whether the signal was successfully sent |
+
+
+
+---
+
+## startups.getSummary
+
+`environments.startups.getSummary`
+
+Gets the startup summary for a model environment. Gets the distribution of replica startup durations, in total and per phase, across every deployment that was active on the environment in the given time range.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.environments.startups.getSummary({
+	model_id: 'abcd1234',
+	env_name: 'staging',
+	start_epoch_millis: 1,
+	end_epoch_millis: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `env_name` | `string` | Yes | — |
+| `start_epoch_millis` | `number` | Yes | Start of the query window, in epoch milliseconds. |
+| `end_epoch_millis` | `number` | Yes | End of the query window, in epoch milliseconds. Must be after the start. |
+| `min_duration_ms` | `number \| null` | No | Only include startups that lasted at least this many milliseconds. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_epoch_millis` | `number \| null` | No | Start of the returned window. |
+| `end_epoch_millis` | `number \| null` | No | End of the returned window. |
+| `total_duration_ms` | `object \| null` | No | A distribution of startup durations. Statistics cover only samples longer than 0 ms and are null when there are none. |
+| `phase_duration_ms` | `object[] \| null` | No | Durations of each phase that was recorded in the window. |
+
+<AccordionGroup>
+<Accordion title="total_duration_ms full type">
+
+```text
+{
+  sample_count?: number | null,
+  mean_ms?: number | null | null,
+  p50_ms?: number | null | null,
+  p90_ms?: number | null | null,
+  p95_ms?: number | null | null,
+  p99_ms?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phase_duration_ms full type">
+
+```text
+{
+  phase?: string | null,
+  duration_ms?: {
+    sample_count?: number | null,
+    mean_ms?: number | null | null,
+    p50_ms?: number | null | null,
+    p90_ms?: number | null | null,
+    p95_ms?: number | null | null,
+    p99_ms?: number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startups.list
+
+`environments.startups.list`
+
+Lists the startups of a model environment. Lists replica startups of every deployment that was active on the environment in the given time range, newest first by default. Pass the cursor from a response to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.environments.startups.list({
+	model_id: 'abcd1234',
+	env_name: 'staging',
+	start_epoch_millis: 1,
+	end_epoch_millis: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `env_name` | `string` | Yes | — |
+| `start_epoch_millis` | `number` | Yes | Start of the query window, in epoch milliseconds. |
+| `end_epoch_millis` | `number` | Yes | End of the query window, in epoch milliseconds. Must be after the start. |
+| `min_duration_ms` | `number \| null` | No | Only include startups that lasted at least this many milliseconds. |
+| `cursor` | `string \| null` | No | Opaque cursor returned by a previous page. Omit to fetch the first page. Pass the same filters and sort as the request that returned it. |
+| `limit` | `number` | No | Maximum number of attempts to return. |
+| `outcomes` | `(SUCCESS \| FAILED \| STALLED)[]` | No | Only include attempts with one of these outcomes. Repeat to pass several. |
+| `phase` | `SCHEDULING \| IMAGE_PULL \| WEIGHT_DOWNLOAD \| CONTAINER_CREATE \| CONTAINER_START \| READINESS \| null` | No | Only include attempts that spent longer than 0 ms in this phase. |
+| `search` | `string \| null` | No | Only include attempts whose replica ID matches exactly, or whose deployment name contains this text (case-insensitive). |
+| `sort_by` | `OUTCOME \| STARTED_AT \| READY_AT \| DURATION \| null` | No | Field to sort attempts by. Defaults to `STARTED_AT`. |
+| `direction` | `asc \| desc \| null` | No | Sort direction. Defaults to `desc`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Items in this page. |
+| `pagination` | `object \| null` | No | — |
+| `total_count` | `number \| null` | No | Number of attempts matching the filters, counted within the 1,000 most recent startups in the window. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  model_id?: string | null,
+  deployment_id?: string | null | null,
+  deployment_name?: string | null,
+  environment_name?: string | null | null,
+  replica_id?: string | null | null,
+  started_at_epoch_millis?: number | null,
+  ready_at_epoch_millis?: number | null | null,
+  duration_ms?: number | null,
+  outcome?: string | null,
+  phase_summary?: {
+    phase?: string | null,
+    status?: string | null,
+    offset_ms?: number | null,
+    duration_ms?: number | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`environments.update`
+
+Updates an environment's settings. Asynchronously updates an environment's settings. Poll the GET endpoint for the applied state.
+
+**Risk:** `write`
+
+```ts
+await corsair.baseten.api.environments.update({ model_id: 'abcd1234', env_name: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_id` | `string` | Yes | — |
+| `env_name` | `string` | Yes | — |
+| `autoscaling_settings` | `object \| null` | No | Autoscaling settings for the environment |
+| `promotion_settings` | `object \| null` | No | Promotion settings for the environment |
+| `autoscaling_schedule_settings` | `object \| null` | No | Partial autoscaling schedule collection update. Omitted collection fields and existing schedules are unchanged; each submitted schedule is a complete create or replacement. |
+| `request_backpressure_settings` | `object \| null` | No | Request backpressure settings for the environment. |
+| `traffic_routing_settings` | `object \| null` | No | Partial traffic routing rule update. Each submitted rule is a complete create or replace. Deletes are applied first. In development. |
+
+<AccordionGroup>
+<Accordion title="autoscaling_settings full type">
+
+```text
+{
+  min_replica?: number | null,
+  max_replica?: number | null,
+  autoscaling_window?: number | null,
+  scale_down_delay?: number | null,
+  concurrency_target?: number | null,
+  target_utilization_percentage?: number | null,
+  target_in_flight_tokens?: number | null,
+  max_scale_down_rate?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="promotion_settings full type">
+
+```text
+{
+  redeploy_on_promotion?: boolean | null,
+  rolling_deploy?: boolean | null,
+  promotion_cleanup_strategy?: KEEP | SCALE_TO_ZERO | DEACTIVATE | null,
+  rolling_deploy_config?: {
+    rolling_deploy_strategy?: REPLICA | null,
+    max_surge_percent?: number | null,
+    max_unavailable_percent?: number | null,
+    stabilization_time_seconds?: number | null,
+    replica_overhead_percent?: number | null
+  } | null,
+  ramp_up_while_promoting?: boolean | null,
+  ramp_up_duration_seconds?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="autoscaling_schedule_settings full type">
+
+```text
+{
+  timezone?: string | null,
+  schedules?: (
+    {
+      id?: string | null,
+      name: string,
+      enabled: boolean,
+      autoscaling_settings: {
+        min_replica: number,
+        max_replica: number,
+        autoscaling_window: number | null,
+        scale_down_delay: number | null,
+        concurrency_target: number | null,
+        target_utilization_percentage: number | null,
+        target_in_flight_tokens: number | null,
+        max_scale_down_rate: number | null
+      },
+      cadence: DAILY | HOURLY,
+      weekdays: (SUNDAY | MONDAY | TUESDAY | WEDNESDAY | THURSDAY | FRIDAY | SATURDAY)[],
+      start_hour?: number | null,
+      start_minute: number,
+      end_hour?: number | null,
+      end_minute: number
+    } | {
+      id?: string | null,
+      name: string,
+      enabled: boolean,
+      autoscaling_settings: {
+        min_replica: number,
+        max_replica: number,
+        autoscaling_window: number | null,
+        scale_down_delay: number | null,
+        concurrency_target: number | null,
+        target_utilization_percentage: number | null,
+        target_in_flight_tokens: number | null,
+        max_scale_down_rate: number | null
+      },
+      cadence: ONE_TIME,
+      start_at: string,
+      end_at: string
+    }
+  )[],
+  delete_schedules?: string[]
+} | null
+```
+</Accordion>
+
+<Accordion title="request_backpressure_settings full type">
+
+```text
+{
+  policy?: QUEUE_ON_FULL | REJECT_ON_FULL | null
+} | null
+```
+</Accordion>
+
+<Accordion title="traffic_routing_settings full type">
+
+```text
+{
+  rules?: {
+    id?: string | null,
+    type: SHADOW,
+    targets: {
+      deployment_id?: string | null,
+      environment?: string | null
+    }[],
+    percent_traffic: number,
+    expires_at: string,
+    sampling_mode?: RANDOM | USER_SESSION,
+    propagate_client_cancellation: boolean
+  }[],
+  delete_rules?: string[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environment` | `object \| null` | No | Environment for oracles. |
+| `status` | `string \| null` | No | The status of a request to update autoscaling settings. |
+| `message` | `string \| null` | No | Deprecated. Kept for legacy autoscaling-only update operation behavior. |
+
+<AccordionGroup>
+<Accordion title="environment full type">
+
+```text
+{
+  name?: string | null,
+  created_at?: string | null,
+  model_id?: string | null,
+  current_deployment?: {
+    id?: string | null,
+    created_at?: string | null,
+    name?: string | null,
+    model_id?: string | null,
+    is_production?: boolean | null,
+    is_development?: boolean | null,
+    status?: string | null,
+    active_replica_count?: number | null,
+    autoscaling_settings?: {
+      min_replica?: number | null,
+      max_replica?: number | null,
+      autoscaling_window?: number | null | null,
+      scale_down_delay?: number | null | null,
+      concurrency_target?: number | null,
+      target_utilization_percentage?: number | null | null,
+      target_in_flight_tokens?: number | null | null,
+      max_scale_down_rate?: number | null | null
+    } | null | null,
+    instance_type_name?: string | null | null,
+    environment?: string | null | null,
+    labels?: {
+    } | null | null,
+    region?: {
+      slug?: string | null,
+      display_name?: string | null
+    } | null | null,
+    request_backpressure_settings?: {
+      policy?: string | null | null
+    } | null,
+    failure_reason?: string | null | null
+  } | null | null,
+  candidate_deployment?: {
+    id?: string | null,
+    created_at?: string | null,
+    name?: string | null,
+    model_id?: string | null,
+    is_production?: boolean | null,
+    is_development?: boolean | null,
+    status?: string | null,
+    active_replica_count?: number | null,
+    autoscaling_settings?: {
+      min_replica?: number | null,
+      max_replica?: number | null,
+      autoscaling_window?: number | null | null,
+      scale_down_delay?: number | null | null,
+      concurrency_target?: number | null,
+      target_utilization_percentage?: number | null | null,
+      target_in_flight_tokens?: number | null | null,
+      max_scale_down_rate?: number | null | null
+    } | null | null,
+    instance_type_name?: string | null | null,
+    environment?: string | null | null,
+    labels?: {
+    } | null | null,
+    region?: {
+      slug?: string | null,
+      display_name?: string | null
+    } | null | null,
+    request_backpressure_settings?: {
+      policy?: string | null | null
+    } | null,
+    failure_reason?: string | null | null
+  } | null | null,
+  in_progress_promotion?: {
+    status?: string | null,
+    percent_traffic_to_new_version?: number | null,
+    error_message?: string | null | null,
+    rolling_deploy?: boolean | null | null
+  } | null | null,
+  autoscaling_settings?: {
+    min_replica?: number | null,
+    max_replica?: number | null,
+    autoscaling_window?: number | null | null,
+    scale_down_delay?: number | null | null,
+    concurrency_target?: number | null,
+    target_utilization_percentage?: number | null | null,
+    target_in_flight_tokens?: number | null | null,
+    max_scale_down_rate?: number | null | null
+  } | null,
+  promotion_settings?: {
+    redeploy_on_promotion?: boolean | null | null,
+    rolling_deploy?: boolean | null | null,
+    promotion_cleanup_strategy?: string | null | null,
+    rolling_deploy_config?: {
+      rolling_deploy_strategy?: string | null,
+      max_surge_percent?: number | null,
+      max_unavailable_percent?: number | null,
+      stabilization_time_seconds?: number | null,
+      replica_overhead_percent?: number | null
+    } | null | null,
+    ramp_up_while_promoting?: boolean | null | null,
+    ramp_up_duration_seconds?: number | null | null
+  } | null,
+  instance_type?: {
+    id?: string | null,
+    name?: string | null,
+    memory_limit_mib?: number | null,
+    millicpu_limit?: number | null,
+    gpu_count?: number | null,
+    gpu_type?: string | null | null,
+    gpu_memory_limit_mib?: number | null | null
+  } | null,
+  request_backpressure_settings?: {
+    policy?: string | null | null
+  } | null,
+  autoscaling_schedules?: {
+    timezone?: string | null | null,
+    schedules?: (
+      {
+        id?: string | null,
+        name?: string | null,
+        enabled?: boolean | null,
+        autoscaling_settings?: {
+          min_replica?: number | null,
+          max_replica?: number | null,
+          autoscaling_window?: number | null | null,
+          scale_down_delay?: number | null | null,
+          concurrency_target?: number | null | null,
+          target_utilization_percentage?: number | null | null,
+          target_in_flight_tokens?: number | null | null,
+          max_scale_down_rate?: number | null | null
+        } | null,
+        cadence?: string | null,
+        weekdays?: string[] | null,
+        start_hour?: number | null | null,
+        start_minute?: number | null,
+        end_hour?: number | null | null,
+        end_minute?: number | null
+      } | {
+        id?: string | null,
+        name?: string | null,
+        enabled?: boolean | null,
+        autoscaling_settings?: {
+          min_replica?: number | null,
+          max_replica?: number | null,
+          autoscaling_window?: number | null | null,
+          scale_down_delay?: number | null | null,
+          concurrency_target?: number | null | null,
+          target_utilization_percentage?: number | null | null,
+          target_in_flight_tokens?: number | null | null,
+          max_scale_down_rate?: number | null | null
+        } | null,
+        cadence?: string | null,
+        start_at?: string | null,
+        end_at?: string | null
+      }
+    )[] | null,
+    applied_state?: {
+      schedule_id?: string | null | null,
+      autoscaling_settings?: {
+        min_replica?: number | null,
+        max_replica?: number | null,
+        autoscaling_window?: number | null | null,
+        scale_down_delay?: number | null | null,
+        concurrency_target?: number | null,
+        target_utilization_percentage?: number | null | null,
+        target_in_flight_tokens?: number | null | null,
+        max_scale_down_rate?: number | null | null
+      } | null
+    } | null | null
+  } | null | null,
+  traffic_routing?: {
+    rules?: {
+      id?: string | null,
+      type?: string | null,
+      targets?: {
+        model_id?: string | null,
+        deployment_id?: string | null | null,
+        environment?: string | null | null
+      }[] | null,
+      percent_traffic?: number | null,
+      expires_at?: string | null,
+      sampling_mode?: string | null,
+      propagate_client_cancellation?: boolean | null
+    }[] | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

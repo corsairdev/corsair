@@ -1,0 +1,1819 @@
+---
+title: "Grain API reference"
+sidebarTitle: "API"
+description: "API reference for the Grain plugin in Corsair: every `grain.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Clips
+
+### create
+
+`clips.create`
+
+Create Clip through the Grain API.
+
+**Risk:** `write`
+
+```ts
+await corsair.grain.api.clips.create({ recording_id: 'pppp6666-qq77-rr88-ss99-tttt00000000', timestamp: 62000, duration: 15000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recording_id` | `string` | Yes | Recording to clip |
+| `timestamp` | `number` | Yes | — |
+| `duration` | `number` | Yes | — |
+| `text` | `string` | No | Title of the clip |
+| `user_id` | `string` | No | Owner ID. Required for workspace access tokens. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `recording_id` | `string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+| `timestamp` | `number \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `tags` | `any[] \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `thumbnail_url` | `any \| null` | No | — |
+| `created_datetime` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`clips.delete`
+
+Delete Clip through the Grain API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.grain.api.clips.delete({ clip_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clip_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+### update
+
+`clips.update`
+
+Update Clip through the Grain API.
+
+**Risk:** `write`
+
+```ts
+await corsair.grain.api.clips.update({ clip_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clip_id` | `string` | Yes | — |
+| `text` | `string` | No | New title of the clip |
+| `timestamp` | `number` | No | — |
+| `duration` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `recording_id` | `string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+| `timestamp` | `number \| null` | No | — |
+| `duration` | `number \| null` | No | — |
+| `tags` | `any[] \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `thumbnail_url` | `any \| null` | No | — |
+| `created_datetime` | `string \| null` | No | — |
+
+
+
+---
+
+## Hooks
+
+### create
+
+`hooks.create`
+
+Creates a hook to be notified of a hook_type event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.grain.api.hooks.create({ hook_url: 'https://northwind.test/hook', hook_type: 'recording_added' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook_url` | `string` | Yes | Endpoint to be called when the event is triggered. |
+| `hook_type` | `recording_added \| recording_updated \| recording_deleted \| highlight_added \| highlight_updated \| highlight_deleted \| story_added \| story_updated \| story_deleted \| upload_added \| upload_updated` | Yes | — |
+| `include` | `object` | No | See Hook Types for include support per hook_type |
+
+<AccordionGroup>
+<Accordion title="include full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `include` | `object \| null` | No | — |
+| `inserted_at` | `string \| null` | No | — |
+| `hook_url` | `string \| null` | No | — |
+| `hook_type` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="include full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`hooks.delete`
+
+Delete Hook through the Grain API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.grain.api.hooks.delete({ hook_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hook_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+### list
+
+`hooks.list`
+
+List Hooks through the Grain API.
+
+**Risk:** `read`
+
+```ts
+await corsair.grain.api.hooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | Hook Filter |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hooks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="hooks full type">
+
+```text
+{
+  enabled?: boolean | null,
+  id?: string | null,
+  include?: {
+  } | null,
+  inserted_at?: string | null,
+  hook_url?: string | null,
+  hook_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Meeting Types
+
+### list
+
+`meetingTypes.list`
+
+List Meeting Types through the Grain API.
+
+**Risk:** `read`
+
+```ts
+await corsair.grain.api.meetingTypes.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_types` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meeting_types full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  scope?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Playlist Recordings
+
+### add
+
+`playlistRecordings.add`
+
+Adding a recording to a public or workspace playlist widens the recording's link access to match the playlist.With a workspace scope token, the recording must be one the playlist's owner can access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.grain.api.playlistRecordings.add({ playlist_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', recording_id: 'pppp6666-qq77-rr88-ss99-tttt00000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlist_id` | `string` | Yes | — |
+| `recording_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+### list
+
+`playlistRecordings.list`
+
+List Playlist Recordings through the Grain API.
+
+**Risk:** `read`
+
+```ts
+await corsair.grain.api.playlistRecordings.list({ playlist_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlist_id` | `string` | Yes | — |
+| `cursor` | `string` | No | Cursor obtained from a previous List Playlist Recordings response, for pagination |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordings` | `object[] \| null` | No | — |
+| `cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recordings full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  start_datetime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### remove
+
+`playlistRecordings.remove`
+
+Remove a Recording from a Playlist through the Grain API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.grain.api.playlistRecordings.remove({ playlist_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', recording_id: 'pppp6666-qq77-rr88-ss99-tttt00000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlist_id` | `string` | Yes | — |
+| `recording_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## Playlists
+
+### create
+
+`playlists.create`
+
+Create Playlist through the Grain API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.grain.api.playlists.create({ title: 'Customer calls' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Title of the playlist |
+| `share_state` | `public \| workspace \| restricted` | No | — |
+| `user_id` | `string` | No | Owner ID. Required for workspace access tokens. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `share_state` | `string \| null` | No | — |
+| `created_datetime` | `string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`playlists.delete`
+
+Delete Playlist through the Grain API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.grain.api.playlists.delete({ playlist_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlist_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+### get
+
+`playlists.get`
+
+Get Playlist through the Grain API.
+
+**Risk:** `read`
+
+```ts
+await corsair.grain.api.playlists.get({ playlist_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlist_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `share_state` | `string \| null` | No | — |
+| `created_datetime` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`playlists.list`
+
+With a workspace scope token, lists every playlist in the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.grain.api.playlists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor obtained from a previous List Playlists response, for pagination |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlists` | `object[] \| null` | No | — |
+| `cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="playlists full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  share_state?: string | null,
+  created_datetime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`playlists.update`
+
+Changing a playlist's share_state to public or workspace also widens the link access of its recordings to match.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.grain.api.playlists.update({ playlist_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlist_id` | `string` | Yes | — |
+| `title` | `string` | No | New title for the playlist |
+| `share_state` | `public \| workspace \| restricted` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `share_state` | `string \| null` | No | — |
+| `created_datetime` | `string \| null` | No | — |
+
+
+
+---
+
+## Playlist Shares
+
+### addTeam
+
+`playlistShares.addTeam`
+
+Share Playlist to a Team through the Grain API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.grain.api.playlistShares.addTeam({ playlist_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', team_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlist_id` | `string` | Yes | — |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+### addUser
+
+`playlistShares.addUser`
+
+Share Playlist to a User through the Grain API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.grain.api.playlistShares.addUser({ playlist_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', user_id: '7890-abcd-ef01-2222-3456-7890ffff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlist_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+### removeTeam
+
+`playlistShares.removeTeam`
+
+Unshare Playlist from a Team through the Grain API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.grain.api.playlistShares.removeTeam({ playlist_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', team_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlist_id` | `string` | Yes | — |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+### removeUser
+
+`playlistShares.removeUser`
+
+The playlist owner cannot be removed.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.grain.api.playlistShares.removeUser({ playlist_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d', user_id: '7890-abcd-ef01-2222-3456-7890ffff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `playlist_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## Recordings
+
+### download
+
+`recordings.download`
+
+Download Recording through the Grain API.
+
+**Risk:** `read`
+
+```ts
+await corsair.grain.api.recordings.download({ recording_id: 'pppp6666-qq77-rr88-ss99-tttt00000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recording_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### get
+
+`recordings.get`
+
+Get Recording through the Grain API.
+
+**Risk:** `read`
+
+```ts
+await corsair.grain.api.recordings.get({ recording_id: 'pppp6666-qq77-rr88-ss99-tttt00000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recording_id` | `string` | Yes | — |
+| `include` | `object` | No | Recording Include |
+
+<AccordionGroup>
+<Accordion title="include full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `share_state` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `media_type` | `string \| null` | No | — |
+| `sensitivity` | `string \| null` | No | — |
+| `sensitivity_source` | `any \| null` | No | — |
+| `tags` | `any[] \| null` | No | — |
+| `start_datetime` | `string \| null` | No | — |
+| `teams` | `object[] \| null` | No | — |
+| `workspace_shared` | `boolean \| null` | No | — |
+| `recorders` | `object[] \| null` | No | — |
+| `participants` | `object[] \| null` | No | — |
+| `end_datetime` | `string \| null` | No | — |
+| `duration_ms` | `number \| null` | No | — |
+| `thumbnail_url` | `string \| null` | No | — |
+| `meeting_type` | `object \| null` | No | — |
+| `calendar_event` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="teams full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recorders full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null,
+  participant_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="participants full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  scope?: string | null,
+  email?: string | null,
+  confirmed_attendee?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meeting_type full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  scope?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="calendar_event full type">
+
+```text
+{
+  ical_uid?: string | null,
+  scheduled_start_datetime?: string | null,
+  scheduled_end_datetime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`recordings.list`
+
+List Recordings through the Grain API.
+
+**Risk:** `read`
+
+```ts
+await corsair.grain.api.recordings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used to paginate through the list. |
+| `filter` | `object` | No | Recording Filter |
+| `include` | `object` | No | Recording Include |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="include full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null \| null` | No | — |
+| `recordings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recordings full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  source?: string | null,
+  share_state?: string | null,
+  url?: string | null,
+  media_type?: string | null,
+  sensitivity?: string | null,
+  sensitivity_source?: any | null,
+  tags?: any[] | null,
+  start_datetime?: string | null,
+  teams?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  workspace_shared?: boolean | null,
+  recorders?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null,
+    participant_id?: string | null
+  }[] | null,
+  participants?: {
+    id?: string | null,
+    name?: string | null,
+    scope?: string | null,
+    email?: string | null,
+    confirmed_attendee?: boolean | null
+  }[] | null,
+  end_datetime?: string | null,
+  duration_ms?: number | null,
+  thumbnail_url?: string | null,
+  meeting_type?: {
+    id?: string | null,
+    name?: string | null,
+    scope?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`recordings.update`
+
+Update Recording through the Grain API.
+
+**Risk:** `write`
+
+```ts
+await corsair.grain.api.recordings.update({ recording_id: 'pppp6666-qq77-rr88-ss99-tttt00000000', title: 'Customer calls' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recording_id` | `string` | Yes | — |
+| `title` | `string` | Yes | New title for the recording |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## Recording Shares
+
+### addTeam
+
+`recordingShares.addTeam`
+
+Share Recording to a Team through the Grain API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.grain.api.recordingShares.addTeam({ recording_id: 'pppp6666-qq77-rr88-ss99-tttt00000000', team_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recording_id` | `string` | Yes | — |
+| `team_id` | `string` | Yes | Team to share the recording with. Obtained through List Teams |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+### addUser
+
+`recordingShares.addUser`
+
+Share Recording to a User through the Grain API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.grain.api.recordingShares.addUser({ recording_id: 'pppp6666-qq77-rr88-ss99-tttt00000000', user_id: '7890-abcd-ef01-2222-3456-7890ffff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recording_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | User to share the recording with. Obtained through List Users |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+### removeTeam
+
+`recordingShares.removeTeam`
+
+Unshare Recording from a Team through the Grain API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.grain.api.recordingShares.removeTeam({ recording_id: 'pppp6666-qq77-rr88-ss99-tttt00000000', team_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recording_id` | `string` | Yes | — |
+| `team_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+### removeUser
+
+`recordingShares.removeUser`
+
+Unshare Recording from a User through the Grain API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.grain.api.recordingShares.removeUser({ recording_id: 'pppp6666-qq77-rr88-ss99-tttt00000000', user_id: '7890-abcd-ef01-2222-3456-7890ffff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recording_id` | `string` | Yes | — |
+| `user_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## Recording Tags
+
+### add
+
+`recordingTags.add`
+
+Add a Tag to a Recording through the Grain API.
+
+**Risk:** `write`
+
+```ts
+await corsair.grain.api.recordingTags.add({ recording_id: 'pppp6666-qq77-rr88-ss99-tttt00000000', tag: 'customer-kickoff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recording_id` | `string` | Yes | — |
+| `tag` | `string` | Yes | Tag to be added to the recording (Letters and numbers separated by dashes - ) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+### remove
+
+`recordingTags.remove`
+
+Remove a Tag from a Recording through the Grain API.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.grain.api.recordingTags.remove({ recording_id: 'pppp6666-qq77-rr88-ss99-tttt00000000', tag: 'customer-kickoff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recording_id` | `string` | Yes | — |
+| `tag` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## Stories
+
+### list
+
+`stories.list`
+
+List Stories through the Grain API.
+
+**Risk:** `read`
+
+```ts
+await corsair.grain.api.stories.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor obtained from a previous List Stories response, for pagination |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `stories` | `object[] \| null` | No | — |
+| `cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stories full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  description?: string | null,
+  url?: string | null,
+  public_url?: any | null,
+  banner_image_url?: any | null,
+  created_datetime?: string | null,
+  last_edited_datetime?: string | null,
+  tags?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Teams
+
+### list
+
+`teams.list`
+
+List Teams through the Grain API.
+
+**Risk:** `read`
+
+```ts
+await corsair.grain.api.teams.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teams` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="teams full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Token
+
+### getInfo
+
+`token.getInfo`
+
+Token Info through the Grain API.
+
+**Risk:** `read`
+
+```ts
+await corsair.grain.api.token.getInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `scope` | `string \| null` | No | — |
+| `user_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `expires_at` | `any \| null` | No | — |
+
+
+
+---
+
+## Transcripts
+
+### get
+
+`transcripts.get`
+
+Get Recording Transcript (json) through the Grain API.
+
+**Risk:** `read`
+
+```ts
+await corsair.grain.api.transcripts.get({ recording_id: 'pppp6666-qq77-rr88-ss99-tttt00000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recording_id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  start?: number | null,
+  text?: string | null,
+  end?: number | null,
+  speaker?: string | null,
+  participant_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getSrt
+
+`transcripts.getSrt`
+
+Get Recording Transcript (text formats) as SRT through the Grain API.
+
+**Risk:** `read`
+
+```ts
+await corsair.grain.api.transcripts.getSrt({ recording_id: 'pppp6666-qq77-rr88-ss99-tttt00000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recording_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type Grain answered with. |
+
+
+
+---
+
+### getText
+
+`transcripts.getText`
+
+Get Recording Transcript (text formats) as TXT through the Grain API.
+
+**Risk:** `read`
+
+```ts
+await corsair.grain.api.transcripts.getText({ recording_id: 'pppp6666-qq77-rr88-ss99-tttt00000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recording_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type Grain answered with. |
+
+
+
+---
+
+### getVtt
+
+`transcripts.getVtt`
+
+Get Recording Transcript (text formats) as VTT through the Grain API.
+
+**Risk:** `read`
+
+```ts
+await corsair.grain.api.transcripts.getVtt({ recording_id: 'pppp6666-qq77-rr88-ss99-tttt00000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recording_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | The response body as text. |
+| `contentType` | `string \| null` | Yes | The content type Grain answered with. |
+
+
+
+---
+
+## Uploads
+
+### create
+
+`uploads.create`
+
+Creates an upload for the given media_type, which becomes a recording.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.grain.api.uploads.create({ media_type: 'video' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media_type` | `video \| audio \| transcript` | Yes | — |
+| `auto_promote` | `boolean` | No | Whether the upload continues to promoting or stays in staged. Defaults to true |
+| `include` | `object` | No | Upload Include |
+| `attributes` | `object` | No | Upload Attributes Input |
+
+<AccordionGroup>
+<Accordion title="include full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `media_type` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `auto_promote` | `boolean \| null` | No | — |
+| `recording_id` | `any \| null` | No | — |
+| `created_datetime` | `string \| null` | No | — |
+| `updated_datetime` | `string \| null` | No | — |
+| `media` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  status?: string | null,
+  upload?: {
+    url?: string | null,
+    expires_at?: string | null,
+    headers?: {
+      If-None-Match?: string | null
+    } | null,
+    max_duration_sec?: number | null,
+    max_upload_bytes?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`uploads.get`
+
+Get Upload through the Grain API.
+
+**Risk:** `read`
+
+```ts
+await corsair.grain.api.uploads.get({ upload_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upload_id` | `string` | Yes | — |
+| `include` | `object` | No | Upload Include |
+
+<AccordionGroup>
+<Accordion title="include full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `media_type` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `auto_promote` | `boolean \| null` | No | — |
+| `recording_id` | `any \| null` | No | — |
+| `created_datetime` | `string \| null` | No | — |
+| `updated_datetime` | `string \| null` | No | — |
+| `media` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  status?: string | null,
+  expires_at?: string | null,
+  upload?: {
+    url?: string | null,
+    expires_at?: string | null,
+    headers?: Record<string, string> | null,
+    max_duration_sec?: number | null,
+    max_upload_bytes?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`uploads.list`
+
+List Uploads through the Grain API.
+
+**Risk:** `read`
+
+```ts
+await corsair.grain.api.uploads.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor obtained from a previous List Uploads response, for pagination |
+| `include` | `object` | No | Upload Include |
+| `filter` | `object` | No | Upload Filter |
+
+<AccordionGroup>
+<Accordion title="include full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploads` | `object[] \| null` | No | — |
+| `cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="uploads full type">
+
+```text
+{
+  id?: string | null,
+  media_type?: string | null,
+  title?: string | null,
+  status?: string | null,
+  auto_promote?: boolean | null,
+  recording_id?: string | null,
+  created_datetime?: string | null,
+  updated_datetime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### promote
+
+`uploads.promote`
+
+Manually starts promoting a staged upload that was created with auto_promote: false.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.grain.api.uploads.promote({ upload_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upload_id` | `string` | Yes | — |
+| `include` | `object` | No | Upload Include |
+
+<AccordionGroup>
+<Accordion title="include full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `media_type` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `auto_promote` | `boolean \| null` | No | — |
+| `recording_id` | `any \| null` | No | — |
+| `created_datetime` | `string \| null` | No | — |
+| `updated_datetime` | `string \| null` | No | — |
+
+
+
+---
+
+### update
+
+`uploads.update`
+
+Updates the attributes of an upload whose status is awaiting or staged with auto_promote: false.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.grain.api.uploads.update({ upload_id: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `upload_id` | `string` | Yes | — |
+| `include` | `object` | No | Upload Include |
+| `attributes` | `object` | No | Upload Attributes Input |
+
+<AccordionGroup>
+<Accordion title="include full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `media_type` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `auto_promote` | `boolean \| null` | No | — |
+| `recording_id` | `any \| null` | No | — |
+| `created_datetime` | `string \| null` | No | — |
+| `updated_datetime` | `string \| null` | No | — |
+
+
+
+---
+
+## Users
+
+### list
+
+`users.list`
+
+List Users through the Grain API.
+
+**Risk:** `read`
+
+```ts
+await corsair.grain.api.users.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

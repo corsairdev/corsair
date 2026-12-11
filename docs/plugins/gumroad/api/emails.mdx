@@ -1,0 +1,445 @@
+---
+title: "Gumroad API: Emails"
+sidebarTitle: "Emails"
+description: "Gumroad API reference for Emails: 8 `gumroad.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gumroad API reference](/plugins/gumroad/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`emails.create`
+
+Create a draft audience email by subject, HTML body and audience, or send it immediately with publish=true
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gumroad.api.emails.create({ subject: 'Welcome', body: 'Thanks for your purchase' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subject` | `string` | Yes | — |
+| `body` | `string` | Yes | HTML email body |
+| `audience` | `all \| audience \| customers \| seller \| followers \| follower \| product` | No | Defaults to "audience". |
+| `product_id` | `string` | No | Required when audience is "product" |
+| `link_id` | `string` | No | Product permalink |
+| `publish` | `true \| false` | No | "true" to send immediately |
+| `draft` | `true \| false` | No | "false" to send immediately |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `email` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="email full type">
+
+```text
+{
+  id: string,
+  subject?: string | null,
+  message?: string | null,
+  audience_type?: string | null,
+  product_id?: string | null,
+  state?: string | null,
+  published_at?: string | null,
+  scheduled_at?: string | null,
+  send_emails?: boolean | null,
+  shown_on_profile?: boolean | null,
+  audience_count?: number | null,
+  recipients_count?: number | null,
+  url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`emails.delete`
+
+Delete an audience email
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gumroad.api.emails.delete({ id: 'A-m3CDDC5dlrSdKZp0RFhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Email id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`emails.get`
+
+Read one audience email by id
+
+**Risk:** `read`
+
+```ts
+await corsair.gumroad.api.emails.get({ id: 'A-m3CDDC5dlrSdKZp0RFhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Email id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `email` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="email full type">
+
+```text
+{
+  id: string,
+  subject?: string | null,
+  message?: string | null,
+  audience_type?: string | null,
+  product_id?: string | null,
+  state?: string | null,
+  published_at?: string | null,
+  scheduled_at?: string | null,
+  send_emails?: boolean | null,
+  shown_on_profile?: boolean | null,
+  audience_count?: number | null,
+  recipients_count?: number | null,
+  url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`emails.list`
+
+List the seller's audience emails, optionally filtered to published, scheduled or draft state
+
+**Risk:** `read`
+
+```ts
+await corsair.gumroad.api.emails.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `published \| scheduled \| draft` | No | — |
+| `page_key` | `string` | No | Cursor from next_page_key of the previous response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `emails` | `object[]` | Yes | — |
+| `next_page_url` | `string \| null` | No | — |
+| `next_page_key` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  id: string,
+  subject?: string | null,
+  message?: string | null,
+  audience_type?: string | null,
+  product_id?: string | null,
+  state?: string | null,
+  published_at?: string | null,
+  scheduled_at?: string | null,
+  send_emails?: boolean | null,
+  shown_on_profile?: boolean | null,
+  audience_count?: number | null,
+  recipients_count?: number | null,
+  url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preview
+
+`emails.preview`
+
+Send a preview of an audience email to the seller's own address
+
+**Risk:** `write`
+
+```ts
+await corsair.gumroad.api.emails.preview({ id: 'A-m3CDDC5dlrSdKZp0RFhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Email id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `email` | `object` | Yes | — |
+| `preview_url` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="email full type">
+
+```text
+{
+  id: string,
+  subject?: string | null,
+  message?: string | null,
+  audience_type?: string | null,
+  product_id?: string | null,
+  state?: string | null,
+  published_at?: string | null,
+  scheduled_at?: string | null,
+  send_emails?: boolean | null,
+  shown_on_profile?: boolean | null,
+  audience_count?: number | null,
+  recipients_count?: number | null,
+  url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedule
+
+`emails.schedule`
+
+Schedule a draft audience email to publish at a set time in the seller's timezone
+
+**Risk:** `write`
+
+```ts
+await corsair.gumroad.api.emails.schedule({ id: 'bfi_30HLgGWL8H2wo_Gzlg==', to_be_published_at: '2027-01-01 09:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Email id |
+| `to_be_published_at` | `string` | Yes | Schedule time in the seller's timezone |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `email` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="email full type">
+
+```text
+{
+  id: string,
+  subject?: string | null,
+  message?: string | null,
+  audience_type?: string | null,
+  product_id?: string | null,
+  state?: string | null,
+  published_at?: string | null,
+  scheduled_at?: string | null,
+  send_emails?: boolean | null,
+  shown_on_profile?: boolean | null,
+  audience_count?: number | null,
+  recipients_count?: number | null,
+  url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`emails.send`
+
+Publish a draft audience email and send it to its audience
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gumroad.api.emails.send({ id: 'A-m3CDDC5dlrSdKZp0RFhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Email id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `email` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="email full type">
+
+```text
+{
+  id: string,
+  subject?: string | null,
+  message?: string | null,
+  audience_type?: string | null,
+  product_id?: string | null,
+  state?: string | null,
+  published_at?: string | null,
+  scheduled_at?: string | null,
+  send_emails?: boolean | null,
+  shown_on_profile?: boolean | null,
+  audience_count?: number | null,
+  recipients_count?: number | null,
+  url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unschedule
+
+`emails.unschedule`
+
+Cancel a scheduled audience email and turn it back into a draft
+
+**Risk:** `write`
+
+```ts
+await corsair.gumroad.api.emails.unschedule({ id: 'A-m3CDDC5dlrSdKZp0RFhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Email id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `email` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="email full type">
+
+```text
+{
+  id: string,
+  subject?: string | null,
+  message?: string | null,
+  audience_type?: string | null,
+  product_id?: string | null,
+  state?: string | null,
+  published_at?: string | null,
+  scheduled_at?: string | null,
+  send_emails?: boolean | null,
+  shown_on_profile?: boolean | null,
+  audience_count?: number | null,
+  recipients_count?: number | null,
+  url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

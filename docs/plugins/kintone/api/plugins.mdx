@@ -1,0 +1,239 @@
+---
+title: "Kintone API: Plugins"
+sidebarTitle: "Plugins"
+description: "Kintone API reference for Plugins: 6 `kintone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kintone API reference](/plugins/kintone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## install
+
+`plugins.install`
+
+Imports a plug-in into Kintone. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kintone.api.plugins.install({ fileKey: 'c15b3870-7505-4ab6-9d8d-b9bdbc74f5d6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+| `fileKey` | `string` | Yes | The fileKey representing an uploaded file. Use the following API to upload the file and retrieve the fileKey: [Upload File](https://kintone.dev/en/docs/kintone/rest-api/files/upload-file/) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`plugins.list`
+
+Gets the list of plug-ins imported into Kintone. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.plugins.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `string` | No | The number of plug-ins to skip from the list of installed plug-ins. If ignored, this value is 0. |
+| `limit` | `string` | No | The maximum number of plug-ins to retrieve. Must be between 1 and 100. The default number is 100. |
+| `ids` | `string[]` | No | The plug-in ids. The maximum limit of ids that can be specified is 100. If `null` or an empty array is specified, this parameter will be ignored, and a list of plug-ins will be returned. |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plugins` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plugins full type">
+
+```text
+{
+  isMarketPlugin?: boolean | null,
+  name?: string | null,
+  description?: string | null,
+  id?: string | null,
+  version?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listApps
+
+`plugins.listApps`
+
+Gets Apps that have the specified plug-In added. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.plugins.listApps({ id: 'djmhffjhfgmjbaigbdbmbgkdmjogcbad' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `string` | No | The number of plug-ins to skip from the list of plug-ins. If ignored, this value is 0. |
+| `limit` | `string` | No | The maximum number of plug-ins to retrieve. Must be between 1 and 500. The default number is 100. |
+| `id` | `string` | Yes | The ID of the plug-in. |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apps` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="apps full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRequired
+
+`plugins.listRequired`
+
+Gets the list of plug-ins that have been deleted from Kintone, but have already been added to Apps. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `read`
+
+```ts
+await corsair.kintone.api.plugins.listRequired({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `string` | No | The number of plug-ins to skip from the list of required plug-ins. If ignored, this value is 0. |
+| `limit` | `string` | No | The maximum number of plug-ins to retrieve. Must be between 1 and 100. The default number is 100. |
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plugins` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plugins full type">
+
+```text
+{
+  isMarketPlugin?: boolean | null,
+  name?: string | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uninstall
+
+`plugins.uninstall`
+
+Uninstalls a plug-in from the Kintone environment. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.kintone.api.plugins.uninstall({ id: 'djmhffjhfgmjbaigbdbmbgkdmjogcbad' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+| `id` | `string` | Yes | The ID of the plug-in. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## update
+
+`plugins.update`
+
+Updates an imported plug-in in Kintone. Pass guestSpaceId for an App or Space in a guest space.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kintone.api.plugins.update({ id: 'djmhffjhfgmjbaigbdbmbgkdmjogcbad', fileKey: 'c15b3870-7505-4ab6-9d8d-b9bdbc74f5d6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guestSpaceId` | `number` | No | The guest space ID, for an App or Space inside a guest space. The call goes to /k/guest/&lt;id&gt;/v1/ instead of /k/v1/. |
+| `fileKey` | `string` | Yes | The fileKey representing an uploaded file. Use the following API to upload the file and retrieve the fileKey: [Upload File](https://kintone.dev/en/docs/kintone/rest-api/files/upload-file/) |
+| `id` | `string` | Yes | The ID of the plug-in to be updated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `version` | `string \| null` | No | — |
+
+
+
+---
+

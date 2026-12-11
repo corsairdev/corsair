@@ -1,0 +1,970 @@
+---
+title: "Braintree API: Paypal Payments"
+sidebarTitle: "Paypal Payments"
+description: "Braintree API reference for Paypal Payments: 5 `braintree.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Braintree API reference](/plugins/braintree/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## authorize
+
+`paypalPayments.authorize`
+
+Authorize an eligible PayPal account and return a payload that includes details of the resulting transaction.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.paypalPayments.authorize({
+	input: {
+		paymentMethodId: 'cGF5bWVudG1ldGhvZF8xMjM0NTY',
+		transaction: { amount: '12.34' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for creating a transaction by authorizing a PayPal account. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  apiRequestKey?: string,
+  paymentMethodId: string,
+  options?: {
+    customField?: string,
+    description?: string
+  },
+  transaction: {
+    amount: string,
+    merchantAccountId?: string,
+    orderId?: string,
+    exchangeRateQuoteId?: string,
+    purchaseOrderNumber?: string,
+    riskData?: {
+      customerBrowser?: string,
+      customerIp?: string,
+      deviceData?: string
+    },
+    customFields?: {
+      name: any,
+      value?: string
+    }[],
+    descriptor?: {
+      name?: string,
+      phone?: string,
+      url?: string
+    },
+    paymentInitiator?: ESTIMATED | ESTIMATED_MOTO | INSTALLMENT | INSTALLMENT_FIRST | MOTO | RECURRING | RECURRING_FIRST | UNSCHEDULED,
+    channel?: string,
+    customerId?: string,
+    shipping?: {
+      shippingAddress?: {
+        company?: string,
+        streetAddress?: string,
+        addressLine1?: string,
+        extendedAddress?: string,
+        addressLine2?: string,
+        firstName?: string,
+        lastName?: string,
+        locality?: string,
+        adminArea2?: string,
+        region?: string,
+        adminArea1?: string,
+        postalCode?: string,
+        countryCode?: string,
+        phone?: {
+          countryPhoneCode: string,
+          phoneNumber: string,
+          extensionNumber?: string
+        }
+      },
+      shippingAmount?: string,
+      shipsFromPostalCode?: string,
+      shippingMethod?: ELECTRONIC | GROUND | NEXT_DAY | PICKUP_IN_STORE | PRIORITY | SAME_DAY | SHIP_TO_STORE,
+      shippingTaxAmount?: string
+    },
+    tax?: {
+      taxAmount?: string,
+      taxExempt?: boolean
+    },
+    discountAmount?: string,
+    surchargeAmount?: string,
+    lineItems?: {
+      name: string,
+      kind: CREDIT | DEBIT,
+      quantity: string,
+      unitAmount: string,
+      totalAmount: string,
+      unitTaxAmount?: string,
+      taxAmount?: string,
+      discountAmount?: string,
+      unitOfMeasure?: string,
+      productCode?: string,
+      commodityCode?: string,
+      description?: string,
+      url?: string,
+      itemType?: string,
+      imageUrl?: string,
+      upc?: {
+        upcCode: string,
+        upcType: UPC_2 | UPC_5 | UPC_A | UPC_B | UPC_C | UPC_D | UPC_E
+      }
+    }[],
+    vaultPaymentMethodAfterTransacting?: {
+      when: ALWAYS | ON_SUCCESSFUL_TRANSACTION
+    },
+    customerDetails?: {
+      email?: string,
+      phoneNumber?: string,
+      firstName?: string,
+      lastName?: string
+    },
+    processingOverrides?: {
+      customerEmail?: string,
+      customerFirstName?: string,
+      customerLastName?: string,
+      customerTaxIdentifier?: string
+    },
+    industry?: {
+      lodging?: {
+        folioNumber?: string,
+        checkInDate?: string,
+        checkOutDate?: string,
+        roomRate?: string,
+        roomTax?: string,
+        noShow?: boolean,
+        advancedDeposit?: boolean,
+        fireSafe?: boolean,
+        propertyPhone?: string,
+        additionalCharges?: {
+          kind: GIFT_SHOP | LAUNDRY | MINI_BAR | OTHER | RESTAURANT | TELEPHONE,
+          amount: string
+        }[]
+      },
+      cruise?: {
+        travelPackage: CAR | FLIGHT | FLIGHT_AND_CAR | OTHER,
+        lodgingCheckInDate?: string,
+        lodgingCheckOutDate?: string,
+        departureDate?: string,
+        lodgingName?: string
+      },
+      flight?: {
+        passengerFirstName?: string,
+        passengerLastName?: string,
+        passengerMiddleInitial?: string,
+        passengerTitle?: string,
+        dateOfBirth?: string,
+        countryCode?: string,
+        issuedDate?: string,
+        travelAgencyName?: string,
+        travelAgencyCode?: string,
+        ticketNumber?: string,
+        issuingCarrierCode?: string,
+        customerCode?: string,
+        fareAmount?: string,
+        feeAmount?: string,
+        taxAmount?: string,
+        restrictedTicket: boolean,
+        arrivalDate?: string,
+        ticketIssuerAddress?: {
+          company?: string,
+          streetAddress?: string,
+          addressLine1?: string,
+          extendedAddress?: string,
+          addressLine2?: string,
+          firstName?: string,
+          lastName?: string,
+          locality?: string,
+          adminArea2?: string,
+          region?: string,
+          adminArea1?: string,
+          postalCode?: string,
+          countryCode?: string,
+          phone?: {
+            countryPhoneCode: string,
+            phoneNumber: string,
+            extensionNumber?: string
+          }
+        },
+        legs?: {
+          conjunctionTicket?: string,
+          exchangeTicket?: string,
+          couponNumber?: string,
+          serviceClass?: string,
+          carrierCode?: string,
+          fareBasisCode?: string,
+          flightNumber?: string,
+          departureDate?: string,
+          departureAirportCode?: string,
+          departureTime?: string,
+          arrivalAirportCode?: string,
+          arrivalTime?: string,
+          stopoverPermitted?: boolean,
+          fareAmount?: string,
+          feeAmount?: string,
+          taxAmount?: string,
+          endorsementOrRestrictions?: string
+        }[]
+      }
+    },
+    acceptPartialAuthorization?: boolean,
+    paymentFacilitator?: {
+      id: string,
+      subMerchantDetails: {
+        id: string,
+        legalName: string,
+        taxId: string,
+        address: {
+          company?: string,
+          streetAddress?: string,
+          addressLine1?: string,
+          extendedAddress?: string,
+          addressLine2?: string,
+          firstName?: string,
+          lastName?: string,
+          locality?: string,
+          adminArea2?: string,
+          region?: string,
+          adminArea1?: string,
+          postalCode?: string,
+          countryCode?: string,
+          phone?: {
+            countryPhoneCode: string,
+            phoneNumber: string,
+            extensionNumber?: string
+          }
+        }
+      }
+    },
+    merchantCategoryCode?: any
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `transaction` | `object \| null` | No | A charge on a payment method. |
+| `billingAgreementWithPurchasePaymentMethod` | `object \| null` | No | Top-level field representing a payment method. |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  createdAt?: any | null,
+  merchantId?: string | null,
+  merchantAccountId?: string | null,
+  merchantName?: string | null,
+  orderId?: string | null,
+  purchaseOrderNumber?: string | null,
+  status?: string | null,
+  channel?: string | null,
+  source?: string | null,
+  scaExemptionRequested?: string | null,
+  discountAmount?: string | null,
+  surchargeAmount?: string | null,
+  retried?: boolean | null,
+  upcomingRetryDate?: string | null,
+  paymentInitiatedAt?: any | null,
+  processingMode?: string | null,
+  partiallyAuthorized?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billingAgreementWithPurchasePaymentMethod full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  usage?: string | null,
+  createdAt?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## charge
+
+`paypalPayments.charge`
+
+Charge a PayPal account and return a payload that includes details of the resulting transaction.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.braintree.api.paypalPayments.charge({
+	input: {
+		paymentMethodId: 'cGF5bWVudG1ldGhvZF8xMjM0NTY',
+		transaction: { amount: '12.34' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for creating a transaction by charging a PayPal account. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  apiRequestKey?: string,
+  paymentMethodId: string,
+  options?: {
+    customField?: string,
+    description?: string
+  },
+  transaction: {
+    amount: string,
+    merchantAccountId?: string,
+    orderId?: string,
+    exchangeRateQuoteId?: string,
+    purchaseOrderNumber?: string,
+    riskData?: {
+      customerBrowser?: string,
+      customerIp?: string,
+      deviceData?: string
+    },
+    customFields?: {
+      name: any,
+      value?: string
+    }[],
+    descriptor?: {
+      name?: string,
+      phone?: string,
+      url?: string
+    },
+    paymentInitiator?: ESTIMATED | ESTIMATED_MOTO | INSTALLMENT | INSTALLMENT_FIRST | MOTO | RECURRING | RECURRING_FIRST | UNSCHEDULED,
+    channel?: string,
+    customerId?: string,
+    shipping?: {
+      shippingAddress?: {
+        company?: string,
+        streetAddress?: string,
+        addressLine1?: string,
+        extendedAddress?: string,
+        addressLine2?: string,
+        firstName?: string,
+        lastName?: string,
+        locality?: string,
+        adminArea2?: string,
+        region?: string,
+        adminArea1?: string,
+        postalCode?: string,
+        countryCode?: string,
+        phone?: {
+          countryPhoneCode: string,
+          phoneNumber: string,
+          extensionNumber?: string
+        }
+      },
+      shippingAmount?: string,
+      shipsFromPostalCode?: string,
+      shippingMethod?: ELECTRONIC | GROUND | NEXT_DAY | PICKUP_IN_STORE | PRIORITY | SAME_DAY | SHIP_TO_STORE,
+      shippingTaxAmount?: string
+    },
+    tax?: {
+      taxAmount?: string,
+      taxExempt?: boolean
+    },
+    discountAmount?: string,
+    surchargeAmount?: string,
+    lineItems?: {
+      name: string,
+      kind: CREDIT | DEBIT,
+      quantity: string,
+      unitAmount: string,
+      totalAmount: string,
+      unitTaxAmount?: string,
+      taxAmount?: string,
+      discountAmount?: string,
+      unitOfMeasure?: string,
+      productCode?: string,
+      commodityCode?: string,
+      description?: string,
+      url?: string,
+      itemType?: string,
+      imageUrl?: string,
+      upc?: {
+        upcCode: string,
+        upcType: UPC_2 | UPC_5 | UPC_A | UPC_B | UPC_C | UPC_D | UPC_E
+      }
+    }[],
+    vaultPaymentMethodAfterTransacting?: {
+      when: ALWAYS | ON_SUCCESSFUL_TRANSACTION
+    },
+    customerDetails?: {
+      email?: string,
+      phoneNumber?: string,
+      firstName?: string,
+      lastName?: string
+    },
+    processingOverrides?: {
+      customerEmail?: string,
+      customerFirstName?: string,
+      customerLastName?: string,
+      customerTaxIdentifier?: string
+    },
+    industry?: {
+      lodging?: {
+        folioNumber?: string,
+        checkInDate?: string,
+        checkOutDate?: string,
+        roomRate?: string,
+        roomTax?: string,
+        noShow?: boolean,
+        advancedDeposit?: boolean,
+        fireSafe?: boolean,
+        propertyPhone?: string,
+        additionalCharges?: {
+          kind: GIFT_SHOP | LAUNDRY | MINI_BAR | OTHER | RESTAURANT | TELEPHONE,
+          amount: string
+        }[]
+      },
+      cruise?: {
+        travelPackage: CAR | FLIGHT | FLIGHT_AND_CAR | OTHER,
+        lodgingCheckInDate?: string,
+        lodgingCheckOutDate?: string,
+        departureDate?: string,
+        lodgingName?: string
+      },
+      flight?: {
+        passengerFirstName?: string,
+        passengerLastName?: string,
+        passengerMiddleInitial?: string,
+        passengerTitle?: string,
+        dateOfBirth?: string,
+        countryCode?: string,
+        issuedDate?: string,
+        travelAgencyName?: string,
+        travelAgencyCode?: string,
+        ticketNumber?: string,
+        issuingCarrierCode?: string,
+        customerCode?: string,
+        fareAmount?: string,
+        feeAmount?: string,
+        taxAmount?: string,
+        restrictedTicket: boolean,
+        arrivalDate?: string,
+        ticketIssuerAddress?: {
+          company?: string,
+          streetAddress?: string,
+          addressLine1?: string,
+          extendedAddress?: string,
+          addressLine2?: string,
+          firstName?: string,
+          lastName?: string,
+          locality?: string,
+          adminArea2?: string,
+          region?: string,
+          adminArea1?: string,
+          postalCode?: string,
+          countryCode?: string,
+          phone?: {
+            countryPhoneCode: string,
+            phoneNumber: string,
+            extensionNumber?: string
+          }
+        },
+        legs?: {
+          conjunctionTicket?: string,
+          exchangeTicket?: string,
+          couponNumber?: string,
+          serviceClass?: string,
+          carrierCode?: string,
+          fareBasisCode?: string,
+          flightNumber?: string,
+          departureDate?: string,
+          departureAirportCode?: string,
+          departureTime?: string,
+          arrivalAirportCode?: string,
+          arrivalTime?: string,
+          stopoverPermitted?: boolean,
+          fareAmount?: string,
+          feeAmount?: string,
+          taxAmount?: string,
+          endorsementOrRestrictions?: string
+        }[]
+      }
+    },
+    acceptPartialAuthorization?: boolean,
+    paymentFacilitator?: {
+      id: string,
+      subMerchantDetails: {
+        id: string,
+        legalName: string,
+        taxId: string,
+        address: {
+          company?: string,
+          streetAddress?: string,
+          addressLine1?: string,
+          extendedAddress?: string,
+          addressLine2?: string,
+          firstName?: string,
+          lastName?: string,
+          locality?: string,
+          adminArea2?: string,
+          region?: string,
+          adminArea1?: string,
+          postalCode?: string,
+          countryCode?: string,
+          phone?: {
+            countryPhoneCode: string,
+            phoneNumber: string,
+            extensionNumber?: string
+          }
+        }
+      }
+    },
+    merchantCategoryCode?: any
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `transaction` | `object \| null` | No | A charge on a payment method. |
+| `billingAgreementWithPurchasePaymentMethod` | `object \| null` | No | Top-level field representing a payment method. |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  createdAt?: any | null,
+  merchantId?: string | null,
+  merchantAccountId?: string | null,
+  merchantName?: string | null,
+  orderId?: string | null,
+  purchaseOrderNumber?: string | null,
+  status?: string | null,
+  channel?: string | null,
+  source?: string | null,
+  scaExemptionRequested?: string | null,
+  discountAmount?: string | null,
+  surchargeAmount?: string | null,
+  retried?: boolean | null,
+  upcomingRetryDate?: string | null,
+  paymentInitiatedAt?: any | null,
+  processingMode?: string | null,
+  partiallyAuthorized?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billingAgreementWithPurchasePaymentMethod full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  usage?: string | null,
+  createdAt?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`paypalPayments.create`
+
+Set up a PayPal One-Time Payment for approval by a PayPal user. See [documentation](https://developer.paypal.com/braintree/docs/guides/paypal/checkout-with-paypal) for more information. Your account must be enabled for this feature.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.paypalPayments.create({
+	input: {
+		amount: { value: '12.34', currencyCode: 'USD' },
+		cancelUrl: 'https://example.com/callback',
+		intent: 'AUTHORIZE',
+		returnUrl: 'https://example.com/callback',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input field for creating a PayPal One-Time Payment. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  merchantAccountId?: string,
+  amount: {
+    value: string,
+    currencyCode: any
+  },
+  cancelUrl: any,
+  intent: AUTHORIZE | ORDER | SALE,
+  lineItems?: {
+    name: string,
+    quantity: number,
+    unitAmount: string,
+    type: CREDIT | DEBIT,
+    description?: string,
+    productCode?: string,
+    unitTaxAmount: string,
+    url?: any,
+    imageUrl?: any,
+    upc?: {
+      upcCode: string,
+      upcType: UPC_2 | UPC_5 | UPC_A | UPC_B | UPC_C | UPC_D | UPC_E
+    }
+  }[],
+  offerPayLater?: boolean,
+  offerPayPalCredit?: boolean,
+  payerEmail?: any,
+  paypalRiskCorrelationId?: string,
+  paypalExperienceProfile?: {
+    brandName?: string,
+    landingPageType?: BILLING | DEFAULT | LOGIN,
+    locale?: any,
+    userAction?: COMMIT | CONTINUE,
+    contactPreference?: NO_CONTACT_INFO | RETAIN_CONTACT_INFO | UPDATE_CONTACT_INFO,
+    shippingPreference?: BUYER_SELECTS_ADDRESS | MERCHANT_PROVIDED_ADDRESS_LOCKED | NO_SHIPPING_ADDRESS
+  },
+  requestBillingAgreement?: boolean,
+  billingAgreementDescription?: string,
+  recipientEmail?: any,
+  returnUrl: any,
+  shippingAddress?: {
+    company?: string,
+    streetAddress?: string,
+    addressLine1?: string,
+    extendedAddress?: string,
+    addressLine2?: string,
+    firstName?: string,
+    lastName?: string,
+    locality?: string,
+    adminArea2?: string,
+    region?: string,
+    adminArea1?: string,
+    postalCode?: string,
+    countryCode?: string,
+    phone?: {
+      countryPhoneCode: string,
+      phoneNumber: string,
+      extensionNumber?: string
+    }
+  },
+  shippingOptions?: {
+    amount: {
+      value: string,
+      currencyCode: any
+    },
+    id: string,
+    description: string,
+    selected: boolean,
+    type: PICKUP | SHIPPING
+  }[],
+  shippingCallbackUrl?: any,
+  customerSessionId?: string,
+  appSwitchContext?: {
+    nativeApp?: {
+      osType?: ANDROID | IOS | OTHER,
+      osVersion?: string,
+      returnAppUrl?: any,
+      cancelAppUrl?: any,
+      fallbackUrlScheme?: string
+    },
+    mobileWeb?: {
+      buyerUserAgent?: string,
+      returnFlow?: AUTO | MANUAL
+    }
+  },
+  amountBreakDown?: {
+    itemTotal?: string,
+    shipping?: string,
+    handling?: string,
+    taxTotal?: string,
+    insurance?: string,
+    shippingDiscount?: string,
+    discount?: string
+  },
+  recurringBillingPlan?: {
+    planType: INSTALLMENT | RECURRING | SUBSCRIPTION | UNSCHEDULED,
+    planMetadata?: {
+      name?: string,
+      product?: {
+        description?: string,
+        quantity?: number,
+        price?: string
+      },
+      billingCycles: {
+        trial?: boolean,
+        pricingScheme?: {
+          pricingModel?: AUTO_RELOAD | FIXED | VARIABLE,
+          price?: string,
+          reloadThresholdAmount?: string
+        },
+        frequencyInterval?: {
+          billingFrequencyUnit?: DAY | MONTH | WEEK | YEAR,
+          billingFrequency?: number
+        },
+        billingCycleSequence: number,
+        startDate?: string,
+        numberOfExecutions?: number
+      }[],
+      oneTimeCharges?: {
+        oneTimeFeeAmount?: string,
+        shippingAmount?: string
+      },
+      totalAmount: string,
+      taxAmount?: string,
+      currencyCode: any
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `approvalUrl` | `any \| null` | No | The URL for getting user approval of the PayPal payment. |
+| `paymentId` | `string \| null` | No | The PayPal payment ID / order ID. |
+| `launchPayPalApp` | `boolean \| null` | No | Indicates app switch eligibility. |
+
+
+
+---
+
+## tokenize
+
+`paypalPayments.tokenize`
+
+Tokenize PayPal One-Time Payment and return a payload that includes a single-use payment method.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.paypalPayments.tokenize({
+	input: {
+		paypalOneTimePayment: { payerId: 'PAYER9CVN4UX26', paymentId: 'PAYID-MJDY6TQNB919PW07' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Top-level input fields for tokenizing a PayPal account. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  merchantAccountId?: string,
+  paypalOneTimePayment: {
+    payerId: string,
+    paymentId: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `paymentMethod` | `object \| null` | No | Top-level field representing a payment method. |
+
+<AccordionGroup>
+<Accordion title="paymentMethod full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  usage?: string | null,
+  createdAt?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`paypalPayments.update`
+
+Update a PayPal one-time payment with revised amount, line items, and shipping details.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.braintree.api.paypalPayments.update({
+	input: { paymentMethodId: 'cGF5bWVudG1ldGhvZF8xMjM0NTY' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Input fields for updating a PayPal one-time payment. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  clientMutationId?: string,
+  paymentMethodId: string,
+  amount?: {
+    value: string,
+    currencyCode: any
+  },
+  amountBreakdown?: {
+    itemTotal?: string,
+    shipping?: string,
+    handling?: string,
+    taxTotal?: string,
+    insurance?: string,
+    shippingDiscount?: string,
+    discount?: string
+  },
+  lineItems?: {
+    name: string,
+    quantity: number,
+    unitAmount: string,
+    type: CREDIT | DEBIT,
+    description?: string,
+    productCode?: string,
+    unitTaxAmount: string,
+    url?: any,
+    imageUrl?: any,
+    upc?: {
+      upcCode: string,
+      upcType: UPC_2 | UPC_5 | UPC_A | UPC_B | UPC_C | UPC_D | UPC_E
+    }
+  }[],
+  shippingOptions?: {
+    amount: {
+      value: string,
+      currencyCode: any
+    },
+    id: string,
+    description: string,
+    selected: boolean,
+    type: PICKUP | SHIPPING
+  }[],
+  shippingAddress?: {
+    company?: string,
+    streetAddress?: string,
+    addressLine1?: string,
+    extendedAddress?: string,
+    addressLine2?: string,
+    firstName?: string,
+    lastName?: string,
+    locality?: string,
+    adminArea2?: string,
+    region?: string,
+    adminArea1?: string,
+    postalCode?: string,
+    countryCode?: string,
+    phone?: {
+      countryPhoneCode: string,
+      phoneNumber: string,
+      extensionNumber?: string
+    }
+  },
+  customField?: string,
+  description?: string,
+  orderId?: string,
+  payeeEmail?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `clientMutationId` | `string \| null` | No | An identifier used to reconcile requests and responses. 255 characters maximum. |
+| `paymentMethod` | `object \| null` | No | Top-level field representing a payment method. |
+
+<AccordionGroup>
+<Accordion title="paymentMethod full type">
+
+```text
+{
+  id?: string | null,
+  legacyId?: string | null,
+  usage?: string | null,
+  createdAt?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

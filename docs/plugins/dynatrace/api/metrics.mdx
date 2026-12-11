@@ -1,0 +1,423 @@
+---
+title: "Dynatrace API: Metrics"
+sidebarTitle: "Metrics"
+description: "Dynatrace API reference for Metrics: 6 `dynatrace.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dynatrace API reference](/plugins/dynatrace/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`metrics.delete`
+
+An ingested metric (DELETE /api/v2/metrics/&#123;metricKey&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dynatrace.api.metrics.delete({ metricKey: 'custom.checkout.latency' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metricKey` | `string` | Yes | The key of the required metric. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Dynatrace accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteMany
+
+`metrics.deleteMany`
+
+Ingested metrics (DELETE /api/v2/metrics).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dynatrace.api.metrics.deleteMany({ metricSelector: 'custom.checkout.*', minUnusedDays: 90 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metricSelector` | `string` | Yes | Selects metrics to be considered for deletion. You can select a full set of related metrics by using a trailing asterisk (*) wildcard. For example, airflow_* selects all custom airflow metrics, * selects all custom metrics. |
+| `minUnusedDays` | `number` | Yes | The number of days since the metric was last used. Must be between 30 and 1825 (5 years). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Dynatrace accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`metrics.get`
+
+Metric descriptor (GET /api/v2/metrics/&#123;metricKey&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.dynatrace.api.metrics.get({ metricKey: 'builtin:host.cpu.usage' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metricKey` | `string` | Yes | The key of the required metric. You can set additional transformation operators, separated by a colon (:). See Metrics selector transformations﻿ in Dynatrace Documentation for additional information on available result transformations and syntax. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `aggregationTypes` | `string[] \| null` | No | The list of allowed aggregations for this metric.The element can hold these valuesautoavgcountmaxmedianminpercentilesumvalue |
+| `billable` | `boolean \| null` | No | If truethe usage of metric is billable. Metric expressions﻿ don't return this field. |
+| `created` | `number \| null` | No | The timestamp of metric creation. Built-in metrics and metric expressions have the value of null. |
+| `dduBillable` | `boolean \| null` | No | If true the usage of metric consumes Davis data units﻿. Deprecated and always false for Dynatrace Platform Subscription. Superseded by isBillable. Metric expressions﻿ don't return this field. |
+| `defaultAggregation` | `object \| null` | No | — |
+| `description` | `string \| null` | No | A short description of the metric. |
+| `dimensionCardinalities` | `object[] \| null` | No | The cardinalities of MINT metric dimensions. |
+| `dimensionDefinitions` | `object[] \| null` | No | The fine metric division (for example, process group and process ID for some process-related metric). For ingested metrics﻿, dimensions that doesn't have have any data within the last 15 days are omitted. |
+| `displayName` | `string \| null` | No | The name of the metric in the user interface. |
+| `entityType` | `string[] \| null` | No | List of admissible primary entity types for this metric. Can be used for the type predicate in the entitySelector. |
+| `impactRelevant` | `boolean \| null` | No | The metric is (true) or is not (false) impact relevant. An impact-relevant metric is highly dependent on other metrics and changes because an underlying root-cause metric has changed. Metric expressions﻿ don't return this field. |
+| `lastWritten` | `number \| null` | No | The timestamp when the metric was last written. Has the value of null for metric expressions or if the data has never been written. |
+| `latency` | `number \| null` | No | The latency of the metric, in minutes. The latency is the expected reporting delay (for example, caused by constraints of cloud vendors or other third-party data sources) between the observation of a metric data point and its availability in Dynatrace. The allowed value range is from 1 to 60 minutes. Metric expressions﻿ don't return this field. |
+| `maximumValue` | `number \| null` | No | The maximum allowed value of the metric. Metric expressions﻿ don't return this field. |
+| `metricId` | `string \| null` | No | The fully qualified key of the metric. If a transformation has been used it is reflected in the metric key. |
+| `metricSelector` | `string \| null` | No | The metric selector that is used when querying a func: metric. |
+| `metricValueType` | `object \| null` | No | — |
+| `minimumValue` | `number \| null` | No | The minimum allowed value of the metric. Metric expressions﻿ don't return this field. |
+| `resolutionInfSupported` | `boolean \| null` | No | If 'true', resolution=Inf can be applied to the metric query. |
+| `rootCauseRelevant` | `boolean \| null` | No | The metric is (true) or is not (false) root cause relevant. A root-cause relevant metric represents a strong indicator for a faulty component. Metric expressions﻿ don't return this field. |
+| `scalar` | `boolean \| null` | No | Indicates whether the metric expression resolves to a scalar (true) or to a series (false). A scalar result always contains one data point. The amount of data points in a series result depends on the resolution you're using. |
+| `tags` | `string[] \| null` | No | The tags applied to the metric. Metric expressions﻿ don't return this field. |
+| `transformations` | `string[] \| null` | No | Transform operators that could be appended to the current transformation list.The element can hold these valuesasGaugeasHistogramdefaultdeltaevaluateModelfilterfoldhistogramlastlastReallimitmergenamesparentspartitionraterollupsetUnitsmoothsortsplitBytimeshifttoUnit |
+| `unit` | `string \| null` | No | The unit of the metric. |
+| `unitDisplayFormat` | `string \| null` | No | The raw value is stored in bits or bytes. The user interface can display it in these numeral systems: Binary: 1 MiB = 1024 KiB = 1,048,576 bytes Decimal: 1 MB = 1000 kB = 1,000,000 bytes If not set, the decimal system is used. Metric expressions﻿ don't return this field.The element can hold these valuesbinarydecimal |
+| `warnings` | `string[] \| null` | No | A list of potential warnings that affect this ID. For example deprecated feature usage etc. |
+
+<AccordionGroup>
+<Accordion title="defaultAggregation full type">
+
+```text
+{
+  parameter?: number | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dimensionCardinalities full type">
+
+```text
+{
+  estimate?: number | null,
+  key?: string | null,
+  relative?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dimensionDefinitions full type">
+
+```text
+{
+  displayName?: string | null,
+  index?: number | null,
+  key?: string | null,
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metricValueType full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ingest
+
+`metrics.ingest`
+
+Ingest data points (POST /api/v2/metrics/ingest).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dynatrace.api.metrics.ingest({ body: 'custom.checkout.request_count,service=checkout count,delta=1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `error` | `object \| null` | No | — |
+| `linesInvalid` | `number \| null` | No | — |
+| `linesOk` | `number \| null` | No | — |
+| `warnings` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: number | null,
+  invalidLines?: {
+    error?: string | null,
+    line?: number | null
+  }[] | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  changedMetricKeys?: {
+    line?: number | null,
+    warning?: string | null
+  }[] | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`metrics.list`
+
+Metrics (GET /api/v2/metrics).
+
+**Risk:** `read`
+
+```ts
+await corsair.dynatrace.api.metrics.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageKey` | `string` | No | The cursor for the next page of results. You can find it in the nextPageKey field of the previous response. The first page is always returned if you don't specify the nextPageKey query parameter. When the nextPageKey is set to obtain subsequent pages, you must omit all other query parameters. |
+| `pageSize` | `number` | No | The amount of metric schemata in a single response payload. The maximal allowed page size is 500. If not set, 100 is used. If a value higher than 500 is used, only 500 results per page are returned. |
+| `metricSelector` | `string` | No | Selects metrics for the query by their keys. You can specify multiple metric keys separated by commas (for example, metrickey1,metrickey2). To select multiple metrics belonging to the same parent, list the last part of the required metric keys in parentheses, separated by commas, while keeping the common part untouched. For example, to list the builtin:host.cpu.idle and builtin:host.cpu.user metric, write: builtin:host.cpu.(idle,user). You can select a full set of related metrics by using a trailing asterisk (*) wildcard. For example, builtin:host.* selects all host-based metrics and builtin:* selects all Dynatrace-provided metrics. You can set additional transformation operators, separated by a colon (:). See Metrics selector transformations﻿ in Dynatrace Documentation for additional information on available result transformations and syntax. Only aggregation, merge, parents, and splitBy transformations are supported by this endpoint. If the metric key contains any symbols you must quote (") the key. The following characters inside of a quoted metric key must be escaped with a tilde (~): Quotes (")Tildes (~) For example, to query the metric with the key of ext:selfmonitoring.jmx.Agents: Type "APACHE" you must specify this selector: "ext:selfmonitoring.jmx.Agents: Type ~"APACHE~"" To find metrics based on a search term, rather than metricId, use the text query parameter instead of this one. |
+| `text` | `string` | No | Metric registry search term. Only show metrics that contain the term in their key, display name, or description. Use the metricSelector parameter instead of this one to select a complete metric hierarchy instead of doing a text-based search. |
+| `fields` | `string` | No | Defines the list of metric properties included in the response. metricId is always included in the result. The following additional properties are available: displayName: The name of the metric in the user interface. Enabled by default.description: A short description of the metric. Enabled by default.unit: The unit of the metric. Enabled by default.tags: The tags of the metric. dduBillable: An indicator whether the usage of metric consumes Davis data units﻿. Deprecated and always false for Dynatrace Platform Subscription. Superseded by billable.billable: An indicator whether the usage of metric is billable. created: The timestamp (UTC milliseconds) when the metrics has been created.lastWritten: The timestamp (UTC milliseconds) when metric data points have been written for the last time.aggregationTypes: The list of allowed aggregations for the metric. Note that it may be different after a transformation﻿ is applied.defaultAggregation: The default aggregation of the metric. It is used when no aggregation is specified or the :auto transformation is set.dimensionDefinitions: The fine metric division (for example, process group and process ID for some process-related metric).transformations: A list of transformations﻿ that can be applied to the metric.entityType: A list of entity types supported by the metric.minimumValue: The minimum allowed value of the metric.maximumValue: The maximum allowed value of the metric.rootCauseRelevant: Whether (true or false) the metric is related to a root cause of a problem. A root-cause relevant metric represents a strong indicator for a faulty component.impactRelevant: Whether (true or false) the metric is relevant to a problem's impact. An impact-relevant metric is highly dependent on other metrics and changes because an underlying root-cause metric has changed.metricValueType: The type of the metric's value. You have these options: score: A score metric is a metric where high values indicate a good situation, while low values indicate trouble. An example of such a metric is a success rate.error: An error metric is a metric where high values indicate trouble, while low values indicate a good situation. An example of such a metric is an error count. latency: The latency of the metric, in minutes. The latency is the expected reporting delay (for example, caused by constraints of cloud vendors or other third-party data sources) between the observation of a metric data point and its availability in Dynatrace. The allowed value range is from 1 to 60 minutes.metricSelector: The underlying metric selector used by a func: metric.scalar: Indicates whether the metric expression resolves to a scalar (true) or to a series (false). A scalar result always contains one data point. The amount of data points in a series result depends on the resolution you're using.resolutionInfSupported: If true, resolution=Inf can be applied to the metric query.unitDisplayFormat: The numeral system used to display byte/bit values. Can be binary (1 MiB = 1024 KiB) or decimal (1 MB = 1000 kB).exported: Indicates whether the metric has been exported to Grail.dimensionCardinalities: Cardinality statistics for each dimension of a MINT metric, including the estimated number of unique values and relative percentage. To add properties, list them with leading plus +. To exclude default properties, list them with leading minus -. To specify several properties, join them with a comma (for example fields=+aggregationTypes,-description). If you specify just one property, the response contains the metric key and the specified property. To return metric keys only, specify metricId here. |
+| `writtenSince` | `string` | No | Filters the resulted set of metrics to those that have data points within the specified timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years |
+| `writtenSinceMode` | `string` | No | Controls how the writtenSince filter is applied. INCLUDE: Includes only metrics that have been written since the specified writtenSince timestamp (filters out metrics not written since then).EXCLUDE: Excludes metrics that have been written since the specified writtenSince timestamp (only returns metrics not written since then). If not specified, the default is INCLUDE. |
+| `metadataSelector` | `string` | No | The metadata scope of the query. Only metrics with specified properties are included to the response. You can set one or more of the following criteria. Values are case-sensitive and the EQUALS operator is used. If several values are specified, the OR logic applies. unit("unit-1","unit-2") tags("tag-1","tag-2") dimensionKey("dimkey-1","dimkey-2"). The filtering applies only to dimensions that were written within the last 14 days. custom("true"). "true" to include only user-defined metrics metrics (without namespace or with ext:, calc:, func:, appmon:), "false" to filter them out. exported("true"). "true" to include only exported metrics, "false" to filter them out. To set several criteria, separate them with a comma (,). For example, tags("feature","cloud"),unit("Percent"),dimensionKey("location"),custom("true"). Only results matching all criteria are included in response. For example, to list metrics that have the tags feature AND cloud with a unit of Percent OR MegaByte AND a dimension with a dimension key location, use this metadataSelector: tags("feature"),unit("Percent","MegaByte"),tags("cloud"),dimensionKey("location"). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metrics` | `object[] \| null` | No | A list of metric along with their descriptors |
+| `nextPageKey` | `string \| null` | No | The cursor for the next page of results. Has the value of null on the last page. Use it in the nextPageKey query parameter to obtain subsequent pages of the result. |
+| `totalCount` | `number \| null` | No | The estimated number of metrics in the result. |
+| `warnings` | `string[] \| null` | No | A list of potential warnings about the query. For example deprecated feature usage etc. |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  aggregationTypes?: string[] | null,
+  billable?: boolean | null,
+  created?: number | null,
+  dduBillable?: boolean | null,
+  defaultAggregation?: {
+    parameter?: number | null,
+    type?: string | null
+  } | null,
+  description?: string | null,
+  dimensionCardinalities?: {
+    estimate?: number | null,
+    key?: string | null,
+    relative?: number | null
+  }[] | null,
+  dimensionDefinitions?: {
+    displayName?: string | null,
+    index?: number | null,
+    key?: string | null,
+    name?: string | null,
+    type?: string | null
+  }[] | null,
+  displayName?: string | null,
+  entityType?: string[] | null,
+  impactRelevant?: boolean | null,
+  lastWritten?: number | null,
+  latency?: number | null,
+  maximumValue?: number | null,
+  metricId?: string | null,
+  metricSelector?: string | null,
+  metricValueType?: {
+    type?: string | null
+  } | null,
+  minimumValue?: number | null,
+  resolutionInfSupported?: boolean | null,
+  rootCauseRelevant?: boolean | null,
+  scalar?: boolean | null,
+  tags?: string[] | null,
+  transformations?: string[] | null,
+  unit?: string | null,
+  unitDisplayFormat?: string | null,
+  warnings?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`metrics.query`
+
+Metric data points (GET /api/v2/metrics/query).
+
+**Risk:** `read`
+
+```ts
+await corsair.dynatrace.api.metrics.query({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metricSelector` | `string` | No | Selects metrics for the query by their keys. You can select up to 10 metrics for one query. You can specify multiple metric keys separated by commas (for example, metrickey1,metrickey2). To select multiple metrics belonging to the same parent, list the last part of the required metric keys in parentheses, separated by commas, while keeping the common part untouched. For example, to list the builtin:host.cpu.idle and builtin:host.cpu.user metric, write: builtin:host.cpu.(idle,user). If the metric key contains any symbols you must quote (") the key. The following characters inside of a quoted metric key must be escaped with a tilde (~): Quotes (")Tildes (~) For example, to query the metric with the key of ext:selfmonitoring.jmx.Agents: Type "APACHE" you must specify this selector: "ext:selfmonitoring.jmx.Agents: Type ~"APACHE~"" You can set additional transformation operators, separated by a colon (:). See Metrics selector transformations﻿ in Dynatrace Documentation for additional information on available result transformations and syntax. |
+| `resolution` | `string` | No | The desired resolution of data points. You can use one of the following options: The desired amount of data points. This is the default option. This is a reference number of points, which is not necessarily equal to the number of the returned data points.The desired timespan between data points. This is a reference timespan, which is not necessarily equal to the returned timespan. To use this option, specify the unit of the timespan. Valid units for the timespan are: m: minutesh: hoursd: daysw: weeksM: monthsq: quartersy: years If not set, the default is 120 data points. For example: Get data points which are 10 minutes apart: resolution=10mGet data points which are 3 weeks apart: resolution=3w You can also specify multiple resolutions for a single query using index-based formatting. This allows each metric expression in a multi-expression selector to have its own resolution. Use the format: &lt;index&gt;:&lt;resolution&gt;(,&lt;index&gt;:&lt;resolution&gt;)* Where: index is the zero-based position of the metric expression in the metricSelector list.resolution is either a number of data points (e.g., 120) or a timespan with a unit (e.g., 10m, 3w). If a resolution is not specified for a given index, the default of 120 data points is applied. Examples: resolution=0:Inf → First metric uses resolution Inf, second metric uses default (120 data points).resolution=0:Inf,1:10 → First metric uses Inf, second metric uses 10 data points.resolution=Inf → All metrics use resolution Inf. Note: If multiple resolutions are used, the resolution field in the response is the smallest resolution. |
+| `from` | `string` | No | The start of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the relative timeframe of two hours is used (now-2h). |
+| `to` | `string` | No | The end of the requested timeframe. You can use one of the following formats: Timestamp in UTC milliseconds.Human-readable format of 2021-01-25T05:57:01.123+01:00. If no time zone is specified, UTC is used. You can use a space character instead of the T. Seconds and fractions of a second are optional.Relative timeframe, back from now. The format is now-NU/A, where N is the amount of time, U is the unit of time, and A is an alignment. The alignment rounds all the smaller values to the nearest zero in the past. For example, now-1y/w is one year back, aligned by a week. You can also specify relative timeframe without an alignment: now-NU. Supported time units for the relative timeframe are: m: minutesh: hoursd: daysw: weeksM: monthsy: years If not set, the current timestamp is used. |
+| `entitySelector` | `string` | No | Specifies the entity scope of the query. Only data points delivered by matched entities are included in response. You must set one of these criteria: Entity type: type("TYPE")Dynatrace entity ID: entityId("id"). You can specify several IDs, separated by a comma (entityId("id-1","id-2")). All requested entities must be of the same type. You can add one or more of the following criteria. Values are case-sensitive and the EQUALS operator is used unless otherwise specified. Tag: tag("value"). Tags in [context]key:value, key:value, and value formats are detected and parsed automatically. Any colons (:) that are part of the key or value must be escaped with a backslash(\\). Otherwise, it will be interpreted as the separator between the key and the value. All tag values are case-sensitive.Management zone ID: mzId(123)Management zone name: mzName("value")Entity name: entityName.equals: performs a non-casesensitive EQUALS query.entityName.startsWith: changes the operator to BEGINS WITH.entityName.in: enables you to provide multiple values. The EQUALS operator applies.caseSensitive(entityName.equals("value")): takes any entity name criterion as an argument and makes the value case-sensitive. Health state (HEALTHY,UNHEALTHY): healthState("HEALTHY")First seen timestamp: firstSeenTms.&lt;operator&gt;(now-3h). Use any timestamp format from the from/to parameters. The following operators are available: lte: earlier than or at the specified timelt: earlier than the specified timegte: later than or at the specified timegt: later than the specified time Entity attribute: &lt;attribute&gt;("value1","value2") and &lt;attribute&gt;.exists(). To fetch the list of available attributes, execute the GET entity type﻿ request and check the properties field of the response.Relationships: fromRelationships.&lt;relationshipName&gt;() and toRelationships.&lt;relationshipName&gt;(). This criterion takes an entity selector as an attribute. To fetch the list of available relationships, execute the GET entity type﻿ request and check the fromRelationships and toRelationships fields.Negation: not(&lt;criterion&gt;). Inverts any criterion except for type. For more information, see Entity selector﻿ in Dynatrace Documentation. To set several criteria, separate them with a comma (,). For example, type("HOST"),healthState("HEALTHY"). Only results matching all criteria are included in the response. The maximum string length is 2,000 characters. Use the GET /metrics/&#123;metricId&#125;﻿ call to fetch the list of possible entity types for your metric. To set a universal scope matching all entities, omit this parameter. |
+| `mzSelector` | `string` | No | The management zone scope of the query. Only metrics data relating to the specified management zones are included to the response. You can set one or more of the following criteria. Values are case-sensitive and the EQUALS operator is used. If several values are specified, the OR logic applies. mzId(123,456)mzName("name-1","name-2") To set several criteria, separate them with a comma (,). For example, mzName("name-1","name-2"),mzId(1234). Only results matching all of the criteria are included in the response.For example, to list metrics that have the id 123 OR 234 AND the name name-1 OR name-2, use this mzSelector: `mzId(123,234),mzName("name-1","name-2"). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageKey` | `string \| null` | No | Deprecated. This field is returned for compatibility reasons. It always has the value of null. |
+| `resolution` | `string \| null` | No | The timeslot resolution in the result. |
+| `result` | `object[] \| null` | No | A list of metrics and their data points. |
+| `totalCount` | `number \| null` | No | The total number of primary entities in the result. Has the 0 value if none of the requested metrics is suitable for pagination. |
+| `warnings` | `string[] \| null` | No | A list of warnings |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  appliedOptionalFilters?: {
+    appliedTo?: string[] | null,
+    filter?: {
+      operands?: {
+        operands?: (recursive)[] | null,
+        referenceInvocation?: {
+          args?: string[] | null,
+          function?: string | null
+        } | null,
+        referenceString?: string | null,
+        referenceValue?: number | null,
+        rollup?: {
+          parameter?: number | null,
+          type?: string | null
+        } | null,
+        targetDimension?: string | null,
+        targetDimensions?: string[] | null,
+        type?: string | null
+      }[] | null,
+      referenceInvocation?: {
+        args?: string[] | null,
+        function?: string | null
+      } | null,
+      referenceString?: string | null,
+      referenceValue?: number | null,
+      rollup?: {
+        parameter?: number | null,
+        type?: string | null
+      } | null,
+      targetDimension?: string | null,
+      targetDimensions?: string[] | null,
+      type?: string | null
+    } | null
+  }[] | null,
+  data?: {
+    dimensionMap?: {
+    } | null,
+    dimensions?: (string | null)[] | null,
+    timestamps?: number[] | null,
+    values?: (number | null)[] | null
+  }[] | null,
+  dataPointCountRatio?: number | null,
+  dimensionCountRatio?: number | null,
+  dql?: {
+    message?: string | null,
+    query?: string | null,
+    status?: string | null
+  } | null,
+  metricId?: string | null,
+  warnings?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
