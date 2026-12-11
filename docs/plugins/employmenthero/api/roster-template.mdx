@@ -1,0 +1,251 @@
+---
+title: "Employment Hero API: Roster Template"
+sidebarTitle: "Roster Template"
+description: "Employment Hero API reference for Roster Template: 5 `employmenthero.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Employment Hero API reference](/plugins/employmenthero/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## apply
+
+`rosterTemplate.apply`
+
+Apply.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.rosterTemplate.apply({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', id: 'ba967883-a3db-44a0-b807-bfac746599f7', start_date: '2024-02-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | ID of the organisation |
+| `id` | `string` | Yes | ID of the roster template to apply |
+| `start_date` | `string` | Yes | The date the template shifts are applied from, in `YYYY-MM-DD` format |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    job_id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`rosterTemplate.create`
+
+Roster Templates.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.rosterTemplate.create({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	name: 'Standard week',
+	description: 'Default roster used for the main store',
+	start_date_time: '2024-01-01T00:00:00Z',
+	end_date_time: '2024-01-08T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | ID of the organisation |
+| `name` | `string` | Yes | Name of the roster template. Must be unique within the organisation |
+| `description` | `string` | No | Description of the roster template |
+| `start_date_time` | `string` | Yes | Start of the date range to take the shift snapshot from, in local time at the work location (not converted to UTC) |
+| `end_date_time` | `string` | Yes | End of the date range to take the shift snapshot from, in local time at the work location (not converted to UTC). Must not be before `start_date_time`, and the date range must not exceed one month and one day |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`rosterTemplate.delete`
+
+Delete roster template.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.employmenthero.api.rosterTemplate.delete({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | ID of the organisation |
+| `id` | `string` | Yes | ID of the roster template to delete |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`rosterTemplate.get`
+
+Get roster template.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.rosterTemplate.get({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', job_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | ID of the organisation |
+| `job_id` | `string` | Yes | ID of the apply job, returned by the Apply Roster Template API |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    status?: string | null,
+    shifts_created_count?: number | null | null,
+    error?: {
+      message?: string | null,
+      reason?: string | null | null
+    } | null | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`rosterTemplate.list`
+
+Roster Templates. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.rosterTemplate.list({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | ID of the organisation |
+| `view_mode` | `daily \| weekly \| fortnightly \| four_weeks` | No | If set, only templates whose period length matches the view mode are returned |
+| `page_index` | `number` | No | Current page index |
+| `item_per_page` | `number` | No | Number of items per page |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      time_cost?: number | null,
+      shift_count?: number | null,
+      staff_count?: number | null,
+      work_sites?: string[] | null,
+      positions?: string[] | null,
+      locations?: string[] | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: number | null,
+    total_pages?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

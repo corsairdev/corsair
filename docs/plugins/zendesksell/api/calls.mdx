@@ -1,0 +1,404 @@
+---
+title: "Zendesk Sell API: Calls"
+sidebarTitle: "Calls"
+description: "Zendesk Sell API reference for Calls: 6 `zendesksell.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zendesk Sell API reference](/plugins/zendesksell/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`calls.create`
+
+Create a Call in the connected Sell account.
+
+**Risk:** `write`
+
+```ts
+await corsair.zendesksell.api.calls.create({
+	data: {
+		user_id: 1,
+		summary: 'Schedule another call.',
+		recording_url: 'https://{subdomain}.zendesk.com/sales/apis/voice/api/v1/recordings/15934235/recording.mp3',
+		outcome_id: 8,
+		duration: 115,
+		phone_number: '+44-208-1234567',
+		incoming: true,
+		missed: false,
+		resource_type: 'contact',
+		resource_id: 7,
+		associated_deal_ids: [12],
+		made_at: '2016-10-02T11:08:56Z',
+		external_id: 'a897658e-5e44-4477-9102-d576a2601284',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: number,
+  summary?: string,
+  recording_url?: string,
+  outcome_id?: number,
+  duration?: number,
+  phone_number: string,
+  incoming?: boolean,
+  missed?: boolean,
+  resource_type?: lead | contact,
+  resource_id?: number,
+  associated_deal_ids?: number[],
+  made_at?: string,
+  updated_at?: string,
+  external_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  associated_deal_ids?: number[] | null,
+  duration?: number | null,
+  external_id?: string | null,
+  id?: number | null,
+  incoming?: boolean | null,
+  made_at?: string | null,
+  missed?: boolean | null,
+  outcome_id?: number | null,
+  phone_number?: string | null,
+  resource_id?: number | null,
+  resource_type?: string | null,
+  summary?: string | null,
+  updated_at?: string | null,
+  user_id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`calls.delete`
+
+Delete an existing call. If the specified call does not exist, this query returns an error. This operation cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zendesksell.api.calls.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier of the call. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## downloadRecording
+
+`calls.downloadRecording`
+
+Download the audio for a recorded call using its numeric Sell call ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.zendesksell.api.calls.downloadRecording({ id: 140173744 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## get
+
+`calls.get`
+
+Returns a single call available to the user, according to the unique call ID provided. If the specified call does not exist, this query returns an error.
+
+**Risk:** `read`
+
+```ts
+await corsair.zendesksell.api.calls.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Unique identifier of the call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  associated_deal_ids?: number[] | null,
+  duration?: number | null,
+  external_id?: string | null,
+  id?: number | null,
+  incoming?: boolean | null,
+  made_at?: string | null,
+  missed?: boolean | null,
+  outcome_id?: number | null,
+  phone_number?: string | null,
+  resource_id?: number | null,
+  resource_type?: string | null,
+  summary?: string | null,
+  updated_at?: string | null,
+  user_id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`calls.list`
+
+Returns all calls available to the user, according to the parameters provided. Calls are always sorted by made_at in descending order.
+
+**Risk:** `read`
+
+```ts
+await corsair.zendesksell.api.calls.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number to start from. Page numbering starts at 1, and omitting the `page` parameter will return the first page. e.g. `?page=2` |
+| `per_page` | `number` | No | Number of records to return per page. Default limit is `25` and the maximum number that can be returned is `100`. e.g. `?per_page=20` |
+| `ids` | `string` | No | Comma-separated list of call IDs to be returned in request. e.g. `?ids=1,2,3` |
+| `resource_type` | `lead \| contact` | No | Name of the type of resource calls are attached to. Possible valies: `lead`, `contact`. e.g. `?resource_type=lead` |
+| `resource_id` | `number` | No | Unique identifier of the resource calls are attached to. e.g. `?associated_deal_id=12` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  data?: {
+    associated_deal_ids?: number[] | null,
+    duration?: number | null,
+    external_id?: string | null,
+    id?: number | null,
+    incoming?: boolean | null,
+    made_at?: string | null,
+    missed?: boolean | null,
+    outcome_id?: number | null,
+    phone_number?: string | null,
+    resource_id?: number | null,
+    resource_type?: string | null,
+    summary?: string | null,
+    updated_at?: string | null,
+    user_id?: number | null
+  } | null,
+  meta?: {
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null,
+  links?: {
+    self?: string | null,
+    next?: string | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`calls.update`
+
+Updates an existing call. For calls created using Sell Voice, you can only update the following properties: - summary - outcome_id - duration - phone_number - incoming - missed - made_at - external_id.
+
+**Risk:** `write`
+
+```ts
+await corsair.zendesksell.api.calls.update({
+	id: 1,
+	data: {
+		resource_type: 'contact',
+		resource_id: 12345,
+		summary: 'Schedule another call.',
+		outcome_id: 8,
+		duration: 115,
+		phone_number: '+44-208-1234567',
+		incoming: true,
+		missed: false,
+		made_at: '2016-10-02T11:08:56Z',
+		external_id: 'a897658e-5e44-4477-9102-d576a2601284',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  resource_type?: lead | contact | deal,
+  resource_id?: number,
+  recording_url?: string,
+  summary?: string,
+  outcome_id?: number,
+  duration?: number,
+  phone_number?: string,
+  incoming?: boolean,
+  missed?: boolean,
+  made_at?: string,
+  external_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  associated_deal_ids?: number[] | null,
+  duration?: number | null,
+  id?: number | null,
+  incoming?: boolean | null,
+  made_at?: string | null,
+  missed?: boolean | null,
+  outcome_id?: number | null,
+  phone_number?: string | null,
+  resource_id?: number | null,
+  resource_type?: string | null,
+  summary?: string | null,
+  updated_at?: string | null,
+  user_id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

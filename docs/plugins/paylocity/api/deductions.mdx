@@ -1,0 +1,265 @@
+---
+title: "Paylocity API: Deductions"
+sidebarTitle: "Deductions"
+description: "Paylocity API reference for Deductions: 4 `paylocity.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Paylocity API reference](/plugins/paylocity/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`deductions.delete`
+
+Delete Deduction API deletes an incorrect deduction from Paylocity Payroll/HR solution.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.paylocity.api.deductions.delete({
+	companyId: 'GC3456789',
+	employeeId: '12345',
+	deductionCode: '401K',
+	startDate: '2022-01-27',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The Paylocity Company Identifier. This is the unique value provided by Paylocity to each specific Payroll Entity. **Allowable Values:** 9 char max |
+| `employeeId` | `string` | Yes | The Paylocity Employee ID. This is a unique value per Paylocity Company ID. **Allowable Values:** 10 char max |
+| `deductionCode` | `string` | Yes | Deduction Code |
+| `startDate` | `string` | Yes | Start Date |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## list
+
+`deductions.list`
+
+Get All Deductions returns all deductions for the selected employee.
+
+**Risk:** `read`
+
+```ts
+await corsair.paylocity.api.deductions.list({ companyId: 'GC3456789', employeeId: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The Paylocity Company Identifier. This is the unique value provided by Paylocity to each specific Payroll Entity. **Allowable Values:** 9 char max |
+| `employeeId` | `string` | Yes | The Paylocity Employee ID. This is a unique value per Paylocity Company ID. **Allowable Values:** 10 char max |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  agency?: string | null,
+  annualMaximum?: number | null,
+  calcCode?: string | null,
+  caseNo?: string | null,
+  costCenter1?: string | null,
+  costCenter2?: string | null,
+  costCenter3?: string | null,
+  dcode?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  fipsCode?: string | null,
+  frequency?: string | null,
+  goal?: number | null,
+  isSelfInsuredPlan?: boolean | null,
+  loanFirstPaymentDate401K?: string | null,
+  loanIssueDate401K?: string | null,
+  loanNumber?: string | null,
+  maximum?: number | null,
+  medicalSupport?: boolean | null,
+  minimum?: number | null,
+  miscInfo?: string | null,
+  paidTowardsGoal?: number | null,
+  priority?: number | null,
+  rate?: number | null,
+  reportTerminated?: boolean | null,
+  startDate?: string | null,
+  stateAbbrev?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByCode
+
+`deductions.listByCode`
+
+Get Deduction for Deduction Code returns records for a specific deduction for the selected employee.
+
+**Risk:** `read`
+
+```ts
+await corsair.paylocity.api.deductions.listByCode({ companyId: 'GC3456789', employeeId: '12345', deductionCode: '401K' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | Yes | The Paylocity Company Identifier. This is the unique value provided by Paylocity to each specific Payroll Entity. **Allowable Values:** 9 char max |
+| `employeeId` | `string` | Yes | The Paylocity Employee ID. This is a unique value per Paylocity Company ID. **Allowable Values:** 10 char max |
+| `deductionCode` | `string` | Yes | Deduction Code |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  agency?: string | null,
+  annualMaximum?: number | null,
+  calcCode?: string | null,
+  caseNo?: string | null,
+  costCenter1?: string | null,
+  costCenter2?: string | null,
+  costCenter3?: string | null,
+  dcode?: string | null,
+  effectiveDate?: string | null,
+  endDate?: string | null,
+  fipsCode?: string | null,
+  frequency?: string | null,
+  goal?: number | null,
+  isSelfInsuredPlan?: boolean | null,
+  loanFirstPaymentDate401K?: string | null,
+  loanIssueDate401K?: string | null,
+  loanNumber?: string | null,
+  maximum?: number | null,
+  medicalSupport?: boolean | null,
+  minimum?: number | null,
+  miscInfo?: string | null,
+  paidTowardsGoal?: number | null,
+  priority?: number | null,
+  rate?: number | null,
+  reportTerminated?: boolean | null,
+  startDate?: string | null,
+  stateAbbrev?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upsert
+
+`deductions.upsert`
+
+Upsert Deduction API sends new or updated employee deduction information directly to Paylocity Payroll/HR solution.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.paylocity.api.deductions.upsert({
+	deduction: {
+		companyNumber: 'GC3456789',
+		employeeId: '12345',
+		dcode: '401K',
+		startDate: '2022-01-27',
+		calcCode: '%',
+		rate: 10,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deduction` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="deduction full type">
+
+```text
+{
+  agency?: string,
+  annualMaximum?: number,
+  calcCode?: string,
+  caseNo?: string,
+  companyNumber?: string,
+  costCenter1?: string,
+  costCenter2?: string,
+  costCenter3?: string,
+  dcode?: string,
+  effectiveDate?: string,
+  employeeId?: string,
+  endDate?: string,
+  fipsCode?: string,
+  frequency?: string,
+  goal?: number,
+  isSelfInsuredPlan?: boolean,
+  loanFirstPaymentDate401K?: string,
+  loanIssueDate401K?: string,
+  loanNumber?: string,
+  maximum?: number,
+  medicalSupport?: boolean,
+  minimum?: number,
+  miscInfo?: string,
+  paidTowardsGoal?: number,
+  priority?: number,
+  rate?: number,
+  reportTerminated?: boolean,
+  ssn?: string,
+  startDate?: string,
+  stateAbbrev?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---

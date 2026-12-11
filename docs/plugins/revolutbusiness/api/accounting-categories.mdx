@@ -1,0 +1,192 @@
+---
+title: "Revolut Business API: Accounting Categories"
+sidebarTitle: "Accounting Categories"
+description: "Revolut Business API reference for Accounting Categories: 5 `revolutbusiness.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Revolut Business API reference](/plugins/revolutbusiness/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`accountingCategories.create`
+
+Add a new accounting category to the list of accounting categories that can be assigned to your financial records, such as expenses. This operation is not supported for externally managed accounting categories (https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-accounting-categories#externally-managed-settings). For more details, see the guides: Manage accounting settings (https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-accounting-settings) and Manage accounting categories (https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-accounting-categories).
+
+**Risk:** `write`
+
+```ts
+await corsair.revolutbusiness.api.accountingCategories.create({ name: 'Transportation', code: '400', default_tax_rate_id: 'e6b84ddb-a127-466b-9a0a-501bda07773f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The full name for the accounting category. |
+| `code` | `string` | Yes | The code name for the accounting category. |
+| `default_tax_rate_id` | `string` | No | The ID of the default [tax rate](https://developer.revolut.com/docs/api/business#get-tax-rate) that should be applied to items in this accounting category unless overridden for a specific item. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the created resource. |
+
+
+
+---
+
+## delete
+
+`accountingCategories.delete`
+
+Delete a specific accounting category, based on its ID. This operation is not supported for externally managed accounting categories (https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-accounting-categories#externally-managed-settings). Once the accounting category is deleted, it will not be returned by the API or in the Revolut Business app, and: - You will not be able to assign it to new financial records (e.g. expenses). - Existing records assigned to this category that have not been completed will be marked as invalid, and you'll need to reassign them to another category. - Completed records will not be affected by the change. A successful response does not get any content in return. For more details, see the guides: Manage accounting settings (https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-accounting-settings) and Manage accounting categories (https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-accounting-categories).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.accountingCategories.delete({ accounting_category_id: '64a2d310-e2a0-43c2-872f-969098141ebb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounting_category_id` | `string` | Yes | The ID of the accounting category to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RevolutBusiness accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`accountingCategories.get`
+
+Get the details of a specific accounting category based on its ID. The details include the accounting category name, code, and default tax rate, as well as when the accounting category was added to your settings, and when it was last updated. For more details, see the guides: Manage accounting settings (https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-accounting-settings) and Manage accounting categories (https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-accounting-categories).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.accountingCategories.get({ accounting_category_id: '64a2d310-e2a0-43c2-872f-969098141ebb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounting_category_id` | `string` | Yes | The ID of the accounting category to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique ID of the accounting category. |
+| `name` | `string \| null` | No | The name of the accounting category. |
+| `code` | `string \| null` | No | The code of the accounting category. |
+| `created_at` | `string \| null` | No | The date and time the accounting category was created in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `updated_at` | `string \| null` | No | The date and time the accounting category was last updated in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+| `default_tax_rate_id` | `string \| null` | No | The ID of the default [tax rate](https://developer.revolut.com/docs/api/business#get-tax-rate) applied to items in this accounting category unless overridden for a specific item. |
+
+
+
+---
+
+## list
+
+`accountingCategories.list`
+
+Get available accounting categories based on the provided query criteria. The API returns a maximum of 500 accounting categories per request. The default page size is 100. The accounting categories are sorted by the `created_at` date in reverse chronological order, and they're paginated. The page size, that is, the maximum number of accounting categories returned per page is specified by the `limit` parameter. - If the number of results exceeds the page size, the response also returns a cursor for the next page under `next_page_token`. To get the next page of results, make a new request using that `next_page_token` value in `page_token`. - If the number of results is smaller than the page size, `next_page_token` is not returned. For more details, see the guides: Manage accounting settings (https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-accounting-settings) and Manage accounting categories (https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-accounting-categories).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.accountingCategories.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The page size, that is, the maximum number of items to return per page. |
+| `page_token` | `string` | No | An opaque cursor of up to 4096 characters, taken from `next_page_token` in a previous response. Used for pagination when the total number of results exceeds the maximum number per page. To get the next page of results, make a new request and set `page_token` to the `next_page_token` value returned in the previous response. Omit this parameter to fetch the first page. Keep paginating as long as the response contains `next_page_token`, even when a page is empty. :::note If there are no more results to fetch, `next_page_token` is not returned in the response. ::: |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null` | No | An opaque cursor for the next page. Omitted when no further pages exist. Keep paginating as long as the response contains `next_page_token`, even when a page is empty. |
+| `accounting_categories` | `object[] \| null` | No | The list of accounting categories. |
+
+<AccordionGroup>
+<Accordion title="accounting_categories full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  code?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  default_tax_rate_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`accountingCategories.update`
+
+Update settings for a specific accounting category, based on its ID. This operation is not supported for externally managed accounting categories (https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-accounting-categories#externally-managed-settings). For more details, see the guides: Manage accounting settings (https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-accounting-settings) and Manage accounting categories (https://developer.revolut.com/docs/guides/manage-accounts/accounting/manage-accounting-categories).
+
+**Risk:** `write`
+
+```ts
+await corsair.revolutbusiness.api.accountingCategories.update({
+	accounting_category_id: '64a2d310-e2a0-43c2-872f-969098141ebb',
+	name: 'Custom with tax rate',
+	code: '998',
+	default_tax_rate_id: 'e6b84ddb-a127-466b-9a0a-501bda07773f',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounting_category_id` | `string` | Yes | The ID of the accounting category to update. |
+| `name` | `string` | No | The new full name for the accounting category. |
+| `code` | `string` | No | The new code name for the accounting category. |
+| `default_tax_rate_id` | `string` | No | The ID of the new default [tax rate](https://developer.revolut.com/docs/api/business#get-tax-rate) that should be applied to items in this accounting category unless overridden for a specific item. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RevolutBusiness accepted the call; it answered with no body. |
+
+
+
+---

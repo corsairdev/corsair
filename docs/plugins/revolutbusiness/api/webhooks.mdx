@@ -1,0 +1,255 @@
+---
+title: "Revolut Business API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Revolut Business API reference for Webhooks: 7 `revolutbusiness.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Revolut Business API reference](/plugins/revolutbusiness/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create a new webhook to receive event notifications to the specified URL. Provide a list of event types that you want to subscribe to and a URL for the webhook. Only HTTPS URLs are supported. For more information, see the guides: About webhooks (https://developer.revolut.com/docs/guides/manage-accounts/webhooks/about-webhooks) and Manage webhooks (https://developer.revolut.com/docs/guides/manage-accounts/webhooks/manage-webhooks#create-a-webhook).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.webhooks.create({
+	url: 'https://www.example.com',
+	events: ['TransactionCreated', 'PayoutLinkCreated'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | A valid webhook URL to which to send event notifications. The supported protocol is `https`. |
+| `events` | `(TransactionCreated \| TransactionStateChanged \| PayoutLinkCreated \| PayoutLinkStateChanged)[]` | No | A list of event types to subscribe to. If you don't provide it, you're automatically subscribed to the [default event types](https://developer.revolut.com/docs/guides/manage-accounts/webhooks/about-webhooks#default-event-types). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the webhook. |
+| `url` | `string \| null` | No | The valid webhook URL that event notifications are sent to. The supported protocol is `https`. |
+| `events` | `string[] \| null` | No | The list of event types that you are subscribed to. |
+| `signing_secret` | `string \| null` | No | The signing secret for the webhook. |
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a specific webhook. A successful response does not get any content in return. For more information, see the guides: About webhooks (https://developer.revolut.com/docs/guides/manage-accounts/webhooks/about-webhooks) and Manage webhooks (https://developer.revolut.com/docs/guides/manage-accounts/webhooks/manage-webhooks#delete-a-webhook).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.webhooks.delete({ webhook_id: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | The ID of the webhook to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | RevolutBusiness accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get the information about a specific webhook by ID. For more information, see the guides: About webhooks (https://developer.revolut.com/docs/guides/manage-accounts/webhooks/about-webhooks) and Manage webhooks (https://developer.revolut.com/docs/guides/manage-accounts/webhooks/manage-webhooks#retrieve-a-specific-webhook).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.webhooks.get({ webhook_id: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | The ID of the webhook to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the webhook. |
+| `url` | `string \| null` | No | The valid webhook URL that event notifications are sent to. The supported protocol is `https`. |
+| `events` | `string[] \| null` | No | The list of event types that you are subscribed to. |
+| `signing_secret` | `string \| null` | No | The signing secret for the webhook. |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Get the list of all your existing webhooks and their details. For more information, see the guides: About webhooks (https://developer.revolut.com/docs/guides/manage-accounts/webhooks/about-webhooks) and Manage webhooks (https://developer.revolut.com/docs/guides/manage-accounts/webhooks/manage-webhooks#retrieve-a-list-of-webhooks).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  events?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFailedEvents
+
+`webhooks.listFailedEvents`
+
+Get the list of all your failed webhook events, or use the query parameters to filter the results. The events are sorted by the `created_at` date in reverse chronological order. The returned failed events are paginated. The maximum number of events returned per page is specified by the `limit` parameter. To get to the next page, make a new request and use the `created_at` date of the last event returned in the previous response. For more information, see the guides: About webhooks (https://developer.revolut.com/docs/guides/manage-accounts/webhooks/about-webhooks) and Manage webhooks (https://developer.revolut.com/docs/guides/manage-accounts/webhooks/manage-webhooks#retrieve-a-list-of-failed-webhook-events).
+
+**Risk:** `read`
+
+```ts
+await corsair.revolutbusiness.api.webhooks.listFailedEvents({ webhook_id: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | The ID of the webhook for which to get the failed events. |
+| `limit` | `number` | No | The maximum number of events returned per page. To get to the next page, make a new request and use the `created_at` date of the last event returned in the previous response as value for `created_before`. |
+| `created_before` | `string \| string` | No | Retrieves events with `created_at` &lt; `created_before`. Cannot be older than the current date minus 21 days. The default value is the current date and time at which you are calling the endpoint. Provided in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  webhook_id?: string | null,
+  webhook_url?: string | null,
+  payload?: {
+  } | null,
+  last_sent_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## rotateSecret
+
+`webhooks.rotateSecret`
+
+Rotate a signing secret for a specific webhook. For more information, see the guides: About webhooks (https://developer.revolut.com/docs/guides/manage-accounts/webhooks/about-webhooks) and Manage webhooks (https://developer.revolut.com/docs/guides/manage-accounts/webhooks/manage-webhooks#rotate-a-webhook-signing-secret).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.webhooks.rotateSecret({ webhook_id: '123e4567-e89b-12d3-a456-426614174000', expiration_period: 'PT1H' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | The ID of the webhook for which to rotate the secret. |
+| `expiration_period` | `string` | No | The expiration period for the signing secret in [ISO 8601 format](https://en.wikipedia.org/wiki/ISO_8601#Durations). If set, when you rotate the secret, it continues to be valid until the expiration period has passed. Otherwise, on rotation, the secret is invalidated immediately. The maximum value is 7 days from rotation. Maximum: `P7D` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the webhook. |
+| `url` | `string \| null` | No | The valid webhook URL that event notifications are sent to. The supported protocol is `https`. |
+| `events` | `string[] \| null` | No | The list of event types that you are subscribed to. |
+| `signing_secret` | `string \| null` | No | The signing secret for the webhook. |
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update an existing webhook. Change the URL to which event notifications are sent or the list of event types to be notified about. You must specify at least one of these two. The fields that you don't specify are not updated. For more information, see the guides: About webhooks (https://developer.revolut.com/docs/guides/manage-accounts/webhooks/about-webhooks) and Manage webhooks (https://developer.revolut.com/docs/guides/manage-accounts/webhooks/manage-webhooks#update-a-webhook).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.revolutbusiness.api.webhooks.update({ webhook_id: '123e4567-e89b-12d3-a456-426614174000', url: 'https://www.example.com/' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | The ID of the webhook to update. |
+| `url` | `string` | No | A valid webhook URL to which to send event notifications. The supported protocol is `https`. |
+| `events` | `(TransactionCreated \| TransactionStateChanged \| PayoutLinkCreated \| PayoutLinkStateChanged)[]` | No | A list of event types to subscribe to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the webhook. |
+| `url` | `string \| null` | No | The valid webhook URL that event notifications are sent to. The supported protocol is `https`. |
+| `events` | `string[] \| null` | No | The list of event types that you are subscribed to. |
+
+
+
+---

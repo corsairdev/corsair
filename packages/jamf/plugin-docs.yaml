@@ -1,0 +1,78 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Jamf's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Jamf Pro
+category: security
+domain: jamf.com
+description: "Inspect Apple device inventory and manage buildings, categories and departments in Jamf Pro."
+recommendedAuth: api_key
+factory:
+  note: Jamf Pro uses client credentials. For a named tenant, set instance_url, client_id and client_secret through the account keys API. Set instanceUrl on the factory to use it when the account has no stored instance_url. The default tenant can use factory clientId and clientSecret when neither credential is stored.
+overviewNote: |
+  Create an API Client and assign an API Role in Jamf Pro. Connect to your Jamf Cloud instance with its HTTPS origin, client ID and client secret. Corsair exchanges them for an access token and renews it before expiry. For named tenants store instance_url, client_id, and client_secret on the account. For the default tenant you can pass instanceUrl, clientId and clientSecret to the plugin factory.
+
+  A successful call with an empty response returns `{ ok: true, status }`. A write that succeeds but returns an unreadable response also returns that acknowledgement.
+
+  Computer inventory exposes selected General, Hardware, Operating System, Security and Group Memberships fields. Mobile-device responses contain inventory summaries. Credential material and user-account fields are omitted from inventory.
+
+  To receive JSON enrollment and inventory events, choose Header Authentication in Jamf Pro and configure the Authorization header with a Bearer secret. Give each Jamf webhook the name `<unique-account-prefix>-<event-type>`. Store the prefix as `webhook_name` and the secret as `webhook_secret` on that Corsair account. Use a self-hosted `processWebhook` receiver. Hub delivery needs Jamf support in Hub.
+examples:
+  read:
+    path: version.get
+    title: Get the Jamf Pro version
+    args: {}
+  write:
+    path: buildings.create
+    title: Add a building
+    args: {"name": "Apple Park", "city": "Cupertino"}
+apiExamples:
+  buildings.create:
+    args: {"name": "Apple Park", "city": "Cupertino"}
+  buildings.delete:
+    args: {"id": "1"}
+  buildings.deleteMany:
+    args: {"ids": ["1"]}
+  buildings.get:
+    args: {"id": "1"}
+  buildings.list:
+    args: {"page": 0, "page-size": 100, "sort": ["id:asc"]}
+  buildings.update:
+    args: {"id": "1", "name": "Apple Park", "city": "Cupertino"}
+  categories.create:
+    args: {"name": "The Best", "priority": 9}
+  categories.delete:
+    args: {"id": "1"}
+  categories.deleteMany:
+    args: {"ids": ["1"]}
+  categories.get:
+    args: {"id": "1"}
+  categories.list:
+    args: {"page": 0, "page-size": 100, "sort": ["id:asc"]}
+  categories.update:
+    args: {"id": "1", "name": "The Best", "priority": 9}
+  computers.get:
+    args: {"id": "1", "section": ["GENERAL"]}
+  computers.list:
+    args: {"page": 0, "page-size": 100, "section": ["GENERAL"]}
+  departments.create:
+    args: {"name": "Department of Redundancy Department"}
+  departments.delete:
+    args: {"id": "1"}
+  departments.deleteMany:
+    args: {"ids": ["1"]}
+  departments.get:
+    args: {"id": "1"}
+  departments.list:
+    args: {"page": 0, "page-size": 100, "sort": ["id:asc"]}
+  departments.update:
+    args: {"id": "1", "name": "Department of Redundancy Department"}
+  inventory.getStatistics:
+    args: {}
+  mobileDevices.get:
+    args: {"id": "1"}
+  mobileDevices.list:
+    args: {"page": 0, "page-size": 100, "sort": ["id:asc"]}
+  sites.list:
+    args: {}
+  version.get:
+    args: {}

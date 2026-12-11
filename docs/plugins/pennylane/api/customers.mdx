@@ -1,0 +1,1024 @@
+---
+title: "Pennylane API: Customers"
+sidebarTitle: "Customers"
+description: "Pennylane API reference for Customers: 12 `pennylane.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pennylane API reference](/plugins/pennylane/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customers.create`
+
+This endpoint creates a customer. The customer type is determined by the `customer_type` field.
+
+**Risk:** `write`
+
+```ts
+await corsair.pennylane.api.customers.create({
+	data: {
+		customer_type: 'company',
+		name: 'My company',
+		billing_address: {
+			address: '8 rue de la paix',
+			postal_code: '75002',
+			city: 'Paris',
+			country_alpha2: 'FR',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  customer_type: company,
+  name: string,
+  vat_number?: string,
+  reg_no?: string,
+  ledger_account?: {
+    number: string
+  } | null,
+  phone?: string,
+  billing_address: {
+    address: string,
+    postal_code: string,
+    city: string,
+    country_alpha2: string
+  },
+  delivery_address?: {
+    address: string,
+    postal_code: string,
+    city: string,
+    country_alpha2: string
+  },
+  payment_conditions?: (upon_receipt | custom | 7_days | 15_days | 30_days | 30_days_end_of_month | 45_days | 45_days_end_of_month | 60_days)& any,
+  billing_iban?: string | null,
+  recipient?: string,
+  reference?: string | null,
+  notes?: string | null,
+  emails?: string[],
+  external_reference?: string,
+  billing_language?: fr_FR | en_GB | de_DE | es_ES
+} | {
+  customer_type: individual,
+  first_name: string,
+  last_name: string,
+  phone?: string,
+  billing_address: {
+    address: string,
+    postal_code: string,
+    city: string,
+    country_alpha2: string
+  },
+  delivery_address?: {
+    address: string,
+    postal_code: string,
+    city: string,
+    country_alpha2: string
+  },
+  payment_conditions?: (upon_receipt | custom | 7_days | 15_days | 30_days | 30_days_end_of_month | 45_days | 45_days_end_of_month | 60_days)& any,
+  billing_iban?: string | null,
+  recipient?: string,
+  reference?: string | null,
+  ledger_account?: {
+    number: string
+  } | null,
+  notes?: string | null,
+  emails?: string[],
+  external_reference?: string,
+  billing_language?: fr_FR | en_GB | de_DE | es_ES
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  billing_iban?: string | null | null,
+  payment_conditions?: string | null,
+  recipient?: string | null,
+  phone?: string | null,
+  reference?: string | null | null,
+  notes?: string | null | null,
+  vat_number?: string | null,
+  reg_no?: string | null,
+  electronic_billing_address?: string | null | null,
+  public_administration?: boolean | null,
+  ledger_account?: {
+    id?: number | null,
+    number?: string | null,
+    url?: string | null
+  } | null | null,
+  emails?: string[] | null,
+  billing_address?: {
+    address?: string | null,
+    postal_code?: string | null,
+    city?: string | null,
+    country_alpha2?: string | null
+  } | null,
+  delivery_address?: {
+    address?: string | null,
+    postal_code?: string | null,
+    city?: string | null,
+    country_alpha2?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  customer_type?: string | null,
+  external_reference?: string | null,
+  billing_language?: string | null,
+  mandates?: {
+    url?: string | null
+  } | null,
+  pro_account_mandates?: {
+    url?: string | null
+  } | null,
+  contacts?: {
+    url?: string | null
+  } | null
+} | {
+  id?: number | null,
+  name?: string | null,
+  billing_iban?: string | null | null,
+  payment_conditions?: string | null,
+  recipient?: string | null,
+  phone?: string | null,
+  reference?: string | null | null,
+  notes?: string | null | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  ledger_account?: {
+    id?: number | null,
+    number?: string | null,
+    url?: string | null
+  } | null | null,
+  emails?: string[] | null,
+  billing_address?: {
+    address?: string | null,
+    postal_code?: string | null,
+    city?: string | null,
+    country_alpha2?: string | null
+  } | null,
+  delivery_address?: {
+    address?: string | null,
+    postal_code?: string | null,
+    city?: string | null,
+    country_alpha2?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  customer_type?: string | null,
+  external_reference?: string | null,
+  billing_language?: string | null,
+  mandates?: {
+    url?: string | null
+  } | null,
+  pro_account_mandates?: {
+    url?: string | null
+  } | null,
+  contacts?: {
+    url?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createContacts
+
+`customers.createContacts`
+
+Create a contact of a customer. Contacts are a separate resource: creating one does not add its email address to the invoice recipients of the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pennylane.api.customers.createContacts({
+	customer_id: 123,
+	first_name: 'Jane',
+	last_name: 'Doe',
+	email: 'jane.doe@example.com',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `number` | Yes | — |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+| `first_name` | `string` | Yes | — |
+| `last_name` | `string` | Yes | — |
+| `role` | `string` | No | Role of the contact within the customer organization. |
+| `email` | `string` | Yes | — |
+| `telephone_number` | `string` | No | Landline number of the contact. |
+| `mobile_number` | `string` | No | Mobile number of the contact. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `telephone_number` | `string \| null` | No | — |
+| `mobile_number` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteContacts
+
+`customers.deleteContacts`
+
+Delete a contact of a customer. Contacts are a separate resource: deleting one does not remove its email address from the invoice recipients of the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pennylane.api.customers.deleteContacts({ customer_id: 123, id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pennylane accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`customers.get`
+
+This endpoint returns a customer.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.customers.get({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Customer identifier |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  billing_iban?: string | null | null,
+  payment_conditions?: string | null,
+  recipient?: string | null,
+  phone?: string | null,
+  reference?: string | null | null,
+  notes?: string | null | null,
+  vat_number?: string | null,
+  reg_no?: string | null,
+  electronic_billing_address?: string | null | null,
+  public_administration?: boolean | null,
+  ledger_account?: {
+    id?: number | null,
+    number?: string | null,
+    url?: string | null
+  } | null | null,
+  emails?: string[] | null,
+  billing_address?: {
+    address?: string | null,
+    postal_code?: string | null,
+    city?: string | null,
+    country_alpha2?: string | null
+  } | null,
+  delivery_address?: {
+    address?: string | null,
+    postal_code?: string | null,
+    city?: string | null,
+    country_alpha2?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  customer_type?: string | null,
+  external_reference?: string | null,
+  billing_language?: string | null,
+  mandates?: {
+    url?: string | null
+  } | null,
+  pro_account_mandates?: {
+    url?: string | null
+  } | null,
+  contacts?: {
+    url?: string | null
+  } | null
+} | {
+  id?: number | null,
+  name?: string | null,
+  billing_iban?: string | null | null,
+  payment_conditions?: string | null,
+  recipient?: string | null,
+  phone?: string | null,
+  reference?: string | null | null,
+  notes?: string | null | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  ledger_account?: {
+    id?: number | null,
+    number?: string | null,
+    url?: string | null
+  } | null | null,
+  emails?: string[] | null,
+  billing_address?: {
+    address?: string | null,
+    postal_code?: string | null,
+    city?: string | null,
+    country_alpha2?: string | null
+  } | null,
+  delivery_address?: {
+    address?: string | null,
+    postal_code?: string | null,
+    city?: string | null,
+    country_alpha2?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  customer_type?: string | null,
+  external_reference?: string | null,
+  billing_language?: string | null,
+  mandates?: {
+    url?: string | null
+  } | null,
+  pro_account_mandates?: {
+    url?: string | null
+  } | null,
+  contacts?: {
+    url?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getContacts
+
+`customers.getContacts`
+
+Retrieve a contact of a customer &gt; ℹ️ &gt; This endpoint requires one of the following scopes: `customers:all`, `customers:readonly`. Use the Pennylane resource identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.customers.getContacts({ customer_id: 123, id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `telephone_number` | `string \| null` | No | — |
+| `mobile_number` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`customers.list`
+
+This endpoint returns a list of both company and individual customers.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.customers.list({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor for pagination. Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `filter` | `string` | No | You can choose to filter items on specific fields. Available fields and values: - `id`: `lt`, `lteq`, `gt`, `gteq`, `eq`, `not_eq`, `in`, `not_in` - `customer_type`: `eq`, `not_eq` - `ledger_account_id`: `eq`, `not_eq`, `in`, `not_in` - `name`: `start_with`, `eq` - `external_reference`: `start_with`, `eq`, `not_eq`, `in`, `not_in` - `reg_no`: `eq`, `not_eq`, `in`, `not_in` - `emails`: `in` |
+| `sort` | `string` | No | You can choose to sort items on specific attributes Sort field may be prefixed with `-` for descending order. Example : `id` will sort by ascending order, `-id` will sort by descending order. Available fields : `id` |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    billing_iban?: string | null | null,
+    payment_conditions?: string | null,
+    recipient?: string | null,
+    phone?: string | null,
+    reference?: string | null | null,
+    notes?: string | null | null,
+    vat_number?: string | null,
+    reg_no?: string | null,
+    electronic_billing_address?: string | null | null,
+    public_administration?: boolean | null,
+    ledger_account?: {
+      id?: number | null,
+      number?: string | null,
+      url?: string | null
+    } | null | null,
+    emails?: string[] | null,
+    billing_address?: {
+      address?: string | null,
+      postal_code?: string | null,
+      city?: string | null,
+      country_alpha2?: string | null
+    } | null,
+    delivery_address?: {
+      address?: string | null,
+      postal_code?: string | null,
+      city?: string | null,
+      country_alpha2?: string | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    customer_type?: string | null,
+    external_reference?: string | null,
+    billing_language?: string | null,
+    mandates?: {
+      url?: string | null
+    } | null,
+    pro_account_mandates?: {
+      url?: string | null
+    } | null,
+    contacts?: {
+      url?: string | null
+    } | null
+  } | {
+    id?: number | null,
+    name?: string | null,
+    billing_iban?: string | null | null,
+    payment_conditions?: string | null,
+    recipient?: string | null,
+    phone?: string | null,
+    reference?: string | null | null,
+    notes?: string | null | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    ledger_account?: {
+      id?: number | null,
+      number?: string | null,
+      url?: string | null
+    } | null | null,
+    emails?: string[] | null,
+    billing_address?: {
+      address?: string | null,
+      postal_code?: string | null,
+      city?: string | null,
+      country_alpha2?: string | null
+    } | null,
+    delivery_address?: {
+      address?: string | null,
+      postal_code?: string | null,
+      city?: string | null,
+      country_alpha2?: string | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    customer_type?: string | null,
+    external_reference?: string | null,
+    billing_language?: string | null,
+    mandates?: {
+      url?: string | null
+    } | null,
+    pro_account_mandates?: {
+      url?: string | null
+    } | null,
+    contacts?: {
+      url?: string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`customers.listCategories`
+
+List categories of a customer &gt; ℹ️ &gt; This endpoint requires one of the following scopes: `customers:readonly`, `customers:all`. Use the Pennylane resource identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.customers.listCategories({ customer_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `number` | Yes | — |
+| `cursor` | `string` | No | Cursor for pagination. Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  weight?: string | null,
+  category_group?: {
+    id?: number | null
+  } | null,
+  analytical_code?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ledger_account?: {
+    id?: number | null,
+    url?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContacts
+
+`customers.listContacts`
+
+List contacts of a customer &gt; ℹ️ &gt; This endpoint requires one of the following scopes: `customers:all`, `customers:readonly`. Use the Pennylane resource identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.customers.listContacts({ customer_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `number` | Yes | — |
+| `cursor` | `string` | No | Cursor for pagination. Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `sort` | `string` | No | You can choose to sort items on specific attributes Sort field may be prefixed with `-` for descending order. Example : `id` will sort by ascending order, `-id` will sort by descending order. Available fields : `id` |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  role?: string | null,
+  email?: string | null,
+  telephone_number?: string | null,
+  mobile_number?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listElectronicBillingAddresses
+
+`customers.listElectronicBillingAddresses`
+
+List the electronic billing addresses that can be selected for a company customer.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.customers.listElectronicBillingAddresses({ customer_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `number` | Yes | — |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | Always `false`. This endpoint returns every eligible address in a single response. |
+| `next_cursor` | `string \| null \| null` | No | Always `null`. This endpoint returns every eligible address in a single response. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  electronic_billing_address?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customers.update`
+
+This endpoint updates a customer. Only the fields provided in the request body are updated. The customer type can be changed by providing the `customer_type` field. Some fields are exclusive to one customer type. Sending a field that does not belong to the current customer type returns a 422. - Company-exclusive: `name`, `vat_number`, `reg_no` - Individual-exclusive: `first_name`, `last_name` When changing `customer_type`, some fields of the previous type are cleared automatically. See each field's description for details.
+
+**Risk:** `write`
+
+```ts
+await corsair.pennylane.api.customers.update({ id: 123, name: 'My company' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Customer identifier |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+| `customer_type` | `company \| individual` | No | The type of the customer. Changing this value clears the fields of the previous type automatically. |
+| `name` | `string` | No | Company customers only. Sending this field for an individual customer returns a 422. |
+| `first_name` | `string` | No | Individual customers only. Sending this field for a company customer returns a 422. Existing value cleared automatically when switching to `company`. |
+| `last_name` | `string` | No | Individual customers only. Sending this field for a company customer returns a 422. Existing value cleared automatically when switching to `company`. |
+| `vat_number` | `string` | No | Company customers only. Sending this field for an individual customer returns a 422. Existing value cleared automatically when switching to `individual`. |
+| `reg_no` | `string` | No | Company customers only. Sending this field for an individual customer returns a 422. Existing value cleared automatically when switching to `individual`. |
+| `phone` | `string` | No | — |
+| `billing_address` | `object \| null` | No | — |
+| `delivery_address` | `object \| null` | No | — |
+| `payment_conditions` | `upon_receipt \| custom \| 7_days \| 15_days \| 30_days \| 30_days_end_of_month \| 45_days \| 45_days_end_of_month \| 60_days` | No | Note that the `custom` option is only used on Pennylane's web app to avoid pre-filling the deadline when creating an invoice. On the API it has no effect and you will still have to provide a deadline when creating an invoice. |
+| `billing_iban` | `string \| null` | No | — |
+| `recipient` | `string` | No | The name of the person to whom the invoice is addressed |
+| `reference` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `emails` | `string[]` | No | — |
+| `external_reference` | `string` | No | — |
+| `billing_language` | `fr_FR \| en_GB \| de_DE \| es_ES` | No | The language in which the customer will receive invoices. Default is `fr_FR` |
+| `electronic_billing_address` | `string \| null` | No | The electronic billing address of the company customer used for e-invoicing routing. Based on the customer's SIREN or SIRET. Use a value returned by the GET /api/external/v2/customers/&#123;id&#125;/electronic_billing_addresses endpoint. Sending null or an empty string leaves the current address unchanged. |
+
+<AccordionGroup>
+<Accordion title="billing_address full type">
+
+```text
+{
+  address?: string,
+  postal_code?: string,
+  city?: string,
+  country_alpha2?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="delivery_address full type">
+
+```text
+{
+  address?: string,
+  postal_code?: string,
+  city?: string,
+  country_alpha2?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  billing_iban?: string | null | null,
+  payment_conditions?: string | null,
+  recipient?: string | null,
+  phone?: string | null,
+  reference?: string | null | null,
+  notes?: string | null | null,
+  vat_number?: string | null,
+  reg_no?: string | null,
+  electronic_billing_address?: string | null | null,
+  public_administration?: boolean | null,
+  ledger_account?: {
+    id?: number | null,
+    number?: string | null,
+    url?: string | null
+  } | null | null,
+  emails?: string[] | null,
+  billing_address?: {
+    address?: string | null,
+    postal_code?: string | null,
+    city?: string | null,
+    country_alpha2?: string | null
+  } | null,
+  delivery_address?: {
+    address?: string | null,
+    postal_code?: string | null,
+    city?: string | null,
+    country_alpha2?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  customer_type?: string | null,
+  external_reference?: string | null,
+  billing_language?: string | null,
+  mandates?: {
+    url?: string | null
+  } | null,
+  pro_account_mandates?: {
+    url?: string | null
+  } | null,
+  contacts?: {
+    url?: string | null
+  } | null
+} | {
+  id?: number | null,
+  name?: string | null,
+  billing_iban?: string | null | null,
+  payment_conditions?: string | null,
+  recipient?: string | null,
+  phone?: string | null,
+  reference?: string | null | null,
+  notes?: string | null | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  ledger_account?: {
+    id?: number | null,
+    number?: string | null,
+    url?: string | null
+  } | null | null,
+  emails?: string[] | null,
+  billing_address?: {
+    address?: string | null,
+    postal_code?: string | null,
+    city?: string | null,
+    country_alpha2?: string | null
+  } | null,
+  delivery_address?: {
+    address?: string | null,
+    postal_code?: string | null,
+    city?: string | null,
+    country_alpha2?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  customer_type?: string | null,
+  external_reference?: string | null,
+  billing_language?: string | null,
+  mandates?: {
+    url?: string | null
+  } | null,
+  pro_account_mandates?: {
+    url?: string | null
+  } | null,
+  contacts?: {
+    url?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateCategories
+
+`customers.updateCategories`
+
+Update the categories of a customer. You can pass categories that don't belong to the same category group. The sum of categories of a same group must equal `1`. In the following example, the two first categories belong to the same category group A, the sum of the weights is `1`. The third category belongs to a category group B, its weight is `1`. ``` [ { "id": 59, "weight": "0.5" }, // category group A { "id": 33, "weight": "0.5" }, // category group A { "id": 65, "weight": "1" } // category group B ] ```.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pennylane.api.customers.updateCategories({
+	customer_id: 123,
+	data: [{ id: 426, weight: '0.6575' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `number` | Yes | — |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  weight: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  weight?: string | null,
+  category_group?: {
+    id?: number | null
+  } | null,
+  analytical_code?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ledger_account?: {
+    id?: number | null,
+    url?: string | null
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateContacts
+
+`customers.updateContacts`
+
+Update a contact of a customer. Only the submitted fields are updated, the others are left unchanged. Contacts are a separate resource: updating one does not change the invoice recipients of the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pennylane.api.customers.updateContacts({ customer_id: 123, id: 123, first_name: 'Jane' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `number` | Yes | — |
+| `id` | `number` | Yes | — |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `role` | `string` | No | Role of the contact within the customer organization. Send an empty string to clear it. |
+| `email` | `string` | No | — |
+| `telephone_number` | `string` | No | Landline number of the contact. Send an empty string to clear it. |
+| `mobile_number` | `string` | No | Mobile number of the contact. Send an empty string to clear it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `telephone_number` | `string \| null` | No | — |
+| `mobile_number` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
