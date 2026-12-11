@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { twentycrmEndpointsNested } from './endpoints/catalog';
 import { getTwentyCrmOutputSchema } from './endpoints/openapi-schema';
 import type { TwentyCrmContext } from './index';
@@ -127,4 +128,34 @@ it('redacts secrets from successful records and raw write responses', async () =
 		endpoint('companies.create')(ctx, { name: 'Company' }),
 	).resolves.toEqual({ ok: true, raw: [{ name: 'Company' }] });
 	expect(fetchMock).toHaveBeenCalledTimes(2);
+});
+
+it('uses the inline key for an empty default account and prefers its stored key', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'twentycrm', 'default');
+		const corsair = createCorsair({
+			plugins: [twentycrm({ key: 'mock-inline' })],
+			database: db.db,
+			kek: Buffer.alloc(32, 51).toString('base64'),
+		});
+		await corsair.keys.twentycrm.issue_new_dek();
+		const account = corsair.twentycrm;
+		await account.keys.issue_new_dek();
+
+		expect(await account.keys.get_api_key()).toBeNull();
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => Response.json({ data: { people: [] } }));
+		await account.api.people.list({});
+		await account.keys.set_api_key('mock-stored');
+		await account.api.people.list({});
+		expect(
+			mock.mock.calls.map(([, init]) =>
+				new Headers(init?.headers).get('authorization'),
+			),
+		).toEqual(['Bearer mock-inline', 'Bearer mock-stored']);
+	} finally {
+		db.cleanup();
+	}
 });

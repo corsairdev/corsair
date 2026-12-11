@@ -171,7 +171,7 @@ export function twentycrm<const T extends TwentyCrmPluginOptions>(
 				tryGetStoredKey(() => ctx.keys?.get_base_url()),
 				tryGetStoredKey(() => ctx.keys?.get_api_key()),
 			]);
-			const token = isDefault ? (options.key ?? storedKey) : storedKey;
+			const token = storedKey || (isDefault ? options.key : undefined);
 			if (!token) throw new AuthMissingError('twentycrm', 'api_key');
 			return JSON.stringify({
 				token,
