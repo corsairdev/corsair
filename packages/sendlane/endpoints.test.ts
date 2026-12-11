@@ -66,7 +66,7 @@ describe('sendlane endpoints', () => {
 			url: '/lists',
 		});
 		expect(options?.query).toBeUndefined();
-		expect(options?.body).toEqual({ list_name: 'Newsletter' });
+		expect(options?.body).toEqual({ name: 'Newsletter' });
 	});
 	it('deletes a list', async () => {
 		mockRequest.mockResolvedValue({ data: { id: 2 } });

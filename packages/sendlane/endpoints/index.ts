@@ -49,7 +49,8 @@ const createList: Endpoint<typeof CreateListInput, typeof NamedOutput> = async (
 		method: 'POST',
 		path: '/lists',
 		body: {
-			list_name: parsed.list_name,
+			// Sendlane v2 names the list `name` in the request body.
+			name: parsed.list_name,
 			...(parsed.description ? { description: parsed.description } : {}),
 		},
 	});
