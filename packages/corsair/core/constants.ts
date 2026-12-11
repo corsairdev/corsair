@@ -730,6 +730,7 @@ export const BaseProviders = [
 	'moosend',
 	'mopinion',
 	'moretrees',
+	'motherduck',
 	'moz',
 	'motion',
 	'mrscraper',
@@ -1972,6 +1973,7 @@ export const ProviderDisplayNames = {
 	moosend: 'Moosend',
 	mopinion: 'Mopinion',
 	moretrees: 'More Trees',
+	motherduck: 'MotherDuck',
 	moz: 'Moz',
 	motion: 'Motion',
 	mrscraper: 'MrScraper',
@@ -3221,6 +3223,7 @@ export type AllProviders =
 	| 'moosend'
 	| 'mopinion'
 	| 'moretrees'
+	| 'motherduck'
 	| 'moz'
 	| 'motion'
 	| 'mrscraper'
