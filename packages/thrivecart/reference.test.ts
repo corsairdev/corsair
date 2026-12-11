@@ -259,3 +259,67 @@ it('masks credentials even when a successful write returns an undocumented respo
 	).resolves.toEqual([{ state: 'queued' }]);
 	expect(mock).toHaveBeenCalledTimes(1);
 });
+
+it('uses the inline key for an empty default account and prefers its stored key', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'thrivecart', 'default');
+		const corsair = createCorsair({
+			plugins: [thrivecart({ key: 'mock-inline' })],
+			database: db.db,
+			kek: Buffer.alloc(32, 51).toString('base64'),
+		});
+		await corsair.keys.thrivecart.issue_new_dek();
+		const account = corsair.thrivecart;
+		await account.keys.issue_new_dek();
+
+		expect(await account.keys.get_api_key()).toBeNull();
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => Response.json({}));
+		await account.api.accounts.ping({});
+		await account.keys.set_api_key('mock-stored');
+		await account.api.accounts.ping({});
+		expect(
+			mock.mock.calls.map(([, init]) =>
+				new Headers(init?.headers).get('authorization'),
+			),
+		).toEqual(['Bearer mock-inline', 'Bearer mock-stored']);
+	} finally {
+		db.cleanup();
+	}
+});
+
+it('uses the inline webhook secret for a stored default scope until a secret is stored', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'thrivecart', 'default');
+		const corsair = createCorsair({
+			plugins: [
+				thrivecart({ webhookAccount: 'harbor', webhookSecret: 'mock-inline' }),
+			],
+			database: db.db,
+			kek: Buffer.alloc(32, 52).toString('base64'),
+		});
+		await corsair.keys.thrivecart.issue_new_dek();
+		const keys = corsair.thrivecart.keys;
+		await keys.issue_new_dek();
+		await keys.set_account_slug('harbor');
+		expect(await keys.get_webhook_secret()).toBeNull();
+		const deliver = (secret: string) =>
+			processWebhook(corsair, {}, body('harbor', secret));
+		await expect(deliver('mock-inline')).resolves.toMatchObject({
+			plugin: 'thrivecart',
+			response: { success: true },
+		});
+		await keys.set_webhook_secret('mock-stored');
+		await expect(deliver('mock-inline')).resolves.toMatchObject({
+			response: { success: false, statusCode: 401 },
+		});
+		await expect(deliver('mock-stored')).resolves.toMatchObject({
+			response: { success: true },
+		});
+	} finally {
+		db.cleanup();
+	}
+});

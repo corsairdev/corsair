@@ -184,13 +184,14 @@ export function thrivecart<const T extends ThrivecartPluginOptions>(
 				const secret = await tryGetStoredKey(() =>
 					ctx.keys?.get_webhook_secret(),
 				);
+				const defaultScope = isDefault ? options.webhookAccount : undefined;
+				const defaultSecret =
+					isDefault && (!account || !defaultScope || account === defaultScope)
+						? options.webhookSecret
+						: undefined;
 				return JSON.stringify({
-					account:
-						account ??
-						(!secret && isDefault ? options.webhookAccount : undefined),
-					secret:
-						secret ??
-						(!account && isDefault ? options.webhookSecret : undefined),
+					account: account || defaultScope,
+					secret: secret || defaultSecret,
 				});
 			}
 			if (ctx.authType === 'oauth_2') {
@@ -199,12 +200,10 @@ export function thrivecart<const T extends ThrivecartPluginOptions>(
 					tokenUrl: 'https://thrivecart.com/authorization/token',
 				});
 			}
-			if (isDefault && !ctx.keys && options.key) return options.key;
-
-			// No key configured: AuthMissingError makes core ask the tenant to connect.
 			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
-			if (!storedKey) throw new AuthMissingError('thrivecart', 'api_key');
-			return storedKey;
+			const token = storedKey || (isDefault ? options.key : undefined);
+			if (!token) throw new AuthMissingError('thrivecart', 'api_key');
+			return token;
 		},
 	} satisfies InternalThrivecartPlugin;
 }
