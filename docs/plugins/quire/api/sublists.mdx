@@ -1,0 +1,1053 @@
+---
+title: "Quire API: Sublists"
+sidebarTitle: "Sublists"
+description: "Quire API reference for Sublists: 12 `quire.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Quire API reference](/plugins/quire/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sublists.create`
+
+Creates a sublist under the given owner — a `project`, `organization`, `folder`, or `smart-folder` — and returns it. Example — `POST /sublist/id/project/my_project`: `includes` adds those tasks with all their subtasks. To start with every task instead, pass `"all": true`, then leave tasks out by updating the sublist with `changes`. Returns `402` if the plan's sublist limit is reached.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.sublists.create({
+	ownerType: 'project',
+	ownerOid: 'YxjapXXRCOYxoaiCT4tT3OQm',
+	name: 'Sprint 12',
+	includes: ['2MmYOpJH_ZLeehIjjytH1Rwr'],
+	due: '2026-11-30',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | Owner type. One of `project`, `organization`, `folder`, or `smart-folder`. If omitted, `project` is assumed. For example, `/abc123` is equivalent to `/project/abc123`. |
+| `ownerOid` | `string` | Yes | OID of the owner the new sublist will belong to. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) returns the full sublist record; `compact` returns only `{"oid": "…", "id": "…"}`, which is cheaper — use it when you don't need the record back. Any other value returns `400 Bad Request`. |
+| `all` | `boolean` | No | (Optional) Whether every task belongs to the sublist by default. Default: `false` — only the tasks in `includes` are in it, with their subtasks. With `true`, every task of the owner is in it; leave tasks out afterwards by updating the sublist with `changes` (`"exclude": true`). Settable only when creating the sublist. |
+| `includes` | `string[]` | No | (Optional) List of task OIDs to include in this sublist. All descendants of the specified tasks will be included as well. |
+| `description` | `string` | No | (Optional) Description of the record (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead. |
+| `image` | `icon-view-list \| icon-view-kanban \| icon-grid \| icon-view-timeline \| icon-calendar \| icon-timer \| icon-briefcase-o \| icon-rocket-o \| icon-bug-o \| icon-user-o \| icon-colleagues-o \| icon-lightbulb-o \| icon-leaf-o \| icon-clapperboard \| icon-sitemap-o \| icon-list \| icon-flash-on-o \| icon-piggy-bank-o \| icon-graduation-cap-o \| icon-paper-plane-o \| icon-globe-o \| icon-music-o \| icon-detail \| icon-beach-o \| icon-paper \| icon-home-o \| icon-building \| icon-database-o \| icon-microscope-o \| icon-hamburger-o \| icon-trophy-o \| icon-thumbs-o-up \| icon-thumbs-o-down \| icon-smile-o \| icon-frown-o \| icon-meh-o \| icon-bullseye \| icon-incomplete \| icon-filter-o \| icon-comment \| icon-view-insight \| icon-view-dashboard \| icon-square-dotted-o` | No | (Optional) Icon image identifier, one of the listed values. |
+| `iconColor` | `string` | No | (Optional) Icon color index from Quire's predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color. |
+| `name` | `string` | Yes | Display name of the record (Markdown supported). |
+| `id` | `string` | No | (Optional) ID for this record, unique among the owner's records of the same kind (e.g. a project's sublists). If omitted or invalid, Quire derives one from `name`; if already taken, Quire changes it by appending characters. Neither is an error, so read the `id` back from the response. |
+| `partner` | `string` | No | (Optional) OID of the external team to share this record with; it is then shared with the members of the project and of that team, and is always `private`. Only a project's record can carry one — an organization, a folder or a smart folder has no external team — and it must be one of the project's external teams; any other value is `400`. It cannot be combined with `members` either (`400`). An external team member shares a record with every member only through their own team: with `members` omitted or null, they must set `partner` to one of their teams. Otherwise `400` names their teams, as it does for a team of the project that isn't theirs. Settable only when creating the record. |
+| `private` | `boolean` | No | (Optional) Hide this record from guests and from the visitors of a public project or of a share link, like a custom field's `private`. A choice only when `members` is null and `partner` is null; defaults to false (everyone). Otherwise it is always true: a record shared with an external team, with selected members or with the admins only is hidden from them, so `false` is rejected with `400`. |
+| `due` | `string` | No | (Optional) Target due date: a date only, e.g. `2024-05-25`; a value with a time of day returns `400`. |
+| `start` | `string` | No | (Optional) Target start date: a date only, e.g. `2024-01-02`; a value with a time of day returns `400`. |
+| `members` | `string[]` | No | (Optional) Users who can see this record, and the only ones it is shown to. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user. - Omit the field, or pass null — every member of the owner can see it, and so can guests and the visitors of a public project or of a share link unless `private`. This is the default. (A reminder differs: omitting its `members` means only the authenticated user.) An external team member must also set `partner` to one of their teams. - Pass `[]` — only the owner's admins can see it. - Pass a list — only those users can see it. Rejected with `400` when: - a listed user is not a member of the owner. Unlike a task's `assignees`, which silently drops a non-member, this is an error: dropping the last one would leave `[]`, which means something else entirely. - the list is non-empty and does not include the authenticated user — you would not be able to see what you just created. - `partner` is also set, since an external-team record is already shared with all members of the project and of the team. Settable only when creating the record. It cannot be changed afterwards, so recreate the record to change who can see it. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  all?: boolean | null,
+  due?: string | null,
+  start?: string | null,
+  archivedAt?: string | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createById
+
+`sublists.createById`
+
+Creates a sublist under the given owner — a `project`, `organization`, `folder`, or `smart-folder` — and returns it. Example — `POST /sublist/id/project/my_project`: `includes` adds those tasks with all their subtasks. To start with every task instead, pass `"all": true`, then leave tasks out by updating the sublist with `changes`. Returns `402` if the plan's sublist limit is reached.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.sublists.createById({
+	ownerType: 'project',
+	ownerId: 'my_project',
+	name: 'Sprint 12',
+	includes: ['2MmYOpJH_ZLeehIjjytH1Rwr'],
+	due: '2026-11-30',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | Owner type. One of `project`, `organization`, `folder`, or `smart-folder`. If omitted, `project` is assumed. For example, `/id/foo` is equivalent to `/id/project/foo`. |
+| `ownerId` | `string` | Yes | ID of the owner the new sublist will belong to. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) returns the full sublist record; `compact` returns only `{"oid": "…", "id": "…"}`, which is cheaper — use it when you don't need the record back. Any other value returns `400 Bad Request`. |
+| `all` | `boolean` | No | (Optional) Whether every task belongs to the sublist by default. Default: `false` — only the tasks in `includes` are in it, with their subtasks. With `true`, every task of the owner is in it; leave tasks out afterwards by updating the sublist with `changes` (`"exclude": true`). Settable only when creating the sublist. |
+| `includes` | `string[]` | No | (Optional) List of task OIDs to include in this sublist. All descendants of the specified tasks will be included as well. |
+| `description` | `string` | No | (Optional) Description of the record (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead. |
+| `image` | `icon-view-list \| icon-view-kanban \| icon-grid \| icon-view-timeline \| icon-calendar \| icon-timer \| icon-briefcase-o \| icon-rocket-o \| icon-bug-o \| icon-user-o \| icon-colleagues-o \| icon-lightbulb-o \| icon-leaf-o \| icon-clapperboard \| icon-sitemap-o \| icon-list \| icon-flash-on-o \| icon-piggy-bank-o \| icon-graduation-cap-o \| icon-paper-plane-o \| icon-globe-o \| icon-music-o \| icon-detail \| icon-beach-o \| icon-paper \| icon-home-o \| icon-building \| icon-database-o \| icon-microscope-o \| icon-hamburger-o \| icon-trophy-o \| icon-thumbs-o-up \| icon-thumbs-o-down \| icon-smile-o \| icon-frown-o \| icon-meh-o \| icon-bullseye \| icon-incomplete \| icon-filter-o \| icon-comment \| icon-view-insight \| icon-view-dashboard \| icon-square-dotted-o` | No | (Optional) Icon image identifier, one of the listed values. |
+| `iconColor` | `string` | No | (Optional) Icon color index from Quire's predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color. |
+| `name` | `string` | Yes | Display name of the record (Markdown supported). |
+| `id` | `string` | No | (Optional) ID for this record, unique among the owner's records of the same kind (e.g. a project's sublists). If omitted or invalid, Quire derives one from `name`; if already taken, Quire changes it by appending characters. Neither is an error, so read the `id` back from the response. |
+| `partner` | `string` | No | (Optional) OID of the external team to share this record with; it is then shared with the members of the project and of that team, and is always `private`. Only a project's record can carry one — an organization, a folder or a smart folder has no external team — and it must be one of the project's external teams; any other value is `400`. It cannot be combined with `members` either (`400`). An external team member shares a record with every member only through their own team: with `members` omitted or null, they must set `partner` to one of their teams. Otherwise `400` names their teams, as it does for a team of the project that isn't theirs. Settable only when creating the record. |
+| `private` | `boolean` | No | (Optional) Hide this record from guests and from the visitors of a public project or of a share link, like a custom field's `private`. A choice only when `members` is null and `partner` is null; defaults to false (everyone). Otherwise it is always true: a record shared with an external team, with selected members or with the admins only is hidden from them, so `false` is rejected with `400`. |
+| `due` | `string` | No | (Optional) Target due date: a date only, e.g. `2024-05-25`; a value with a time of day returns `400`. |
+| `start` | `string` | No | (Optional) Target start date: a date only, e.g. `2024-01-02`; a value with a time of day returns `400`. |
+| `members` | `string[]` | No | (Optional) Users who can see this record, and the only ones it is shown to. Each entry is a user ID, OID, or email, or `"me"` for the authenticated user. - Omit the field, or pass null — every member of the owner can see it, and so can guests and the visitors of a public project or of a share link unless `private`. This is the default. (A reminder differs: omitting its `members` means only the authenticated user.) An external team member must also set `partner` to one of their teams. - Pass `[]` — only the owner's admins can see it. - Pass a list — only those users can see it. Rejected with `400` when: - a listed user is not a member of the owner. Unlike a task's `assignees`, which silently drops a non-member, this is an error: dropping the last one would leave `[]`, which means something else entirely. - the list is non-empty and does not include the authenticated user — you would not be able to see what you just created. - `partner` is also set, since an external-team record is already shared with all members of the project and of the team. Settable only when creating the record. It cannot be changed afterwards, so recreate the record to change who can see it. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  all?: boolean | null,
+  due?: string | null,
+  start?: string | null,
+  archivedAt?: string | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`sublists.delete`
+
+Removes the sublist. Restore it with `PUT /sublist/undo-remove/id/{ownerType}/{ownerId}/{sublistId}` (or `/sublist/undo-remove/{oid}`). Returns `204 No Content`, also when the sublist does not exist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.sublists.delete({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | OID of the sublist to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+| `responseUnrecognized` | `true` | No | — |
+
+
+
+---
+
+## deleteById
+
+`sublists.deleteById`
+
+Removes the sublist. Restore it with `PUT /sublist/undo-remove/id/{ownerType}/{ownerId}/{sublistId}` (or `/sublist/undo-remove/{oid}`). Returns `204 No Content`, also when the sublist does not exist.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.quire.api.sublists.deleteById({ ownerType: 'project', ownerId: 'my_project', sublistId: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | Owner type. One of `project`, `organization`, `folder`, or `smart-folder`. If omitted, `project` is assumed. For example, `/id/my_project/1234` is equivalent to `/id/project/my_project/1234`. |
+| `ownerId` | `string` | Yes | ID of the owner. |
+| `sublistId` | `string` | Yes | ID of the sublist to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+| `responseUnrecognized` | `true` | No | — |
+
+
+
+---
+
+## get
+
+`sublists.get`
+
+Returns the sublist record. To list its tasks, call `GET /task/search/id/{projectId}?sublist={sublistId}` (`sublist` also takes the OID). It works for a project's sublist only, returns 30 tasks unless you pass `limit`, and gives no `cursor`.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.sublists.get({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | OID of the sublist. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  all?: boolean | null,
+  due?: string | null,
+  start?: string | null,
+  archivedAt?: string | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getById
+
+`sublists.getById`
+
+Returns the sublist record. To list its tasks, call `GET /task/search/id/{projectId}?sublist={sublistId}` (`sublist` also takes the OID). It works for a project's sublist only, returns 30 tasks unless you pass `limit`, and gives no `cursor`.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.sublists.getById({ ownerType: 'project', ownerId: 'my_project', sublistId: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | Owner type. One of `project`, `organization`, `folder`, or `smart-folder`. If omitted, `project` is assumed. For example, `/id/my_project/1234` is equivalent to `/id/project/my_project/1234`. |
+| `ownerId` | `string` | Yes | ID of the owner the sublist belongs to. |
+| `sublistId` | `string` | Yes | ID of the sublist. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  all?: boolean | null,
+  due?: string | null,
+  start?: string | null,
+  archivedAt?: string | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`sublists.list`
+
+Returns the owner's sublists that the caller can see; one shown to selected members only is left out for the others. Archived sublists are included (they carry `archivedAt`); removed ones are not.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.sublists.list({ ownerType: 'project', ownerOid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | Owner type. One of `project`, `organization`, `folder`, or `smart-folder`. If omitted, `project` is assumed. For example, `/list/abc123` is equivalent to `/list/project/abc123`. |
+| `ownerOid` | `string` | Yes | OID of the owner. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  all?: boolean | null,
+  due?: string | null,
+  start?: string | null,
+  archivedAt?: string | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listById
+
+`sublists.listById`
+
+Returns the owner's sublists that the caller can see; one shown to selected members only is left out for the others. Archived sublists are included (they carry `archivedAt`); removed ones are not.
+
+**Risk:** `read`
+
+```ts
+await corsair.quire.api.sublists.listById({ ownerType: 'project', ownerId: 'my_project' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | Owner type. One of `project`, `organization`, `folder`, or `smart-folder`. If omitted, `project` is assumed. For example, `/list/id/foo` is equivalent to `/list/id/project/foo`. |
+| `ownerId` | `string` | Yes | ID of the owner. |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  all?: boolean | null,
+  due?: string | null,
+  start?: string | null,
+  archivedAt?: string | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+}[] | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restore
+
+`sublists.restore`
+
+Restores a previously-removed sublist. Idempotent: if the sublist is not currently removed, this is a no-op and returns the current sublist record. Subject to the sublist-per-owner quota: may return `402 Payment Required` if the plan's sublist limit is already reached.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.sublists.restore({ oid: 'YxjapXXRCOYxoaiCT4tT3OQm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | OID of the sublist to restore. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) returns the full sublist record; `compact` returns only `{"oid": "…", "id": "…"}`, which is cheaper — use it when you don't need the record back. Any other value returns `400 Bad Request`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  all?: boolean | null,
+  due?: string | null,
+  start?: string | null,
+  archivedAt?: string | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## restoreById
+
+`sublists.restoreById`
+
+Restores a previously-removed sublist. Idempotent: if the sublist is not currently removed, this is a no-op and returns the current sublist record. Subject to the sublist-per-owner quota: may return `402 Payment Required` if the plan's sublist limit is already reached.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.sublists.restoreById({ ownerType: 'project', ownerId: 'my_project', sublistId: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | Owner type. One of `project`, `organization`, `folder`, or `smart-folder`. If omitted, `project` is assumed. For example, `/undo-remove/id/foo/bar` is equivalent to `/undo-remove/id/project/foo/bar`. |
+| `ownerId` | `string` | Yes | ID of the owner. |
+| `sublistId` | `string` | Yes | ID of the sublist to restore. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) returns the full sublist record; `compact` returns only `{"oid": "…", "id": "…"}`, which is cheaper — use it when you don't need the record back. Any other value returns `400 Bad Request`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  all?: boolean | null,
+  due?: string | null,
+  start?: string | null,
+  archivedAt?: string | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`sublists.update`
+
+Updates an existing sublist and returns the complete updated record. To archive or unarchive, set `archived: true` or `archived: false` in the body.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.sublists.update({
+	oid: 'YxjapXXRCOYxoaiCT4tT3OQm',
+	changes: [{ task: '2MmYOpJH_ZLeehIjjytH1Rwr' }, { task: 'q8Rn1zX5bKcT0wGvJmLd3PaE', exclude: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `oid` | `string` | Yes | OID of the sublist to update. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) returns the full sublist record; `compact` returns only `{"oid": "…", "id": "…"}`, which is cheaper — use it when you don't need the record back. Any other value returns `400 Bad Request`. |
+| `changes` | `object[]` | No | (Optional) Tasks to add to or remove from this sublist, applied in order. Each item is `{"task": "", "exclude": false, "single": false}`: - `exclude: true` removes the task instead of adding it. - `single: true` changes only the task itself; by default its subtasks follow it. A task that doesn't exist is skipped. Example — add one task with its subtasks and leave another out: |
+| `due` | `string` | No | (Optional) Target due date for this record: a date only, e.g. `2024-05-25`; a value with a time of day returns `400`. |
+| `start` | `string` | No | (Optional) Target start date for this record: a date only, e.g. `2024-01-02`; a value with a time of day returns `400`. |
+| `private` | `boolean` | No | (Optional) Hide this record from guests and from the visitors of a public project or of a share link, like a custom field's `private`. A choice only when `members` is null and `partner` is null; otherwise it is always true, and `false` is rejected with `400`. |
+| `description` | `string` | No | (Optional) New description for this record (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead. |
+| `image` | `icon-view-list \| icon-view-kanban \| icon-grid \| icon-view-timeline \| icon-calendar \| icon-timer \| icon-briefcase-o \| icon-rocket-o \| icon-bug-o \| icon-user-o \| icon-colleagues-o \| icon-lightbulb-o \| icon-leaf-o \| icon-clapperboard \| icon-sitemap-o \| icon-list \| icon-flash-on-o \| icon-piggy-bank-o \| icon-graduation-cap-o \| icon-paper-plane-o \| icon-globe-o \| icon-music-o \| icon-detail \| icon-beach-o \| icon-paper \| icon-home-o \| icon-building \| icon-database-o \| icon-microscope-o \| icon-hamburger-o \| icon-trophy-o \| icon-thumbs-o-up \| icon-thumbs-o-down \| icon-smile-o \| icon-frown-o \| icon-meh-o \| icon-bullseye \| icon-incomplete \| icon-filter-o \| icon-comment \| icon-view-insight \| icon-view-dashboard \| icon-square-dotted-o` | No | (Optional) Icon image for this record, one of the listed values. |
+| `iconColor` | `string` | No | (Optional) Icon color index from Quire's predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color. |
+| `archived` | `boolean` | No | (Optional) Archive toggle. Specify true to archive this record; specify false to unarchive. |
+| `name` | `string` | No | (Optional) New display name for this record. |
+| `id` | `string` | No | (Optional) New ID for this record, unique among the owner's records of the same kind. If invalid, Quire derives one from the name; if already taken, Quire changes it by appending characters. Neither is an error, so read the `id` back from the response. |
+
+<AccordionGroup>
+<Accordion title="changes full type">
+
+```text
+{
+  task: string,
+  exclude?: boolean,
+  single?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  all?: boolean | null,
+  due?: string | null,
+  start?: string | null,
+  archivedAt?: string | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateById
+
+`sublists.updateById`
+
+Updates an existing sublist and returns the complete updated record. To archive or unarchive, set `archived: true` or `archived: false` in the body.
+
+**Risk:** `write`
+
+```ts
+await corsair.quire.api.sublists.updateById({
+	ownerType: 'project',
+	ownerId: 'my_project',
+	sublistId: '1234',
+	changes: [{ task: '2MmYOpJH_ZLeehIjjytH1Rwr' }, { task: 'q8Rn1zX5bKcT0wGvJmLd3PaE', exclude: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ownerType` | `string` | Yes | Owner type. One of `project`, `organization`, `folder`, or `smart-folder`. If omitted, `project` is assumed. For example, `/id/my_project/1234` is equivalent to `/id/project/my_project/1234`. |
+| `ownerId` | `string` | Yes | ID of the owner. |
+| `sublistId` | `string` | Yes | ID of the sublist to update. |
+| `return` | `full \| compact` | No | (Optional) Response shape: `full` (default) returns the full sublist record; `compact` returns only `{"oid": "…", "id": "…"}`, which is cheaper — use it when you don't need the record back. Any other value returns `400 Bad Request`. |
+| `changes` | `object[]` | No | (Optional) Tasks to add to or remove from this sublist, applied in order. Each item is `{"task": "", "exclude": false, "single": false}`: - `exclude: true` removes the task instead of adding it. - `single: true` changes only the task itself; by default its subtasks follow it. A task that doesn't exist is skipped. Example — add one task with its subtasks and leave another out: |
+| `due` | `string` | No | (Optional) Target due date for this record: a date only, e.g. `2024-05-25`; a value with a time of day returns `400`. |
+| `start` | `string` | No | (Optional) Target start date for this record: a date only, e.g. `2024-01-02`; a value with a time of day returns `400`. |
+| `private` | `boolean` | No | (Optional) Hide this record from guests and from the visitors of a public project or of a share link, like a custom field's `private`. A choice only when `members` is null and `partner` is null; otherwise it is always true, and `false` is rejected with `400`. |
+| `description` | `string` | No | (Optional) New description for this record (Markdown supported). An embedded `data:` image is rejected — upload the image as an attachment instead. |
+| `image` | `icon-view-list \| icon-view-kanban \| icon-grid \| icon-view-timeline \| icon-calendar \| icon-timer \| icon-briefcase-o \| icon-rocket-o \| icon-bug-o \| icon-user-o \| icon-colleagues-o \| icon-lightbulb-o \| icon-leaf-o \| icon-clapperboard \| icon-sitemap-o \| icon-list \| icon-flash-on-o \| icon-piggy-bank-o \| icon-graduation-cap-o \| icon-paper-plane-o \| icon-globe-o \| icon-music-o \| icon-detail \| icon-beach-o \| icon-paper \| icon-home-o \| icon-building \| icon-database-o \| icon-microscope-o \| icon-hamburger-o \| icon-trophy-o \| icon-thumbs-o-up \| icon-thumbs-o-down \| icon-smile-o \| icon-frown-o \| icon-meh-o \| icon-bullseye \| icon-incomplete \| icon-filter-o \| icon-comment \| icon-view-insight \| icon-view-dashboard \| icon-square-dotted-o` | No | (Optional) Icon image for this record, one of the listed values. |
+| `iconColor` | `string` | No | (Optional) Icon color index from Quire's predefined palette. Two-digit code `[0-5][0-7]`: first digit 0-5, second digit 0-7 (e.g. `00`, `37`, `57`). NOT a CSS hex color. |
+| `archived` | `boolean` | No | (Optional) Archive toggle. Specify true to archive this record; specify false to unarchive. |
+| `name` | `string` | No | (Optional) New display name for this record. |
+| `id` | `string` | No | (Optional) New ID for this record, unique among the owner's records of the same kind. If invalid, Quire derives one from the name; if already taken, Quire changes it by appending characters. Neither is an error, so read the `id` back from the response. |
+
+<AccordionGroup>
+<Accordion title="changes full type">
+
+```text
+{
+  task: string,
+  exclude?: boolean,
+  single?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null,
+  nameText?: string | null,
+  nameHtml?: string | null,
+  name?: string | null,
+  id?: string | null,
+  description?: string | null,
+  descriptionHtml?: string | null,
+  descriptionText?: string | null,
+  image?: string | null,
+  iconColor?: string | null,
+  oid?: string | null,
+  partner?: {
+    color?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  all?: boolean | null,
+  due?: string | null,
+  start?: string | null,
+  archivedAt?: string | null,
+  members?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  }[] | null,
+  private?: boolean | null,
+  owner?: {
+    url?: string | null,
+    type?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null,
+  createdAt?: string | null,
+  createdBy?: {
+    url?: string | null,
+    id?: string | null,
+    image?: string | null,
+    iconColor?: string | null,
+    name?: string | null,
+    oid?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any,
+  responseUnrecognized?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
