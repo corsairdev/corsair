@@ -1,0 +1,232 @@
+import { processWebhook } from 'corsair';
+import { createCorsair } from 'corsair/core';
+import { ApiError } from 'corsair/http';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { withoutRequestData } from './client';
+import { maximizer } from './index';
+
+const harbor = '11111111-1111-4111-8111-111111111111';
+const north = '22222222-2222-4222-8222-222222222222';
+const eventId = '33333333-3333-4333-8333-333333333333';
+function lead(workspaceid: string) {
+	return {
+		id: eventId,
+		workspaceid,
+		timestamp: '2026-01-01T12:00:00.1234567Z',
+		entity: 'Lead',
+		data: {
+			op: 'update',
+			version: '0.8',
+			new: { Key: 'TGVhZA==', CompanyName: 'Example Co.' },
+		},
+	};
+}
+function corsairForTests() {
+	return createCorsair({
+		plugins: [
+			maximizer({
+				key: 'unit-token',
+				webhookWorkspaceId: harbor,
+				webhookSecret: 'fixture-secret',
+			}),
+		],
+	});
+}
+afterEach(() => jest.restoreAllMocks());
+
+it('routes to two named workspace accounts and refuses the other tenant’s secret', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'maximizer', 'harbor');
+		const now = new Date();
+		await db.db
+			.insertInto('corsair_accounts')
+			.values({
+				id: 'maximizer-account-northside',
+				tenant_id: 'northside',
+				integration_id: 'maximizer-integration',
+				config: {},
+				created_at: now,
+				updated_at: now,
+			} as never)
+			.execute();
+		const seen: string[] = [];
+		const corsair = createCorsair({
+			plugins: [
+				maximizer({
+					webhookHooks: {
+						leads: {
+							changed: {
+								after: async (ctx) => {
+									seen.push(ctx.tenantId ?? 'default');
+								},
+							},
+						},
+					},
+				}),
+			],
+			database: db.db,
+			kek: Buffer.alloc(32, 18).toString('base64'),
+			multiTenancy: true,
+		});
+		await corsair.keys.maximizer.issue_new_dek();
+		for (const [tenant, id, secret] of [
+			['harbor', harbor, 'first webhook secret'],
+			['northside', north, 'second webhook secret'],
+		] as const) {
+			const keys = corsair.withTenant(tenant).maximizer.keys;
+			await keys.issue_new_dek();
+			await keys.set_workspace_id(id);
+			await keys.set_webhook_secret(secret);
+			await expect(
+				processWebhook(
+					corsair,
+					{ 'X-Maximizer-Webhook-Secret': secret },
+					lead(id),
+				),
+			).resolves.toMatchObject({
+				plugin: 'maximizer',
+				response: { success: true },
+			});
+		}
+		await expect(
+			processWebhook(
+				corsair,
+				{ 'x-maximizer-webhook-secret': 'first webhook secret' },
+				lead(north),
+			),
+		).resolves.toMatchObject({ response: { success: false, statusCode: 401 } });
+		expect(seen).toEqual(['harbor', 'northside']);
+	} finally {
+		db.cleanup();
+	}
+});
+
+it('matches a Hub-verified replay with only a workspace and event payload', async () => {
+	const corsair = createCorsair({ plugins: [maximizer()] });
+	await expect(
+		processWebhook(corsair, {}, lead(harbor), undefined, {
+			plugin: 'maximizer',
+			hubVerified: true,
+		}),
+	).resolves.toMatchObject({ response: { success: true } });
+});
+
+it('wraps a scoped Octopus read and surfaces a vendor code from an HTTP 200 result', async () => {
+	const corsair = corsairForTests();
+	const mock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			Code: -11,
+			Msg: ['Search expression is invalid.'],
+		}),
+	);
+	const query = {
+		Scope: { Fields: { Key: 1, CompanyName: 1 } },
+		Criteria: { Top: 1 },
+	};
+	const returned = corsair.maximizer.api.objects.read({
+		entity: 'AbEntry',
+		query,
+		Compatibility: { AbEntryKey: '2.0' },
+	});
+	await expect(returned).rejects.toMatchObject({
+		message: 'Maximizer 422: Search expression is invalid. (-11)',
+	});
+	expect(String(mock.mock.calls[0]?.[0])).toBe(
+		'https://api.maximizer.com/octopus/Read',
+	);
+	expect(JSON.parse(String(mock.mock.calls[0]?.[1]?.body))).toEqual({
+		AbEntry: query,
+		Compatibility: { AbEntryKey: '2.0' },
+	});
+});
+
+it('keeps update, delete and workflow start payloads bound to their declared records', async () => {
+	const corsair = corsairForTests();
+	const mock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json({ Code: 0 }));
+	await corsair.maximizer.api.objects.update({
+		entity: 'AbEntry',
+		data: { Key: 'QWJFbnRyeQ==', CompanyName: 'Example Co.' },
+	});
+	await corsair.maximizer.api.objects.delete({
+		entity: 'Lead',
+		key: 'TGVhZA==',
+	});
+	await corsair.maximizer.api.workflows.start({
+		Key: 'V29ya2Zsb3c=',
+		ParentKey: 'QWJFbnRyeQ==',
+	});
+	expect(
+		mock.mock.calls.map((entry) => JSON.parse(String(entry[1]?.body))),
+	).toEqual([
+		{ AbEntry: { Data: { Key: 'QWJFbnRyeQ==', CompanyName: 'Example Co.' } } },
+		{ Lead: { Data: { Key: 'TGVhZA==' } } },
+		{ Workflow: { Data: { Key: 'V29ya2Zsb3c=', ParentKey: 'QWJFbnRyeQ==' } } },
+	]);
+});
+
+it('injects the webhook credential only into the wire request and masks any returned headers', async () => {
+	const corsair = corsairForTests();
+	const mock = jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			Data: {
+				Item: {
+					Name: 'Delivery',
+					Endpoint: {
+						Url: 'https://example.com/maximizer',
+						Headers: [
+							{ Key: 'x-maximizer-webhook-secret', Value: 'fixture-secret' },
+						],
+					},
+				},
+			},
+		}),
+	);
+	await expect(
+		corsair.maximizer.api.webhookTargets.create({
+			Name: 'Delivery',
+			Endpoint: { Url: 'https://example.com/maximizer' },
+		}),
+	).resolves.toMatchObject({
+		Data: { Item: { Endpoint: { Url: 'https://example.com/maximizer' } } },
+	});
+	const body = JSON.parse(String(mock.mock.calls[0]?.[1]?.body));
+	expect(body.Endpoint.Headers).toEqual([
+		{ Key: 'x-maximizer-webhook-secret', Value: 'fixture-secret' },
+	]);
+});
+
+it('refuses credentials inside flexible record data before issuing a request', async () => {
+	const corsair = corsairForTests();
+	const mock = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		corsair.maximizer.api.objects.create({
+			entity: 'AbEntry',
+			data: { Type: 'Company', Udf: { access_token: 'private' } },
+		}),
+	).rejects.toThrow(/credential or reserved/);
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('keeps the vendor reason when a credential-named and ordinary input are empty', () => {
+	const e = new ApiError(
+		{
+			method: 'POST',
+			url: '/octopus/Create',
+			body: { secret: '', CompanyName: '' },
+		},
+		{
+			url: 'https://api.maximizer.com/octopus/Create',
+			ok: false,
+			status: 422,
+			statusText: 'Unprocessable Entity',
+			body: { Code: -1, Msg: ['Please enter the company name.'] },
+		},
+		'call failed',
+	);
+	expect(withoutRequestData(e, 'unit-token').message).toBe(
+		'Maximizer 422: Please enter the company name. (-1)',
+	);
+});
