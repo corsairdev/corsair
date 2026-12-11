@@ -117,3 +117,62 @@ it.each(publishedEvents)(
 		).resolves.toMatchObject({ response: { success: true } });
 	},
 );
+
+it.each([
+	'without a database',
+	'before creating a DEK',
+	'with an empty stored link',
+] as const)(
+	'delivers a signed event for the default tenant %s',
+	async (state) => {
+		const db =
+			state === 'without a database' ? undefined : createTestDatabase();
+		try {
+			if (db) await createIntegrationAndAccount(db.db, 'wave');
+			const corsair = createCorsair({
+				plugins: [wave({ webhookSecret: secret })],
+				...(db
+					? { database: db.db, kek: '0123456789abcdef0123456789abcdef' }
+					: {}),
+			});
+			if (state === 'with an empty stored link')
+				await corsair.wave.keys.issue_new_dek();
+
+			const body = raw(a);
+			await expect(
+				corsair.wave.webhooks.invoices.partiallyPaid.handler({
+					payload: JSON.parse(body),
+					rawBody: body,
+					headers: signed(body, secret),
+				}),
+			).resolves.toMatchObject({ success: true, data: { business_id: a } });
+		} finally {
+			db?.cleanup();
+		}
+	},
+);
+
+it('leaves out event data when a stored webhook link differs', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'wave');
+		const corsair = createCorsair({
+			plugins: [wave({ webhookSecret: secret })],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		await corsair.wave.keys.issue_new_dek();
+		await corsair.wave.keys.set_webhook_business_id(b);
+
+		const body = raw(a);
+		await expect(
+			corsair.wave.webhooks.invoices.partiallyPaid.handler({
+				payload: JSON.parse(body),
+				rawBody: body,
+				headers: signed(body, secret),
+			}),
+		).resolves.toEqual({ success: true });
+	} finally {
+		db.cleanup();
+	}
+});

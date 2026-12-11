@@ -5,6 +5,7 @@ import type {
 	WebhookRequest,
 } from 'corsair/core';
 import { z } from 'zod';
+import { tryGetStoredKey } from '../client';
 import type { WaveContext } from '../index';
 
 const waveEvent = z.looseObject({
@@ -91,8 +92,15 @@ function event(group: keyof typeof types, action: string) {
 						statusCode: 401,
 						error: 'Invalid Wave signature',
 					};
-				const businessId = await ctx.keys.get_webhook_business_id();
-				if (businessId !== parsed.data.business_id) return { success: true };
+				const businessId = await tryGetStoredKey(() =>
+					ctx.keys?.get_webhook_business_id?.(),
+				);
+				if (
+					businessId
+						? businessId !== parsed.data.business_id
+						: (ctx.tenantId ?? 'default') !== 'default'
+				)
+					return { success: true };
 			}
 			return { success: true, data: parsed.data };
 		},
