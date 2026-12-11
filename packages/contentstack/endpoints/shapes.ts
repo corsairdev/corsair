@@ -6,6 +6,13 @@ export const segment = z
 	.min(1)
 	.regex(/^[\w-]+$/);
 export const text = z.string();
+export const environmentName = z
+	.string()
+	.min(1)
+	.max(255)
+	.regex(/^[a-z0-9_.-]+$/)
+	.refine((name) => name !== '.' && name !== '..');
+
 export const locale = z
 	.string()
 	.min(1)
@@ -33,7 +40,7 @@ const fields = z
 	);
 // Entry field IDs and their nested values come from the caller's content type.
 export const entryInput = fields;
-const contentField = z.strictObject({
+const baseField = z.strictObject({
 	display_name: z.string().min(1),
 	uid: segment,
 	data_type: z.enum([
@@ -57,6 +64,63 @@ const contentField = z.strictObject({
 	mandatory: z.boolean().optional(),
 	multiple: z.boolean().optional(),
 	non_localizable: z.boolean().optional(),
+	format: text.optional(),
+	error_messages: z.strictObject({ format: text.optional() }).optional(),
+	min_instance: z.int().nonnegative().optional(),
+	max_instance: z.int().nonnegative().optional(),
+	abstract: text.optional(),
+	extension_uid: segment.optional(),
+	config: z.record(z.string(), z.json()).optional(),
+	taxonomies: z
+		.array(
+			z.strictObject({
+				taxonomy_uid: segment,
+				max_terms: z.int().nonnegative().optional(),
+				mandatory: z.boolean().optional(),
+				non_localizable: z.boolean().optional(),
+			}),
+		)
+		.optional(),
+	categories: z
+		.array(
+			z.strictObject({
+				uid: segment,
+				title: text,
+				block_uids: z.array(segment),
+			}),
+		)
+		.optional(),
+});
+type Field = z.input<typeof baseField> & { schema?: Field[]; blocks?: Block[] };
+type Block = {
+	title: string;
+	uid: string;
+	schema?: Field[];
+	reference_to?: string;
+	preview_img?: string | { uid: string; url?: string; filename?: string };
+};
+const contentField: z.ZodType<Field, Field> = baseField.extend({
+	schema: z.array(z.lazy(() => contentField)).optional(),
+	blocks: z
+		.array(
+			z.strictObject({
+				title: text,
+				uid: segment,
+				schema: z.array(z.lazy(() => contentField)).optional(),
+				reference_to: segment.optional(),
+				preview_img: z
+					.union([
+						segment,
+						z.strictObject({
+							uid: segment,
+							url: text.optional(),
+							filename: text.optional(),
+						}),
+					])
+					.optional(),
+			}),
+		)
+		.optional(),
 });
 export const contentTypeInput = z.strictObject({
 	uid: segment,
@@ -77,7 +141,7 @@ export const contentTypeInput = z.strictObject({
 });
 export const fieldInput = contentTypeInput.omit({ options: true });
 export const publishTarget = z.strictObject({
-	environments: z.array(segment).min(1),
+	environments: z.array(environmentName).min(1),
 	locales: localeList,
 });
 export const entryPublishTarget = publishTarget.extend({
@@ -135,7 +199,7 @@ export const localeUpdate = localeInput
 		'Provide a name or fallback locale.',
 	);
 export const environmentInput = z.strictObject({
-	name: segment,
+	name: environmentName,
 	urls: z
 		.array(z.strictObject({ locale, url: z.url({ protocol: /^https?$/ }) }))
 		.optional(),

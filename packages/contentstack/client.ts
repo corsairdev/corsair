@@ -76,7 +76,11 @@ export async function requestContentstack(
 			continue;
 		}
 
-		const raw = await response.text().catch(() => undefined);
+		const raw = await response.text().catch(() => {
+			if (response.ok && method === 'GET')
+				throw new Error('Unable to read the Contentstack response.');
+			return undefined;
+		});
 		let data: unknown;
 		if (raw?.trim()) {
 			try {
@@ -87,7 +91,7 @@ export async function requestContentstack(
 		}
 		if (response.ok) {
 			return {
-				body: cleanContentstackOutput(data, credentials),
+				body: cleanContentstackOutput(data, credentials, stackKey),
 				status: response.status,
 			};
 		}
@@ -97,7 +101,7 @@ export async function requestContentstack(
 				: { error_message: data };
 		const scrub = errorRedactor(credentials, sent);
 		const safe = (value: unknown): unknown => {
-			if (typeof value === 'string') return scrub(value.slice(0, 4096));
+			if (typeof value === 'string') return scrub(value).slice(0, 4096);
 			if (Array.isArray(value)) return value.slice(0, 20).map(safe);
 			if (value && typeof value === 'object')
 				return Object.fromEntries(

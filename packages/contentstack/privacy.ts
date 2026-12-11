@@ -87,25 +87,40 @@ export function errorRedactor(
 export function cleanContentstackOutput(
 	value: unknown,
 	credentials: readonly string[],
+	publicStackKey?: string,
 ): unknown {
 	if (Array.isArray(value))
-		return value.map((item) => cleanContentstackOutput(item, credentials));
+		return value.map((item) =>
+			cleanContentstackOutput(item, credentials, publicStackKey),
+		);
 	if (value !== null && typeof value === 'object') {
 		return Object.fromEntries(
 			Object.entries(value)
 				.filter(([key]) => !secretField.test(key))
 				.map(([key, item]) => [
 					key,
-					cleanContentstackOutput(item, credentials),
+					cleanContentstackOutput(item, credentials, publicStackKey),
 				]),
 		);
 	}
 	if (typeof value !== 'string') return value;
-	let clean = value.replace(
-		/([?&](?:access_token|authtoken|api_key|token|signature|x-amz-[\w-]+)=)[^&\s"'<>]+/gi,
-		'$1[REDACTED]',
-	);
+	// The public asset URL names the stack in its first path segment.
+	// https://www.contentstack.com/docs/headless-cms/understanding-asset-url
+	const match =
+		/^(https:\/\/(?:assets|images)\.contentstack\.io\/v3\/assets\/)([^/]+)\//.exec(
+			value,
+		);
+	const publicPrefix =
+		match && publicStackKey && match[2] === publicStackKey
+			? match[0].slice(0, -1)
+			: '';
+	let clean = value
+		.slice(publicPrefix.length)
+		.replace(
+			/([?&](?:access_token|authtoken|api_key|token|signature|x-amz-[\w-]+)=)[^&\s"'<>]+/gi,
+			'$1[REDACTED]',
+		);
 	for (const credential of credentials)
 		if (credential) clean = clean.replaceAll(credential, '[REDACTED]');
-	return clean;
+	return publicPrefix + clean;
 }

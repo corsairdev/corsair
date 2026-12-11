@@ -21,9 +21,8 @@ function checkWire(method: string, url: string, json?: object) {
 	const headers = new Headers(request?.headers);
 	expect(headers.get('api_key')).toBe(stackKey);
 	expect(headers.get('authorization')).toBe(key);
-	expect(request?.body).toBe(
-		json === undefined ? undefined : JSON.stringify(json),
-	);
+	if (json === undefined) expect(request?.body).toBeUndefined();
+	else expect(JSON.parse(String(request?.body))).toEqual(json);
 	return headers;
 }
 
@@ -270,4 +269,74 @@ it('returns a long 429 directly instead of waiting beyond the retry budget', asy
 		message: 'Contentstack HTTP 429: Rate Limit Exceeded',
 	});
 	expect(fetch).toHaveBeenCalledTimes(1);
+});
+
+it('sends nested groups and modular blocks in a content type schema', async () => {
+	const field = {
+		display_name: 'Headline',
+		uid: 'headline',
+		data_type: 'text' as const,
+		format: '',
+		error_messages: { format: '' },
+	};
+	const content_type = {
+		uid: 'article',
+		title: 'Article',
+		schema: [
+			{
+				uid: 'sections',
+				display_name: 'Sections',
+				data_type: 'group' as const,
+				schema: [field],
+				multiple: true,
+				max_instance: 2,
+			},
+			{
+				uid: 'widgets',
+				display_name: 'Widgets',
+				data_type: 'blocks' as const,
+				blocks: [{ uid: 'hero', title: 'Hero', schema: [field] }],
+			},
+		],
+	};
+	mockReply({ content_type: { uid: 'article' } }, 201);
+	await expect(
+		getApi().contentTypes.create({ content_type }),
+	).resolves.toHaveProperty('content_type.uid', 'article');
+	checkWire('POST', '/v3/content_types', { content_type });
+});
+
+it('uses dotted environment names for publish targets and path reads', async () => {
+	const publishDetails = { environments: ['preview.v2'], locales: ['en-us'] };
+	mockReply({ notice: 'Published' });
+	await getApi().entries.publish({ ...entry, entry: publishDetails });
+	checkWire('POST', `/v3/content_types/article/entries/${uid}/publish`, {
+		entry: publishDetails,
+	});
+	mockReply({ environment: { name: 'preview.v2' } });
+	await expect(
+		getApi().environments.get({ environment_name: 'preview.v2' }),
+	).resolves.toHaveProperty('environment.name', 'preview.v2');
+	checkWire('GET', '/v3/environments/preview.v2');
+});
+
+it('retains the public asset path segment and masks credential echoes elsewhere', async () => {
+	const publicUrl = `https://assets.contentstack.io/v3/assets/${stackKey}/asset/file/example.png`;
+	const spoofed = `https://assets.contentstack.io.example.test/v3/assets/${stackKey}/asset/file/example.png`;
+	mockReply({
+		asset: {
+			uid: asset.asset_uid,
+			url: publicUrl,
+			source: spoofed,
+			api_key: stackKey,
+			authorization: key,
+		},
+	});
+	await expect(getApi().assets.get(asset)).resolves.toEqual({
+		asset: {
+			uid: asset.asset_uid,
+			url: publicUrl,
+			source: spoofed.replace(stackKey, '[REDACTED]'),
+		},
+	});
 });
