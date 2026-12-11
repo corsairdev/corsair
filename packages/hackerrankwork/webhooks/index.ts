@@ -45,9 +45,7 @@ const receive: CorsairWebhook<
 				error: 'Invalid HackerRank Work webhook authorization',
 			};
 		}
-		const report = assessmentReport.safeParse(
-			maskOutput(request.payload, ctx.key),
-		);
+		const report = assessmentReport.safeParse(request.payload);
 		if (!report.success || Object.keys(report.data).length === 0) {
 			return {
 				success: false,
@@ -55,7 +53,10 @@ const receive: CorsairWebhook<
 				error: 'Invalid HackerRank Work assessment report',
 			};
 		}
-		return { success: true, data: report.data };
+		return {
+			success: true,
+			data: assessmentReport.parse(maskOutput(report.data, ctx.key, true)),
+		};
 	},
 };
 

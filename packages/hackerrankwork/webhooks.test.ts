@@ -5,6 +5,8 @@ import { hackerrankwork } from './index';
 
 const report = {
 	full_name: 'Fixture Candidate',
+	email: 'candidate@example.com',
+	result: { contact: 'Send to candidate@example.com', candidate_id: 123 },
 	status: 7,
 	score: 42,
 	invite_link: 'https://example.com/mock-invite',
@@ -71,7 +73,7 @@ it('authenticates callbacks with the saved token for the named tenant', async ()
 				),
 			).resolves.toMatchObject({ response: { success: true } });
 			expect(observed).toHaveBeenLastCalledWith(tenant, {
-				full_name: 'Fixture Candidate',
+				result: { contact: 'Send to [REDACTED]', candidate_id: 123 },
 				score: 42,
 				status: 7,
 			});
