@@ -30,6 +30,10 @@ import {
 	matchesAdobeWebhook,
 } from './webhooks';
 
+type AdobePdfServicesEventHooks = NonNullable<
+	NonNullable<InternalAdobePdfServicesPlugin['webhookHooks']>['events']
+>;
+
 export type AdobePdfServicesPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	/** An Adobe PDF Services client secret. */
@@ -39,7 +43,15 @@ export type AdobePdfServicesPluginOptions = {
 	region?: AdobeRegion;
 	/** A callback secret for the default tenant. */
 	webhookSecret?: string;
-	webhookHooks?: InternalAdobePdfServicesPlugin['webhookHooks'];
+	/** Runs after the provider callback is authenticated. */
+	webhookHooks?: {
+		events?: {
+			[Name in keyof AdobePdfServicesEventHooks]?: Pick<
+				NonNullable<AdobePdfServicesEventHooks[Name]>,
+				'after'
+			>;
+		};
+	};
 	hooks?: InternalAdobePdfServicesPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof adobepdfservicesEndpointsNested>;
@@ -120,7 +132,13 @@ export function adobepdfservices<const T extends AdobePdfServicesPluginOptions>(
 		endpoints: adobepdfservicesEndpointsNested,
 		webhooks: adobepdfservicesWebhooks,
 		webhookSchemas: adobepdfservicesWebhookSchemas,
-		webhookHooks: options.webhookHooks,
+		webhookHooks: {
+			events: Object.fromEntries(
+				Object.entries(options.webhookHooks?.events ?? {}).map(
+					([name, hooks]) => [name, { after: hooks?.after }],
+				),
+			),
+		},
 		authConfig: adobepdfservicesAuthConfig,
 		endpointMeta: adobepdfservicesEndpointMeta,
 		endpointSchemas: adobepdfservicesEndpointSchemas,

@@ -265,8 +265,14 @@ it('does not mint a token for empty credentials or send a malformed job', async 
 
 it('authenticates job callbacks and acknowledges host-verified retries', async () => {
 	const secret = 'mock-callback-secret';
+	const hooks = { before: jest.fn(), after: jest.fn() };
 	const corsair = createCorsair({
-		plugins: [adobepdfservices({ webhookSecret: secret })],
+		plugins: [
+			adobepdfservices({
+				webhookSecret: secret,
+				webhookHooks: { events: { jobDone: hooks } },
+			}),
+		],
 	});
 	const body = JSON.stringify({
 		jobID: id,
@@ -284,6 +290,7 @@ it('authenticates job callbacks and acknowledges host-verified retries', async (
 	await expect(
 		processWebhook(corsair, { 'X-Adobe-Webhook-Secret': 'other' }, body),
 	).resolves.toMatchObject({ response: { success: false, statusCode: 401 } });
+	expect(hooks.after).toHaveBeenCalledTimes(1);
 	await expect(
 		processWebhook(corsair, {}, body, undefined, {
 			plugin: 'adobepdfservices',
@@ -293,4 +300,6 @@ it('authenticates job callbacks and acknowledges host-verified retries', async (
 		action: 'events.jobDone',
 		response: { success: true },
 	});
+	expect(hooks.after).toHaveBeenCalledTimes(2);
+	expect(hooks.before).not.toHaveBeenCalled();
 });
