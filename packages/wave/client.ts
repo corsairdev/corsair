@@ -7,7 +7,7 @@ import documents from './graphql-operations.json';
 export const WAVE_GRAPHQL_URL = 'https://gql.waveapps.com/graphql/public';
 
 export async function tryGetStoredKey(
-	getter: () => Promise<string | null | undefined>,
+	getter: () => Promise<string | null | undefined> | undefined,
 ) {
 	try {
 		return (await getter()) ?? undefined;

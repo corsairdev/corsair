@@ -1,5 +1,9 @@
-import { AuthMissingError } from 'corsair/core';
+import {
+	AuthMissingError,
+	createCorsair as createCredentialTestClient,
+} from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { waveEndpointMeta } from './endpoints/catalog';
 import { waveOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
@@ -126,4 +130,39 @@ describe('error handlers', () => {
 			),
 		).resolves.toEqual({ maxRetries: 0 });
 	});
+});
+
+it('falls back to option credentials with a database and prefers stored credentials when present', async () => {
+	const db = createTestDatabase();
+	const optionKey = 'mock-option-credential';
+	const storedKey = 'mock-stored-credential';
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () =>
+			Response.json({ data: { businesses: { edges: [], pageInfo: {} } } }),
+		);
+	try {
+		await createIntegrationAndAccount(db.db, 'wave');
+		const c = createCredentialTestClient({
+			plugins: [wave({ key: optionKey })],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		const { keys } = c.wave;
+		await keys.issue_new_dek();
+		expect(await keys.get_api_key()).toBeNull();
+		await c.wave.api.businesses.list({ page: 1, pageSize: 2 });
+		await keys.set_api_key(storedKey);
+		await c.wave.api.businesses.list({ page: 1, pageSize: 2 });
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+		for (const [i, key] of [optionKey, storedKey].entries()) {
+			const init = fetchMock.mock.calls[i]?.[1];
+			expect(new Headers(init?.headers).get('Authorization')).toEqual(
+				`Bearer ${key}`,
+			);
+		}
+	} finally {
+		fetchMock.mockRestore();
+		db.cleanup();
+	}
 });

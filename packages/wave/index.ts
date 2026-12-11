@@ -175,46 +175,53 @@ export function wave<const T extends WavePluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: WaveKeyBuilderContext, source) => {
+			const useOptions = (ctx.tenantId ?? 'default') === 'default';
 			if (source === 'webhook') {
-				const keys = ctx.keys;
 				const stored = await tryGetStoredKey(() =>
-					keys.get_webhook_signature(),
+					ctx.keys?.get_webhook_signature?.(),
 				);
 				if (stored) return stored;
-				if (ctx.tenantId === 'default' && options.webhookSecret)
-					return options.webhookSecret;
-				if (keys && 'get_integration_credentials' in keys) {
-					return (
-						(await tryGetStoredKey(
-							async () =>
-								(
-									await keys.get_integration_credentials()
-								).webhook_secret,
-						)) ?? ''
-					);
-				}
-				return '';
+				const integration = await tryGetStoredKey(async () =>
+					ctx.keys && 'get_integration_credentials' in ctx.keys
+						? (await ctx.keys.get_integration_credentials()).webhook_secret
+						: undefined,
+				);
+				return (
+					integration || (useOptions ? options.webhookSecret : undefined) || ''
+				);
 			}
-			if ((ctx.tenantId ?? 'default') === 'default' && options.key)
-				return options.key;
 			if (ctx.authType === 'oauth_2') {
-				const credentials = await ctx.keys.get_integration_credentials();
-				const redirectUri =
-					options.oauthRedirectUri ?? credentials.redirect_url;
-				return getOAuthAccessToken(ctx, {
-					plugin: 'wave',
-					tokenUrl: 'https://api.waveapps.com/oauth2/token/',
-					tokenAuthMethod: 'body',
-					...(redirectUri
-						? { extraParams: { redirect_uri: redirectUri } }
-						: {}),
-				});
+				const storedToken = await tryGetStoredKey(() =>
+					ctx.keys?.get_access_token?.(),
+				);
+				const refreshToken = await tryGetStoredKey(() =>
+					ctx.keys?.get_refresh_token?.(),
+				);
+				if (refreshToken) {
+					const credentials = await ctx.keys.get_integration_credentials();
+					const redirectUri =
+						options.oauthRedirectUri ?? credentials.redirect_url;
+					return getOAuthAccessToken(ctx, {
+						plugin: 'wave',
+						tokenUrl: 'https://api.waveapps.com/oauth2/token/',
+						tokenAuthMethod: 'body',
+						...(redirectUri
+							? { extraParams: { redirect_uri: redirectUri } }
+							: {}),
+					});
+				}
+				const key = storedToken || (useOptions ? options.key : undefined);
+				if (key) return key;
+				throw new AuthMissingError('wave', 'oauth_2');
 			}
-
-			// No key configured: AuthMissingError makes core ask the tenant to connect.
-			const storedKey = await tryGetStoredKey(() => ctx.keys?.get_api_key());
-			if (!storedKey) throw new AuthMissingError('wave', 'api_key');
-			return storedKey;
+			const storedKey = await tryGetStoredKey(async () =>
+				ctx.keys && 'get_api_key' in ctx.keys
+					? ctx.keys.get_api_key()
+					: undefined,
+			);
+			const key = storedKey || (useOptions ? options.key : undefined);
+			if (!key) throw new AuthMissingError('wave', 'api_key');
+			return key;
 		},
 	} satisfies InternalWavePlugin;
 }
