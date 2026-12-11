@@ -1,4 +1,6 @@
+import { createCorsair as createCredentialTestClient } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { myobEndpointMeta } from './endpoints/catalog';
 import { myobOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
@@ -92,4 +94,45 @@ describe('error handlers', () => {
 			),
 		).resolves.toEqual({ maxRetries: 0 });
 	});
+});
+
+it('falls back to option credentials with a database and prefers stored credentials when present', async () => {
+	const db = createTestDatabase();
+	const optionKey = 'mock-option-credential';
+	const storedKey = 'mock-stored-credential';
+	const fetchMock = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json({}));
+	try {
+		await createIntegrationAndAccount(db.db, 'myob');
+		const c = createCredentialTestClient({
+			plugins: [myob({ key: optionKey, clientId: 'mock-myob-client-id' })],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		});
+		const { keys } = c.myob;
+		await keys.issue_new_dek();
+		expect(await keys.get_access_token()).toBeNull();
+		await c.myob.api.companyFiles.get({
+			companyId: 'f440dfc5-8bf7-4f18-8c82-895c2eed46a3',
+		});
+		await keys.set_access_token(storedKey);
+		await keys.set_myob_client_id('mock-stored-myob-client-id');
+		await c.myob.api.companyFiles.get({
+			companyId: 'f440dfc5-8bf7-4f18-8c82-895c2eed46a3',
+		});
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+		for (const [i, key] of [optionKey, storedKey].entries()) {
+			const init = fetchMock.mock.calls[i]?.[1];
+			expect(new Headers(init?.headers).get('Authorization')).toEqual(
+				`Bearer ${key}`,
+			);
+			expect(new Headers(init?.headers).get('x-myobapi-key')).toEqual(
+				i === 0 ? 'mock-myob-client-id' : 'mock-stored-myob-client-id',
+			);
+		}
+	} finally {
+		fetchMock.mockRestore();
+		db.cleanup();
+	}
 });

@@ -10,7 +10,8 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { getOAuthAccessToken } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { tryGetStoredKey } from './client';
 import {
 	myobEndpointMeta as generatedEndpointMeta,
 	myobEndpointSchemas,
@@ -142,8 +143,19 @@ export function myob<const T extends MyobPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: MyobKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if ((ctx.tenantId ?? 'default') === 'default' && options.key)
-				return options.key;
+			const storedToken = await tryGetStoredKey(() =>
+				ctx.keys?.get_access_token?.(),
+			);
+			const refreshToken = await tryGetStoredKey(() =>
+				ctx.keys?.get_refresh_token?.(),
+			);
+			if (!refreshToken) {
+				const key =
+					storedToken ||
+					((ctx.tenantId ?? 'default') === 'default' ? options.key : undefined);
+				if (key) return key;
+				throw new AuthMissingError('myob', 'oauth_2');
+			}
 			return getOAuthAccessToken(ctx, {
 				plugin: 'myob',
 				tokenUrl: 'https://secure.myob.com/oauth2/v1/authorize',

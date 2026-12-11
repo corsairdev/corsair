@@ -20,7 +20,7 @@ const NO_DEK_ERROR_PATTERN = /no dek found/i;
  * and propagates.
  */
 export async function tryGetStoredKey(
-	getter: () => Promise<string | null | undefined>,
+	getter: () => Promise<string | null | undefined> | undefined,
 ): Promise<string | undefined> {
 	try {
 		const value = await getter();
@@ -109,17 +109,15 @@ export async function makeMyobRequest(
 	const credentials = await tryGetStoredKey(
 		async () => (await ctx.keys?.get_integration_credentials?.())?.client_id,
 	);
-	if (
-		ctx.options.clientId &&
-		credentials &&
-		ctx.options.clientId !== credentials
-	) {
-		throw new Error('MYOB clientId differs from the connected application');
-	}
 	const accountClientId = await tryGetStoredKey(async () =>
 		ctx.keys?.get_myob_client_id?.(),
 	);
-	const clientId = accountClientId ?? credentials ?? ctx.options.clientId;
+	const clientId =
+		accountClientId ||
+		credentials ||
+		((ctx.tenantId ?? 'default') === 'default'
+			? ctx.options.clientId
+			: undefined);
 	if (!clientId) throw new AuthMissingError('myob', 'oauth_2');
 	const fileToken = await tryGetStoredKey(() =>
 		Promise.resolve(ctx.keys?.get_company_file_token?.()),
