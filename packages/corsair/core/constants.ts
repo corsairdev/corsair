@@ -373,6 +373,7 @@ export const BaseProviders = [
 	'everhour',
 	'eversign',
 	'exa',
+	'exactonline',
 	'excel',
 	'exist',
 	'extractaai',
@@ -1560,6 +1561,7 @@ export const ProviderDisplayNames = {
 	everhour: 'Everhour',
 	eversign: 'Eversign',
 	exa: 'Exa',
+	exactonline: 'Exact Online',
 	excel: 'Excel',
 	exist: 'Exist',
 	extractaai: 'Extracta.ai',
@@ -2754,6 +2756,7 @@ export type AllProviders =
 	| 'everhour'
 	| 'eversign'
 	| 'exa'
+	| 'exactonline'
 	| 'excel'
 	| 'exist'
 	| 'extractaai'
