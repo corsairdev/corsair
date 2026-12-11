@@ -241,6 +241,18 @@ export function queryValue(value: unknown, join?: string): unknown {
  * each named field goes to the path, query string or a header as the spec
  * says, and everything else is the request body.
  */
+function wfsPagination(value: unknown): Record<string, number> {
+	const headers = (value as { headers?: unknown } | undefined)?.headers;
+	if (!headers || typeof headers !== 'object') return {};
+	return Object.fromEntries(
+		Object.entries(headers).filter(
+			([name, value]) =>
+				['totalCount', 'limit', 'offset'].includes(name) &&
+				Number.isSafeInteger(value),
+		),
+	);
+}
+
 export function createWalmartOperation<Id extends WalmartOperationId>(
 	id: Id,
 ): WalmartOperationEndpoint<Id> {
@@ -337,6 +349,15 @@ export function createWalmartOperation<Id extends WalmartOperationId>(
 			});
 		} else {
 			result = protectWalmartOutput(result, accessTokenOf(ctx.key));
+			if (
+				id === 'inventory.listWfs' &&
+				result &&
+				typeof result === 'object' &&
+				!Array.isArray(result)
+			) {
+				const headers = wfsPagination(answer.body);
+				if (Object.keys(headers).length) result = { ...result, headers };
+			}
 		}
 		const parsed = getWalmartOutputSchema(id).safeParse(result);
 		if (!parsed.success) {

@@ -5,6 +5,7 @@ import {
 	walmartEndpointsNested,
 } from './endpoints/catalog';
 import { walmartOperations } from './endpoints/manifest';
+import { getWalmartInputSchema } from './endpoints/openapi-schema';
 import type { WalmartContext } from './index';
 import { walmart } from './index';
 
@@ -183,4 +184,48 @@ describe('Walmart Marketplace contract', () => {
 			body: 'unexpected payload [REDACTED]',
 		});
 	});
+});
+
+it('keeps only documented WFS numeric pagination headers', async () => {
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			headers: {
+				totalCount: 27,
+				limit: 10,
+				offset: 20,
+				authorization: 'mock-sensitive',
+			},
+			payload: { inventory: [] },
+		}),
+	);
+	const c = createCorsair({
+		plugins: [walmart({ accessToken: merchantToken })],
+	});
+	await expect(c.walmart.api.inventory.listWfs({})).resolves.toEqual({
+		headers: { totalCount: 27, limit: 10, offset: 20 },
+		payload: { inventory: [] },
+	});
+});
+
+it('requires one tracking form while validating shipment status fields', () => {
+	const schema = getWalmartInputSchema('orders.shipLines');
+	const input = docs.apiExamples['orders.shipLines']?.args as {
+		orderShipment: {
+			orderLines: {
+				orderLine: [
+					{ orderLineStatuses: { orderLineStatus: [Record<string, unknown>] } },
+				];
+			};
+		};
+	};
+	expect(schema.safeParse(input).success).toBe(true);
+	const edited = structuredClone(input);
+	const status =
+		edited.orderShipment.orderLines.orderLine[0].orderLineStatuses
+			.orderLineStatus[0];
+	status.trackingPackages = [];
+	expect(schema.safeParse(edited).success).toBe(false);
+	status.trackingPackages = undefined;
+	status.trackingInfo = undefined;
+	expect(schema.safeParse(edited).success).toBe(false);
 });

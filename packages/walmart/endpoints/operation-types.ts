@@ -603,11 +603,11 @@ export type WalmartOperationInputs = {
 		sku: string;
 		/** The unique ID of the ship node (fulfillment center) where you want to update inventory. If you omit this parameter, Walmart updates inventory at your default ship node. */
 		shipNode?: string;
-		/** The quantity that customers have ordered but you haven't shipped yet. */
+		/** The replacement stock level for this SKU. */
 		quantity: {
 			/** A unit of measure. Walmart Marketplace supports only `EACH` which indicates one individual sellable item. */
 			unit: 'EACH';
-			/** The number of units pending shipment. */
+			/** The replacement on-hand stock level in units. */
 			amount: number;
 		};
 		/** The date when this inventory becomes available at the ship node. Use ISO 8601 format (YYYY-MM-DD). If you omit this field, Walmart treats the inventory as available today. */
@@ -620,11 +620,11 @@ export type WalmartOperationInputs = {
 			nodes: Array<{
 				/** The unique ID of the ship node (fulfillment center) whose inventory you want to retrieve. If you omit this parameter, the response includes inventory for every ship node linked to your seller account. */
 				shipNode: string;
-				/** The quantity that customers have ordered but you haven't shipped yet. */
+				/** The replacement stock level for this SKU. */
 				inputQty: {
 					/** A unit of measure. Walmart Marketplace supports only `EACH` which indicates one individual sellable item. */
 					unit: 'EACH';
-					/** The number of units pending shipment. */
+					/** The replacement on-hand stock level in units. */
 					amount: number;
 				};
 				/** The date when the inventory becomes available at the ship node. Use ISO 8601 format (YYYY-MM-DD). If you omit this field, Walmart treats the inventory as available today. */

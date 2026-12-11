@@ -102,3 +102,63 @@ it('recognizes a trusted Hub retry from the event body', async () => {
 		response: { success: true },
 	});
 });
+
+it('accepts a seller-signed ORDER_UPDATES purchase order without a partner field', async () => {
+	const secret = 'mock-order-signing-secret';
+	const after = jest.fn();
+	const corsair = createCorsair({
+		plugins: [
+			walmart({
+				webhookSecret: secret,
+				webhookPartnerId: 'mock-partner',
+				webhookHooks: { orders: { created: { after } } },
+			}),
+		],
+	});
+	const body = JSON.stringify({
+		source: {
+			eventType: 'ORDER_UPDATES',
+			eventId: 'mock-order-event',
+			eventTime: '2026-12-11T00:00:00Z',
+		},
+		payload: {
+			meta: { subEventType: 'PO_CREATED' },
+			order: {
+				purchaseOrderId: 'mock-purchase-order',
+				shippingInfo: { postalAddress: { address1: 'Mock delivery address' } },
+			},
+		},
+	});
+	await expect(
+		processWebhook(corsair, sign(body, secret), body),
+	).resolves.toMatchObject({
+		action: 'orders.created',
+
+		response: { success: true },
+	});
+	expect(after).toHaveBeenCalledWith(
+		expect.anything(),
+		{
+			success: true,
+			data: expect.objectContaining({
+				payload: expect.objectContaining({
+					order: { purchaseOrderId: 'mock-purchase-order', shippingInfo: {} },
+				}),
+			}),
+		},
+		undefined,
+	);
+
+	await expect(
+		processWebhook(corsair, sign(body, 'wrong-secret'), body),
+	).resolves.toMatchObject({
+		response: { statusCode: 401 },
+	});
+	const cancellation = body.replace('PO_CREATED', 'INTENT_TO_CANCEL');
+	const result = await processWebhook(
+		corsair,
+		sign(cancellation, secret),
+		cancellation,
+	);
+	expect(result?.action).not.toBe('orders.created');
+});

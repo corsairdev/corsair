@@ -38,7 +38,7 @@ const NO_DEK_ERROR_PATTERN = /no dek found/i;
  * and propagates.
  */
 export async function tryGetStoredKey(
-	getter: () => Promise<string | null | undefined>,
+	getter: () => Promise<string | null | undefined> | undefined,
 ): Promise<string | undefined> {
 	try {
 		const value = await getter();
@@ -103,7 +103,7 @@ export const WALMART_RATE_LIMIT_CONFIG: RateLimitConfig = {
 export const MAX_RATE_LIMIT_WAIT_MS = 60_000;
 
 const secretOutputField =
-	/^(?:authDetails|headers|authorization|password|accessToken|access_token|refreshToken|refresh_token|clientSecret|client_secret|downloadUrl|sellerEmail|customerEmailId|phone|trackingURL)$/i;
+	/^(?:authDetails|headers|authorization|password|accessToken|access_token|refreshToken|refresh_token|clientSecret|client_secret|downloadUrl|sellerEmail|customerEmailId|phone|postalAddress|trackingURL)$/i;
 
 export function protectWalmartOutput(
 	body: unknown,
@@ -211,7 +211,11 @@ export async function makeWalmartRequest(
 			};
 		}
 		let result: unknown;
-		const raw = await response.text().catch(() => '');
+		const raw = await response.text().catch(() => {
+			if (response.ok && options.method === 'GET')
+				throw new Error('Walmart response body could not be read');
+			return '';
+		});
 		if (raw) {
 			try {
 				result = JSON.parse(raw);

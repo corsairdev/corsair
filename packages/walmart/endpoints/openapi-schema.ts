@@ -111,7 +111,11 @@ function isNullSchema(value: unknown): boolean {
 // `unknown` is necessary because union members are provider JSON Schema values of any shape.
 function isConstraintOnly(value: unknown): boolean {
 	return (
-		isRecord(value) && Object.keys(value).every((key) => key === 'required')
+		isRecord(value) &&
+		Array.isArray(value.required) &&
+		Object.keys(value).every(
+			(key) => key === 'required' || key === 'description' || key === 'title',
+		)
 	);
 }
 
@@ -404,19 +408,24 @@ function schemaFromOpenApi(
 			}
 			// `anyOf: [{required: [a]}, {required: [b]}]` on a request: at least one
 			// of those fields must be set.
-			const alternatives = strict ? requiredAlternatives(value.anyOf) : [];
+			const exclusive = strict ? requiredAlternatives(value.oneOf) : [];
+			const alternatives = exclusive.length
+				? exclusive
+				: strict
+					? requiredAlternatives(value.anyOf)
+					: [];
 			if (alternatives.length > 0) {
 				objectSchema = objectSchema.superRefine((input, ctx) => {
 					const given = input as Record<string, unknown>;
-					const met = alternatives.some((names) =>
+					const matches = alternatives.filter((names) =>
 						names.every(
 							(name) => given[name] !== undefined && given[name] !== null,
 						),
 					);
-					if (!met) {
+					if (exclusive.length ? matches.length !== 1 : matches.length === 0) {
 						ctx.addIssue({
 							code: 'custom',
-							message: `Walmart needs at least one of: ${alternatives
+							message: `Walmart needs ${exclusive.length ? 'exactly' : 'at least'} one of: ${alternatives
 								.map((names) => names.join(' + '))
 								.join(', ')}`,
 						});

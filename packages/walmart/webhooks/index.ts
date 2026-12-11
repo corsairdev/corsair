@@ -16,7 +16,7 @@ const eventSource = z.looseObject({
 });
 const eventSchema = z.object({
 	source: eventSource,
-	payload: z.looseObject({ partnerId: z.string().min(1) }),
+	payload: z.looseObject({ partnerId: z.string().min(1).optional() }),
 });
 type Event = z.infer<typeof eventSchema>;
 
@@ -51,10 +51,28 @@ function validate(webhook: WebhookRequest, key: string): boolean {
 	);
 }
 
-function register(eventType: string, description: string) {
-	const schema = eventSchema.extend({
+function sellerEvent(eventType: string) {
+	return eventSchema.extend({
 		source: eventSource.extend({ eventType: z.literal(eventType) }),
+		payload: eventSchema.shape.payload.required({ partnerId: true }),
 	});
+}
+
+const createdOrderUpdate = eventSchema.extend({
+	source: eventSource.extend({ eventType: z.literal('ORDER_UPDATES') }),
+	payload: eventSchema.shape.payload
+		.extend({
+			meta: z.looseObject({ subEventType: z.literal('PO_CREATED') }).optional(),
+			subEventType: z.literal('PO_CREATED').optional(),
+			order: z.looseObject({ purchaseOrderId: z.string().min(1) }),
+		})
+		.refine(
+			(payload) =>
+				payload.meta !== undefined || payload.subEventType !== undefined,
+		),
+});
+
+function register(schema: z.ZodType<Event>, description: string) {
 	const handler: CorsairWebhook<WalmartContext, Event, Event> = {
 		match: ({ body }) => schema.safeParse(body).success,
 		handler: async (ctx, request) => {
@@ -72,11 +90,20 @@ function register(eventType: string, description: string) {
 						statusCode: 401,
 						error: 'Invalid Walmart signature',
 					};
+				const storedPartner = await tryGetStoredKey(() =>
+					ctx.keys?.get_webhook_partner_id(),
+				);
 				const partnerId =
-					ctx.tenantId === 'default' && ctx.options.webhookPartnerId
+					storedPartner ??
+					(ctx.tenantId === 'default'
 						? ctx.options.webhookPartnerId
-						: await tryGetStoredKey(() => ctx.keys.get_webhook_partner_id());
-				if (event.payload.partnerId !== partnerId) return { success: true };
+						: undefined);
+				if (
+					!partnerId ||
+					(event.payload.partnerId && event.payload.partnerId !== partnerId)
+				) {
+					return { success: true };
+				}
 			}
 			return {
 				success: true,
@@ -91,16 +118,16 @@ function register(eventType: string, description: string) {
 }
 
 const offer = register(
-	'OFFER_UNPUBLISHED',
+	sellerEvent('OFFER_UNPUBLISHED'),
 	'Walmart unpublished an offer in the seller catalog.',
 );
 const report = register(
-	'REPORT_STATUS',
+	sellerEvent('REPORT_STATUS'),
 	'A report requested by the seller changed processing status.',
 );
 const order = register(
-	'PO_CREATED',
-	'Walmart created a purchase order for the seller.',
+	z.union([createdOrderUpdate, sellerEvent('PO_CREATED')]),
+	'Walmart created a purchase order. Subscribe to ORDER_UPDATES for PO_CREATED notifications.',
 );
 
 export const walmartWebhooks = {

@@ -46,6 +46,7 @@ export type WalmartPluginOptions = {
 	webhookSecret?: string;
 	webhookPartnerId?: string;
 	hooks?: InternalWalmartPlugin['hooks'];
+	webhookHooks?: InternalWalmartPlugin['webhookHooks'];
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof walmartEndpointsNested>;
 };
@@ -126,6 +127,7 @@ export function walmart<const T extends WalmartPluginOptions>(
 		schema: WalmartSchema,
 		options: options,
 		hooks: options.hooks,
+		webhookHooks: options.webhookHooks,
 		endpoints: walmartEndpointsNested,
 		webhooks: walmartWebhooks,
 		webhookSchemas: walmartWebhookSchemas,
@@ -157,11 +159,12 @@ export function walmart<const T extends WalmartPluginOptions>(
 		keyBuilder: async (ctx: WalmartKeyBuilderContext, source) => {
 			const useOptions = ctx.tenantId === 'default';
 			if (source === 'webhook') {
-				const secret =
-					useOptions && options.webhookSecret
-						? options.webhookSecret
-						: await tryGetStoredKey(() => ctx.keys.get_webhook_signature());
-				return secret ?? '';
+				const storedSecret = await tryGetStoredKey(() =>
+					ctx.keys?.get_webhook_signature(),
+				);
+				return (
+					storedSecret ?? (useOptions ? options.webhookSecret : undefined) ?? ''
+				);
 			}
 			if (useOptions) {
 				const { clientId, clientSecret, sandbox, channelType, accessToken } =
