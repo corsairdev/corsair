@@ -54,6 +54,29 @@ const unauthorized = {
 	error: 'Invalid LoyaltyLion webhook signature.',
 } as const;
 
+// The customer object and reward payloads can contain personal names
+// and bearer voucher codes even when the surrounding event is safe.
+function maskWebhookFields(value: unknown, customer = false): unknown {
+	if (Array.isArray(value))
+		return value.map((item) => maskWebhookFields(item, customer));
+	if (!value || typeof value !== 'object') return value;
+	return Object.fromEntries(
+		Object.entries(value)
+			.filter(
+				([field]) =>
+					!/^(?:voucher|coupon|discount)[_-]?code$/i.test(field) &&
+					!(customer && /^(?:(?:first|last|full)[_-]?)?name$/i.test(field)),
+			)
+			.map(([field, item]) => [
+				field,
+				maskWebhookFields(
+					item,
+					customer || /^(?:customer|customers)$/i.test(field),
+				),
+			]),
+	);
+}
+
 export function event<K extends keyof typeof topics>(name: K) {
 	const schema = eventSchemas[name];
 	const result: CorsairWebhook<
@@ -99,7 +122,7 @@ export function event<K extends keyof typeof topics>(name: K) {
 				}
 			}
 			const parsed = schema.safeParse(
-				cleanLoyaltyLionOutput(payload, [secret]),
+				maskWebhookFields(cleanLoyaltyLionOutput(payload, [secret])),
 			);
 			if (!parsed.success)
 				return {

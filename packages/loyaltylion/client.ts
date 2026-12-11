@@ -75,7 +75,11 @@ export async function requestLoyaltyLion(
 		await delay(wait);
 		waited += wait;
 	}
-	const raw = await response.text().catch(() => '');
+	const raw = await response.text().catch(() => {
+		if (response.ok && retryable)
+			throw new Error('Unable to read the LoyaltyLion response.');
+		return '';
+	});
 	let data: unknown;
 	if (raw.trim()) {
 		try {
@@ -91,7 +95,7 @@ export async function requestLoyaltyLion(
 		};
 	const scrub = errorRedactor([key], values);
 	const text = (v: unknown) =>
-		typeof v === 'string' ? scrub(v.slice(0, 4096)) : undefined;
+		typeof v === 'string' ? scrub(v).slice(0, 4096) : undefined;
 	const info = record(data);
 	const error = record(info.error);
 	const bodyErrors = Array.isArray(info.errors) ? info.errors : [];
@@ -125,8 +129,24 @@ export async function requestLoyaltyLion(
 			statusText: '',
 			ok: false,
 			url: url.origin,
-			body: { error: { code, message }, errors: details },
+			body: {
+				error: {
+					code,
+					message,
+					...(response.status === 409 &&
+					typeof error.export_id === 'number' &&
+					Number.isSafeInteger(error.export_id)
+						? { export_id: error.export_id }
+						: {}),
+				},
+				errors: details,
+			},
 		},
 		`LoyaltyLion HTTP ${response.status}${reason ? `: ${reason}` : ''}`,
+		{
+			retryAfter: response.headers.has('Retry-After')
+				? retryDelay(response, 0)
+				: undefined,
+		},
 	);
 }

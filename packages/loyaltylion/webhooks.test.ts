@@ -35,7 +35,17 @@ it('checks the whole secret against the original body and strips customer contac
 			id: 'message-1',
 			topic: 'customers/update',
 			created_at: '2026-01-01T00:00:00Z',
-			customer: { id: 77, email: 'test@example.com' },
+			customer: {
+				id: 77,
+				email: 'test@example.com',
+				properties: {
+					name: 'Example Person',
+					first_name: 'Example',
+					last_name: 'Person',
+					language: 'en',
+				},
+			},
+			voucher_code: 'sample-secret',
 		},
 		null,
 		2,
@@ -101,4 +111,51 @@ it('routes tenant keys without falling back to a different site secret', async (
 	} finally {
 		await testDb.cleanup();
 	}
+});
+
+it('keeps public loyalty values and masks names and voucher codes in webhook data', async () => {
+	const c = createCorsair({
+		plugins: [loyaltylion({ webhookRoute: route, webhookSecret: secret })],
+	});
+	const payload = {
+		id: 'sample-event',
+		topic: 'program_events/customer.approaching_reward_expiration',
+		created_at: '2026-12-11T09:00:00Z',
+		payload: {
+			properties: {
+				customer: {
+					id: 77,
+					properties: {
+						name: 'Example Person',
+						first_name: 'Example',
+						last_name: 'Person',
+						locale: 'en',
+					},
+					email: 'test@example.com',
+				},
+				voucher_code: 'private-voucher',
+				reward: { id: 88, name: 'Example reward' },
+			},
+		},
+	};
+	const raw = JSON.stringify(payload);
+	await expect(
+		c.loyaltylion.webhooks.program.approachingRewardExpiration.handler({
+			payload,
+			rawBody: raw,
+			headers: headers(raw),
+			query: query(),
+		}),
+	).resolves.toEqual({
+		success: true,
+		data: {
+			...payload,
+			payload: {
+				properties: {
+					customer: { id: 77, properties: { locale: 'en' } },
+					reward: { id: 88, name: 'Example reward' },
+				},
+			},
+		},
+	});
 });

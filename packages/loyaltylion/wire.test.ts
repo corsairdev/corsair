@@ -197,3 +197,26 @@ it.each(cases)(
 		expect(init?.method).toBe(method);
 	},
 );
+
+it('masks a customer email before truncating the provider error', async () => {
+	const email = 'customer-at-boundary@example.com';
+	const reason = `Invalid customer: ${'.'.repeat(4075)}${email}`;
+	reply({ error: { code: 'invalid_parameters', message: reason } }, 400);
+	const error = await api()
+		.customers.list({ email })
+		.catch((e) => e);
+	expect(error.status).toBe(400);
+	expect(error.message).not.toContain('customer-at');
+});
+it('preserves the export ID and Retry-After metadata', async () => {
+	reply({ error: { message: 'Export already running', export_id: 42 } }, 409);
+	await expect(api().exports.create({ body: {} })).rejects.toMatchObject({
+		status: 409,
+		body: { error: { export_id: 42 } },
+	});
+	reply({ error: { message: 'Slow down' } }, 429, { 'Retry-After': '600' });
+	await expect(api().customers.list({})).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 600000,
+	});
+});

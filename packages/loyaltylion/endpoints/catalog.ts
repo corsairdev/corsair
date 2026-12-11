@@ -370,7 +370,7 @@ const operations = {
 		'GET',
 		'/v2/transactions',
 		{
-			type: z.enum(['csv', 'json']).optional(),
+			type: z.literal('json').optional(),
 			since_id: z.int().min(0).optional(),
 			limit: z.int().min(1).max(500).optional(),
 			cursor: z.string().optional(),
@@ -378,59 +378,56 @@ const operations = {
 			created_at_min: z.string().optional(),
 			created_at_max: z.string().optional(),
 		},
-		z.union([
-			z.looseObject({
-				transactions: z
-					.array(
-						z.union([
-							z.looseObject({
-								id: z.unknown().nullish(),
-								customer: z.unknown().nullish(),
-								points_approved: z.unknown().nullish(),
-								points_pending: z.unknown().nullish(),
-								created_at: z.unknown().nullish(),
-								resource: z.unknown().nullish(),
-								activity: z.unknown().nullish(),
-							}),
-							z.looseObject({
-								id: z.unknown().nullish(),
-								customer: z.unknown().nullish(),
-								points_approved: z.unknown().nullish(),
-								points_pending: z.unknown().nullish(),
-								created_at: z.unknown().nullish(),
-								resource: z.unknown().nullish(),
-								adjustment: z.unknown().nullish(),
-							}),
-							z.looseObject({
-								id: z.unknown().nullish(),
-								customer: z.unknown().nullish(),
-								points_approved: z.unknown().nullish(),
-								points_pending: z.unknown().nullish(),
-								created_at: z.unknown().nullish(),
-								resource: z.unknown().nullish(),
-								expiry: z.unknown().nullish(),
-							}),
-							z.looseObject({
-								id: z.unknown().nullish(),
-								customer: z.unknown().nullish(),
-								points_approved: z.unknown().nullish(),
-								points_pending: z.unknown().nullish(),
-								created_at: z.unknown().nullish(),
-								resource: z.unknown().nullish(),
-								claimed_reward: z.unknown().nullish(),
-							}),
-						]),
-					)
-					.nullish(),
-				cursor: z
-					.looseObject({
-						prev: z.unknown().nullish(),
-						next: z.unknown().nullish(),
-					})
-					.nullish(),
-			}),
-			z.string(),
-		]),
+		z.looseObject({
+			transactions: z
+				.array(
+					z.union([
+						z.looseObject({
+							id: z.unknown().nullish(),
+							customer: z.unknown().nullish(),
+							points_approved: z.unknown().nullish(),
+							points_pending: z.unknown().nullish(),
+							created_at: z.unknown().nullish(),
+							resource: z.unknown().nullish(),
+							activity: z.unknown().nullish(),
+						}),
+						z.looseObject({
+							id: z.unknown().nullish(),
+							customer: z.unknown().nullish(),
+							points_approved: z.unknown().nullish(),
+							points_pending: z.unknown().nullish(),
+							created_at: z.unknown().nullish(),
+							resource: z.unknown().nullish(),
+							adjustment: z.unknown().nullish(),
+						}),
+						z.looseObject({
+							id: z.unknown().nullish(),
+							customer: z.unknown().nullish(),
+							points_approved: z.unknown().nullish(),
+							points_pending: z.unknown().nullish(),
+							created_at: z.unknown().nullish(),
+							resource: z.unknown().nullish(),
+							expiry: z.unknown().nullish(),
+						}),
+						z.looseObject({
+							id: z.unknown().nullish(),
+							customer: z.unknown().nullish(),
+							points_approved: z.unknown().nullish(),
+							points_pending: z.unknown().nullish(),
+							created_at: z.unknown().nullish(),
+							resource: z.unknown().nullish(),
+							claimed_reward: z.unknown().nullish(),
+						}),
+					]),
+				)
+				.nullish(),
+			cursor: z
+				.looseObject({
+					prev: z.unknown().nullish(),
+					next: z.unknown().nullish(),
+				})
+				.nullish(),
+		}),
 		{
 			query: [
 				'type',
@@ -684,66 +681,63 @@ const operations = {
 		'/v2/customers/{merchant_id}/transactions',
 		{
 			merchant_id: z.string().min(1),
-			type: z.enum(['csv', 'json']).optional(),
+			type: z.literal('json').optional(),
 			since_id: z.int().min(0).optional(),
 			limit: z.int().min(1).max(500).optional(),
 			cursor: z.string().optional(),
 			created_at_min: z.string().optional(),
 			created_at_max: z.string().optional(),
 		},
-		z.union([
-			z.looseObject({
-				transactions: z
-					.array(
-						z.union([
-							z.looseObject({
-								id: z.unknown().nullish(),
-								customer: z.unknown().nullish(),
-								points_approved: z.unknown().nullish(),
-								points_pending: z.unknown().nullish(),
-								created_at: z.unknown().nullish(),
-								resource: z.unknown().nullish(),
-								activity: z.unknown().nullish(),
-							}),
-							z.looseObject({
-								id: z.unknown().nullish(),
-								customer: z.unknown().nullish(),
-								points_approved: z.unknown().nullish(),
-								points_pending: z.unknown().nullish(),
-								created_at: z.unknown().nullish(),
-								resource: z.unknown().nullish(),
-								adjustment: z.unknown().nullish(),
-							}),
-							z.looseObject({
-								id: z.unknown().nullish(),
-								customer: z.unknown().nullish(),
-								points_approved: z.unknown().nullish(),
-								points_pending: z.unknown().nullish(),
-								created_at: z.unknown().nullish(),
-								resource: z.unknown().nullish(),
-								expiry: z.unknown().nullish(),
-							}),
-							z.looseObject({
-								id: z.unknown().nullish(),
-								customer: z.unknown().nullish(),
-								points_approved: z.unknown().nullish(),
-								points_pending: z.unknown().nullish(),
-								created_at: z.unknown().nullish(),
-								resource: z.unknown().nullish(),
-								claimed_reward: z.unknown().nullish(),
-							}),
-						]),
-					)
-					.nullish(),
-				cursor: z
-					.looseObject({
-						prev: z.unknown().nullish(),
-						next: z.unknown().nullish(),
-					})
-					.nullish(),
-			}),
-			z.string(),
-		]),
+		z.looseObject({
+			transactions: z
+				.array(
+					z.union([
+						z.looseObject({
+							id: z.unknown().nullish(),
+							customer: z.unknown().nullish(),
+							points_approved: z.unknown().nullish(),
+							points_pending: z.unknown().nullish(),
+							created_at: z.unknown().nullish(),
+							resource: z.unknown().nullish(),
+							activity: z.unknown().nullish(),
+						}),
+						z.looseObject({
+							id: z.unknown().nullish(),
+							customer: z.unknown().nullish(),
+							points_approved: z.unknown().nullish(),
+							points_pending: z.unknown().nullish(),
+							created_at: z.unknown().nullish(),
+							resource: z.unknown().nullish(),
+							adjustment: z.unknown().nullish(),
+						}),
+						z.looseObject({
+							id: z.unknown().nullish(),
+							customer: z.unknown().nullish(),
+							points_approved: z.unknown().nullish(),
+							points_pending: z.unknown().nullish(),
+							created_at: z.unknown().nullish(),
+							resource: z.unknown().nullish(),
+							expiry: z.unknown().nullish(),
+						}),
+						z.looseObject({
+							id: z.unknown().nullish(),
+							customer: z.unknown().nullish(),
+							points_approved: z.unknown().nullish(),
+							points_pending: z.unknown().nullish(),
+							created_at: z.unknown().nullish(),
+							resource: z.unknown().nullish(),
+							claimed_reward: z.unknown().nullish(),
+						}),
+					]),
+				)
+				.nullish(),
+			cursor: z
+				.looseObject({
+					prev: z.unknown().nullish(),
+					next: z.unknown().nullish(),
+				})
+				.nullish(),
+		}),
 		{
 			query: [
 				'type',
@@ -2364,7 +2358,7 @@ const operations = {
 						file_size: z.number().nullish(),
 						status: z.string().nullish(),
 						expires_at: z.string().nullish(),
-						download_url: z.string().nullish(),
+
 						download_url_expires_at: z.string().nullish(),
 					}),
 					z.looseObject({
@@ -2466,7 +2460,7 @@ const operations = {
 							file_size: z.number().nullish(),
 							status: z.string().nullish(),
 							expires_at: z.string().nullish(),
-							download_url: z.string().nullish(),
+
 							download_url_expires_at: z.string().nullish(),
 						}),
 						z.looseObject({
@@ -2571,7 +2565,7 @@ const operations = {
 						file_size: z.number().nullish(),
 						status: z.string().nullish(),
 						expires_at: z.string().nullish(),
-						download_url: z.string().nullish(),
+
 						download_url_expires_at: z.string().nullish(),
 					}),
 					z.looseObject({
