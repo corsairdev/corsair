@@ -1,5 +1,6 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
 import { createPayfitOperation } from './endpoints';
 import { PayfitManifestSchema, payfitManifest } from './endpoints/manifest';
 import type { PayfitOperationId } from './endpoints/operation-types';
@@ -237,4 +238,34 @@ it('removes French social-security identifiers from the contracts response', asy
 		companyId: COMPANY,
 	});
 	expect(JSON.stringify(response)).not.toContain('mock-sensitive-');
+});
+
+it('uses configured credentials with an empty database and prefers saved credentials', async () => {
+	const db = createTestDatabase();
+	try {
+		await createIntegrationAndAccount(db.db, 'payfit');
+		const account = createCorsair({
+			plugins: [payfit({ key: TOKEN })],
+			database: db.db,
+			kek: '0123456789abcdef0123456789abcdef',
+		}).payfit;
+		const fetch = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () => new Response(null, { status: 204 }));
+		await account.api.companies.get({ companyId: COMPANY });
+		await account.keys.issue_new_dek();
+		await expect(account.keys.get_access_token()).resolves.toBeNull();
+		await account.api.companies.get({ companyId: COMPANY });
+		await account.keys.set_access_token('mock-stored-credential');
+		await account.api.companies.get({ companyId: COMPANY });
+		expect(fetch).toHaveBeenCalledTimes(3);
+		const [uninitialized, fallback, saved] = fetch.mock.calls.map(
+			([, init]) => new Headers(init?.headers),
+		);
+		expect(uninitialized?.get('Authorization')).toBe(`Bearer ${TOKEN}`);
+		expect(fallback?.get('Authorization')).toBe(`Bearer ${TOKEN}`);
+		expect(saved?.get('Authorization')).toBe('Bearer mock-stored-credential');
+	} finally {
+		db.cleanup();
+	}
 });

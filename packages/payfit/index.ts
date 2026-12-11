@@ -155,8 +155,9 @@ export function payfit<const T extends PayfitPluginOptions>(
 			}
 			const local =
 				(ctx.tenantId ?? 'default') === 'default' ? options.key : undefined;
-			const token =
-				local ?? (await storedKey(() => ctx.keys.get_access_token()));
+			const stored =
+				ctx.keys && (await storedKey(() => ctx.keys.get_access_token()));
+			const token = stored || local;
 			if (!token) throw new AuthMissingError('payfit', 'oauth_2');
 			return token;
 		},
